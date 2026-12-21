@@ -1,7 +1,15 @@
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { ensureLinuxTerminalLoftCliShimDir } from './linux-terminal-orca-cli-shim'
 
@@ -22,8 +30,8 @@ function createShimFixture() {
   roots.push(root)
   const resourcesPath = join(root, 'resources')
   mkdirSync(join(resourcesPath, 'bin'), { recursive: true })
-  writeExecutable(join(resourcesPath, 'bin', 'orca-ide'), 'echo "cli $*"')
-  // An AppImage mount puts its Electron binary, also named orca-ide, on the inherited PATH.
+  writeExecutable(join(resourcesPath, 'bin', 'agent-loft'), 'echo "cli $*"')
+  // An AppImage mount puts its Electron binary, named orca-ide, on the inherited PATH.
   const appDir = join(root, 'appdir')
   mkdirSync(appDir)
   writeExecutable(join(appDir, 'orca-ide'), 'echo gui; exit 133')
@@ -39,33 +47,32 @@ function createShimFixture() {
 }
 
 describe.skipIf(process.platform === 'win32')('ensureLinuxTerminalLoftCliShimDir', () => {
-  it('routes the advertised orca-ide name to the CLI ahead of a same-named GUI binary', () => {
+  it('routes agent-loft to the CLI, leaves the GUI orca-ide alone and republishes nothing', () => {
     const { options, shimDir, run } = createShimFixture()
-    for (const command of ['orca', 'orca-ide']) {
-      expect(run(`${command} claude-teams --x`)).toBe('cli claude-teams --x\n')
-    }
+    expect(run('agent-loft claude-teams --x')).toBe('cli claude-teams --x\n')
+    expect(run('command -v orca-ide')).toMatch(/appdir\/orca-ide\n$/)
 
-    // Every PTY spawn re-ensures the shims; an unchanged one must not be republished.
-    const inodes = () => ['orca', 'orca-ide'].map((name) => statSync(join(shimDir, name)).ino)
-    const before = inodes()
+    const inode = () => statSync(join(shimDir, 'agent-loft')).ino
+    const before = inode()
     expect(ensureLinuxTerminalLoftCliShimDir(options)).toBe(shimDir)
-    expect(inodes()).toEqual(before)
+    expect(inode()).toBe(before)
   })
 
-  it('makes the alias follow an orca shim rewritten by an older build', () => {
-    const { run, shimDir } = createShimFixture()
-    writeExecutable(join(shimDir, 'orca'), 'echo "older $*"')
-
-    expect(run('orca-ide claude-teams')).toBe('older claude-teams\n')
-  })
-
-  it('restores both entries when the shim dir is deleted mid-session', () => {
+  it('creates no 1.7.x forwarders on a fresh profile but refreshes them where they exist', () => {
     const { options, shimDir, run } = createShimFixture()
+    const legacyDir = join(dirname(shimDir), 'linux-orca-cli-shim')
+    expect(readdirSync(shimDir)).toEqual(['agent-loft'])
+    expect(existsSync(legacyDir)).toBe(false)
+
+    mkdirSync(legacyDir)
+    expect(ensureLinuxTerminalLoftCliShimDir(options)).toBe(shimDir)
+    expect(readdirSync(legacyDir).sort()).toEqual(['agent-loft', 'orca', 'orca-ide'])
+    expect(execFileSync(join(legacyDir, 'orca'), ['x']).toString()).toBe(
+      execFileSync(join(shimDir, 'agent-loft'), ['x']).toString()
+    )
+
     rmSync(shimDir, { recursive: true })
-
     expect(ensureLinuxTerminalLoftCliShimDir(options)).toBe(shimDir)
-    for (const command of ['orca', 'orca-ide']) {
-      expect(run(`${command} claude-teams`)).toBe('cli claude-teams\n')
-    }
+    expect(run('agent-loft claude-teams')).toBe('cli claude-teams\n')
   })
 })

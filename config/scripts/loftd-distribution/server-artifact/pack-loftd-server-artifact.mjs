@@ -50,7 +50,7 @@ import { isDirectInvocation } from '../../tool-invocation/script-entry-detection
 
 const root = resolve(import.meta.dirname, '../../../..')
 const SLOT_DIR = 'orcad'
-const LAUNCHER = 'bin/orca-ide'
+const LAUNCHER = 'bin/agent-loft'
 
 /** Published name without the libc suffix: only glibc slots are published. */
 export function loftServerArtifactName(target) {

@@ -171,7 +171,6 @@ export function planHermesStartupQuery(args: {
   agentEnv?: Record<string, string> | null
   platform: NodeJS.Platform
   shell: AgentStartupShell
-  isRemote?: boolean
 }): { command: string; env: Record<string, string> } | null {
   const baseArgv = tokenizeCommand(args.baseCommand, args.shell)
   const configuredArgv = args.agentArgs?.trim() ? tokenizeCommand(args.agentArgs, args.shell) : []

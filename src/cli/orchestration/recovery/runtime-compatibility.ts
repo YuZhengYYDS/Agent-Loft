@@ -1,5 +1,4 @@
 import { basename } from 'node:path'
-import { RuntimeClientError } from '../../runtime/connection/types'
 import {
   LEGACY_CLI_COMMAND,
   LEGACY_DEV_CLI_COMMAND,
@@ -26,36 +25,14 @@ function compatibilityCommand(
     : undefined
 }
 
-export function resolveCompatibilityCliCommand():
-  | 'agent-loft'
-  | typeof LEGACY_CLI_COMMAND
-  | typeof LEGACY_IDE_CLI_COMMAND
-  | typeof LEGACY_DEV_CLI_COMMAND {
-  return (
-    compatibilityCommand(process.env.AGENT_LOFT_CLI_COMMAND) ??
-    (process.platform === 'darwin'
-      ? 'agent-loft'
-      : process.platform === 'linux'
-        ? LEGACY_IDE_CLI_COMMAND
-        : LEGACY_CLI_COMMAND)
-  )
+export function resolveCompatibilityCliCommand(): 'agent-loft' | typeof LEGACY_DEV_CLI_COMMAND {
+  return compatibilityCommand(process.env.AGENT_LOFT_CLI_COMMAND) === LEGACY_DEV_CLI_COMMAND
+    ? LEGACY_DEV_CLI_COMMAND
+    : 'agent-loft'
 }
 
-export function resolvePackagedWindowsCompatibilityCommand():
-  | typeof LEGACY_CLI_COMMAND
-  | typeof LEGACY_IDE_CLI_COMMAND
-  | undefined {
-  if (process.env.AGENT_LOFT_WINDOWS_PACKAGED_CLI_LAUNCHER !== '1') {
-    return undefined
-  }
-  const command = compatibilityCommand(process.env.AGENT_LOFT_CLI_COMMAND)
-  if (command === LEGACY_CLI_COMMAND || command === LEGACY_IDE_CLI_COMMAND) {
-    return command
-  }
-  throw new RuntimeClientError(
-    'invalid_argument',
-    'The packaged Agent Loft launcher did not provide a valid resume command. No question was created.'
-  )
+export function resolvePackagedWindowsCompatibilityCommand(): 'agent-loft' | undefined {
+  return process.env.AGENT_LOFT_WINDOWS_PACKAGED_CLI_LAUNCHER === '1' ? 'agent-loft' : undefined
 }
 
 export async function flushOrchestrationStdout(): Promise<void> {
@@ -77,30 +54,21 @@ export function isDevCliInvocation(): boolean {
   )
 }
 
-// Linux desktop installs the app CLI as `orca-ide` (GNOME's screen reader owns `orca`), while
-// Agent Loft terminals advertise their shim via AGENT_LOFT_CLI_COMMAND, dev launchers are `orca-dev`, and
-// SSH/headless Node CLIs stay `orca`.
+// Agent Loft terminals advertise their shim via AGENT_LOFT_CLI_COMMAND; dev launchers are `orca-dev`.
 export function resolveInvokedCliCommand(): string {
-  if (process.platform === 'darwin') {
-    return isDevCliInvocation() ? 'orca-dev' : 'agent-loft'
-  }
-  if (process.platform !== 'linux') {
-    return LEGACY_CLI_COMMAND
-  }
-  const configured = process.env.AGENT_LOFT_CLI_COMMAND?.trim()
-  if (configured) {
-    return basename(configured)
-  }
-  if (isDevCliInvocation()) {
-    return LEGACY_DEV_CLI_COMMAND
-  }
-  return process.env.ELECTRON_RUN_AS_NODE === '1' ? LEGACY_IDE_CLI_COMMAND : LEGACY_CLI_COMMAND
+  return isDevCliInvocation() ? LEGACY_DEV_CLI_COMMAND : 'agent-loft'
 }
 
 // Command lines only: leaves `name:orca`, paths, `agent-loft://`, `orca-ide` and quoted `orca` names intact.
-const CLI_COMMAND_WORD = /(^|[\s`(])(?:orca|agent-loft)(?=\s|$)/gm
+const CLI_COMMAND_WORD = new RegExp(
+  String.raw`(^|[\s\`(])(?:${LEGACY_CLI_COMMAND}|agent-loft)(?=\s|$)`,
+  'gm'
+)
 // Recovery prose may embed arbitrary user selector values (e.g. `name:my orca project`); rewrite executable positions only.
-const NEXT_STEP_CLI_COMMAND_WORD = /(^|[`$']\s*|\b(?:Run|run)\s+)(?:orca|agent-loft)(?=\s|$)/gm
+const NEXT_STEP_CLI_COMMAND_WORD = new RegExp(
+  String.raw`(^|[\`$']\s*|\b(?:Run|run)\s+)(?:${LEGACY_CLI_COMMAND}|agent-loft)(?=\s|$)`,
+  'gm'
+)
 
 export function withInvokedCliCommand(text: string): string {
   const command = resolveInvokedCliCommand()

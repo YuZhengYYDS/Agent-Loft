@@ -1138,7 +1138,6 @@
     "pairing.delegatedMobileDevice.sync",
     "pairing.getDirectEndpoints",
     "pairing.listDevices",
-    "pairing.pairedDesktop.createMobileOffer",
     "pairing.pairedDesktop.listMobile",
     "pairing.pairedDesktop.revokeMobile",
     "pairing.revokeDevice",

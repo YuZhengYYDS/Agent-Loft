@@ -26,7 +26,7 @@ describe.skipIf(process.platform === 'win32')('cli-dev-launcher POSIX shims', ()
     }
   })
 
-  it('pins distinct absolute AGENT_LOFT_CLI_COMMAND paths and AGENT_LOFT_DEV_CLI_INVOCATION=1 in orca-dev and orca, keeping $ literal', async () => {
+  it('pins distinct absolute AGENT_LOFT_CLI_COMMAND paths and AGENT_LOFT_DEV_CLI_INVOCATION=1 in orca-dev, keeping $ literal', async () => {
     const marker = path.join(root, 'dev-launcher-injected')
     const userDataPath = path.join(root, `profile $EXPANDED $(touch ${marker}) it's`)
 
@@ -38,16 +38,12 @@ describe.skipIf(process.platform === 'win32')('cli-dev-launcher POSIX shims', ()
       commandName: 'orca-dev'
     })
     const expectedDevShim = path.join(userDataPath, 'cli', 'bin', 'orca-dev')
-    const expectedAliasShim = path.join(userDataPath, 'cli', 'bin', 'orca')
     expect(devShimPath).toBe(expectedDevShim)
 
     const devBytes = readFileSync(expectedDevShim, 'utf8')
-    const aliasBytes = readFileSync(expectedAliasShim, 'utf8')
-    expect(devBytes).not.toBe(aliasBytes)
     expect(devBytes).not.toContain('$0')
-    expect(aliasBytes).not.toContain('$0')
 
-    for (const shimPath of [expectedDevShim, expectedAliasShim]) {
+    for (const shimPath of [expectedDevShim]) {
       const result = spawnSync('bash', [shimPath, 'status'], {
         env: {
           PATH: `${path.dirname(process.execPath)}${path.delimiter}/usr/bin${path.delimiter}/bin`,

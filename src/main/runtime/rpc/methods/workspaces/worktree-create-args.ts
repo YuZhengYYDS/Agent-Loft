@@ -1,3 +1,4 @@
+import { rewriteClientCommand } from '../legacy/legacy-client-command'
 import { pickApprovedSetupHashes } from '../../../../../shared/worktree/creation/approved-setup-hashes'
 import { terminalImageViewerSupported } from '../../../terminal/launch/terminal-image-viewer-env'
 import { callerLaunchSource } from '../../../../agent-launch/agent-started-telemetry'
@@ -113,7 +114,7 @@ export function buildManagedWorktreeCreateArgs(
     ...(hostAutomationCreate ? {} : { wslUserAct: true as const }),
     startup: params.startupCommand
       ? {
-          command: params.startupCommand,
+          command: rewriteClientCommand(params.startupCommand),
           ...(params.startupEnv ? { env: params.startupEnv } : {}),
           ...(params.startupLaunchConfig ? { launchConfig: params.startupLaunchConfig } : {}),
           ...(params.startupCommandDelivery

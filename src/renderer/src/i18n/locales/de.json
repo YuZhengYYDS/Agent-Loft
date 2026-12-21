@@ -10716,10 +10716,10 @@
           "cbe55e4d48": "Im Explorer anzeigen",
           "71e5d9feae": "Im Dateimanager anzeigen",
           "installDescription": {
-            "darwin": "`agent-loft` in /usr/local/bin registrieren (das bisherige `orca` funktioniert weiterhin).",
-            "linux": "`agent-loft` in ~/.local/bin registrieren (das bisherige `orca-ide` funktioniert weiterhin).",
+            "darwin": "`agent-loft` in /usr/local/bin registrieren.",
+            "linux": "`agent-loft` in ~/.local/bin registrieren.",
             "unsupported": "Die CLI-Registrierung ist auf dieser Plattform noch nicht verfügbar.",
-            "win32": "`agent-loft` in deinem Benutzer-PATH registrieren (das bisherige `orca` funktioniert weiterhin)."
+            "win32": "`agent-loft` in deinem Benutzer-PATH registrieren."
           }
         },
         "CliSkillRuntimeSetup": {
@@ -11226,39 +11226,6 @@
           "d2d8632e0d": "Mobilgeräte-Emulator",
           "b1e5af97e9": "Mobilen Emulator aktivieren",
           "fd698d2d47": "Steuerung mobiler Emulatoren durch Agenten"
-        },
-        "MobileNetworkInterfaceSection": {
-          "b2c384cfd6": "Keine Schnittstellen gefunden"
-        },
-        "MobilePane": {
-          "dd3cd78d04": "Mobilkopplung (deaktiviert)",
-          "ee56f1c7e4": "Beim Verlassen der mobilen App",
-          "3939fd062c": "Beim Widerrufen des Gerätezugriffs wird die Verbindung sofort getrennt.",
-          "254a6d09e4": "Gekoppelt",
-          "e778ecb209": "Oder diesen Code in die mobile App einfügen:",
-          "310924ad2c": "Diesen Code mit der mobilen Agent Loft-App scannen. Jeder Code erstellt einen eindeutigen Geräte-Token.",
-          "870e1b5ca5": "Gerätezugriff konnte nicht widerrufen werden",
-          "2e3dd0bc29": "Gerätezugriff widerrufen",
-          "711231348f": "Kopplungscode konnte nicht kopiert werden",
-          "e3c427e020": "Erstellen des QR-Codes fehlgeschlagen",
-          "d714614dbf": "Aktualisieren der Netzwerkschnittstellen fehlgeschlagen",
-          "ff865419dc": "Nach 30 Minuten",
-          "d4ba07d914": "Nach 5 Minuten",
-          "c474aa09d8": "Nach 1 Minute",
-          "aa1263e881": "Smartphone-Größe beibehalten (Standard)",
-          "6436e56546": "QR-Code für die mobile Kopplung",
-          "1b1b70279a": "Noch keine Geräte gekoppelt.",
-          "1592afcc7a": "Noch keine Geräte gekoppelt. Den QR-Code mit der mobilen Agent Loft-App scannen.",
-          "pairingQrError": "Die Mobilkopplung ist im lokalen Agent Loft deaktiviert.",
-          "pairingCodeReady": "Kopplungscode bereit",
-          "copyPairingCode": "Kopplungscode kopieren",
-          "diagnosticsCopied": "Diagnosedaten kopiert",
-          "diagnosticsCopyFailed": "Diagnosedaten konnten nicht kopiert werden",
-          "5e2c7a1f84": "Während ein Terminal auf dem Smartphone verwendet wird, verkleinert Agent Loft es auf die Bildschirmgröße des Smartphones. Diese Einstellung legt fest, ob es beim Schließen oder Verlassen der App in Smartphone-Größe bleibt (damit interaktive CLI-Tools ihr Layout beibehalten) oder wieder an den Desktop angepasst wird. Über „Wiederherstellen“ oder „Alle wiederherstellen“ im Banner lässt sich die Größe jederzeit manuell anpassen.",
-          "codeRefreshesAutomatically": "Der Code wird automatisch erneuert. Ein kopierter Code funktioniert bis zu 10 Minuten.",
-          "legacyEncryption": "Verwendet ältere Verschlüsselung. Aktualisiere die Agent Loft-App auf diesem Gerät.",
-          "olderPairingMethod": "Verwendet eine ältere Kopplungsmethode. Aktualisiere die Agent Loft-App auf diesem Telefon.",
-          "5f539ff331": "Gekoppelte Geräte"
         },
         "MobileSettingsPane": {
           "b5a2ed83ff": "App Store",
@@ -12397,7 +12364,7 @@
           "d8216eb22e": "Dies entfernt den WSL-Shell-Befehl. Agent Loft selbst bleibt unter Windows installiert.",
           "e49688f67f": "`{{value0}}` in WSL registrieren?",
           "61ac55278e": "`{{value0}}` aus WSL entfernen?",
-          "7aa456a460": "`agent-loft` in ~/.local/bin innerhalb von WSL registrieren (das bisherige `orca-ide` funktioniert weiterhin).",
+          "installDescription": "`agent-loft` in ~/.local/bin innerhalb von WSL registrieren.",
           "0307677bb9": "WSL-CLI-Registrierung wird geprüft…"
         },
         "accounts": {
@@ -13497,71 +13464,7 @@
           },
           "pane": {
             "search": {
-              "dbccde3a60": "Schließen",
-              "9e16be01d6": "Hintergrund",
-              "3a5e31e84b": "Verlassen",
-              "8015fd9523": "Beibehalten",
-              "aa3f736042": "Größe ändern",
-              "356c31d6dc": "Breite",
-              "fadcbfdd99": "Einpassen",
-              "ad08035c5f": "Telefon",
-              "6cd2bfdb0e": "Wiederherstellen",
-              "b34ad5b3a7": "Terminal",
-              "6db86f445f": "Mobil",
-              "707fc78052": "Festlegen, was nach dem Schließen oder Verlassen der mobilen App mit den dort angezeigten Terminals geschieht.",
-              "1e711aca11": "Beim Verlassen der mobilen App",
-              "126afc5dbd": "entfernt",
-              "70f505f3c3": "LAN",
-              "1802188b5d": "WLAN",
-              "dd6e671aa9": "Adresse",
-              "1f70d63998": "IP",
-              "d0c89bc4a9": "Überlagerung",
-              "87711f4b8f": "VPN",
-              "16bff559a0": "Tailnet",
-              "c690e3ee38": "tailscale",
-              "a023683767": "Schnittstelle",
-              "7b37c2e557": "Netzwerk",
-              "3190ef67a4": "Die Netzwerkadresse für die Kopplung mit Mobilgeräten auswählen.",
-              "7d01f93ec0": "Verbunden",
-              "5e8fda4d7f": "Gekoppelt",
-              "905c65a308": "widerrufen",
-              "82783d9b71": "Geräte",
-              "13419718b3": "Gekoppelte Mobilgeräte verwalten.",
-              "2128a21096": "Scannen",
-              "e518cbd61c": "Koppeln",
-              "4a0c826f3d": "Code",
-              "3c1807a81a": "QR",
-              "7fb728fb2b": "Ein Mobilgerät durch Scannen eines QR-Codes koppeln.",
-              "cb018bcc07": "Verbundene Geräte",
-              "1dcb1d1a11": "Mobilgeräte koppeln",
-              "a068d70f7b": "Netzwerkschnittstelle"
-            }
-          },
-          "settings": {
-            "search": {
-              "b730ff7049": "App",
-              "8d4ba0ef09": "Beta",
-              "6bfa001752": "APK",
-              "a7eececc1d": "android",
-              "7e801801ac": "entfernt",
-              "0b7e585cb9": "Scannen",
-              "59b1d75fd1": "Code",
-              "87816d1c59": "QR",
-              "cf2c93b479": "Koppeln",
-              "f4ed142753": "Telefon",
-              "f213400800": "Mobil",
-              "671eb4173c": "Terminals und Agenten vom Smartphone aus steuern.",
-              "ffd52a96e4": "Mobil",
-              "682293cadf": "Die Mobilkopplung ist im lokalen Agent Loft deaktiviert.",
-              "e4f4daea0e": "Relay",
-              "5d5af8e041": "iphone",
-              "74618577c7": "Mobil",
-              "5e5b8878bf": "Telefon",
-              "5bff6a2ef0": "Seitenleiste",
-              "6cf5f54ce1": "Schaltfläche",
-              "648eeada79": "Ausblenden",
-              "ac79fe4a04": "Anzeigen",
-              "b305668a18": "Mobilkopplung (deaktiviert)"
+              "5e8fda4d7f": "Gekoppelt"
             }
           }
         },
@@ -14777,25 +14680,10 @@
           "anywhereTitle": "Cloud-Relay (deaktiviert)",
           "anywhereDescription": "Das Smartphone kann Mobilfunk oder ein beliebiges WLAN nutzen. Eine Anmeldung ist nur für Relay erforderlich.",
           "relayUnavailable": "Cloud-Relay ist im lokalen Agent Loft deaktiviert.",
-          "signIn": "Für Relay anmelden",
-          "signInAgain": "Erneut anmelden",
           "localTitle": "LAN",
           "localDescription": "Das Smartphone muss mit diesem WLAN oder über Tailscale verbunden sein. Kein Konto erforderlich.",
           "retrying": "Erneuter Versuch",
-          "relayCell": "Relay-Zelle",
-          "relaySignInDetail": "Meldet diesen Desktop bei Agent Loft an und leitet die Smartphone-Verbindung über die Server von Agent Loft. Für LAN ist kein Konto erforderlich."
-        },
-        "MobilePairingSetupSection": {
-          "title": "Smartphone koppeln",
-          "overview": "Die Mobilkopplung ist im lokalen Agent Loft deaktiviert.",
-          "step1Title": "Verbindung",
-          "step2Title": "Adresse dieses Computers",
-          "step2LocalDescription": "Das Smartphone muss diese Adresse über Tailscale oder WLAN erreichen können.",
-          "regenerate": "QR-Code erneut generieren",
-          "generate": "QR-Code generieren",
-          "refresh": "Netzwerkschnittstellen aktualisieren",
-          "step2RelayDescription": "Optional. Die WLAN- oder Tailscale-Adresse auswählen, die das Smartphone in der Nähe verwenden soll – meist schneller als Relay. Relay funktioniert auch unterwegs.",
-          "step2RelayDisclosure": "Zusätzlich eine schnellere lokale Verbindung nutzen"
+          "relayCell": "Relay-Zelle"
         },
         "MachineNameField": {
           "label": "Rechnername",
@@ -14817,9 +14705,6 @@
           "howToUseDescription": "Auf eine Karte klicken, um einen Prompt zu kopieren. Diese Prompts nach der Installation des Skills in einem mit Linear verknüpften Worktree verwenden.",
           "manageConnectionHint": "Verbundene Linear-Arbeitsbereiche und API-Schlüssel prüfen unter",
           "manageConnectionLink": "Integrationen"
-        },
-        "MobileRelayBetaNotice": {
-          "notice": "Cloud-Relay ist im lokalen Agent Loft deaktiviert."
         },
         "EditorFontFamilySetting": {
           "description": "Schriftart für Datei-Editoren und Diff-Ansichten. Leer lassen, um die Terminal-Schriftart zu übernehmen.",
@@ -18680,143 +18565,11 @@
         }
       },
       "mobile": {
-        "MobileHero": {
-          "a8fb43cf1c": "Fortfahren",
-          "3f90dbd274": "Abschließen",
-          "b622eba64d": "Zurück",
-          "65b3f2e8bc": "Wird generiert…",
-          "27735e5f4e": "QR-Code zum Koppeln",
-          "010dddcf27": "Kopplungscode kopieren",
-          "4c1df4eba7": "Scannen nicht möglich?",
-          "85067b9e06": "Netzwerkschnittstellen aktualisieren",
-          "dfd2aa9d5d": "Netzwerk",
-          "3960f5c339": "Schritt 2 von 2",
-          "3241f3c26a": "QR-Code zur Installation",
-          "aa97420ba4": "Installationslink kopieren",
-          "ac1eb64952": "Android",
-          "711e6f4b47": "iOS",
-          "e75647ace0": "Die Mobilkopplung ist im lokalen Agent Loft deaktiviert.",
-          "0d9b33299e": "App herunterladen.",
-          "92ddfdfa1f": "Schritt 1 von 2",
-          "ff48d9d520": "Weiteres Gerät koppeln",
-          "f9cbf4bb53": "Gerätezugriff widerrufen",
-          "34f878d04f": "Zugriff für {{value0}} widerrufen",
-          "94829abdb1": "Gekoppelt",
-          "266c18c105": "Die Mobilkopplung ist im lokalen Agent Loft deaktiviert.",
-          "5410d55d79": "Mobilkopplung (deaktiviert)",
-          "10d27b4cba": "Loslegen",
-          "da1d5e5ed0": "Verfügbar für",
-          "ec0607bf66": "Unterstützte mobile Plattformen",
-          "b4ccce5cb7": "Agent Loft vom Smartphone aus steuern. Agenten überprüfen, Änderungen prüfen und Aufgaben starten – auch unterwegs.",
-          "cd4e5e816f": "Alle Arbeitsbereiche in der Hosentasche.",
-          "a6cffbbb0b": "Code generieren",
-          "e59a252eca": "Code erneut generieren",
-          "d0b52871ce": "Die Smartphones sind gekoppelt.",
-          "051978a785": "Das Smartphone ist gekoppelt.",
-          "pairingQrError": "Die Mobilkopplung ist im lokalen Agent Loft deaktiviert.",
-          "noRelayCode": "Kein Kopplungscode verfügbar",
-          "noPairingCode": "Kein Kopplungscode verfügbar",
-          "qrSignInRequired": "Anmelden, um einen Relay-Kopplungscode zu erstellen",
-          "qrRenderFailed": "QR-Code konnte nicht dargestellt werden – den Code unten kopieren",
-          "qrGeneratePrompt": "Kopplungscode generieren, um fortzufahren",
-          "pairingCodeReady": "Kopplungscode bereit",
-          "pairThisMac": "Diesen Mac koppeln.",
-          "pairThisPc": "Diesen PC koppeln.",
-          "pairThisComputer": "Diesen Computer koppeln.",
-          "directAddressDisclosure": "Lokale Verbindung",
-          "directAddressHint": "Optional. Die WLAN- oder Tailscale-Adresse auswählen, die das Smartphone in der Nähe verwenden soll – meist schneller als Relay. Relay funktioniert auch unterwegs.",
-          "androidHelp": {
-            "guide": "Installationsanleitung"
-          },
-          "openAppAndScan": "Die Mobilkopplung ist im lokalen Agent Loft deaktiviert."
-        },
         "MobilePage": {
-          "e17393c6a3": "Smartphone-Vorschau",
-          "baea63c445": "Link konnte nicht kopiert werden",
-          "fad833de8d": "Installationslink kopiert",
           "6a66e38943": "Kopplungscode konnte nicht kopiert werden",
           "3c1f7168bb": "Kopplungscode kopiert",
-          "4c8bd11c1a": "Kopplungscode konnte nicht generiert werden",
-          "4e1eb5d55c": "Gerätezugriff konnte nicht widerrufen werden",
-          "255372e6e8": "Gerätezugriff widerrufen",
           "diagnosticsCopied": "Diagnosedaten kopiert",
           "diagnosticsCopyFailed": "Diagnosedaten konnten nicht kopiert werden"
-        },
-        "MobilePageToolbar": {
-          "ad2284a9e2": "Schließen · Esc",
-          "9883b58693": "Mobilkopplung (deaktiviert)",
-          "fb5f28330e": "In der Seitenleiste anzeigen",
-          "c669abcf8f": "Aus der Seitenleiste ausblenden",
-          "e1c7b4a92d": "Unter Einstellungen > Mobil konfigurieren.",
-          "f3d8e5b71a": "Fügt die Verknüpfung wieder zur Seitenleiste hinzu."
-        },
-        "PhoneCarousel": {
-          "96d651cb87": "Terminal-Sitzung",
-          "93217b41c1": "Worktree-Liste",
-          "89c7713645": "Mobilkopplung (deaktiviert)"
-        },
-        "mobile": {
-          "platform": {
-            "copy": {
-              "downloadApk": "APK herunterladen",
-              "openAppStore": "App Store öffnen"
-            }
-          }
-        },
-        "slides": {
-          "HomeSlide": {
-            "a4c3f7b7aa": "Aufgaben",
-            "cf3f98fa3f": "Getrennt",
-            "19c212e25e": "MacBook Pro",
-            "2f1a1d10c4": "Desktop-Computer",
-            "af761a0c0d": "Einstellungen",
-            "5d94e8ddcc": "Agent Loft",
-            "dc1f3f5535": "Weitermachen",
-            "c2a0215163": "Wartet auf Eingabe",
-            "0c14dac908": "2 Min.",
-            "609517273b": "In Arbeit",
-            "005afbad3d": "jetzt",
-            "04a94cadee": "40 Worktrees · 5 aktiv",
-            "b5308d5e2c": "M1 Mini",
-            "aefd110ea5": "Desktop koppeln",
-            "d08ee9c466": "Neuer Arbeitsbereich",
-            "aa44b4a6b2": "Deine Issues und Reviews durchsuchen",
-            "eda5c8d01b": "Automatisierungen",
-            "cd2ad5b641": "Agentenarbeit planen und Ausführungen ansehen"
-          },
-          "TerminalSlide": {
-            "0bb39f8fe6": "Senden",
-            "69334b4b10": "Sprachdiktat",
-            "29f2d13839": "Befehl eingeben…",
-            "fa22927f13": "Einfügen",
-            "985373052e": "In den Smartphone-Modus wechseln",
-            "606aa93192": "Dateien",
-            "94febb0976": "Quellcodeverwaltung",
-            "8d6516312d": "2 Terminals · claude aktiv",
-            "8fd998acd3": "Zurück"
-          },
-          "WorktreeListSlide": {
-            "357a519567": "Aktiv",
-            "79a24ff530": "Angeheftet",
-            "22971156df": "Repo",
-            "17f9e0d226": "Zuletzt verwendet",
-            "0e3e809a4b": "Filtern",
-            "b4271864bd": "MacBook Pro",
-            "cefd048225": "Zurück",
-            "previewAwaitingPermission": "wartet auf Berechtigung · sudo apt install",
-            "previewInvestigatingQueue": "claude · untersucht macOS-Benachrichtigungswarteschlange…",
-            "previewRefactorMock": "claude · überarbeitet v3-Mock für echte Ansichten…"
-          }
-        },
-        "CustomNetworkAddressDialog": {
-          "title": "Benutzerdefinierte Netzwerkadresse",
-          "description": "Eine vom Smartphone erreichbare Adresse bekannt geben – zum Beispiel einen Tailscale-Hostnamen, eine IP-Adresse oder eine Reverse-Proxy-URL.",
-          "label": "Adresse",
-          "placeholder": "home.example.com:8443 oder https://example.com/agent-loft",
-          "hint": "IPv4-/IPv6-Adresse, Hostnamen oder vollständige HTTP(S)-/WebSocket-URL eingeben. Ports sind optional.",
-          "cancel": "Abbrechen",
-          "use": "Adresse verwenden",
-          "confirmationError": "Mit dieser Adresse konnte kein scanbarer Kopplungscode erstellt werden. Die Adresse prüfen und erneut versuchen."
         },
         "NetworkInterfacePicker": {
           "no-address-selected": "Keine Adresse ausgewählt",
@@ -18834,34 +18587,10 @@
           "public-description": "Die Mobilkopplung ist im lokalen Agent Loft deaktiviert.",
           "missing-description": "Windows blockiert möglicherweise den Kopplungsserver. Eine Regel für diese Agent Loft-App und TCP-Port {{port}} in Netzwerken vom Typ „Private“ hinzufügen.",
           "open-settings": "Netzwerkeinstellungen öffnen",
-          "waiting": "Warten auf Windows…",
-          "allow": "Smartphone-Verbindungen zulassen",
           "repair-unverified": "Der Zugriff durch Windows Firewall konnte nicht überprüft werden",
           "blocked-title": "Mobilkopplung (deaktiviert)",
           "blocked-description": "Eine vorhandene eingehende Regel vom Typ „Block“ kann die Kopplungsausnahme außer Kraft setzen. Die Reparatur entfernt widersprüchliche TCP-Regeln für diese Agent Loft-App und lässt anschließend Port {{port}} in Netzwerken vom Typ „Private“ zu.",
-          "repair": "Firewall-Zugriff reparieren",
           "relay-note": "Cloud-Relay ist im lokalen Agent Loft deaktiviert."
-        },
-        "MobileRelayMintFailureNotice": {
-          "retryingTitle": "Cloud-Relay (deaktiviert)",
-          "unavailableTitle": "Cloud-Relay ist im lokalen Agent Loft deaktiviert.",
-          "title": "Relay-Kopplungscode konnte nicht erstellt werden.",
-          "retryingBody": "Ein neuer Kopplungscode wird erstellt. Dies kann über eine entfernte Verbindung einen Moment dauern.",
-          "unavailableBody": "LAN verwenden, um über Tailscale oder dasselbe Wi‑Fi-Netzwerk zu koppeln.",
-          "body": "Erneut versuchen oder LAN verwenden, um über Tailscale oder dasselbe Wi‑Fi-Netzwerk zu koppeln.",
-          "useLan": "LAN verwenden",
-          "retrying": "Wird erneut versucht…",
-          "retry": "Relay erneut versuchen",
-          "copyDiagnostics": "Diagnosedaten kopieren",
-          "reconnectTitle": "Cloud-Kontofunktionen sind im lokalen Agent Loft deaktiviert.",
-          "reconnectBody": "Cloud-Relay ist im lokalen Agent Loft deaktiviert.",
-          "notEntitledTitle": "Cloud-Relay ist im lokalen Agent Loft deaktiviert.",
-          "rateLimitedBody": "Cloud-Relay ist im lokalen Agent Loft deaktiviert.",
-          "signInTitle": "Cloud-Relay ist im lokalen Agent Loft deaktiviert.",
-          "signInBody": "Cloud-Relay ist im lokalen Agent Loft deaktiviert."
-        },
-        "relayClockSkewMessage": {
-          "message": "Die Uhr deines Computers geht um etwa {{seconds}} Sekunden falsch. Aktiviere die automatische Zeiteinstellung und versuche es erneut."
         },
         "DesktopPairingNotificationToast": {
           "dismiss": "Schließen",
@@ -18889,10 +18618,6 @@
           "tailnetBadge": "Tailnet",
           "pairedTailnetBody": "{{deviceName}} hat sich über Tailnet verbunden.",
           "okay": "Okay"
-        },
-        "MobilePairingLocalPathSwitch": {
-          "label": "Lokale Verbindung",
-          "relayOnly": "Nur Relay: Beim Koppeln wird dieser Computer nicht für dein WLAN oder Tailscale-Netzwerk geöffnet."
         }
       },
       "gitlab": {
@@ -19366,7 +19091,7 @@
             "4795ac2d4a": "Beispielanfragen:",
             "53905bd076": "Entwicklungsvorschau: Das Terminal zur Skill-Einrichtung wird geöffnet.",
             "1da82af45b": "Bei der Agent Loft CLI besteht Handlungsbedarf",
-            "ce13a742d0": "`agent-loft` wurde in PATH registriert (das bisherige `orca` funktioniert weiterhin).",
+            "cliRegistered": "`agent-loft` wurde in PATH registriert.",
             "d1a86c7eb5": "Einstellungen öffnen, um die CLI-Einrichtung abzuschließen.",
             "cliInstallFailed": "Agent Loft CLI konnte nicht installiert werden.",
             "splitPrPrompt": "„Teile diesen PR auf zwei <term>Worktrees</term> auf und erstelle für jeden einen PR.“"
@@ -22028,8 +21753,7 @@
         },
         "PluginListRow": {
           "official": "Offiziell"
-        },
-        "PluginListGroup": {}
+        }
       },
       "terminalPane": {
         "useManualTerminalWorktreeParking": {
@@ -26185,9 +25909,6 @@
       },
       "mobile": {
         "remote": {
-          "localDescription": "Das Smartphone muss sich im selben Netzwerk oder Tailscale wie {{host}} befinden.",
-          "offline": "{{host}} ist offline. Verbindung zu {{host}} wiederherstellen, um ein Smartphone zu koppeln.",
-          "overview": "Dein Smartphone verbindet sich direkt mit {{host}}.",
           "pathGroup": "Wie das Smartphone {{host}} erreicht",
           "relayDescription": "Cloud-Kontofunktionen sind auf {{host}} im lokalen Agent Loft deaktiviert.",
           "relayNotEntitled": "Cloud-Kontofunktionen sind auf {{host}} im lokalen Agent Loft deaktiviert.",
@@ -26196,8 +25917,6 @@
           "signInHost": "{{host}} bei Agent Loft anmelden",
           "signInWaiting": "Anmeldung im Browser bestätigen. Bestätigungscode: {{code}}",
           "terminalFallback": "Bis dahin diesen Befehl in einem Terminal auf {{host}} ausführen:",
-          "title": "Smartphone mit {{host}} koppeln",
-          "updateRequired": "Agent Loft auf {{host}} aktualisieren, um von hier aus ein Smartphone zu koppeln.",
           "useRelay": "Relay verwenden"
         },
         "remoteHostDescription": "Terminals und Agenten auf {{host}} vom Smartphone aus steuern."
@@ -26212,7 +25931,6 @@
           "confirmCode": "Bestätige <userCode>{{code}}</userCode> in deinem Browser.",
           "signIn": "Anmelden",
           "signInAgain": "Erneut anmelden",
-          "mobileGroupHeader": "WSL-Hosts für direkten Smartphone-Zugriff anmelden.",
           "mobileSignedOutShort": "Abgemeldet",
           "mobileExpiredShort": "Anmeldung abgelaufen",
           "mobileUpdateFirstShort": "Zuerst Agent Loft aktualisieren",
@@ -34810,13 +34528,6 @@
   "loft": {
     "google": {
       "personalAppDomain": "Verwende die Startseite, die Datenschutzerklärung und die autorisierte Domain deiner eigenen App."
-    },
-    "mobile": {
-      "sidebar": "Schaltfläche für die lokale Kopplung anzeigen",
-      "sidebarDescription": "In der Seitenleiste eine Verknüpfung zum lokalen Koppeln von Geräten anzeigen."
-    },
-    "pairing": {
-      "directRoute": "In diesem Netzwerk ist keine direkte Verbindung möglich."
     }
   },
   "skills": {

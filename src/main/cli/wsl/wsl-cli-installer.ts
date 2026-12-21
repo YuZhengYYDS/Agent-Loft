@@ -25,10 +25,10 @@ import {
   type WslCliRun,
   type WslCliRunOptions
 } from './wsl-cli-status'
+import { legacyWslCommandPaths } from './wsl-cli-legacy-commands'
 
 const MANAGED_MARKER = getWslLauncherMarker()
 const BRIDGE_MANAGED_MARKER = getWslBridgeMarker()
-const LEGACY_WSL_COMMAND_NAME = 'orca'
 const WSL_COMMAND_TIMEOUT_MS = 10_000
 
 function normalizeManagedScriptContent(content: string): string {
@@ -177,16 +177,18 @@ export class WslCliInstaller {
       return { changed: true, managed: true, status: await this.install(status) }
     }
 
-    const legacyCommandPath = status.commandPath
-      ? `${getPosixDirname(status.commandPath)}/${LEGACY_WSL_COMMAND_NAME}`
-      : null
-    if (!legacyCommandPath || !this.distro) {
+    const legacyCommandPaths = status.commandPath
+      ? legacyWslCommandPaths(getPosixDirname(status.commandPath))
+      : []
+    if (legacyCommandPaths.length === 0 || !this.distro) {
       return { changed: false, managed: status.state === 'installed', status }
     }
 
-    const legacyContent = await this.readCommandFile(this.distro, legacyCommandPath)
-    const legacyManaged =
-      typeof legacyContent === 'string' && legacyContent.includes(MANAGED_MARKER)
+    let legacyManaged = false
+    for (const legacyCommandPath of legacyCommandPaths) {
+      const legacyContent = await this.readCommandFile(this.distro, legacyCommandPath)
+      legacyManaged ||= typeof legacyContent === 'string' && legacyContent.includes(MANAGED_MARKER)
+    }
     if (!legacyManaged) {
       return { changed: false, managed: status.state === 'installed', status }
     }
@@ -231,14 +233,18 @@ export class WslCliInstaller {
     if (!status.supported || !status.commandPath) {
       return status
     }
-    const legacyCommandPath = `${getPosixDirname(status.commandPath)}/${LEGACY_WSL_COMMAND_NAME}`
+    const legacyCommandPaths = legacyWslCommandPaths(getPosixDirname(status.commandPath))
     if (status.state === 'not_installed') {
       // A leftover managed legacy command would let startup reconciliation undo removal.
       await this.run(
         this.distro as string,
         [
           'set -eu',
-          buildManagedLegacyRemoveCommand(quotePosixShellDoubleQuotedApostrophe(legacyCommandPath))
+          ...legacyCommandPaths.map((legacyCommandPath) =>
+            buildManagedLegacyRemoveCommand(
+              quotePosixShellDoubleQuotedApostrophe(legacyCommandPath)
+            )
+          )
         ].join('\n')
       )
       return status
@@ -249,7 +255,7 @@ export class WslCliInstaller {
 
     await this.run(
       this.distro as string,
-      buildSafeRemoveCommand(status.commandPath, legacyCommandPath)
+      buildSafeRemoveCommand(status.commandPath, legacyCommandPaths)
     )
     return this.getStatus()
   }

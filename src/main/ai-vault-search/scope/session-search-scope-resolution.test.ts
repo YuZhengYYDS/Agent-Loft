@@ -74,3 +74,31 @@ describe('resolveSessionSearchScope folder workspaces', () => {
     })
   })
 })
+
+describe('resolveSessionSearchScope previous workspace folders', () => {
+  it('keeps sessions from a deleted workspace under an old workspace dir in the project scope', () => {
+    const storeCatalog = sessionSearchScopeCatalogFromStore(
+      {
+        getRepos: () => [{ id: 'repo-1', path: '/repos/app', kind: 'git' }],
+        getFolderWorkspaces: () => [],
+        getProjectGroups: () => [],
+        getProjects: () => [],
+        getProjectHostSetups: () => [],
+        getAllWorktreeMeta: () => ({}),
+        getSettings: () => ({
+          workspaceDir: '/new/workspaces',
+          nestWorkspaces: true,
+          workspaceDirHistory: [{ path: '/old/workspaces', nestWorkspaces: true }]
+        })
+      },
+      'local'
+    )
+    const scope = resolveSessionSearchScope(
+      { kind: 'project', projectKey: 'repo:repo-1' },
+      storeCatalog
+    )
+    expect(scope.kind === 'resolved' ? scope.paths : []).toEqual(
+      expect.arrayContaining(['/new/workspaces/app', '/old/workspaces/app'])
+    )
+  })
+})

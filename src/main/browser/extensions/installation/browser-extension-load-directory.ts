@@ -8,6 +8,9 @@ import { renameFileWithWindowsRetryAsync } from '../../../../shared/file-write/w
 import type { InstalledBrowserExtension } from '../../../../shared/browser/extensions/browser-extension-types'
 import {
   BROWSER_EXTENSION_CONTENT_SCRIPT_FILE,
+  BROWSER_EXTENSION_LEGACY_CONTENT_SCRIPT_FILE,
+  BROWSER_EXTENSION_LEGACY_ORIGINAL_WORKER_FILE,
+  BROWSER_EXTENSION_LEGACY_WORKER_SHIM_FILE,
   BROWSER_EXTENSION_LEGACY_WORKER_WRAPPER_FILE,
   BROWSER_EXTENSION_ORIGINAL_MANIFEST_FILE,
   BROWSER_EXTENSION_ORIGINAL_WORKER_FILE,
@@ -121,11 +124,50 @@ async function injectWorkerShim(
   }
   // Why the header decides: store folders are prepared in place on every run, so once the wrapper
   // holds the declared path, the moved file is the original and must never be replaced.
-  if (!isBrowserExtensionWorkerWrapper(source)) {
-    await writeAtomically(requireInside(directory, injection.movedWorkerPath), source)
-  }
+  await (isBrowserExtensionWorkerWrapper(source)
+    ? adoptLegacyMovedWorker(directory, injection)
+    : writeAtomically(requireInside(directory, injection.movedWorkerPath), source))
   if (!source.equals(Buffer.from(injection.wrapperSource))) {
     await writeAtomically(workerPath, injection.wrapperSource)
+  }
+}
+
+/** A 1.7.x wrapper left the extension's own worker under the old name; keep it as the original. */
+async function adoptLegacyMovedWorker(
+  directory: string,
+  injection: Extract<BrowserExtensionWorkerShimInjection, { type: 'classic' }>
+): Promise<void> {
+  const moved = requireInside(directory, injection.movedWorkerPath)
+  const movedSource = await readFile(moved).catch(() => null)
+  if (movedSource && !isBrowserExtensionWorkerWrapper(movedSource)) {
+    return
+  }
+  const legacy = requireInside(
+    directory,
+    posix.join(posix.dirname(injection.workerPath), BROWSER_EXTENSION_LEGACY_ORIGINAL_WORKER_FILE)
+  )
+  const legacySource = await readFile(legacy).catch(() => null)
+  if (legacySource && !isBrowserExtensionWorkerWrapper(legacySource)) {
+    await writeAtomically(moved, legacySource)
+    await rm(legacy, { force: true }).catch(() => undefined)
+    return
+  }
+  throw new Error(
+    `The extension's own background worker (${injection.movedWorkerPath}) was overwritten and cannot be recovered; remove the extension and add it again.`
+  )
+}
+
+/** Deletes the shim files a 1.7.x build wrote once their replacements are in place. */
+async function removeLegacyLoftFiles(directory: string): Promise<void> {
+  const names = [
+    BROWSER_EXTENSION_LEGACY_WORKER_SHIM_FILE,
+    BROWSER_EXTENSION_LEGACY_CONTENT_SCRIPT_FILE
+  ]
+  for (const name of names) {
+    const target = resolveInsideExtensionDirectory(directory, name)
+    if (target) {
+      await rm(target, { force: true }).catch(() => undefined)
+    }
   }
 }
 
@@ -187,7 +229,10 @@ const LOFT_ROOT_FILES = [
 const LOFT_GENERATED_FILE_NAMES = new Set([
   ...LOFT_ROOT_FILES,
   BROWSER_EXTENSION_ORIGINAL_WORKER_FILE,
-  BROWSER_EXTENSION_LEGACY_WORKER_WRAPPER_FILE
+  BROWSER_EXTENSION_LEGACY_WORKER_WRAPPER_FILE,
+  BROWSER_EXTENSION_LEGACY_WORKER_SHIM_FILE,
+  BROWSER_EXTENSION_LEGACY_CONTENT_SCRIPT_FILE,
+  BROWSER_EXTENSION_LEGACY_ORIGINAL_WORKER_FILE
 ])
 
 /**
@@ -293,6 +338,7 @@ async function prepare(
       readBrowserExtensionContentScript()
     )
   }
+  await removeLegacyLoftFiles(directory)
   // Why after writing them: privacy is decided by the private files' identity on disk.
   const manifestText = JSON.stringify(
     withPrivateFilesHiddenFromWebAccessibleResources(

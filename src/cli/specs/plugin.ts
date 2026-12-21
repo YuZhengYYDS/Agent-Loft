@@ -60,8 +60,8 @@ export const PLUGIN_AUTHORING_COMMAND_SPECS: CommandSpec[] = [
     positionalArgs: ['dir'],
     notes: [
       "Not sandboxed: this runs the plugin's code and tests on this machine with your user's full access, outside Agent Loft's plugin sandbox. Run it only on code you trust.",
-      'Runs every *.test.ts(x) (also .mts, .js, .jsx, .mjs) under the folder, skipping node_modules, .orca, dist and dot-folders. The folder defaults to the current one.',
-      "Uses Node's built-in test runner (node:test), or the plugin's own vitest when it has one in node_modules. No config: `orca` and `agent-loft/testing` resolve to the files this Agent Loft ships, and sources are transpiled and imported exactly as Agent Loft loads them.",
+      'Runs every *.test.ts(x) (also .mts, .js, .jsx, .mjs) under the folder, skipping node_modules, .agent-loft, dist and dot-folders. The folder defaults to the current one.',
+      "Uses Node's built-in test runner (node:test), or the plugin's own vitest when it has one in node_modules. No config: `agent-loft` and `agent-loft/testing` resolve to the files this Agent Loft ships, and sources are transpiled and imported exactly as Agent Loft loads them.",
       'Runs on the `node` on PATH when it is 20.6 or newer, else on the Node built into Agent Loft, so no Node install is needed. It does not reach the Agent Loft app.',
       "Exit code: the runner's (0 when every test passes). With --json the runner output goes to stderr and one result object to stdout."
     ],

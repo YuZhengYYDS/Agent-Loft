@@ -26,7 +26,7 @@ export type SessionSearchScopeStore = {
   })[]
   getAllWorktreeMeta(): Record<string, WorktreeMeta>
   getAllWorktreeMetaForHost?: (executionHostId: ExecutionHostId) => Record<string, WorktreeMeta>
-  getSettings(): Pick<GlobalSettings, 'workspaceDir' | 'nestWorkspaces'>
+  getSettings(): Pick<GlobalSettings, 'workspaceDir' | 'nestWorkspaces' | 'workspaceDirHistory'>
 }
 
 // The store includes other hosts’ paths; expose only the answering host’s registrations.
@@ -49,6 +49,10 @@ export function sessionSearchScopeCatalogFromStore(
       .getProjectHostSetups()
       .filter((setup) => normalizeExecutionHostId(setup.hostId) === executionHostId),
     worktreeMeta: readAllWorktreeMetaForHost(store, executionHostId),
-    settings: { workspaceDir: settings.workspaceDir, nestWorkspaces: settings.nestWorkspaces }
+    settings: {
+      workspaceDir: settings.workspaceDir,
+      nestWorkspaces: settings.nestWorkspaces,
+      workspaceDirHistory: settings.workspaceDirHistory
+    }
   }
 }

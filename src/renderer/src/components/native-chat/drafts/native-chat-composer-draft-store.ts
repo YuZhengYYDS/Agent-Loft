@@ -35,7 +35,7 @@ import {
   retainLaunchDraftSource
 } from './native-chat-launch-draft-source'
 
-import { nativeChatPastedTextToken } from '../paste/native-chat-pasted-text-reference'
+import { nativeChatTextHasPastedText } from '../paste/native-chat-pasted-text-reference'
 import {
   sameNativeChatComposerDraftDocument,
   sameNativeChatComposerDraftImages
@@ -143,7 +143,7 @@ export function updateNativeChatComposerDraft(
   const sourcePasted = change.pastedTextFiles ?? current.pastedTextFiles
   const pastedTextFiles = sourcePasted
     ? Object.fromEntries(
-        Object.entries(sourcePasted).filter(([id]) => text.includes(nativeChatPastedTextToken(id)))
+        Object.entries(sourcePasted).filter(([id]) => nativeChatTextHasPastedText(text, id))
       )
     : undefined
   const images = change.images ?? current.images

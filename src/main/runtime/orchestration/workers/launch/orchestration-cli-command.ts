@@ -8,7 +8,6 @@ import {
   getAppEnvironment,
   hasAppEnvironment
 } from '../../../../../shared/app-lifecycle/app-environment'
-import { skipsLinuxLoftCliRename } from '../../../../../shared/cli/orca-cli-command-name'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { TerminalAgent } from '../../../../../shared/agent-status/identity/terminal-agent'
 import {
@@ -17,62 +16,46 @@ import {
   structuredWorkerSession
 } from '../../terminal-authority/structured-sessions/structured-worker-authority'
 
-export type OrchestrationCliCommand = 'agent-loft' | 'orca' | 'orca-dev' | 'orca-ide'
+export type OrchestrationCliCommand = 'agent-loft' | 'orca-dev'
 
 /** Dev builds run the CLI as `orca-dev`; a packaged app, or a process with no app, must not advertise it. */
 export function runtimeOrchestrationCliCommand(): OrchestrationCliCommand | undefined {
   return hasAppEnvironment() && !getAppEnvironment().isPackaged() ? 'orca-dev' : undefined
 }
 
-function nativeHostOrchestrationCliCommand(
-  hostPlatform: NodeJS.Platform = process.platform,
-  skipLinuxRename: boolean = skipsLinuxLoftCliRename(false)
-): 'agent-loft' | 'orca-ide' {
-  // GNOME's screen reader installs `/usr/bin/orca` on Linux desktops; headless Linux servers use `agent-loft`.
-  return hostPlatform === 'linux' && !skipLinuxRename ? 'orca-ide' : 'agent-loft'
-}
-
 /** What a local, non-WSL terminal is told to run; a structured session is always one. */
 export function localOrchestrationCliCommand(
-  hostPlatform: NodeJS.Platform = process.platform,
-  skipLinuxRename?: boolean
+  _hostPlatform: NodeJS.Platform = process.platform
 ): OrchestrationCliCommand {
-  return (
-    runtimeOrchestrationCliCommand() ??
-    nativeHostOrchestrationCliCommand(hostPlatform, skipLinuxRename)
-  )
+  return runtimeOrchestrationCliCommand() ?? 'agent-loft'
 }
 
 export function resolveTerminalOrchestrationCliCommand(args: {
+  runtimeCliCommand?: OrchestrationCliCommand
+}): OrchestrationCliCommand {
+  return args.runtimeCliCommand ?? 'agent-loft'
+}
+
+/** Whether a terminal runs in WSL, not on the native Windows host. */
+export function isWslOrchestrationTerminal(args: {
   connectionId: string | null
   isWsl: boolean | null | undefined
   worktreeId: string
   /** Read only when nothing cheaper decides: it searches the project catalog. */
   getProjectRuntime?: () => ProjectExecutionRuntimeResolution | undefined
-  runtimeCliCommand?: OrchestrationCliCommand
-  hostPlatform?: NodeJS.Platform
-  skipLinuxRename?: boolean
-}): OrchestrationCliCommand {
+}): boolean {
   if (args.connectionId) {
-    return 'agent-loft'
+    return false
   }
-  if (args.runtimeCliCommand) {
-    return args.runtimeCliCommand
-  }
-  if (args.isWsl === true) {
-    return 'orca-ide'
-  }
-  const hostCliCommand = nativeHostOrchestrationCliCommand(args.hostPlatform, args.skipLinuxRename)
   if (args.isWsl !== null && args.isWsl !== undefined) {
-    return hostCliCommand
+    return args.isWsl
   }
   const projectRuntime = args.getProjectRuntime?.()
   if (projectRuntime?.status === 'resolved' && projectRuntime.runtime.kind === 'wsl') {
-    return 'orca-ide'
+    return true
   }
-
   const worktreePath = splitWorktreeIdForFilesystem(args.worktreeId)?.worktreePath
-  return worktreePath && isWslUncPath(worktreePath) ? 'orca-ide' : hostCliCommand
+  return Boolean(worktreePath && isWslUncPath(worktreePath))
 }
 
 export type OrchestrationCliTarget = {
@@ -195,23 +178,22 @@ export function resolveRuntimeTerminalOrchestrationCliTarget(
     getProjectRuntime: () => source.getProjectRuntime(pty)
   }
   const cliCommand = resolveTerminalOrchestrationCliCommand({
-    ...terminal,
     runtimeCliCommand: runtimeOrchestrationCliCommand()
   })
   const terminalAgent = pty.foregroundAgent ?? pty.launchAgent ?? pty.launchCommandAgent
+  // Why: a WSL pane cannot read the host's managed launcher path, so it stays on the plain setup.
+  const isWsl = !pty.connectionId && isWslOrchestrationTerminal(terminal)
   return {
     cliCommand,
     ...(pty.connectionId ||
-    (cliCommand === 'agent-loft' && hasAppEnvironment() && getAppEnvironment().getCliLauncherPath)
+    (!isWsl &&
+      cliCommand === 'agent-loft' &&
+      hasAppEnvironment() &&
+      getAppEnvironment().getCliLauncherPath)
       ? { managedTerminal: true }
       : {}),
-    // Native means this host, not SSH or WSL; dev builds name every pane orca-dev, so WSL is resolved without it.
-    runsOnNativeWindows:
-      process.platform === 'win32' &&
-      !pty.connectionId &&
-      (cliCommand === 'orca-dev'
-        ? resolveTerminalOrchestrationCliCommand(terminal)
-        : cliCommand) === 'agent-loft',
+    // Native means this host, not SSH or WSL.
+    runsOnNativeWindows: process.platform === 'win32' && !pty.connectionId && !isWsl,
     ...(terminalAgent
       ? { agent: terminalAgent, runsInAntigravity: terminalAgent === 'antigravity' }
       : {})

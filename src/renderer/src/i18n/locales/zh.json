@@ -9653,10 +9653,10 @@
           "installFailureConflictRemedy": "如果不再需要 {{value0}}，请将其移除后重新注册",
           "71e5d9feae": "在文件管理器中显示",
           "installDescription": {
-            "darwin": "在 /usr/local/bin 中注册 `agent-loft`（旧命令 `orca` 仍可使用）。",
-            "linux": "在 ~/.local/bin 中注册 `agent-loft`（旧命令 `orca-ide` 仍可使用）。",
+            "darwin": "在 /usr/local/bin 中注册 `agent-loft`。",
+            "linux": "在 ~/.local/bin 中注册 `agent-loft`。",
             "unsupported": "此平台暂不支持 CLI 注册。",
-            "win32": "在用户 PATH 中注册 `agent-loft`（旧命令 `orca` 仍可使用）。"
+            "win32": "在用户 PATH 中注册 `agent-loft`。"
           }
         },
         "CliSkillRuntimeSetup": {
@@ -10124,39 +10124,6 @@
           "d2d8632e0d": "手机模拟器",
           "b1e5af97e9": "启用手机模拟器",
           "fd698d2d47": "智能体手机模拟器控制"
-        },
-        "MobileNetworkInterfaceSection": {
-          "b2c384cfd6": "没有找到接口"
-        },
-        "MobilePane": {
-          "dd3cd78d04": "移动端配对（已禁用）",
-          "ee56f1c7e4": "当你离开手机应用程序时",
-          "3939fd062c": "撤销设备会立即断开连接",
-          "254a6d09e4": "配对",
-          "e778ecb209": "或者将此代码粘贴到手机应用程序中：",
-          "310924ad2c": "使用 Agent Loft 手机应用程序扫描此代码，每个代码都会创建一个唯一的设备 Token",
-          "870e1b5ca5": "撤销设备失败",
-          "2e3dd0bc29": "设备已撤销",
-          "711231348f": "复制配对码失败",
-          "e3c427e020": "生成二维码失败",
-          "d714614dbf": "刷新网络接口失败",
-          "ff865419dc": "30分钟后",
-          "d4ba07d914": "5分钟后",
-          "c474aa09d8": "1分钟后",
-          "aa1263e881": "保持手机尺寸(默认)",
-          "6436e56546": "用于手机配对的二维码",
-          "1b1b70279a": "尚未配对任何设备",
-          "1592afcc7a": "尚未配对任何设备，使用 Agent Loft 手机应用程序扫描二维码",
-          "pairingQrError": "本地版 Agent Loft 已禁用移动端配对功能。",
-          "pairingCodeReady": "配对码已就绪",
-          "copyPairingCode": "复制配对码",
-          "diagnosticsCopied": "诊断信息已复制",
-          "diagnosticsCopyFailed": "复制诊断信息失败",
-          "5e2c7a1f84": "当你在手机上使用终端时，Agent Loft 会将其缩小以适合你的手机屏幕，当你关闭应用程序或切换离开时，这可以控制它是保持手机大小（因此交互式 CLI 工具不会回流）还是将大小调整回桌面，你始终可以使用横幅上的“还原”或“全部还原”来手动调整大小",
-          "codeRefreshesAutomatically": "配对码会自动刷新。复制的配对码最多可使用 10 分钟",
-          "legacyEncryption": "使用旧版加密。请在此设备上更新 Agent Loft 应用",
-          "olderPairingMethod": "使用较旧的配对方式。请更新这部手机上的 Agent Loft 应用",
-          "5f539ff331": "配对设备"
         },
         "MobileSettingsPane": {
           "b5a2ed83ff": "Apple Store",
@@ -11285,7 +11252,7 @@
           "d8216eb22e": "这会删除 WSL shell 命令，Agent Loft 本身仍安装在 Windows 上",
           "e49688f67f": "在 WSL 中注册 `{{value0}}`？",
           "61ac55278e": "从 WSL 中删除“{{value0}}”？",
-          "7aa456a460": "在 WSL 内的 ~/.local/bin 中注册 `agent-loft`（旧命令 `orca-ide` 仍可使用）。",
+          "installDescription": "在 WSL 内的 ~/.local/bin 中注册 `agent-loft`。",
           "0307677bb9": "正在检查 WSL CLI 注册..."
         },
         "accounts": {
@@ -12385,71 +12352,7 @@
           },
           "pane": {
             "search": {
-              "dbccde3a60": "关闭",
-              "9e16be01d6": "背景",
-              "3a5e31e84b": "离开",
-              "8015fd9523": "保持",
-              "aa3f736042": "调整大小",
-              "356c31d6dc": "宽度",
-              "fadcbfdd99": "合身",
-              "ad08035c5f": "手机",
-              "6cd2bfdb0e": "恢复",
-              "b34ad5b3a7": "终端",
-              "6db86f445f": "移动端",
-              "707fc78052": "选择关闭应用程序或切换离开后，你在手机设备上查看的终端会发生什么情况",
-              "1e711aca11": "当你离开手机应用程序时",
-              "126afc5dbd": "远程",
-              "70f505f3c3": "局域网",
-              "1802188b5d": "无线上网",
-              "dd6e671aa9": "地址",
-              "1f70d63998": "ip",
-              "d0c89bc4a9": "覆盖",
-              "87711f4b8f": "VPN",
-              "16bff559a0": "尾网",
-              "c690e3ee38": "tailscale",
-              "a023683767": "界面",
-              "7b37c2e557": "网络",
-              "3190ef67a4": "选择用于手机配对的网络地址",
-              "7d01f93ec0": "已连接",
-              "5e8fda4d7f": "已配对",
-              "905c65a308": "撤销",
-              "82783d9b71": "设备",
-              "13419718b3": "管理配对的手机设备",
-              "2128a21096": "扫描",
-              "e518cbd61c": "一对",
-              "4a0c826f3d": "代码",
-              "3c1807a81a": "qr",
-              "7fb728fb2b": "通过扫描二维码来配对手机设备",
-              "cb018bcc07": "连接设备",
-              "1dcb1d1a11": "手机配对",
-              "a068d70f7b": "网络接口"
-            }
-          },
-          "settings": {
-            "search": {
-              "b730ff7049": "应用",
-              "8d4ba0ef09": "Beta",
-              "6bfa001752": "应用程序",
-              "a7eececc1d": "安卓",
-              "7e801801ac": "远程",
-              "0b7e585cb9": "扫描",
-              "59b1d75fd1": "代码",
-              "87816d1c59": "qr",
-              "cf2c93b479": "一对",
-              "f4ed142753": "手机",
-              "f213400800": "移动端",
-              "671eb4173c": "通过手机控制终端和智能体",
-              "ffd52a96e4": "移动端",
-              "682293cadf": "本地版 Agent Loft 已禁用移动端配对功能。",
-              "e4f4daea0e": "中继",
-              "5d5af8e041": "iPhone",
-              "74618577c7": "移动端",
-              "5e5b8878bf": "手机",
-              "5bff6a2ef0": "侧边栏",
-              "6cf5f54ce1": "按钮",
-              "648eeada79": "隐藏",
-              "ac79fe4a04": "显示",
-              "b305668a18": "移动端配对（已禁用）"
+              "5e8fda4d7f": "已配对"
             }
           }
         },
@@ -13742,29 +13645,14 @@
           "available": "可用",
           "reconnecting": "正在重新连接",
           "unavailable": "不可用",
-          "signIn": "登录以使用 Relay",
           "localDescription": "手机必须连接此 Wi‑Fi 或通过 Tailscale，无需账号",
           "pathGroup": "手机访问此电脑的方式",
           "anywhereTitle": "云端中继（已禁用）",
           "anywhereDescription": "手机可通过蜂窝网络或任意 Wi‑Fi 连接，仅 Relay 需要登录",
           "relayUnavailable": "本地版 Agent Loft 已禁用云端中继。",
-          "signInAgain": "重新登录",
           "localTitle": "局域网",
           "retrying": "正在重试",
-          "relayCell": "中继单元",
-          "relaySignInDetail": "将此桌面登录到 Agent Loft，并通过 Agent Loft 的服务器路由手机，LAN 无需账户"
-        },
-        "MobilePairingSetupSection": {
-          "title": "配对手机",
-          "regenerate": "重新生成",
-          "generate": "生成二维码",
-          "refresh": "刷新网络接口",
-          "overview": "本地版 Agent Loft 已禁用移动端配对功能。",
-          "step1Title": "连接方式",
-          "step2Title": "此电脑的地址",
-          "step2LocalDescription": "手机必须能通过 Tailscale 或 Wi‑Fi 访问此地址",
-          "step2RelayDescription": "选择手机在附近(同一 Wi‑Fi 或 Tailscale)时使用的地址，通常比 Relay 更快，外出时仍走 Relay",
-          "step2RelayDisclosure": "也可使用更快的本地连接"
+          "relayCell": "中继单元"
         },
         "MachineNameField": {
           "label": "机器名称",
@@ -13786,9 +13674,6 @@
           "howToUseDescription": "点击卡片即可复制提示词，安装技能后，请在关联 Linear 的工作区中使用",
           "manageConnectionHint": "可在此查看已连接的 Linear 工作区和 API 密钥：",
           "manageConnectionLink": "集成"
-        },
-        "MobileRelayBetaNotice": {
-          "notice": "本地版 Agent Loft 已禁用云端中继。"
         },
         "EditorFontFamilySetting": {
           "description": "文件编辑器和差异视图使用的字体，留空则跟随终端字体",
@@ -17632,143 +17517,11 @@
         }
       },
       "mobile": {
-        "MobileHero": {
-          "a8fb43cf1c": "继续",
-          "3f90dbd274": "完成",
-          "b622eba64d": "返回",
-          "65b3f2e8bc": "生成…",
-          "27735e5f4e": "配对二维码",
-          "010dddcf27": "复制配对码",
-          "4c1df4eba7": "无法扫描？",
-          "85067b9e06": "刷新网络接口",
-          "dfd2aa9d5d": "网络",
-          "3960f5c339": "第 2 步(共 2 步)",
-          "3241f3c26a": "安装二维码",
-          "aa97420ba4": "复制安装链接",
-          "ac1eb64952": "Android",
-          "711e6f4b47": "iOS",
-          "e75647ace0": "本地版 Agent Loft 已禁用移动端配对功能。",
-          "0d9b33299e": "下载应用",
-          "92ddfdfa1f": "第 1 步(共 2 步)",
-          "ff48d9d520": "与另一台设备配对",
-          "f9cbf4bb53": "撤销设备",
-          "34f878d04f": "撤销 {{value0}}",
-          "94829abdb1": "配对",
-          "266c18c105": "本地版 Agent Loft 已禁用移动端配对功能。",
-          "5410d55d79": "移动端配对（已禁用）",
-          "10d27b4cba": "开始使用",
-          "da1d5e5ed0": "可用于",
-          "ec0607bf66": "支持的手机平台",
-          "b4ccce5cb7": "从你的手机控制 Agent Loft，在你离开办公桌时，可以检查智能体、查看更改并启动任务",
-          "cd4e5e816f": "工作区就在你的口袋里",
-          "a6cffbbb0b": "生成代码",
-          "e59a252eca": "重新生成代码",
-          "d0b52871ce": "你的手机已配对",
-          "051978a785": "你的手机已配对",
-          "pairingQrError": "本地版 Agent Loft 已禁用移动端配对功能。",
-          "directAddressDisclosure": "本地连接",
-          "directAddressHint": "选择手机在附近(同一 Wi‑Fi 或 Tailscale)时使用的地址，通常比 Relay 更快，外出时仍走 Relay",
-          "noRelayCode": "没有可用的配对码",
-          "noPairingCode": "没有可用的配对码",
-          "qrSignInRequired": "登录以创建 Relay 配对码",
-          "qrRenderFailed": "无法渲染二维码 — 请复制下方代码",
-          "qrGeneratePrompt": "生成配对码以继续",
-          "pairingCodeReady": "配对码已就绪",
-          "pairThisMac": "配对此 Mac",
-          "pairThisPc": "配对此 PC",
-          "pairThisComputer": "配对此电脑",
-          "androidHelp": {
-            "guide": "安装指南"
-          },
-          "openAppAndScan": "本地版 Agent Loft 已禁用移动端配对功能。"
-        },
         "MobilePage": {
-          "e17393c6a3": "手机预览",
-          "baea63c445": "复制链接失败",
-          "fad833de8d": "安装链接已复制",
           "6a66e38943": "复制配对码失败",
           "3c1f7168bb": "配对码已复制",
-          "4c8bd11c1a": "生成配对码失败",
-          "4e1eb5d55c": "撤销设备失败",
-          "255372e6e8": "设备已撤销",
           "diagnosticsCopied": "诊断信息已复制",
           "diagnosticsCopyFailed": "复制诊断信息失败"
-        },
-        "MobilePageToolbar": {
-          "ad2284a9e2": "关闭 · Esc",
-          "9883b58693": "移动端配对（已禁用）",
-          "fb5f28330e": "在侧边栏中显示",
-          "c669abcf8f": "从侧边栏隐藏",
-          "e1c7b4a92d": "在设置 > 移动端中配置",
-          "f3d8e5b71a": "将快捷方式添加回左侧边栏"
-        },
-        "PhoneCarousel": {
-          "96d651cb87": "终端会话",
-          "93217b41c1": "工作树列表",
-          "89c7713645": "移动端配对（已禁用）"
-        },
-        "mobile": {
-          "platform": {
-            "copy": {
-              "downloadApk": "下载 APK",
-              "openAppStore": "打开 App Store"
-            }
-          }
-        },
-        "slides": {
-          "HomeSlide": {
-            "a4c3f7b7aa": "任务",
-            "cf3f98fa3f": "已断开连接",
-            "19c212e25e": "MacBook Pro",
-            "2f1a1d10c4": "桌面设备",
-            "af761a0c0d": "设置",
-            "5d94e8ddcc": "Agent Loft",
-            "dc1f3f5535": "继续工作",
-            "c2a0215163": "等待输入",
-            "0c14dac908": "2 分钟",
-            "609517273b": "工作中",
-            "005afbad3d": "刚刚",
-            "04a94cadee": "40 个工作树 · 5 个活跃",
-            "b5308d5e2c": "M1 Mini",
-            "aefd110ea5": "配对桌面设备",
-            "d08ee9c466": "新工作区",
-            "aa44b4a6b2": "浏览议题和评审",
-            "eda5c8d01b": "自动化",
-            "cd2ad5b641": "安排智能体工作并查看运行记录"
-          },
-          "TerminalSlide": {
-            "0bb39f8fe6": "发送",
-            "69334b4b10": "语音输入",
-            "29f2d13839": "输入命令…",
-            "fa22927f13": "Paste",
-            "985373052e": "切换到手机模式",
-            "606aa93192": "文件",
-            "94febb0976": "源代码管理",
-            "8d6516312d": "2 个终端 · Claude 活跃",
-            "8fd998acd3": "返回"
-          },
-          "WorktreeListSlide": {
-            "357a519567": "活跃",
-            "79a24ff530": "已固定",
-            "22971156df": "仓库",
-            "17f9e0d226": "最近",
-            "0e3e809a4b": "筛选",
-            "b4271864bd": "MacBook Pro",
-            "cefd048225": "返回",
-            "previewAwaitingPermission": "等待权限 · sudo apt install",
-            "previewInvestigatingQueue": "claude · 正在排查 macOS 通知队列…",
-            "previewRefactorMock": "claude · 正在重构 v3 mock 以使用真实页面…"
-          }
-        },
-        "CustomNetworkAddressDialog": {
-          "title": "自定义网络地址",
-          "description": "公布一个手机可访问的地址，例如 Tailscale 主机名、IP 地址或反向代理 URL",
-          "label": "地址",
-          "placeholder": "home.example.com:8443 或 https://example.com/agent-loft",
-          "hint": "请输入 IPv4/IPv6 地址、主机名或完整的 HTTP(S)/WebSocket URL，端口可选",
-          "cancel": "取消",
-          "use": "使用地址",
-          "confirmationError": "此地址无法生成可扫描的配对码，请检查地址后重试"
         },
         "NetworkInterfacePicker": {
           "trigger-label": "要公布的网络地址",
@@ -17786,34 +17539,10 @@
           "public-description": "本地版 Agent Loft 已禁用移动端配对功能。",
           "missing-description": "Windows 可能会阻止配对服务器，请为此 Agent Loft 应用和专用网络上的 TCP 端口 {{port}} 添加规则",
           "open-settings": "打开网络设置",
-          "waiting": "正在等待 Windows…",
-          "allow": "允许手机连接",
           "repair-unverified": "无法验证 Windows 防火墙访问权限",
           "blocked-title": "移动端配对（已禁用）",
           "blocked-description": "现有的入站阻止规则可能会覆盖配对例外，修复将移除此 Agent Loft 应用的冲突 TCP 规则，然后在专用网络上允许端口 {{port}}",
-          "repair": "修复防火墙访问权限",
           "relay-note": "本地版 Agent Loft 已禁用云端中继。"
-        },
-        "MobileRelayMintFailureNotice": {
-          "retryingTitle": "云端中继（已禁用）",
-          "unavailableTitle": "本地版 Agent Loft 已禁用云端中继。",
-          "title": "无法创建 Relay 配对码",
-          "retryingBody": "正在创建新配对码，远程连接时可能需要一点时间",
-          "unavailableBody": "使用 LAN 通过 Tailscale 或同一 Wi‑Fi 配对",
-          "body": "请重试，或使用 LAN 通过 Tailscale 或同一 Wi‑Fi 配对",
-          "useLan": "使用 LAN",
-          "retrying": "正在重试…",
-          "retry": "重试 Relay",
-          "copyDiagnostics": "复制诊断信息",
-          "reconnectTitle": "本地版 Agent Loft 已禁用云端账户功能。",
-          "reconnectBody": "本地版 Agent Loft 已禁用云端中继。",
-          "notEntitledTitle": "本地版 Agent Loft 已禁用云端中继。",
-          "rateLimitedBody": "本地版 Agent Loft 已禁用云端中继。",
-          "signInTitle": "本地版 Agent Loft 已禁用云端中继。",
-          "signInBody": "本地版 Agent Loft 已禁用云端中继。"
-        },
-        "relayClockSkewMessage": {
-          "message": "你的电脑时钟偏差约 {{seconds}} 秒。请开启自动设置时间，然后重试"
         },
         "DesktopPairingNotificationToast": {
           "dismiss": "关闭",
@@ -17841,10 +17570,6 @@
           "tailnetBadge": "Tailnet",
           "pairedTailnetBody": "{{deviceName}} 已通过 Tailnet 连接。",
           "okay": "知道了"
-        },
-        "MobilePairingLocalPathSwitch": {
-          "label": "本地连接",
-          "relayOnly": "仅使用 Relay：配对时不会向你的 Wi‑Fi 或 Tailscale 网络开放此电脑。"
         }
       },
       "gitlab": {
@@ -18318,7 +18043,7 @@
             "4795ac2d4a": "尝试询问：",
             "53905bd076": "开发预览：打开技能设置终端",
             "1da82af45b": "Agent Loft CLI 需要注意",
-            "ce13a742d0": "已在 PATH 中注册 `agent-loft`（旧命令 `orca` 仍可使用）。",
+            "cliRegistered": "已在 PATH 中注册 `agent-loft`。",
             "d1a86c7eb5": "打开“设置”以完成 CLI 设置",
             "cliInstallFailed": "无法安装 Agent Loft CLI",
             "splitPrPrompt": "“将此 PR 拆分到两个<term>工作树</term>，并分别创建 PR”"
@@ -20972,7 +20697,6 @@
           "clearSearch": "清除搜索",
           "notInstalled": "未安装"
         },
-        "PluginListGroup": {},
         "PluginListRow": {
           "official": "官方"
         }
@@ -25148,9 +24872,6 @@
       },
       "mobile": {
         "remote": {
-          "localDescription": "手机必须与 {{host}} 处于同一网络或 Tailscale 中。",
-          "offline": "{{host}} 已离线。请重新连接到 {{host}} 以配对手机。",
-          "overview": "你的手机会直接连接到 {{host}}。",
           "pathGroup": "手机连接 {{host}} 的方式",
           "relayDescription": "本地版 Agent Loft 已禁用 {{host}} 上的云端账户功能。",
           "relayNotEntitled": "本地版 Agent Loft 已禁用 {{host}} 上的云端账户功能。",
@@ -25159,8 +24880,6 @@
           "signInHost": "为 {{host}} 登录 Agent Loft",
           "signInWaiting": "请在浏览器中批准登录。确认码：{{code}}",
           "terminalFallback": "在此之前，请在 {{host}} 的终端中运行此命令：",
-          "title": "将手机配对到 {{host}}",
-          "updateRequired": "请先更新 {{host}} 上的 Agent Loft，再从此处配对手机。",
           "useRelay": "使用 Relay"
         },
         "remoteHostDescription": "通过手机控制 {{host}} 上的终端和智能体。"
@@ -25175,7 +24894,6 @@
           "confirmCode": "请在浏览器中确认 <userCode>{{code}}</userCode>。",
           "signIn": "登录",
           "signInAgain": "重新登录",
-          "mobileGroupHeader": "登录 WSL 主机以启用手机直连。",
           "mobileSignedOutShort": "已退出登录",
           "mobileExpiredShort": "登录已过期",
           "mobileUpdateFirstShort": "请先更新 Agent Loft",
@@ -34827,13 +34545,6 @@
   "loft": {
     "google": {
       "personalAppDomain": "请使用你自己的应用首页、隐私政策和已获授权的域名。"
-    },
-    "mobile": {
-      "sidebar": "显示本地配对按钮",
-      "sidebarDescription": "在侧边栏中显示本地设备配对的快捷入口。"
-    },
-    "pairing": {
-      "directRoute": "当前网络没有可用的直连路径。"
     }
   },
   "skills": {

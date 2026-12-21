@@ -25,7 +25,7 @@ function writeAppImageServeLauncher(context) {
   const routing = `
 # Chromium zygotes cannot be reaped after main execs into the CLI; enter Node before Chromium starts.
 if [ "\${1-}" = serve ] ; then
-  AGENT_LOFT_CLI_HANDOFF="\${AGENT_LOFT_CLI_COMMAND:-}" exec "$APPDIR/resources/bin/orca-ide" "$@"
+  AGENT_LOFT_CLI_HANDOFF="\${AGENT_LOFT_CLI_COMMAND:-}" exec "$APPDIR/resources/bin/agent-loft" "$@"
 fi
 `
   // The static AppImage builder copies appOutDir over its generated stage launcher.

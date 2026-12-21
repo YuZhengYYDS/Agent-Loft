@@ -1,4 +1,5 @@
 import { managedWindowsCliSetup } from '../../../../../shared/orchestration/workers/dispatch-brief-pointer'
+import { LOFT_CLI_LAUNCHER_DIR_NAME } from '../../../../../shared/cli/orca-cli-command-name'
 import { LOFT_CLI_SHELL_LAUNCHER } from '../../../../../shared/cli/orca-cli-display-command'
 import type { WorkerSelection } from '../../../../../shared/orchestration/workers/worker-settings'
 import type { OrchestrationCliCommand } from './orchestration-cli-command'
@@ -7,6 +8,7 @@ import type { RuntimeAgentPromptWriteOptions } from '../../../terminal/input/age
 import { LOFT_DISPATCH_PROMPT_LEAD_LINE } from '../../../../../shared/orchestration/workers/loft-dispatch-status-prompt'
 import { hasSessionAddressPrefix } from '../../../../../shared/agent-session/identity/loft-session-address-prefix'
 import {
+  LEGACY_CLI_COMMAND,
   LEGACY_DOT_DIR,
   LEGACY_MACHINE_DIR_PREFIX,
   LEGACY_PANE_ENV_NAMES
@@ -27,7 +29,6 @@ export type PreambleParams = {
   coordinatedFrom?: string
   workerHandle: string
   devMode?: boolean
-  // Packaged Linux desktops and WSL use orca-ide; other hosts retain their existing launcher.
   cliCommand?: OrchestrationCliCommand
   // Codex's Windows sandbox account cannot read Agent Loft's install there (#49301).
   runsOnNativeWindows?: boolean
@@ -139,12 +140,13 @@ const managedCliSetup = [
   'fi',
   // 1.8.0 host servers serve from the new data roots; older ones from the 1.7.x names.
   `case "$data" in "$HOME/${LOFT_DOT_DIR}"|"$HOME/${LOFT_MACHINE_DIR_PREFIX}"${'[a-f0-9]'.repeat(8)}|"$HOME/${LEGACY_DOT_DIR}"|"$HOME/${LEGACY_MACHINE_DIR_PREFIX}"${'[a-f0-9]'.repeat(8)}) ;; *) exit 127 ;; esac`,
-  'bin="$data/cli/bin"',
-  '[ ! -L "$data" ] && [ ! -L "$data/cli" ] && [ ! -L "$bin" ] || exit 127',
-  '[ "$dir" = "$bin" ] || exit 127',
-  'case "$cmd" in "$bin/orca"|"$bin/agent-loft") ;; *) exit 127 ;; esac',
-  'if [ -e "$bin/agent-loft" ] || [ -L "$bin/agent-loft" ]; then',
-  '  AGENT_LOFT_CLI_COMMAND="$bin/agent-loft"',
+  `bin="$data/cli/${LOFT_CLI_LAUNCHER_DIR_NAME}" old="$data/cli/bin"`,
+  '[ ! -L "$data" ] && [ ! -L "$data/cli" ] && [ ! -L "$bin" ] && [ ! -L "$old" ] || exit 127',
+  // A pane started by 1.7.x names the old folder; it keeps working there until 1.9.0.
+  `case "$dir" in "$bin"|"$old") ;; *) exit 127 ;; esac`,
+  `case "$cmd" in "$dir/${LEGACY_CLI_COMMAND}"|"$dir/agent-loft") ;; *) exit 127 ;; esac`,
+  'if [ -e "$dir/agent-loft" ] || [ -L "$dir/agent-loft" ]; then',
+  '  AGENT_LOFT_CLI_COMMAND="$dir/agent-loft"',
   'else',
   '  AGENT_LOFT_CLI_COMMAND="$cmd"',
   'fi',

@@ -9,33 +9,10 @@ afterEach(() => {
 })
 
 describe('resolvePackagedWindowsCompatibilityCommand', () => {
-  it('accepts the packaged launcher path a shared tool process publishes', () => {
+  it('names agent-loft even for a surviving 1.7.x pane that still publishes the removed launcher', () => {
     vi.stubEnv('AGENT_LOFT_WINDOWS_PACKAGED_CLI_LAUNCHER', '1')
-    vi.stubEnv(
-      'AGENT_LOFT_CLI_COMMAND',
-      'C:\\Users\\alice\\AppData\\Local\\Programs\\orca\\resources\\bin\\orca.exe'
-    )
-    expect(resolvePackagedWindowsCompatibilityCommand()).toBe('orca')
-  })
-
-  it('accepts a POSIX orca-ide path', () => {
-    vi.stubEnv('AGENT_LOFT_WINDOWS_PACKAGED_CLI_LAUNCHER', '1')
-    vi.stubEnv('AGENT_LOFT_CLI_COMMAND', '/opt/stably-loft/orca-ide')
-    expect(resolvePackagedWindowsCompatibilityCommand()).toBe('orca-ide')
-  })
-
-  it('accepts mixed-case Windows executable basenames', () => {
-    vi.stubEnv('AGENT_LOFT_WINDOWS_PACKAGED_CLI_LAUNCHER', '1')
-    vi.stubEnv('AGENT_LOFT_CLI_COMMAND', 'C:\\Program Files\\Orca\\resources\\bin\\Orca.exe')
-    expect(resolvePackagedWindowsCompatibilityCommand()).toBe('orca')
-  })
-
-  it('still refuses anything that is not the Agent Loft launcher', () => {
-    vi.stubEnv('AGENT_LOFT_WINDOWS_PACKAGED_CLI_LAUNCHER', '1')
-    vi.stubEnv('AGENT_LOFT_CLI_COMMAND', 'C:\\Tools\\orca-dev.exe')
-    expect(() => resolvePackagedWindowsCompatibilityCommand()).toThrow(
-      'did not provide a valid resume command'
-    )
+    vi.stubEnv('AGENT_LOFT_CLI_COMMAND', 'C:\\Program Files\\Agent Loft\\resources\\bin\\orca.exe')
+    expect(resolvePackagedWindowsCompatibilityCommand()).toBe('agent-loft')
   })
 })
 

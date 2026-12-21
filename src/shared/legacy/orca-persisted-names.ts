@@ -557,6 +557,10 @@ export const LEGACY_APPROVAL_ENFORCEMENT = 'orca'
 export const LEGACY_CLI_COMMAND = 'orca'
 export const LEGACY_IDE_CLI_COMMAND = 'orca-ide'
 export const LEGACY_DEV_CLI_COMMAND = 'orca-dev'
+/** The second line of the `orca` dispatcher 1.7.x serve wrote to ~/.local/bin on Linux. */
+export const LEGACY_BARE_DISPATCHER_MARKER = '# orca-serve-bare-orca-dispatcher'
+/** The shell launcher bot prompts wrote up to 1.6.5 (transcripts still hold it). */
+export const LEGACY_CLI_SHELL_LAUNCHER = '"${AGENT_LOFT_CLI_COMMAND:-orca}"'
 
 // --- Wire names of relays already running on remote hosts --------------------------------------
 // src/main/ssh/legacy-relay talks only to relay.js processes Orca <=1.4.224 started; no version
@@ -857,5 +861,36 @@ export const LEGACY_SERVER_TEMPLATE_DIR = 'orcad-template'
 
 /** Non-matching relay request method kept as the launch-note keep anchor so a relay a 1.7.x desktop left running keeps an equal keep spec. */
 export const LEGACY_CODEX_LAUNCH_NOTE_KEEP_ANCHOR = 'orca/launch-note'
-/** Bundled shim script name; the file is renamed with the native names in M11b. */
+/** Prefix of the fish `fish_history` session (`<prefix><worktree hash>`) a 1.7.x build named its history files by. */
+export const LEGACY_FISH_HISTORY_SESSION_PREFIX = 'orca_'
+/** File prefix of the global Codex rules a 1.7.x build copied into a managed home. */
+export const LEGACY_CODEX_GLOBAL_RULE_COPY_PREFIX = '_orca-global-'
+/** Pi extension files a 1.7.x build wrote into the profile; a 1.8.0 launch deletes them. */
+export const LEGACY_PI_BOT_TOOLS_EXTENSION_FILE = 'orca-bot-tools.ts'
+export const LEGACY_PI_BACKGROUND_WORK_BRIDGE_FILE = 'orca-background-work.ts'
+/** Folder under the git dir where a 1.7.x build wrote `setup-runner.{sh,cmd}`. */
+export const LEGACY_SETUP_RUNNER_DIR = 'orca'
+/** Marker comments 1.7.x wrote into a Codex config.toml; 1.8.0 still reads and strips them. */
+export const LEGACY_CODEX_GUEST_CARRY_FORWARD_MARKER =
+  '# orca: tab edit kept from before the update'
+export const LEGACY_CODEX_DAEMON_OVERRIDE_MARKER =
+  '# orca: CODEX_HOME too long for the daemon socket'
+export const LEGACY_CODEX_SHARED_SQLITE_HOME_MARKER = '# orca: Codex history shared across accounts'
+/** Worker shim a 1.7.x build wrote into an extension copy; 1.8.0 replaces it. */
 export const LEGACY_BROWSER_EXTENSION_WORKER_SHIM_FILE = 'orca-extension-api.js'
+/** Folder 1.7.x Linux terminals pinned launcher files in; kept for panes that survive a handover. */
+export const LEGACY_LINUX_CLI_SHIM_DIR = 'linux-orca-cli-shim'
+/** Content script a 1.7.x build wrote into an extension copy; 1.8.0 replaces it. */
+export const LEGACY_BROWSER_EXTENSION_CONTENT_SCRIPT_FILE = 'orca-content-script-api.js'
+/** A classic worker's own script, moved aside by a 1.7.x build's wrapper. */
+export const LEGACY_BROWSER_EXTENSION_ORIGINAL_WORKER_FILE = 'orca-original-worker.js'
+
+/** First bytes of the classic worker wrapper a 1.7.x build wrote over an extension's declared worker. */
+export const LEGACY_BROWSER_EXTENSION_WORKER_WRAPPER_HEADER = '// Written by Orca:'
+
+/** Scheme of the pasted-text token a 1.7.x build saved in chat drafts. */
+export const LEGACY_PASTED_TEXT_SCHEME = 'orca-paste'
+/** Marker a 1.7.x build saved in Slack mention links and transcripts. */
+export const LEGACY_SLACK_MENTION_HREF = 'orca-mention:'
+/** Owner name a 1.7.x build put in its `# <owner>: ...` comments in Codex config.toml. */
+export const LEGACY_CODEX_CONFIG_MARKER_OWNER = 'orca'

@@ -21,14 +21,14 @@ describe.skipIf(process.platform === 'win32').each(['darwin', 'linux'])(
       const mac = platform === 'darwin'
       const app = join(home, 'Orca.app', 'Contents')
       const resources = join(app, mac ? 'Resources' : 'resources')
-      const name = mac ? 'orca' : 'orca-ide'
+      const name = 'agent-loft'
       const launcher = join(resources, 'bin', name)
       const electron = join(app, mac ? 'MacOS/Orca' : 'orca-ide')
       const metadata = join(resources, 'app.asar.unpacked/out/package.json')
       for (const file of [launcher, electron, metadata]) {
         mkdirSync(dirname(file), { recursive: true })
       }
-      copyFileSync(`resources/${platform}/bin/${name}`, launcher)
+      copyFileSync(`resources/${platform}/bin/${mac ? 'loft' : name}`, launcher)
       writeFileSync(electron, '#!/bin/sh\necho electron\n', { mode: 0o755 })
       writeFileSync(metadata, '{"version":"1.2.3"}\n')
       const custom = join(home, 'custom profile')

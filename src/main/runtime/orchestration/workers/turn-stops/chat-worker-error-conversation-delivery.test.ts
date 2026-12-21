@@ -108,7 +108,7 @@ async function workerErrorMail(
     mailboxHandle: `run:${run.id}`,
     dispatchId: null,
     message,
-    cliCommand: 'orca',
+    cliCommand: 'agent-loft',
     senderSnapshot: () => ({ name: 'worker', agent: null }),
     followUp: undefined,
     sessionId: link.sessionId,

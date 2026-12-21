@@ -31,6 +31,28 @@ export const OLD_PLUGIN_FRAME_GLOBAL_MESSAGE = oldPluginApiMessage(
   `window.${PLUGIN_FRAME_GLOBAL}`
 )
 
+export const OLD_PLUGIN_ENVELOPE_MESSAGE = oldPluginApiMessage(
+  `message { ${LEGACY_PLUGIN_SDK_NAME}: 1 }`,
+  `window.${PLUGIN_FRAME_GLOBAL}, which sends { ${PLUGIN_FRAME_GLOBAL}: 1 }`
+)
+
+/** A frame posted the <=1.7.x envelope key itself instead of going through `window.loft`. */
+export function usesOldPluginEnvelope(data: unknown): boolean {
+  return (
+    isRecord(data) &&
+    Object.hasOwn(data, LEGACY_PLUGIN_SDK_NAME) &&
+    !Object.hasOwn(data, PLUGIN_FRAME_GLOBAL)
+  )
+}
+
+/** The reply an old frame can read: the same message under its own envelope key. */
+export function inOldPluginEnvelope<T extends { loft: number }>(
+  message: T
+): Record<string, unknown> {
+  const { loft, ...rest } = message
+  return { [LEGACY_PLUGIN_SDK_NAME]: loft, ...rest }
+}
+
 export const isPluginModuleSpecifier = (specifier: string): boolean =>
   specifier === PLUGIN_MODULE || specifier.startsWith(`${PLUGIN_MODULE}/`)
 

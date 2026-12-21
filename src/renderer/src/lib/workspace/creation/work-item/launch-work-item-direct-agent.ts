@@ -34,8 +34,7 @@ export function buildDirectWorkItemAgentStartupPlan(args: {
   launchPlatform: NodeJS.Platform
   /** Unset keeps the platform default: PowerShell on win32, POSIX elsewhere. */
   shell?: AgentStartupShell
-  /** Why: SSH remotes deploy the CLI shim as plain `orca`, so the Linux-only
-   * `orca-ide` rename must not be applied for remote launches. */
+  /** Whether the launch targets an SSH remote, which picks remote-safe agent defaults. */
   isRemote?: boolean
 }): {
   startupPlan: AgentStartupPlan | null

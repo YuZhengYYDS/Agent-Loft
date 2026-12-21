@@ -268,7 +268,7 @@ function renderHostApi(sources, { frame, worker }) {
         '',
         ...sources.themeTokens.pluginFrameThemeVariables().map(({ variable, paints }) => {
           // Name the frame's own variables, not the app theme tokens behind them.
-          const role = brandProse(paints.replace(/`--([\w-]+)`/g, '`--orca-$1`'))
+          const role = brandProse(paints.replace(/`--([\w-]+)`/g, '`--loft-$1`'))
           return `- ${code(variable)}${role ? `: ${role}` : ''}`
         }),
         ''

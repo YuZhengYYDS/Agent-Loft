@@ -21,6 +21,7 @@ const DEFAULTS_MISSING_STATUS = 1
 
 export type PressAndHoldDecision =
   | 'not-macos'
+  | 'skipped-e2e'
   | 'already-decided'
   | 'foreign-bundle'
   | 'probe-failed'
@@ -129,6 +130,11 @@ function parseRecord(raw: string): PressAndHoldRecord | null {
 export function ensureMacPressAndHoldDefault(host: PressAndHoldHost): PressAndHoldDecision {
   if (host.platform !== 'darwin') {
     return 'not-macos'
+  }
+
+  // A disposable Electron profile still shares the app's macOS preferences domain.
+  if (process.env.AGENT_LOFT_E2E_USER_DATA_DIR !== undefined) {
+    return 'skipped-e2e'
   }
 
   const previous = host.readRecord()

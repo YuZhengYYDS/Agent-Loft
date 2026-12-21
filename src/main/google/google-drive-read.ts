@@ -110,8 +110,8 @@ async function fileText(
   }
   throw new GoogleToolError(
     file.mimeType === FOLDER_TYPE
-      ? 'That is a folder. `orca drive list <folder>` shows what is in it.'
-      : `Agent Loft can't show a ${file.mimeType} file as text. Save it with \`orca drive read ${link ? `"${link}"` : file.id} --download\`.`
+      ? 'That is a folder. `agent-loft drive list <folder>` shows what is in it.'
+      : `Agent Loft can't show a ${file.mimeType} file as text. Save it with \`agent-loft drive read ${link ? `"${link}"` : file.id} --download\`.`
   )
 }
 

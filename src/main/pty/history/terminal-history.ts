@@ -3,13 +3,16 @@ import { mkdirSync, existsSync, readFileSync, statSync, writeFileSync } from 'no
 import { readFile, stat } from 'node:fs/promises'
 import {
   dropInheritedLoftFishHistory,
+  adoptLegacyFishHistoryFile,
   fishHistorySessionName,
+  legacyFishHistorySessionName,
   isSafeFishHistorySession,
   resolveFishHistoryDir
 } from './fish-history-session'
 import { dropInheritedLoftHistFile } from './worktree-history-file-path'
 import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
 import { toLinuxPath } from '../../../shared/file-access/wsl-paths'
+import { adoptLegacyWslFishHistory } from '../../wsl/history/wsl-fish-history-cleanup'
 import { getHistoryRoot, getHistoryRootWsl } from './terminal-history-paths'
 import { hashWorktreeId } from './terminal-history-id'
 
@@ -149,9 +152,11 @@ function parseHistoryMeta(dir: string, contents: string): HistoryDirMeta | null 
     }
     const record = raw as Record<string, unknown>
     // Do not let tampered metadata steer deletion to another session.
-    const expectedFishSession = fishHistorySessionName(basename(dir).split('.')[0])
+    const worktreeHash = basename(dir).split('.')[0]
     const fishSession =
-      isSafeFishHistorySession(record.fishSession) && record.fishSession === expectedFishSession
+      isSafeFishHistorySession(record.fishSession) &&
+      (record.fishSession === fishHistorySessionName(worktreeHash) ||
+        record.fishSession === legacyFishHistorySessionName(worktreeHash))
         ? record.fishSession
         : undefined
     const fishHistoryDir =
@@ -241,7 +246,11 @@ export function injectHistoryEnv(
     // Fish history lives outside histDir; metadata links it to this worktree.
     const session = fishHistorySessionName(worktreeHash)
     // The PTY's spawn environment determines fish's data directory.
-    writeMetaFile(histDir, worktreeId, { session, historyDir: resolveFishHistoryDir(spawnEnv) })
+    const fishDir = resolveFishHistoryDir(spawnEnv)
+    if (!wslDistro) {
+      adoptLegacyFishHistoryFile(worktreeHash, fishDir)
+    }
+    writeMetaFile(histDir, worktreeId, { session, historyDir: fishDir })
     spawnEnv.fish_history = session
     result.fishSession = session
     result.historyDir = histDir
@@ -278,6 +287,8 @@ export function injectWslFishHistoryEnv(
     return null
   }
   const session = fishHistorySessionName(worktreeHash)
+  // Off the launch path: a merge that lands after fish starts is picked up when fish next syncs its history.
+  void adoptLegacyWslFishHistory(wslDistro, worktreeHash)
   // Omit host historyDir: WSL cleanup must resolve the fish data path inside its distro.
   writeMetaFile(historyDir, worktreeId, { session })
   spawnEnv.fish_history = session

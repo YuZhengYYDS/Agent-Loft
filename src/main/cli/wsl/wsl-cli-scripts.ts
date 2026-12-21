@@ -237,7 +237,7 @@ function bridgeLines(lines: readonly string[]): string {
 
 export function getBridgePathFromCommandPath(commandPath: string): string {
   // Current and legacy command names share one bridge under ~/.local/share/agent-loft.
-  return `${commandPath.replace(/\/\.local\/bin\/(?:orca|orca-ide)$/, `/${LOFT_WSL_DATA_DIR}`)}/${LEGACY_WSL_BRIDGE_SCRIPT_FILE}`
+  return `${commandPath.replace(/\/\.local\/bin\/(?:agent-loft|orca|orca-ide)$/, `/${LOFT_WSL_DATA_DIR}`)}/${LEGACY_WSL_BRIDGE_SCRIPT_FILE}`
 }
 
 export function buildSafeReplaceGuard(path: string, managedMarker: string): string {
@@ -270,7 +270,10 @@ export function buildManagedLegacyRemoveCommand(quotedLegacyCommandPath: string)
   return `if [ ! -L ${quotedLegacyCommandPath} ] && [ -f ${quotedLegacyCommandPath} ] && grep -Fq ${quotePosixShellDoubleQuotedApostrophe(MANAGED_MARKER)} ${quotedLegacyCommandPath}; then rm -f ${quotedLegacyCommandPath}; fi`
 }
 
-export function buildSafeRemoveCommand(commandPath: string, legacyCommandPath?: string): string {
+export function buildSafeRemoveCommand(
+  commandPath: string,
+  legacyCommandPaths: readonly string[] = []
+): string {
   const bridgePath = getBridgePathFromCommandPath(commandPath)
   return [
     // Runs under sh; Ubuntu 20.04 dash lacks pipefail, and no pipeline here needs it.
@@ -280,9 +283,9 @@ export function buildSafeRemoveCommand(commandPath: string, legacyCommandPath?: 
     buildSafeReplaceGuard(bridgePath, BRIDGE_MANAGED_MARKER),
     `rm -f ${quotePosixShellDoubleQuotedApostrophe(commandPath)} ${quotePosixShellDoubleQuotedApostrophe(bridgePath)}`,
     // A leftover managed legacy command would let startup reconciliation undo removal.
-    ...(legacyCommandPath
-      ? [buildManagedLegacyRemoveCommand(quotePosixShellDoubleQuotedApostrophe(legacyCommandPath))]
-      : [])
+    ...legacyCommandPaths.map((legacyCommandPath) =>
+      buildManagedLegacyRemoveCommand(quotePosixShellDoubleQuotedApostrophe(legacyCommandPath))
+    )
   ].join('\n')
 }
 

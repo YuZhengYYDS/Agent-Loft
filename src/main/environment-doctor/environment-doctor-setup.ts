@@ -3,7 +3,10 @@ import { parseDocument } from 'yaml'
 import { projectFile, unreadProjectFile } from '../../shared/project-file-paths'
 import type { EnvironmentDoctorCheck } from '../../shared/workspace-setup/environment-doctor/environment-doctor-types'
 import { parseLoftYaml } from '../../shared/workspace-setup/loft-yaml'
-import { LEGACY_EPHEMERAL_VM_CHECKOUT_MODE } from '../../shared/legacy/orca-persisted-names'
+import {
+  LEGACY_EPHEMERAL_VM_CHECKOUT_MODE,
+  LEGACY_SETUP_RUNNER_DIR
+} from '../../shared/legacy/orca-persisted-names'
 import { LOFT_WORKTREE_CHECKOUT_MODE } from '../../shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-loft-values'
 import {
   check,
@@ -15,8 +18,14 @@ import {
 } from './environment-doctor-check'
 import type { GitCheckoutProbe } from './environment-doctor-git'
 
-// Agent Loft writes .cmd or .sh on Windows depending on the script's shell, so look for both.
-const SETUP_RUNNER_NAMES = ['orca/setup-runner.sh', 'orca/setup-runner.cmd'] as const
+// Agent Loft writes .cmd or .sh on Windows depending on the script's shell, so look for both. A 1.7.x
+// build wrote under the old folder, which still proves the setup ran here.
+const SETUP_RUNNER_NAMES = [
+  'loft/setup-runner.sh',
+  'loft/setup-runner.cmd',
+  `${LEGACY_SETUP_RUNNER_DIR}/setup-runner.sh`,
+  `${LEGACY_SETUP_RUNNER_DIR}/setup-runner.cmd`
+] as const
 
 export async function checkSetup(
   deps: EnvironmentDoctorDeps,

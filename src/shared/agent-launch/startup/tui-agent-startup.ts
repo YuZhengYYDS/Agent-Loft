@@ -47,8 +47,6 @@ type AgentStartupPlanArgs = {
   agentEnv?: Record<string, string> | null
   sessionOptions?: Record<string, SessionOptionValue>
   sessionOptionsOverrideAgentArgs?: boolean
-  /** Remote Linux deploys orca, so skip the local-only orca-ide rename. */
-  isRemote?: boolean
   /** Agent Loft types into this launch after start, so a startup update prompt would take that input. */
   suppressStartupUpdatePrompt?: boolean
 }
@@ -71,7 +69,6 @@ function planAgentStartup(args: AgentStartupPlanArgs): AgentStartupPlan | null {
     agentArgs: usesQuery ? null : args.agentArgs,
     sessionOptions: args.sessionOptions,
     sessionOptionsOverrideAgentArgs: args.sessionOptionsOverrideAgentArgs,
-    isRemote: args.isRemote,
     suppressStartupUpdatePrompt: args.suppressStartupUpdatePrompt
   })
   if (!baseCommand.ok) {
@@ -86,8 +83,7 @@ function planAgentStartup(args: AgentStartupPlanArgs): AgentStartupPlan | null {
         cmdOverrides,
         platform,
         shell,
-        agentArgs: args.agentArgs,
-        isRemote: args.isRemote
+        agentArgs: args.agentArgs
       })
     : baseCommand
   const launchConfig = buildSleepingAgentLaunchConfig({
@@ -158,8 +154,7 @@ function planAgentStartup(args: AgentStartupPlanArgs): AgentStartupPlan | null {
       prompt: trimmedPrompt,
       agentEnv,
       platform,
-      shell,
-      isRemote: args.isRemote
+      shell
     })
     if (!queryPlan) {
       return null
@@ -236,7 +231,6 @@ export function buildAgentDraftLaunchPlan(args: {
   agentEnv?: Record<string, string> | null
   sessionOptions?: Record<string, SessionOptionValue>
   sessionOptionsOverrideAgentArgs?: boolean
-  isRemote?: boolean
 }): AgentDraftLaunchPlan | null {
   const { agent, draft, cmdOverrides, platform } = args
   const shell = resolveStartupShell(platform, args.shell)
@@ -252,8 +246,7 @@ export function buildAgentDraftLaunchPlan(args: {
     shell,
     agentArgs: args.agentArgs,
     sessionOptions: args.sessionOptions,
-    sessionOptionsOverrideAgentArgs: args.sessionOptionsOverrideAgentArgs,
-    isRemote: args.isRemote
+    sessionOptionsOverrideAgentArgs: args.sessionOptionsOverrideAgentArgs
   })
   if (!baseCommand.ok) {
     return null

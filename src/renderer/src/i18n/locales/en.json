@@ -10750,10 +10750,10 @@
           "cbe55e4d48": "Show in Explorer",
           "71e5d9feae": "Show in file manager",
           "installDescription": {
-            "darwin": "Register `agent-loft` in /usr/local/bin (legacy `orca` also works).",
-            "linux": "Register `agent-loft` in ~/.local/bin (legacy `orca-ide` also works).",
+            "darwin": "Register `agent-loft` in /usr/local/bin.",
+            "linux": "Register `agent-loft` in ~/.local/bin.",
             "unsupported": "CLI registration is not yet available on this platform.",
-            "win32": "Register `agent-loft` in your user PATH (legacy `orca` also works)."
+            "win32": "Register `agent-loft` in your user PATH."
           }
         },
         "CliSkillRuntimeSetup": {
@@ -11260,39 +11260,6 @@
           "d2d8632e0d": "Mobile emulator",
           "b1e5af97e9": "Enable mobile emulator",
           "fd698d2d47": "Agent mobile emulator control"
-        },
-        "MobileNetworkInterfaceSection": {
-          "b2c384cfd6": "No interfaces found"
-        },
-        "MobilePane": {
-          "dd3cd78d04": "Mobile pairing (disabled)",
-          "ee56f1c7e4": "When you leave the mobile app",
-          "3939fd062c": "Revoking a device disconnects it immediately.",
-          "254a6d09e4": "Paired",
-          "e778ecb209": "Or paste this code in the mobile app:",
-          "310924ad2c": "Scan this code with the Agent Loft mobile app. Each code creates a unique device token.",
-          "870e1b5ca5": "Failed to revoke device",
-          "2e3dd0bc29": "Device revoked",
-          "711231348f": "Failed to copy pairing code",
-          "e3c427e020": "Failed to generate QR code",
-          "d714614dbf": "Failed to refresh network interfaces",
-          "ff865419dc": "After 30 minutes",
-          "d4ba07d914": "After 5 minutes",
-          "c474aa09d8": "After 1 minute",
-          "aa1263e881": "Keep at phone size (default)",
-          "6436e56546": "QR Code for mobile pairing",
-          "1b1b70279a": "No devices paired yet.",
-          "1592afcc7a": "No devices paired yet. Scan the QR code with the Agent Loft mobile app.",
-          "pairingQrError": "Mobile pairing is disabled in local Agent Loft.",
-          "pairingCodeReady": "Pairing code ready",
-          "copyPairingCode": "Copy pairing code",
-          "diagnosticsCopied": "Diagnostics copied",
-          "diagnosticsCopyFailed": "Failed to copy diagnostics",
-          "5e2c7a1f84": "While you're using a terminal on your phone, Agent Loft shrinks it to fit your phone screen. When you close the app or switch away, this controls whether it stays at phone size (so interactive CLI tools don't reflow) or resizes back to your desktop. You can always use Restore or Restore all on the banner to resize manually.",
-          "codeRefreshesAutomatically": "Code refreshes automatically. A copied code works for up to 10 minutes.",
-          "legacyEncryption": "Uses older encryption. Update the Agent Loft app on this device.",
-          "olderPairingMethod": "Uses an older pairing method. Update the Agent Loft app on this phone.",
-          "5f539ff331": "Paired devices"
         },
         "MobileSettingsPane": {
           "b5a2ed83ff": "App Store",
@@ -12431,7 +12398,7 @@
           "d8216eb22e": "This removes the WSL shell command. Agent Loft itself remains installed on Windows.",
           "e49688f67f": "Register `{{value0}}` in WSL?",
           "61ac55278e": "Remove `{{value0}}` from WSL?",
-          "7aa456a460": "Register `agent-loft` in ~/.local/bin inside WSL (legacy `orca-ide` also works).",
+          "installDescription": "Register `agent-loft` in ~/.local/bin inside WSL.",
           "0307677bb9": "Checking WSL CLI registration..."
         },
         "accounts": {
@@ -13531,71 +13498,7 @@
           },
           "pane": {
             "search": {
-              "dbccde3a60": "close",
-              "9e16be01d6": "background",
-              "3a5e31e84b": "leave",
-              "8015fd9523": "hold",
-              "aa3f736042": "resize",
-              "356c31d6dc": "width",
-              "fadcbfdd99": "fit",
-              "ad08035c5f": "phone",
-              "6cd2bfdb0e": "restore",
-              "b34ad5b3a7": "terminal",
-              "6db86f445f": "mobile",
-              "707fc78052": "Choose what happens to terminals you were viewing on mobile after you close the app or switch away.",
-              "1e711aca11": "When you leave the mobile app",
-              "126afc5dbd": "remote",
-              "70f505f3c3": "lan",
-              "1802188b5d": "wifi",
-              "dd6e671aa9": "address",
-              "1f70d63998": "ip",
-              "d0c89bc4a9": "overlay",
-              "87711f4b8f": "vpn",
-              "16bff559a0": "tailnet",
-              "c690e3ee38": "tailscale",
-              "a023683767": "interface",
-              "7b37c2e557": "network",
-              "3190ef67a4": "Choose which network address to use for mobile pairing.",
-              "7d01f93ec0": "connected",
-              "5e8fda4d7f": "paired",
-              "905c65a308": "revoke",
-              "82783d9b71": "devices",
-              "13419718b3": "Manage paired mobile devices.",
-              "2128a21096": "scan",
-              "e518cbd61c": "pair",
-              "4a0c826f3d": "code",
-              "3c1807a81a": "qr",
-              "7fb728fb2b": "Pair a mobile device by scanning a QR code.",
-              "cb018bcc07": "Connected devices",
-              "1dcb1d1a11": "Mobile pairing",
-              "a068d70f7b": "Network interface"
-            }
-          },
-          "settings": {
-            "search": {
-              "b730ff7049": "app",
-              "8d4ba0ef09": "beta",
-              "6bfa001752": "apk",
-              "a7eececc1d": "android",
-              "7e801801ac": "remote",
-              "0b7e585cb9": "scan",
-              "59b1d75fd1": "code",
-              "87816d1c59": "qr",
-              "cf2c93b479": "pair",
-              "f4ed142753": "phone",
-              "f213400800": "mobile",
-              "671eb4173c": "Control terminals and agents from your phone.",
-              "ffd52a96e4": "Mobile",
-              "682293cadf": "Mobile pairing is disabled in local Agent Loft.",
-              "e4f4daea0e": "relay",
-              "5d5af8e041": "iphone",
-              "74618577c7": "mobile",
-              "5e5b8878bf": "phone",
-              "5bff6a2ef0": "sidebar",
-              "6cf5f54ce1": "button",
-              "648eeada79": "hide",
-              "ac79fe4a04": "show",
-              "b305668a18": "Mobile pairing (disabled)"
+              "5e8fda4d7f": "paired"
             }
           }
         },
@@ -14811,25 +14714,10 @@
           "anywhereTitle": "Cloud relay (disabled)",
           "anywhereDescription": "Phone can be on cellular or any Wi‑Fi. Sign-in required for Relay only.",
           "relayUnavailable": "Cloud relay is disabled in local Agent Loft.",
-          "signIn": "Sign in for Relay",
-          "signInAgain": "Sign in again",
           "localTitle": "LAN",
           "localDescription": "Phone must be on this Wi‑Fi or connected through Tailscale. No account needed.",
           "retrying": "Retrying",
-          "relayCell": "Relay cell",
-          "relaySignInDetail": "Signs this desktop in to Agent Loft and routes the phone through Agent Loft’s servers. LAN does not need an account."
-        },
-        "MobilePairingSetupSection": {
-          "title": "Pair a phone",
-          "overview": "Mobile pairing is disabled in local Agent Loft.",
-          "step1Title": "Connection",
-          "step2Title": "This computer’s address",
-          "step2LocalDescription": "The phone must be able to reach this address on Tailscale or Wi‑Fi.",
-          "regenerate": "Regenerate QR code",
-          "generate": "Generate QR code",
-          "refresh": "Refresh network interfaces",
-          "step2RelayDescription": "Optional. Pick the Wi‑Fi or Tailscale address your phone should use when nearby — usually faster than Relay. Relay still works when you’re away.",
-          "step2RelayDisclosure": "Also use a faster local path"
+          "relayCell": "Relay cell"
         },
         "MachineNameField": {
           "label": "Machine name",
@@ -14851,9 +14739,6 @@
           "howToUseDescription": "Click a card to copy a prompt. Use these in a Linear-linked worktree after the skill is installed.",
           "manageConnectionHint": "Review connected Linear workspaces and API keys in",
           "manageConnectionLink": "Integrations"
-        },
-        "MobileRelayBetaNotice": {
-          "notice": "Cloud relay is disabled in local Agent Loft."
         },
         "EditorFontFamilySetting": {
           "description": "Font used by file editors and diff views, and by Markdown code when set. Leave empty to follow the terminal font.",
@@ -18727,143 +18612,11 @@
         }
       },
       "mobile": {
-        "MobileHero": {
-          "a8fb43cf1c": "Continue",
-          "3f90dbd274": "Done",
-          "b622eba64d": "Back",
-          "65b3f2e8bc": "Generating…",
-          "27735e5f4e": "Pairing QR",
-          "010dddcf27": "Copy pairing code",
-          "4c1df4eba7": "Can't scan?",
-          "85067b9e06": "Refresh network interfaces",
-          "dfd2aa9d5d": "Network",
-          "3960f5c339": "Step 2 of 2",
-          "3241f3c26a": "Install QR",
-          "aa97420ba4": "Copy install link",
-          "ac1eb64952": "Android",
-          "711e6f4b47": "iOS",
-          "e75647ace0": "Mobile pairing is disabled in local Agent Loft.",
-          "0d9b33299e": "Download the app.",
-          "92ddfdfa1f": "Step 1 of 2",
-          "ff48d9d520": "Pair another device",
-          "f9cbf4bb53": "Revoke device",
-          "34f878d04f": "Revoke {{value0}}",
-          "94829abdb1": "Paired",
-          "266c18c105": "Mobile pairing is disabled in local Agent Loft.",
-          "5410d55d79": "Mobile pairing (disabled)",
-          "10d27b4cba": "Get started",
-          "da1d5e5ed0": "Available on",
-          "ec0607bf66": "Supported mobile platforms",
-          "b4ccce5cb7": "Control Agent Loft from your phone. Check on agents, review changes, and kick off tasks while you're away from your desk.",
-          "cd4e5e816f": "Your workspaces, in your pocket.",
-          "a6cffbbb0b": "Generate code",
-          "e59a252eca": "Regenerate code",
-          "d0b52871ce": "Your phones are paired.",
-          "051978a785": "Your phone is paired.",
-          "pairingQrError": "Mobile pairing is disabled in local Agent Loft.",
-          "noRelayCode": "No pairing code available",
-          "noPairingCode": "No pairing code available",
-          "qrSignInRequired": "Sign in to create a Relay pairing code",
-          "qrRenderFailed": "QR couldn’t be rendered — copy the code below",
-          "qrGeneratePrompt": "Generate a pairing code to continue",
-          "pairingCodeReady": "Pairing code ready",
-          "pairThisMac": "Pair this Mac.",
-          "pairThisPc": "Pair this PC.",
-          "pairThisComputer": "Pair this computer.",
-          "directAddressDisclosure": "Local connection",
-          "directAddressHint": "Optional. Pick the Wi‑Fi or Tailscale address your phone should use when nearby — usually faster than Relay. Relay still works when you’re away.",
-          "androidHelp": {
-            "guide": "Install guide"
-          },
-          "openAppAndScan": "Mobile pairing is disabled in local Agent Loft."
-        },
         "MobilePage": {
-          "e17393c6a3": "Phone preview",
-          "baea63c445": "Failed to copy link",
-          "fad833de8d": "Install link copied",
           "6a66e38943": "Failed to copy pairing code",
           "3c1f7168bb": "Pairing code copied",
-          "4c8bd11c1a": "Failed to generate pairing code",
-          "4e1eb5d55c": "Failed to revoke device",
-          "255372e6e8": "Device revoked",
           "diagnosticsCopied": "Diagnostics copied",
           "diagnosticsCopyFailed": "Failed to copy diagnostics"
-        },
-        "MobilePageToolbar": {
-          "ad2284a9e2": "Close · Esc",
-          "9883b58693": "Mobile pairing (disabled)",
-          "fb5f28330e": "Show in sidebar",
-          "c669abcf8f": "Hide from sidebar",
-          "e1c7b4a92d": "Configure in Settings > Mobile.",
-          "f3d8e5b71a": "Adds the shortcut back to the sidebar."
-        },
-        "PhoneCarousel": {
-          "96d651cb87": "Terminal session",
-          "93217b41c1": "Worktree list",
-          "89c7713645": "Mobile pairing (disabled)"
-        },
-        "mobile": {
-          "platform": {
-            "copy": {
-              "downloadApk": "Download APK",
-              "openAppStore": "Open App Store"
-            }
-          }
-        },
-        "slides": {
-          "HomeSlide": {
-            "a4c3f7b7aa": "Tasks",
-            "cf3f98fa3f": "Disconnected",
-            "19c212e25e": "MacBook Pro",
-            "2f1a1d10c4": "Desktops",
-            "af761a0c0d": "Settings",
-            "5d94e8ddcc": "Agent Loft",
-            "dc1f3f5535": "Jump back in",
-            "c2a0215163": "Waiting for input",
-            "0c14dac908": "2m",
-            "609517273b": "Working",
-            "005afbad3d": "now",
-            "04a94cadee": "40 worktrees · 5 active",
-            "b5308d5e2c": "M1 Mini",
-            "aefd110ea5": "Pair a desktop",
-            "d08ee9c466": "New workspace",
-            "aa44b4a6b2": "Browse your issues and reviews",
-            "eda5c8d01b": "Automations",
-            "cd2ad5b641": "Schedule agent work and view runs"
-          },
-          "TerminalSlide": {
-            "0bb39f8fe6": "Send",
-            "69334b4b10": "Voice dictation",
-            "29f2d13839": "Type a command…",
-            "fa22927f13": "Paste",
-            "985373052e": "Switch to phone mode",
-            "606aa93192": "Files",
-            "94febb0976": "Source control",
-            "8d6516312d": "2 terminals · claude active",
-            "8fd998acd3": "Back"
-          },
-          "WorktreeListSlide": {
-            "357a519567": "Active",
-            "79a24ff530": "Pinned",
-            "22971156df": "Repo",
-            "17f9e0d226": "Recent",
-            "0e3e809a4b": "Filter",
-            "b4271864bd": "MacBook Pro",
-            "cefd048225": "Back",
-            "previewAwaitingPermission": "awaiting permission · sudo apt install",
-            "previewInvestigatingQueue": "claude · investigating macOS notification queue…",
-            "previewRefactorMock": "claude · refactoring v3 mock to use real screens…"
-          }
-        },
-        "CustomNetworkAddressDialog": {
-          "title": "Custom network address",
-          "description": "Advertise an address your phone can reach — for example a Tailscale hostname, IP address, or reverse-proxy URL.",
-          "label": "Address",
-          "placeholder": "home.example.com:8443 or https://example.com/agent-loft",
-          "hint": "Enter an IPv4/IPv6 address, hostname, or full HTTP(S)/WebSocket URL. Ports are optional.",
-          "cancel": "Cancel",
-          "use": "Use address",
-          "confirmationError": "This address could not produce a scannable pairing code. Check the address and try again."
         },
         "NetworkInterfacePicker": {
           "no-address-selected": "No address selected",
@@ -18881,38 +18634,10 @@
           "public-description": "Mobile pairing is disabled in local Agent Loft.",
           "missing-description": "Windows may block the pairing server. Add a rule for this Agent Loft app and TCP port {{port}} on Private networks.",
           "open-settings": "Open network settings",
-          "waiting": "Waiting for Windows…",
-          "allow": "Allow phone connections",
           "repair-unverified": "Windows Firewall access could not be verified",
           "blocked-title": "Mobile pairing (disabled)",
           "blocked-description": "An existing inbound Block rule can override the pairing exception. Repair removes conflicting TCP rules for this Agent Loft app, then allows port {{port}} on Private networks.",
-          "repair": "Repair firewall access",
           "relay-note": "Cloud relay is disabled in local Agent Loft."
-        },
-        "MobileRelayMintFailureNotice": {
-          "retryingTitle": "Cloud relay (disabled)",
-          "unavailableTitle": "Cloud relay is disabled in local Agent Loft.",
-          "title": "Couldn’t create a Relay pairing code.",
-          "retryingBody": "Creating a new pairing code. This can take a moment over a remote connection.",
-          "unavailableBody": "Use LAN to pair over Tailscale or the same Wi‑Fi.",
-          "body": "Retry, or use LAN to pair over Tailscale or the same Wi‑Fi.",
-          "useLan": "Use LAN",
-          "retrying": "Retrying…",
-          "retry": "Retry Relay",
-          "copyDiagnostics": "Copy diagnostics",
-          "reconnectTitle": "Cloud account features are disabled in local Agent Loft.",
-          "reconnectBody": "Cloud relay is disabled in local Agent Loft.",
-          "notEntitledTitle": "Cloud relay is disabled in local Agent Loft.",
-          "signInTitle": "Cloud relay is disabled in local Agent Loft.",
-          "signInBody": "Cloud relay is disabled in local Agent Loft.",
-          "rateLimitedBody": "Cloud relay is disabled in local Agent Loft."
-        },
-        "relayClockSkewMessage": {
-          "message": "Your computer's clock is off by about {{seconds}} seconds. Turn on automatic time, then retry."
-        },
-        "MobilePairingLocalPathSwitch": {
-          "label": "Local path",
-          "relayOnly": "Relay only: pairing won’t open this computer to your Wi‑Fi or Tailscale network."
         },
         "DesktopPairingNotificationToast": {
           "dismiss": "Dismiss",
@@ -19414,7 +19139,7 @@
             "4795ac2d4a": "Try asking:",
             "53905bd076": "Development preview: opening skills setup terminal.",
             "1da82af45b": "Agent Loft CLI needs attention",
-            "ce13a742d0": "Registered `agent-loft` in PATH (legacy `orca` also works).",
+            "cliRegistered": "Registered `agent-loft` in PATH.",
             "d1a86c7eb5": "Open Settings to finish CLI setup.",
             "cliInstallFailed": "Failed to install Agent Loft CLI.",
             "splitPrPrompt": "“Split this PR into two <term>worktrees</term> and create PRs for each.”"
@@ -22077,7 +21802,6 @@
           "clearSearch": "Clear search",
           "notInstalled": "Not installed"
         },
-        "PluginListGroup": {},
         "PluginListRow": {
           "official": "Official"
         }
@@ -25908,14 +25632,9 @@
       "mobile": {
         "remoteHostDescription": "Control terminals and agents on {{host}} from your phone.",
         "remote": {
-          "title": "Pair a phone to {{host}}",
-          "overview": "Your phone connects directly to {{host}}.",
-          "offline": "{{host}} is offline. Reconnect to {{host}} to pair a phone.",
-          "updateRequired": "Update Agent Loft on {{host}} to pair a phone from here.",
           "terminalFallback": "Until then, run this in a terminal on {{host}}:",
           "pathGroup": "How the phone reaches {{host}}",
           "relayDescription": "Cloud account features are disabled on {{host}} in local Agent Loft.",
-          "localDescription": "Phone must be on the same network or Tailscale as {{host}}.",
           "relaySignedOutTitle": "{{host}} needs to sign in to Agent Loft for Relay.",
           "signInWaiting": "Approve the sign-in in your browser. Confirmation code: {{code}}",
           "signInHost": "Sign {{host}} in to Agent Loft",
@@ -26296,7 +26015,6 @@
           "confirmCode": "Confirm <userCode>{{code}}</userCode> in your browser.",
           "signIn": "Sign in",
           "signInAgain": "Sign in again",
-          "mobileGroupHeader": "Sign in WSL hosts for direct phone access.",
           "mobileSignedOutShort": "Signed out",
           "mobileExpiredShort": "Sign-in expired",
           "mobileUpdateFirstShort": "Update Agent Loft first",
@@ -34949,13 +34667,6 @@
   "loft": {
     "google": {
       "personalAppDomain": "Use your own application home page, privacy policy and authorized domain."
-    },
-    "mobile": {
-      "sidebar": "Show local pairing button",
-      "sidebarDescription": "Show a shortcut to local device pairing in the sidebar."
-    },
-    "pairing": {
-      "directRoute": "No direct route is available on this network."
     }
   },
   "skills": {

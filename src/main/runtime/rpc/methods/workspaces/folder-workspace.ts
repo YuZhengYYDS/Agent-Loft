@@ -1,3 +1,4 @@
+import { rewriteClientCommand } from '../legacy/legacy-client-command'
 import { defineMethod } from '../../core'
 import { resolveRpcWorkspaceCreatorProvenance } from '../../callers/workspace-creator-context'
 import { terminalImageViewerSupported } from '../../../terminal/launch/terminal-image-viewer-env'
@@ -42,6 +43,9 @@ export const FOLDER_WORKSPACE_METHODS = [
       const viewerSupported = terminalImageViewerSupported(context)
       return context.runtime.createFolderWorkspace({
         ...params,
+        ...(params.startupCommand
+          ? { startupCommand: rewriteClientCommand(params.startupCommand) }
+          : {}),
         signal: context.signal,
         creatorProvenance: resolveRpcWorkspaceCreatorProvenance(context),
         ...(viewerSupported !== undefined ? { terminalImageViewerSupported: viewerSupported } : {})

@@ -39,7 +39,7 @@ export function serverSignInSteps(
     return null
   }
   // A sign-in Agent Loft Cloud refuses is still signed in on the server, where only --switch starts again.
-  const command = `\`orca auth login\` in a terminal on ${server} (\`orca auth login --switch\` if it says the server is already signed in)`
+  const command = `\`agent-loft auth login\` in a terminal on ${server} (\`agent-loft auth login --switch\` if it says the server is already signed in)`
   return reader === 'bot'
     ? `Your owner can sign it in by running ${command}, or with Sign in on ${botName}'s Connectors tab in Agent Loft on their computer.`
     : `Run ${command}, or use Sign in on ${botName}'s Connectors tab in Agent Loft on your computer.`
@@ -48,7 +48,7 @@ export function serverSignInSteps(
 /** For a host that didn't say whether it has a window (an older one): how it signs in if it has none. */
 export function unknownHostSignInHint(server: LoftSignInServer): string | null {
   return server === undefined
-    ? 'On a server with no Agent Loft window, `orca auth login` on it signs it in.'
+    ? 'On a server with no Agent Loft window, `agent-loft auth login` on it signs it in.'
     : null
 }
 

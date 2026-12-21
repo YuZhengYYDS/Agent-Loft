@@ -68,8 +68,8 @@ describe.skipIf(process.platform === 'win32')('after-install.sh permission harde
   it('still strips group/world write bits and registers the CLI shim on a real tree', () => {
     const root = runRelocated((r) => {
       mkdirSync(join(r, 'opt/orca/resources/bin'), { recursive: true })
-      writeFileSync(join(r, 'opt/orca/resources/bin/orca-ide'), '#!/bin/sh\n')
-      execFileSync('chmod', ['755', join(r, 'opt/orca/resources/bin/orca-ide')])
+      writeFileSync(join(r, 'opt/orca/resources/bin/agent-loft'), '#!/bin/sh\n')
+      execFileSync('chmod', ['755', join(r, 'opt/orca/resources/bin/agent-loft')])
       writeFileSync(join(r, 'opt/orca/resources/loose-file'), 'x')
       execFileSync('chmod', ['777', join(r, 'opt/orca/resources')])
       execFileSync('chmod', ['666', join(r, 'opt/orca/resources/loose-file')])
@@ -77,8 +77,8 @@ describe.skipIf(process.platform === 'win32')('after-install.sh permission harde
     expect(mode(join(root, 'opt/orca/resources')) & 0o022).toBe(0)
     expect(mode(join(root, 'opt/orca/resources/loose-file')) & 0o022).toBe(0)
     // Case-insensitive: on macOS dev machines the /opt/Orca candidate matches this opt/orca tree first.
-    expect(readlinkSync(join(root, 'usr/bin/orca-ide')).toLowerCase()).toBe(
-      join(root, 'opt/orca/resources/bin/orca-ide').toLowerCase()
+    expect(readlinkSync(join(root, 'usr/bin/agent-loft')).toLowerCase()).toBe(
+      join(root, 'opt/orca/resources/bin/agent-loft').toLowerCase()
     )
   })
 

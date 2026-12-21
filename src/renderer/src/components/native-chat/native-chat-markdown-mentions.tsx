@@ -10,7 +10,7 @@ import {
 } from '../../../../shared/bots/bot-mention-context'
 import { BOT_ADDRESS_PREFIX } from '../../../../shared/bot-roster'
 import {
-  SLACK_MENTION_HREF,
+  isSlackMentionHref,
   type SlackPeople
 } from '../../../../shared/connectors/slack-message-markup'
 import { showSlackMentionTokens } from '../../../../shared/connectors/slack-mention-tokens'
@@ -106,9 +106,7 @@ function plainText(node: MarkdownNode): string {
 
 // A Slack message's drawn form writes each mention as a link to the marker; its text is the label.
 function slackMention(node: MarkdownNode & { url?: string }): MarkdownNode | null {
-  return node.type === 'link' && node.url === SLACK_MENTION_HREF
-    ? mentionNode(plainText(node))
-    : null
+  return node.type === 'link' && isSlackMentionHref(node.url) ? mentionNode(plainText(node)) : null
 }
 
 function splitMentions(

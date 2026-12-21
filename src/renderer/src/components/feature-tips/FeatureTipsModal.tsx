@@ -233,8 +233,8 @@ export default function FeatureTipsModal(): JSX.Element | null {
             enableOrchestrationSkillSetup()
             toast.success(
               t(
-                'auto.components.feature.tips.FeatureTipsModal.ce13a742d0',
-                'Registered `agent-loft` in PATH (legacy `orca` also works).'
+                'auto.components.feature.tips.FeatureTipsModal.cliRegistered',
+                'Registered `agent-loft` in PATH.'
               )
             )
             setSkillTerminalOpen(true)

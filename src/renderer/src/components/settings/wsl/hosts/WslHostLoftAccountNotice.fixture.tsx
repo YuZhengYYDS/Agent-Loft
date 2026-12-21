@@ -2,10 +2,6 @@ import { TerminalSquare } from 'lucide-react'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { TooltipProvider } from '../../../ui/tooltip'
 import { ServerListRow, ServerRowChip } from '../../host-rows/ServerListRow'
-import {
-  WslHostsSignedOutMobileNoticeView,
-  type WslHostMobileAccountRowItem
-} from '../../../mobile/WslHostsSignedOutMobileNotice'
 import { WslHostConnectOnLaunchSwitch } from './WslHostConnectOnLaunchSwitch'
 import { WslHostLoftAccountNoticeView } from './WslHostLoftAccountNotice'
 
@@ -18,27 +14,13 @@ const WAITING = {
   phase: 'waiting' as const,
   prompt: {
     kind: 'approve-in-browser' as const,
-    verificationUrl: 'https://login.onorca.dev/device?code=WXYZ-4821',
+    verificationUrl: 'https://login.example.com/device?code=WXYZ-4821',
     userCode: 'WXYZ-4821',
     machineLabel: 'Ubuntu',
     expiresAt: 1796839200000
   }
 }
 const ACTIONS = { onSignIn: noop, onCancel: noop, onCopyLink: noop }
-const m = (
-  id: string,
-  hostName: string,
-  extra?: Partial<WslHostMobileAccountRowItem>
-): WslHostMobileAccountRowItem => ({
-  id,
-  hostName,
-  account: SIGNED_OUT,
-  signIn: IDLE,
-  updateRequired: false,
-  ...ACTIONS,
-  ...extra
-})
-
 export const rowStates = defineFixture({
   width: 620,
   render: () => (
@@ -80,26 +62,5 @@ export const rowStates = defineFixture({
         </div>
       </div>
     </TooltipProvider>
-  )
-})
-
-export const mobileGroupedStates = defineFixture({
-  width: 620,
-  render: () => (
-    <div className="space-y-4 p-4">
-      <WslHostsSignedOutMobileNoticeView items={[m('1', 'Ubuntu')]} />
-      <WslHostsSignedOutMobileNoticeView
-        items={[m('2', 'Ubuntu'), m('3', 'Debian', { account: EXPIRED })]}
-      />
-      <WslHostsSignedOutMobileNoticeView
-        items={[
-          m('4', 'Ubuntu', { signIn: WAITING }),
-          m('5', 'Ubuntu-24.04-Work', {
-            account: EXPIRED,
-            signIn: { phase: 'failed', error: 'Couldn’t open your browser. Try again.' }
-          })
-        ]}
-      />
-    </div>
   )
 })

@@ -3,9 +3,7 @@ import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import type { MobileRelayMintFailure } from '../relay/mobile-relay-mint-failure'
 import type { MobilePairingConnectionMode } from './mobile-pairing-connection-mode'
 
-// Why: a paired desktop or browser asks a remote or headless host for a phone pairing offer on that
-// host, and lists/revokes phones it added there. Only a top-level runtime pairing may call these.
-export const PAIRED_DESKTOP_CREATE_MOBILE_OFFER_METHOD = 'pairing.pairedDesktop.createMobileOffer'
+// Why: a paired desktop or browser lists/revokes the phones it added on a remote or headless host. Only a top-level runtime pairing may call these.
 export const PAIRED_DESKTOP_LIST_MOBILE_METHOD = 'pairing.pairedDesktop.listMobile'
 export const PAIRED_DESKTOP_REVOKE_MOBILE_METHOD = 'pairing.pairedDesktop.revokeMobile'
 export const DESKTOP_OPEN_MOBILE_PAIRING_METHOD = 'desktop.openMobilePairing'
@@ -18,22 +16,9 @@ export const DesktopOpenMobilePairingParamsSchema = lazyZodSchema(() =>
   z.object({ environmentId: z.string().min(1).max(256).optional() }).strict()
 )
 
-export const PairedDesktopCreateMobileOfferParamsSchema = lazyZodSchema(() =>
-  z
-    .object({
-      connectionMode: z.enum(['automatic', 'local-only']),
-      rotate: z.boolean().optional()
-    })
-    .strict()
-)
-
 export const PairedDesktopRevokeMobileParamsSchema = lazyZodSchema(() =>
   z.object({ deviceId: z.string().min(1).max(256) }).strict()
 )
-
-export type PairedDesktopCreateMobileOfferParams = z.infer<
-  typeof PairedDesktopCreateMobileOfferParamsSchema
->
 
 export type PairedDesktopMobileOfferResult =
   | {
@@ -68,7 +53,6 @@ export type PairedDesktopRevokeMobileResult = {
 }
 
 export type PairedDesktopMobileOffersRpcContext = {
-  create(params: PairedDesktopCreateMobileOfferParams): Promise<PairedDesktopMobileOfferResult>
   listMobile(): PairedDesktopListMobileResult
   revokeMobile(deviceId: string): PairedDesktopRevokeMobileResult
 }

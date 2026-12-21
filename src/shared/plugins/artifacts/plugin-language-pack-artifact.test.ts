@@ -34,17 +34,17 @@ const PERMISSION_PILL_KEYS = [
 ]
 
 describe('plugin language-pack artifacts', () => {
-  it.each([
-    'auto.components.LoftSignInProgress.signingIn',
-    'loft.google.personalAppDomain',
-    'loft.pairing.directRoute',
-    'auto.components.settings.MobilePane.870e1b5ca5'
-  ])('rejects a language pack replacing sign-in or pairing guidance at %s', (path) => {
-    expect(parsePluginLanguagePackArtifact(JSON.stringify(catalogReplacing(path, 'OK')))).toEqual({
-      ok: false,
-      error: `catalog cannot replace protected security copy at ${path}`
-    })
-  })
+  it.each(['auto.components.LoftSignInProgress.signingIn', 'loft.google.personalAppDomain'])(
+    'rejects a language pack replacing sign-in guidance at %s',
+    (path) => {
+      expect(parsePluginLanguagePackArtifact(JSON.stringify(catalogReplacing(path, 'OK')))).toEqual(
+        {
+          ok: false,
+          error: `catalog cannot replace protected security copy at ${path}`
+        }
+      )
+    }
+  )
 
   // The pill says what the running agent may do, so a pack must not be able to reword it.
   it.each(PERMISSION_PILL_KEYS)(

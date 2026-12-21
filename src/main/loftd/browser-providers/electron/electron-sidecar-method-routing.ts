@@ -55,7 +55,7 @@ export function assertSidecarExpectUrlSupported(
   ) {
     throw new BrowserError(
       'browser_command_unavailable',
-      'The installed Agent Loft app that runs this server’s browser is too old for atomic `orca mouse click`. Update it or use `orca mouse move`, `mouse down`, and `mouse up`.'
+      'The installed Agent Loft app that runs this server’s browser is too old for atomic `agent-loft mouse click`. Update it or use `agent-loft mouse move`, `mouse down`, and `mouse up`.'
     )
   }
   if (
@@ -65,7 +65,7 @@ export function assertSidecarExpectUrlSupported(
   ) {
     throw new BrowserError(
       'browser_command_unavailable',
-      'The installed Agent Loft app that runs this server’s browser is too old for positioned mouse down/up. Update it or run `orca mouse move` first.'
+      'The installed Agent Loft app that runs this server’s browser is too old for positioned mouse down/up. Update it or run `agent-loft mouse move` first.'
     )
   }
 }

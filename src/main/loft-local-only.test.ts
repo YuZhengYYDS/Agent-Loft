@@ -32,7 +32,6 @@ import {
   requestMobilePairingOffer,
   type PairingOfferServer
 } from './runtime/rpc/server/pairing/pairing-offer-requests'
-import { createPairedDesktopMobileOffer } from './runtime/rpc/server/pairing/delegated-phone-server-offers'
 import { fetchReleaseFeedTags } from './updater/releases/updater-release-feed-fetch'
 import { mainSessionFetch } from './network/main-session-fetch'
 import {
@@ -225,10 +224,6 @@ it('rejects legacy mobile requests before touching the listener or device regist
   expect((await requestMobilePairingOffer(server, { connectionMode: 'automatic' })).available).toBe(
     false
   )
-  const offered = await createPairedDesktopMobileOffer({} as never, {} as never, {
-    connectionMode: 'automatic'
-  })
-  expect(offered.available).toBe(false)
   const mint = vi.fn().mockResolvedValue({ available: true, endpoint: 'ws://192.0.2.1' })
   const direct = await requestMobilePairingOffer(
     { ...server, createMobilePairingOffer: mint },

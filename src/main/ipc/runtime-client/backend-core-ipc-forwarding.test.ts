@@ -86,7 +86,7 @@ import {
   PR_REFRESH_BACKEND_INCARNATION,
   PR_REFRESH_BACKEND_READY
 } from '../../../shared/github/pull-requests/refresh/pull-request-refresh-types'
-import { ghPullRequestsAndWorkItemsApi } from '../../../preload/api/github/gh-bridge-pull-requests-and-work-items'
+import { BACKEND_OWNER_ARGUMENT } from '../../../shared/backend/desktop-core-owner-switch'
 import { setPRRefreshRegistrationCheck } from '../../github/pull-requests/refresh/pr-refresh-coordinator'
 import { setPRRefreshRendererPort } from '../../github/pull-requests/refresh/pr-refresh-renderer-port'
 import { createBackendCoreIpcHost } from '../../backend/backend-core-ipc-host'
@@ -96,6 +96,18 @@ import { registerGitHubPRRefreshHandlers } from '../source-control/github-pr-ref
 import { createBackendCoreIpcForwarder } from './backend-core-ipc-forwarding'
 import { registerBackendRepoPickers } from '../repos/repo-folder-picker-handlers'
 import { createBackendRuntimeForwarder } from './backend-runtime-forwarding'
+
+async function loadPRRefreshBridge(...argv: string[]) {
+  vi.resetModules()
+  vi.stubGlobal('process', { ...process, type: 'renderer', argv })
+  try {
+    const { ghPullRequestsAndWorkItemsApi } =
+      await import('../../../preload/api/github/gh-bridge-pull-requests-and-work-items')
+    return ghPullRequestsAndWorkItemsApi
+  } finally {
+    vi.unstubAllGlobals()
+  }
+}
 
 function createFakeSender(id: number, options?: { destroyed?: boolean; mainFrame?: object }) {
   const emitter = new EventEmitter()
@@ -506,7 +518,32 @@ describe('backend core IPC forwarding and host', () => {
     runtimeForwarder.dispose()
   })
 
+  it('reports PR visibility in a main-owned window without querying an absent backend', async () => {
+    const bridge = await loadPRRefreshBridge()
+    const unhandled: string[] = []
+    ipcRendererInvoke.mockImplementation(async (channel) => {
+      if (channel === 'gh:reportVisiblePRRefreshCandidates') {
+        return true
+      }
+      unhandled.push(channel)
+      throw new Error('No handler registered')
+    })
+    const unsubscribe = bridge.onPRRefreshBackendReady(() => {
+      throw new Error('A main-owned window has no backend to reconnect')
+    })
+    try {
+      await expect(
+        bridge.reportVisiblePRRefreshCandidates({ candidates: [], generation: 1 })
+      ).resolves.toBe(true)
+      expect(unhandled).toEqual([])
+    } finally {
+      unsubscribe()
+      ipcRendererInvoke.mockReset()
+    }
+  })
+
   it('re-reports current PR visibility on reconnect and rejects reports from the previous backend', async () => {
+    const ghPullRequestsAndWorkItemsApi = await loadPRRefreshBridge(BACKEND_OWNER_ARGUMENT)
     const repoPath = mkdtempSync(join(tmpdir(), 'loft-pr-refresh-reconnect-'))
     const repos = [
       { id: 'repo-1', path: repoPath, displayName: 'Test', badgeColor: '', addedAt: 0 }

@@ -14,7 +14,7 @@ const CLONE_OWN_DATA_HINT =
   'Or, on that machine only, give Agent Loft its own data: for Loft-managed SSH servers set ' +
   `${AGENT_LOFT_MACHINE_NAME_ENV} where its non-interactive SSH logins read it (~/.zshenv, or above the ` +
   'interactive check in ~/.bashrc), guarded by a test that matches only that machine, since a ' +
-  'shared home applies it everywhere; for `orca serve` set AGENT_LOFT_USER_DATA.'
+  'shared home applies it everywhere; for `agent-loft serve` set AGENT_LOFT_USER_DATA.'
 
 /** Lock heartbeats refresh the record's mtime well inside this window. */
 export const LOFTD_LOCK_HEARTBEAT_MS = 60_000

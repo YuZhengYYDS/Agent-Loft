@@ -171,7 +171,7 @@ function lane(
       handle === mailbox ? { sessionId: owner(), dispatchId: null } : null,
     mailboxEnded: () => false,
     unresolvedCustody: () => 'elsewhere',
-    getCliCommand: () => 'orca',
+    getCliCommand: () => 'agent-loft',
     senderSnapshot: () => ({ name: 'peer', agent: null }),
     host: chat.host()
   })
@@ -196,7 +196,7 @@ async function olderBuild(db: OrchestrationDb, chat: Chat): Promise<void> {
         mailboxHandle: MAILBOX,
         dispatchId: null,
         message,
-        cliCommand: 'orca',
+        cliCommand: 'agent-loft',
         senderSnapshot: () => ({ name: 'peer', agent: null }),
         followUp: undefined,
         sessionId: SESSION

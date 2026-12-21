@@ -2,7 +2,7 @@ import type { MobileRelayStatusDetail } from '../../../shared/remote-runtime/rel
 import { mainProcessState as state } from '../main-process-state'
 import { sendToAllFullWindows } from '../../window/app-window-routing'
 
-export function getDesktopRelayStatus(): MobileRelayStatusDetail {
+function getDesktopRelayStatus(): MobileRelayStatusDetail {
   return { ...state.core.desktopRelayStatus }
 }
 

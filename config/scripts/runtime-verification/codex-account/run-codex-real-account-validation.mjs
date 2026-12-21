@@ -350,7 +350,7 @@ function validationCliCommand() {
   if (process.env.AGENT_LOFT_CLI_COMMAND) {
     return process.env.AGENT_LOFT_CLI_COMMAND
   }
-  return process.platform === 'linux' ? 'orca-ide' : 'orca'
+  return 'agent-loft'
 }
 
 async function probeTerminalEnvironment(terminalHandle, launchEnv) {

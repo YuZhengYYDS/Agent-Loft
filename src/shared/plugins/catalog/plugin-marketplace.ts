@@ -20,8 +20,9 @@ export const PLUGIN_MARKETPLACE_CATEGORY_LIMIT = 16
 
 export const OFFICIAL_PLUGIN_PUBLISHER = 'stablyai'
 export const OFFICIAL_PLUGIN_ID_PREFIX = 'orca-'
-export const OFFICIAL_MARKETPLACE_OWNER = 'stablyai'
-export const OFFICIAL_MARKETPLACE_REPOSITORY = 'orca-plugins'
+// Empty until Agent Loft has an official catalog; Orca's repository uses the old plugin API and is not one.
+export const OFFICIAL_MARKETPLACE_OWNER = ''
+export const OFFICIAL_MARKETPLACE_REPOSITORY = ''
 
 // Why: skill contributions are not supported, so a plugin declaring one fails to install.
 // Shared catalogs this build does not control still list such packs; hide them so users never
@@ -273,6 +274,7 @@ export function isOfficialOrganizationGitSource(url: string): boolean {
 export function isOfficialMarketplaceGitSource(url: string): boolean {
   const source = parseGitRepositoryIdentity(url)
   return (
+    OFFICIAL_MARKETPLACE_OWNER !== '' &&
     source?.host === 'github.com' &&
     source.owner.toLowerCase() === OFFICIAL_MARKETPLACE_OWNER &&
     source.repository.toLowerCase() === OFFICIAL_MARKETPLACE_REPOSITORY

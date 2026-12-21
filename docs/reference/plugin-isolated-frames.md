@@ -53,7 +53,7 @@ Every plugin frame on desktop is an Electron `<webview>`:
   shell (`api`, `host.call/has`, `on`, `shell`, `files`, `document.get/onDidChange/applyEdit`), so the two
   cannot diverge. The guest preload only hands that script a one-shot transport (deleted before plugin code
   runs; offered only to `text/html` top documents, so an SVG or XML page Agent Loft does not wrap never gets one)
-  that caps bytes and rate in the isolated world and relays the `{orca:1, kind, …}` envelopes with
+  that caps bytes and rate in the isolated world and relays the `{loft:1, kind, …}` envelopes with
   `ipcRenderer.sendToHost('agent-loft-plugin-frame', msg, userActivation)` / `ipcRenderer.on('agent-loft-plugin-frame')`;
   `userActivation` is read in the isolated world, so page script cannot forge it. Why not
   `contextBridge.exposeInMainWorld('loft', …)`: it drops `error.code`/`retryable` on rejected calls and
@@ -61,7 +61,7 @@ Every plugin frame on desktop is an Electron `<webview>`:
   renderer uses `webview.send` and the `ipc-message` event. Envelope validation, budgets, sessions and
   capability gating are unchanged. A custom editor's declared `entry` gets the editor API; every other
   document gets the panel API.
-- **Theme**: main bakes the host's current `--orca-*` tokens and `light`/`dark` class into every document it
+- **Theme**: main bakes the host's current `--loft-*` tokens and `light`/`dark` class into every document it
   serves (the renderer sends its theme with each entry read), so the first paint and boot-time token reads
   match; `hello` and the `theme` event keep it current without a reload.
 - **Reloads**: the guest URL carries `rev=`: the installed content hash, or for a dev folder a per-run

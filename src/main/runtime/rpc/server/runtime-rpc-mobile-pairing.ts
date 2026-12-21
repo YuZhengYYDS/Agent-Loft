@@ -5,7 +5,6 @@ import { createOwnerPairingAdminContext } from './pairing/pairing-offer-requests
 import { hasPendingMobileOfferRequiringRotation } from './pairing/pairing-offer-expiry'
 import {
   createDelegatedPhoneServerOffer,
-  createPairedDesktopMobileOffer,
   listPairedDesktopMobileDevices,
   revokePairedDesktopMobileDevice
 } from './pairing/delegated-phone-server-offers'
@@ -14,7 +13,6 @@ import {
   mintAutomaticMobilePairingOffer,
   type AutomaticMobilePairingArgs
 } from './pairing/mobile-pairing-offer-mint'
-import type { AuthenticatedMobileSocket } from '../mobile/mobile-socket-wiring'
 import type { DeviceEntry } from './pairing/device-entry'
 import type { RuntimePairingReach } from '../../../../shared/remote-runtime/pairing/runtime-pairing-reach'
 import type { PairingAdminRpcContext, RpcContext } from '../core'
@@ -55,20 +53,14 @@ export class RuntimeRpcMobilePairing extends RuntimeRpcBotShareOffers {
   }
 
   protected override pairedDesktopMobileOffers(
-    device: DeviceEntry,
-    authenticatedSocket: AuthenticatedMobileSocket | undefined
+    device: DeviceEntry
   ): RpcContext['pairedDesktopMobileOffers'] {
     // A top-level runtime pairing, a browser's included: the phone's scope is narrower than the
     // caller's and goes when the caller is revoked. Never a phone, session-only key or relayed child.
     if (!mayMintDelegatedDevices(device)) {
       return undefined
     }
-    const originClientInstanceId = authenticatedSocket
-      ? this.declaredDesktopClients.instanceOf(authenticatedSocket.connectionId)
-      : undefined
     return {
-      create: (params) =>
-        createPairedDesktopMobileOffer(this, device, params, undefined, originClientInstanceId),
       listMobile: () => listPairedDesktopMobileDevices(this.readPairingDevices(), device.deviceId),
       revokeMobile: (deviceId) =>
         revokePairedDesktopMobileDevice(this.readPairingDevices(), device.deviceId, deviceId, (d) =>

@@ -34,7 +34,7 @@ export type AgentIdentityLookup = { id: LoftSessionId | null } | undefined
 export type AgentIdentityClient = {
   identify(path: string, key: AgentProviderKey): Promise<AgentIdentityLookup>
   has(path: string, loftSessionId: string): Promise<boolean | undefined>
-  /** `{ key: null }`: this host never linked `orcaSessionId`; undefined: no answer now. */
+  /** `{ key: null }`: this host never linked `loftSessionId`; undefined: no answer now. */
   providerKeyOf(
     path: string,
     loftSessionId: string
