@@ -49,7 +49,7 @@ function withLoftText(existing: string | null, rawText: string, agentName: strin
   if (!last) {
     return `${existing.trimEnd()}\n\n${block}\n`
   }
-  // 1.7.x may have appended its own pair beside ours; every pair collapses into one block.
+  // 1.7.x may have appended its own pair beside ours; our pairs and the last one collapse into one block.
   const replaced = existing.slice(0, last.start) + block + existing.slice(last.end)
   return ranges.slice(0, -1).reduceRight((current, range) => cutBlock(current, range), replaced)
 }
