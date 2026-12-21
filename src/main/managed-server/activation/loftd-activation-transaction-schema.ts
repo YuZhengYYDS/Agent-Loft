@@ -30,7 +30,8 @@ const SafeSnapshotNameSchema = lazyZodSchema(() =>
 const SnapshotVerdictSchema = lazyZodSchema(() =>
   z.object({
     dirName: SafeSnapshotNameSchema,
-    state: z.enum(['pending', 'captured', 'empty'])
+    state: z.enum(['pending', 'captured', 'empty']),
+    scope: z.literal('data-root').optional()
   })
 )
 const createLoftdActivationTransactionCommonFields = () => ({

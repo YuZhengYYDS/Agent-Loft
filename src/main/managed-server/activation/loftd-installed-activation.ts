@@ -158,7 +158,8 @@ export async function activateInstalledLoftd(
   }
 
   // Scan snapshot room before recount so slow scans cannot outdate stop admission.
-  const roomless = await loftdSnapshotRoomRefusal(options, record, fullVersion)
+  const scope = crossing ? 'data-root' : 'members'
+  const roomless = await loftdSnapshotRoomRefusal(options, record, fullVersion, scope)
   if (roomless) {
     return notActivated(LOFTD_SNAPSHOT_SPACE_INSUFFICIENT_CODE, roomless)
   }
@@ -301,7 +302,7 @@ export async function activateInstalledLoftd(
   const recordAfter = withActivatedVersion(
     crossing ? emptyLoftdActivationRecord() : record,
     fullVersion,
-    snapshot,
+    crossing ? null : snapshot,
     now(),
     options.appVersion
   )

@@ -129,6 +129,10 @@ async function decideChangedStateRestore(
   state: LoftdSnapshotVerdict,
   candidate: LoftdCandidateProcess | undefined
 ): Promise<'unchanged' | 'restore' | Extract<LoftdIncumbentRecovery, { outcome: 'refused' }>> {
+  // A move off 1.7.x verifies the candidate on the 1.7.x root: nothing it wrote there may stay.
+  if (state.scope === 'data-root') {
+    return 'restore'
+  }
   if (state.state === 'captured') {
     const snapshotDir = loftdSnapshotPath(options, state.dirName)
     // A lost read-only comparison can conservatively mean changed.
@@ -177,12 +181,14 @@ async function restoreState(options: LoftdSlotOptions, state: LoftdSnapshotVerdi
           options.host,
           options.userDataDir,
           loftdSnapshotPath(options, state.dirName),
-          loftdRemoteBaseDir(options.host, options.remoteHome, options.hostLayout)
+          loftdRemoteBaseDir(options.host, options.remoteHome, options.hostLayout),
+          state.scope ?? 'members'
         )
       : clearLoftdStateSnapshotMembersCommand(
           options.host,
           options.userDataDir,
-          loftdRemoteBaseDir(options.host, options.remoteHome, options.hostLayout)
+          loftdRemoteBaseDir(options.host, options.remoteHome, options.hostLayout),
+          state.scope ?? 'members'
         )
   const restored = parseLoftdSnapshotRestore(await execLoftdStateMutation(options, command))
   if (restored !== 'restored') {

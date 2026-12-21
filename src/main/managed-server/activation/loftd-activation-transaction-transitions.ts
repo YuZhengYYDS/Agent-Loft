@@ -28,7 +28,11 @@ export function createLoftdActivationTransaction(options: {
     candidateAppVersion: options.appVersion ?? null,
     recordBefore: options.recordBefore,
     recordAfter: null,
-    snapshot: { dirName: options.snapshotDirName, state: 'pending' },
+    snapshot: {
+      dirName: options.snapshotDirName,
+      state: 'pending',
+      ...(options.crossing ? { scope: 'data-root' as const } : {})
+    },
     ...(options.crossing ? { crossing: options.crossing } : {})
   }
 }
@@ -53,7 +57,7 @@ export function withLoftdActivationSnapshot(
     ...transaction,
     phase: 'snapshot-captured',
     updatedAt: now.toISOString(),
-    snapshot: { dirName: transaction.snapshot.dirName, state }
+    snapshot: { ...transaction.snapshot, state }
   }
 }
 

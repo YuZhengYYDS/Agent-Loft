@@ -29,7 +29,8 @@ export function loftdSnapshotsRoot(
 export async function loftdSnapshotRoomRefusal(
   options: LoftdSlotOptions,
   record: LoftdActivationRecord,
-  fullVersion: string
+  fullVersion: string,
+  scope: 'members' | 'data-root' = 'members'
 ): Promise<string | null> {
   const baseDir = loftdRemoteBaseDir(options.host, options.remoteHome, options.hostLayout)
   const command = loftdSnapshotSpaceCommand(
@@ -37,7 +38,8 @@ export async function loftdSnapshotRoomRefusal(
     options.userDataDir,
     loftdSnapshotsRoot(options),
     baseDir,
-    record.snapshot ? [record.snapshot.dirName] : []
+    record.snapshot ? [record.snapshot.dirName] : [],
+    scope
   )
   if (!command) {
     return null

@@ -32,7 +32,8 @@ export async function captureLoftdActivationSnapshot(
       {
         snapshotsRoot: loftdSnapshotsRoot(options),
         keep: [dirName, ...(recordBefore.snapshot ? [recordBefore.snapshot.dirName] : [])]
-      }
+      },
+      transaction.snapshot.scope ?? 'members'
     ),
     'FAILED'
   )

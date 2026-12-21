@@ -64,6 +64,7 @@ export function loftdActivationTransactionPath(
 export type LoftdSnapshotVerdict = {
   dirName: string
   state: 'pending' | 'captured' | 'empty'
+  scope?: 'data-root'
 }
 
 export type LoftdActivateTransaction = {

@@ -3,6 +3,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync
@@ -75,6 +76,54 @@ describe.skipIf(process.platform === 'win32')('snapshot commands on a real shell
     expect(existsSync(join(root, 'profiles', 'added.json'))).toBe(false)
     expect(readFileSync(join(root, 'daemon', 'token'), 'utf8')).toBe('rotated')
     expect(existsSync(join(root, '.orcad-state-restore-stage'))).toBe(false)
+  })
+
+  it('puts a whole data root back byte for byte, dropping what the newer build added', async () => {
+    const tree = (): Record<string, string> => {
+      const files: Record<string, string> = {}
+      const walk = (dir: string, prefix: string): void => {
+        for (const entry of readdirSync(dir, { withFileTypes: true })) {
+          const rel = `${prefix}${entry.name}`
+          if (entry.isDirectory()) {
+            walk(join(dir, entry.name), `${rel}/`)
+          } else {
+            files[rel] = readFileSync(join(dir, entry.name), 'base64')
+          }
+        }
+      }
+      walk(root, '')
+      return files
+    }
+    writeFileSync(join(root, 'orchestration.db'), Buffer.from([0, 1, 2, 255]))
+    writeFileSync(join(root, '.profile-index.json'), '{}')
+    mkdirSync(join(root, 'logs'))
+    const before = tree()
+    expect(
+      parseLoftdSnapshotCapture(
+        await sh(
+          captureLoftdStateSnapshotCommand(
+            posix,
+            root,
+            snapshot,
+            remoteBase,
+            undefined,
+            'data-root'
+          )
+        )
+      )
+    ).toBe('captured')
+    writeFileSync(join(root, 'orchestration.db'), 'migrated schema')
+    writeFileSync(join(root, 'orchestration.db-wal'), 'wal')
+    rmSync(join(root, '.profile-index.json'))
+    mkdirSync(join(root, 'added-by-1.8.0'))
+
+    expect(
+      parseLoftdSnapshotRestore(
+        await sh(restoreLoftdStateSnapshotCommand(posix, root, snapshot, remoteBase, 'data-root'))
+      )
+    ).toBe('restored')
+    expect(tree()).toEqual(before)
+    expect(existsSync(join(root, 'added-by-1.8.0'))).toBe(false)
   })
 
   it('captures on a BusyBox before 1.30, whose timeout only takes `-t SECS`', async () => {
