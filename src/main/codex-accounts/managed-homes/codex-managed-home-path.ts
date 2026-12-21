@@ -11,11 +11,8 @@ import {
   assertOwnedHostCodexManagedHomePath,
   readOwnedHostCodexManagedHome
 } from './host-codex-managed-home-ownership'
-import {
-  LEGACY_CODEX_MANAGED_HOME_MARKER,
-  LEGACY_WSL_CODEX_ACCOUNTS_MARKER,
-  LEGACY_WSL_DATA_DIR
-} from '../../../shared/legacy/orca-persisted-names'
+import { LEGACY_CODEX_MANAGED_HOME_MARKER } from '../../../shared/legacy/orca-persisted-names'
+import { wslCodexAccountsDataDir } from '../../legacy-migration/wsl-data-dir-names'
 
 const WSL_MANAGED_HOME_TIMEOUT_MS = 5_000
 
@@ -94,20 +91,18 @@ export class CodexManagedHomePath {
         expectedAccountId
       })
     }
-    if (
-      !wslInfo.linuxPath.includes(LEGACY_WSL_CODEX_ACCOUNTS_MARKER) ||
-      !wslInfo.linuxPath.endsWith('/home')
-    ) {
+    const dataDir = wslCodexAccountsDataDir(wslInfo.linuxPath)
+    if (!dataDir || !wslInfo.linuxPath.endsWith('/home')) {
       throw new Error('Managed WSL Codex home is outside Agent Loft account storage.')
     }
     if (
       expectedAccountId !== undefined &&
-      !wslInfo.linuxPath.endsWith(`${LEGACY_WSL_CODEX_ACCOUNTS_MARKER}${expectedAccountId}/home`)
+      !wslInfo.linuxPath.endsWith(`/${dataDir}/codex-accounts/${expectedAccountId}/home`)
     ) {
       throw new Error('Managed WSL Codex home does not match its persisted account ID.')
     }
     if (process.platform === 'win32') {
-      return this.assertWindowsWslPath(wslInfo, expectedAccountId)
+      return this.assertWindowsWslPath(wslInfo, dataDir, expectedAccountId)
     }
     return this.assertMountedWslPath(candidatePath, wslInfo.linuxPath, expectedAccountId)
   }
@@ -134,7 +129,9 @@ export class CodexManagedHomePath {
       account.managedHomeRuntime !== 'wsl' ||
       account.wslDistro !== wslInfo.distro ||
       account.wslLinuxHomePath !== wslInfo.linuxPath ||
-      !wslInfo.linuxPath.endsWith(`${LEGACY_WSL_CODEX_ACCOUNTS_MARKER}${account.id}/home`)
+      !wslInfo.linuxPath.endsWith(
+        `/${wslCodexAccountsDataDir(wslInfo.linuxPath)}/codex-accounts/${account.id}/home`
+      )
     ) {
       return
     }
@@ -164,6 +161,7 @@ export class CodexManagedHomePath {
 
   private async assertWindowsWslPath(
     wslInfo: { distro: string; linuxPath: string },
+    dataDir: string,
     expectedAccountId?: string
   ): Promise<string> {
     try {
@@ -173,7 +171,7 @@ export class CodexManagedHomePath {
           [
             'set -euo pipefail',
             `candidate=${quotePosixShell(wslInfo.linuxPath)}`,
-            'managed_root="${HOME%/}/' + `${LEGACY_WSL_DATA_DIR}/codex-accounts"`,
+            'managed_root="${HOME%/}/' + `${dataDir}/codex-accounts"`,
             'candidate_real=$(readlink -f -- "$candidate")',
             'managed_root_real=$(readlink -f -- "$managed_root")',
             `test -f "$candidate_real/${LEGACY_CODEX_MANAGED_HOME_MARKER}"`,

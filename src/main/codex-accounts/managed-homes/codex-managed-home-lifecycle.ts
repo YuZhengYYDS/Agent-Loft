@@ -22,11 +22,9 @@ import {
 } from '../../codex/history/shared-store/codex-account-history-cleanup-manifest'
 import { ManagedCodexHomeTemporarilyUnavailableError } from './host-codex-managed-home-ownership'
 import type { CodexManagedHomePath } from './codex-managed-home-path'
-import {
-  LEGACY_CODEX_MANAGED_HOME_MARKER,
-  LEGACY_WSL_CODEX_ACCOUNTS_MARKER,
-  LEGACY_WSL_DATA_DIR
-} from '../../../shared/legacy/orca-persisted-names'
+import { LEGACY_CODEX_MANAGED_HOME_MARKER } from '../../../shared/legacy/orca-persisted-names'
+import { LOFT_WSL_CODEX_ACCOUNTS_MARKER } from '../../../shared/loft-persisted-names'
+import { wslCodexAccountsDataDir } from '../../legacy-migration/wsl-data-dir-names'
 import {
   hasProfileMergeSuffix,
   HISTORY_CLEANUP_MANIFEST_NAMES,
@@ -269,7 +267,7 @@ export class CodexManagedHomeLifecycle {
       throw new Error('Could not resolve the active WSL home directory for Codex login.')
     }
 
-    const linuxPath = `${home.replace(/\/$/, '')}${LEGACY_WSL_CODEX_ACCOUNTS_MARKER}${accountId}/home`
+    const linuxPath = `${home.replace(/\/$/, '')}${LOFT_WSL_CODEX_ACCOUNTS_MARKER}${accountId}/home`
     const markerPath = `${linuxPath}/${LEGACY_CODEX_MANAGED_HOME_MARKER}`
     const created = await runWslProcess({
       distro,
@@ -310,7 +308,7 @@ export class CodexManagedHomeLifecycle {
           'set -euo pipefail',
           `candidate=${quotePosixShell(linuxHomePath)}`,
           `expected_marker=${quotePosixShell(expectedAccountId)}`,
-          'managed_root="${HOME%/}/' + `${LEGACY_WSL_DATA_DIR}/codex-accounts"`,
+          'managed_root="${HOME%/}/' + `${wslCodexAccountsDataDir(linuxHomePath)}/codex-accounts"`,
           'candidate_real=$(readlink -f -- "$candidate" 2>/dev/null || true)',
           'managed_root_real=$(readlink -f -- "$managed_root" 2>/dev/null || true)',
           'test -n "$candidate_real"',

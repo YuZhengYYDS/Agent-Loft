@@ -74,6 +74,11 @@ export function createProviderAccountServices(
   )
   const claudeRuntimeAuth = new ClaudeRuntimeAuthService(store)
   const claudeAccounts = new ClaudeAccountService(store, rateLimits, claudeRuntimeAuth)
+  if (process.platform === 'win32') {
+    void import('../../legacy-migration/wsl-data-dir-move-wiring')
+      .then(({ startWslDataDirMoves }) => startWslDataDirMoves(store))
+      .catch((error: unknown) => console.warn('[legacy-migration] 1.8.0/wsl-data-dir:', error))
+  }
   // Chats' agents (a bot's too) keep the account they launched with: idle ones restart on the new one.
   claudeAccounts.onSelectionApplied((committed) => {
     void import('../../native-chat/agent-session-wire/host/structured-agent-session-account-switch')

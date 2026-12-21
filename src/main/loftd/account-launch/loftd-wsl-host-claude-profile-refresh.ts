@@ -9,7 +9,10 @@ import { posix } from 'node:path'
 import type { HostAccountLaunchEnv } from '../../../shared/agent-launch/startup/host-account-launch-env'
 import { claudeProfileMarkerPath } from '../../claude-accounts/profiles/claude-profile-paths'
 import type { ClaudeProfileSetupReport } from '../../claude-accounts/profiles/setup/claude-profile-setup'
-import { wslClaudeProfile } from '../../claude-accounts/profiles/wsl/claude-profile-wsl-paths'
+import {
+  guestWslClaudeDataDir,
+  wslClaudeProfile
+} from '../../claude-accounts/profiles/wsl/claude-profile-wsl-paths'
 import { provisionWslClaudeAccountProfile } from '../../claude-accounts/profiles/wsl/claude-profile-wsl-provision'
 
 /** The desktop router's cap: a slow refresh delays a launch this long, then runs alongside it. */
@@ -42,7 +45,8 @@ export function createWslHostClaudeProfileRefresh(
     const accountId = posix.basename(posix.dirname(configDir))
     let profile: ReturnType<typeof wslClaudeProfile>['profile']
     try {
-      profile = wslClaudeProfile(userHome, launchEnv.wslDistro, accountId).profile
+      const dataDir = guestWslClaudeDataDir(userHome, accountId)
+      profile = wslClaudeProfile(userHome, launchEnv.wslDistro, accountId, dataDir).profile
     } catch {
       // Not an Orca account folder (its id does not parse): nothing of ours to refresh.
       return

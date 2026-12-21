@@ -65,7 +65,7 @@ time they are read: `adoptWorkspaceEntry`, `adoptLegacyFile` and `adoptCodexHome
 | `1.8.0/home-skill-folders` | `~/.agents/.orca-skill-{digests,backups}` → `.agent-loft-skill-*` |
 | `1.8.0/codex-system-home-files` | Agent Loft bookkeeping in `~/.codex` |
 | `1.8.0/agent-hooks-folder` | `~/.orca/agent-hooks` → `~/.agent-loft/agent-hooks`, and every hook command in other programs' config that runs a script from it; old Copilot, Grok and Kiro hook files → `agent-loft*` names. Codex hooks re-trust through the new command form instead. |
-| `1.8.0/profile-files` | `orca-*.json`/`.db` in userData and `profiles/<id>` → `agent-loft-*`; drops 1.7.1 copies and staged copies |
+| `1.8.0/profile-files` | `orca-*.json`/`.db` in userData and `profiles/<id>` → `agent-loft-*`; `orcad-held-fence-tokens.json` → `loftd-held-fence-tokens.json`; the relay and WSL move folders `orcad-migration-{blobs,cutovers,cutovers-wsl,wsl-owed-aborts}` → `loftd-migration-*` (and `.orcad-migration-staging` inside the blobs folder); drops 1.7.1 copies and staged copies |
 | `1.8.0/codex-home-files` | Bookkeeping in the profile's Codex runtime home and managed account homes |
 | `1.8.0/codex-hooks-backup` | `codex-real-home-hooks/hooks.json.pre-orca` → `hooks.json.pre-agent-loft` |
 | `1.8.0/databases` | `orchestration.db` session columns, indexes and addresses (schema v59); `bot-items.sqlite` item actor kind (step 9) |
@@ -100,7 +100,7 @@ parts that stay under both names, because a 1.7.x process can still be running b
 |---|---|
 | `orca-port-scan-<uid>` lock | Both names are locked, the old one first (`darwin-port-scan-lock.ts`) |
 | `orcad-secret-store-<tag>.json` | Written as `agent-loft-secret-store-`; a 1.7.x file is adopted by copy and kept |
-| Daemon scope and slice names, host terminal ledger | Chosen by daemon protocol (`daemon-name-generation.ts`): a 1.7.x terminal daemon kept past an update keeps its names; the ledger also counts the other name's live shares, read-only |
+| Daemon scope and slice names, host terminal ledger | Chosen by daemon protocol (`daemon-name-generation.ts`): a 1.7.x terminal daemon (protocol 74 or earlier) kept past an update keeps its names; daemons from protocol 75 (M2b-3) create `loftd-daemon-*`, `loftd-terminal-host-*`, `loftd_ptys_*` slices with `loftd_pty_*`/`loftd_provider_*` scopes, and the `/tmp/.loftd-<uid>` ledger. Both are recognised; the ledger also counts the other name's live shares, read-only |
 
 Activation records stamp Agent Loft's release (`ORCAD_HOST_APP_VERSION`), not the engine version
 every build shares, so a 1.7.x desktop sees a host a later release activated as newer and keeps it.
@@ -128,7 +128,27 @@ A 1.7.x desktop then fails on the notice files before it uploads anything.
 Lifecycle records and lines a slot writes (`loftd_managed_stop_*`, `loftd_idle_stop`, lock role
 `loftd`, `loft_profile_state_ready`) use the new names; readers accept both. The MCP held-file infix
 is `.agent-loft-held-` (1.7.x held files are still put back), and the managed-hook host token adopts
-the 1.7.x one. Still under the old names: WSL `~/.local/share/orca` (Codex account homes that running
-sessions use as `CODEX_HOME`, whose paths the desktop stores), slot entry files (`orcad.js` …), the
-scope/slice/ledger names (a 1.7.x terminal daemon can outlive the app update), and the desktop-local
-`orcad-held-fence-tokens.json`.
+the 1.7.x one. A committed move's snapshot in `loftd-state-snapshots` (a full copy of the 1.7.x data
+root, sealed credentials included) is removed once the new server serves and the 1.7.x root has
+moved.
+
+M2b-3 moves WSL `~/.local/share/orca` (Codex and Claude account homes, the CLI bridge) to
+`~/.local/share/agent-loft` with `1.8.0/wsl-data-dir` (`wsl-data-dir-move.ts`). It needs the guest
+and the loaded accounts, so the Windows desktop runs it after startup instead of in this runner, for
+each running distro a saved account still points into the old folder, and again every 15 minutes
+while one waits:
+
+- It waits while any guest process names the old folder in its environment (`CODEX_HOME`,
+  `CLAUDE_CONFIG_DIR`, the Claude profile pointer) or has its cwd or an open file in it.
+- The guest renames the folder, or merges it entry by entry into one 1.8.0 already made; what both
+  held stays in `agent-loft/moved-from-1.7/<time>/`. The old name becomes a notice file.
+- Only then does the desktop rewrite the saved account paths. A rerun after a crash finishes both.
+- Until then, new accounts and the CLI bridge use the new folder, and saved accounts keep theirs.
+
+Still under the old names, and why:
+
+| Name | Why it stays |
+|---|---|
+| `orcad-stop-receipts` | The managed-stop decision is a `link(2)` claim that a stopping server and its stopper race on; a 1.7.x server and a 1.8.0 stopper must claim in one folder, and nothing in the request tells them apart. It moved with the data root. |
+| `orca-serve[-<profile>].service` | A systemd unit the user registered with `serve service install`; a new name would orphan it (the launchd label `com.stablyai.orca.serve` stays for the same reason). |
+| Slot entry files and remote binaries (`orcad.js` …) | M2b-3, second change: the daemon protocol bump above must not ship with a runtime launcher or slot layout change (`check:runtime-launcher-protocol-ratchet`). |
