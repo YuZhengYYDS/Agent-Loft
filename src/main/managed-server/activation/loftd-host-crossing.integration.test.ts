@@ -53,6 +53,7 @@ import { writeLoftdActivationTransaction } from './loftd-activation-transaction-
 import {
   legacyLoftdHostView,
   readLegacyLoftdInstall,
+  retireAbsentLegacyLoftdInstall,
   retireLegacyLoftdRecord
 } from './loftd-host-crossing'
 import {
@@ -311,5 +312,30 @@ describeOnPosix('moving a 1.7.x install to the new root', () => {
       claimInLegacyRoot: true,
       loginHomeInstalled: true
     })
+  })
+})
+
+describeOnPosix('a host first set up by 1.8.0', () => {
+  it('leaves a retired record where a 1.7.x desktop looks, and never overwrites a live one', async () => {
+    const legacy = legacyLoftdHostView(options(), home)
+    expect((await readLegacyLoftdInstall(legacy)).state).toBe('live')
+    await retireAbsentLegacyLoftdInstall(legacy)
+    expect((await readLegacyLoftdInstall(legacy)).state).toBe('live')
+
+    rmSync(legacyRoot(), { recursive: true, force: true })
+    expect((await readLegacyLoftdInstall(legacy)).state).toBe('absent')
+    await retireAbsentLegacyLoftdInstall(legacy)
+    const once = readFileSync(legacyRecordPath(), 'utf8')
+    expect((await readLegacyLoftdInstall(legacy)).state).toBe('retired')
+    await retireAbsentLegacyLoftdInstall(legacy)
+    expect(readFileSync(legacyRecordPath(), 'utf8')).toBe(once)
+  })
+
+  it('does nothing when the old name is a notice file after a move', async () => {
+    const legacy = legacyLoftdHostView(options(), home)
+    rmSync(legacyRoot(), { recursive: true, force: true })
+    writeFileSync(legacyRoot(), 'moved')
+    await retireAbsentLegacyLoftdInstall(legacy)
+    expect(readFileSync(legacyRoot(), 'utf8')).toBe('moved')
   })
 })
