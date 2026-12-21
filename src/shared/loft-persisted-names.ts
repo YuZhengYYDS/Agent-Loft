@@ -36,7 +36,8 @@ export const PROFILE_FILE_NAMES = {
   wslHostDeployments: 'agent-loft-wsl-host-deployments.json',
   wslHostWake: 'agent-loft-wsl-host-wake.json',
   wslHostsKeptForPeers: 'agent-loft-wsl-hosts-kept-for-peers.json',
-  requiredUpdate: 'required-agent-loft-update.json'
+  requiredUpdate: 'required-agent-loft-update.json',
+  heldFenceTokens: 'loftd-held-fence-tokens.json'
 } as const
 
 export type ProfileFileName = (typeof PROFILE_FILE_NAMES)[keyof typeof PROFILE_FILE_NAMES]

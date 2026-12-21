@@ -3,9 +3,10 @@ import { readFileSync } from 'node:fs'
 import { hostname, uptime } from 'node:os'
 import { dirname, join } from 'node:path'
 import { writeDurableSecureJsonFile } from '../../../shared/secure-storage/secure-file'
-import { LEGACY_DAEMON_HELD_FENCE_TOKENS_FILE } from '../../../shared/legacy/orca-persisted-names'
+import { PROFILE_FILE_NAMES } from '../../../shared/loft-persisted-names'
 
-export const LOFTD_HELD_FENCE_TOKENS_FILE_NAME = LEGACY_DAEMON_HELD_FENCE_TOKENS_FILE
+// 1.8.0/profile-files moves the 1.7.x file to this name.
+export const LOFTD_HELD_FENCE_TOKENS_FILE_NAME = PROFILE_FILE_NAMES.heldFenceTokens
 // Older entries are leaks from releases never confirmed; the fence went stale long ago anyway.
 const MAX_AGE_MS = 24 * 60 * 60_000
 // Boot time from uptime drifts by the clock's resolution; a reboot moves it far more.
