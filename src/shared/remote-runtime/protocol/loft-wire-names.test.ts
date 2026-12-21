@@ -22,7 +22,9 @@ import {
   currentWireResponse,
   isServerReadyType,
   LOFT_SERVER_READY_TYPE,
-  rpcMethodForPeer
+  hasLegacyWireParams,
+  rpcMethodForPeer,
+  rpcParamsForPeer
 } from './loft-wire-names'
 import {
   LOFT_WIRE_NAMES_RUNTIME_CAPABILITY,
@@ -132,5 +134,32 @@ describe('wire names between 1.7.x and 1.8.0 peers', () => {
     expect(read()).toBe(reply.error)
     observeRemoteRuntimeHostStatusCapabilities(host, { runtimeId: 'r', capabilities: PEER_17X })
     expect(read().code).toBe('loftd_x')
+  })
+})
+
+describe('request params for a 1.7.x peer', () => {
+  const request = {
+    worktreeId: 'w',
+    loftSessionId: 's1',
+    nested: { loftHome: '/h', loftCodexHome: '/c', usesLoftDefaultModel: true, keep: 'loftVersion' }
+  }
+
+  it('carry the keys a 1.7.x server reads, and 1.8.0 peers get them unchanged', () => {
+    expect(rpcParamsForPeer(request, [])).toEqual({
+      worktreeId: 'w',
+      orcaSessionId: 's1',
+      nested: {
+        orcaHome: '/h',
+        orcaCodexHome: '/c',
+        usesOrcaDefaultModel: true,
+        keep: 'loftVersion'
+      }
+    })
+    expect(rpcParamsForPeer(request, [LOFT_WIRE_NAMES_RUNTIME_CAPABILITY])).toBe(request)
+  })
+
+  it('wait for the host status only when something needs renaming', () => {
+    expect(hasLegacyWireParams(request)).toBe(true)
+    expect(hasLegacyWireParams({ worktreeId: 'w' })).toBe(false)
   })
 })

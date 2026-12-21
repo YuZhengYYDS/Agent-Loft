@@ -65,43 +65,63 @@ async function readPublishedHostToken(path: string, uid: number): Promise<string
   }
 }
 
-async function readDurableHostToken(): Promise<string | undefined> {
+async function isPrivateOwnedDirectory(directory: string, uid: number): Promise<boolean> {
+  const stats = await lstat(directory)
+  return stats.isDirectory() && stats.uid === uid && (stats.mode & 0o077) === 0
+}
+
+// Publish a complete token atomically across relay processes; the first writer wins.
+async function publishHostToken(directory: string, token: string): Promise<void> {
+  const draftPath = join(directory, `host-id-draft-${randomUUID()}`)
+  await writeFile(draftPath, token, { encoding: 'utf8', flag: 'wx', mode: 0o600 })
+  try {
+    await link(draftPath, join(directory, 'host-id')).catch((error) => {
+      if (!hasCode(error, 'EEXIST')) {
+        throw error
+      }
+    })
+  } finally {
+    await unlink(draftPath).catch(() => {})
+  }
+}
+
+// Remove in 1.9.0: a 1.7.x process on this host reads only the old folder, so it must name the same host.
+async function mirrorHostTokenForLegacy(root: string, uid: number, token: string): Promise<void> {
+  const legacyDirectory = join(root, `${LEGACY_MANAGED_HOOKS_TMP_PREFIX}${uid}`)
+  try {
+    await mkdir(legacyDirectory, { recursive: true, mode: 0o700 })
+    if (await isPrivateOwnedDirectory(legacyDirectory, uid)) {
+      await publishHostToken(legacyDirectory, token)
+    }
+  } catch {}
+}
+
+export async function readDurableHostToken(root = '/var/tmp'): Promise<string | undefined> {
   const uid = process.getuid?.()
   if ((process.platform !== 'linux' && process.platform !== 'darwin') || uid === undefined) {
     return undefined
   }
-  const directory = join('/var', 'tmp', `${LOFT_MANAGED_HOOKS_TMP_PREFIX}${uid}`)
+  const directory = join(root, `${LOFT_MANAGED_HOOKS_TMP_PREFIX}${uid}`)
   const tokenPath = join(directory, 'host-id')
   try {
     await mkdir(directory, { recursive: true, mode: 0o700 })
-    const directoryStats = await lstat(directory)
-    if (
-      !directoryStats.isDirectory() ||
-      directoryStats.uid !== uid ||
-      (directoryStats.mode & 0o077) !== 0
-    ) {
+    if (!(await isPrivateOwnedDirectory(directory, uid))) {
       return undefined
     }
-    const existing = await readPublishedHostToken(tokenPath, uid)
-    if (existing) {
-      return existing
+    const legacyPath = join(root, `${LEGACY_MANAGED_HOOKS_TMP_PREFIX}${uid}`, 'host-id')
+    let token = await readPublishedHostToken(tokenPath, uid)
+    if (!token) {
+      // Adopt a 1.7.x token so a lock either build holds names one host.
+      await publishHostToken(
+        directory,
+        (await readPublishedHostToken(legacyPath, uid)) ?? randomUUID()
+      )
+      token = await readPublishedHostToken(tokenPath, uid)
     }
-    // Adopt a 1.7.x token so a lock either build holds names one host.
-    const legacyPath = join('/var', 'tmp', `${LEGACY_MANAGED_HOOKS_TMP_PREFIX}${uid}`, 'host-id')
-    const token = (await readPublishedHostToken(legacyPath, uid)) ?? randomUUID()
-    const draftPath = join(directory, `host-id-draft-${randomUUID()}`)
-    await writeFile(draftPath, token, { encoding: 'utf8', flag: 'wx', mode: 0o600 })
-    try {
-      // Publish a complete token atomically across relay processes.
-      await link(draftPath, tokenPath).catch((error) => {
-        if (!hasCode(error, 'EEXIST')) {
-          throw error
-        }
-      })
-    } finally {
-      await unlink(draftPath).catch(() => {})
+    if (token && (await readPublishedHostToken(legacyPath, uid)) === undefined) {
+      await mirrorHostTokenForLegacy(root, uid, token)
     }
-    return await readPublishedHostToken(tokenPath, uid)
+    return token
   } catch {
     return undefined
   }

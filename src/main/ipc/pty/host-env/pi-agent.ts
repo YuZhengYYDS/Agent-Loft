@@ -127,9 +127,13 @@ export function mergePtyEnvDeletions(
   return Array.from(new Set([...(existingKeys ?? []), ...additionalKeyGroups.flat()]))
 }
 
+const CODEX_HOME_DELETION_KEYS: ReadonlySet<string> = new Set(
+  removalKeys(['CODEX_HOME', 'AGENT_LOFT_CODEX_HOME'])
+)
+
 export function removeCodexHomeDeletionRequests(keys: string[] | undefined): string[] | undefined {
   // Resume provenance selects the home; late deletions must not fall back to current account.
-  const filtered = keys?.filter((key) => key !== 'CODEX_HOME' && key !== 'AGENT_LOFT_CODEX_HOME')
+  const filtered = keys?.filter((key) => !CODEX_HOME_DELETION_KEYS.has(key))
   return filtered?.length ? filtered : undefined
 }
 

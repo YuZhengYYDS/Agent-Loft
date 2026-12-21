@@ -24,6 +24,7 @@ import {
   LOFTD_READINESS_FILENAME,
   LOFTD_WINDOWS_PROCESS_FILENAME
 } from './loftd-remote-host-support'
+import { withLegacyLoftdLaunchEnv } from '../../../shared/loft-env'
 import { loftdManagedLaunchEnv, type LoftdLaunchSpec } from './loftd-remote-launch'
 import { LOFTD_WINDOWS_LAUNCH_REFUSED_CODE } from '../../loftd/diagnostics/loftd-host-unavailable'
 import {
@@ -100,8 +101,9 @@ export function windowsLoftdLaunchCommand(
     joinRemotePath(host, dir, LOFTD_WINDOWS_PROCESS_FILENAME),
     WINDOWS_BREAKAWAY_ENV_FLAG,
     `AGENT_LOFT_VERSION=${spec.fullVersion}`,
-    WINDOWS_BREAKAWAY_ENV_FLAG,
-    `AGENT_LOFT_USER_DATA=${spec.userDataDir}`,
+    ...withLegacyLoftdLaunchEnv([['AGENT_LOFT_USER_DATA', spec.userDataDir]]).flatMap(
+      ([name, value]) => [WINDOWS_BREAKAWAY_ENV_FLAG, `${name}=${value}`]
+    ),
     ...loftdManagedLaunchEnv(spec).flatMap(([name, value]) => [
       WINDOWS_BREAKAWAY_ENV_FLAG,
       `${name}=${value}`

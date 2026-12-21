@@ -15,6 +15,7 @@ const invert = (byCurrent: Readonly<Record<string, string>>): KeyRenames =>
 export const CURRENT_BY_LEGACY_PERSISTED_KEY: KeyRenames = invert(LEGACY_PERSISTED_PROPERTY_KEYS)
 export const CURRENT_BY_LEGACY_PROFILE_DOMAIN: KeyRenames = invert(LEGACY_PROFILE_STATE_DOMAINS)
 export const CURRENT_BY_LEGACY_WIRE_KEY: KeyRenames = invert(LEGACY_WIRE_PROPERTY_KEYS)
+const LEGACY_BY_CURRENT_WIRE_KEY: KeyRenames = new Map(Object.entries(LEGACY_WIRE_PROPERTY_KEYS))
 const CURRENT_BY_LEGACY_CATALOG_KEY: KeyRenames = invert(LEGACY_PLUGIN_CATALOG_PROPERTY_KEYS)
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
@@ -95,6 +96,11 @@ export function withCurrentOwnPersistedKeys(value: unknown): unknown {
 /** A reply a 1.7.x peer sent, with the keys 1.8.0 reads; a 1.8.0 peer's reply unchanged. */
 export function withCurrentWireKeys<T>(value: T): T {
   return withRenamedKeys(value, CURRENT_BY_LEGACY_WIRE_KEY) as T
+}
+
+/** A request for a 1.7.x peer, which reads only the old keys and drops the new ones; returned as is when none occurs. */
+export function withLegacyWireKeys<T>(value: T): T {
+  return withRenamedKeys(value, LEGACY_BY_CURRENT_WIRE_KEY) as T
 }
 
 /** Read-both: a plugin catalog, or its cached snapshot, may name `minimumLoft` by its 1.7.x key. */
