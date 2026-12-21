@@ -13,7 +13,7 @@ describe('resolveProviderChildEnv', () => {
       {
         env: {
           PATH: '/home/u/.config/orca/linux-orca-cli-shim:/tmp/.mount_orcaX/usr/bin:/usr/bin',
-          ORCA_CLI_COMMAND: '/home/u/.config/orca/linux-orca-cli-shim/orca'
+          AGENT_LOFT_CLI_COMMAND: '/home/u/.config/orca/linux-orca-cli-shim/orca'
         }
       },
       {
@@ -42,12 +42,12 @@ describe('resolveProviderChildEnv', () => {
           Path: 'C:\\Users\\u\\AppData\\Roaming\\Orca\\cli;C:\\Windows\\System32',
           AGY_CLI_DISABLE_AUTO_UPDATE: 'true'
         },
-        envToDelete: ['ORCA_PANE_KEY', 'agy_cli_disable_auto_update']
+        envToDelete: ['AGENT_LOFT_PANE_KEY', 'agy_cli_disable_auto_update']
       },
       {
         PATH: 'C:\\minimal\\bin',
         SYSTEMROOT: 'C:\\Windows',
-        orca_pane_key: 'stale',
+        agent_loft_pane_key: 'stale',
         agy_cli_disable_auto_update: 'false'
       }
     )

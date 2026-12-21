@@ -2,13 +2,13 @@
 
 - Source of the Agent Loft desktop app, based on Orca v1.4.312. `packaging/` builds the app ([README](packaging/README.md)); the root build files (`package.json`, `electron.vite.config.ts`, `config/`) are Orca's and still compile it.
 - Agent Loft is local-only. Cloud services, pairing, telemetry and mobile features are turned off in this build; never add network calls, uploads or account sign-ins to them.
-- Many identifiers still say Orca (`ORCA_*` variables, `orca` paths and commands, `orcad`, `com.stablyai.orca`). They are a compatibility layer for existing installs; do not rename them in passing.
+- Many identifiers still say Orca (`orca` paths and commands, `orcad`, `com.stablyai.orca`). They are a compatibility layer for existing installs; do not rename them in passing. Env names are `AGENT_LOFT_*`; code reads an old `ORCA_*` spelling only through `src/shared/legacy/orca-persisted-names.ts`.
 - `src/shared/loft-build.ts` is generated and ignored by git. Run `python3 -B packaging/loft_build.py` once before typechecking, testing or running the app from this checkout.
 - `packaging/windows/*.patch` are applied on top of this tree for Windows builds. If you change a file they touch, check that they still apply (`git apply --check`).
 
 # Never steal focus
 
-- Run tests and agent-launched apps with `ORCA_BACKGROUND_LAUNCH=1`. Never show, focus or activate windows on the user's desktop; use CDP screenshots of hidden renderers.
+- Run tests and agent-launched apps with `AGENT_LOFT_BACKGROUND_LAUNCH=1`. Never show, focus or activate windows on the user's desktop; use CDP screenshots of hidden renderers.
 - Never launch, replace or quit the user's installed Agent Loft app or touch its profile. Use a dev build, a fixture or an isolated `HOME`/`TMPDIR`.
 
 # Checks
@@ -34,7 +34,7 @@ All UI work — layout, color, typography, spacing, component selection, UX beha
 
 # Electron UI Validation
 
-- Always run tests and agent-launched apps in the background with `ORCA_BACKGROUND_LAUNCH=1`.
+- Always run tests and agent-launched apps in the background with `AGENT_LOFT_BACKGROUND_LAUNCH=1`.
 - Never steal monitor focus or reveal test windows: no `show()`, `showInactive()`, `bringToFront()`, `app.focus()`, or OS activation. Use CDP screenshots of hidden renderers.
 - Keep native-focus and visible-window tests paused on the user's desktop; run them on an isolated display.
 - Rebuild modified launch-policy code before running an app (stale build wrappers are not safe).
