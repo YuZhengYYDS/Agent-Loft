@@ -67,6 +67,8 @@ function ripgrepArtifactForTarget(target: string): string {
   return isWindowsTarget(target) ? `ripgrep/${platform}/rg.exe` : `ripgrep/${platform}/rg`
 }
 
+// Slot file names below are frozen in shared/legacy/orca-persisted-names.ts (LEGACY_SERVER_*, LEGACY_*_BINARY);
+// written inline because Node build scripts load this file without a module resolver.
 /** Target-specific binaries in a standalone Bun slot (no Node.js, node-pty, or @parcel/watcher). */
 export function loftdStandaloneTargetNativeArtifacts(target: string): string[] {
   const exe = isWindowsTarget(target) ? '.exe' : ''

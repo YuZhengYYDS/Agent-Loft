@@ -1,5 +1,11 @@
+import { posix } from 'node:path'
 import { quotePosixShellDoubleQuotedApostrophe } from '../../../shared/shell/launch/shell-argument-quoting'
 import { quotePowerShellLiteral } from '../../../shared/shell/launch/powershell-native-argument'
+import {
+  LEGACY_WSL_BRIDGE_SCRIPT_FILE,
+  LEGACY_WSL_CLI_LOCK_FILE,
+  LEGACY_WSL_DATA_DIR
+} from '../../../shared/legacy/orca-persisted-names'
 
 const MANAGED_MARKER = '# Orca managed WSL CLI launcher'
 const BRIDGE_MANAGED_MARKER = '# Orca managed WSL CLI PowerShell bridge'
@@ -36,10 +42,12 @@ fi`
 }
 
 const WSL_INTEROP_RECOVERY = wslInteropRecoveryScript()
+const WSL_DATA_DIR_NAME = posix.basename(LEGACY_WSL_DATA_DIR)
 
 export function buildWslLauncher(
   windowsLauncherPath: string,
-  bridgePath = '${XDG_DATA_HOME:-$HOME/.local/share}/orca/orca-wsl-bridge.ps1'
+  bridgePath = '${XDG_DATA_HOME:-$HOME/.local/share}/' +
+    `${WSL_DATA_DIR_NAME}/${LEGACY_WSL_BRIDGE_SCRIPT_FILE}`
 ): string {
   return buildLauncher(
     windowsLauncherPath,
@@ -55,7 +63,7 @@ export function buildColocatedWslLauncher(
 ): string {
   return buildLauncher(
     windowsLauncherPath,
-    '"$(dirname -- "$0")/orca-wsl-bridge.ps1"',
+    `"$(dirname -- "$0")/${LEGACY_WSL_BRIDGE_SCRIPT_FILE}"`,
     `ORCA_POWERSHELL=$(wslpath -u ${quotePosixShellDoubleQuotedApostrophe(windowsPowerShellPath)})
 if [ ! -x "$ORCA_POWERSHELL" ]; then
   echo "Orca WSL CLI requires Windows interop and access to $ORCA_POWERSHELL." >&2
@@ -233,7 +241,7 @@ function bridgeLines(lines: readonly string[]): string {
 
 export function getBridgePathFromCommandPath(commandPath: string): string {
   // Current and legacy command names share one bridge under ~/.local/share/orca.
-  return `${commandPath.replace(/\/\.local\/bin\/(?:orca|orca-ide)$/, '/.local/share/orca')}/orca-wsl-bridge.ps1`
+  return `${commandPath.replace(/\/\.local\/bin\/(?:orca|orca-ide)$/, `/${LEGACY_WSL_DATA_DIR}`)}/${LEGACY_WSL_BRIDGE_SCRIPT_FILE}`
 }
 
 export function buildSafeReplaceGuard(path: string, managedMarker: string): string {
@@ -255,7 +263,7 @@ export function buildRegistrationLockPrelude(commandPath: string): string {
   // flock serializes separate Orca installs; the per-distro queue covers only this process.
   return [
     `if command -v flock >/dev/null 2>&1 && mkdir -p ${quotePosixShellDoubleQuotedApostrophe(lockDir)} 2>/dev/null; then`,
-    `  exec 9>${quotePosixShellDoubleQuotedApostrophe(`${lockDir}/.orca-wsl-cli.lock`)}`,
+    `  exec 9>${quotePosixShellDoubleQuotedApostrophe(`${lockDir}/${LEGACY_WSL_CLI_LOCK_FILE}`)}`,
     '  flock -x -w 30 9',
     'fi'
   ].join('\n')

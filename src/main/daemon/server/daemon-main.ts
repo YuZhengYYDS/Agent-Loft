@@ -3,7 +3,7 @@ import type { DaemonServerOptions } from './daemon-server-options'
 import type { DaemonFileLog } from '../observability/daemon-file-log'
 import { readTerminalSpawnAdmissionArg } from '../admission/terminal-spawn-admission-mode'
 import { automaticWorkMarkerPathFor } from '../admission/automatic-work-run-marker-store'
-import { defaultHostTerminalLedgerDir } from '../admission/host-terminal-ledger'
+import { defaultHostTerminalLedgerDir } from '../admission/host-terminal-ledger-dirs'
 
 export type DaemonStartOptions = {
   socketPath: string

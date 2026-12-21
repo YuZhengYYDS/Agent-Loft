@@ -1,7 +1,7 @@
 import { spawnProcess } from '@agent-loft/process-host'
 import type { ChildProcess } from 'node:child_process'
 import type { ProcessSpec } from '@agent-loft/process-host/process-spec'
-import { LEGACY_TERMINAL_HOST_SCOPE_UNIT_PREFIX } from '../../../shared/legacy/orca-persisted-names'
+import { TERMINAL_HOST_SCOPE_UNIT_PREFIXES } from './daemon-scope-unit-names'
 
 // The pipe closes even on SIGKILL; a live/reused owner PID always vetoes cleanup.
 export const SCOPE_DEATH_WATCH_SCRIPT = `
@@ -26,7 +26,7 @@ if [ -n "$3" ] && [ -r "$3" ]; then
   IFS=' ' read -r owner host_scope < "$3" 2>/dev/null || true
   if [ "$owner" = "$2" ]; then
     case "$host_scope" in
-      ${LEGACY_TERMINAL_HOST_SCOPE_UNIT_PREFIX}*.scope) systemctl --user --no-block stop "$host_scope" ;;
+      ${TERMINAL_HOST_SCOPE_UNIT_PREFIXES.map((prefix) => `${prefix}*.scope`).join('|')}) systemctl --user --no-block stop "$host_scope" ;;
     esac
   fi
 fi

@@ -6,10 +6,19 @@ import { runProcess } from '@agent-loft/process-host'
 import type { ProcessResult } from '@agent-loft/process-host/process-spec'
 import { removeChromiumDisabledSessionBus } from '../../pty/shell-startup/chromium-session-bus-env'
 import { cgroupPathFromProcLine, userManagerOutlivesCaller } from './daemon-user-manager-lifetime'
-import { DAEMON_SCOPE_UNIT_PREFIX, LEGACY_SCOPE_PREFIX } from './daemon-scope-unit-names'
+import {
+  daemonScopeUnitName,
+  hasDaemonScopeUnitPrefix,
+  isLegacyDaemonScopeUnit
+} from './daemon-scope-unit-names'
+
+export {
+  daemonScopeUnitName,
+  isDaemonScopeUnit,
+  isLegacyDaemonScopeUnit
+} from './daemon-scope-unit-names'
 
 const SYSTEMD_RUN_BINARY = 'systemd-run'
-export { DAEMON_SCOPE_UNIT_PREFIX }
 export const SYSTEMD_BOOT_PATH = '/run/systemd/system'
 const SYSTEMD_RUN_PROBE_TIMEOUT_MS = 2_000
 export const SYSTEMD_SCOPE_MIGRATION_TIMEOUT_MS = 5_000
@@ -19,11 +28,6 @@ export const SYSTEMD_TASKS_MAX_INFINITY = '18446744073709551615'
 // Resolve the per-UID runtime directory independently of service-hardened environment overrides.
 const CANONICAL_USER_RUNTIME_DIR =
   typeof process.getuid === 'function' ? `/run/user/${process.getuid()}` : null
-
-// Restrict unit names even when the caller supplies a non-UUID nonce.
-export function daemonScopeUnitName(launchNonce: string): string {
-  return `${DAEMON_SCOPE_UNIT_PREFIX}${launchNonce.replace(/[^A-Za-z0-9:_.-]/g, '-')}.scope`
-}
 
 // A leftover file or directory is not a user bus; check for a socket without connecting.
 function hasReachableBus(runtimeDir: string): boolean {
@@ -123,17 +127,6 @@ export type DurableDaemonScopeCommand = {
   command: string
   args: string[]
   env: NodeJS.ProcessEnv
-}
-
-export function isDaemonScopeUnit(unit: string): boolean {
-  return (
-    (unit.startsWith(DAEMON_SCOPE_UNIT_PREFIX) && unit.endsWith('.scope')) ||
-    isLegacyDaemonScopeUnit(unit)
-  )
-}
-
-export function isLegacyDaemonScopeUnit(unit: string | null): boolean {
-  return unit?.startsWith(LEGACY_SCOPE_PREFIX) === true && unit.endsWith('.scope')
 }
 
 export function cgroupPathFromProc(contents: string): string | null {
@@ -333,7 +326,7 @@ export function detectOwnCgroupScopeUnit(
   for (const line of contents.split('\n')) {
     // Handle both v2 unified and v1 systemd-controller paths.
     const last = line.split('/').at(-1)?.trim()
-    if (last && (last.startsWith(DAEMON_SCOPE_UNIT_PREFIX) || isLegacyDaemonScopeUnit(last))) {
+    if (last && (hasDaemonScopeUnitPrefix(last) || isLegacyDaemonScopeUnit(last))) {
       return last
     }
   }

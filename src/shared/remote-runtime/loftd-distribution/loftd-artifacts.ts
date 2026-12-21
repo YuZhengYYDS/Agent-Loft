@@ -9,6 +9,8 @@ export const ORCAD_WINDOWS_PROCESS_TREE_FILENAME = 'windows-process-tree.node'
 export const LOFTD_WINDOWS_SECURITY_FILENAME = 'windows-security.node'
 /** native/windows-registry: the raw binding, since a slot ships no node_modules/@orca package. */
 export const ORCAD_WINDOWS_REGISTRY_FILENAME = 'windows-registry.node'
+// Slot file names below are frozen in shared/legacy/orca-persisted-names.ts (LEGACY_SERVER_*, LEGACY_*_BINARY);
+// written inline because Node build scripts load this file without a module resolver.
 /** native/windows-cli-launcher: cmd.exe and .ps1 shims cannot carry every argv intact. */
 export const LOFTD_WINDOWS_CLI_LAUNCHER_FILENAME = 'bin/orca.exe'
 /** native/provider-exec: POSIX provider CLIs launch through it; there is no fallback launcher. */

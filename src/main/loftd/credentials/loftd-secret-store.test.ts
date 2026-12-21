@@ -13,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { _resetSecretStoreForTests } from '../../../shared/secure-storage/secret-store'
 import type { LoftdLegacyKeyringReader } from './loftd-legacy-keyring-key'
 import type * as SecretKeyRecord from './loftd-secret-key-record'
-import { loftdSecretStateFileName } from './loftd-secret-key-record'
+import { legacyLoftdSecretStateFileName, loftdSecretStateFileName } from './loftd-secret-key-record'
 import { createLoftdSecretStore } from './loftd-secret-store'
 
 const race = vi.hoisted((): { beforePublish: ((path: string) => void) | null } => ({
@@ -89,6 +89,19 @@ describe('createOrcadSecretStore', () => {
     expect(ready).toBe(true)
     expect(store.decryptString(sealed)).toBe('lin_api_secret')
     expect(JSON.parse(readFileSync(join(keyDir, STATE_A), 'utf8')).key).toBe(unnamed.key)
+  })
+
+  it('adopts the key a 1.7.x server saved under its old name, keeping that file for it', async () => {
+    const sealed = (await prepare()).store.encryptString('lin_api_secret')
+    const legacyPath = join(keyDir, legacyLoftdSecretStateFileName(MACHINE_A))
+    renameSync(join(keyDir, STATE_A), legacyPath)
+    const legacy = readFileSync(legacyPath)
+
+    const { store, ready } = await prepare()
+    expect(ready).toBe(true)
+    expect(store.decryptString(sealed)).toBe('lin_api_secret')
+    expect(readFileSync(join(keyDir, STATE_A))).toEqual(legacy)
+    expect(readFileSync(legacyPath)).toEqual(legacy)
   })
 
   it('names the unreadable pre-ID record, not the missing one, when it cannot adopt it', async () => {

@@ -3,15 +3,15 @@ import { randomBytes } from 'node:crypto'
 import { readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { removeChromiumDisabledSessionBus } from '../../pty/shell-startup/chromium-session-bus-env'
-import {
-  DAEMON_SCOPE_UNIT_PREFIX,
-  cgroupPathFromProc,
-  scopeUnitFromCgroupPath
-} from './daemon-cgroup-scope'
+import { cgroupPathFromProc, scopeUnitFromCgroupPath } from './daemon-cgroup-scope'
 import { systemctlEnv } from './daemon-scope-death-watch'
-import { LEGACY_TERMINAL_HOST_SCOPE_UNIT_PREFIX } from '../../../shared/legacy/orca-persisted-names'
+import {
+  hasDaemonScopeUnitPrefix,
+  hasTerminalHostScopeUnitPrefix,
+  TERMINAL_HOST_SCOPE_UNIT_PREFIX
+} from './daemon-scope-unit-names'
 
-export const TERMINAL_HOST_SCOPE_UNIT_PREFIX = LEGACY_TERMINAL_HOST_SCOPE_UNIT_PREFIX
+export { TERMINAL_HOST_SCOPE_UNIT_PREFIX }
 export const TERMINAL_HOST_OWNER_FILE_NAME = 'pty-host-v1.owner'
 // Two TimeoutStopSec=5s phases (the host's terminal slice, then the host scope) plus headroom.
 const ORPHANED_HOST_STOP_TIMEOUT_MS = 12_000
@@ -49,10 +49,10 @@ export function buildTerminalHostScopeLaunchSpec(
 }
 
 export const isDaemonScopeUnit = (unit: string | null): boolean =>
-  unit?.startsWith(DAEMON_SCOPE_UNIT_PREFIX) === true && unit.endsWith('.scope')
+  hasDaemonScopeUnitPrefix(unit) && unit.endsWith('.scope')
 
 export const isTerminalHostScopeUnit = (unit: string | null): boolean =>
-  unit?.startsWith(TERMINAL_HOST_SCOPE_UNIT_PREFIX) === true && unit.endsWith('.scope')
+  hasTerminalHostScopeUnitPrefix(unit) && unit.endsWith('.scope')
 
 const isValidOwnerToken = (token: string | null): boolean =>
   isDaemonScopeUnit(token) || (token !== null && /^daemon-[A-Za-z0-9._-]+$/.test(token))

@@ -37,6 +37,7 @@ import {
 import { daemonLogArgs } from './daemon-launch-paths'
 import { TERMINAL_SPAWN_ADMISSION_ARG } from '../admission/terminal-spawn-admission-mode'
 import { FD_CLOSING_EXEC_ARGS } from './daemon-fd-closing-exec'
+import { LEGACY_TERMINAL_HOST_BINARY } from '../../../shared/legacy/orca-persisted-names'
 
 // Idle terminal polling churns short-lived strings; uncapped, V8 grows the young generation to 64 MB semispaces (~120 MB resident).
 export const DAEMON_V8_FLAGS = ['--max-semi-space-size=4'] as const
@@ -130,7 +131,7 @@ export async function resolveAotDaemonRustPtyHostBin(
       dirname(relocatedExecPath),
       'resources',
       'bin',
-      'orca-terminal-host.exe'
+      `${LEGACY_TERMINAL_HOST_BINARY}.exe`
     )
     try {
       await access(relocatedBin)

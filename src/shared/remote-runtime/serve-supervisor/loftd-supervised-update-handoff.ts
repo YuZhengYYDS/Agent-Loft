@@ -5,6 +5,10 @@ import {
   LEGACY_DAEMON_PENDING_ACTIVATION_FILE,
   LEGACY_DAEMON_UPDATE_NOTICE_FILE,
   LEGACY_REMOTE_DIR,
+  LEGACY_SERVER_ENTRY_FILE,
+  LEGACY_SERVER_LAUNCHER_FILE,
+  LEGACY_SIDECAR_BINARY,
+  LEGACY_TERMINAL_HOST_BINARY,
   LEGACY_WIRE_SERVE_SUPERVISOR_MESSAGE
 } from '../../legacy/orca-persisted-names'
 
@@ -14,8 +18,8 @@ export const LOFTD_UPDATE_NOTICE_FILENAME = LEGACY_DAEMON_UPDATE_NOTICE_FILE
 
 /** Version-stable slot files; a newer tarball's full manifest is unknown to an older supervisor. */
 export const LOFTD_TARBALL_CORE_ARTIFACTS: readonly string[] = [
-  'orcad.js',
-  'orcad-server.js',
+  LEGACY_SERVER_LAUNCHER_FILE,
+  LEGACY_SERVER_ENTRY_FILE,
   'out/cli/index.js',
   'out/package.json',
   'daemon-entry.js',
@@ -26,8 +30,8 @@ export const LOFTD_TARBALL_CORE_ARTIFACTS: readonly string[] = [
 /** Version-stable slot files for standalone Bun server tarballs (zero pinned Node). */
 export const LOFTD_STANDALONE_TARBALL_CORE_ARTIFACTS: readonly string[] = [
   'orcad',
-  'bin/orca-terminal-host',
-  'bin/orca-sidecar',
+  `bin/${LEGACY_TERMINAL_HOST_BINARY}`,
+  `bin/${LEGACY_SIDECAR_BINARY}`,
   'bin/journal-file-lock',
   'out/cli/index.js',
   'out/package.json',

@@ -11,7 +11,11 @@ import {
   assertOwnedHostCodexManagedHomePath,
   readOwnedHostCodexManagedHome
 } from './host-codex-managed-home-ownership'
-import { LEGACY_WSL_CODEX_ACCOUNTS_MARKER } from '../../../shared/legacy/orca-persisted-names'
+import {
+  LEGACY_CODEX_MANAGED_HOME_MARKER,
+  LEGACY_WSL_CODEX_ACCOUNTS_MARKER,
+  LEGACY_WSL_DATA_DIR
+} from '../../../shared/legacy/orca-persisted-names'
 
 const WSL_MANAGED_HOME_TIMEOUT_MS = 5_000
 
@@ -118,7 +122,7 @@ export class CodexManagedHomePath {
     }
     // Recreate missing homes only at this account's exact persisted Orca path.
     mkdirSync(expectedPath, { recursive: true })
-    writeFileSync(join(expectedPath, '.orca-managed-home'), `${account.id}\n`, 'utf-8')
+    writeFileSync(join(expectedPath, LEGACY_CODEX_MANAGED_HOME_MARKER), `${account.id}\n`, 'utf-8')
     return this.assert(expectedPath, account.id)
   }
 
@@ -141,7 +145,7 @@ export class CodexManagedHomePath {
         'set -euo pipefail',
         `candidate=${quotePosixShell(wslInfo.linuxPath)}`,
         `expected_marker=${quotePosixShell(account.id)}`,
-        'marker="$candidate/.orca-managed-home"',
+        `marker="$candidate/${LEGACY_CODEX_MANAGED_HOME_MARKER}"`,
         'if [ -e "$candidate" ] && [ ! -f "$marker" ]; then exit 41; fi',
         'if [ -f "$marker" ] && [ "$(cat "$marker")" != "$expected_marker" ]; then exit 42; fi',
         'mkdir -p -- "$candidate"',
@@ -169,10 +173,10 @@ export class CodexManagedHomePath {
           [
             'set -euo pipefail',
             `candidate=${quotePosixShell(wslInfo.linuxPath)}`,
-            'managed_root="${HOME%/}/.local/share/orca/codex-accounts"',
+            'managed_root="${HOME%/}/' + `${LEGACY_WSL_DATA_DIR}/codex-accounts"`,
             'candidate_real=$(readlink -f -- "$candidate")',
             'managed_root_real=$(readlink -f -- "$managed_root")',
-            'test -f "$candidate_real/.orca-managed-home"',
+            `test -f "$candidate_real/${LEGACY_CODEX_MANAGED_HOME_MARKER}"`,
             ...(expectedAccountId === undefined
               ? [
                   'case "$candidate_real" in "$managed_root_real"/*/home) printf "%s\\n" "$candidate_real" ;; *) exit 35 ;; esac'
@@ -180,7 +184,7 @@ export class CodexManagedHomePath {
               : [
                   `expected_marker=${quotePosixShell(expectedAccountId)}`,
                   'test "$candidate_real" = "$managed_root_real/$expected_marker/home"',
-                  'test "$(cat "$candidate_real/.orca-managed-home")" = "$expected_marker"',
+                  `test "$(cat "$candidate_real/${LEGACY_CODEX_MANAGED_HOME_MARKER}")" = "$expected_marker"`,
                   'printf "%s\\n" "$candidate_real"'
                 ])
           ].join('\n')
@@ -208,7 +212,7 @@ export class CodexManagedHomePath {
     if (!existsSync(candidatePath)) {
       throw new Error('Managed Codex home directory does not exist on disk.')
     }
-    const markerPath = join(candidatePath, '.orca-managed-home')
+    const markerPath = join(candidatePath, LEGACY_CODEX_MANAGED_HOME_MARKER)
     if (!existsSync(markerPath)) {
       throw new Error('Managed Codex home is missing Agent Loft ownership marker.')
     }

@@ -6,14 +6,15 @@ import {
 } from '../install/remote-install-model'
 import {
   LEGACY_DAEMON_ACTIVE_FILE,
-  LEGACY_PERSISTED_PROPERTY_KEYS
+  LEGACY_PERSISTED_PROPERTY_KEYS,
+  LEGACY_STATE_SNAPSHOTS_DIR
 } from '../../../shared/legacy/orca-persisted-names'
 import { withCurrentPersistedKeys } from '../../../shared/loft-property-keys'
 
 export const ORCAD_ACTIVATION_FILENAME = LEGACY_DAEMON_ACTIVE_FILE
 export const ORCAD_ACTIVATION_SCHEMA_VERSION = 1
 
-export const LOFTD_STATE_SNAPSHOT_DIR = 'orcad-state-snapshots'
+export const LOFTD_STATE_SNAPSHOT_DIR = LEGACY_STATE_SNAPSHOTS_DIR
 
 export type LoftdStateSnapshot = {
   dirName: string

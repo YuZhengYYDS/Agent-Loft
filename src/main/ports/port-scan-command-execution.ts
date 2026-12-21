@@ -38,9 +38,9 @@ export async function runPortScanCommandInProcess(
     })
   }
   if (process.platform === 'darwin' && darwinOperation) {
-    const fd = openDarwinPortScanLock(darwinOperation)
-    if (fd !== null) {
-      return runDarwinPortScanCommand(command, args, darwinOperation, fd)
+    const fds = openDarwinPortScanLock(darwinOperation)
+    if (fds !== null) {
+      return runDarwinPortScanCommand(command, args, darwinOperation, fds)
     }
   }
   return await new Promise((resolve, reject) => {
@@ -147,7 +147,7 @@ async function runDarwinPortScanCommand(
   command: string,
   args: string[],
   operation: DarwinPortScanOperation,
-  fd: number
+  fds: number[]
 ): Promise<{ stdout: string; spawnMs: number }> {
   let child: ChildProcess
   const startedAt = Date.now()
@@ -156,10 +156,10 @@ async function runDarwinPortScanCommand(
       program: command,
       args,
       env: psLocaleEnvironment(),
-      stdio: [fd, 'pipe', 'pipe']
+      stdio: [fds[0], 'pipe', 'pipe', ...fds.slice(1)]
     })
   } finally {
-    closeSync(fd)
+    fds.forEach((fd) => closeSync(fd))
   }
   const spawnMs = Date.now() - startedAt
   activeChildren.add(child)

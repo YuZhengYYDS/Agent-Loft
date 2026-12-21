@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { CodexManagedAccount } from '../../../shared/agent-accounts/managed-account-types'
+import { LEGACY_CODEX_MANAGED_HOME_MARKER } from '../../../shared/legacy/orca-persisted-names'
 
 export const testState: {
   userDataDir: string
@@ -100,7 +101,7 @@ export function createStore(settings: GlobalSettings) {
 export function createManagedAuth(rootDir: string, accountId: string, auth: string): string {
   const managedHomePath = join(rootDir, 'codex-accounts', accountId, 'home')
   mkdirSync(managedHomePath, { recursive: true })
-  writeFileSync(join(managedHomePath, '.orca-managed-home'), `${accountId}\n`, 'utf-8')
+  writeFileSync(join(managedHomePath, LEGACY_CODEX_MANAGED_HOME_MARKER), `${accountId}\n`, 'utf-8')
   writeFileSync(join(managedHomePath, 'auth.json'), auth, 'utf-8')
   return managedHomePath
 }
