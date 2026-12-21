@@ -122,6 +122,8 @@ def bundle_windows(runtime, destination, archive=None):
         # The orchestration protocol still uses the bare 'orca' resume command.
         for name in ("agent-loft.exe", "orca.exe"):
             shutil.copyfile(launcher, resources / "bin" / name)
+        # Upstream's cmd wrapper (it names "the native Orca CLI launcher"); orca.exe wins on PATH anyway.
+        (resources / "bin/orca.cmd").unlink()
         for path in (HERE / "LICENSE", HERE / "ORCA-LICENSE"):
             shutil.copyfile(path, resources / path.name)
         verify_desktop_payload(app)

@@ -5,24 +5,24 @@
 !include "${__FILEDIR__}\orca-other-install-check.nsh"
 
 !ifndef BUILD_UNINSTALLER
-  Var /GLOBAL orcaPreviousDisplayVersion
+  Var /GLOBAL loftPreviousDisplayVersion
 
   ; Capture the installed DisplayVersion before uninstallOldVersion removes the key so a bridge
   ; build can detect first launch right after updating from a pre-bridge release (< 1.4.307).
   !macro customInit
-    StrCpy $orcaPreviousDisplayVersion ""
-    ReadRegStr $orcaPreviousDisplayVersion SHELL_CONTEXT "${UNINSTALL_REGISTRY_KEY}" "DisplayVersion"
+    StrCpy $loftPreviousDisplayVersion ""
+    ReadRegStr $loftPreviousDisplayVersion SHELL_CONTEXT "${UNINSTALL_REGISTRY_KEY}" "DisplayVersion"
     !ifdef UNINSTALL_REGISTRY_KEY_2
-      ${if} $orcaPreviousDisplayVersion == ""
-        ReadRegStr $orcaPreviousDisplayVersion SHELL_CONTEXT "${UNINSTALL_REGISTRY_KEY_2}" "DisplayVersion"
+      ${if} $loftPreviousDisplayVersion == ""
+        ReadRegStr $loftPreviousDisplayVersion SHELL_CONTEXT "${UNINSTALL_REGISTRY_KEY_2}" "DisplayVersion"
       ${endIf}
     !endif
-    ${if} $orcaPreviousDisplayVersion == ""
+    ${if} $loftPreviousDisplayVersion == ""
     ${andIf} $installMode == "all"
-      ReadRegStr $orcaPreviousDisplayVersion HKCU "${UNINSTALL_REGISTRY_KEY}" "DisplayVersion"
+      ReadRegStr $loftPreviousDisplayVersion HKCU "${UNINSTALL_REGISTRY_KEY}" "DisplayVersion"
       !ifdef UNINSTALL_REGISTRY_KEY_2
-        ${if} $orcaPreviousDisplayVersion == ""
-          ReadRegStr $orcaPreviousDisplayVersion HKCU "${UNINSTALL_REGISTRY_KEY_2}" "DisplayVersion"
+        ${if} $loftPreviousDisplayVersion == ""
+          ReadRegStr $loftPreviousDisplayVersion HKCU "${UNINSTALL_REGISTRY_KEY_2}" "DisplayVersion"
         ${endIf}
       !endif
     ${endIf}
@@ -33,20 +33,21 @@
 ; #10138/#23225: electron-builder’s APP_ASSOCIATE overwrites the extension’s default without backup,
 ; and APP_UNASSOCIATE never restores it. Register only additive ProgID/OpenWithProgids/SupportedTypes
 ; entries; never write the extension’s default handler. Sync extensions with isOsOpenedDocumentName().
-!define MARKDOWN_PROGID "Orca.Markdown"
-!define TABULAR_PROGID "Orca.Tabular"
+; Orca.Markdown and Orca.Tabular belong to an upstream Orca install beside Agent Loft; leave them.
+!define MARKDOWN_PROGID "AgentLoft.Markdown"
+!define TABULAR_PROGID "AgentLoft.Tabular"
 
-!macro ORCA_REGISTER_DOCUMENT_OPEN_WITH EXT PROGID
+!macro LOFT_REGISTER_DOCUMENT_OPEN_WITH EXT PROGID
   WriteRegNone SHELL_CONTEXT "Software\Classes\${EXT}\OpenWithProgids" "${PROGID}"
   WriteRegStr SHELL_CONTEXT "Software\Classes\Applications\${APP_EXECUTABLE_FILENAME}\SupportedTypes" "${EXT}" ""
 !macroend
 
-!macro ORCA_UNREGISTER_DOCUMENT_OPEN_WITH EXT PROGID
+!macro LOFT_UNREGISTER_DOCUMENT_OPEN_WITH EXT PROGID
   DeleteRegValue SHELL_CONTEXT "Software\Classes\${EXT}\OpenWithProgids" "${PROGID}"
   DeleteRegValue SHELL_CONTEXT "Software\Classes\Applications\${APP_EXECUTABLE_FILENAME}\SupportedTypes" "${EXT}"
 !macroend
 
-!macro ORCA_REGISTER_DOCUMENT_PROGID PROGID NAME
+!macro LOFT_REGISTER_DOCUMENT_PROGID PROGID NAME
   WriteRegStr SHELL_CONTEXT "Software\Classes\${PROGID}" "" "${NAME}"
   WriteRegStr SHELL_CONTEXT "Software\Classes\${PROGID}\DefaultIcon" "" "$appExe,0"
   WriteRegStr SHELL_CONTEXT "Software\Classes\${PROGID}\shell\open" "" "Open with ${PRODUCT_NAME}"
@@ -58,22 +59,22 @@
 ; Rewrite only a shortcut whose stored target is that moved copy, with the same args and AUMI as
 ; electron-builder's addStartMenuLink/addDesktopLink, so pins, taskbar grouping and any user
 ; customization (args, icon, hotkey, working dir) on a healthy shortcut are kept.
-!macro ORCA_REWRITE_SHORTCUT LINK
+!macro LOFT_REWRITE_SHORTCUT LINK
   CreateShortCut "${LINK}" "$appExe" "" "$appExe" 0 "" "" "${APP_DESCRIPTION}"
   ClearErrors
   WinShell::SetLnkAUMI "${LINK}" "${APP_ID}"
 !macroend
 
-!define ORCA_CLSID_SHELL_LINK "{00021401-0000-0000-C000-000000000046}"
-!define ORCA_IID_SHELL_LINK_W "{000214F9-0000-0000-C000-000000000046}"
-!define ORCA_IID_PERSIST_FILE "{0000010b-0000-0000-C000-000000000046}"
+!define LOFT_CLSID_SHELL_LINK "{00021401-0000-0000-C000-000000000046}"
+!define LOFT_IID_SHELL_LINK_W "{000214F9-0000-0000-C000-000000000046}"
+!define LOFT_IID_PERSIST_FILE "{0000010b-0000-0000-C000-000000000046}"
 
 ; OUT: the link's stored target path (read without resolving), or "" if it can't be read.
-!macro ORCA_READ_SHORTCUT_TARGET LINK OUT
+!macro LOFT_READ_SHORTCUT_TARGET LINK OUT
   StrCpy ${OUT} ""
-  System::Call 'ole32::CoCreateInstance(g "${ORCA_CLSID_SHELL_LINK}", p 0, i 1, g "${ORCA_IID_SHELL_LINK_W}", *p .R1) i .R0'
+  System::Call 'ole32::CoCreateInstance(g "${LOFT_CLSID_SHELL_LINK}", p 0, i 1, g "${LOFT_IID_SHELL_LINK_W}", *p .R1) i .R0'
   ${if} $R0 == 0
-    System::Call '$R1->0(g "${ORCA_IID_PERSIST_FILE}", *p .R2) i .R0'
+    System::Call '$R1->0(g "${LOFT_IID_PERSIST_FILE}", *p .R2) i .R0'
     ${if} $R0 == 0
       ; IPersistFile::Load, then IShellLinkW::GetPath.
       System::Call '$R2->5(w "${LINK}", i 0) i .R0'
@@ -91,7 +92,7 @@
 
 ; A shortcut that starts another install (the taskbar pin is shared by per-user and per-machine
 ; installs), this install, or an unreadable target is left alone.
-!macro ORCA_REPAIR_MOVED_SHORTCUT LINK
+!macro LOFT_REPAIR_MOVED_SHORTCUT LINK
   Push $R0
   Push $R1
   Push $R2
@@ -100,13 +101,13 @@
   Push $R5
   StrCpy $R5 "${LINK}"
   ${if} ${FileExists} $R5
-    !insertmacro ORCA_READ_SHORTCUT_TARGET $R5 $R4
+    !insertmacro LOFT_READ_SHORTCUT_TARGET $R5 $R4
     StrCpy $R1 "\old-install\${APP_EXECUTABLE_FILENAME}"
     StrLen $R2 $R1
     IntOp $R2 0 - $R2
     StrCpy $R0 $R4 "" $R2
     ${if} $R0 == $R1
-      !insertmacro ORCA_REWRITE_SHORTCUT $R5
+      !insertmacro LOFT_REWRITE_SHORTCUT $R5
     ${endIf}
   ${endIf}
   Pop $R5
@@ -118,16 +119,16 @@
 !macroend
 
 !macro customInstall
-  !insertmacro ORCA_REGISTER_DOCUMENT_PROGID "${MARKDOWN_PROGID}" "Markdown Document"
-  !insertmacro ORCA_REGISTER_DOCUMENT_PROGID "${TABULAR_PROGID}" "Tabular Document"
-  !insertmacro ORCA_REGISTER_DOCUMENT_OPEN_WITH ".md" "${MARKDOWN_PROGID}"
-  !insertmacro ORCA_REGISTER_DOCUMENT_OPEN_WITH ".markdown" "${MARKDOWN_PROGID}"
-  !insertmacro ORCA_REGISTER_DOCUMENT_OPEN_WITH ".mdx" "${MARKDOWN_PROGID}"
-  !insertmacro ORCA_REGISTER_DOCUMENT_OPEN_WITH ".csv" "${TABULAR_PROGID}"
-  !insertmacro ORCA_REGISTER_DOCUMENT_OPEN_WITH ".tsv" "${TABULAR_PROGID}"
-  !insertmacro ORCA_REPAIR_MOVED_SHORTCUT "$newStartMenuLink"
-  !insertmacro ORCA_REPAIR_MOVED_SHORTCUT "$newDesktopLink"
-  !insertmacro ORCA_REPAIR_MOVED_SHORTCUT "$QUICKLAUNCH\User Pinned\TaskBar\${SHORTCUT_NAME}.lnk"
+  !insertmacro LOFT_REGISTER_DOCUMENT_PROGID "${MARKDOWN_PROGID}" "Markdown Document"
+  !insertmacro LOFT_REGISTER_DOCUMENT_PROGID "${TABULAR_PROGID}" "Tabular Document"
+  !insertmacro LOFT_REGISTER_DOCUMENT_OPEN_WITH ".md" "${MARKDOWN_PROGID}"
+  !insertmacro LOFT_REGISTER_DOCUMENT_OPEN_WITH ".markdown" "${MARKDOWN_PROGID}"
+  !insertmacro LOFT_REGISTER_DOCUMENT_OPEN_WITH ".mdx" "${MARKDOWN_PROGID}"
+  !insertmacro LOFT_REGISTER_DOCUMENT_OPEN_WITH ".csv" "${TABULAR_PROGID}"
+  !insertmacro LOFT_REGISTER_DOCUMENT_OPEN_WITH ".tsv" "${TABULAR_PROGID}"
+  !insertmacro LOFT_REPAIR_MOVED_SHORTCUT "$newStartMenuLink"
+  !insertmacro LOFT_REPAIR_MOVED_SHORTCUT "$newDesktopLink"
+  !insertmacro LOFT_REPAIR_MOVED_SHORTCUT "$QUICKLAUNCH\User Pinned\TaskBar\${SHORTCUT_NAME}.lnk"
   ; Why: Explorer caches the association list until told otherwise.
   System::Call "shell32::SHChangeNotify(i,i,i,i) (0x08000000, 0x1000, 0, 0)"
   !ifndef BUILD_UNINSTALLER
@@ -135,19 +136,19 @@
     ; Sync filename with WINDOWS_UPDATE_ORIGIN_FILENAME in src/main/updater/windows-bridge-onehop/config.ts.
     Delete "$INSTDIR\resources\windows-update-origin.txt"
     ${if} ${isUpdated}
-    ${andIf} $orcaPreviousDisplayVersion != ""
+    ${andIf} $loftPreviousDisplayVersion != ""
       Push $R0
       ClearErrors
       FileOpen $R0 "$INSTDIR\resources\windows-update-origin.txt" w
       ${ifNot} ${Errors}
-        FileWrite $R0 "$orcaPreviousDisplayVersion"
+        FileWrite $R0 "$loftPreviousDisplayVersion"
         FileClose $R0
       ${endIf}
       ClearErrors
       Pop $R0
     ${endIf}
   !endif
-  !insertmacro ORCA_REMOVE_INSTALL_LOCK
+  !insertmacro LOFT_REMOVE_INSTALL_LOCK
 !macroend
 
 ; Relocated hosts escape $INSTDIR’s process/file sweep, surviving updates but requiring real-uninstall cleanup.
@@ -179,6 +180,7 @@
     ; Only a userData with a holder folder or WSL host records launches it: everyone who never ran a
     ; WSL host sees nothing here. These are the folders Electron's userData (app.getName()) can be, as the
     ; deleteAppData step lists them; a custom --user-data-dir can't be known here.
+    ; orca-wsl-host-deployments.json is the 1.7.x name (LEGACY_WSL_HOST_DEPLOYMENTS_FILE in the frozen file).
     ; Sync the flags with WSL_HOLDER_UNINSTALL_FLAG and WSL_SERVER_UNINSTALL_FLAG in
     ; src/main/startup/uninstall/wsl-holder-uninstall-preflight.ts.
     ${if} $installMode == "all"
@@ -189,14 +191,16 @@
     ${if} ${FileExists} "$APPDATA\${APP_FILENAME}\wsl-distro-holders\*.json"
       StrCpy $1 "1"
     ${endIf}
-    ${if} ${FileExists} "$APPDATA\${APP_FILENAME}\orca-wsl-host-deployments.json"
+    ${if} ${FileExists} "$APPDATA\${APP_FILENAME}\agent-loft-wsl-host-deployments.json"
+    ${orIf} ${FileExists} "$APPDATA\${APP_FILENAME}\orca-wsl-host-deployments.json"
       StrCpy $2 "1"
     ${endIf}
     !ifdef APP_PRODUCT_FILENAME
       ${if} ${FileExists} "$APPDATA\${APP_PRODUCT_FILENAME}\wsl-distro-holders\*.json"
         StrCpy $1 "1"
       ${endIf}
-      ${if} ${FileExists} "$APPDATA\${APP_PRODUCT_FILENAME}\orca-wsl-host-deployments.json"
+      ${if} ${FileExists} "$APPDATA\${APP_PRODUCT_FILENAME}\agent-loft-wsl-host-deployments.json"
+      ${orIf} ${FileExists} "$APPDATA\${APP_PRODUCT_FILENAME}\orca-wsl-host-deployments.json"
         StrCpy $2 "1"
       ${endIf}
     !endif
@@ -204,7 +208,8 @@
       ${if} ${FileExists} "$APPDATA\${APP_PACKAGE_NAME}\wsl-distro-holders\*.json"
         StrCpy $1 "1"
       ${endIf}
-      ${if} ${FileExists} "$APPDATA\${APP_PACKAGE_NAME}\orca-wsl-host-deployments.json"
+      ${if} ${FileExists} "$APPDATA\${APP_PACKAGE_NAME}\agent-loft-wsl-host-deployments.json"
+      ${orIf} ${FileExists} "$APPDATA\${APP_PACKAGE_NAME}\orca-wsl-host-deployments.json"
         StrCpy $2 "1"
       ${endIf}
     !endif
@@ -212,7 +217,7 @@
       SetShellVarContext all
     ${endIf}
     ${if} $2 == "1"
-      !insertmacro ORCA_OTHER_INSTALL_STATE $2
+      !insertmacro LOFT_OTHER_INSTALL_STATE $2
     ${endIf}
     ${if} $2 == "none"
       nsExec::Exec '"$INSTDIR\${APP_EXECUTABLE_FILENAME}" --orca-uninstall-release-wsl-holders --orca-uninstall-stop-wsl-servers'
@@ -226,13 +231,13 @@
     ; this user takes the entries out. Another install, or an unreadable registry, keeps them.
     ; Best effort: the exit code never blocks uninstall.
     ; Sync the flag with AGENT_HOOKS_UNINSTALL_FLAG in src/main/startup/uninstall/agent-hooks-uninstall-preflight.ts.
-    !insertmacro ORCA_OTHER_INSTALL_STATE $1
+    !insertmacro LOFT_OTHER_INSTALL_STATE $1
     ${if} $1 == "none"
       nsExec::Exec '"$INSTDIR\${APP_EXECUTABLE_FILENAME}" --orca-uninstall-remove-agent-hooks'
       Pop $0
     ${endIf}
     ; The `orca` command's PATH entry (Settings → Command line) would otherwise outlive the app.
-    !insertmacro ORCA_REMOVE_USER_PATH_ENTRY "$INSTDIR\resources\bin"
+    !insertmacro LOFT_REMOVE_USER_PATH_ENTRY "$INSTDIR\resources\bin"
     ; Remove relocated daemon-host mirrors only when no other install remains for this user.
     ; Under per-machine ($installMode == "all"), switch to current so $LOCALAPPDATA resolves to
     ; AppData\Local instead of C:\ProgramData.
@@ -242,8 +247,8 @@
       ${if} $installMode == "all"
         SetShellVarContext current
       ${endIf}
-      RMDir /r "$LOCALAPPDATA\Orca\daemon-host"
-      RMDir /r "$LOCALAPPDATA\Orca\daemon-host-profiles"
+      RMDir /r "$LOCALAPPDATA\Agent Loft\daemon-host"
+      RMDir /r "$LOCALAPPDATA\Agent Loft\daemon-host-profiles"
       ${if} $installMode == "all"
         SetShellVarContext all
       ${endIf}
@@ -255,10 +260,10 @@
   ; customInstall rewrites associations on every update, so remove them during uninstallOldVersion too.
   DeleteRegKey SHELL_CONTEXT "Software\Classes\${MARKDOWN_PROGID}"
   DeleteRegKey SHELL_CONTEXT "Software\Classes\${TABULAR_PROGID}"
-  !insertmacro ORCA_UNREGISTER_DOCUMENT_OPEN_WITH ".md" "${MARKDOWN_PROGID}"
-  !insertmacro ORCA_UNREGISTER_DOCUMENT_OPEN_WITH ".markdown" "${MARKDOWN_PROGID}"
-  !insertmacro ORCA_UNREGISTER_DOCUMENT_OPEN_WITH ".mdx" "${MARKDOWN_PROGID}"
-  !insertmacro ORCA_UNREGISTER_DOCUMENT_OPEN_WITH ".csv" "${TABULAR_PROGID}"
-  !insertmacro ORCA_UNREGISTER_DOCUMENT_OPEN_WITH ".tsv" "${TABULAR_PROGID}"
+  !insertmacro LOFT_UNREGISTER_DOCUMENT_OPEN_WITH ".md" "${MARKDOWN_PROGID}"
+  !insertmacro LOFT_UNREGISTER_DOCUMENT_OPEN_WITH ".markdown" "${MARKDOWN_PROGID}"
+  !insertmacro LOFT_UNREGISTER_DOCUMENT_OPEN_WITH ".mdx" "${MARKDOWN_PROGID}"
+  !insertmacro LOFT_UNREGISTER_DOCUMENT_OPEN_WITH ".csv" "${TABULAR_PROGID}"
+  !insertmacro LOFT_UNREGISTER_DOCUMENT_OPEN_WITH ".tsv" "${TABULAR_PROGID}"
   System::Call "shell32::SHChangeNotify(i,i,i,i) (0x08000000, 0x1000, 0, 0)"
 !macroend

@@ -5,7 +5,8 @@ import {
   WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
   buildPosixHookPayloadCapture,
   buildPosixHookSpoolLines,
-  buildWindowsHookEnvironmentGuardLines
+  buildWindowsHookEnvironmentGuardLines,
+  buildWindowsHookSetlocalLines
 } from '../agent-hooks/installation/scripts/hook-stdin-contract'
 
 export function getManagedScriptFileName(): string {
@@ -20,7 +21,7 @@ export function getManagedScript(target: 'local' | 'posix' = 'local'): string {
   if (target === 'local' && process.platform === 'win32') {
     return [
       '@echo off',
-      'setlocal DisableDelayedExpansion',
+      ...buildWindowsHookSetlocalLines(),
       // Why: Copilot consumes stdout for some hooks, so answer before any guard can exit.
       'echo {}',
       // Why: the direct registration passes the event as %1; the encoded fallback sets the env var.

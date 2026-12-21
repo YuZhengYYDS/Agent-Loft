@@ -5,7 +5,8 @@ import { buildPosixFormHookPostCommand } from '../agent-hooks/installation/scrip
 import { buildHookProcessCapture } from '../agent-hooks/installation/scripts/hook-process-capture'
 import {
   buildWindowsHookEnvironmentGuardLines,
-  WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND
+  WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
+  buildWindowsHookSetlocalLines
 } from '../agent-hooks/installation/scripts/hook-stdin-contract'
 
 const ANTIGRAVITY_NATIVE_HANDLED_EXIT_CODE = 17
@@ -18,7 +19,7 @@ export function getAntigravityTuiStateScript(
   if (target === 'local' && process.platform === 'win32') {
     return [
       '@echo off',
-      'setlocal DisableDelayedExpansion',
+      ...buildWindowsHookSetlocalLines(),
       'if "%ORCA_PANE_KEY%"=="" exit /b 0',
       `set "ORCA_ANTIGRAVITY_EVENT=${ANTIGRAVITY_TUI_CONVERSATION_EVENT}"`,
       WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,

@@ -32,7 +32,8 @@ import {
   WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
   buildPosixHookPayloadCapture,
   buildPosixHookSpoolLines,
-  buildWindowsHookEnvironmentGuardLines
+  buildWindowsHookEnvironmentGuardLines,
+  buildWindowsHookSetlocalLines
 } from '../agent-hooks/installation/scripts/hook-stdin-contract'
 import { buildPosixFormHookPostCommand } from '../agent-hooks/installation/scripts/hook-post-command'
 import { LOFT_AGENT_HOOKS_DIR } from '../../shared/loft-persisted-names'
@@ -69,7 +70,7 @@ export function getManagedScript(target: 'local' | 'posix' = 'local'): string {
     return [
       '@echo off',
       // Delayed expansion corrupts literal ! characters in paths and hook coordinates.
-      'setlocal DisableDelayedExpansion',
+      ...buildWindowsHookSetlocalLines(),
       // Reply before guards can exit so Gemini always receives valid hook JSON.
       'echo {}',
       // Refresh endpoint credentials for PTYs that outlive an Orca restart.

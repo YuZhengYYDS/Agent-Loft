@@ -22,7 +22,8 @@ import {
   buildPosixHookPayloadCapture,
   buildPosixHookSpoolLines,
   buildWindowsHookEnvironmentGuardLines,
-  POSIX_HOOK_STDIN_EXEC
+  POSIX_HOOK_STDIN_EXEC,
+  buildWindowsHookSetlocalLines
 } from '../../agent-hooks/installation/scripts/hook-stdin-contract'
 import {
   buildPosixClaudeDecisionModeLines,
@@ -51,7 +52,7 @@ export function getManagedScript(
   if (target === 'local' && process.platform === 'win32') {
     return [
       '@echo off',
-      'setlocal DisableDelayedExpansion',
+      ...buildWindowsHookSetlocalLines(),
       // Permission hooks fail closed on empty stdout, including skip paths.
       'echo {}',
       // CLAUDE_CODE_SUBPROCESS_ENV_SCRUB drops ORCA_PANE_KEY; restore it before any guard reads it.

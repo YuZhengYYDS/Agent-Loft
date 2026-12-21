@@ -5,7 +5,8 @@ import {
 import { buildPosixFormHookPostCommand } from '../../agent-hooks/installation/scripts/hook-post-command'
 import {
   WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
-  WINDOWS_HOOK_STDIN_READER
+  WINDOWS_HOOK_STDIN_READER,
+  buildWindowsHookSetlocalLines
 } from '../../agent-hooks/installation/scripts/hook-stdin-contract'
 import {
   CLAUDE_STATUSLINE_MIN_POST_INTERVAL_SECONDS,
@@ -30,7 +31,7 @@ export function getManagedStatusLineScript(target: 'local' | 'posix' = 'local'):
   if (target === 'local' && process.platform === 'win32') {
     return [
       '@echo off',
-      'setlocal DisableDelayedExpansion',
+      ...buildWindowsHookSetlocalLines(),
       WINDOWS_CLAUDE_BACKGROUND_JOB_GUARD,
       // Endpoint refresh never sets the pane key, so this guard can precede stdin capture.
       'if "%ORCA_PANE_KEY%"=="" exit /b 0',

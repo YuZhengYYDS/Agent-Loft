@@ -402,7 +402,10 @@ export const LEGACY_PRODUCT_NAME = 'Orca'
 // --- 11. Keychain ----------------------------------------------------------------------------------
 export const LEGACY_HEADLESS_SECRET_STORE_SERVICE = 'orca-headless-secret-store'
 
-// --- 12. Windows: %LOCALAPPDATA%\Orca (install.lock, relocated host), ProgIDs: config/nsis, patch 81.
+// --- 12. Windows --------------------------------------------------------------------------------
+// %LOCALAPPDATA%\Orca and the Orca.Markdown/Orca.Tabular ProgIDs belong to upstream Orca: Agent Loft
+// ships a portable ZIP and its builds already used %LOCALAPPDATA%\Agent Loft (patch 81), so nothing moves.
+// Env names the Windows CLI launcher and .cmd hook scripts still read: Env names (M7b) below.
 
 // --- 13. Theme plugin ids `stablyai.orca-*`: legacyKey in src/main/plugins/bootstrap/loft-bundles.json.
 
@@ -628,3 +631,21 @@ export const LEGACY_PLUGIN_CATALOG_PROPERTY_KEYS: Readonly<Record<string, string
 // --- Env names (M7b) -------------------------------------------------------------------------------
 /** Status plugins 1.7.0 wrote into OpenCode's config read only this prefix; it identifies them. */
 export const LEGACY_AGENT_HOOK_ENV_PREFIX = 'ORCA_AGENT_HOOK_'
+// Env names the Windows CLI launcher and generated .cmd hook scripts read after the AGENT_LOFT_* name,
+// until 1.9.0 (new name -> old name). Panes that survive the daemon handover may carry only these.
+export const LEGACY_WINDOWS_PACKAGED_CLI_LAUNCHER_ENV = 'ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER'
+export const LEGACY_WINDOWS_HOOK_ENV_NAMES: Readonly<Record<string, string>> = {
+  AGENT_LOFT_AGENT_HOOKS_DISABLED: 'ORCA_AGENT_HOOKS_DISABLED',
+  AGENT_LOFT_AGENT_HOOK_PORT: `${LEGACY_AGENT_HOOK_ENV_PREFIX}PORT`,
+  AGENT_LOFT_AGENT_HOOK_TOKEN: `${LEGACY_AGENT_HOOK_ENV_PREFIX}TOKEN`,
+  AGENT_LOFT_AGENT_HOOK_ENV: `${LEGACY_AGENT_HOOK_ENV_PREFIX}ENV`,
+  AGENT_LOFT_AGENT_HOOK_VERSION: `${LEGACY_AGENT_HOOK_ENV_PREFIX}VERSION`,
+  AGENT_LOFT_AGENT_HOOK_ENDPOINT: `${LEGACY_AGENT_HOOK_ENV_PREFIX}ENDPOINT`,
+  AGENT_LOFT_AGENT_HOOK_NODE: `${LEGACY_AGENT_HOOK_ENV_PREFIX}NODE`,
+  AGENT_LOFT_PANE_KEY: 'ORCA_PANE_KEY',
+  AGENT_LOFT_AGENT_PANE: 'ORCA_AGENT_PANE',
+  AGENT_LOFT_TAB_ID: 'ORCA_TAB_ID',
+  AGENT_LOFT_WORKTREE_ID: 'ORCA_WORKTREE_ID',
+  AGENT_LOFT_AGENT_LAUNCH_TOKEN: 'ORCA_AGENT_LAUNCH_TOKEN',
+  AGENT_LOFT_AGENT_LAUNCH: 'ORCA_AGENT_LAUNCH'
+}

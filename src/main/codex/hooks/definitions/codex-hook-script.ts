@@ -12,7 +12,8 @@ import {
   buildPosixHookPayloadCapture,
   buildPosixHookSpoolLines,
   buildWindowsHookEnvironmentGuardLines,
-  POSIX_HOOK_STDIN_EXEC
+  POSIX_HOOK_STDIN_EXEC,
+  buildWindowsHookSetlocalLines
 } from '../../../agent-hooks/installation/scripts/hook-stdin-contract'
 import { buildWindowsAgentHookCurlPostCommand } from '../../../agent-hooks/installation/commands/windows-agent-hook-post-command'
 
@@ -20,7 +21,7 @@ export function getManagedScript(target: 'local' | 'posix' = 'local'): string {
   if (target === 'local' && process.platform === 'win32') {
     return [
       '@echo off',
-      'setlocal DisableDelayedExpansion',
+      ...buildWindowsHookSetlocalLines(),
       // Reload the endpoint so surviving PTYs reach the current server after restart.
       WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
       ...buildWindowsHookEnvironmentGuardLines(),
