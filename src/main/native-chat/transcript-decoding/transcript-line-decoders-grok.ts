@@ -8,7 +8,10 @@ import { parseJsonObject } from '../../ai-vault/parsing/session-json-object'
 import { timestampMs } from '../../ai-vault/parsing/session-record-time'
 import { stripGrokUserQueryEnvelope } from '../../ai-vault/scanners/grok/session-scanner-grok-user-text'
 import { claudeContentBlocks, toolResultOutput } from './transcript-record-blocks'
-import { AGENT_SESSION_PASTED_IMAGE_SUFFIX_SOURCE } from '../../../shared/agent-session/agent-session-attachments'
+import {
+  AGENT_SESSION_PASTED_IMAGE_SUFFIX_SOURCE,
+  PASTE_FILE_PREFIX_SOURCE
+} from '../../../shared/agent-session/agent-session-attachments'
 
 export function decodeGrokTranscriptLine(
   line: string,
@@ -217,7 +220,9 @@ function normalizeGrokUserQueryBlock(block: NativeChatBlock): NativeChatBlock[] 
 }
 
 const GROK_PASTED_IMAGE_QUERY = new RegExp(
-  String.raw`^((?:[a-z]:[\\/]|\/|[\\/]{2}[^\\/\r\n]+[\\/][^\\/\r\n]+[\\/])(?:.*?[\\/])?orca-paste-[^\\/\r\n]+?` +
+  String.raw`^((?:[a-z]:[\\/]|\/|[\\/]{2}[^\\/\r\n]+[\\/][^\\/\r\n]+[\\/])(?:.*?[\\/])?` +
+    PASTE_FILE_PREFIX_SOURCE +
+    String.raw`[^\\/\r\n]+?` +
     AGENT_SESSION_PASTED_IMAGE_SUFFIX_SOURCE +
     String.raw`)([\s\S]*)$`,
   'i'

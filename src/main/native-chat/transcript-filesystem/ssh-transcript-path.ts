@@ -1,20 +1,24 @@
+import { LEGACY_SSH_TRANSCRIPT_PATH_PREFIX } from '../../../shared/legacy/orca-persisted-names'
+import { LOFT_SSH_TRANSCRIPT_PATH_PREFIX } from '../../../shared/loft-persisted-names'
 import type { AgentStatusIpcPayload } from '../../../shared/agent-status/contracts/agent-status-ipc-payload'
 import { isWslHookRelayConnectionId } from '../../../shared/agent-hook-listener/transport/wsl-hook-relay-contract'
 
 // Encode connection and file in the engine’s single path string so local files cannot answer remote reads.
-const SSH_TRANSCRIPT_PATH_PREFIX = 'orca-ssh-transcript:'
 
 export type SshTranscriptLocation = { connectionId: string; remotePath: string }
 
 export function toSshTranscriptPath(connectionId: string, remotePath: string): string {
-  return `${SSH_TRANSCRIPT_PATH_PREFIX}${encodeURIComponent(connectionId)}:${remotePath}`
+  return `${LOFT_SSH_TRANSCRIPT_PATH_PREFIX}${encodeURIComponent(connectionId)}:${remotePath}`
 }
 
 export function parseSshTranscriptPath(path: string): SshTranscriptLocation | null {
-  if (!path.startsWith(SSH_TRANSCRIPT_PATH_PREFIX)) {
+  const prefix = [LOFT_SSH_TRANSCRIPT_PATH_PREFIX, LEGACY_SSH_TRANSCRIPT_PATH_PREFIX].find(
+    (candidate) => path.startsWith(candidate)
+  )
+  if (!prefix) {
     return null
   }
-  const rest = path.slice(SSH_TRANSCRIPT_PATH_PREFIX.length)
+  const rest = path.slice(prefix.length)
   const separator = rest.indexOf(':')
   if (separator <= 0) {
     return null

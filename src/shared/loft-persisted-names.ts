@@ -228,3 +228,7 @@ export const LOFT_LOFTD_LIFECYCLE_NAMES = {
 /** Where administrators deploy the managed policy (macOS uses the bundle id's Managed Preferences). */
 export const LOFT_WINDOWS_MANAGED_POLICY_REG_KEY = 'HKLM\\SOFTWARE\\Policies\\AgentLoft'
 export const LOFT_LINUX_MANAGED_POLICY_PATH = '/etc/agent-loft/managed-policy.json'
+
+export const LOFT_JOURNAL_SESSION_MARKER = '#loft-journal:'
+export const LOFT_PASTE_FILE_PREFIX = 'loft-paste-'
+export const LOFT_SSH_TRANSCRIPT_PATH_PREFIX = 'loft-ssh-transcript:'

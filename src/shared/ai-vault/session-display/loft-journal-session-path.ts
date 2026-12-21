@@ -1,4 +1,5 @@
-const LOFT_JOURNAL_SESSION_MARKER = '#orca-journal:'
+import { LEGACY_JOURNAL_SESSION_MARKER } from '../../legacy/orca-persisted-names'
+import { LOFT_JOURNAL_SESSION_MARKER } from '../../loft-persisted-names'
 
 export function buildLoftJournalSessionPath(dbPath: string, loftSessionId: string): string {
   return `${dbPath}${LOFT_JOURNAL_SESSION_MARKER}${loftSessionId}`
@@ -7,12 +8,15 @@ export function buildLoftJournalSessionPath(dbPath: string, loftSessionId: strin
 export function splitLoftJournalSessionPath(
   filePath: string
 ): { dbPath: string; loftSessionId: string } | null {
-  const index = filePath.lastIndexOf(LOFT_JOURNAL_SESSION_MARKER)
+  const marker = [LOFT_JOURNAL_SESSION_MARKER, LEGACY_JOURNAL_SESSION_MARKER]
+    .map((candidate) => ({ candidate, index: filePath.lastIndexOf(candidate) }))
+    .sort((left, right) => right.index - left.index)[0]!
+  const index = marker.index
   if (index <= 0) {
     return null
   }
   const dbPath = filePath.slice(0, index)
-  const loftSessionId = filePath.slice(index + LOFT_JOURNAL_SESSION_MARKER.length)
+  const loftSessionId = filePath.slice(index + marker.candidate.length)
   if (
     !loftSessionId ||
     loftSessionId.includes('/') ||

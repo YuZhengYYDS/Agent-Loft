@@ -1,3 +1,4 @@
+import { LOFT_PASTE_FILE_PREFIX } from '../../../shared/loft-persisted-names'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
@@ -53,7 +54,11 @@ export async function saveClipboardImageBufferAsTempFile(
   }
   // A picked file keeps its own name, so the paste gets a folder to stay unique.
   const tempPath = args?.fileName
-    ? path.join(folder, `orca-paste-${randomUUID()}`, shellInertFileName(args.fileName))
+    ? path.join(
+        folder,
+        `${LOFT_PASTE_FILE_PREFIX}${randomUUID()}`,
+        shellInertFileName(args.fileName)
+      )
     : path.join(
         folder,
         // Phone picks are often JPEG or HEIC; agents trust the extension over the bytes.

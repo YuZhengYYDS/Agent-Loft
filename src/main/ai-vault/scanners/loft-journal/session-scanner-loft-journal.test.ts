@@ -616,7 +616,7 @@ describe('Agent Loft journal session scanner & search indexing', () => {
 
   it('suppresses unowned and unprojected Agent Loft journal hits before relay redaction strips filePath', async () => {
     const dbPath = '/tmp/agent-sessions.sqlite'
-    const journalPath = `${dbPath}#orca-journal:loft-mobile-deleted`
+    const journalPath = `${dbPath}#loft-journal:loft-mobile-deleted`
     const nativePath = '/tmp/.claude/projects/ws/native-1.jsonl'
     const rawResponse: AiVaultSearchResponse = {
       kind: 'results',
