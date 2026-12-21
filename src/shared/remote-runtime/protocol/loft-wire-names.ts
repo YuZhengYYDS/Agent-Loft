@@ -4,7 +4,7 @@ import {
   LEGACY_WIRE_RPC_METHODS,
   LEGACY_WIRE_SERVER_READY_TYPE
 } from '../../legacy/orca-persisted-names'
-import { withCurrentWireKeys } from '../../loft-property-keys'
+import { withCurrentWireKeys, withLegacyRequestKeys } from '../../loft-property-keys'
 import { LOFT_WIRE_NAMES_RUNTIME_CAPABILITY } from './loftd-runtime-capabilities'
 import {
   currentJournalWireNames,
@@ -49,17 +49,25 @@ export function rpcMethodForPeer(
   return LEGACY_WIRE_RPC_METHODS[method]
 }
 
-/** True when a 1.7.x peer would need `params` renamed: they name a 1.8.0 journal item. */
-export function hasLegacyWireParams(params: unknown): boolean {
-  return legacyJournalWireNames(params) !== params
+/** True when a 1.7.x peer would need `params` renamed: they name a 1.8.0 journal item or carry a renamed key. */
+export function hasLegacyWireParams(params: unknown, method?: string): boolean {
+  return (
+    legacyJournalWireNames(params) !== params || withLegacyRequestKeys(method, params) !== params
+  )
 }
 
-/** `params` as a server advertising `capabilities` names them: a 1.7.x one knows `orca:` item ids. */
+/** `params` as a server advertising `capabilities` names them: a 1.7.x one knows `orca:` item ids and the old property keys. */
 export function rpcParamsForPeer<T>(
   params: T,
-  capabilities: readonly string[] | null | undefined
+  capabilities: readonly string[] | null | undefined,
+  method?: string
 ): T {
-  return peerUsesLoftWireNames(capabilities) ? params : legacyJournalWireNames(params)
+  if (peerUsesLoftWireNames(capabilities)) {
+    return params
+  }
+  const journal = legacyJournalWireNames(params)
+  // An unread status keeps the 1.8.0 keys: a 1.8.0 server reads both, and a failed status read says nothing of the host.
+  return capabilities ? withLegacyRequestKeys(method, journal) : journal
 }
 
 /** The name a 1.7.x peer knows `capability` by; the name itself when 1.8.0 did not rename it. */

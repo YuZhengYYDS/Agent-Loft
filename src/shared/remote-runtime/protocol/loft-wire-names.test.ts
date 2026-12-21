@@ -22,7 +22,9 @@ import {
   currentWireResponse,
   isServerReadyType,
   LOFT_SERVER_READY_TYPE,
-  rpcMethodForPeer
+  hasLegacyWireParams,
+  rpcMethodForPeer,
+  rpcParamsForPeer
 } from './loft-wire-names'
 import {
   LOFT_WIRE_NAMES_RUNTIME_CAPABILITY,
@@ -132,5 +134,45 @@ describe('wire names between 1.7.x and 1.8.0 peers', () => {
     expect(read()).toBe(reply.error)
     observeRemoteRuntimeHostStatusCapabilities(host, { runtimeId: 'r', capabilities: PEER_17X })
     expect(read().code).toBe('loftd_x')
+  })
+})
+
+describe('request params for a 1.7.x peer', () => {
+  const generate = {
+    worktreeId: 'w',
+    sourceControlAiResolvedParams: { agentId: 'a', model: 'm', usesLoftDefaultModel: true },
+    agentCmdOverrides: { loftHome: 'user data' }
+  }
+
+  it('carry the old key at the known path of a known method, and nothing else', () => {
+    expect(rpcParamsForPeer(generate, [], 'git.generateCommitMessage')).toEqual({
+      ...generate,
+      sourceControlAiResolvedParams: { agentId: 'a', model: 'm', usesOrcaDefaultModel: true }
+    })
+    expect(
+      rpcParamsForPeer(
+        { codexHome: '/c', loftCodexHome: '/h' },
+        [],
+        'agentHooks.prepareCodexForWslPane'
+      )
+    ).toEqual({ codexHome: '/c', orcaCodexHome: '/h' })
+  })
+
+  it('leave user data and other methods untouched', () => {
+    const mcp = { server: 's', arguments: { loftSessionId: 'x', loftHome: 'y' } }
+    expect(rpcParamsForPeer(mcp, [], 'mcp.callTool')).toBe(mcp)
+    expect(rpcParamsForPeer(generate, [], 'terminal.send')).toBe(generate)
+  })
+
+  it('keep the 1.8.0 keys for a 1.8.0 peer and for a peer whose status is unknown', () => {
+    expect(
+      rpcParamsForPeer(generate, [LOFT_WIRE_NAMES_RUNTIME_CAPABILITY], 'git.generateCommitMessage')
+    ).toBe(generate)
+    expect(rpcParamsForPeer(generate, null, 'git.generateCommitMessage')).toBe(generate)
+  })
+
+  it('wait for the host status only when something needs renaming', () => {
+    expect(hasLegacyWireParams(generate, 'git.generateCommitMessage')).toBe(true)
+    expect(hasLegacyWireParams(generate, 'terminal.send')).toBe(false)
   })
 })

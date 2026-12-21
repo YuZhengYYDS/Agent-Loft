@@ -44,6 +44,7 @@ import {
   readLoftdE2EIdleTimeoutMs
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-idle-exit'
 import { LOFTD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-managed-launch-env'
+import { withLegacyLoftdLaunchEnv } from '../../../shared/loft-env'
 import { isServerReadyType } from '../../../shared/remote-runtime/protocol/loft-wire-names'
 
 export type LoftdLaunchSpec = {
@@ -64,12 +65,12 @@ export function loftdManagedLaunchEnv(
   env: NodeJS.ProcessEnv = process.env
 ): [string, string][] {
   const e2eTimeout = readLoftdE2EIdleTimeoutMs(env)
-  return [
+  return withLegacyLoftdLaunchEnv([
     [LOFTD_MANAGED_ACTIVATION_ROOT_ENV, spec.activationRoot],
     ...(e2eTimeout === null
       ? []
-      : [[LOFTD_E2E_IDLE_TIMEOUT_ENV, String(e2eTimeout)] satisfies [string, string]])
-  ]
+      : [[LOFTD_E2E_IDLE_TIMEOUT_ENV, String(e2eTimeout)] as [string, string]])
+  ])
 }
 
 /** WSL without systemd kills nohup children with wsl.exe --exec; use a separate session. */
@@ -115,7 +116,9 @@ export function loftdLaunchCommand(
   const recordSession = detach === 'nohup' && recordsLoftdLaunchSshSession(host)
   const launchEnv = [
     `AGENT_LOFT_VERSION=${quotePosixShell(spec.fullVersion)}`,
-    `AGENT_LOFT_USER_DATA=${quotePosixShell(spec.userDataDir)}`,
+    ...withLegacyLoftdLaunchEnv([['AGENT_LOFT_USER_DATA', spec.userDataDir]]).map(
+      ([name, value]) => `${name}=${quotePosixShell(value)}`
+    ),
     ...loftdManagedLaunchEnv(spec).map(([name, value]) => `${name}=${quotePosixShell(value)}`)
   ]
   return [
@@ -176,8 +179,10 @@ function setsidLaunchTail(
   return [
     ...launchEnv,
     // Only WSL setsid launches receive this marker.
-    `${ORCAD_WSL_HOST_ENV}=1`,
-    ...hostEnv.map(launchEnvAssignment),
+    ...withLegacyLoftdLaunchEnv([[ORCAD_WSL_HOST_ENV, '1']]).map(
+      ([name, value]) => `${name}=${value}`
+    ),
+    ...withLegacyLoftdLaunchEnv(hostEnv).map(launchEnvAssignment),
     'sh -c \'loftd_detach() { if setsid -f true >/dev/null 2>&1; then setsid -f "$@"; ' +
       'else setsid "$@" & fi; }; loftd_detach "$@"\' loftd-detach',
     `sh -c '${writeLoftdPidAtomicallyCommand('$$', '$1')} && umask "$2" && shift 2 && ${PRESERVE_STRIPPED_BUN_CA_POLICY_SH} && unset BUN_BE_BUN BUN_OPTIONS && exec "$@"' loftd-launch ${pidFile}`,

@@ -4,13 +4,13 @@ import { AGENT_LOFT_MACHINE_NAME_ENV } from '../../../shared/remote-runtime/serv
 import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import type { LoftdMachineHomeDecision } from './loftd-machine-home'
 import { sliceAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
-import { posixEnvRead } from '../../../shared/loft-env'
+import { LEGACY_MACHINE_NAME_ENV } from '../../../shared/legacy/orca-persisted-names'
 
 const MACHINE_NAME_PREFIX = `${AGENT_LOFT_MACHINE_NAME_ENV}=`
 const MACHINE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/u
 
 /** Probe line for the hostname section; brackets keep spaces and newlines become spaces, so both are refused. */
-export const ORCAD_MACHINE_NAME_PROBE = `printf '${MACHINE_NAME_PREFIX}[%s]\\n' "$(printf %s "${posixEnvRead(AGENT_LOFT_MACHINE_NAME_ENV)}" | tr '\\n' ' ')";`
+export const ORCAD_MACHINE_NAME_PROBE = `printf '${MACHINE_NAME_PREFIX}[%s]\\n' "$(printf %s "\${${AGENT_LOFT_MACHINE_NAME_ENV}:-\${${LEGACY_MACHINE_NAME_ENV}:-}}" | tr '\\n' ' ')";`
 
 export function parseLoftdMachineNameProbe(lines: readonly string[]): {
   machineName: string | null

@@ -801,6 +801,29 @@ export const LEGACY_SERVE_RUNTIME_ENV_NAMES: Readonly<Record<string, string>> = 
   AGENT_LOFT_SERVE_CANDIDATE_TXN: 'ORCA_SERVE_CANDIDATE_TXN',
   AGENT_LOFT_OS_CA_POLICY_SET: 'ORCA_OS_CA_POLICY_SET'
 }
+/** A 1.8.0 client may launch a 1.7.x managed server, which reads only these (1.7.1 reads the AGENT_LOFT_-prefixed ORCAD spellings too, but not the LOFTD ones). */
+export const LEGACY_LOFTD_LAUNCH_ENV_NAMES: Readonly<Record<string, string>> = {
+  AGENT_LOFT_USER_DATA: 'ORCA_USER_DATA',
+  AGENT_LOFT_LOFTD_MANAGED_ACTIVATION_ROOT: 'ORCA_ORCAD_MANAGED_ACTIVATION_ROOT',
+  AGENT_LOFT_LOFTD_IDLE_TIMEOUT_MS: 'ORCA_ORCAD_IDLE_TIMEOUT_MS',
+  AGENT_LOFT_E2E_LOFTD_IDLE_TIMEOUT_MS: 'ORCA_E2E_ORCAD_IDLE_TIMEOUT_MS',
+  AGENT_LOFT_WSL_LOFTD_HOST: 'ORCA_WSL_ORCAD_HOST',
+  AGENT_LOFT_WSL_DISTRO_GUID: 'ORCA_WSL_DISTRO_GUID'
+}
+/** A surviving 1.7.x terminal daemon decides what to unset by these names in `envToDelete` (new name -> old name). */
+export const LEGACY_ENV_DELETION_NAMES: Readonly<Record<string, string>> = {
+  AGENT_LOFT_OPENCODE_SOURCE_CONFIG_DIR: 'ORCA_OPENCODE_SOURCE_CONFIG_DIR',
+  AGENT_LOFT_CODEX_ISOLATE: 'ORCA_CODEX_ISOLATE'
+}
+/** Request property marking browser-pane UI calls; a 1.7.x server reads only this key and a 1.7.x client sends only it. */
+export const LEGACY_RUNTIME_RPC_FEATURE_INTERACTION_SOURCE_KEY = '__orcaFeatureInteractionSource'
+/** Marks the headless browser helper (an Electron serve process); an installed 1.7.x app reads either of these, not the 1.8.0 name. */
+export const LEGACY_LOFTD_SIDECAR_ENV_NAMES: readonly string[] = [
+  'AGENT_LOFT_ORCAD_SIDECAR',
+  'ORCA_ORCAD_SIDECAR'
+]
+/** Names a host that shares a home with another or is a clone (1.7.1 told users to set it in their login env). */
+export const LEGACY_MACHINE_NAME_ENV = 'ORCA_MACHINE_NAME'
 /** Hides test windows; agents and scripts written for 1.7.x checkouts still set it. */
 export const LEGACY_BACKGROUND_LAUNCH_ENV = 'ORCA_BACKGROUND_LAUNCH'
 /** The Windows target recorded in WSL CLI launchers that 1.7.x installed (`# <name>_B64=` and `<name>=`). */

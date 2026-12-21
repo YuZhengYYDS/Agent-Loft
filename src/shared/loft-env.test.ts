@@ -45,4 +45,19 @@ describe('adoptAgentLoftEnv', () => {
     adoptAgentLoftEnv(next, 'darwin')
     expect(next).toEqual({ AGENT_LOFT_USER_DATA: '/profile' })
   })
+
+  it('takes the activation root a 1.7.x client launched this server with, then drops the old names', () => {
+    const next: Record<string, string | undefined> = {
+      ORCA_ORCAD_MANAGED_ACTIVATION_ROOT: '/act',
+      ORCA_WSL_ORCAD_HOST: '1',
+      AGENT_LOFT_LOFTD_IDLE_TIMEOUT_MS: '300000',
+      ORCA_ORCAD_IDLE_TIMEOUT_MS: '60000'
+    }
+    adoptAgentLoftEnv(next, 'darwin')
+    expect(next).toEqual({
+      AGENT_LOFT_LOFTD_MANAGED_ACTIVATION_ROOT: '/act',
+      AGENT_LOFT_WSL_LOFTD_HOST: '1',
+      AGENT_LOFT_LOFTD_IDLE_TIMEOUT_MS: '300000'
+    })
+  })
 })

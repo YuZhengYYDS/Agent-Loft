@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { OptionalTuiAgent } from '../workspaces/worktree-params'
 import { isTuiAgent } from '../../agent-launch/catalog/tui-agent-config'
+import { withCurrentOwnWireKeys } from '../../loft-property-keys'
 import { FullGitObjectId, WorktreeSelector } from './git-core-params'
 
 export * from './git-core-params'
@@ -62,18 +63,22 @@ export const SourceControlAiSettings = lazyZodSchema(() =>
   })
 )
 
+// Read-both: a 1.7.x client sends the 1.7.x key.
 export const ResolvedSourceControlAiGenerationParams = lazyZodSchema(() =>
-  z.object({
-    agentId: z.string(),
-    model: z.string(),
-    usesLoftDefaultModel: z.boolean().optional(),
-    thinkingLevel: z.string().optional(),
-    customPrompt: z.string().optional(),
-    commandInputTemplate: z.string().optional(),
-    agentArgs: z.string().optional(),
-    customAgentCommand: z.string().optional(),
-    agentCommandOverride: z.string().optional()
-  })
+  z.preprocess(
+    withCurrentOwnWireKeys,
+    z.object({
+      agentId: z.string(),
+      model: z.string(),
+      usesLoftDefaultModel: z.boolean().optional(),
+      thinkingLevel: z.string().optional(),
+      customPrompt: z.string().optional(),
+      commandInputTemplate: z.string().optional(),
+      agentArgs: z.string().optional(),
+      customAgentCommand: z.string().optional(),
+      agentCommandOverride: z.string().optional()
+    })
+  )
 )
 
 export const GitGenerateCommitMessage = lazyZodSchema(() =>

@@ -1,3 +1,4 @@
+import { isSameManagedHookHost } from './managed-hook-host-match'
 import { randomUUID } from 'node:crypto'
 import { readdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -86,7 +87,7 @@ async function resolveClaimSource(
   if (!priorClaim) {
     return { kind: 'unverifiable' }
   }
-  if (priorClaim.hostIdentity !== hostIdentity) {
+  if (!isSameManagedHookHost(priorClaim.hostIdentity, hostIdentity)) {
     return { kind: 'foreign' }
   }
   const currentIdentity = await readManagedHookProcessIdentity(priorClaim.pid)

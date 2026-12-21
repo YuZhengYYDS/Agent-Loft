@@ -18,6 +18,7 @@ import { computeLocalLoftdBuildHash } from '../../managed-server/install/loftd-l
 import type { ServeReadiness } from '../../server/serve-readiness'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { ORCAD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-server-launch-env'
+import { LEGACY_LOFTD_LAUNCH_ENV_NAMES } from '../../../shared/legacy/orca-persisted-names'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import { joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
 
@@ -52,10 +53,18 @@ function launchModeCommand(context: WslContext, fullVersion: string): string {
     `loftd_lp=$(cat ${pidFile(context, fullVersion)} 2>/dev/null); case "$loftd_lp" in "" | *[!0-9]*) ;; ` +
     `*) loftd_le=$(tr '\\0' '\\n' 2>/dev/null < "/proc/$loftd_lp/environ"); ` +
     `if [ -n "$loftd_le" ]; then if printf '%s\\n' "$loftd_le" | ` +
-    `grep -qx ${quotePosixShell(`${ORCAD_WSL_HOST_ENV}=1`)}; then echo ${WSL_HOST_LAUNCH}; ` +
+    `${WSL_HOST_MARKER_GREP}; then echo ${WSL_HOST_LAUNCH}; ` +
     `else echo ${OTHER_LAUNCH}; fi; fi;; esac`
   )
 }
+
+/** Reads stdin; a 1.7.x server carries the old marker spelling. */
+export const WSL_HOST_MARKER_GREP = `grep -qxF ${[
+  ORCAD_WSL_HOST_ENV,
+  LEGACY_LOFTD_LAUNCH_ENV_NAMES[ORCAD_WSL_HOST_ENV]
+]
+  .map((name) => `-e ${quotePosixShell(`${name}=1`)}`)
+  .join(' ')}`
 
 function parseLaunchMode(output: string): WslLoftdLaunchMode {
   // A pid file without its newline runs the pid and the answer together.

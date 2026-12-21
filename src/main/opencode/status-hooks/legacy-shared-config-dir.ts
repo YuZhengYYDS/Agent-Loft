@@ -1,4 +1,5 @@
 import { join, resolve } from 'node:path'
+import { removalKeys } from '../../../shared/loft-env'
 
 export const OPENCODE_LEGACY_HOOKS_DIR = 'opencode-hooks'
 export const OPENCODE2_LEGACY_HOOKS_DIR = 'opencode2-hooks'
@@ -30,11 +31,12 @@ function normalizeConfigPath(path: string): string {
   return process.platform === 'win32' ? resolved.toLowerCase() : resolved
 }
 
-export const OPENCODE_CONFIG_DIR_ENV_KEYS = [
+// Remove the old spellings in 1.9.0: a surviving 1.7.x daemon tests ORCA_OPENCODE_CONFIG_DIR in envToDelete.
+export const OPENCODE_CONFIG_DIR_ENV_KEYS: readonly string[] = removalKeys([
   'OPENCODE_CONFIG_DIR',
   'AGENT_LOFT_OPENCODE_CONFIG_DIR',
   'AGENT_LOFT_OPENCODE_SOURCE_CONFIG_DIR'
-] as const
+])
 
 /** Carries retired inherited paths through providers that merge their environment later. */
 export function getLegacyOpenCodeEnvKeysToDelete(

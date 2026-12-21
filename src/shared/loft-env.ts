@@ -1,6 +1,8 @@
 import {
   LEGACY_BACKGROUND_LAUNCH_ENV,
+  LEGACY_ENV_DELETION_NAMES,
   LEGACY_ENV_PREFIX,
+  LEGACY_LOFTD_LAUNCH_ENV_NAMES,
   LEGACY_PANE_ENV_NAMES,
   LEGACY_SERVE_RUNTIME_ENV_NAMES,
   LEGACY_WINDOWS_HELPER_ENV_NAMES,
@@ -47,11 +49,25 @@ export function removalKeys(keys: readonly string[]): string[] {
   return [
     ...new Set(
       keys.flatMap((key) => {
-        const legacy = LEGACY_PANE_ENV_NAMES[key] ?? LEGACY_WINDOWS_BOTH_ENV_NAMES[key]
+        const legacy =
+          LEGACY_PANE_ENV_NAMES[key] ??
+          LEGACY_WINDOWS_BOTH_ENV_NAMES[key] ??
+          LEGACY_LOFTD_LAUNCH_ENV_NAMES[key] ??
+          LEGACY_ENV_DELETION_NAMES[key]
         return legacy ? [key, legacy] : [key]
       })
     )
   ]
+}
+
+// Remove in 1.9.0: a managed server this client launches may be 1.7.x, which reads only the old spelling.
+export function withLegacyLoftdLaunchEnv<T extends readonly [name: string, ...rest: unknown[]]>(
+  entries: readonly T[]
+): T[] {
+  return entries.flatMap((entry) => {
+    const legacy = LEGACY_LOFTD_LAUNCH_ENV_NAMES[entry[0]]
+    return legacy ? [entry, [legacy, ...entry.slice(1)] as unknown as T] : [entry]
+  })
 }
 
 /** `${AGENT_LOFT_X:-}`, then a 1.7.x pane's name; `last` replaces the inner `:-` (e.g. `:?missing`). */
@@ -104,6 +120,13 @@ export function adoptAgentLoftEnv(
   }
   // The CLI passes these in case the runtime is 1.7.x; a 1.8.0 runtime keeps them out of its panes.
   for (const [name, legacy] of Object.entries(LEGACY_SERVE_RUNTIME_ENV_NAMES)) {
+    if (env[name] === undefined && env[legacy] !== undefined) {
+      env[name] = env[legacy]
+    }
+    delete env[legacy]
+  }
+  // A 1.7.x client may have launched this server; keep what it sent, then keep the twins out of its panes.
+  for (const [name, legacy] of Object.entries(LEGACY_LOFTD_LAUNCH_ENV_NAMES)) {
     if (env[name] === undefined && env[legacy] !== undefined) {
       env[name] = env[legacy]
     }

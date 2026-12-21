@@ -1,4 +1,4 @@
-import { currentEnvKey, removalKeys } from '../../../../shared/loft-env'
+import { currentEnvKey, removalKeys, withLegacyEnvSpelling } from '../../../../shared/loft-env'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { withCodexTerminalServerIsolationEnv } from '../../../../shared/agent-launch/startup/codex-terminal-server-isolation'
 import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
@@ -60,6 +60,8 @@ export function assemblePtySpawnEnvDeletions(input: {
       // Scrub stale inherited opt-out when Codex terminal isolation is enabled for this launch.
       env?.AGENT_LOFT_CODEX_ISOLATE === undefined ? ['AGENT_LOFT_CODEX_ISOLATE'] : []
     ) ?? []
+  // Remove in 1.9.0: a surviving 1.7.x daemon tests the old names to decide what to unset.
+  envToDelete = [...new Set(withLegacyEnvSpelling(removalKeys(envToDelete)))]
   if (input.codexResumeHomeSelected) {
     envToDelete = removeCodexHomeDeletionRequests(envToDelete) ?? []
   }

@@ -45,7 +45,9 @@ export function decodePairingOffer(url: string): PairingOffer {
   }
   const code = extractPairingCodeFromUrl(url)
   if (!code) {
-    throw new Error('Invalid pairing URL: must start with agent-loft://pair and include a pairing code')
+    throw new Error(
+      'Invalid pairing URL: must start with agent-loft://pair and include a pairing code'
+    )
   }
   return decodePairingBase64(code)
 }
