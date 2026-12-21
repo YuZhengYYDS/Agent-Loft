@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { readDaemonPidRecordAsync } from '../endpoint/identity/daemon-endpoint-incarnation'
 import { isTerminalHostScopeUnit } from './terminal-host-scope'
+import { terminalChildScopeUnitPrefix } from './daemon-scope-unit-names'
 import { warnWhenRealtimeTimeoutIsZero } from './daemon-rttime-limit'
 import { setPtyActiveProcessLimit } from '../../windows/windows-pty-job'
 import {
@@ -245,7 +246,7 @@ export function wrapPtySpawnInTerminalScope(
       managerRuntimeDir: scopes.managerEnv.XDG_RUNTIME_DIR ?? null
     },
     [
-      `--unit=orca_pty_${scopes.launchId}_${scopeCounter}.scope`,
+      `--unit=${terminalChildScopeUnitPrefix(scopes.launchId, 'pty')}${scopes.launchId}_${scopeCounter}.scope`,
       ...scopes.properties.map((property) => `--property=${property}`)
     ],
     file,
@@ -302,7 +303,9 @@ export function wrapProviderOwnerInTerminalScope(
   scopeCounter += 1
   return launchInTerminalSlice(
     scopes,
-    [`--unit=orca_provider_${scopes.launchId}_${process.pid}_${scopeCounter}.scope`],
+    [
+      `--unit=${terminalChildScopeUnitPrefix(scopes.launchId, 'provider')}${scopes.launchId}_${process.pid}_${scopeCounter}.scope`
+    ],
     file,
     args,
     env
