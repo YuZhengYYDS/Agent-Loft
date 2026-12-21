@@ -46,7 +46,7 @@ describe.skipIf(process.platform === 'win32')('WSL account facts probe', () => {
   })
 
   it("names another account's managed orcad", () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-wsl-facts-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loft-wsl-facts-'))
     dirs.push(dir)
     writeFileSync(join(dir, 'ps'), `${ROOT_LOFTD}\n`)
     const facts = run(wslAccountFactsCommand({ processes: `cat '${join(dir, 'ps')}'` }))
@@ -58,7 +58,7 @@ describe.skipIf(process.platform === 'win32')('WSL account facts probe', () => {
     ['with awk and ps', ''],
     ['without awk or ps', 'awk() { return 127; }; ps() { return 127; };']
   ])("names another account's managed orcad %s", (_label, shadow) => {
-    const proc = mkdtempSync(join(tmpdir(), 'orca-wsl-proc-'))
+    const proc = mkdtempSync(join(tmpdir(), 'loft-wsl-proc-'))
     dirs.push(proc)
     const me = String(process.getuid?.())
     const orcad = (home: string): string[] => [

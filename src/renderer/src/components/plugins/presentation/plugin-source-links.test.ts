@@ -8,7 +8,7 @@ import {
 } from '../list/plugin-list-entries'
 import { pluginSourceReadmeUrl } from './plugin-source-links'
 
-const MIRROR = 'https://github.com/stablyai/orca-community-mirror.git'
+const MIRROR = 'https://github.com/stablyai/loft-community-mirror.git'
 const COMMIT = '87d2b2227e4aeb3816864d8d96b03ae276342da2'
 
 function catalogEntry(
@@ -87,7 +87,7 @@ describe('pluginSourceReadmeUrl', () => {
 
   it('keeps the fetched repository and path when there is no author repository', () => {
     const entry = catalogEntry(
-      'orca.midnight-theme',
+      'loft.midnight-theme',
       { url: 'https://github.com/stablyai/orca-plugins.git', path: 'plugins/midnight-theme' },
       {}
     )
@@ -103,14 +103,14 @@ describe('pluginSourceReadmeUrl', () => {
       { repository: 'https://github.com/0xskars/todo-kanso', sourceUnavailable: true }
     )
     expect(pluginSourceReadmeUrl(entry)).toBe(
-      `https://github.com/stablyai/orca-community-mirror/tree/${COMMIT}#readme`
+      `https://github.com/stablyai/loft-community-mirror/tree/${COMMIT}#readme`
     )
   })
 
   it('links an installed marketplace plugin to its author repository with the path', () => {
     const entry = installedEntry('acme.demo', {
       kind: 'marketplace',
-      reference: 'stablyai/orca-community-mirror',
+      reference: 'stablyai/loft-community-mirror',
       marketplace: { reference: 'community', resolvedCommit: 'c1' },
       url: MIRROR,
       path: 'plugins/demo',

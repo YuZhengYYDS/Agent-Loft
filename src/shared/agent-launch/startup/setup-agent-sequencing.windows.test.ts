@@ -39,7 +39,7 @@ it('defines the agent wrappers in the Windows gate before running the startup co
 it.skipIf(process.platform !== 'win32')(
   'delivers a prompt with embedded quotes to Claude once setup finishes',
   async () => {
-    const root = await mkdtemp(join(tmpdir(), 'orca-setup-gate-'))
+    const root = await mkdtemp(join(tmpdir(), 'loft-setup-gate-'))
     try {
       const claude = join(root, 'claude.exe')
       await link(process.execPath, claude).catch(() => copyFile(process.execPath, claude))

@@ -8,7 +8,7 @@ import { visibleFolderWorkspace } from './loftd-source-visibility'
 import { runtimeVisibleFolderWorkspace } from '../../../../runtime/workspaces/catalog/runtime-visible-catalog'
 
 // An unreadable cutover journal keeps a fenced target's retained source hidden.
-const userData = mkdtempSync(join(tmpdir(), 'orca-visibility-'))
+const userData = mkdtempSync(join(tmpdir(), 'loft-visibility-'))
 mkdirSync(join(userData, 'loftd-migration-cutovers'))
 writeFileSync(join(userData, 'loftd-migration-cutovers', 'unreadable.json'), 'not json')
 afterAll(() => rmSync(userData, { recursive: true, force: true }))

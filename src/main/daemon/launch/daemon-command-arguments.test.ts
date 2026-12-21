@@ -18,7 +18,7 @@ import {
 describe('daemon command arguments', () => {
   const baseOptions = {
     entryPath: '/app/out/main/daemon-entry.js',
-    userDataPath: '/tmp/orca-user-data',
+    userDataPath: '/tmp/loft-user-data',
     socketPath: '/tmp/orca-runtime/.ho-1234abcd.sock',
     tokenPath: '/tmp/orca-runtime/.ho-1234abcd.tok',
     pidPath: '/tmp/orca-runtime/.ho-1234abcd.pid',
@@ -116,7 +116,7 @@ describe('daemon command arguments', () => {
   })
 
   it('derives the Linux handover gate from host and daemon cgroups for both cross-protocol and same-protocol', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-handover-gate-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loft-handover-gate-'))
     try {
       const runtimeDir = join(dir, 'runtime')
       const procRoot = join(dir, 'proc')
@@ -268,7 +268,7 @@ describe('daemon command arguments', () => {
   })
 
   it('preserves running automatic-work marker across rebind, counts adopted sessions in growth and gate', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-handover-invariants-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loft-handover-invariants-'))
     try {
       const boot = { bootTimeMs: 1_000, bootId: 'boot-1' }
       const canonical = join(dir, 'daemon.automatic-work-run.json')

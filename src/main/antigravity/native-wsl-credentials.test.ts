@@ -22,7 +22,7 @@ afterEach(async () => {
 
 /** A fake guest HOME whose commands can be wrapped by shims, run the way wsl.exe runs scripts. */
 async function guestHome(liveBefore: string | null, shims: Record<string, string> = {}) {
-  const home = await mkdtemp(join(tmpdir(), 'orca-wsl-credentials-'))
+  const home = await mkdtemp(join(tmpdir(), 'loft-wsl-credentials-'))
   homes.push(home)
   const dir = join(home, '.gemini', 'antigravity-cli')
   const live = join(dir, 'antigravity-oauth-token')

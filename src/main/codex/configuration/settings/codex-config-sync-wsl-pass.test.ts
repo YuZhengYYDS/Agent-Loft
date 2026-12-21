@@ -30,7 +30,7 @@ describe.skipIf(process.platform === 'win32')('WSL Codex settings sync inside th
   let runtimeHome: string
 
   beforeEach(() => {
-    home.path = realpathSync(mkdtempSync(join(tmpdir(), 'orca-wsl-sync-')))
+    home.path = realpathSync(mkdtempSync(join(tmpdir(), 'loft-wsl-sync-')))
     systemHome = join(home.path, '.codex')
     runtimeHome = join(home.path, '.local/share/orca/codex-accounts/acct/home')
     mkdirSync(systemHome, { recursive: true })
@@ -157,7 +157,7 @@ describe.skipIf(process.platform === 'win32')('WSL Codex settings sync inside th
   })
 
   it('syncs a home whose account store was moved off $HOME through a link', () => {
-    const elsewhere = realpathSync(mkdtempSync(join(tmpdir(), 'orca-wsl-store-')))
+    const elsewhere = realpathSync(mkdtempSync(join(tmpdir(), 'loft-wsl-store-')))
     try {
       rmSync(join(home.path, '.local/share/orca/codex-accounts'), { recursive: true })
       symlinkSync(elsewhere, join(home.path, '.local/share/orca/codex-accounts'))

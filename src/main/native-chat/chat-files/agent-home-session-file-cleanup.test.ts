@@ -103,22 +103,22 @@ function makeHermesRecord(sessionId: string, homePath: string): ChatFileCleanupR
 }
 
 describe('agent-home session file cleanup ownership boundary', () => {
-  it('removes only dead Orca-shaped files for this userData and leaves all foreign, live, symlink, other-install, and sibling files untouched', async () => {
-    const root = makeTempDir('orca-agent-home-cleanup-')
+  it('removes only dead Loft-shaped files for this userData and leaves all foreign, live, symlink, other-install, and sibling files untouched', async () => {
+    const root = makeTempDir('loft-agent-home-cleanup-')
     const fakeHome = join(root, 'home')
-    const stateDir = join(root, 'orca-userdata')
-    const otherUserData = join(root, 'other-orca-userdata')
+    const stateDir = join(root, 'loft-userdata')
+    const otherUserData = join(root, 'other-loft-userdata')
     const externalTarget = join(root, 'external-secret.json')
     mkdirSync(stateDir, { recursive: true })
     writeFileSync(externalTarget, makeLoftSessionJson(stateDir, 'dead-symlink-token'))
 
     const hermesHome = join(fakeHome, '.hermes')
-    const hermesSessions = join(hermesHome, 'orca-sessions')
-    const hermesProfileSessions = join(hermesHome, 'profiles', 'work', 'orca-sessions')
+    const hermesSessions = join(hermesHome, 'loft-sessions')
+    const hermesProfileSessions = join(hermesHome, 'profiles', 'work', 'loft-sessions')
     const customHermesHome = join(root, 'custom-hermes')
-    const customHermesSessions = join(customHermesHome, 'orca-sessions')
+    const customHermesSessions = join(customHermesHome, 'loft-sessions')
     const agyHome = join(fakeHome, '.gemini', 'antigravity-cli')
-    const agySessions = join(agyHome, 'orca-sessions')
+    const agySessions = join(agyHome, 'loft-sessions')
 
     for (const dir of [hermesSessions, hermesProfileSessions, customHermesSessions, agySessions]) {
       mkdirSync(dir, { recursive: true })
@@ -133,8 +133,8 @@ describe('agent-home session file cleanup ownership boundary', () => {
     mkdirSync(join(agyHome, 'conversations'), { recursive: true })
     writeFileSync(join(agyHome, 'conversations', 'c1.pb'), 'conversation-bytes')
 
-    const hermesSiblingsBefore = checksumTree(hermesHome, 'orca-sessions')
-    const agySiblingsBefore = checksumTree(agyHome, 'orca-sessions')
+    const hermesSiblingsBefore = checksumTree(hermesHome, 'loft-sessions')
+    const agySiblingsBefore = checksumTree(agyHome, 'loft-sessions')
 
     const nowMs = Date.UTC(2026, 11, 10, 12, 0, 0)
     const eightDaysAgo = new Date(nowMs - 8 * 86_400_000)
@@ -282,22 +282,22 @@ describe('agent-home session file cleanup ownership boundary', () => {
     }
 
     // Siblings byte-identical
-    expect(checksumTree(hermesHome, 'orca-sessions')).toEqual(hermesSiblingsBefore)
-    expect(checksumTree(agyHome, 'orca-sessions')).toEqual(agySiblingsBefore)
+    expect(checksumTree(hermesHome, 'loft-sessions')).toEqual(hermesSiblingsBefore)
+    expect(checksumTree(agyHome, 'loft-sessions')).toEqual(agySiblingsBefore)
   })
 
-  it('keeps Antigravity orca-sessions dir when another install file remains, and removes nothing on null roster or live-token race', async () => {
-    const root = makeTempDir('orca-agent-home-edge-')
+  it('keeps Antigravity loft-sessions dir when another install file remains, and removes nothing on null roster or live-token race', async () => {
+    const root = makeTempDir('loft-agent-home-edge-')
     const fakeHome = join(root, 'home')
-    const stateDir = join(root, 'orca-userdata')
-    const agySessions = join(fakeHome, '.gemini', 'antigravity-cli', 'orca-sessions')
+    const stateDir = join(root, 'loft-userdata')
+    const agySessions = join(fakeHome, '.gemini', 'antigravity-cli', 'loft-sessions')
     mkdirSync(stateDir, { recursive: true })
     mkdirSync(agySessions, { recursive: true })
 
     const deadAgy = join(agySessions, 'conv-dead.json')
     const otherAgy = join(agySessions, 'conv-other.json')
     writeFileSync(deadAgy, makeLoftSessionJson(stateDir, 'tok-dead'))
-    writeFileSync(otherAgy, makeLoftSessionJson(join(root, 'other-orca'), 'tok-other'))
+    writeFileSync(otherAgy, makeLoftSessionJson(join(root, 'other-loft'), 'tok-other'))
 
     // Null roster removes nothing
     const nullRosterCleanup = createChatFileCleanup({
@@ -373,7 +373,7 @@ describe('agent-home session file cleanup ownership boundary', () => {
     // Symlinked provider-home root is never scanned or unlinked through
     if (process.platform !== 'win32') {
       const realLinkedHome = join(root, 'linked-hermes-target')
-      const linkedSessions = join(realLinkedHome, 'orca-sessions')
+      const linkedSessions = join(realLinkedHome, 'loft-sessions')
       mkdirSync(linkedSessions, { recursive: true })
       const linkedDeadFile = join(linkedSessions, 'sess-through-symlink.json')
       writeFileSync(linkedDeadFile, makeLoftSessionJson(stateDir, 'tok-linked-dead'))
@@ -429,10 +429,10 @@ describe('agent-home session file cleanup ownership boundary', () => {
   })
 
   it('advances per-directory cursor across sweeps so dead files past 1000 unremovable entries are not stranded', async () => {
-    const root = makeTempDir('orca-agent-home-cursor-')
+    const root = makeTempDir('loft-agent-home-cursor-')
     const fakeHome = join(root, 'home')
-    const stateDir = join(root, 'orca-userdata')
-    const hermesSessions = join(fakeHome, '.hermes', 'orca-sessions')
+    const stateDir = join(root, 'loft-userdata')
+    const hermesSessions = join(fakeHome, '.hermes', 'loft-sessions')
     mkdirSync(stateDir, { recursive: true })
     mkdirSync(hermesSessions, { recursive: true })
 

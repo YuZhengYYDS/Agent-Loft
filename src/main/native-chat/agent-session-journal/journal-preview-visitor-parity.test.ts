@@ -116,7 +116,7 @@ function adversarialJournal(): Database.Database {
     loftKey('turn:a'),
     {
       kind: 'turn',
-      turnId: 'orca-turn-a',
+      turnId: 'loft-turn-a',
       state: 'completed',
       providerTurnId: 'turn-a',
       userItemId: loftKey('send-1')
@@ -127,7 +127,7 @@ function adversarialJournal(): Database.Database {
   row(
     db,
     loftKey('turn:b'),
-    { kind: 'turn', turnId: 'orca-turn-b', state: 'running', providerTurnId: 'turn-b' },
+    { kind: 'turn', turnId: 'loft-turn-b', state: 'running', providerTurnId: 'turn-b' },
     {},
     'future'
   )

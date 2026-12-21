@@ -30,7 +30,7 @@ let counter = 0
 const openDatabases = new Set<JournalSqlDatabase>()
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), 'orca-claude-runtime-adapter-'))
+  root = await mkdtemp(join(tmpdir(), 'loft-claude-runtime-adapter-'))
 })
 
 afterEach(async () => {

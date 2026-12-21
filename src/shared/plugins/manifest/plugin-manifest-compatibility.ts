@@ -43,5 +43,5 @@ export function pluginCatalogReleaseCompatibilityError(
 ): string | null {
   return satisfiesLoftEngineRange(hostVersion, `>=${release.minimumLoft}`)
     ? null
-    : `requires Orca >=${release.minimumLoft} (this is ${hostVersion})`
+    : `requires Agent Loft >=${release.minimumLoft} (this is ${hostVersion})`
 }

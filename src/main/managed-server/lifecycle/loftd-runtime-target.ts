@@ -8,7 +8,7 @@ import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platfo
 /** Lets a caller that knows the host kind add its own fix; the message is the one SSH shows. */
 export class LoftdHostGlibcUnsupportedError extends LoftdHostUnsupportedError {
   constructor(target: string, glibc: string) {
-    super(`No Orca runtime supports ${target} with glibc ${glibc}.`)
+    super(`No Agent Loft runtime supports ${target} with glibc ${glibc}.`)
   }
 }
 

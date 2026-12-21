@@ -8,10 +8,10 @@ import {
 // The stored `{later, on, off}` is what the host delivers by: a checklist edit must change only the
 // workspace clicked, never one that was on or off implicitly through `later`.
 describe('MCP server workspaces checklist', () => {
-  const known = ['orca', 'orca-docs', 'mobile-app']
+  const known = ['orca', 'loft-docs', 'mobile-app']
 
   it('keeps every known workspace as it was when "added later" flips', () => {
-    const allButDocs = { later: true, on: [], off: ['orca-docs'] }
+    const allButDocs = { later: true, on: [], off: ['loft-docs'] }
     const only = withMcpWorkspacesLater(allButDocs, known, false)
     expect(only).toEqual({ later: false, on: ['orca', 'mobile-app'], off: [] })
     expect(known.map((key) => isMcpWorkspaceOn(only, key))).toEqual([true, false, true])

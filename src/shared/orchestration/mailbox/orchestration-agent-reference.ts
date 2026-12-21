@@ -29,7 +29,7 @@ export function printableAgentLabel(label: string): string {
 
 // Every printed reference carries this; a draft without it holds no agent reference.
 const AGENT_REFERENCE_MARK = ' (Agent Loft agent '
-const LEGACY_AGENT_REFERENCE_MARK = ' (Orca agent '
+const LEGACY_AGENT_REFERENCE_MARK = ' (Agent Loft agent '
 
 export function mayHoldAgentReferences(text: string): boolean {
   return text.includes(AGENT_REFERENCE_MARK) || text.includes(LEGACY_AGENT_REFERENCE_MARK)

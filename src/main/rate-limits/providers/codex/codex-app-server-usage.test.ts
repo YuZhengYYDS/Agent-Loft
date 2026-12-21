@@ -67,7 +67,7 @@ beforeEach(() => {
   httpFetch.mockReset()
 })
 
-it('reads WSL usage over HTTP with Orca headers without starting app-server', async () => {
+it('reads WSL usage over HTTP with Agent Loft headers without starting app-server', async () => {
   const realPlatform = process.platform
   Object.defineProperty(process, 'platform', { value: 'win32' })
   try {

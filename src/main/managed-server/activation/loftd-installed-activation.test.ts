@@ -40,7 +40,7 @@ afterEach(() => {
  * bundle's compiled `orcad` binary proves its identity, so only a bundle missing every launcher
  * candidate is unreadable. */
 function launcherlessBundleDir(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'orcad-launcherless-bundle-'))
+  const dir = mkdtempSync(join(tmpdir(), 'loftd-launcherless-bundle-'))
   dirs.push(dir)
   writeFileSync(join(dir, '.version'), `${CANDIDATE}\n`)
   return dir

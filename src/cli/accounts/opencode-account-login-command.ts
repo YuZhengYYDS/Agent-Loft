@@ -43,8 +43,8 @@ export async function resolveOpenCodeLoginCommand(
   }
   const installGuidance =
     process.platform === 'win32'
-      ? 'Install alongside your existing CLI with `npm install --prefix C:\\tools\\orca-opencode2 @opencode/cli`. Append C:\\tools\\orca-opencode2\\node_modules\\.bin to PATH after existing entries, then run this command again. If an unusable opencode2 is the first match, repair that installation without changing your generic opencode launcher.'
-      : 'Install alongside your existing CLI with `npm install --prefix ./orca-opencode2 @opencode/cli`. Append the absolute path of orca-opencode2/node_modules/.bin to PATH after existing entries, then run this command again.'
+      ? 'Install alongside your existing CLI with `npm install --prefix C:\\tools\\loft-opencode2 @opencode/cli`. Append C:\\tools\\loft-opencode2\\node_modules\\.bin to PATH after existing entries, then run this command again. If an unusable opencode2 is the first match, repair that installation without changing your generic opencode launcher.'
+      : 'Install alongside your existing CLI with `npm install --prefix ./loft-opencode2 @opencode/cli`. Append the absolute path of loft-opencode2/node_modules/.bin to PATH after existing entries, then run this command again.'
   throw new RuntimeClientError(
     'invalid_environment',
     `Could not find an OpenCode 2 login. Managed OpenCode accounts require OpenCode 2. ${installGuidance}`

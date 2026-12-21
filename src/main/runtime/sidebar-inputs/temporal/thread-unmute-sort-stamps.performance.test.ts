@@ -25,7 +25,7 @@ vi.mock('../../../../shared/sidebar-list/feed/sidebar-inputs-switch', () => ({
 it.each([100, 1_000])(
   'skips sort-stamp reconciliation on thread unmute with %i panes',
   async (population) => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-thread-unmute-perf-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loft-thread-unmute-perf-'))
     testState.dir = dir
     vi.useFakeTimers({ toFake: ['Date'] })
     const store = createStore()

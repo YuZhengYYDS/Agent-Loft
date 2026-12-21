@@ -38,9 +38,9 @@ describe('nativeChatPathBase', () => {
     {
       name: 'adopted sub-folder inside taskFolderRoot wins over taskFolderRoot',
       workspace: '/tasks/feat/orca',
-      launch: '/tasks/feat/orca-cloud/app',
+      launch: '/tasks/feat/loft-cloud/app',
       taskFolderRoot: '/tasks/feat',
-      expected: '/tasks/feat/orca-cloud/app'
+      expected: '/tasks/feat/loft-cloud/app'
     },
     {
       name: 'launchDirectory equal to taskFolderRoot keeps taskFolderRoot',

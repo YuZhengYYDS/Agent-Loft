@@ -10,7 +10,7 @@ export type HostKeyDecision = {
   action: HostKeyAction
   outcome: KnownHostsOutcome
   /** Name the disagreeing source so guidance points to a remedy that can work. */
-  disagreeingSource?: 'orca-store' | 'known-hosts'
+  disagreeingSource?: 'loft-store' | 'known-hosts'
   reason?: string
 }
 
@@ -124,7 +124,7 @@ export function decideHostKey(input: HostKeyDecisionInput): HostKeyDecision {
     return {
       action: 'reject',
       outcome: 'mismatch',
-      disagreeingSource: 'orca-store',
+      disagreeingSource: 'loft-store',
       reason: rejection(
         displayHost,
         `The key changed since you last connected. ${changedKeyHint(hostKeyStoreFile)}`
@@ -145,7 +145,7 @@ export function decideHostKey(input: HostKeyDecisionInput): HostKeyDecision {
     return {
       action: 'reject',
       outcome: 'unknown-type-known-host',
-      disagreeingSource: fromKnownHosts ? 'known-hosts' : 'orca-store',
+      disagreeingSource: fromKnownHosts ? 'known-hosts' : 'loft-store',
       reason: rejection(
         displayHost,
         // OpenSSH also refuses known hosts offering a different key type; ssh-keygen -R unblocks both.

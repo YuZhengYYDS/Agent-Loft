@@ -25,7 +25,7 @@ import { POSIX_SHELL_STARTUP_COMMAND_ENV } from './posix-shell-startup-command'
 import { getFishShellReadyInitCommand } from './shell-templates'
 
 const fishLookup = resolveFishBinary(3)
-const PROMPT_SENTINEL = '@@ORCA-FISH-PROMPT@@'
+const PROMPT_SENTINEL = '@@LOFT-FISH-PROMPT@@'
 
 function quoteFish(value: string): string {
   return `'${value.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`
@@ -134,7 +134,7 @@ describe('fish CLI PATH restore', () => {
     let managedAgentDirB = ''
 
     beforeAll(() => {
-      root = realpathSync(mkdtempSync(join(tmpdir(), 'orca-fish-cli-path-')))
+      root = realpathSync(mkdtempSync(join(tmpdir(), 'loft-fish-cli-path-')))
       wrapperRoot = join(root, 'wrappers')
       const [snippetPath, snippetContent] = buildFishVendorConfWrapperFile(wrapperRoot)
       mkdirSync(dirname(snippetPath), { recursive: true })
@@ -188,7 +188,7 @@ describe('fish CLI PATH restore', () => {
     function probeCommands(resultPath: string): string[] {
       const target = quoteFish(resultPath)
       return [
-        `begin; printf 'ORCA=<%s>\\n' (command -v orca); printf 'USER_PATHS=<%s>\\n' (string join ':' -- $fish_user_paths); printf 'PATH=<%s>\\n' (string join ':' -- $PATH); end > ${target}`
+        `begin; printf 'LOFT=<%s>\\n' (command -v orca); printf 'USER_PATHS=<%s>\\n' (string join ':' -- $fish_user_paths); printf 'PATH=<%s>\\n' (string join ':' -- $PATH); end > ${target}`
       ]
     }
 
@@ -267,7 +267,7 @@ describe('fish CLI PATH restore', () => {
         `fish_add_path ${quoteFish(shadowBinDir)}`
       )
       const target = quoteFish(resultPath)
-      const startupCommand = `begin; printf 'ORCA=<%s>\\n' (command -v orca); printf 'USER_PATHS=<%s>\\n' (string join ':' -- $fish_user_paths); end > ${target}`
+      const startupCommand = `begin; printf 'LOFT=<%s>\\n' (command -v orca); printf 'USER_PATHS=<%s>\\n' (string join ':' -- $fish_user_paths); end > ${target}`
 
       const { values } = await runFishPty({
         fishPath,

@@ -105,7 +105,7 @@ function gitRecordedAtSeconds(tile, relativePath) {
 await mkdir(DEST_ROOT, { recursive: true })
 
 const originals = new Map()
-const stagingRoot = await mkdtemp(path.join(tmpdir(), 'orca-feature-wall-media-'))
+const stagingRoot = await mkdtemp(path.join(tmpdir(), 'loft-feature-wall-media-'))
 try {
   for (const tile of TILES) {
     const sourceRoot = sourceRootForTile(tile)

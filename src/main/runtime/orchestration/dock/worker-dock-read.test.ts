@@ -333,7 +333,7 @@ describe('worker dock lifecycle projection', () => {
   })
 
   it('shares 200 durable failure acknowledgments across reopen and another paired client', () => {
-    const directory = mkdtempSync(join(tmpdir(), 'orca-dock-'))
+    const directory = mkdtempSync(join(tmpdir(), 'loft-dock-'))
     db.close()
     db = new OrchestrationDb(join(directory, 'orchestration.db'))
     let other: OrchestrationDb | undefined

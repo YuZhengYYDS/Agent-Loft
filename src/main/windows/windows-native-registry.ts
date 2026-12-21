@@ -44,7 +44,7 @@ export function wrapStagedWindowsRegistry(
   if (typeof getKey !== 'function' || raw.contractVersion !== WINDOWS_REGISTRY_CONTRACT_VERSION) {
     // A stale binding returns null for unreadable keys, which readers would take as absent.
     throw Object.assign(new Error(`Stale staged ${ORCAD_WINDOWS_REGISTRY_FILENAME}: rebuild it`), {
-      code: 'ERR_ORCA_STALE_NATIVE_ADDON'
+      code: 'ERR_LOFT_STALE_NATIVE_ADDON'
     })
   }
   return {

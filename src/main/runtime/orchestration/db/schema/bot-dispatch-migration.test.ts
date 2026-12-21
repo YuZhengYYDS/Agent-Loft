@@ -48,7 +48,7 @@ describe('v47-v48 bot dispatch migrations', () => {
   })
 
   function dbPath(): string {
-    const root = mkdtempSync(join(tmpdir(), 'orca-bot-dispatch-migration-'))
+    const root = mkdtempSync(join(tmpdir(), 'loft-bot-dispatch-migration-'))
     tempRoots.push(root)
     return join(root, 'orchestration.db')
   }

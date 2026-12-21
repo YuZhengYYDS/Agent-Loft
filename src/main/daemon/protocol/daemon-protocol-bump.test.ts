@@ -86,7 +86,7 @@ it("the parser accepts our own build's compatibility metadata", () => {
 })
 
 // Keep native/orca-terminal-host a thin OS PTY bridge free of Orca domain or VT emulation state.
-it('native/orca-terminal-host stays free of Orca domain logic and VT emulators', () => {
+it('native/orca-terminal-host stays free of Agent Loft domain logic and VT emulators', () => {
   const srcDir = resolve(__dirname, '../../../../native/orca-terminal-host/src')
   const cargoToml = readFileSync(
     resolve(__dirname, '../../../../native/orca-terminal-host/Cargo.toml'),

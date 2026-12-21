@@ -11,7 +11,7 @@ export const BROWSER_TUNNEL_DESTINATION_BLOCKED = 'destination_blocked'
 /** `not_shared`: a host port a workspace teammate's forward does not reach (teammate-emulator-forwards.ts). */
 export type BrowserTunnelDestinationBlockReason =
   | 'link_local'
-  | 'orca_listener'
+  | 'loft_listener'
   | 'not_loopback'
   | 'not_shared'
 
@@ -181,7 +181,7 @@ export function browserTunnelAddressBlockReason(
     return 'link_local'
   }
   if (loftListenerPorts.has(port) && isHostOwnAddress(bare, type)) {
-    return 'orca_listener'
+    return 'loft_listener'
   }
   return null
 }
@@ -219,7 +219,7 @@ export function browserTunnelTargetBlockReason(
     loftListenerPorts.has(port) &&
     (normalized === 'localhost' || normalized.endsWith('.localhost'))
   ) {
-    return 'orca_listener'
+    return 'loft_listener'
   }
   const bare = bareAddressLiteral(host)
   return browserTunnelAddressBlockReason(

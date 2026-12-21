@@ -206,7 +206,7 @@ export function isSecretUnavailableError(error: unknown): boolean {
     error.name === 'AbortError' ||
     error.message.startsWith('secrets_unavailable:') ||
     error.message.includes('Agent Loft disconnected') ||
-    error.message.includes('Orca disconnected') ||
+    error.message.includes('Agent Loft disconnected') ||
     error.message.startsWith('Too many ')
   )
 }

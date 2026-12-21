@@ -235,7 +235,7 @@ export function installAppImageMountExit(): Promise<void> {
       const shArgs = [
         '-c',
         script,
-        'orca-appimage-mount-keepalive',
+        'loft-appimage-mount-keepalive',
         String(HELPER_EXIT_DEADLINE_TICKS),
         ...helpers
       ]

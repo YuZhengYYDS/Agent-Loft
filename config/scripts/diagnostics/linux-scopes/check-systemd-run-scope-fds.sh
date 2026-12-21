@@ -4,8 +4,8 @@
 # Run as the desktop user. Creates only a transient test slice/scope and a temp dir; both are removed on exit.
 set -u
 
-SLICE="orca_scopetest_$$.slice"
-UNIT="orca_scopetest_$$_1.scope"
+SLICE="loft_scopetest_$$.slice"
+UNIT="loft_scopetest_$$_1.scope"
 TMP="$(mktemp -d)"
 FAILS=0
 CHILD=""

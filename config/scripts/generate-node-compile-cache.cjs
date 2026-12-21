@@ -419,7 +419,7 @@ async function generateNodeCompileCache({
   }
 
   removeCompileCacheDir(cacheDir)
-  const scratchDir = mkdtempSync(join(tmpdir(), 'orca-compile-cache-'))
+  const scratchDir = mkdtempSync(join(tmpdir(), 'loft-compile-cache-'))
   const userDataDir = join(scratchDir, 'user-data')
   mkdirSync(userDataDir, { recursive: true })
   const env = createGenerationEnv(scratchDir)

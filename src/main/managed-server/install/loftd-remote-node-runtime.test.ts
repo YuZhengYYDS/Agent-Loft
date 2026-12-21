@@ -70,7 +70,7 @@ const archive = target
 
 describe.skipIf(process.platform === 'win32')('remote pinned-Node runtime store', () => {
   it('names the runtime the slot selector resolves, beside the version directories', () => {
-    const root = mkdtempSync(join(tmpdir(), 'orcad-runtime-store-'))
+    const root = mkdtempSync(join(tmpdir(), 'loftd-runtime-store-'))
     directories.push(root)
     const host = getRemoteHostPlatform('linux-x64')
     const slotDir = join(root, 'orcad-0.1.0+aaaaaaaaaaaa')
@@ -88,7 +88,7 @@ describe.skipIf(process.platform === 'win32')('remote pinned-Node runtime store'
   })
 
   it('reports a runtime whose bytes do not hash to the pin as missing', () => {
-    const root = mkdtempSync(join(tmpdir(), 'orcad-runtime-store-'))
+    const root = mkdtempSync(join(tmpdir(), 'loftd-runtime-store-'))
     directories.push(root)
     const host = getRemoteHostPlatform('linux-x64')
     const runtimeDir = join(root, 'runtimes', 'node-x')
@@ -103,7 +103,7 @@ describe.skipIf(process.platform === 'win32')('remote pinned-Node runtime store'
   it.skipIf(!archive)(
     'extracts, verifies, self-tests and publishes the official archive on the host',
     () => {
-      const root = mkdtempSync(join(tmpdir(), 'orcad-runtime-store-'))
+      const root = mkdtempSync(join(tmpdir(), 'loftd-runtime-store-'))
       directories.push(root)
       const host = getRemoteHostPlatform(target === 'darwin-arm64' ? 'darwin-arm64' : 'darwin-x64')
       const slotDir = join(root, 'orcad-0.1.0+bbbbbbbbbbbb')
@@ -131,7 +131,7 @@ describe.skipIf(process.platform === 'win32')('remote pinned-Node runtime store'
   )
 
   it('removes its stage and publishes nothing when a host-readable archive fails verification', () => {
-    const root = mkdtempSync(join(tmpdir(), 'orcad-runtime-store-'))
+    const root = mkdtempSync(join(tmpdir(), 'loftd-runtime-store-'))
     directories.push(root)
     const host = getRemoteHostPlatform('linux-x64')
     const runtimeDir = nodeRuntimeStoreDir(host, root, 'linux-x64-glibc')
@@ -150,7 +150,7 @@ describe.skipIf(process.platform === 'win32')('remote pinned-Node runtime store'
   it.skipIf(!archive)(
     'installs from a host-readable archive into the store the probe accepts',
     () => {
-      const root = mkdtempSync(join(tmpdir(), 'orcad-runtime-store-'))
+      const root = mkdtempSync(join(tmpdir(), 'loftd-runtime-store-'))
       directories.push(root)
       const host = getRemoteHostPlatform(target === 'darwin-arm64' ? 'darwin-arm64' : 'darwin-x64')
       const runtimeDir = nodeRuntimeStoreDir(host, root, target!)
@@ -173,7 +173,7 @@ describe.skipIf(process.platform === 'win32')('remote pinned-Node runtime store'
 
   it('refuses a staged executable that prints the expected version and exits unsuccessfully', () => {
     const host = getRemoteHostPlatform('linux-x64')
-    const directory = mkdtempSync(join(tmpdir(), 'orcad-runtime-exit-'))
+    const directory = mkdtempSync(join(tmpdir(), 'loftd-runtime-exit-'))
     directories.push(directory)
     const stageDir = join(directory, 'stage')
     const runtimeDir = join(directory, 'runtime')
@@ -199,7 +199,7 @@ describe.skipIf(process.platform === 'win32')('remote pinned-Node runtime store'
   it.skipIf(process.platform !== 'linux')(
     'promotes a bundled Node runtime and checks its digest and version on reuse',
     async () => {
-      const root = mkdtempSync(join(tmpdir(), 'orca-bundled-node-'))
+      const root = mkdtempSync(join(tmpdir(), 'loft-bundled-node-'))
       directories.push(root)
       const executable = join(root, 'bundled-node')
       const body = '#!/bin/sh\necho v24.99.1\n'

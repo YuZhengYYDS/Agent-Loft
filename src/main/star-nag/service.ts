@@ -78,7 +78,7 @@ export class StarNagService {
     ipc.handle('star-nag:complete', () => this.markCompleted())
     ipc.handle('star-nag:disable', () => this.disable())
     ipc.handle('star-nag:openWeb', () => this.openWeb())
-    ipc.handle('star-nag:starOrca', () => this.starLoftFromNag())
+    ipc.handle('star-nag:starLoft', () => this.starLoftFromNag())
     ipc.handle('star-nag:forceShow', () => this.forceShow())
     ipc.handle('star-nag:watchRecorder', (event) => {
       if (!this.agentValueMoment.needsMoreRuns()) {

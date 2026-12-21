@@ -56,7 +56,7 @@ vi.mock('node:fs/promises', async (importOriginal) => {
 let home: string
 
 beforeEach(() => {
-  home = mkdtempSync(join(tmpdir(), 'orca-mcp-publish-race-'))
+  home = mkdtempSync(join(tmpdir(), 'loft-mcp-publish-race-'))
 })
 
 afterEach(() => {
@@ -104,7 +104,7 @@ it('leaves a config alone on a drive without hard links', async () => {
   expect(readdirSync(join(home, '.codex')).sort()).toEqual(['config.toml', 'config.toml.bak'])
 })
 
-it('puts back a config Orca held aside when it quit mid-publish', async () => {
+it('puts back a config Agent Loft held aside when it quit mid-publish', async () => {
   const config = join(home, 'mcp.json')
   writeFileSync(`${config}.orca-publishing`, '{ "mcpServers": { "mine": { "command": "m" } } }')
 

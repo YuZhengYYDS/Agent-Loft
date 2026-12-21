@@ -86,7 +86,7 @@ const LOCAL_CLI: Transport = { caller: LOCAL_CLI_RPC_CALLER }
 const UNDECLARED_LOCAL: Transport = {}
 const SAVED_PAGE = 'host-saved-page'
 
-const TEAM_ROOT = '/orca-browser-stream-policy-test'
+const TEAM_ROOT = '/loft-browser-stream-policy-test'
 function setTeamBrowserUse(allowed: boolean | undefined): void {
   const cloud = {
     userId: 'user_fixture',

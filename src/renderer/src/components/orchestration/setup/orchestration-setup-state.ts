@@ -2,7 +2,7 @@ import {
   STORAGE_ORCHESTRATION_ENABLED,
   STORAGE_ORCHESTRATION_SETUP_DISMISSED
 } from '../../../../../shared/browser-storage/browser-storage-keys'
-export const ORCHESTRATION_SETUP_STATE_EVENT = 'orca:orchestration-setup-state'
+export const ORCHESTRATION_SETUP_STATE_EVENT = 'loft:orchestration-setup-state'
 export const ORCHESTRATION_ENABLED_STORAGE_KEY = STORAGE_ORCHESTRATION_ENABLED
 export const ORCHESTRATION_SETUP_DISMISSED_STORAGE_KEY = STORAGE_ORCHESTRATION_SETUP_DISMISSED
 

@@ -36,7 +36,7 @@ async function git(cwd: string, args: string[]): Promise<string> {
 }
 
 async function createTempRepo(): Promise<string> {
-  const dir = await mkdtemp(path.join(tmpdir(), 'orca-ckpt-safety-'))
+  const dir = await mkdtemp(path.join(tmpdir(), 'loft-ckpt-safety-'))
   cleanupDirs.push(dir)
   await git(dir, ['init', '-b', 'main'])
   return dir

@@ -26,7 +26,7 @@ afterEach(() => {
 
 it("keeps a chat run's provider session id through the automation usage request", async () => {
   vi.useFakeTimers({ toFake: ['Date'], now: Date.parse('2026-12-03T11:06:00.000Z') })
-  const dir = mkdtempSync(join(tmpdir(), 'orca-usage-service-'))
+  const dir = mkdtempSync(join(tmpdir(), 'loft-usage-service-'))
   dirs.push(dir)
   writeFileSync(
     join(dir, 'agent-loft-claude-usage.json'),
@@ -55,7 +55,7 @@ it("keeps a chat run's provider session id through the automation usage request"
 })
 
 it('answers no spend when tracking is turned off while the spend read scans', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-usage-service-'))
+  const dir = mkdtempSync(join(tmpdir(), 'loft-usage-service-'))
   dirs.push(dir)
   writeFileSync(
     join(dir, 'agent-loft-claude-usage.json'),

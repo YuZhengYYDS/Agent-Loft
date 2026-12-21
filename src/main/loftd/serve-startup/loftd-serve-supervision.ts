@@ -10,7 +10,7 @@ export class LoftdTerminalsNotDurableError extends Error {
         'manager, so it will not start with terminals that a restart would lose; the supervisor ' +
         'retries with backoff.'
     )
-    this.name = 'OrcadTerminalsNotDurableError'
+    this.name = 'LoftdTerminalsNotDurableError'
   }
 }
 

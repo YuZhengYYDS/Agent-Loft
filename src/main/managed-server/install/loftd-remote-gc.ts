@@ -57,7 +57,7 @@ export async function gcOldLoftdVersions(options: LoftdGcOptions): Promise<boole
   }
   const transaction = await readLoftdGcTransactionPins(options)
   if (transaction.state === 'keep-all') {
-    console.warn('[orcad-gc] An activation transaction is unreadable or unjournaled; skipping GC.')
+    console.warn('[loftd-gc] An activation transaction is unreadable or unjournaled; skipping GC.')
     return false
   }
   let keptRecent = false

@@ -8,7 +8,7 @@ function managerReply(directory: string): string {
 }
 
 function fixture(): { root: string; home: string; fallback: string } {
-  const root = mkdtempSync(join('/var/tmp', 'orca-uninstall-units-'))
+  const root = mkdtempSync(join('/var/tmp', 'loft-uninstall-units-'))
   const home = join(root, 'home')
   return { root, home, fallback: join(home, '.config', 'systemd', 'user') }
 }

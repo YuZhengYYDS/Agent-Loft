@@ -16,7 +16,7 @@ const PLUGIN_SKILL = 'superpowers:brainstorming'
 let workspace: string
 
 beforeEach(async () => {
-  workspace = await mkdtemp(join(tmpdir(), 'orca-66753-codex-skills-'))
+  workspace = await mkdtemp(join(tmpdir(), 'loft-66753-codex-skills-'))
 })
 
 afterEach(async () => {

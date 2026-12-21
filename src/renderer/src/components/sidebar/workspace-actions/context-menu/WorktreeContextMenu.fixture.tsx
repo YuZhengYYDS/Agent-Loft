@@ -14,7 +14,7 @@ const repo: Repo = {
 }
 
 const worktree: Worktree = {
-  id: 'orca::/preview/orca/release',
+  id: 'loft::/preview/orca/release',
   repoId: repo.id,
   hostId: 'local',
   instanceId: 'release-instance',
@@ -37,7 +37,7 @@ const worktree: Worktree = {
 
 const childWorktree: Worktree = {
   ...worktree,
-  id: 'orca::/preview/orca/release-notes',
+  id: 'loft::/preview/orca/release-notes',
   instanceId: 'release-notes-instance',
   path: '/preview/orca/release-notes',
   displayName: 'Write release notes',

@@ -48,36 +48,36 @@ describe('sweepOrphanedAgentBrowserSessions', () => {
           stdout: JSON.stringify({
             data: {
               sessions: [
-                'orca-tab-ok',
-                'orca-tab-exit-1',
-                'orca-tab-signaled',
-                'orca-tab-timed-out',
-                'orca-tab-spawn-error',
-                'orca-tab-after'
+                'loft-tab-ok',
+                'loft-tab-exit-1',
+                'loft-tab-signaled',
+                'loft-tab-timed-out',
+                'loft-tab-spawn-error',
+                'loft-tab-after'
               ]
             }
           })
         })
       }
       const sessionName = spec.args?.[1]
-      if (sessionName === 'orca-tab-exit-1') {
+      if (sessionName === 'loft-tab-exit-1') {
         return processResult({ code: 1 })
       }
-      if (sessionName === 'orca-tab-signaled') {
+      if (sessionName === 'loft-tab-signaled') {
         return processResult({ code: null, signal: 'SIGTERM' })
       }
-      if (sessionName === 'orca-tab-timed-out') {
+      if (sessionName === 'loft-tab-timed-out') {
         return processResult({ code: 0, timedOut: true })
       }
-      if (sessionName === 'orca-tab-spawn-error') {
+      if (sessionName === 'loft-tab-spawn-error') {
         throw new Error('spawn ENOENT')
       }
       return processResult()
     })
 
     await expect(sweepOrphanedAgentBrowserSessions(SWEEP_OPTIONS)).resolves.toEqual([
-      'orca-tab-ok',
-      'orca-tab-after'
+      'loft-tab-ok',
+      'loft-tab-after'
     ])
   })
 
@@ -85,7 +85,7 @@ describe('sweepOrphanedAgentBrowserSessions', () => {
     runProcessMock.mockResolvedValue(
       processResult({
         code: 1,
-        stdout: JSON.stringify({ data: { sessions: ['orca-tab-stale'] } })
+        stdout: JSON.stringify({ data: { sessions: ['loft-tab-stale'] } })
       })
     )
 

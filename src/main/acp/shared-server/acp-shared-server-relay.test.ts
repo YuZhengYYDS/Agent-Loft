@@ -679,7 +679,7 @@ describe('acp-shared-server-relay', () => {
     ] as const
     for (const total of [100, 1_000]) {
       const root = await acpKeptTempRoot(
-        await makeTempDir(`orca-sweep-${total}-`),
+        await makeTempDir(`loft-sweep-${total}-`),
         'antigravity',
         'pool'
       )

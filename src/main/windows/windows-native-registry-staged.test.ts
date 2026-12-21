@@ -26,7 +26,7 @@ describe("orcad's staged registry binding", () => {
 
   it('refuses a stale binding, which reads an unreadable key as absent', () => {
     expect(() => wrapStagedWindowsRegistry({ contractVersion: 1, getKey: () => null })).toThrow(
-      expect.objectContaining({ code: 'ERR_ORCA_STALE_NATIVE_ADDON' })
+      expect.objectContaining({ code: 'ERR_LOFT_STALE_NATIVE_ADDON' })
     )
   })
 

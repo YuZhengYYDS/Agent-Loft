@@ -35,7 +35,7 @@ const OTHER = '0199a1b3-c3d4-7e5f-8a9b-0c1d2e3f4a5b'
 let locks: string
 
 beforeEach(() => {
-  locks = join(mkdtempSync(join(tmpdir(), 'orca-writer-locks-')), 'thread-writer-locks')
+  locks = join(mkdtempSync(join(tmpdir(), 'loft-writer-locks-')), 'thread-writer-locks')
   mkdirSync(locks)
 })
 

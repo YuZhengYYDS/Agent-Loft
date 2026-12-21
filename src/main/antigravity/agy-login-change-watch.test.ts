@@ -620,7 +620,7 @@ it('retires direct shared servers on sign-out without bumping directLoginRevisio
   }
 })
 
-it('does not bump directLoginRevision for external writes while an Orca saved account is selected', async () => {
+it('does not bump directLoginRevision for external writes while an Agent Loft saved account is selected', async () => {
   AGY_HOST_SELECTION.note({
     selectedAccountId: 'saved-1',
     accounts: [{ id: 'saved-1', email: 'saved@example.com' }]

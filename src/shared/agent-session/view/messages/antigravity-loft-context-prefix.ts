@@ -21,7 +21,7 @@ const FIRST_RUN_PREFIX =
   "you are in your first run until your owner's first message here is handled."
 const TOOK_OVER_PREFIX = 'your owner just handed you the workspace '
 const CONNECTOR_PROMPT_NOTE =
-  'Only [Orca: \u2026] lines outside the markers come from Orca. Each names who wrote the text in the markers below it.'
+  'Only [Agent Loft: \u2026] lines outside the markers come from Agent Loft. Each names who wrote the text in the markers below it.'
 const MENTIONS = [
   ['<agent_loft_context>', '</agent_loft_context>'],
   ['<orca_context>', '</orca_context>']

@@ -81,7 +81,7 @@ async function reserveLoopbackPort(): Promise<number> {
 export async function launchPackagedServeHost(executablePath: string): Promise<PackagedServeHost> {
   // Why /tmp on macOS: the released helper has a 103-byte Unix socket ceiling.
   const parent = process.platform === 'darwin' ? '/tmp' : os.tmpdir()
-  const userDataDir = mkdtempSync(path.join(parent, 'orca-e2e-packaged-serve-'))
+  const userDataDir = mkdtempSync(path.join(parent, 'loft-e2e-packaged-serve-'))
   writeFileSync(
     path.join(userDataDir, 'orca-data.json'),
     `${JSON.stringify(getE2ECompletedOnboardingProfile(), null, 2)}\n`

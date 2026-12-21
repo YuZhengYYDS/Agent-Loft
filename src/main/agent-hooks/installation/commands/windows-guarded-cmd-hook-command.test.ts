@@ -179,7 +179,7 @@ describe('Windows guarded cmd.exe batch hook command', () => {
   it.skipIf(process.platform !== 'win32')(
     'exits 0 with expected fallback when missing and executes the wrapper when present under real cmd.exe',
     () => {
-      const dir = mkdtempSync(join(tmpdir(), 'orca-guarded-cmd-'))
+      const dir = mkdtempSync(join(tmpdir(), 'loft-guarded-cmd-'))
       try {
         const hooksDir = join(dir, '.orca', 'agent-hooks')
         const preToolPath = join(hooksDir, 'antigravity-pre-tool-use.cmd')

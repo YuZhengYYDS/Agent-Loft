@@ -17,13 +17,13 @@ export type LoftSignInServer = string | null | undefined
 
 /** "This computer" or "This Orca server (box1)". */
 export function thisHost(server: LoftSignInServer): string {
-  return server ? `This Orca server (${server})` : 'This computer'
+  return server ? `This Agent Loft server (${server})` : 'This computer'
 }
 
 /** "This computer isn't signed in to Orca Cloud" (signed out, or a sign-in Orca Cloud refuses), or
  *  "This Orca server (box1) isn't signed in to Orca Cloud". */
 export function hostNotSignedIn(server: LoftSignInServer): string {
-  return `${thisHost(server)} isn't signed in to Orca Cloud`
+  return `${thisHost(server)} isn't signed in to Agent Loft Cloud`
 }
 
 /**
@@ -41,14 +41,14 @@ export function serverSignInSteps(
   // A sign-in Orca Cloud refuses is still signed in on the server, where only --switch starts again.
   const command = `\`orca auth login\` in a terminal on ${server} (\`orca auth login --switch\` if it says the server is already signed in)`
   return reader === 'bot'
-    ? `Your owner can sign it in by running ${command}, or with Sign in on ${botName}'s Connectors tab in Orca on their computer.`
-    : `Run ${command}, or use Sign in on ${botName}'s Connectors tab in Orca on your computer.`
+    ? `Your owner can sign it in by running ${command}, or with Sign in on ${botName}'s Connectors tab in Agent Loft on their computer.`
+    : `Run ${command}, or use Sign in on ${botName}'s Connectors tab in Agent Loft on your computer.`
 }
 
 /** For a host that didn't say whether it has a window (an older one): how it signs in if it has none. */
 export function unknownHostSignInHint(server: LoftSignInServer): string | null {
   return server === undefined
-    ? 'On a server with no Orca window, `orca auth login` on it signs it in.'
+    ? 'On a server with no Agent Loft window, `orca auth login` on it signs it in.'
     : null
 }
 

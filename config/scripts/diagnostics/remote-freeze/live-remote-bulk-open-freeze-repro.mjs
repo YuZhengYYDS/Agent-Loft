@@ -58,7 +58,7 @@ function sampleLoftIfPossible() {
     if (!pid) {
       return null
     }
-    const out = path.join(reportDir, `orca-sample-${Date.now()}.txt`)
+    const out = path.join(reportDir, `loft-sample-${Date.now()}.txt`)
     const sampled = spawnSync('sample', [String(pid), '5', '-file', out], {
       timeout: 20_000,
       stdio: 'ignore'

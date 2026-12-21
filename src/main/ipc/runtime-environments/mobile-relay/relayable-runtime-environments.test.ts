@@ -62,7 +62,7 @@ describe('findRelayableEnvironment exact-ID security boundary', () => {
     setSharedHosts(null)
     hoisted.wslGateOpen = false
     hoisted.wslReach = 'hidden'
-    userDataPath = mkdtempSync(join(tmpdir(), 'orca-find-relayable-'))
+    userDataPath = mkdtempSync(join(tmpdir(), 'loft-find-relayable-'))
     tempDirs.push(userDataPath)
   })
 

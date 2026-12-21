@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { readLoftChatHistoryDiskUsage } from './loft-chat-history-disk-usage'
 
-describe('readOrcaChatHistoryDiskUsage', () => {
+describe('readLoftChatHistoryDiskUsage', () => {
   const dirs: string[] = []
 
   afterEach(async () => {
@@ -12,7 +12,7 @@ describe('readOrcaChatHistoryDiskUsage', () => {
   })
 
   async function makeDir(): Promise<string> {
-    const dir = await mkdtemp(join(tmpdir(), 'orca-chat-usage-'))
+    const dir = await mkdtemp(join(tmpdir(), 'loft-chat-usage-'))
     dirs.push(dir)
     return dir
   }

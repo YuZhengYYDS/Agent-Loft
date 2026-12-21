@@ -8,7 +8,7 @@ const LoftYamlTrustDialog = lazy(() => import('./LoftYamlTrustDialog'))
 export function LoftYamlTrustDialogHost(): React.JSX.Element | null {
   const open = useAppStoreKey(
     'activeModal',
-    (activeModal) => activeModal === 'confirm-orca-yaml-hooks'
+    (activeModal) => activeModal === 'confirm-loft-yaml-hooks'
   )
   return open ? (
     <ModalBoundary boundaryId="modal.orca-yaml-trust" resetKey>

@@ -159,7 +159,7 @@ export function buildSetupSettingsSections(
     ...(showDesktopOnlySettings
       ? [
           {
-            id: 'orca-account',
+            id: 'loft-account',
             title: t('auto.components.settings.orcaAccount.title', 'Cloud account (disabled)'),
             description: t(
               'auto.components.settings.orcaAccount.description',

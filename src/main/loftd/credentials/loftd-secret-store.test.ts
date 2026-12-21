@@ -36,7 +36,7 @@ const MACHINE_A = '0123456789abcdef0123456789abcdef'
 const MACHINE_B = 'fedcba9876543210fedcba9876543210'
 const STATE_A = loftdSecretStateFileName(MACHINE_A)
 
-describe('createOrcadSecretStore', () => {
+describe('createLoftdSecretStore', () => {
   let keyDir: string
 
   beforeEach(() => {
@@ -167,7 +167,7 @@ describe('createOrcadSecretStore', () => {
     const store = createLoftdSecretStore()
     const ready = await store.prepare({
       keyDir,
-      userDataPath: '/tmp/orcad-smoke-profile',
+      userDataPath: '/tmp/loftd-smoke-profile',
       env: {},
       legacyKeyring: null,
       machineIdentity: () => MACHINE_A

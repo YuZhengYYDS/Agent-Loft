@@ -22,7 +22,7 @@ const isServerHost = (hostId: string | null | undefined): boolean =>
   parseExecutionHostId(hostId)?.kind === 'runtime'
 
 // Model unstamped server catalog responses, including an ungrouped copy of the grouped Orca project.
-const SERVER_LOFT = repo('orca-srv', 'orca', { path: '/srv/orca', upstream: LOFT_UPSTREAM })
+const SERVER_LOFT = repo('loft-srv', 'orca', { path: '/srv/orca', upstream: LOFT_UPSTREAM })
 const SERVER_ANSWERS = {
   'repo.list': { repos: [repo('api', 'api'), SERVER_LOFT] },
   'projectGroup.list': {

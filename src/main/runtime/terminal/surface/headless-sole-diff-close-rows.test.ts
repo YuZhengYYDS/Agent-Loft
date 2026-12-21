@@ -12,7 +12,7 @@ import {
 import { LoftRuntimeService } from '../../loft-runtime'
 
 it('empties held rows when a headless workspace closes its sole diff tab', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-sole-diff-close-'))
+  const dir = mkdtempSync(join(tmpdir(), 'loft-sole-diff-close-'))
   try {
     const store = await openTopologyStore(dir)
     const repo = {

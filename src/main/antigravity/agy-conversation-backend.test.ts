@@ -211,7 +211,7 @@ it('tracks MCP server name sets and triggers mcp-servers-changed when servers ar
   ).toBe('mcp-servers-changed')
 })
 
-it('hashes only Orca-delivered servers when orcaMcpServerNames excludes forwarded own servers', () => {
+it('hashes only Loft-delivered servers when loftMcpServerNames excludes forwarded own servers', () => {
   const httpServer = (name: string) => ({
     type: 'http' as const,
     name,

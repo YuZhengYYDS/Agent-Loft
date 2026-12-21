@@ -35,7 +35,7 @@ describe('wsl login shell command helpers', () => {
   it.skipIf(process.platform === 'win32')(
     'resolves env-node launchers from the current login-shell PATH on every run',
     () => {
-      const root = mkdtempSync(join(tmpdir(), 'orca-wsl-login-codex-'))
+      const root = mkdtempSync(join(tmpdir(), 'loft-wsl-login-codex-'))
       const tools = join(root, 'tools')
       const loginBin = join(root, 'login')
       const v1Bin = join(root, 'nvm-v1')
@@ -181,7 +181,7 @@ describe('guest ready marker for a held startup command', () => {
     features?: string
     wrapperRoot?: 'zsh' | 'bash' | 'none'
   }): { stdout: string; status: number | null } {
-    const root = mkdtempSync(join(tmpdir(), 'orca-wsl-ready-'))
+    const root = mkdtempSync(join(tmpdir(), 'loft-wsl-ready-'))
     try {
       const bin = join(root, 'bin')
       const wrappers = join(root, 'wrappers')

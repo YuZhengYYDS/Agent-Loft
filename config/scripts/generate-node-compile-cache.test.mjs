@@ -277,7 +277,7 @@ generateNodeCompileCache({
   resourcesDir: ${JSON.stringify(resourcesDir)},
   platform: 'linux',
   arch: process.arch,
-  productFilename: 'Orca',
+  productFilename: 'Agent Loft',
   executableName: 'orca-ide',
   timeoutMs: 30000
 }).catch(() => process.exit(1))`

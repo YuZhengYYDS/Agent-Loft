@@ -282,7 +282,7 @@ describe('the MCP servers a chat launches with', () => {
       listProjects: () => [
         {
           id: 'proj-1',
-          displayName: 'Orca Project',
+          displayName: 'Agent Loft Project',
           badgeColor: '#000000',
           sourceRepoIds: ['repo-1'],
           createdAt: 0,
@@ -399,7 +399,7 @@ describe('the MCP servers a chat launches with', () => {
       throw new Error('expected host launch tools')
     }
     const kept = await deliverHostMcpServers('grok-session-1', 'grok', tools, async () => ({
-      own: ['notion', 'linear-orca-abc123'],
+      own: ['notion', 'linear-loft-abc123'],
       bridged: ['linear']
     }))
     // Bridged `linear` is excluded from direct launch args so Grok doesn't load it twice.

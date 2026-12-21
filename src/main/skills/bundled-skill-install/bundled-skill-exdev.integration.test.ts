@@ -20,7 +20,7 @@ describe.skipIf(!volume)('cross-volume Replace (real second volume)', () => {
   // Opt-in real-disk run: writing 400 files and hashing them for consent outlast the default timeout.
   it('leaves all bytes in place and does no backup work after the rejected rename', async () => {
     const home = await makeSkillHome()
-    const project = await mkdtemp(join(volume!, 'orca-exdev-'))
+    const project = await mkdtemp(join(volume!, 'loft-exdev-'))
     try {
       const skills = join(project, '.agents', 'skills')
       const skill = join(skills, NAME)

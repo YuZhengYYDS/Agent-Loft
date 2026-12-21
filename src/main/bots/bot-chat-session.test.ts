@@ -160,7 +160,7 @@ describe('a Home Chat for each person', () => {
     if (botsRoot) {
       rmSync(botsRoot, { recursive: true, force: true })
     }
-    const root = mkdtempSync(join(tmpdir(), 'orca-bot-chat-session-'))
+    const root = mkdtempSync(join(tmpdir(), 'loft-bot-chat-session-'))
     botsRoot = root
     const botStore: BotStore = {
       getBots: () => [bot],

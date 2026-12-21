@@ -37,7 +37,7 @@ describe('bot own skills on Windows Antigravity', () => {
   let home: string
 
   beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), 'orca-bot-own-skills-test-'))
+    root = await mkdtemp(join(tmpdir(), 'loft-bot-own-skills-test-'))
     home = join(root, 'bot-home')
     useBotToolCredentialsRoot(join(root, 'credentials'))
     await writeText(home, 'SOUL.md', '# Bot\n')
@@ -373,7 +373,7 @@ describe('linkBotOwnSkills', () => {
   let root: string
 
   beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), 'orca-bot-own-skill-links-test-'))
+    root = await mkdtemp(join(tmpdir(), 'loft-bot-own-skill-links-test-'))
   })
 
   afterEach(async () => {
@@ -589,7 +589,7 @@ describe('botOwnSkillFolders', () => {
   let root: string
 
   beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), 'orca-bot-own-skill-folders-test-'))
+    root = await mkdtemp(join(tmpdir(), 'loft-bot-own-skill-folders-test-'))
   })
 
   afterEach(async () => {

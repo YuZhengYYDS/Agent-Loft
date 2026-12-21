@@ -157,7 +157,7 @@ it.each([false, true])(
   }
 )
 
-it('retires Orca binding from minified and BOM-prefixed keybindings without corrupting user bindings', async () => {
+it('retires Agent Loft binding from minified and BOM-prefixed keybindings without corrupting user bindings', async () => {
   const root = mkdtempSync(join(tmpdir(), 'orca-agent-view-'))
   roots.push(root)
   const settings = join(root, 'settings.json')

@@ -58,7 +58,7 @@ export type PairedWebClient = {
   dispose: () => Promise<void>
 }
 
-const DIRECT_SSH_PROBE_CANARY_TARGET_ID = '__orca_e2e_direct_ssh_probe_canary__'
+const DIRECT_SSH_PROBE_CANARY_TARGET_ID = '__loft_e2e_direct_ssh_probe_canary__'
 
 function readDirectSshAttemptTargetIds(probePath: string): string[] {
   try {
@@ -184,7 +184,7 @@ export async function launchPairedElectronClient(
 ): Promise<PairedElectronClient> {
   const reusedProfile = options.reuseUserDataDir !== undefined
   const userDataDir =
-    options.reuseUserDataDir ?? mkdtempSync(path.join(os.tmpdir(), 'orca-e2e-paired-desktop-'))
+    options.reuseUserDataDir ?? mkdtempSync(path.join(os.tmpdir(), 'loft-e2e-paired-desktop-'))
   const directSshProbePath = path.join(userDataDir, 'forbidden-local-ssh-connects.jsonl')
   if (!reusedProfile) {
     const completed = getE2ECompletedOnboardingProfile()

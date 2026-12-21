@@ -45,9 +45,9 @@ afterEach(async () => {
   }
 })
 
-describe.skipIf(process.platform === 'win32')('createLocalOrcadHostTransport', () => {
+describe.skipIf(process.platform === 'win32')('createLocalLoftdHostTransport', () => {
   it('releases an activation fence after the owning transport is cancelled', async () => {
-    const remoteHome = await makeTempDir('orca-local-fence-abort-')
+    const remoteHome = await makeTempDir('loft-local-fence-abort-')
     const controller = new AbortController()
     const conn = createLocalLoftdHostTransport({ signal: controller.signal })
     const host = getRemoteHostPlatform('linux-x64')
@@ -68,7 +68,7 @@ describe.skipIf(process.platform === 'win32')('createLocalOrcadHostTransport', (
   })
 
   it('executes commands, applies command fences, and copies files with executable modes', async () => {
-    const root = await makeTempDir('orca-local-transport-')
+    const root = await makeTempDir('loft-local-transport-')
     const transport = createLocalLoftdHostTransport({
       target: { kind: 'local', id: 'local-test', label: 'local-test' }
     })
@@ -123,7 +123,7 @@ describe.skipIf(process.platform === 'win32')('createLocalOrcadHostTransport', (
   })
 
   it('terminates a descendant that ignores TERM and closes its inherited pipes', async () => {
-    const root = await makeTempDir('orca-local-group-')
+    const root = await makeTempDir('loft-local-group-')
     const transport = createLocalLoftdHostTransport()
     const ready = join(root, 'ready')
     const script = `process.on('SIGTERM', () => {}); require('node:fs').writeFileSync(${JSON.stringify(ready)}, String(process.pid)); setTimeout(() => {}, 8000)`

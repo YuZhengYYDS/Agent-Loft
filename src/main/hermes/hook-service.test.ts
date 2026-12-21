@@ -100,7 +100,7 @@ describe('HermesHookService', () => {
   const tempDirs: string[] = []
 
   const makeTempHome = (): string => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-hermes-hook-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loft-hermes-hook-'))
     tempDirs.push(dir)
     process.env.HERMES_HOME = dir
     return dir

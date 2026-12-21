@@ -20,7 +20,7 @@ const standaloneSelection = {
   version: '1.0.0+abc'
 } as const
 
-describe('orcadServeProcessSpec', () => {
+describe('loftdServeProcessSpec', () => {
   it('runs a Node selection’s entry from its slot directory', () => {
     const spec = loftdServeProcessSpec(nodeSelection, {}, '/profile', {})
     expect(spec.program).toBe(nodeSelection.runtime)

@@ -5,7 +5,7 @@ $exe = Join-Path $InstallDir 'Orca.exe'
 $present = Test-Path -LiteralPath $exe
 $uninstall = Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall' -ErrorAction SilentlyContinue |
   ForEach-Object { Get-ItemProperty $_.PSPath } |
-  Where-Object { $_.DisplayName -like 'Orca*' } | Select-Object -First 1
+  Where-Object { $_.DisplayName -like 'Agent Loft*' } | Select-Object -First 1
 $prefix = (Join-Path $InstallDir '').ToLowerInvariant()
 $procs = @(Get-CimInstance -ClassName Win32_Process | Where-Object {
     $_.ExecutablePath -and $_.ExecutablePath.ToLowerInvariant().StartsWith($prefix)

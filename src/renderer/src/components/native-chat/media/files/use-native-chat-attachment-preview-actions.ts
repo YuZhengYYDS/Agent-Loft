@@ -27,7 +27,7 @@ import {
 } from '../images/native-chat-markdown-image-owner'
 
 export type NativeChatAttachmentPreviewMenuAction = {
-  id: 'orca-browser' | 'system-browser' | 'editor'
+  id: 'loft-browser' | 'system-browser' | 'editor'
   label: string
   onSelect: () => void
 }
@@ -85,7 +85,7 @@ function buildPreviewMenuActions({
           continue
         }
         actions.push({
-          id: entry.external ? 'system-browser' : 'orca-browser',
+          id: entry.external ? 'system-browser' : 'loft-browser',
           label: entry.external ? systemLabel : loftLabel,
           onSelect: () => {
             void entry.run()
@@ -96,7 +96,7 @@ function buildPreviewMenuActions({
     } else {
       // Remote HTML keeps nativeChatLinkActions' own labels and order as returned.
       actions.push({
-        id: 'orca-browser',
+        id: 'loft-browser',
         label: linkActions.primary.label,
         onSelect: () => {
           void linkActions.primary.run()

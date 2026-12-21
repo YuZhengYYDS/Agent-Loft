@@ -41,7 +41,7 @@ def main():
         ("identical", "café Ω", None),
         ("supplementary-selection", mixed, None),
         ("append", mixed, None),
-        ("latin-layout", "Orca ASCII", None),
+        ("latin-layout", "Agent Loft ASCII", None),
         ("busy", mixed, "another keyboard operation is active"),
     ]
     replacement = trial_contract.TASKS["replace_submit"]
@@ -87,7 +87,7 @@ def main():
                 subprocess.run(["setxkbmap", "ru"], check=True)
             before = keymap()
             try:
-                with (open(Path(os.environ["XDG_RUNTIME_DIR"]) / "orca-computer-keyboard.lock", "a")
+                with (open(Path(os.environ["XDG_RUNTIME_DIR"]) / "loft-computer-keyboard.lock", "a")
                       if name == "busy" else nullcontext()) as lock:
                     if lock is not None:
                         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)

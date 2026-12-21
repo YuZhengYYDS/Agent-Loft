@@ -54,7 +54,7 @@ export function nativeChatExplicitFileDestination(
     isHtmlFilePath(absolutePath) &&
     canShowWorkspaceFileBrowserAction(state, worktreeId, absolutePath)
   ) {
-    return 'orca-browser'
+    return 'loft-browser'
   }
   // Markdown opens in the user's own editor view, where review notes can quote a selection.
   return 'editor'

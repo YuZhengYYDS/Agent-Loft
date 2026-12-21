@@ -138,7 +138,7 @@ it('never settles a worker whose agent may still be running', async () => {
   expect(mailCount(database)).toBe(1)
 })
 
-it('leaves a worker this Orca started to its coordinator, since its restart can be retried', async () => {
+it('leaves a worker this Agent Loft started to its coordinator, since its restart can be retried', async () => {
   const { database, dispatchId } = readyWorker(THIS_LOFT)
   const restart = {
     runtimeId: THIS_LOFT,

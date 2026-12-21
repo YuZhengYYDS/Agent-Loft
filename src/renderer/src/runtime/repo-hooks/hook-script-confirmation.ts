@@ -201,7 +201,7 @@ export async function confirmScriptContent(
       state.closeModal()
     }
     signal?.addEventListener('abort', cancel, { once: true })
-    state.openModal('confirm-orca-yaml-hooks', {
+    state.openModal('confirm-loft-yaml-hooks', {
       repoId,
       repoName,
       scriptKind,

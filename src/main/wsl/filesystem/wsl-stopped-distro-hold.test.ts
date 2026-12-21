@@ -110,7 +110,7 @@ describe('the held "stopped" answer for background WSL readers', () => {
     expect(reads.count).toBe(2)
   })
 
-  it('ends when Orca runs wsl.exe in the distro, including the home probe that remembers a home', async () => {
+  it('ends when Agent Loft runs wsl.exe in the distro, including the home probe that remembers a home', async () => {
     await resolveRunningWslDistros(async () => [])
     await ask()
     signalWslDistroLaunched(distro)
@@ -184,7 +184,7 @@ describe('the held "stopped" answer for background WSL readers', () => {
     expect(reads.count).toBe(2)
   })
 
-  it('keeps the 15 s lease for a probe that beat a boot Orca just started', async () => {
+  it('keeps the 15 s lease for a probe that beat a boot Agent Loft just started', async () => {
     // A spawn signalled the launch; the next probe runs before the distro finished booting.
     noteWslDistroWoken(distro)
     vi.advanceTimersByTime(1_000)

@@ -91,7 +91,7 @@ const linearIssue = {
 const jiraIssue = {
   identifier: 'PLAT-2087',
   title: 'Rotate staging webhook signing secrets',
-  url: 'https://orca.atlassian.net/browse/PLAT-2087'
+  url: 'https://loft.atlassian.net/browse/PLAT-2087'
 }
 
 function workspaceWith(linkedItems: WorkspaceAttachment[]): Worktree {

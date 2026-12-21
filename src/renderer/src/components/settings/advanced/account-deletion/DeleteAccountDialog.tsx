@@ -301,7 +301,7 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
 
         {phase.kind === 'ready' ? (
           <form
-            id="orca-delete-account-form"
+            id="loft-delete-account-form"
             className="space-y-3.5"
             onSubmit={(event) => {
               event.preventDefault()
@@ -361,7 +361,7 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
           {phase.kind === 'ready' ? (
             <Button
               type="submit"
-              form="orca-delete-account-form"
+              form="loft-delete-account-form"
               variant="destructive"
               size="sm"
               disabled={!canDelete}

@@ -45,7 +45,7 @@ function quota() {
   )
 }
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'orca-zcode-v2-'))
+  dir = mkdtempSync(join(tmpdir(), 'loft-zcode-v2-'))
   host = {
     home: dir,
     platform: 'linux',
@@ -300,7 +300,7 @@ describe('external v2 file boundaries', () => {
           await fetchZcodeRateLimits({
             credentialHost: host,
             planCredential: {
-              apiKey: 'synthetic-orca-key',
+              apiKey: 'synthetic-loft-key',
               baseUrl: 'https://api.z.ai'
             }
           })

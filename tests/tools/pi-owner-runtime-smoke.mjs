@@ -23,7 +23,7 @@ const server = createServer(async (request, response) => {
   response.end('{}')
 })
 try {
-  const bundle = join(scratch, 'orca.cjs')
+  const bundle = join(scratch, 'loft.cjs')
   await build({
     stdin: {
       contents:

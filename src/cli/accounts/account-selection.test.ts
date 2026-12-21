@@ -70,8 +70,8 @@ describe('account selection CLI output', () => {
     ]) {
       vi.stubEnv(name, undefined)
     }
-    vi.stubEnv('HERMES_HOME', join(tmpdir(), 'profiles', 'orca-account-cli-fixture'))
-    vi.stubEnv('AGENT_LOFT_USER_DATA_PATH', join(tmpdir(), 'orca-account-cli-fixture'))
+    vi.stubEnv('HERMES_HOME', join(tmpdir(), 'profiles', 'loft-account-cli-fixture'))
+    vi.stubEnv('AGENT_LOFT_USER_DATA_PATH', join(tmpdir(), 'loft-account-cli-fixture'))
     vi.spyOn(console, 'log').mockImplementation(() => {})
     vi.spyOn(console, 'error').mockImplementation(() => {})
   })

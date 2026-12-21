@@ -18,7 +18,7 @@ afterEach(async () => {
 
 describe('scanAiVaultSessions — Claude root aliases', () => {
   it('reads a transcript once when profile homes link their projects to the shared folder', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'orca-ai-vault-root-alias-'))
+    const root = await mkdtemp(join(tmpdir(), 'loft-ai-vault-root-alias-'))
     tempRoots.push(root)
     const roots = isolatedScanRoots(root)
     const transcript = join(roots.claudeProjectsDir, '-Users-ada-repo', 'shared.jsonl')
@@ -67,7 +67,7 @@ describe('scanAiVaultSessions — Claude root aliases', () => {
 
 describe('discoverAiVaultSessionSources — Codex root aliases', () => {
   it('walks a rollout once, under the default home, when account homes link to it', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'orca-ai-vault-codex-alias-'))
+    const root = await mkdtemp(join(tmpdir(), 'loft-ai-vault-codex-alias-'))
     tempRoots.push(root)
     const roots = isolatedScanRoots(root)
     const defaultHome = join(root, '.codex')

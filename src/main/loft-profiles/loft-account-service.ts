@@ -92,7 +92,7 @@ export class LoftAccountService {
       return null
     }
     if (links.profileId() !== transition.profileId) {
-      return 'The Orca profile changed during sign-in. Try again.'
+      return 'The Agent Loft profile changed during sign-in. Try again.'
     }
     return links.refusal(transition.nextUserId, transition.currentUserId)
   }
@@ -123,7 +123,7 @@ export class LoftAccountService {
       this.hooks.onAuthMutation?.()
       this.hooks.onSignedIn?.()
     } else if (result.status === 'failed') {
-      console.warn('[orca-account] Sign-in failed:', result.error)
+      console.warn('[loft-account] Sign-in failed:', result.error)
     }
     return result
   }

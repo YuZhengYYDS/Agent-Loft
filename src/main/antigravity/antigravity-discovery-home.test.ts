@@ -54,7 +54,7 @@ afterEach(() => {
 })
 
 function fakeHost() {
-  const root = mkdtempSync(join(tmpdir(), 'orca-agy-discovery-'))
+  const root = mkdtempSync(join(tmpdir(), 'loft-agy-discovery-'))
   roots.push(root)
   const home = join(root, '.gemini')
   const data = join(home, 'antigravity-cli')
@@ -200,7 +200,7 @@ it('reads a resting chat’s slash commands without recovering turns in the host
   }
 })
 
-it('lists API-key models without recovering turns in the Orca chat home', async () => {
+it('lists API-key models without recovering turns in the Agent Loft chat home', async () => {
   const host = fakeHost()
   const home = join(host.root, 'antigravity-agy-chat')
   const store = join(home, 'antigravity-acp', 'conversations')
@@ -311,7 +311,7 @@ it('drops a settings.json model removed since the last listing from the configur
   }
 })
 
-it('reports and stamps the host settings.json model for Enterprise Orca-home listings, not API-key ones', async () => {
+it('reports and stamps the host settings.json model for Enterprise Loft-home listings, not API-key ones', async () => {
   const host = fakeHost()
   const settings = join(host.home, 'antigravity-cli', 'settings.json')
   const children: CommandDiscoveryChild[] = []
@@ -347,7 +347,7 @@ it('reports and stamps the host settings.json model for Enterprise Orca-home lis
       return child
     }
   })
-  const identity = { agent: 'antigravity', fingerprint: 'agy-orca' }
+  const identity = { agent: 'antigravity', fingerprint: 'agy-loft' }
   const home = antigravityAgyLoftAccountHome(host.root)
 
   writeFileSync(settings, '{"model":"pro-model"}')
@@ -512,7 +512,7 @@ it('copies ~/.gemini/config/config.json into personal discovery homes only and d
     join(orca, 'config', 'config.json'),
     JSON.stringify({ gateway: { url: 'http://127.0.0.1:4000' } })
   )
-  const folder = mkdtempSync(join(host.root, 'probe-orca-'))
+  const folder = mkdtempSync(join(host.root, 'probe-loft-'))
   const [, discoveryHome] = await agyDiscoveryHomeArgs(folder, orca)
   expect(existsSync(join(discoveryHome!, 'config', 'config.json'))).toBe(false)
 
@@ -524,7 +524,7 @@ it('copies ~/.gemini/config/config.json into personal discovery homes only and d
   if (loftSpec.modelDiscovery.kind !== 'session') {
     throw new Error('expected session model discovery')
   }
-  const personalFolder = mkdtempSync(join(host.root, 'probe-orca-personal-'))
+  const personalFolder = mkdtempSync(join(host.root, 'probe-loft-personal-'))
   const personalArgs = await loftSpec.modelDiscovery.argsInSessionFolder!(
     personalFolder,
     ['acp'],
@@ -567,7 +567,7 @@ it("gives each probe the home's installation_id, seeding a missing one once", as
 
 // Permission bits don't stop Windows or root from writing.
 it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
-  'gives probes an existing installation_id from a home Orca cannot write to',
+  'gives probes an existing installation_id from a home Agent Loft cannot write to',
   async () => {
     const host = fakeHost()
     const data = join(host.home, 'antigravity-cli')

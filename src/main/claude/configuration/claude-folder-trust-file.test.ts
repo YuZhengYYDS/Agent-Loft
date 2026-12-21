@@ -28,7 +28,7 @@ import { createClaudeGlobalConfig } from './claude-global-config-creation'
 let root: string
 
 beforeEach(() => {
-  root = realpathSync(mkdtempSync(join(tmpdir(), 'orca-claude-trust-')))
+  root = realpathSync(mkdtempSync(join(tmpdir(), 'loft-claude-trust-')))
 })
 
 afterEach(() => {

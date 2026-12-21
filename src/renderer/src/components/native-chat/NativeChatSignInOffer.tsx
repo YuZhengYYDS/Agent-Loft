@@ -59,7 +59,7 @@ function SignedInRow({
     <div className="flex items-center gap-2 text-xs text-muted-foreground">
       <p className="flex min-w-0 flex-1 items-center gap-1">
         <Check className="size-3" aria-hidden />
-        {t('bots.cloudSignIn.signedIn', 'Signed in to Orca')}
+        {t('bots.cloudSignIn.signedIn', 'Signed in to Agent Loft')}
       </p>
       {answering.sent ? null : (
         <Button type="button" variant="outline" size="xs" onClick={() => tellBot(answering)}>

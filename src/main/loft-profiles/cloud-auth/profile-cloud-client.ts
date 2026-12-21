@@ -36,15 +36,15 @@ export class LoftCloudRequestError extends Error {
     public readonly statusCode: number,
     public readonly errorCode?: string
   ) {
-    super(`orca_cloud_request_failed_${statusCode}`)
-    this.name = 'OrcaCloudRequestError'
+    super(`loft_cloud_request_failed_${statusCode}`)
+    this.name = 'LoftCloudRequestError'
   }
 }
 
 function assertString(value: unknown, field: string): string {
   const trimmed = optionalString(value)
   if (!trimmed) {
-    throw new Error(`invalid_orca_cloud_${field}`)
+    throw new Error(`invalid_loft_cloud_${field}`)
   }
   return trimmed
 }
@@ -55,7 +55,7 @@ function optionalString(value: unknown): string | undefined {
 
 function assertNumber(value: unknown, field: string): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) {
-    throw new Error(`invalid_orca_cloud_${field}`)
+    throw new Error(`invalid_loft_cloud_${field}`)
   }
   return value
 }
@@ -135,7 +135,7 @@ function normalizeOrganizations(value: unknown): LoftCloudOrgSummary[] | undefin
 
 function normalizeCloudSummary(value: unknown): LoftProfileCloudSummary {
   if (!value || typeof value !== 'object') {
-    throw new Error('invalid_orca_cloud_profile')
+    throw new Error('invalid_loft_cloud_profile')
   }
   const record = value as Record<string, unknown>
   return {
@@ -157,7 +157,7 @@ function normalizeSessionResponse(
   previous?: LoftCloudCapabilities
 ): LoftCloudSessionExchangeResponse {
   if (!value || typeof value !== 'object') {
-    throw new Error('invalid_orca_cloud_session')
+    throw new Error('invalid_loft_cloud_session')
   }
   const record = value as Record<string, unknown>
   const wakeToken = readWakeToken(record.wakeToken)

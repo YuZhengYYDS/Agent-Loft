@@ -21,7 +21,7 @@ const POLL_SECONDS = 0.1
 const RELEASE_BOUND_MS = 15_000
 
 beforeEach(() => {
-  home = mkdtempSync(join(tmpdir(), 'orca-holder-script-'))
+  home = mkdtempSync(join(tmpdir(), 'loft-holder-script-'))
   mkdirSync(join(home, '.orca'))
   proc = join(home, 'proc')
   mkdirSync(proc)

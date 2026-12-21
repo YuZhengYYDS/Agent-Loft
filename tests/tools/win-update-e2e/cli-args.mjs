@@ -28,7 +28,7 @@ Required:
 Options:
   --install-dir <path>     Isolated-install mode: install the test build into
                            <path> instead of the default per-user location.
-                           Refused while a per-user Orca install is registered
+                           Refused while a per-user Agent Loft install is registered
                            elsewhere: the installer would uninstall it first.
                            The path must be absolute and contain NO SPACES (the
                            NSIS /D override cannot be quoted), must not be the
@@ -38,12 +38,12 @@ Options:
                            shared per-user registry keys + shortcuts at teardown
                            so no registration is left pointing at the test
                            directory. See README "Isolated install mode".
-  --allow-existing-install Proceed even if an Orca install already exists. The
+  --allow-existing-install Proceed even if an Agent Loft install already exists. The
                            run overwrites it with the --from/--to versions and
                            leaves the --to version installed (your prior build
                            is NOT restored). Without this flag the harness
                            refuses to run when an install exists, to protect a
-                           developer's real Orca. Clean machines (CI/VM) never
+                           developer's real Agent Loft. Clean machines (CI/VM) never
                            need it. In --install-dir mode it only allows
                            overwriting a prior harness install in that dir.
   --keep-install           Skip teardown/uninstall (leaves the app installed)
@@ -123,7 +123,7 @@ export function validateInstallDir(installDir) {
     errors.push(
       `--install-dir must not contain spaces (got "${installDir}"). The NSIS installer's ` +
         `/D path override must be the last, UNQUOTED argument, so a path with spaces cannot ` +
-        `be passed. Choose a spaces-free location (e.g. C:\\OrcaE2E).`
+        `be passed. Choose a spaces-free location (e.g. C:\\LoftE2E).`
     )
   }
   if (pathsOverlap(installDir, defaultInstallDir())) {

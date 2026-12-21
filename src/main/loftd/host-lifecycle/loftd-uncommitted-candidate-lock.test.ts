@@ -22,7 +22,7 @@ async function runAndStop(variables: Record<string, string>, at?: string): Promi
   channel.takeLoftdSupervisorChannel(
     Object.assign(new EventEmitter(), { env, connected: true, send: () => true })
   )
-  const root = at ?? mkdtempSync(join(tmpdir(), 'orca-candidate-lock-'))
+  const root = at ?? mkdtempSync(join(tmpdir(), 'loft-candidate-lock-'))
   roots.push(root)
   const host = await startLoftdWithHost(
     root,
@@ -37,7 +37,7 @@ describe('a server started while the supervisor reserves the profile', () => {
   const CANDIDATE = { AGENT_LOFT_SERVE_SUPERVISOR_IPC: '1', AGENT_LOFT_SERVE_CANDIDATE_TXN: TXN }
 
   it('waits for the reservation to end when it is the candidate, and is refused otherwise', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'orca-candidate-admission-'))
+    const root = mkdtempSync(join(tmpdir(), 'loft-candidate-admission-'))
     roots.push(root)
     const { acquireProfileStateMaintenance } =
       await import('../../persistence/profile-state/access/profile-state-access')

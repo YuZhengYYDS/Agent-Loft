@@ -6,7 +6,7 @@ import { requiredString } from './loftd-runtime-lifecycle-handlers'
 
 export function registerLoftdLeaveBehindHandlers(ipc: IpcHandleRegistrar = ipcMain): void {
   ipc.handle(
-    'runtimeEnvironments:allowOrcadMoveLeavingBehind',
+    'runtimeEnvironments:allowLoftdMoveLeavingBehind',
     (_event, args: { sshTargetId: string }): void => {
       const sshTargetId = requiredString(args?.sshTargetId, 'SSH target')
       const registry = getSshTargetRegistryStore()

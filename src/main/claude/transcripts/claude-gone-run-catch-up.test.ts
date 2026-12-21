@@ -108,7 +108,7 @@ async function relaunchAfter(
   options: { leafUuid?: string | null; savePartialReply?: boolean; transcriptHome?: string } = {}
 ) {
   const { leafUuid = 'a0', savePartialReply = true, transcriptHome } = options
-  const root = await mkdtemp(join(tmpdir(), 'orca-claude-gone-run-'))
+  const root = await mkdtemp(join(tmpdir(), 'loft-claude-gone-run-'))
   roots.push(root)
   const configDir = join(root, 'claude')
   const writeHome = transcriptHome ?? configDir
@@ -220,7 +220,7 @@ async function relaunchAfter(
   }
 }
 
-it('a turn Claude finished in its transcript after Orca quit settles as finished, not cut', async () => {
+it('a turn Claude finished in its transcript after Agent Loft quit settles as finished, not cut', async () => {
   const relaunched = await relaunchAfter([
     ...before,
     asked,
@@ -319,7 +319,7 @@ it('a stalled transcript lookup aborts at its deadline, releases its permit, and
 
 it('probes known homes before enumerating profiles and discovers fallbacks asynchronously', async () => {
   const finished = [...before, asked, firstPart, lastPart, turnEnded('d1', 'a2', 7)]
-  const fallbackRoot = await mkdtemp(join(tmpdir(), 'orca-claude-fallback-'))
+  const fallbackRoot = await mkdtemp(join(tmpdir(), 'loft-claude-fallback-'))
   roots.push(fallbackRoot)
   const fallbackHome = join(fallbackRoot, 'profile-b')
   const syncHomes = vi.fn(() => [fallbackHome])
@@ -387,7 +387,7 @@ it('a task-notification or external follow-up prompt after a completed user turn
   expect(withWake.state).toBe('completed')
   expect(withWake.offer).toBeNull()
 
-  const followUp = prompt('u2', 'a2', 8, 'Follow-up outside Orca')
+  const followUp = prompt('u2', 'a2', 8, 'Follow-up outside Agent Loft')
   const followUpReply = reply('a3', 'u2', 9, 'Follow-up answer', null)
   const withFollowUp = await relaunchAfter([
     ...before,
@@ -403,7 +403,7 @@ it('a task-notification or external follow-up prompt after a completed user turn
 })
 
 it('an external follow-up prompt that finishes does not complete an earlier interrupted user turn', async () => {
-  const followUp = prompt('u2', 'a1', 5, 'Follow-up outside Orca')
+  const followUp = prompt('u2', 'a1', 5, 'Follow-up outside Agent Loft')
   const followUpReply = reply('a2', 'u2', 6, 'Follow-up answer', 'end_turn')
   const relaunched = await relaunchAfter([
     ...before,
@@ -420,7 +420,7 @@ it('an external follow-up prompt that finishes does not complete an earlier inte
 
 it('keeps catch-up SQL scans O(1) across N and 10N history turns and tail rows', async () => {
   async function measure(turns: number, tailPairs: number) {
-    const root = await mkdtemp(join(tmpdir(), 'orca-claude-catchup-bounds-'))
+    const root = await mkdtemp(join(tmpdir(), 'loft-claude-catchup-bounds-'))
     roots.push(root)
     const configDir = join(root, 'claude')
     await mkdir(join(configDir, 'projects', '-workspace'), { recursive: true })
@@ -498,7 +498,7 @@ it('keeps catch-up SQL scans O(1) across N and 10N history turns and tail rows',
   expect(large.promptCalls).toBe(1)
 
   // Assistant-only tail (zero user/attachment rows) skips prompt scans completely.
-  const root = await mkdtemp(join(tmpdir(), 'orca-claude-catchup-assistant-only-'))
+  const root = await mkdtemp(join(tmpdir(), 'loft-claude-catchup-assistant-only-'))
   roots.push(root)
   const configDir = join(root, 'claude')
   await mkdir(join(configDir, 'projects', '-workspace'), { recursive: true })
@@ -543,7 +543,7 @@ it('keeps catch-up SQL scans O(1) across N and 10N history turns and tail rows',
 })
 
 it('cancels queued SQL reads before and during readInOrder without running further scans', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'orca-claude-catchup-cancel-'))
+  const root = await mkdtemp(join(tmpdir(), 'loft-claude-catchup-cancel-'))
   roots.push(root)
   const configDir = join(root, 'claude')
   await mkdir(join(configDir, 'projects', '-workspace'), { recursive: true })
@@ -765,7 +765,7 @@ it('interrupts the running turn when Claude resumes work after a usage-limit ref
 })
 
 it('settles a refusal when later Claude output moves its status out of the history tail', async () => {
-  const followUp = prompt('u2', 'a-limit-err', 6, 'Follow-up outside Orca')
+  const followUp = prompt('u2', 'a-limit-err', 6, 'Follow-up outside Agent Loft')
   const later = Array.from({ length: 1100 }, (_, index) =>
     reply(
       `follow-up-${index}`,

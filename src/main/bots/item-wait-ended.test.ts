@@ -45,7 +45,7 @@ describe('a linked automation ending', () => {
   let uid: string
 
   beforeEach(async () => {
-    testState.dir = mkdtempSync(join(tmpdir(), 'orca-item-wait-ended-test-'))
+    testState.dir = mkdtempSync(join(tmpdir(), 'loft-item-wait-ended-test-'))
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout', 'setInterval'] })
     vi.setSystemTime(new Date('2026-11-30T08:00:30Z'))
     store = await createStore()
@@ -667,7 +667,7 @@ describe('a linked automation ending', () => {
       launchedAt: eventAt,
       notStarted: true,
       retryableStartFailure: true,
-      error: "Orca can't reach this chat's agent"
+      error: "Agent Loft can't reach this chat's agent"
     })
     // Record an intervening skipped_unavailable retry with the same event key; next retry must still create a fresh pending row.
     const skip = store.createAutomationRun(automation, eventAt, 'event', run.event)
@@ -724,7 +724,7 @@ describe('a linked automation ending', () => {
           status: 'dispatch_failed' as const,
           notStarted: true as const,
           retryableStartFailure: true as const,
-          error: "Orca can't reach this chat's agent"
+          error: "Agent Loft can't reach this chat's agent"
         })
       }
     })
@@ -751,7 +751,7 @@ describe('a linked automation ending', () => {
         status: 'dispatch_failed',
         notStarted: true,
         retryableStartFailure: true,
-        error: "Orca can't reach this chat's agent"
+        error: "Agent Loft can't reach this chat's agent"
       })
       expect(afterLate.retryableStartFailure).toBeUndefined()
       expect(afterLate.notStarted).toBeUndefined()

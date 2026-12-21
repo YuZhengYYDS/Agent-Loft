@@ -46,7 +46,7 @@ const AUTH_CONFIG: LoftCloudAuthConfig = {
   relayTokenEndpoint: AUTH,
   connectorTokenEndpoint: AUTH,
   relayDirectorUrl: 'https://director.example.test',
-  clientId: 'orca-desktop',
+  clientId: 'loft-desktop',
   scope: 'openid'
 }
 

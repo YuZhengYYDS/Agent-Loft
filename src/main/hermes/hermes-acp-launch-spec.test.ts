@@ -18,7 +18,7 @@ describe('Hermes chat account home', () => {
 
   beforeEach(async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
-    root = await mkdtemp(join(tmpdir(), 'orca-hermes-home-'))
+    root = await mkdtemp(join(tmpdir(), 'loft-hermes-home-'))
     process.env.HERMES_HOME = root
     for (const profile of ['work', 'sticky', 'ghost', 'deleted', '.deleted']) {
       await mkdir(join(root, 'profiles', profile), { recursive: true })

@@ -714,7 +714,7 @@ describe('lazy main-process plugin startup invariants', () => {
   })
 
   it('rejects a cold enable superseded by a concurrent disable while cold import is pending', async () => {
-    setAppEnvironment(createStubAppEnvironment('/tmp/orca-test-userdata', '1.0.0'))
+    setAppEnvironment(createStubAppEnvironment('/tmp/loft-test-userdata', '1.0.0'))
     const core = createTestCore()
     const store = createTestStore()
     const initGate = Promise.withResolvers<void>()
@@ -723,7 +723,7 @@ describe('lazy main-process plugin startup invariants', () => {
       const service = createStubPluginService({
         options: {
           isPluginSystemEnabled: () => s.getSettings().pluginSystemEnabled === true,
-          userDataPath: '/tmp/orca-test-userdata',
+          userDataPath: '/tmp/loft-test-userdata',
           hostVersion: '1.0.0',
           getDevPluginPaths: () => [],
           getPluginConsents: () => ({}),
@@ -770,7 +770,7 @@ describe('lazy main-process plugin startup invariants', () => {
   })
 
   it('serves disabled plugins.list via idle inventory and enables cold plugins with one refresh', async () => {
-    setAppEnvironment(createStubAppEnvironment('/tmp/orca-test-userdata', '1.0.0'))
+    setAppEnvironment(createStubAppEnvironment('/tmp/loft-test-userdata', '1.0.0'))
     const core = createTestCore()
     const store = createTestStore()
     mocks.listIdlePluginsWhileDisabled.mockResolvedValueOnce([])
@@ -789,7 +789,7 @@ describe('lazy main-process plugin startup invariants', () => {
       const service = createStubPluginService({
         options: {
           isPluginSystemEnabled: () => true,
-          userDataPath: '/tmp/orca-test-userdata',
+          userDataPath: '/tmp/loft-test-userdata',
           hostVersion: '1.0.0',
           getDevPluginPaths: () => [],
           getPluginConsents: () => ({}),

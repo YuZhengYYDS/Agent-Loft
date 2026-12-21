@@ -97,7 +97,7 @@ const version = '0.1.0+111111111111'
 const executableName = loftdStandaloneExecutable(target)
 
 async function stagedSources(standalone = true) {
-  const root = await makeTempDir('orca-local-install-')
+  const root = await makeTempDir('loft-local-install-')
   const source = join(root, 'source')
   const slot = join(root, '.orca-remote', `orcad-${version}`)
   const conn = createLocalLoftdHostTransport({ signal: new AbortController().signal })
@@ -152,7 +152,7 @@ async function seedRecordedRuntime(
   )
 }
 
-describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
+describe.skipIf(process.platform === 'win32')('local Agent Loft staging', () => {
   it.skipIf(process.platform !== 'linux')(
     'waits through repeated gate contention without replaying the fenced work',
     async () => {
@@ -288,7 +288,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
       await utimes(lock, stale, stale)
       await expect(
         acquireInstallLock(options.conn, slot, host, { owner, waitTimeoutMs: 0 })
-      ).rejects.toThrow(`Cannot verify the owner of stale Orca install lock ${lock}`)
+      ).rejects.toThrow(`Cannot verify the owner of stale Agent Loft install lock ${lock}`)
       expect((await lstat(lock)).ino).toBe(inode)
     }
   )
@@ -318,7 +318,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
       }
 
       await expect(installLoftdBundle({ ...options, conn }, version, slot)).rejects.toThrow(
-        `Could not lock local Orca upload owner ${stage}.owner`
+        `Could not lock local Agent Loft upload owner ${stage}.owner`
       )
       expect((await lstat(stage)).isDirectory()).toBe(true)
       expect((await lstat(`${stage}.owner`)).isFile()).toBe(true)
@@ -587,7 +587,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
         release()
         await outcome
       }
-      expect(await outcome).toMatchObject({ name: 'OrcadInstallTakenOverError' })
+      expect(await outcome).toMatchObject({ name: 'LoftdInstallTakenOverError' })
       expect(await readFile(join(slot, executableName), 'utf8')).toBe('successor')
       expect((await stat(join(slot, '.install-complete'))).isFile()).toBe(true)
     }
@@ -677,7 +677,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
           slot
         )
       ).rejects.toThrow(
-        `Complete Orca slot ${slot} pins Node digest ${stored} rather than candidate ${candidate}.`
+        `Complete Agent Loft slot ${slot} pins Node digest ${stored} rather than candidate ${candidate}.`
       )
       expect(await readFile(join(slot, '.runtime-node'), 'utf8')).toBe(`${stored}\n`)
       expect(await readFile(join(slot, '.install-complete'), 'utf8')).toBe('original')
@@ -751,7 +751,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
   )
 
   it('releases the runtime-store lock and stage after aborting a running bundled Node self-test', async () => {
-    const root = await makeTempDir('orca-node-promotion-abort-')
+    const root = await makeTempDir('loft-node-promotion-abort-')
     const controller = new AbortController()
     const host = getRemoteHostPlatform('linux-x64')
     const slotDir = join(root, '.orca-remote', 'orcad-0.1.0+111111111111')
@@ -784,7 +784,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
   it.skipIf(process.platform !== 'linux')(
     'holds the install lock until an interrupted file copy closes and can then retry',
     async () => {
-      const root = await makeTempDir('orca-local-install-abort-')
+      const root = await makeTempDir('loft-local-install-abort-')
       const source = join(root, 'source')
       const slot = join(root, '.orca-remote', 'orcad-0.1.0+111111111111')
       const target = 'linux-x64-glibc'

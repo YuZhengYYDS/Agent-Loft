@@ -51,13 +51,13 @@ function failingWriteOf(filename: string): HostIdentityWrite {
 describe('ensureHostInstanceIdentity', () => {
   let dir: string
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'orca-host-instance-'))
+    dir = mkdtempSync(join(tmpdir(), 'loft-host-instance-'))
   })
 
   it('rotates the identity and clears pairings when AGENT_LOFT_INSTANCE_ID changes', async () => {
     ensureHostInstanceIdentity(dir, vmA)
     const source = await pairedHost(dir)
-    const clone = mkdtempSync(join(tmpdir(), 'orca-host-instance-clone-'))
+    const clone = mkdtempSync(join(tmpdir(), 'loft-host-instance-clone-'))
     cpSync(dir, clone, { recursive: true })
 
     ensureHostInstanceIdentity(clone, vmB)

@@ -61,7 +61,7 @@ afterEach(async () => {
 })
 
 async function makeTempDir(): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), 'orca-win-agy-prompt-'))
+  const dir = await mkdtemp(join(tmpdir(), 'loft-win-agy-prompt-'))
   tempDirs.push(dir)
   return dir
 }
@@ -309,7 +309,7 @@ describe('windows antigravity prompt file offload', () => {
     expect((await readdir(dir)).sort()).toEqual(['notes.txt', 'prompt-fresh.md'])
   })
 
-  it('routes long Windows Antigravity briefs through a pointer file in OrcaRuntimeService and keeps macOS inline', async () => {
+  it('routes long Windows Antigravity briefs through a pointer file in LoftRuntimeService and keeps macOS inline', async () => {
     const longBrief = makeUnicodeBrief(6_000)
 
     const winRuntime = new PlatformPinnedRuntime('win32')

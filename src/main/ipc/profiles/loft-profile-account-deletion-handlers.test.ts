@@ -100,8 +100,8 @@ describe('orcaProfiles account deletion IPC security boundary', () => {
   })
 
   it('rejects untrusted senders before reading auth state or invoking account deletion', async () => {
-    const start = handlers.get('orcaProfiles:accountDeletionStart')!
-    const preview = handlers.get('orcaProfiles:accountDeletionPreview')!
+    const start = handlers.get('loftProfiles:accountDeletionStart')!
+    const preview = handlers.get('loftProfiles:accountDeletionPreview')!
 
     const untrustedEvents = [
       createSenderEvent({ id: 999 }),
@@ -129,7 +129,7 @@ describe('orcaProfiles account deletion IPC security boundary', () => {
   })
 
   it('rejects missing or mismatched email before starting deletion', async () => {
-    const start = handlers.get('orcaProfiles:accountDeletionStart')!
+    const start = handlers.get('loftProfiles:accountDeletionStart')!
     const trustedEvent = createSenderEvent()
 
     for (const rawArgs of [{ email: '   ' }, { email: 'someone-else@example.com' }]) {
@@ -146,7 +146,7 @@ describe('orcaProfiles account deletion IPC security boundary', () => {
 
   it('submits the canonical signed-in email and userId from the trusted main-frame sender', async () => {
     accountDeletionStart.mockResolvedValue({ status: 'deleting' })
-    const start = handlers.get('orcaProfiles:accountDeletionStart')!
+    const start = handlers.get('loftProfiles:accountDeletionStart')!
 
     const result = await start(createSenderEvent(), {
       email: '  jane@example.com  ',

@@ -191,7 +191,7 @@ describe('legacy shared Codex MCP credentials migration (#8440)', () => {
 })
 
 function createFixture() {
-  const root = mkdtempSync(join(tmpdir(), 'orca-codex-auth-migration-'))
+  const root = mkdtempSync(join(tmpdir(), 'loft-codex-auth-migration-'))
   const managedAccountsRoot = join(root, 'codex-accounts')
   const metadataDir = join(root, 'codex-runtime-home')
   const sharedRuntimeHome = join(metadataDir, 'home')

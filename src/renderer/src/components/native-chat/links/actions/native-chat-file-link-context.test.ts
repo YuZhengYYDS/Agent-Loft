@@ -93,14 +93,14 @@ describe('resolveNativeChatFileLinkContextForOwner', () => {
     const context = resolveNativeChatFileLinkContextForOwner(
       makeState(
         { taskFolderRoot: '/tasks/improve-mobile-chat-ui' },
-        '/tasks/improve-mobile-chat-ui/orca-cloud/web'
+        '/tasks/improve-mobile-chat-ui/loft-cloud/web'
       ),
       TAB_ID,
       WORKTREE_ID
     )
-    expect(context?.pathBase).toBe('/tasks/improve-mobile-chat-ui/orca-cloud/web')
+    expect(context?.pathBase).toBe('/tasks/improve-mobile-chat-ui/loft-cloud/web')
     expect(resolveNativeChatFileLink('./index.html', context)?.absolutePath).toBe(
-      '/tasks/improve-mobile-chat-ui/orca-cloud/web/index.html'
+      '/tasks/improve-mobile-chat-ui/loft-cloud/web/index.html'
     )
   })
 

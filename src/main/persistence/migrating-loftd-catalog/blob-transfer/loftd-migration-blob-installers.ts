@@ -182,7 +182,7 @@ function installTerminalRestoreHints(install: LoftdMigrationBlobInstall): void {
       }
       // Pre-commit validation passed; damaged hints can only fall back to the default folder now.
       console.error(
-        `[orcad-migration] dropped unreadable terminal restore hints for ${install.migration.migrationId}:`,
+        `[loftd-migration] dropped unreadable terminal restore hints for ${install.migration.migrationId}:`,
         error
       )
     }

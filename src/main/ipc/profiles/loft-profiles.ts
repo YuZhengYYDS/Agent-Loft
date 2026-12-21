@@ -22,22 +22,22 @@ import { registerLazyIpcHandleGroup } from '../lazy-ipc-handle-group'
 import type { RegisterLoftProfileHandlersOptions } from './loft-profile-action-handlers'
 
 const LOFT_PROFILE_ACTION_IPC_CHANNELS = [
-  'orcaProfiles:createLocal',
-  'orcaProfiles:switch',
-  'orcaProfiles:transferProject',
-  'orcaProfiles:findProjectProfiles',
-  'orcaProfiles:connectCurrent',
-  'orcaProfiles:cancelSignIn',
-  'orcaProfiles:createCloudLinked',
-  'orcaProfiles:refreshAuth',
-  'orcaProfiles:signOutCurrent',
-  'orcaProfiles:selectOrg',
-  'orcaProfiles:openCloudConsole'
+  'loftProfiles:createLocal',
+  'loftProfiles:switch',
+  'loftProfiles:transferProject',
+  'loftProfiles:findProjectProfiles',
+  'loftProfiles:connectCurrent',
+  'loftProfiles:cancelSignIn',
+  'loftProfiles:createCloudLinked',
+  'loftProfiles:refreshAuth',
+  'loftProfiles:signOutCurrent',
+  'loftProfiles:selectOrg',
+  'loftProfiles:openCloudConsole'
 ] as const
 
 const LOFT_PROFILE_ACCOUNT_DELETION_IPC_CHANNELS = [
-  'orcaProfiles:accountDeletionPreview',
-  'orcaProfiles:accountDeletionStart'
+  'loftProfiles:accountDeletionPreview',
+  'loftProfiles:accountDeletionStart'
 ] as const
 
 export function registerLoftProfileHandlers(
@@ -45,16 +45,16 @@ export function registerLoftProfileHandlers(
   loftAccount: LoftAccountService,
   options: RegisterLoftProfileHandlersOptions = {}
 ): void {
-  ipcMain.handle('orcaProfiles:list', (): LoftProfileListResult => ({
+  ipcMain.handle('loftProfiles:list', (): LoftProfileListResult => ({
     ...getLoftProfileListState(),
     multiProfileUi: isMultiProfileUiEnabled()
   }))
 
-  ipcMain.handle('orcaProfiles:authStatus', (): LoftProfileAuthStatus =>
+  ipcMain.handle('loftProfiles:authStatus', (): LoftProfileAuthStatus =>
     loftAccount.getAuthStatus()
   )
 
-  ipcMain.handle('orcaProfiles:signInProgress', (): LoftCloudSignInProgress | null =>
+  ipcMain.handle('loftProfiles:signInProgress', (): LoftCloudSignInProgress | null =>
     getLoftCloudSignInProgress()
   )
 

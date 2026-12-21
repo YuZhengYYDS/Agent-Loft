@@ -262,7 +262,7 @@ describe('postBotItemQuestionToOrigin', () => {
     expect(botItemQuestionPostId('u1', 6)).toBe('item-ask:u1:6')
   })
 
-  it('edits the posted card in place when settled in Orca, sending clearChoices only to clouds with reply.choices.ref', async () => {
+  it('edits the posted card in place when settled in Agent Loft, sending clearChoices only to clouds with reply.choices.ref', async () => {
     const modern = harness(threadLink, [
       'actions',
       CONNECTOR_CLOUD_REPLY_CHOICES_FEATURE,

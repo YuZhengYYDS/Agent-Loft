@@ -62,7 +62,7 @@ function spawnRelaunchHelper(command: string[], env: NodeJS.ProcessEnv): boolean
         '/bin/sh',
         '-c',
         EXEC_AFTER_PARENT_DEATH,
-        'orca-relaunch',
+        'loft-relaunch',
         String(process.pid),
         ...command
       ],

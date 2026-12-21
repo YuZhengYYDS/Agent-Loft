@@ -11,7 +11,7 @@ import { noProxyRulesForChromium } from '../../../../shared/network/proxy-bypass
 
 export const OPENCODE_BASE_URL = 'https://opencode.ai'
 
-const OPENCODE_SESSION_PARTITION = 'orca-opencode-go-rate-limit-fetch'
+const OPENCODE_SESSION_PARTITION = 'loft-opencode-go-rate-limit-fetch'
 const appliedProxyKeys = new WeakMap<Session, string>()
 
 export async function clearOpenCodeSessionCookies(openCodeSession: Session): Promise<void> {

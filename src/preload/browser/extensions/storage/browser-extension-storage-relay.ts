@@ -1,7 +1,7 @@
 import type { BrowserExtensionMainWorldBridge } from '../api/browser-extension-main-world'
 
 /** Main-only namespace carrying page storage writes to the worker; never installed on `chrome`. */
-export const PRELOAD_STORAGE_RELAY_NAMESPACE = 'orcaStorageRelay'
+export const PRELOAD_STORAGE_RELAY_NAMESPACE = 'loftStorageRelay'
 
 export type BrowserExtensionStorageContext = 'page' | 'worker'
 
@@ -23,7 +23,7 @@ export function installBrowserExtensionStorageRelay(
   bridge: BrowserExtensionMainWorldBridge,
   context: BrowserExtensionStorageContext
 ): void {
-  const relayNamespace = 'orcaStorageRelay'
+  const relayNamespace = 'loftStorageRelay'
   const isObject = (value: unknown): value is ApiObject =>
     value !== null && typeof value === 'object'
   const isCallable = (value: unknown): value is ExtensionCallable => typeof value === 'function'

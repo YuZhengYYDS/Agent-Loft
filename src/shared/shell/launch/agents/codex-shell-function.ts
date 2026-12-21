@@ -115,9 +115,9 @@ set -e __orca_codex_type`
 
 // Keep the identity loop compact to share PowerShell’s command-line budget with startup commands.
 export function getPowerShellCodexShellLaunchPreflight(): string {
-  return `$orcaCodexCommand = Get-Command codex -ErrorAction SilentlyContinue | Select-Object -First 1
-if ($orcaCodexCommand -and
-    $orcaCodexCommand.CommandType -in @("Application", "ExternalScript")) {
+  return `$loftCodexCommand = Get-Command codex -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($loftCodexCommand -and
+    $loftCodexCommand.CommandType -in @("Application", "ExternalScript")) {
     function Global:codex {
         $exe = Get-Command codex -CommandType Application,ExternalScript -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty Source
         if (-not $exe) {
@@ -154,7 +154,7 @@ if ($orcaCodexCommand -and
             foreach ($k in ${CODEX_COMMAND_IDENTITY_ENV_KEYS.map((key) => `'${key}'`).join(',')}) { $v = [Environment]::GetEnvironmentVariable($k); if ($v -and -not $v.Contains("'")) { $identity += '-c', "${identitySetArg('$k', '$v')}" } }
             if ($remoteClip -or $env:SSH_CONNECTION -ceq '${CODEX_REMOTE_VIEWER_SSH_CONNECTION}') { $identity += '-c', "${CLEAR_SSH_MARKER_ARG}" }
         }
-        $argv = @(__OrcaEscapeNativeArgs $exe (@($identity) + @($args)))
+        $argv = @(__LoftEscapeNativeArgs $exe (@($identity) + @($args)))
         if ($remoteClip) { $env:SSH_CONNECTION = '${CODEX_REMOTE_VIEWER_SSH_CONNECTION}' }
         $kitty = $env:${IMAGE_PROTOCOL_ENV} -ceq '${LOFT_IMAGE_PROTOCOL_VALUE}' -and -not (Test-Path Env:KITTY_WINDOW_ID)
         if ($kitty) { $env:KITTY_WINDOW_ID = '${CODEX_KITTY_WINDOW_ID}' }
@@ -172,5 +172,5 @@ if ($orcaCodexCommand -and
         $global:LASTEXITCODE = $LASTEXITCODE
     }
 }
-Remove-Variable orcaCodexCommand -ErrorAction SilentlyContinue`
+Remove-Variable loftCodexCommand -ErrorAction SilentlyContinue`
 }

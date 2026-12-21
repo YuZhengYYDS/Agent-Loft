@@ -29,7 +29,7 @@ afterEach(async () => {
 })
 
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), 'orca-generated-reclaim-'))
+  const root = await mkdtemp(join(tmpdir(), 'loft-generated-reclaim-'))
   roots.push(root)
   const repoRoot = join(root, 'main')
   const sibling = join(root, 'sibling')

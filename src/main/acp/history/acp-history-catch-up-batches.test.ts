@@ -57,7 +57,7 @@ function chunkFrame(kind: 'user' | 'agent', messageId: string, text: string): Ac
 }
 
 async function openHarness(options?: { withDividerForTurn?: string }) {
-  const root = await mkdtemp(join(tmpdir(), 'orca-acp-catch-up-batches-'))
+  const root = await mkdtemp(join(tmpdir(), 'loft-acp-catch-up-batches-'))
   const journal = await journals.open({
     identity: {
       sessionId: SESSION,

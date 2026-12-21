@@ -12,7 +12,7 @@ const repo: Repo = {
 }
 
 const mainWorktree: Worktree = {
-  id: 'orca::/Users/me/orca/orca',
+  id: 'loft::/Users/me/orca/orca',
   repoId: repo.id,
   path: '/Users/me/orca/orca',
   displayName: 'orca',
@@ -35,7 +35,7 @@ function linkedWorktree(name: string): Worktree {
   const path = `/Users/me/orca/workspaces/orca/${name}`
   return {
     ...mainWorktree,
-    id: `orca::${path}`,
+    id: `loft::${path}`,
     path,
     displayName: name,
     branch: name,

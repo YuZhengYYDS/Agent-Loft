@@ -72,7 +72,7 @@ export class LoftJournalSqliteWorkerClient {
       const response = await this.dispatch(
         (id) => ({
           id,
-          kind: 'orcaJournalDiscover',
+          kind: 'loftJournalDiscover',
           dbPath: args.dbPath,
           ...(args.folderWorkspacePathsById
             ? { folderWorkspacePathsById: args.folderWorkspacePathsById }
@@ -81,7 +81,7 @@ export class LoftJournalSqliteWorkerClient {
         DISCOVER_TIMEOUT_MS,
         args.signal
       )
-      if (response.kind !== 'orcaJournalDiscover') {
+      if (response.kind !== 'loftJournalDiscover') {
         throw new Error('Unexpected Agent Loft journal discover response.')
       }
       args.issues.push(...response.value.issues)
@@ -113,7 +113,7 @@ export class LoftJournalSqliteWorkerClient {
     const response = await this.dispatch(
       (id) => ({
         id,
-        kind: 'orcaJournalParse',
+        kind: 'loftJournalParse',
         dbPath: args.dbPath,
         loftSessionId: args.loftSessionId,
         platform: args.platform,
@@ -125,7 +125,7 @@ export class LoftJournalSqliteWorkerClient {
       PARSE_TIMEOUT_MS,
       args.signal
     )
-    if (response.kind !== 'orcaJournalParse') {
+    if (response.kind !== 'loftJournalParse') {
       throw new Error('Unexpected Agent Loft journal parse response.')
     }
     return response.value
@@ -142,7 +142,7 @@ export class LoftJournalSqliteWorkerClient {
     const response = await this.dispatch(
       (id) => ({
         id,
-        kind: 'orcaJournalCapture',
+        kind: 'loftJournalCapture',
         dbPath: args.dbPath,
         loftSessionId: args.loftSessionId,
         platform: args.platform,
@@ -154,7 +154,7 @@ export class LoftJournalSqliteWorkerClient {
       CAPTURE_TIMEOUT_MS,
       args.signal
     )
-    if (response.kind !== 'orcaJournalCapture') {
+    if (response.kind !== 'loftJournalCapture') {
       throw new Error('Unexpected Agent Loft journal capture response.')
     }
     return parseLoftJournalCaptureValue(response.value)
@@ -169,7 +169,7 @@ export class LoftJournalSqliteWorkerClient {
     timeoutMs: number,
     signal?: AbortSignal
   ): Promise<Extract<LoftJournalSqliteResponse, { ok: true }>> {
-    let requestKind: LoftJournalSqliteRequest['kind'] = 'orcaJournalDiscover'
+    let requestKind: LoftJournalSqliteRequest['kind'] = 'loftJournalDiscover'
     const response = await this.requests.dispatch(
       (id) => {
         const request = buildRequest(id)
@@ -181,9 +181,9 @@ export class LoftJournalSqliteWorkerClient {
     )
     if (response.maxSnapshotMs !== undefined) {
       const owner: JournalReadSnapshotOwner =
-        requestKind === 'orcaJournalDiscover'
+        requestKind === 'loftJournalDiscover'
           ? 'ai-vault-discover'
-          : requestKind === 'orcaJournalParse'
+          : requestKind === 'loftJournalParse'
             ? 'ai-vault-parse'
             : 'ai-vault-capture'
       recordLongJournalReadSnapshot(owner, response.maxSnapshotMs, requestKind)
@@ -215,7 +215,7 @@ export function getLoftJournalSqliteClient(): Promise<LoftJournalSqliteWorkerCli
         if (!workerPath) {
           throw new Error(`Agent Loft journal SQLite worker entry not found under ${__dirname}`)
         }
-        return spawnWorkerThread(workerPath, { name: 'orca-foreign-sqlite-reader' })
+        return spawnWorkerThread(workerPath, { name: 'loft-foreign-sqlite-reader' })
       }
     })
   })

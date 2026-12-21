@@ -49,7 +49,7 @@ describe('Droid managed hooks', () => {
   let settingsPath: string
 
   beforeEach(() => {
-    home = mkdtempSync(join(tmpdir(), 'orca-droid-hooks-'))
+    home = mkdtempSync(join(tmpdir(), 'loft-droid-hooks-'))
     factoryDir = join(home, '.factory')
     hooksPath = join(factoryDir, 'hooks.json')
     settingsPath = join(factoryDir, 'settings.json')
@@ -224,7 +224,7 @@ describe('Droid managed hooks', () => {
 
   // STA-17696: installing and removing Orca hooks must preserve unrelated and composite user commands.
   it.each(['hooks.json', 'hooks/hooks.json'] as const)(
-    'preserves composite and user-maintained commands referencing the Orca hook in %s',
+    'preserves composite and user-maintained commands referencing the Agent Loft hook in %s',
     async (relativeHooksFile) => {
       const targetHooksPath = join(factoryDir, relativeHooksFile)
       mkdirSync(join(factoryDir, 'hooks'), { recursive: true })
@@ -255,7 +255,7 @@ describe('Droid managed hooks', () => {
     }
   )
 
-  it('recognizes Orca-owned command forms while rejecting composite user commands', () => {
+  it('recognizes Loft-owned command forms while rejecting composite user commands', () => {
     const matches = createManagedCommandMatcher('droid-hook.sh')
     const posix = '/home/u/.orca/agent-hooks/droid-hook.sh'
     const winCmd = 'C:\\Users\\Zoë & Co\\.orca\\agent-hooks\\droid-hook.cmd'

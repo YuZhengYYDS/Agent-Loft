@@ -32,7 +32,7 @@ afterEach(async () => {
 describe('orcad sidecar screencast streaming over Unix socket', () => {
   it('streams frames, strips driverEvents, forwards inline acks on the stream socket, and aborts on stop', async () => {
     vi.spyOn(sidecarLaunch, 'isBrowserEngineSidecarLaunch').mockReturnValue(true)
-    const dir = mkdtempSync(join(tmpdir(), 'orcad-sidecar-stream-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loftd-sidecar-stream-'))
     tempDirs.push(dir)
     const sidecarRuntime = new LoftRuntimeService(null)
     const receivedAcks: { subscriptionId: string; seq: number }[] = []

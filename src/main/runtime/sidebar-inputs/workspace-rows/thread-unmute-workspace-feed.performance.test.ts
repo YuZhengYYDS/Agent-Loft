@@ -29,7 +29,7 @@ it.each([
 ])(
   'does no fleet row work on unmute among %i git worktrees and %i folders',
   async (gitCount, folderCount) => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-thread-unmute-rows-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loft-thread-unmute-rows-'))
     testState.dir = dir
     vi.useFakeTimers({ toFake: ['Date'] })
     const store = createStore()

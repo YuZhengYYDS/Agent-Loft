@@ -307,7 +307,7 @@ export function createMcpAppHost(options: McpAppHostOptions): McpAppHost {
           finish()
           return
         }
-        const id = `orca-host-${nextHostRequest++}`
+        const id = `loft-host-${nextHostRequest++}`
         hostRequests.set(id, finish)
         timer = setTimeout(() => {
           hostRequests.delete(id)

@@ -96,7 +96,7 @@ export const LOFT_ACCOUNT_METHODS = [
       const account = await server()
       await new Promise<void>((resolve) => {
         const unsubscribe = account.onChanged((status) => emit({ type: 'status', status }))
-        const subscriptionId = `orca-account-${connectionId ?? 'inproc'}-${++subscriptionSeq}`
+        const subscriptionId = `loft-account-${connectionId ?? 'inproc'}-${++subscriptionSeq}`
         runtime.registerSubscriptionCleanup(
           subscriptionId,
           () => {

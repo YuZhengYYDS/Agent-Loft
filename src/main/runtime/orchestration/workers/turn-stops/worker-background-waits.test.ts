@@ -356,7 +356,7 @@ describe('a worker waiting on its own background task', () => {
 
     beforeEach(() => {
       if (!isLoftSessionId(SESSION)) {
-        throw new Error('test session id must be an Orca session id')
+        throw new Error('test session id must be an Agent Loft session id')
       }
       chatDispatch = db.createDispatchContext({
         taskId: db.createTask({ spec: 'watch CI', runId }).id,
@@ -438,7 +438,7 @@ describe('a worker waiting on its own background task', () => {
       expect(chatBackgroundExitWake('opencode')).toBe('fallback')
     })
 
-    it('lets a reactive ACP chat worker take its own turn without sending a second Orca wake', () => {
+    it('lets a reactive ACP chat worker take its own turn without sending a second Agent Loft wake', () => {
       const orca = endWait('antigravity')
       expect(workerMail()).toEqual([])
       expect(
@@ -679,13 +679,13 @@ describe('a worker waiting on its own background task', () => {
 
     it('adds nothing when mail already waiting will wake the worker', () => {
       db.insertMessage({
-        from: 'orca-bg-wake',
+        from: 'loft-bg-wake',
         to: `dispatch:${chatDispatch}`,
         subject: 'WAKE',
         runId
       })
       endWait('codex')
-      expect(workerMail().map((m) => m.from)).toEqual(['orca-bg-wake'])
+      expect(workerMail().map((m) => m.from)).toEqual(['loft-bg-wake'])
     })
 
     it('does not wake a worker whose background task a person stopped', () => {

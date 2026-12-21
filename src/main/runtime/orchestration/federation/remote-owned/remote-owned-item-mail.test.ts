@@ -46,7 +46,7 @@ describe('send about a worker or question an asleep paired server owns', () => {
     })
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'orca-remote-item-mail-'))
+    dir = mkdtempSync(join(tmpdir(), 'loft-remote-item-mail-'))
     db = new OrchestrationDb(join(dir, 'home.db'))
     runtime = new LoftRuntimeService(null, undefined, {
       orchestrationEnvironmentTransport: {

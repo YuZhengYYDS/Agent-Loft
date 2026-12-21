@@ -18,7 +18,7 @@ export class LoftdInstanceLockError extends Error {
     message: string
   ) {
     super(message)
-    this.name = 'OrcadInstanceLockError'
+    this.name = 'LoftdInstanceLockError'
   }
 }
 

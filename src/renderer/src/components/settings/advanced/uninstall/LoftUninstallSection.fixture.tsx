@@ -28,8 +28,8 @@ const AGENTS: [string, string[]][] = [
     'pi',
     [
       '~/.pi/agent/extensions/orca-status.ts',
-      '~/.pi/agent/extensions/orca-titles.ts',
-      '~/.pi/agent/extensions/orca-hooks.ts'
+      '~/.pi/agent/extensions/loft-titles.ts',
+      '~/.pi/agent/extensions/loft-hooks.ts'
     ]
   ],
   ['hermes', ['~/.hermes/plugins/orca-status/']],
@@ -53,7 +53,7 @@ function makeHost(kind: HostKind, state: LoftUninstallEntryState): LoftUninstall
 function makePlan(
   state: (part: string) => LoftUninstallEntryState,
   installKind: LoftUninstallInstallKind = 'mac-app',
-  otherLoftBuildName: string | null = 'Orca RC',
+  otherLoftBuildName: string | null = 'Agent Loft RC',
   hosts: readonly HostKind[] = ['connected']
 ): LoftUninstallPlan {
   return {
@@ -152,7 +152,7 @@ export const expandedHostNotConnected = defineFixture({
   render: () => (
     <Frame
       value={model(
-        makePlan(() => 'present', 'mac-app', 'Orca RC', ['offline']),
+        makePlan(() => 'present', 'mac-app', 'Agent Loft RC', ['offline']),
         'idle'
       )}
     />

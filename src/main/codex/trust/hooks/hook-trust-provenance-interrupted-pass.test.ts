@@ -127,7 +127,7 @@ function systemHookEnabled(): boolean | undefined {
 
 beforeEach(() => {
   // Codex keys trust by the resolved home, so fixtures must too (macOS tmpdir is a symlink).
-  rootDir = realpathSync(mkdtempSync(join(tmpdir(), 'orca-hook-provenance-')))
+  rootDir = realpathSync(mkdtempSync(join(tmpdir(), 'loft-hook-provenance-')))
   homedirMock.mockReturnValue(join(rootDir, 'home'))
   mkdirSync(systemHome(), { recursive: true })
   mkdirSync(runtimeHome(), { recursive: true })
@@ -167,7 +167,7 @@ describe.each([
     expect(systemHookEnabled()).toBe(false)
   })
 
-  it('promotes an in-Orca approval again once a later pass completes its snapshot', () => {
+  it('promotes an in-Loft approval again once a later pass completes its snapshot', () => {
     setSystemHookEnabled(false)
     interruption.beforeSnapshot = true
     runPass(runtimeHome())

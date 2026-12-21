@@ -177,7 +177,7 @@ function annotateCrashReport(
   const spaces = mainHeapSpaces()
   const annotations: [string, string][] = [
     [
-      'orca-isolate-heap',
+      'loft-isolate-heap',
       `main=${Math.round(mainHeap / MB)}MB old=${spaces.mainOldMB}MB ` +
         `large=${spaces.mainLargeObjectMB}MB total=${Math.round(total / MB)}MB ` +
         `workers=${heaps.length} at=${new Date().toISOString()}`
@@ -217,13 +217,13 @@ function readRetention(): Retention {
 function retentionAnnotations({ reads, lanes }: Retention): [string, string][] {
   return [
     [
-      'orca-reader-pool',
+      'loft-reader-pool',
       `flight=${reads.inFlight} unconsumed=${reads.unconsumed} wait=${reads.waiting} ` +
         `oldest=${reads.oldestWaitMs}ms held=${Math.round(reads.outstandingBytes / MB)}MB ` +
         `recv=${Math.round(reads.receivedBytes / MB)}MB cons=${Math.round(reads.consumedBytes / MB)}MB exp=${reads.creditWaitsExpired}`
     ],
     [
-      'orca-chat-subscribers',
+      'loft-chat-subscribers',
       `busy=${lanes.busy} pending=${lanes.pending} oldest=${lanes.oldestMs}ms ` +
         `liveText=${Math.round(lanes.liveTextBytes / MB)}MB capped=${liveTextCapReachedCount()}`
     ]

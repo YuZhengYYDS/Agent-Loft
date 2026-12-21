@@ -54,7 +54,7 @@ function exportWithRunHistoryBytes(historyBytes: number) {
   )
 }
 
-describe('exportOrcadMigrationManifest run history cap', () => {
+describe('exportLoftdMigrationManifest run history cap', () => {
   it('never prints a history just over the cap as equal to it', () => {
     const maxBytes = LOFTD_MIGRATION_BLOB_KIND_CONTRACTS['automation-run-history'].maxBytes
     expect(() => exportWithRunHistoryBytes(maxBytes + 10 * 1024)).toThrow(

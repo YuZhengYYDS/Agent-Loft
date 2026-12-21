@@ -163,7 +163,7 @@ function run(
 }
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), 'orca-codex-copies-'))
+  root = mkdtempSync(join(tmpdir(), 'loft-codex-copies-'))
   home = join(root, 'codex-accounts', 'acct-1', 'home')
   store = join(root, 'codex')
   mkdirSync(home, { recursive: true })
@@ -784,7 +784,7 @@ describe('cleanUpCodexAccountCopies', () => {
     expect(existsSync(copy)).toBe(true)
   })
 
-  it('touches nothing in a folder that is not an Orca account home', async () => {
+  it('touches nothing in a folder that is not an Agent Loft account home', async () => {
     rmSync(join(home, '.orca-managed-home'))
     put(storeFile(), LINE_1)
     const copy = put(conflictCopy(), LINE_1)

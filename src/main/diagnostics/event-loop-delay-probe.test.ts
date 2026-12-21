@@ -193,7 +193,7 @@ describe('event-loop-delay-probe sleep vs stall diagnostics', () => {
     })
 
     // 2) Real sync read wrapped in enterSyncCall/exitSyncCall produces wall vs thread CPU with ~0 drift and no sleep.
-    const dir = mkdtempSync(join(tmpdir(), 'orca-stall-probe-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loft-stall-probe-'))
     const filePath = join(dir, 'payload.bin')
     try {
       writeFileSync(filePath, Buffer.alloc(2 * 1024 * 1024, 0x61))

@@ -447,7 +447,7 @@ export function repairTranslatedValue({ key, enValue, localeValue, locale }) {
     result = result.replace(/虎鲸:\/\//g, 'orca://')
   }
 
-  if (enValue === 'Orca' || enValue.startsWith('Orca ')) {
+  if (enValue === 'Orca' || enValue.startsWith('Agent Loft ')) {
     result = result
       .replaceAll('虎鲸', 'Orca')
       .replaceAll('逆戟鲸', 'Orca')
@@ -517,22 +517,22 @@ export function repairCatalog(enCatalog, localeCatalog, locale) {
 
   if (localeCatalog.menu) {
     if (locale === 'zh') {
-      if (localeCatalog.menu.exploreLoft !== '探索 Orca') {
-        localeCatalog.menu.exploreLoft = '探索 Orca'
+      if (localeCatalog.menu.exploreLoft !== '探索 Agent Loft') {
+        localeCatalog.menu.exploreLoft = '探索 Agent Loft'
         repaired += 1
       }
-      if (localeCatalog.menu.gettingStarted !== 'Orca 入门') {
-        localeCatalog.menu.gettingStarted = 'Orca 入门'
+      if (localeCatalog.menu.gettingStarted !== 'Agent Loft 入门') {
+        localeCatalog.menu.gettingStarted = 'Agent Loft 入门'
         repaired += 1
       }
     }
     if (locale === 'ko') {
-      if (localeCatalog.menu.exploreLoft !== 'Orca 둘러보기') {
-        localeCatalog.menu.exploreLoft = 'Orca 둘러보기'
+      if (localeCatalog.menu.exploreLoft !== 'Agent Loft 둘러보기') {
+        localeCatalog.menu.exploreLoft = 'Agent Loft 둘러보기'
         repaired += 1
       }
-      if (localeCatalog.menu.gettingStarted !== 'Orca 시작하기') {
-        localeCatalog.menu.gettingStarted = 'Orca 시작하기'
+      if (localeCatalog.menu.gettingStarted !== 'Agent Loft 시작하기') {
+        localeCatalog.menu.gettingStarted = 'Agent Loft 시작하기'
         repaired += 1
       }
     }

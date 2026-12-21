@@ -14,7 +14,7 @@ export function registerLoftdRuntimeConversionHandlers(
   ipc: IpcHandleRegistrar = ipcMain
 ): void {
   ipc.handle(
-    'runtimeEnvironments:convertSshHostToManagedOrcad',
+    'runtimeEnvironments:convertSshHostToManagedLoftd',
     (
       _event,
       args: { sshTargetId: string; name: string }
@@ -27,7 +27,7 @@ export function registerLoftdRuntimeConversionHandlers(
     }
   )
   ipc.handle(
-    'runtimeEnvironments:listPendingOrcadMigrations',
+    'runtimeEnvironments:listPendingLoftdMigrations',
     (): LoftdManagedPendingMigrationRow[] => listPendingManagedLoftdMigrations(getUserDataPath())
   )
 }

@@ -39,7 +39,7 @@ const LOCK_RECORD_MAX_BYTES = 64 * 1024
 
 export class LoftdManagedStopDispatchExpiredError extends Error {
   constructor() {
-    super('The admission fence went stale before the stop could be sent. Orcad keeps serving.')
+    super('The admission fence went stale before the stop could be sent. Loftd keeps serving.')
   }
 }
 

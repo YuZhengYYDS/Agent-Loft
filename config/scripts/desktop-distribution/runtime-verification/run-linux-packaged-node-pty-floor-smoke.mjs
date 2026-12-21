@@ -153,7 +153,7 @@ export function runPackagedNodePtyFloorSmoke({
   if (pull.error || pull.signal || pull.status !== 0) {
     throw new Error(describeSpawnFailure('docker-pull', pull, pullTimeoutMs))
   }
-  const containerName = `orca-node-pty-floor-${process.pid}-${Date.now()}`
+  const containerName = `loft-node-pty-floor-${process.pid}-${Date.now()}`
   const timeoutMs = containerTimeoutMs()
   // Why: stream output live so a stall shows the last phase reached in the job log.
   const result = spawn(

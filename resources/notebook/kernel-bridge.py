@@ -1,9 +1,9 @@
-"""Runs one Jupyter kernel for Orca in the interpreter that launched this script.
+"""Runs one Jupyter kernel for Agent Loft in the interpreter that launched this script.
 
-Protocol: one JSON object per line. Orca writes {"op": "execute", "code": ...} and
+Protocol: one JSON object per line. Agent Loft writes {"op": "execute", "code": ...} and
 {"op": "interrupt"} to stdin; this writes {"type": ...} frames to stdout. Closing
-stdin shuts the kernel down, so the kernel never outlives Orca. When the kernel
-dies this process exits, so its exit is the one death signal Orca watches.
+stdin shuts the kernel down, so the kernel never outlives Agent Loft. When the kernel
+dies this process exits, so its exit is the one death signal Agent Loft watches.
 """
 
 import json

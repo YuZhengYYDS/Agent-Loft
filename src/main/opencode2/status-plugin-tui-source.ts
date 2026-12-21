@@ -31,7 +31,7 @@ function paneStatusMemory(ctx) {
 
 async function setupOpenCode2Tui(ctx) {
   const noop = async () => {};
-  // Outside an Orca pane, post has no pane identity to report.
+  // Outside an Agent Loft pane, post has no pane identity to report.
   if (!${jsEnvRead('AGENT_LOFT_PANE_KEY')}) return noop;
   const opencodeAgent = process.env.AGENT_LOFT_OPENCODE_AGENT;
   if (opencodeAgent && opencodeAgent !== LOFT_STATUS_AGENT) return noop;

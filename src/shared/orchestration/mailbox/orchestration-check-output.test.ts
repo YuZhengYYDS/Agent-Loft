@@ -24,13 +24,13 @@ describe('formatOrchestrationCheckText reply guidance', () => {
   }
   const backgroundWakeHelperMail = {
     ...loftItemMail,
-    from_handle: 'orca-bg-wake'
+    from_handle: 'loft-bg-wake'
   }
   const replyAction = /^\[Reply:\s+\S+\s+orchestration reply --id msg_item_reply_fixture\b/m
   const check = (message: OrchestrationMessageSummary) =>
     formatOrchestrationCheckText({ messages: [message], count: 1 }, message.to_handle ?? '')
 
-  it('omits the raw check reply action for Orca system senders only', () => {
+  it('omits the raw check reply action for Agent Loft system senders only', () => {
     expect(check(botItemMail)).toMatch(replyAction)
     expect(check(loftItemMail)).not.toMatch(replyAction)
     expect(check(backgroundWakeMail)).not.toMatch(replyAction)

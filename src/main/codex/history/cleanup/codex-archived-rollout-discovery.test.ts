@@ -27,7 +27,7 @@ const body = (cwd: string) =>
 
 let root: string
 beforeEach(() => {
-  root = fs.mkdtempSync(join(tmpdir(), 'orca-codex-arch-'))
+  root = fs.mkdtempSync(join(tmpdir(), 'loft-codex-arch-'))
   vi.stubEnv('AGENT_LOFT_USER_DATA_PATH', join(root, 'ud'))
   vi.stubEnv('CODEX_SQLITE_HOME', '')
   resetArchivedCodexDiscoveryCacheForTest()

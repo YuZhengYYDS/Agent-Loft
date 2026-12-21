@@ -19,7 +19,7 @@ describe.skipIf(process.platform !== 'win32')('Windows batch hook delivery', () 
   let tokens: (string | string[] | undefined)[]
 
   beforeEach(async () => {
-    root = mkdtempSync(join(tmpdir(), 'orca-hook-batch-test-'))
+    root = mkdtempSync(join(tmpdir(), 'loft-hook-batch-test-'))
     vi.stubEnv('USERPROFILE', root)
     vi.stubEnv('HOME', root)
     vi.stubEnv('CODEX_HOME', join(root, 'codex'))
@@ -147,7 +147,7 @@ describe.skipIf(process.platform !== 'win32')('Windows batch hook delivery', () 
   })
 
   // Why (#62176): curl has no implicit loopback exemption, so HTTP_PROXY would send the post and the hook token to the proxy.
-  it('posts straight to Orca when HTTP_PROXY is set', async () => {
+  it('posts straight to Agent Loft when HTTP_PROXY is set', async () => {
     const proxied: string[] = []
     const proxy = createServer((request, response) => {
       proxied.push(`${request.method} ${request.url}`)

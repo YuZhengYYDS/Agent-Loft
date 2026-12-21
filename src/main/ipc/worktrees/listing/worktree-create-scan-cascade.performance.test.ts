@@ -83,7 +83,7 @@ async function git(args: string[], cwd: string): Promise<void> {
 
 beforeEach(async () => {
   setWorktreeCatalogRouteResolver(null)
-  scratchDir = await realpath(await mkdtemp(join(tmpdir(), 'orca-create-cascade-')))
+  scratchDir = await realpath(await mkdtemp(join(tmpdir(), 'loft-create-cascade-')))
   const repoPath = join(scratchDir, 'repo')
   await mkdir(repoPath, { recursive: true })
   await git(['init', '-q', '-b', 'main'], repoPath)
@@ -197,7 +197,7 @@ function rendererHarness() {
   }
 }
 
-it('lists once per Orca create while watcher echoes of the add arrive', async () => {
+it('lists once per Agent Loft create while watcher echoes of the add arrive', async () => {
   const { gitCommon, notice, settle, rendererLists } = rendererHarness()
   await listDetectedGitWorktrees(store, repo)
   const before = worktreeListRuns.count
@@ -370,7 +370,7 @@ it('lists once for a prepared create, and a burst rearm joins its echoes', async
   expect(worktreeListRuns.count - burst).toBe(3)
 })
 
-it('delivers an external add that lands among the echoes of an Orca create', async () => {
+it('delivers an external add that lands among the echoes of an Agent Loft create', async () => {
   const { gitCommon, notice, settle, rendererLists } = rendererHarness()
   await listDetectedGitWorktrees(store, repo)
   await runLoftWorktreeMutation(repo.id, () =>

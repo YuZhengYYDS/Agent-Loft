@@ -16,8 +16,8 @@ import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const CHANNEL_REPOS = {
-  hourly: 'orca-hourly',
-  adhoc: 'orca-adhoc'
+  hourly: 'loft-hourly',
+  adhoc: 'loft-adhoc'
 }
 
 const CHANNEL_VERSION_ENV = {

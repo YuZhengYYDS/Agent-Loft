@@ -110,7 +110,7 @@ function createStubRequest(
   },
   onTestFinished?: TestContext['onTestFinished']
 ): { request: CodexHookTrustGrantRequest; recordFile: string; pidFile: string } {
-  const root = mkdtempSync(join(tmpdir(), 'orca-codex-stub-'))
+  const root = mkdtempSync(join(tmpdir(), 'loft-codex-stub-'))
   if (onTestFinished) {
     onTestFinished(() => rmSync(root, { recursive: true, force: true }))
   } else {

@@ -52,21 +52,21 @@ export type RegisterLoftProfileHandlersOptions = {
 
 function findProjectsByPathArgsFromUnknown(args: unknown): FindLoftProfileProjectsByPathArgs {
   if (!args || typeof args !== 'object') {
-    throw new Error('invalid_orca_profile_project_path')
+    throw new Error('invalid_loft_profile_project_path')
   }
   const candidate = args as FindLoftProfileProjectsByPathArgs
   const path = typeof candidate.path === 'string' ? candidate.path.trim() : ''
   if (!path) {
-    throw new Error('invalid_orca_profile_project_path')
+    throw new Error('invalid_loft_profile_project_path')
   }
   let executionHostId: FindLoftProfileProjectsByPathArgs['executionHostId'] = null
   if (candidate.executionHostId !== null && candidate.executionHostId !== undefined) {
     if (typeof candidate.executionHostId !== 'string') {
-      throw new Error('invalid_orca_profile_project_path')
+      throw new Error('invalid_loft_profile_project_path')
     }
     executionHostId = normalizeExecutionHostId(candidate.executionHostId)
     if (!executionHostId) {
-      throw new Error('invalid_orca_profile_project_path')
+      throw new Error('invalid_loft_profile_project_path')
     }
   }
   return {
@@ -83,11 +83,11 @@ function findProjectsByPathArgsFromUnknown(args: unknown): FindLoftProfileProjec
 
 function orgIdFromUnknown(args: unknown): string {
   if (!args || typeof args !== 'object') {
-    throw new Error('invalid_orca_profile_org_selection')
+    throw new Error('invalid_loft_profile_org_selection')
   }
   const orgId = (args as SelectLoftProfileOrgArgs).orgId?.trim()
   if (!orgId) {
-    throw new Error('invalid_orca_profile_org_selection')
+    throw new Error('invalid_loft_profile_org_selection')
   }
   return orgId
 }
@@ -127,7 +127,7 @@ export function registerLoftProfileActionHandlers(
   ipc: IpcHandleRegistrar = ipcMain
 ): void {
   ipc.handle(
-    'orcaProfiles:createLocal',
+    'loftProfiles:createLocal',
     (_event, args?: CreateLocalLoftProfileArgs): CreateLocalLoftProfileResult => {
       if (isSignInRequiredByManagedPolicy()) {
         throw new Error('local_profile_disabled_by_managed_policy')
@@ -144,7 +144,7 @@ export function registerLoftProfileActionHandlers(
   )
 
   ipc.handle(
-    'orcaProfiles:switch',
+    'loftProfiles:switch',
     async (event, args: SwitchLoftProfileArgs): Promise<SwitchLoftProfileResult> => {
       const profileId = profileIdFromArgs(args)
       const current = getLoftProfileListState()
@@ -170,7 +170,7 @@ export function registerLoftProfileActionHandlers(
   )
 
   ipc.handle(
-    'orcaProfiles:transferProject',
+    'loftProfiles:transferProject',
     async (
       event,
       rawArgs: TransferLoftProfileProjectArgs
@@ -178,7 +178,7 @@ export function registerLoftProfileActionHandlers(
       const args = transferProjectArgsFromUnknown(rawArgs)
       const current = getLoftProfileListState()
       if (args.targetProfileId === current.activeProfileId) {
-        throw new Error('active_target_orca_profile_transfer_requires_relaunch')
+        throw new Error('active_target_loft_profile_transfer_requires_relaunch')
       }
       if (args.mode === 'move' && args.sourceProfileId === current.activeProfileId) {
         // Finish transfer before relaunch side effects so validation failure cannot strand the app quitting.
@@ -218,7 +218,7 @@ export function registerLoftProfileActionHandlers(
   )
 
   ipc.handle(
-    'orcaProfiles:findProjectProfiles',
+    'loftProfiles:findProjectProfiles',
     (_event, rawArgs: FindLoftProfileProjectsByPathArgs): FindLoftProfileProjectsByPathResult =>
       findLoftProfileProjectsByPath(
         findProjectsByPathArgsFromUnknown(rawArgs),
@@ -226,14 +226,14 @@ export function registerLoftProfileActionHandlers(
       )
   )
 
-  ipc.handle('orcaProfiles:connectCurrent', (): Promise<ConnectCurrentLoftProfileResult> =>
+  ipc.handle('loftProfiles:connectCurrent', (): Promise<ConnectCurrentLoftProfileResult> =>
     loftAccount.connect()
   )
 
-  ipc.handle('orcaProfiles:cancelSignIn', (): void => cancelLoftCloudSignIn())
+  ipc.handle('loftProfiles:cancelSignIn', (): void => cancelLoftCloudSignIn())
 
   ipc.handle(
-    'orcaProfiles:createCloudLinked',
+    'loftProfiles:createCloudLinked',
     async (
       _event,
       rawArgs?: CreateCloudLinkedLoftProfileArgs
@@ -248,29 +248,29 @@ export function registerLoftProfileActionHandlers(
       )
   )
 
-  ipc.handle('orcaProfiles:refreshAuth', (): Promise<RefreshCurrentLoftProfileAuthResult> =>
+  ipc.handle('loftProfiles:refreshAuth', (): Promise<RefreshCurrentLoftProfileAuthResult> =>
     loftAccount.refreshAuth()
   )
 
-  ipc.handle('orcaProfiles:signOutCurrent', (): Promise<SignOutCurrentLoftProfileResult> =>
+  ipc.handle('loftProfiles:signOutCurrent', (): Promise<SignOutCurrentLoftProfileResult> =>
     loftAccount.signOut()
   )
 
   ipc.handle(
-    'orcaProfiles:selectOrg',
+    'loftProfiles:selectOrg',
     async (_event, rawArgs: SelectLoftProfileOrgArgs): Promise<SelectLoftProfileOrgResult> =>
       loftAccount.selectOrg(orgIdFromUnknown(rawArgs))
   )
 
   ipc.handle(
-    'orcaProfiles:openCloudConsole',
+    'loftProfiles:openCloudConsole',
     async (_event, rawArgs: unknown): Promise<LoftCloudConsoleOpenResult> => {
       const section =
         typeof rawArgs === 'object' && rawArgs !== null && 'section' in rawArgs
           ? rawArgs.section
           : undefined
       if (!isLoftCloudConsoleSection(section)) {
-        return { status: 'failed', error: 'invalid_orca_cloud_console_section' }
+        return { status: 'failed', error: 'invalid_loft_cloud_console_section' }
       }
       return loftAccount.openConsole(section)
     }

@@ -19,8 +19,8 @@ function secretStoreWorks(): boolean {
   try {
     const store = getSecretStore()
     return (
-      store.decryptString(store.encryptString('orca-secret-store-probe')) ===
-      'orca-secret-store-probe'
+      store.decryptString(store.encryptString('loft-secret-store-probe')) ===
+      'loft-secret-store-probe'
     )
   } catch {
     return false

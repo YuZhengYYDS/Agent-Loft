@@ -42,7 +42,7 @@ const message = (text: string): AgentJournalMessageItem => ({
 const failure = agentSessionFailureWords({ kind: 'notSignedIn' }, { surface: 'rejection' })
 
 function fixture() {
-  const directory = mkdtempSync(join(tmpdir(), 'orca-domain-input-recovery-'))
+  const directory = mkdtempSync(join(tmpdir(), 'loft-domain-input-recovery-'))
   const filename = join(directory, 'journal.sqlite')
   let db = new Database(filename)
   migrateJournalDomainSchema(db)

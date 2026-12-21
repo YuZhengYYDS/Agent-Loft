@@ -96,7 +96,7 @@ async function createRetryAndScheduledFixture() {
     launchedAt: eventAt,
     notStarted: true,
     retryableStartFailure: true,
-    error: "Orca can't reach this chat's agent"
+    error: "Agent Loft can't reach this chat's agent"
   })
 
   const scheduled = store.createAutomation({
@@ -116,7 +116,7 @@ async function createRetryAndScheduledFixture() {
 
 describe('retried one-time bot event wait dispatch isolation (STA-25465)', () => {
   beforeEach(() => {
-    testState.dir = mkdtempSync(join(tmpdir(), 'orca-once-retry-dispatch-perf-'))
+    testState.dir = mkdtempSync(join(tmpdir(), 'loft-once-retry-dispatch-perf-'))
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout', 'setInterval'] })
   })
 

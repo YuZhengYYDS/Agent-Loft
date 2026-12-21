@@ -112,7 +112,7 @@ const waitUntil = (done: () => boolean) =>
   })
 
 beforeEach(() => {
-  testState.dir = mkdtempSync(join(tmpdir(), 'orca-thread-mute-'))
+  testState.dir = mkdtempSync(join(tmpdir(), 'loft-thread-mute-'))
   orchestration = new OrchestrationDb(join(testState.dir, 'orchestration.db'))
 })
 

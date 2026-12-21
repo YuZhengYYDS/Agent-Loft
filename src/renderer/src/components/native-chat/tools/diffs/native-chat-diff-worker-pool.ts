@@ -14,8 +14,8 @@ import {
   subscribePierreHighlightsReady
 } from '@/lib/syntax-highlighting/pierre-highlights-loader'
 
-const LIGHT_THEME = 'orca-chat-light-plus'
-const DARK_THEME = 'orca-chat-dark-plus'
+const LIGHT_THEME = 'loft-chat-light-plus'
+const DARK_THEME = 'loft-chat-dark-plus'
 
 /** Shared by the in-page renderer and the pool. */
 export const NATIVE_CHAT_DIFF_RENDER_OPTIONS = {

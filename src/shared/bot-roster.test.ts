@@ -8,7 +8,7 @@ const names = ['New bot', 'Ops $HOME `echo X`', '@ops', 'a\\b', "it's"]
 
 // The argv sh hands `orca` for a pasted command line.
 function shArgv(commandLine: string): string[] {
-  const out = spawnSync('/bin/sh', ['-c', `orca() { printf '%s\\n' "$@"; }; ${commandLine}`], {
+  const out = spawnSync('/bin/sh', ['-c', `loft() { printf '%s\\n' "$@"; }; ${commandLine}`], {
     encoding: 'utf8'
   })
   return out.stdout.split('\n').slice(0, -1)

@@ -45,7 +45,7 @@ describe('PR 5 manual bot holds and kept-reason receipt visibility', () => {
     ).toEqual({ action: 'keep', cause: 'no-rule-matched' })
 
     const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(NOW + 2 * WORKSPACE_CLEANUP_RULE_GRACE_MS)
-    const root = realpathSync(mkdtempSync(join(tmpdir(), 'orca-bot-pr5-')))
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'loft-bot-pr5-')))
     const db = new OrchestrationDb(':memory:')
     const items = BotItemsStore.open(':memory:')
     let runner: WorkspaceCleanupRunner | undefined

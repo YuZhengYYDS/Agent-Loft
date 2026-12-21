@@ -13,7 +13,7 @@ import { makeStructuredAgentStatusSubject } from '../../../../shared/agent-statu
 it.each(['agent', 'command'] as const)(
   'retains a failed provider %s through a new turn and restart until its exact Clear',
   (kind) => {
-    const directory = mkdtempSync(join(tmpdir(), 'orca-provider-failure-'))
+    const directory = mkdtempSync(join(tmpdir(), 'loft-provider-failure-'))
     const file = join(directory, 'orchestration.db')
     const session = '11111111-1111-4111-8111-111111111111'
     const party = `orca_session_id:${session}`
@@ -114,7 +114,7 @@ it.each(['agent', 'command'] as const)(
 )
 
 it('never keeps a failed foreground command, which only its transcript tool row shows', () => {
-  const directory = mkdtempSync(join(tmpdir(), 'orca-provider-failure-'))
+  const directory = mkdtempSync(join(tmpdir(), 'loft-provider-failure-'))
   const db = new OrchestrationDb(join(directory, 'orchestration.db'))
   const session = '22222222-2222-4222-8222-222222222222'
   try {

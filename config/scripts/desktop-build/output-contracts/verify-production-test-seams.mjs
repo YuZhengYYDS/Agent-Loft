@@ -171,7 +171,7 @@ async function buildAndVerifyAll(root) {
     cleanEnv
   )
 
-  const tempLoftdDir = mkdtempSync(join(tmpdir(), 'orca-prod-seams-orcad-'))
+  const tempLoftdDir = mkdtempSync(join(tmpdir(), 'loft-prod-seams-loftd-'))
   try {
     const loftdOutfile = join(tempLoftdDir, LOFTD_LAUNCHER_FILENAME)
     const loftdBuildModule = pathToFileURL(
@@ -183,7 +183,7 @@ async function buildAndVerifyAll(root) {
         '--disable-warning=MODULE_TYPELESS_PACKAGE_JSON',
         '--input-type=module',
         '-e',
-        `const { buildOrcadEntry } = await import(${JSON.stringify(loftdBuildModule)}); await buildOrcadEntry(${JSON.stringify(loftdOutfile)});`
+        `const { buildLoftdEntry } = await import(${JSON.stringify(loftdBuildModule)}); await buildLoftdEntry(${JSON.stringify(loftdOutfile)});`
       ],
       { cwd: root, stdio: 'inherit', env: cleanEnv }
     )
@@ -206,7 +206,7 @@ async function main() {
     return
   }
   const loftdPath =
-    argumentValue(argv, '--orcad') ?? join(root, 'out', 'orcad', LOFTD_LAUNCHER_FILENAME)
+    argumentValue(argv, '--loftd') ?? join(root, 'out', 'orcad', LOFTD_LAUNCHER_FILENAME)
   verifyAllTargets(root, resolve(root, loftdPath))
 }
 

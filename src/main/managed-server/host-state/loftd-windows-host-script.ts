@@ -30,14 +30,14 @@ import {
 } from '../install/loftd-remote-host-support'
 import { SERVER_READY_TYPES } from '../../../shared/remote-runtime/protocol/loft-wire-names'
 
-export const ORCAD_RECORD_ABSENT_MARKER = '__ORCAD_RECORD_ABSENT__'
-export const LOFTD_RECORD_PRESENT_MARKER = '__ORCAD_RECORD_PRESENT__'
-export const ORCAD_BUILD_HASH_MARKER = '__ORCAD_BUILD_HASH__'
-export const LOFTD_WINDOWS_READINESS_MARKER = '__ORCAD_READINESS__'
-export const LOFTD_WINDOWS_RUNTIME_MARKER = '__ORCAD_RUNTIME__'
-export const LOFTD_WINDOWS_ENTRY_MARKER = '__ORCAD_ENTRY__'
-export const ORCAD_WINDOWS_LIVENESS_MANY_MARKER = '__ORCAD_LIVENESS__'
-export const LOFTD_WINDOWS_LOG_TAIL_MARKER = '__ORCAD_LOG_TAIL__'
+export const ORCAD_RECORD_ABSENT_MARKER = '__LOFTD_RECORD_ABSENT__'
+export const LOFTD_RECORD_PRESENT_MARKER = '__LOFTD_RECORD_PRESENT__'
+export const ORCAD_BUILD_HASH_MARKER = '__LOFTD_BUILD_HASH__'
+export const LOFTD_WINDOWS_READINESS_MARKER = '__LOFTD_READINESS__'
+export const LOFTD_WINDOWS_RUNTIME_MARKER = '__LOFTD_RUNTIME__'
+export const LOFTD_WINDOWS_ENTRY_MARKER = '__LOFTD_ENTRY__'
+export const ORCAD_WINDOWS_LIVENESS_MANY_MARKER = '__LOFTD_LIVENESS__'
+export const LOFTD_WINDOWS_LOG_TAIL_MARKER = '__LOFTD_LOG_TAIL__'
 export const ORCAD_WINDOWS_RUNTIME_MISSING_EXIT = 78
 export const ORCAD_WINDOWS_RECORD_UNREADABLE_EXIT = 65
 
@@ -84,14 +84,14 @@ function readHead(file, cap) {
   } catch { return Buffer.alloc(0) } finally { fs.closeSync(fd) }
 }
 
-function orcadRecord(dir) {
+function loftdRecord(dir) {
   let record
   try { record = JSON.parse(fs.readFileSync(path.join(dir, ${text(LOFTD_WINDOWS_PROCESS_FILENAME)}), 'utf8')) } catch { return null }
   return record && Number.isSafeInteger(record.pid) && record.pid > 0 ? record : null
 }
 
 // A PID alone is no identity on Windows: it must run AND carry the recorded creation time.
-function orcadState(dir, record) {
+function loftdState(dir, record) {
   // ESRCH is the only proof of absence; EPERM means some process holds the PID.
   try { process.kill(record.pid, 0) } catch (error) { return error.code === 'ESRCH' ? 'dead' : 'unknown' }
   if (typeof record.creationTimeMs !== 'number') return 'unknown'
@@ -115,8 +115,8 @@ function livenessWord(dir) {
   if (!launched.some((name) => fs.existsSync(path.join(dir, name)))) {
     return ${text('NEVER_LAUNCHED')}
   }
-  const record = orcadRecord(dir)
-  const state = record ? orcadState(dir, record) : 'unknown'
+  const record = loftdRecord(dir)
+  const state = record ? loftdState(dir, record) : 'unknown'
   return state === 'alive' ? 'LIVE' : state === 'dead' ? 'DEAD' : 'UNKNOWN'
 }
 
@@ -133,7 +133,7 @@ const ops = {
 
   // Never a signal: on Windows that is TerminateProcess, which skips the durable shutdown.
   stop(dir, waitArg, launchedArg) {
-    const record = orcadRecord(dir)
+    const record = loftdRecord(dir)
     if (!record) return answer('NO_PID')
     const ready = readiness(dir)
     if (ready && ${JSON.stringify(SERVER_READY_TYPES)}.includes(ready.type)) {
@@ -145,14 +145,14 @@ const ops = {
       return answer('UNKNOWN')
     }
     // A just-launched candidate's listener consumes a request written before it started.
-    const first = orcadState(dir, record)
+    const first = loftdState(dir, record)
     if (first === 'dead') return answer('ALREADY_EXITED')
     if (first !== 'alive') return answer('UNKNOWN')
     try { fs.writeFileSync(path.join(dir, ${text(LOFTD_STOP_REQUEST_FILENAME)}), '', { mode: 0o600 }) } catch { return answer('SIGNAL_FAILED') }
     process.stdout.write('SIGNALED\\n')
     const end = Date.now() + Number(waitArg) * 1000
     const tick = () => {
-      const state = orcadState(dir, record)
+      const state = loftdState(dir, record)
       if (state === 'dead') return answer('STOPPED')
       if (Date.now() >= end) return answer(state === 'alive' ? 'STILL_RUNNING' : 'UNKNOWN')
       setTimeout(tick, 250)

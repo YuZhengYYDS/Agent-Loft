@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseLoftYaml } from './loft-yaml'
 
-describe('parseOrcaYaml project fields', () => {
+describe('parseLoftYaml project fields', () => {
   it('parses initialize, refresh, commands, worktree.include, and names-only secrets', () => {
     const parsed = parseLoftYaml(`
 scripts:

@@ -74,7 +74,7 @@ function buildArchiveFixture(count: number): {
   archivedReal: string
   cachePath: string
 } {
-  root = mkdtempSync(join(tmpdir(), `orca-codex-archive-perf-${count}-`))
+  root = mkdtempSync(join(tmpdir(), `loft-codex-archive-perf-${count}-`))
   vi.stubEnv('AGENT_LOFT_USER_DATA_PATH', join(root, 'user-data'))
   const home = join(root, 'codex')
   mkdirSync(join(home, 'thread-writer-locks'), { recursive: true })

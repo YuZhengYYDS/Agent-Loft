@@ -29,7 +29,7 @@ export function setRealHomeRoutableForTest(enabled: boolean): void {
   if (enabled) {
     delete process.env.CODEX_HOME
   } else {
-    process.env.CODEX_HOME = join(tmpdir(), 'orca-test-custom-codex-home')
+    process.env.CODEX_HOME = join(tmpdir(), 'loft-test-custom-codex-home')
   }
 }
 
@@ -167,8 +167,8 @@ export function setupRuntimeHomeTest(): void {
   vi.clearAllMocks()
   testState.previousCodexHome = process.env.CODEX_HOME
   setRealHomeRoutableForTest(true)
-  testState.userDataDir = mkdtempSync(join(tmpdir(), 'orca-runtime-home-'))
-  testState.fakeHomeDir = mkdtempSync(join(tmpdir(), 'orca-codex-home-'))
+  testState.userDataDir = mkdtempSync(join(tmpdir(), 'loft-runtime-home-'))
+  testState.fakeHomeDir = mkdtempSync(join(tmpdir(), 'loft-codex-home-'))
   // Keep Windows profile and registry path probes inside the fake home.
   vi.doMock('../../windows/windows-native-registry', () => ({
     loadWindowsNativeRegistry: () => {

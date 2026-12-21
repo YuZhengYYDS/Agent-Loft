@@ -20,7 +20,7 @@ afterEach(() => {
 })
 
 it('does not split an emoji at the transcript head/tail or remediation tail cuts', async () => {
-  repoPath = mkdtempSync(join(tmpdir(), 'orca-vm-doctor-'))
+  repoPath = mkdtempSync(join(tmpdir(), 'loft-vm-doctor-'))
   writeFileSync(
     join(repoPath, 'agent-loft.yaml'),
     'environmentRecipes:\n  - id: vm1\n    name: VM\n    create: create-vm\n    destroy: none\n'
@@ -45,7 +45,7 @@ it('does not split an emoji at the transcript head/tail or remediation tail cuts
       ['repo-path', repoPath],
       ['provision', true]
     ]),
-    client: new RuntimeClient('/tmp/orca-unused', 1_000, null, null),
+    client: new RuntimeClient('/tmp/loft-unused', 1_000, null, null),
     cwd: repoPath,
     json: true
   })

@@ -37,7 +37,7 @@ function put(path: string, content: string): string {
 }
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), 'orca-codex-copies-limits-'))
+  root = mkdtempSync(join(tmpdir(), 'loft-codex-copies-limits-'))
   home = join(root, 'codex-accounts', 'acct-1', 'home')
   store = join(root, 'codex')
   mkdirSync(home, { recursive: true })

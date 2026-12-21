@@ -93,7 +93,7 @@ function createRemovalContext(repo: Repo): WorktreeIpcContext {
 }
 
 beforeEach(async () => {
-  scratchDir = await realpath(await mkdtemp(join(tmpdir(), 'orca-cleanup-prunable-')))
+  scratchDir = await realpath(await mkdtemp(join(tmpdir(), 'loft-cleanup-prunable-')))
 })
 afterEach(async () => {
   await Promise.all(

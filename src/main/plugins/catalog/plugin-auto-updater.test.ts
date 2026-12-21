@@ -16,7 +16,7 @@ afterEach(async () => {
 })
 
 async function tempRoot(): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), 'orca-plugin-auto-update-'))
+  const root = await mkdtemp(join(tmpdir(), 'loft-plugin-auto-update-'))
   roots.push(root)
   return root
 }

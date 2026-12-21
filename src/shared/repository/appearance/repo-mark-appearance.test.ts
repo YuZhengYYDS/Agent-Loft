@@ -14,7 +14,7 @@ const markOf = (
 describe('resolveRepoMarkAppearances', () => {
   it('gives projects without an icon distinct letters and real colors, oldest first', () => {
     const marks = resolveRepoMarkAppearances([
-      repo('orca-internal', 2),
+      repo('loft-internal', 2),
       repo('orca', 1),
       repo('ops', 3)
     ])
@@ -22,7 +22,7 @@ describe('resolveRepoMarkAppearances', () => {
       icon: { type: 'letters', text: 'OR' },
       color: '#8b5cf6'
     })
-    expect(markOf(marks, 'orca-internal', 2)).toEqual({
+    expect(markOf(marks, 'loft-internal', 2)).toEqual({
       icon: { type: 'letters', text: 'OI' },
       color: '#ec4899'
     })

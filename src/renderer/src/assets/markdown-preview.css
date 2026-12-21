@@ -740,11 +740,11 @@
 }
 
 .markdown-light .orca-hl {
-  color: var(--orca-hl-light);
+  color: var(--loft-hl-light);
 }
 
 .markdown-dark .orca-hl {
-  color: var(--orca-hl-dark);
+  color: var(--loft-hl-dark);
 }
 
 .markdown-preview table[data-preview-table-start] {

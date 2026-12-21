@@ -219,7 +219,7 @@ function pane(
         <NativeChatApprovalCard
           approval={{
             title: 'Allow Read?',
-            detail: '~/orca-lanes/worker-prompt-stall/plan.html',
+            detail: '~/loft-lanes/worker-prompt-stall/plan.html',
             options: [
               { label: 'Allow', send: 'allow' },
               { label: 'Deny', send: 'deny' }

@@ -72,7 +72,7 @@ function resolveBundledAotWorkerUrl(filename: string): URL | null {
   }
 }
 
-const LOADED = 'orca-hosted-worker-loaded'
+const LOADED = 'loft-hosted-worker-loaded'
 const control = parent
 const workers = new Map<number, Worker>()
 const ports = new Map<number, WorkerPort>()

@@ -26,7 +26,7 @@ function createNodeAppEnvironment(): AppEnvironment {
   const host = createNodeServiceEnvironment({
     getPath: resolveLoftdPath,
     getAppPath: () => resolveLoftdInstallRoot(),
-    getVersion: () => process.env.AGENT_LOFT_VERSION ?? '0.0.0-orcad',
+    getVersion: () => process.env.AGENT_LOFT_VERSION ?? '0.0.0-loftd',
     isPackaged: () => true,
     getCliLauncherPath: getLoftdCliLauncherPath
   })
@@ -41,7 +41,7 @@ export async function prepareLoftdSecretStore(
   userDataPath: string
 ): Promise<boolean> {
   if (!loftdSecretStore) {
-    throw new Error('loftd_secret_store_not_installed — call installOrcadHostAdapters() first')
+    throw new Error('loftd_secret_store_not_installed — call installLoftdHostAdapters() first')
   }
   return loftdSecretStore.prepare({ keyDir, userDataPath })
 }

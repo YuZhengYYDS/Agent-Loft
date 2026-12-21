@@ -24,7 +24,7 @@ export const PLUGIN_DECLARATIVE_POST_GLOBAL = '__orcaDeclarativePost'
 export const PLUGIN_DECLARATIVE_HOST_FILE = 'declarative-host.html'
 export const PLUGIN_DECLARATIVE_RUNTIME_FILE = 'agent-loft-runtime.mjs'
 /** Paths under this prefix are reserved for files Orca ships; plugin files there are never served. */
-export const PLUGIN_FRAME_RESERVED_SEGMENT = '__orca'
+export const PLUGIN_FRAME_RESERVED_SEGMENT = '__loft'
 
 const FRAME_KEY_PATTERN = /^[0-9a-f]{16}$/
 

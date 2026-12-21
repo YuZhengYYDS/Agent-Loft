@@ -100,7 +100,7 @@ describe.skipIf(process.platform === 'win32')('terminateSystemSsh', () => {
           id: 'proxy-target',
           label: 'proxy-target',
           source: 'manual',
-          host: 'orca-unreachable.invalid',
+          host: 'loft-unreachable.invalid',
           port: 22,
           username: 'orca',
           systemSshConnectionReuse: false,

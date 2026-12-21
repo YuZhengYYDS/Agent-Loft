@@ -21,7 +21,7 @@ describe.skipIf(BASHES.length === 0).each(BASH_CASES)('bash wrapper ready marker
   let home: string
 
   beforeEach(() => {
-    home = mkdtempSync(join(tmpdir(), 'orca-bash-ready-'))
+    home = mkdtempSync(join(tmpdir(), 'loft-bash-ready-'))
   })
 
   afterEach(() => {

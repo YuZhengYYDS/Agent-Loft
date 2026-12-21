@@ -36,7 +36,7 @@ export type ProfileStateStartupAuthorityOptions = Omit<
 }
 
 export class ProfileStateStartupAuthorityError extends Error {
-  readonly code = 'orcad-sqlite-authority-unsupported' as const
+  readonly code = 'loftd-sqlite-authority-unsupported' as const
 
   constructor() {
     super(
@@ -85,7 +85,7 @@ export async function createProfileStateStoreForStartup(
       onFailure:
         options.onPersistenceFailure ??
         ((error) =>
-          console.error('[persistence] Saving has stopped. Restart Orca before continuing.', error))
+          console.error('[persistence] Saving has stopped. Restart Agent Loft before continuing.', error))
     }
   )
   // Before any window or client hydrates sessions, or a fresh tab under `C:/` strands the old ones

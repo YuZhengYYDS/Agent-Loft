@@ -3,7 +3,7 @@
 /** `reboot`: the computer restarted, which ends even agents the terminal host keeps. */
 export const AGENT_SESSION_LOFT_STOP_CAUSES = ['update', 'quit', 'crash', 'reboot'] as const
 /** The row's presentation, so a client that re-words host rows it can't name passes it through. */
-export const AGENT_SESSION_LOFT_STOP_PRESENTATION = 'orca-stop'
+export const AGENT_SESSION_LOFT_STOP_PRESENTATION = 'loft-stop'
 export type AgentSessionLoftStopCause = (typeof AGENT_SESSION_LOFT_STOP_CAUSES)[number]
 export type AgentSessionLoftStop = { cause: AgentSessionLoftStopCause }
 

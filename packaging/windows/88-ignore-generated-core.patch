@@ -1,7 +1,8 @@
+diff --git a/src/shared/file-watch/watcher-ignore-dirs.ts b/src/shared/file-watch/watcher-ignore-dirs.ts
+index 06809df..e3f4ec2 100644
 --- a/src/shared/file-watch/watcher-ignore-dirs.ts
 +++ b/src/shared/file-watch/watcher-ignore-dirs.ts
-@@ -15,5 +15,6 @@
-   '.turbo',
+@@ -16,4 +16,5 @@ export const WATCHER_IGNORE_DIRS: string[] = [
    '.jj',
    '.pytest_cache',
 -  '.codegraph'

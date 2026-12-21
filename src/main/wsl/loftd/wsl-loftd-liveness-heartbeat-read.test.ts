@@ -62,7 +62,7 @@ function supervise(options: {
     readIdentity: async () => {
       // Production execs `wsl.exe -d`: into a stopped distro, that boots it.
       identityReads.push(1)
-      return { distroInstance: 'boot-1', orcad: 'orcad-1' }
+      return { distroInstance: 'boot-1', orcad: 'loftd-1' }
     },
     openWatch: async () => ({
       signal: 'ready',

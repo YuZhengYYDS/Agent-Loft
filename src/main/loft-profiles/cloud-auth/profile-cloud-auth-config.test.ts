@@ -15,7 +15,7 @@ const DEV_OVERRIDES = {
   LOFT_CLOUD_ALLOW_PLAINTEXT_SESSION: '1'
 }
 
-describe('Orca cloud auth config read from the installed app environment', () => {
+describe('Agent Loft cloud auth config read from the installed app environment', () => {
   afterEach(() => installFakeAppEnvironment())
 
   it('refuses dev auth, plaintext sessions and HTTP endpoints in a packaged host', () => {
@@ -25,14 +25,14 @@ describe('Orca cloud auth config read from the installed app environment', () =>
     expect(allowsPlaintextLoftCloudSession(DEV_OVERRIDES)).toBe(false)
     expect(getLoftCloudAuthConfig(DEV_OVERRIDES)).toEqual({
       configured: false,
-      setupMessage: 'Orca Cloud sign-in is not configured for this build.'
+      setupMessage: 'Agent Loft Cloud sign-in is not configured for this build.'
     })
     expect(getLoftPushGatewayUrl({ LOFT_PUSH_GATEWAY_URL: 'http://127.0.0.1:9000' })).toBe(
       'https://push.onorca.dev'
     )
     expect(getLoftCloudAuthConfig({})).toMatchObject({
       configured: true,
-      config: { apiBaseUrl: 'https://login.onorca.dev', clientId: 'orca-desktop' }
+      config: { apiBaseUrl: 'https://login.onorca.dev', clientId: 'loft-desktop' }
     })
   })
 
@@ -65,7 +65,7 @@ describe('Orca cloud auth config read from the installed app environment', () =>
       config: {
         apiBaseUrl: 'https://login.onorca.dev',
         authorizeEndpoint: 'https://login.onorca.dev/v1/desktop/auth/authorize',
-        clientId: 'orca-desktop'
+        clientId: 'loft-desktop'
       }
     })
   })

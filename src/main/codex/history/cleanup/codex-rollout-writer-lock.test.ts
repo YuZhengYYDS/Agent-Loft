@@ -29,7 +29,7 @@ afterEach(() => {
 })
 
 function makeTempHome(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-codex-lock-'))
+  const dir = mkdtempSync(join(tmpdir(), 'loft-codex-lock-'))
   tempDirs.push(dir)
   return dir
 }

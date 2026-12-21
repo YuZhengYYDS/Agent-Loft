@@ -44,7 +44,7 @@ function branchAt(index: number): string {
 
 function worktree(path: string, name: string, visible: boolean): DetectedWorktree {
   return {
-    id: `orca::${path}`,
+    id: `loft::${path}`,
     repoId: 'orca',
     path,
     displayName: name,
@@ -87,8 +87,8 @@ function seedWorktrees(
         longest && i === claude + agents
           ? LONG_PATH
           : i % 3 === 0
-            ? `/private/tmp/orca-rebase-${87957 + i}`
-            : `/private/tmp/claude-501/-Users-me-projects-orca/${slug}`
+            ? `/private/tmp/loft-rebase-${87957 + i}`
+            : `/private/tmp/claude-501/-Users-me-projects-loft/${slug}`
       rows.push(worktree(path, name, false))
     }
   }

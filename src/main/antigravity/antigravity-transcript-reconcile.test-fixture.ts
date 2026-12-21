@@ -87,7 +87,7 @@ export async function cleanupAntigravityReconcileHarnesses(): Promise<void> {
 }
 
 export async function setupAntigravityReconcileHarness(sessionId: string) {
-  const root = await mkdtemp(join(tmpdir(), 'orca-agy-reconcile-'))
+  const root = await mkdtemp(join(tmpdir(), 'loft-agy-reconcile-'))
   roots.push(root)
   const geminiHome = join(root, '.gemini')
   const logsDir = join(

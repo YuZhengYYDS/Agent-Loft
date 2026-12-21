@@ -63,7 +63,7 @@ export function createProcessHostDevRebuildPlugin(root = process.cwd()): Plugin 
   let packageFiles = new Set<string>()
   let cachedInputs: ReturnType<typeof processHostInputs> | undefined
   return {
-    name: 'orca-process-host-dev-rebuild',
+    name: 'loft-process-host-dev-rebuild',
     watchChange(id) {
       const file = resolve(id)
       if (packageFiles.has(file) || file === signalFile) {
@@ -84,7 +84,7 @@ export function createProcessHostDevRebuildPlugin(root = process.cwd()): Plugin 
       }
       // The installed bundler invalidates exact files; source creation needs a private watch signal.
       if (!signalDirectory) {
-        signalDirectory = mkdtempSync(join(tmpdir(), 'orca-process-host-watch-'))
+        signalDirectory = mkdtempSync(join(tmpdir(), 'loft-process-host-watch-'))
         signalFile = join(signalDirectory, 'source-directory-change')
         writeFileSync(signalFile, String(signalVersion))
       }

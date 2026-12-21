@@ -50,7 +50,7 @@ describe('folded mail conversation-routing performance contract', () => {
     const loftDispatch = mixed
       ? db.createDispatchContext({
           taskId: db.createTask({ runId: run.id, spec: 'orca work' }).id,
-          assigneeHandle: 'term_orca_worker',
+          assigneeHandle: 'term_loft_worker',
           creator: { kind: 'terminal', handle: COORDINATOR },
           maxDepth: Number.MAX_SAFE_INTEGER
         })
@@ -59,7 +59,7 @@ describe('folded mail conversation-routing performance contract', () => {
       const useLoft = mixed && index > 0
       return db.insertMessage({
         runId: run.id,
-        from: useLoft ? 'term_orca_worker' : 'term_connector_worker',
+        from: useLoft ? 'term_loft_worker' : 'term_connector_worker',
         to: mailboxHandle,
         subject: `report ${index}`,
         body: `body ${index}`,

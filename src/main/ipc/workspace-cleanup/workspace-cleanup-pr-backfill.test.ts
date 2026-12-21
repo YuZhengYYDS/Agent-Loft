@@ -48,7 +48,7 @@ function createRepoWithFeatureWorktree(): {
   worktree: Worktree
   headOid: string
 } {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), 'orca-cleanup-linked-pr-')))
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'loft-cleanup-linked-pr-')))
   tempDirs.push(root)
   const repoPath = join(root, 'repo')
   const checkoutPath = join(root, 'wt-feature')

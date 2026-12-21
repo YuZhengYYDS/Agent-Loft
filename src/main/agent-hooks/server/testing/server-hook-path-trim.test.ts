@@ -23,7 +23,7 @@ let root: string
 let server: AgentHookServer
 
 beforeEach(async () => {
-  root = mkdtempSync(join(tmpdir(), 'orca-hook-path-trim-'))
+  root = mkdtempSync(join(tmpdir(), 'loft-hook-path-trim-'))
   server = new AgentHookServer()
   await server.start({ env: 'production', userDataPath: join(root, 'orca') })
 })
@@ -211,7 +211,7 @@ describe('agent hook server main-path trim', () => {
 
   it('routes only live working events through the cached first-work rename handler', async () => {
     let settingsReads = 0
-    await agentHookServer.start({ env: 'production', userDataPath: join(root, 'orca-singleton') })
+    await agentHookServer.start({ env: 'production', userDataPath: join(root, 'loft-singleton') })
     const uninstall = installFirstWorkRenameHookSubscription(
       stubFirstWorkDeps(() => {
         settingsReads += 1

@@ -14,7 +14,7 @@ export type TextControlPastePayloadOwnership =
       exceededLimit: false
     }
   | {
-      action: 'claim-orca'
+      action: 'claim-loft'
       byteLength: number
       exceededLimit: true
     }
@@ -102,7 +102,7 @@ export function classifyTextControlPastePayloadOwnership(
   }
 
   return {
-    action: 'claim-orca',
+    action: 'claim-loft',
     byteLength: ownershipMeasurement.byteLength,
     exceededLimit: true
   }

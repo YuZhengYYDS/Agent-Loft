@@ -198,7 +198,7 @@ afterEach(() => {
   active = null
 })
 
-describe('prompts of a worker-woken turn with no Orca Cloud connection', () => {
+describe('prompts of a worker-woken turn with no Agent Loft Cloud connection', () => {
   it('reach a local bridge watch', () => {
     const r = (active = rig())
     const events = r.watch(true)

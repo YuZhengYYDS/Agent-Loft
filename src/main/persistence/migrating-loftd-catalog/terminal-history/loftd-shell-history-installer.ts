@@ -121,7 +121,7 @@ function installOne(install: LoftdShellHistoryInstall, key: string): void {
     }
   } catch (error) {
     // Pre-commit validation passed, so these received bytes were damaged afterward.
-    console.error(`[orcad-migration] dropped unreadable shell history ${key}:`, error)
+    console.error(`[loftd-migration] dropped unreadable shell history ${key}:`, error)
     removeReceived(path)
     return
   }

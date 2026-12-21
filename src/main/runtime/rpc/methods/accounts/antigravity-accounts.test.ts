@@ -128,17 +128,17 @@ async function accounts() {
   return { ...native, a: id('a'), b: id('b') }
 }
 
-it("selecting another host account lists the host agy catalog again and leaves Orca's homes fresh", async () => {
+it("selecting another host account lists the host agy catalog again and leaves Agent Loft's homes fresh", async () => {
   const host = await accounts()
   agy.set('host', host.service)
   const [hostAgy] = antigravityHostCatalogFingerprints()
   saveCatalog(hostAgy!)
-  saveCatalog('orca-home')
+  saveCatalog('loft-home')
   if ('stream' in select) {
     throw new Error('select streams')
   }
   await select.handler({ target: { runtime: 'host' }, accountId: host.b }, context)
-  expect([store.shouldRefresh(hostAgy!), store.shouldRefresh('orca-home')]).toEqual([true, false])
+  expect([store.shouldRefresh(hostAgy!), store.shouldRefresh('loft-home')]).toEqual([true, false])
 })
 
 it("selecting a WSL distro's account reads its agy login only as the switch needs", async () => {

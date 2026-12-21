@@ -54,7 +54,7 @@ function doctorRecipe(repoPath: string, recipeId: string): DoctorResult {
       ok: false,
       checks: [
         {
-          id: 'orca_yaml.exists',
+          id: 'loft_yaml.exists',
           status: 'fail',
           message: `No agent-loft.yaml found at ${yamlPath}`,
           remediation: 'Add environmentRecipes to the repo agent-loft.yaml.'
@@ -65,7 +65,7 @@ function doctorRecipe(repoPath: string, recipeId: string): DoctorResult {
 
   const hooks = parseLoftYaml(readTextFile(yamlPath))
   const parseCheck: EphemeralVmRecipeDoctorCheck = {
-    id: 'orca_yaml.parse',
+    id: 'loft_yaml.parse',
     status: hooks ? 'pass' : 'fail',
     message: hooks
       ? 'agent-loft.yaml parsed successfully.'

@@ -119,7 +119,7 @@ export async function publishLoftdRuntimeGraph(runtime: LoftRuntimeService): Pro
   publishHeadlessRuntimeGraph(runtime)
   // Only the runtime can identify running shells and install deferred migrated history.
   void runtime.installPendingLoftdMigrationShellHistory().catch((error: unknown) => {
-    console.error('[orcad-migration] installing pending shell history failed:', error)
+    console.error('[loftd-migration] installing pending shell history failed:', error)
   })
 }
 

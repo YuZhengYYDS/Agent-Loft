@@ -4,7 +4,7 @@ import { installMouseHistoryButtons } from './mouse-history-buttons'
 import { resolveWindowShortcutAction } from '../../../../shared/keybindings/window-shortcut-policy'
 
 describe('mouse history side buttons and Linux worktree history defaults', () => {
-  it('steps history on Orca surfaces, yields to embedded browser viewports, and disarms on drag-out or blur', () => {
+  it('steps history on Agent Loft surfaces, yields to embedded browser viewports, and disarms on drag-out or blur', () => {
     const navigated: ('back' | 'forward')[] = []
     const uninstall = installMouseHistoryButtons(window, (dir) => navigated.push(dir))
 

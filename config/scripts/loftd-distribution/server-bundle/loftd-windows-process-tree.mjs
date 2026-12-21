@@ -33,7 +33,7 @@ export function stageLoftdWindowsProcessTree(
   const defect = windowsProcessTreeAddonDefect(source, arch)
   if (defect !== null) {
     throw new Error(
-      `Orcad ${target} cannot stage the process reader at ${source}: ${defect}. On Windows, run: ` +
+      `Loftd ${target} cannot stage the process reader at ${source}: ${defect}. On Windows, run: ` +
         `node config/scripts/native-build/windows/build-windows-process-tree-addon.mjs --arch=${arch}`
     )
   }

@@ -53,7 +53,7 @@ describe('staging and discard preserve index authority', () => {
   let repo: string
 
   beforeEach(() => {
-    repo = mkdtempSync(path.join(tmpdir(), 'orca-real-git-'))
+    repo = mkdtempSync(path.join(tmpdir(), 'loft-real-git-'))
     gitInit(repo)
   })
 

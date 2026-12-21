@@ -64,7 +64,7 @@ afterEach(() => {
 })
 
 function profile(): string {
-  const root = mkdtempSync(join(tmpdir(), 'orca-attachment-custody-'))
+  const root = mkdtempSync(join(tmpdir(), 'loft-attachment-custody-'))
   roots.push(root)
   return root
 }

@@ -47,7 +47,7 @@ function candidate(change: Partial<BotShareCandidateSummary> = {}): BotShareCand
     bot: {
       schemaVersion: 1,
       name: 'Bot builder',
-      purpose: 'Builds and maintains Orca bots for the team.',
+      purpose: 'Builds and maintains Agent Loft bots for the team.',
       agentHint: 'claude',
       skills: [{ name: 'orca' }, { name: 'website' }],
       tools: [],
@@ -65,7 +65,7 @@ function candidate(change: Partial<BotShareCandidateSummary> = {}): BotShareCand
       skills: [
         {
           name: 'orca',
-          description: 'Drive Orca worktrees, terminals and the browser',
+          description: 'Drive Agent Loft worktrees, terminals and the browser',
           homePath: 'skills/orca'
         },
         {

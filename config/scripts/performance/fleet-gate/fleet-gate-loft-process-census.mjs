@@ -163,7 +163,7 @@ export class LinuxLoftCensus {
         continue
       }
       if (this.live(pid)?.start === start) {
-        throw new CensusUnsure(`Orca process ${String(pid)} is still running but no longer matches`)
+        throw new CensusUnsure(`Agent Loft process ${String(pid)} is still running but no longer matches`)
       }
       this.known.delete(pid)
     }

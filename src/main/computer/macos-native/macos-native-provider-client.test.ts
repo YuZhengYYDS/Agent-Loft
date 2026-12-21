@@ -33,7 +33,7 @@ type ConnectedHelperServer = {
 }
 
 async function connectToHelperServer(providerVersion: string): Promise<ConnectedHelperServer> {
-  const socketDirectory = mkdtempSync(join(tmpdir(), 'orca-computer-use-test-'))
+  const socketDirectory = mkdtempSync(join(tmpdir(), 'loft-computer-use-test-'))
   const socketPath = join(socketDirectory, 'provider.sock')
   const methods: string[] = []
   let peerSocket: net.Socket | null = null
@@ -80,7 +80,7 @@ async function connectToHelperServer(providerVersion: string): Promise<Connected
 
 // A connected client socket whose peer has already closed, so the next write fails with EPIPE.
 async function connectToClosedPeer(): Promise<StartedMacOSProviderSocket> {
-  const socketDirectory = mkdtempSync(join(tmpdir(), 'orca-computer-use-test-'))
+  const socketDirectory = mkdtempSync(join(tmpdir(), 'loft-computer-use-test-'))
   const socketPath = join(socketDirectory, 'provider.sock')
   const peerClosed = new Promise<void>((resolve) => {
     const server = net.createServer((peer) => {

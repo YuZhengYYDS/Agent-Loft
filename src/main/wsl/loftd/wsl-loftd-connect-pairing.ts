@@ -11,7 +11,7 @@ export class WslLoftdIdentityUnverifiedError extends Error {
       `Agent Loft couldn't confirm the server in ${distro} is this host's (${detail}). Nothing was ` +
         'changed. Try again in a moment.'
     )
-    this.name = 'WslOrcadIdentityUnverifiedError'
+    this.name = 'WslLoftdIdentityUnverifiedError'
   }
 }
 

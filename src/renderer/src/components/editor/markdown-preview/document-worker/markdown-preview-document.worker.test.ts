@@ -115,7 +115,7 @@ describe('markdown-preview-document.worker', () => {
     if (highlightedResponse.type === 'blocks') {
       const json = JSON.stringify(highlightedResponse.blocks)
       expect(json).toContain('orca-hl')
-      expect(json).toContain('--orca-hl-light:#0000ff;--orca-hl-dark:#569cd6')
+      expect(json).toContain('--loft-hl-light:#0000ff;--loft-hl-dark:#569cd6')
     }
     expect(fetchCalls).toBe(2)
 

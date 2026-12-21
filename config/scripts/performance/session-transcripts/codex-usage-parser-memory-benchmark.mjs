@@ -162,7 +162,7 @@ async function runComparison() {
     '--verify',
     `${argument('--baseline-ref', 'HEAD')}^{commit}`
   ]).trim()
-  const temporary = mkdtempSync(join(tmpdir(), 'orca-codex-parser-memory-'))
+  const temporary = mkdtempSync(join(tmpdir(), 'loft-codex-parser-memory-'))
   try {
     const sources = {}
     const bundles = {}

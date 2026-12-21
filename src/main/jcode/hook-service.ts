@@ -53,7 +53,7 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
       ...buildWindowsHookEnvironmentGuardLines(),
       // Drain pre_tool input before POST so jcode cannot block writing a payload larger than the pipe.
       `if "%JCODE_HOOK_EVENT%"=="pre_tool" ${WINDOWS_HOOK_STDIN_DRAIN_COMMAND}`,
-      `set "AGENT_LOFT_JCODE_PAYLOAD_FILE=%TEMP%\\orca-jcode-hook-%RANDOM%%RANDOM%.json"`,
+      `set "AGENT_LOFT_JCODE_PAYLOAD_FILE=%TEMP%\\loft-jcode-hook-%RANDOM%%RANDOM%.json"`,
       // Delayed expansion keeps JSON quotes and & out of cmd parsing.
       'setlocal EnableDelayedExpansion',
       `>"${payloadFile}" echo(!JCODE_HOOK_PAYLOAD!`,

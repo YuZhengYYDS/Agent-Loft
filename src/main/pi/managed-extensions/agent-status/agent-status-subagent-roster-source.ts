@@ -10,7 +10,7 @@ import {
 } from '../../../../shared/agent-status/contracts/agent-status-field-normalization'
 import { AGENT_SUBAGENT_ID_MAX_LENGTH } from '../../../../shared/agent-status/contracts/agent-status-subagent-snapshot'
 
-export const PI_NATIVE_CHAT_SUBAGENTS_STATUS_KEY = 'orca-subagents'
+export const PI_NATIVE_CHAT_SUBAGENTS_STATUS_KEY = 'loft-subagents'
 export const PI_CHILD_WORK_ROSTER_MAX_BYTES = 256 * 1024
 export const PI_CHILD_WORK_ROSTER_MAX_ENTRIES = 256
 export const PI_CHILD_WORK_COMMAND_ID_PREFIX = 'command:'
@@ -124,14 +124,14 @@ export function getPiSubagentSnapshotSourceLines(): string[] {
 // Pi replaces registrations/buses and reloads modules; globalThis retains run state. OMP/Prime retain their bus.
 export function getPiSubagentRosterSetupSourceLines(kind: PiAgentKind): string[] {
   return [
-    '  const piEventBus = (pi as { events?: { __orcaPiSubagents?: SubagentRoster; __orcaPiSubagentsHeard?: boolean; __orcaPiRunnerExitsHeard?: boolean; on?: (name: string, handler: (event: unknown) => void) => void } }).events',
+    '  const piEventBus = (pi as { events?: { __loftPiSubagents?: SubagentRoster; __loftPiSubagentsHeard?: boolean; __loftPiRunnerExitsHeard?: boolean; on?: (name: string, handler: (event: unknown) => void) => void } }).events',
     kind === 'pi'
-      ? '  const runStateHome: { __orcaPiSubagents?: SubagentRoster } | undefined = isOmpRuntime() ? piEventBus : (globalThis as { __orcaPiSubagents?: SubagentRoster })'
-      : '  const runStateHome: { __orcaPiSubagents?: SubagentRoster } | undefined = piEventBus',
+      ? '  const runStateHome: { __loftPiSubagents?: SubagentRoster } | undefined = isOmpRuntime() ? piEventBus : (globalThis as { __loftPiSubagents?: SubagentRoster })'
+      : '  const runStateHome: { __loftPiSubagents?: SubagentRoster } | undefined = piEventBus',
     // Adopt older in-process rosters with their existing subscriptions.
-    '  const busRoster = piEventBus?.__orcaPiSubagents',
-    '  const lifecycleState: SubagentRoster = busRoster ?? runStateHome?.__orcaPiSubagents ?? { active: new Set<string>(), waiting: false }',
-    '  if (runStateHome) runStateHome.__orcaPiSubagents = lifecycleState',
+    '  const busRoster = piEventBus?.__loftPiSubagents',
+    '  const lifecycleState: SubagentRoster = busRoster ?? runStateHome?.__loftPiSubagents ?? { active: new Set<string>(), waiting: false }',
+    '  if (runStateHome) runStateHome.__loftPiSubagents = lifecycleState',
     // Reload upgrades rosters created by older in-process builds.
     '  const subagentDetails = (lifecycleState.details ??= new Map<string, SubagentDetail>())',
     // A sibling may start the next run before this run settles; completion needs a per-run counter.
@@ -153,14 +153,14 @@ export function getPiSubagentRosterSetupSourceLines(kind: PiAgentKind): string[]
     '    nativeChatRosterChanged()',
     '  }',
     // Replaced Pi registrations lose their subscriptions; subscribe once per bus.
-    '  if (ownsPaneRoster && piEventBus?.on && !piEventBus.__orcaPiSubagentsHeard && !busRoster?.listener) {',
-    '    piEventBus.__orcaPiSubagentsHeard = true',
+    '  if (ownsPaneRoster && piEventBus?.on && !piEventBus.__loftPiSubagentsHeard && !busRoster?.listener) {',
+    '    piEventBus.__loftPiSubagentsHeard = true',
     "    piEventBus.on('task:subagent:lifecycle', (event: unknown) => lifecycleState.onEvent?.(event))",
     "    piEventBus.on('subagent:async-started', (event: unknown) => lifecycleState.onEvent?.(event, 'started'))",
     "    piEventBus.on('subagent:async-complete', (event: unknown) => lifecycleState.onEvent?.(event, 'completed'))",
     '  }',
-    '  if (ownsPaneRoster && piEventBus?.on && !piEventBus.__orcaPiRunnerExitsHeard && !busRoster?.runnerExitListener) {',
-    '    piEventBus.__orcaPiRunnerExitsHeard = true',
+    '  if (ownsPaneRoster && piEventBus?.on && !piEventBus.__loftPiRunnerExitsHeard && !busRoster?.runnerExitListener) {',
+    '    piEventBus.__loftPiRunnerExitsHeard = true',
     "    piEventBus.on('subagent:process-terminal', (event: unknown) => lifecycleState.onRunnerExit?.(event))",
     '  }'
   ]

@@ -12,8 +12,8 @@ const FRAME_STYLE = `body {
         margin: 0;
         padding: 12px;
         font: 13px system-ui, sans-serif;
-        color: var(--orca-foreground);
-        background: var(--orca-background);
+        color: var(--loft-foreground);
+        background: var(--loft-background);
       }`
 
 export function panel(input: PluginTemplateInput): PluginTemplate {

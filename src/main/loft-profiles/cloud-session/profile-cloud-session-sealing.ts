@@ -6,8 +6,8 @@ import {
 
 export class LoftCloudSessionStorageRefusedError extends Error {
   constructor(reason: string) {
-    super(`Orca can't save your sign-in on this host: ${reason}`)
-    this.name = 'OrcaCloudSessionStorageRefusedError'
+    super(`Agent Loft can't save your sign-in on this host: ${reason}`)
+    this.name = 'LoftCloudSessionStorageRefusedError'
   }
 }
 

@@ -51,7 +51,7 @@ describe('spawnWorkerThread heap limit', () => {
     const writer = spawnWorkerThread(ECHO_OR_EXHAUST, {
       eval: true,
       execArgv: [],
-      name: 'orca-journal-sql-writer'
+      name: 'loft-journal-sql-writer'
     })
     Object.defineProperty(process, 'type', { value: 'utility', configurable: true })
     const utility = spawnWorkerThread(ECHO_OR_EXHAUST, {
@@ -62,22 +62,22 @@ describe('spawnWorkerThread heap limit', () => {
     const heavyUtility = spawnWorkerThread(ECHO_OR_EXHAUST, {
       eval: true,
       execArgv: [],
-      name: 'orca-journal-sql-reader'
+      name: 'loft-journal-sql-reader'
     })
     const usageScanUtility = spawnWorkerThread(ECHO_OR_EXHAUST, {
       eval: true,
       execArgv: [],
-      name: 'orca-usage-scan'
+      name: 'loft-usage-scan'
     })
     const rewindUtility = spawnWorkerThread(ECHO_OR_EXHAUST, {
       eval: true,
       execArgv: [],
-      name: 'orca-claude-rewind-transcript'
+      name: 'loft-claude-rewind-transcript'
     })
     const utilityWriter = spawnWorkerThread(ECHO_OR_EXHAUST, {
       eval: true,
       execArgv: [],
-      name: 'orca-journal-sql-writer'
+      name: 'loft-journal-sql-writer'
     })
     Object.defineProperty(process, 'type', { value: undefined, configurable: true })
     const plain = spawnWorkerThread(ECHO_OR_EXHAUST, {

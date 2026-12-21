@@ -59,7 +59,7 @@ describe('agent hook token auth and argv isolation', () => {
     let received: { url: string; headers: IncomingHttpHeaders; body: string }[]
 
     beforeEach(async () => {
-      workDir = mkdtempSync(join(tmpdir(), 'orca-hook-argv-'))
+      workDir = mkdtempSync(join(tmpdir(), 'loft-hook-argv-'))
       received = []
       server = createServer((req, res) => {
         const chunks: Buffer[] = []
@@ -239,7 +239,7 @@ describe('agent hook token auth and argv isolation', () => {
           writeFileSync(argvLog, '')
           const before = received.length
           if (testCase.name === 'statusline') {
-            rmSync(join(workDir, 'orca-claude-statusline-last-pane-argv-test'), { force: true })
+            rmSync(join(workDir, 'loft-claude-statusline-last-pane-argv-test'), { force: true })
           }
           const runResult = await new Promise<{ code: number | null; stdout: string }>(
             (resolve) => {

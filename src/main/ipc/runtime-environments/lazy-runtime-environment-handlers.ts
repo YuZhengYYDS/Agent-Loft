@@ -100,7 +100,7 @@ export function registerLazyRuntimeEnvironmentHandlers(
   )
 
   registerLazyIpcHandleGroup(
-    ['runtimeEnvironments:deployOrcad', 'runtimeEnvironments:getOrcadStatus'],
+    ['runtimeEnvironments:deployLoftd', 'runtimeEnvironments:getLoftdStatus'],
     async (ipc) => {
       const { registerLoftdRuntimeLifecycleHandlers } =
         await import('./managed-loftd/loftd-runtime-lifecycle-handlers')
@@ -110,8 +110,8 @@ export function registerLazyRuntimeEnvironmentHandlers(
 
   registerLazyIpcHandleGroup(
     [
-      'runtimeEnvironments:convertSshHostToManagedOrcad',
-      'runtimeEnvironments:listPendingOrcadMigrations'
+      'runtimeEnvironments:convertSshHostToManagedLoftd',
+      'runtimeEnvironments:listPendingLoftdMigrations'
     ],
     async (ipc) => {
       const { registerLoftdRuntimeConversionHandlers } =
@@ -122,9 +122,9 @@ export function registerLazyRuntimeEnvironmentHandlers(
 
   registerLazyIpcHandleGroup(
     [
-      'runtimeEnvironments:previewOrcadDeltaMove',
-      'runtimeEnvironments:moveOrcadDelta',
-      'runtimeEnvironments:keepOrcadServerVersion'
+      'runtimeEnvironments:previewLoftdDeltaMove',
+      'runtimeEnvironments:moveLoftdDelta',
+      'runtimeEnvironments:keepLoftdServerVersion'
     ],
     async (ipc) => {
       const { registerLoftdDeltaMoveHandlers } =
@@ -133,7 +133,7 @@ export function registerLazyRuntimeEnvironmentHandlers(
     }
   )
 
-  registerLazyIpcHandleGroup(['runtimeEnvironments:allowOrcadMoveLeavingBehind'], async (ipc) => {
+  registerLazyIpcHandleGroup(['runtimeEnvironments:allowLoftdMoveLeavingBehind'], async (ipc) => {
     const { registerLoftdLeaveBehindHandlers } =
       await import('./managed-loftd/loftd-leave-behind-handlers')
     registerLoftdLeaveBehindHandlers(ipc)
@@ -143,14 +143,14 @@ export function registerLazyRuntimeEnvironmentHandlers(
   registerManagedServerActions(createLazyManagedServerActions(options))
   registerLazyIpcHandleGroup(
     [
-      'runtimeEnvironments:updateOrcad',
-      'runtimeEnvironments:rollbackOrcad',
-      'runtimeEnvironments:recoverOrcad',
-      'runtimeEnvironments:restartOrcad',
-      'runtimeEnvironments:reclaimOrcadStaleLock',
-      'runtimeEnvironments:stopOrcad',
-      'runtimeEnvironments:cancelOrcadStop',
-      'runtimeEnvironments:forgetOrcad'
+      'runtimeEnvironments:updateLoftd',
+      'runtimeEnvironments:rollbackLoftd',
+      'runtimeEnvironments:recoverLoftd',
+      'runtimeEnvironments:restartLoftd',
+      'runtimeEnvironments:reclaimLoftdStaleLock',
+      'runtimeEnvironments:stopLoftd',
+      'runtimeEnvironments:cancelLoftdStop',
+      'runtimeEnvironments:forgetLoftd'
     ],
     async (ipc) => {
       const [{ registerLoftdRuntimeMaintenanceHandlers }, { clearManagedServerNotes }] =

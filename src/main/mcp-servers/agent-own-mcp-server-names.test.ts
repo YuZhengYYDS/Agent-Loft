@@ -12,7 +12,7 @@ afterEach(() => {
 })
 
 describe('the server names an agent already uses', () => {
-  it('counts an entry Orca can’t carry, so a same-named server from Orca never merges into it', async () => {
+  it('counts an entry Agent Loft can’t carry, so a same-named server from Agent Loft never merges into it', async () => {
     const home = mkdtempSync(join(tmpdir(), 'agent-names-'))
     dirs.push(home)
     const codexHome = join(home, '.codex')

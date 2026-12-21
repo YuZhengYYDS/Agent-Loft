@@ -178,7 +178,7 @@ describe('an Antigravity chat open', () => {
   })
 
   it('persists poisoned provider session state across an AcpStructuredChildren restart', async () => {
-    const stateDirectory = await mkdtemp(join(tmpdir(), 'orca-poisoned-restart-'))
+    const stateDirectory = await mkdtemp(join(tmpdir(), 'loft-poisoned-restart-'))
     folders.push(stateDirectory)
     const sessionId = 'chat-poison-restart'
     const nativeId = 'earlier-session'

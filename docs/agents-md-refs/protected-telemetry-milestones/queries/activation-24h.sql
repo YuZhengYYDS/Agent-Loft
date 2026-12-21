@@ -91,9 +91,9 @@ SELECT
   round(100.0 * workspace_available_24h / nullIf(fresh_starters_complete_24h, 0), 1) AS workspace_available_pct,
   countIf(interaction_24h) AS first_interaction_24h,
   round(100.0 * first_interaction_24h / nullIf(fresh_starters_complete_24h, 0), 1) AS first_interaction_pct,
-  countIf(interaction_24h AND first_source IN ('orca_send', 'native_chat', 'mobile_chat')) AS first_interaction_attributed_24h,
+  countIf(interaction_24h AND first_source IN ('loft_send', 'native_chat', 'mobile_chat')) AS first_interaction_attributed_24h,
   countIf(interaction_24h AND first_source = 'unattributed_prompt') AS first_interaction_unattributed_24h,
-  countIf(interaction_24h AND first_source NOT IN ('orca_send', 'native_chat', 'mobile_chat', 'unattributed_prompt')) AS first_interaction_unknown_source_24h,
+  countIf(interaction_24h AND first_source NOT IN ('loft_send', 'native_chat', 'mobile_chat', 'unattributed_prompt')) AS first_interaction_unknown_source_24h,
   countIf(interaction_after_surface_24h) AS interaction_after_workspace_24h,
   countIf(install_cohort_mismatch) AS install_cohort_mismatch
 FROM per_install

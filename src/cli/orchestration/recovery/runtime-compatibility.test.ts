@@ -20,7 +20,7 @@ describe('resolvePackagedWindowsCompatibilityCommand', () => {
 
   it('accepts a POSIX orca-ide path', () => {
     vi.stubEnv('AGENT_LOFT_WINDOWS_PACKAGED_CLI_LAUNCHER', '1')
-    vi.stubEnv('AGENT_LOFT_CLI_COMMAND', '/opt/stably-orca/orca-ide')
+    vi.stubEnv('AGENT_LOFT_CLI_COMMAND', '/opt/stably-loft/orca-ide')
     expect(resolvePackagedWindowsCompatibilityCommand()).toBe('orca-ide')
   })
 
@@ -30,7 +30,7 @@ describe('resolvePackagedWindowsCompatibilityCommand', () => {
     expect(resolvePackagedWindowsCompatibilityCommand()).toBe('orca')
   })
 
-  it('still refuses anything that is not the Orca launcher', () => {
+  it('still refuses anything that is not the Agent Loft launcher', () => {
     vi.stubEnv('AGENT_LOFT_WINDOWS_PACKAGED_CLI_LAUNCHER', '1')
     vi.stubEnv('AGENT_LOFT_CLI_COMMAND', 'C:\\Tools\\orca-dev.exe')
     expect(() => resolvePackagedWindowsCompatibilityCommand()).toThrow(

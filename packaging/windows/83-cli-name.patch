@@ -1,3 +1,5 @@
+diff --git a/src/cli/orchestration/recovery/runtime-compatibility.ts b/src/cli/orchestration/recovery/runtime-compatibility.ts
+index 1656a3c..b6b66fb 100644
 --- a/src/cli/orchestration/recovery/runtime-compatibility.ts
 +++ b/src/cli/orchestration/recovery/runtime-compatibility.ts
 @@ -4,5 +4,6 @@ import {
@@ -8,7 +10,7 @@
 +  LEGACY_WINDOWS_PACKAGED_CLI_LAUNCHER_ENV
  } from '../../../shared/legacy/orca-persisted-names'
  
-@@ -90,5 +91,7 @@ export function isDevCliInvocation(): boolean {
+@@ -82,5 +83,7 @@ export function isDevCliInvocation(): boolean {
  // SSH/headless Node CLIs stay `orca`.
  export function resolveInvokedCliCommand(): string {
 -  if (process.platform === 'darwin') {

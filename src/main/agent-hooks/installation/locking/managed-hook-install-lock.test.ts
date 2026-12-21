@@ -48,7 +48,7 @@ vi.mock('node:fs/promises', async (importOriginal) => {
 })
 
 async function createTempHome(): Promise<string> {
-  const home = await mkdtemp(join(tmpdir(), 'orca-managed-hook-lock-'))
+  const home = await mkdtemp(join(tmpdir(), 'loft-managed-hook-lock-'))
   tempHomes.push(home)
   return home
 }

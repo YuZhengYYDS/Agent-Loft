@@ -55,7 +55,7 @@ describe('resolveWorkspaceCreationTarget', () => {
     id: 'github:stablyai/orca',
     displayName: 'orca',
     badgeColor: '#111111',
-    sourceRepoIds: ['repo-orca-local', 'repo-orca-remote', 'repo-orca-ssh'],
+    sourceRepoIds: ['repo-loft-local', 'repo-loft-remote', 'repo-orca-ssh'],
     createdAt: 1,
     updatedAt: 1
   }
@@ -69,12 +69,12 @@ describe('resolveWorkspaceCreationTarget', () => {
   }
 
   const localLoftRepo = makeRepo({
-    id: 'repo-orca-local',
+    id: 'repo-loft-local',
     path: '/Users/dev/orca',
     executionHostId: LOCAL_EXECUTION_HOST_ID
   })
   const remoteServerLoftRepo = makeRepo({
-    id: 'repo-orca-remote',
+    id: 'repo-loft-remote',
     path: '/home/dev/orca',
     executionHostId: REMOTE_SERVER_HOST
   })
@@ -94,14 +94,14 @@ describe('resolveWorkspaceCreationTarget', () => {
   const eligibleRepos = [localLoftRepo, remoteServerLoftRepo, remoteSshLoftRepo, localDocsRepo]
   const projectHostSetups = [
     makeSetup({
-      id: 'setup-orca-local',
+      id: 'setup-loft-local',
       projectId: projectLoft.id,
       hostId: LOCAL_EXECUTION_HOST_ID,
       repoId: localLoftRepo.id,
       path: localLoftRepo.path
     }),
     makeSetup({
-      id: 'setup-orca-remote',
+      id: 'setup-loft-remote',
       projectId: projectLoft.id,
       hostId: REMOTE_SERVER_HOST,
       repoId: remoteServerLoftRepo.id,
@@ -144,7 +144,7 @@ describe('resolveWorkspaceCreationTarget', () => {
     if (result.status === 'ready') {
       expect(result.target.hostId).toBe(REMOTE_SERVER_HOST)
       expect(result.target.repoId).toBe(remoteServerLoftRepo.id)
-      expect(result.target.projectHostSetupId).toBe('setup-orca-remote')
+      expect(result.target.projectHostSetupId).toBe('setup-loft-remote')
     }
   })
 
@@ -156,7 +156,7 @@ describe('resolveWorkspaceCreationTarget', () => {
       initialRepoId: localLoftRepo.id,
       projectId: projectLoft.id,
       hostId: LOCAL_EXECUTION_HOST_ID,
-      projectHostSetupId: 'setup-orca-local',
+      projectHostSetupId: 'setup-loft-local',
       projectHostSetupHostId: LOCAL_EXECUTION_HOST_ID,
       focusedHostScope: 'all',
       preferredHostId: REMOTE_SERVER_HOST,

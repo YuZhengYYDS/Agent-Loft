@@ -53,7 +53,7 @@ afterEach(() => {
 })
 
 function seedTuiPlugin(): { dir: string; entry: string; href: string } {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-opencode-hook-files-'))
+  const dir = mkdtempSync(join(tmpdir(), 'loft-opencode-hook-files-'))
   dirs.push(dir)
   const entry = join(dir, 'plugins', 'orca-opencode-status-tui', 'tui.js')
   mkdirSync(join(dir, 'plugins', 'orca-opencode-status-tui'), { recursive: true })

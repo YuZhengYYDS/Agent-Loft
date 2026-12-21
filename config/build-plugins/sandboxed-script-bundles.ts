@@ -65,7 +65,7 @@ async function bundleScript(
       lib: {
         entry: resolve(entry),
         formats: [format],
-        name: 'orcaBrowserExtensionScript',
+        name: 'loftBrowserExtensionScript',
         fileName: () => fileName
       },
       rollupOptions: { external: ['electron'], output: ONE_BYTE_UNMINIFIED_OUTPUT }
@@ -98,7 +98,7 @@ export function bundleBrowserExtensionContentScript(): Promise<BundledScript> {
 /** Independent builds prevent sandboxed scripts from acquiring shared main-process chunks. */
 export function createSandboxedScriptBundlesPlugin(): Plugin {
   return {
-    name: 'orca-sandboxed-script-bundles',
+    name: 'loft-sandboxed-script-bundles',
     async buildStart() {
       const scripts = [WORKER_SHIM, CONTENT_SCRIPT, ...GUEST_PRELOADS]
       const results = await Promise.all(

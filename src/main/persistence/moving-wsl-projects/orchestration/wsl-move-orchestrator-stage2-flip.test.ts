@@ -81,7 +81,7 @@ describe('the Stage 2 flip', () => {
   it.each([
     ['declined by a Remove or a release', { kind: 'parked', reason: 'declined' }],
     // Orca's own cancel parks as not-now with no answer; only the park keeps it.
-    ["parked not-now by Orca's own cancel", { kind: 'parked', reason: 'not-now', until: 1 }]
+    ["parked not-now by Agent Loft's own cancel", { kind: 'parked', reason: 'not-now', until: 1 }]
   ] as const)('never moves a distro %s, with no prompt answer', async (_name, state) => {
     // A new build is what frees other parked states.
     h.restartWith({ ...h.saved(state, null), appVersion: '1.0.0' })

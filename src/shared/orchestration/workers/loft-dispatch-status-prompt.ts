@@ -9,13 +9,13 @@ export { getLoftDispatchBriefPointerDispatchId }
 export const LOFT_DISPATCH_STATUS_PREAMBLE_PREFIX =
   'You are working inside Agent Loft, a multi-agent IDE.'
 const LEGACY_LOFT_DISPATCH_STATUS_PREAMBLE_PREFIX =
-  'You are working inside Orca, a multi-agent IDE.'
+  'You are working inside Agent Loft, a multi-agent IDE.'
 export const LOFT_DISPATCH_STATUS_TASK_MARKER = '=== TASK ==='
 // Type this lead: Claude follows pasted briefs only when user prose explicitly asks; bare pasted_content was refused (STA-8200).
 export const LOFT_DISPATCH_PROMPT_LEAD_LINE =
   'Please carry out this task from my Agent Loft coordinator by following the brief I pasted below.'
 const LEGACY_LOFT_DISPATCH_PROMPT_LEAD_LINE =
-  'Please carry out this task from my Orca coordinator by following the brief I pasted below.'
+  'Please carry out this task from my Agent Loft coordinator by following the brief I pasted below.'
 const LOFT_DISPATCH_STATUS_TASK_ID_MARKER = 'Your task ID is:'
 // Real task markers follow 4KB+ preambles; scan beyond the one-line preview budget to reach the body.
 const LOFT_DISPATCH_STATUS_SOURCE_SCAN_LIMIT = 24_576

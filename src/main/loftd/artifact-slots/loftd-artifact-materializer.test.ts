@@ -111,14 +111,14 @@ function commonContents(filename: string): string {
   if (filename === ORCAD_MOBILE_WEB_MANIFEST) {
     return JSON.stringify({ assets: [{ path: 'index.html' }] })
   }
-  return filename === 'loftd.js' ? 'orcad-entry' : filename
+  return filename === 'loftd.js' ? 'loftd-entry' : filename
 }
 
 function createTemplate(target: NodeRuntimeTarget = TARGET): {
   templateDir: string
   cacheRoot: string
 } {
-  const root = mkdtempSync(join(tmpdir(), 'orcad-artifact-template-'))
+  const root = mkdtempSync(join(tmpdir(), 'loftd-artifact-template-'))
   temporaryDirs.push(root)
   const templateDir = join(root, 'template')
   const cacheRoot = join(root, 'cache')
@@ -161,7 +161,7 @@ function rewriteManifest(
   write(manifestPath, JSON.stringify(manifest))
 }
 
-describe('assembleOrcadArtifact', () => {
+describe('assembleLoftdArtifact', () => {
   it.skipIf(process.platform === 'win32')(
     'restores executable modes from a template copied without them',
     async () => {
@@ -277,7 +277,7 @@ describe('assembleOrcadArtifact', () => {
   })
 })
 
-describe('assembleOrcadArtifact verification record', () => {
+describe('assembleLoftdArtifact verification record', () => {
   // Move the clock beyond fixture writes so signatures count as settled.
   const later = (): number => Date.now() + 60_000
 
@@ -306,7 +306,7 @@ describe('assembleOrcadArtifact verification record', () => {
     const fixture = createTemplate()
     await assembleUntilSlotRecorded(fixture)
     const templateEntry = join(fixture.templateDir, 'loftd.js')
-    writeFileSync(templateEntry, 'orcad-ENTRY')
+    writeFileSync(templateEntry, 'loftd-ENTRY')
 
     await expect(
       assembleLoftdArtifact({
@@ -338,7 +338,7 @@ describe('assembleOrcadArtifact verification record', () => {
   it('repairs a recorded slot whose file was rewritten in place at the same size', async () => {
     const fixture = createTemplate()
     const slot = await assembleUntilSlotRecorded(fixture)
-    writeFileSync(join(slot, 'loftd.js'), 'orcad-ENTRY')
+    writeFileSync(join(slot, 'loftd.js'), 'loftd-ENTRY')
 
     const repaired = await assembleLoftdArtifact({
       ...fixture,
@@ -347,7 +347,7 @@ describe('assembleOrcadArtifact verification record', () => {
       trustVerificationRecord: true
     })
     expect(repaired).toBe(`${slot}.repair-1`)
-    expect(readFileSync(join(repaired, 'loftd.js'), 'utf8')).toBe('orcad-entry')
+    expect(readFileSync(join(repaired, 'loftd.js'), 'utf8')).toBe('loftd-entry')
   })
 
   it.skipIf(process.platform === 'win32')(
@@ -355,7 +355,7 @@ describe('assembleOrcadArtifact verification record', () => {
     async () => {
       const fixture = createTemplate()
       const regularFile = join(fixture.templateDir, 'loftd.js')
-      const linkPath = join(dirname(fixture.templateDir), 'orcad-link.js')
+      const linkPath = join(dirname(fixture.templateDir), 'loftd-link.js')
       symlinkSync(regularFile, linkPath)
 
       expect((await fileSignature(regularFile, later()))?.settled).toBe(true)
@@ -374,21 +374,21 @@ describe('assembleOrcadArtifact verification record', () => {
       ).toBe(false)
 
       const decoy = join(dirname(fixture.templateDir), 'decoy.js')
-      writeFileSync(decoy, 'orcad-DECOY')
+      writeFileSync(decoy, 'loftd-DECOY')
       unlinkSync(join(first, 'loftd.js'))
       symlinkSync(decoy, join(first, 'loftd.js'))
 
       const repaired = await assembleLoftdArtifact({ ...fixture, target: TARGET, now: later })
       expect(repaired).toBe(`${first}.repair-1`)
-      expect(readFileSync(join(repaired, 'loftd.js'), 'utf8')).toBe('orcad-entry')
+      expect(readFileSync(join(repaired, 'loftd.js'), 'utf8')).toBe('loftd-entry')
 
       // Settle the repaired slot in process memory, then rewrite in place at the same size.
       expect(await assembleLoftdArtifact({ ...fixture, target: TARGET, now: later })).toBe(repaired)
-      writeFileSync(join(repaired, 'loftd.js'), 'orcad-ENTRY')
+      writeFileSync(join(repaired, 'loftd.js'), 'loftd-ENTRY')
 
       const repairedAgain = await assembleLoftdArtifact({ ...fixture, target: TARGET, now: later })
       expect(repairedAgain).toBe(`${first}.repair-2`)
-      expect(readFileSync(join(repairedAgain, 'loftd.js'), 'utf8')).toBe('orcad-entry')
+      expect(readFileSync(join(repairedAgain, 'loftd.js'), 'utf8')).toBe('loftd-entry')
     }
   )
 
@@ -436,7 +436,7 @@ describe('assembleOrcadArtifact verification record', () => {
   )
 })
 
-describe('materializeOrcadArtifact cancellation', () => {
+describe('materializeLoftdArtifact cancellation', () => {
   it('detaches a cancelled caller without cancelling the shared cache fill', async () => {
     const fixture = createTemplate()
     const first = new AbortController()
@@ -445,7 +445,7 @@ describe('materializeOrcadArtifact cancellation', () => {
     first.abort(new Error('first cancelled'))
     await expect(one).rejects.toThrow('first cancelled')
     const artifact = await two
-    expect(readFileSync(join(artifact, 'loftd.js'), 'utf8')).toBe('orcad-entry')
+    expect(readFileSync(join(artifact, 'loftd.js'), 'utf8')).toBe('loftd-entry')
   })
 })
 
@@ -505,7 +505,7 @@ describe('packaged template lookup', () => {
     expect(getLoftdTemplateCandidates()[0]).toBe(join(resourcesDir, 'orcad-template'))
     const artifact = await materializeLoftdArtifact(TARGET)
     expect(dirname(dirname(artifact))).toBe(join(userData, 'orcad-artifacts'))
-    expect(readFileSync(join(artifact, 'loftd.js'), 'utf8')).toBe('orcad-entry')
+    expect(readFileSync(join(artifact, 'loftd.js'), 'utf8')).toBe('loftd-entry')
   })
 
   it('materializes schemaVersion 5 deduplicated common files and darwin ripgrep from Resources/', async () => {

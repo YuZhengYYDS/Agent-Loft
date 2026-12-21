@@ -77,10 +77,10 @@ const LOFTD_BUILD_MODE =
 
 export const LOFTD_COMMONJS_MODULE_OPTIONS = {
   banner: {
-    js: 'var __orcadModuleUrl = require("node:url").pathToFileURL(__filename).href;'
+    js: 'var __loftdModuleUrl = require("node:url").pathToFileURL(__filename).href;'
   },
   define: {
-    'import.meta.url': '__orcadModuleUrl',
+    'import.meta.url': '__loftdModuleUrl',
     'import.meta.env.MODE': JSON.stringify(LOFTD_BUILD_MODE),
     // Slot-only natives (the registry binding) fail closed instead of searching parent node_modules.
     'process.env.AGENT_LOFT_LOFTD_SLOT_BUNDLE': JSON.stringify('1'),

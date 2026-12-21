@@ -41,7 +41,7 @@ function writeProfileSettings(settings: Record<string, unknown>): void {
 
 describe('loading a corrupt workspace directory history (#14016)', () => {
   beforeEach(() => {
-    testState.dir = mkdtempSync(join(tmpdir(), 'orca-workspace-history-'))
+    testState.dir = mkdtempSync(join(tmpdir(), 'loft-workspace-history-'))
   })
 
   afterEach(async () => {
@@ -67,16 +67,16 @@ describe('loading a corrupt workspace directory history (#14016)', () => {
 
   it('keeps the repaired workspace directory spelling in the cleaned history', async () => {
     writeProfileSettings({
-      workspaceDir: '  /srv/orca-workspaces',
+      workspaceDir: '  /srv/loft-workspaces',
       nestWorkspaces: false,
       workspaceDirHistory: corruptHistory
     })
     const settings = (await createStore()).getSettings()
 
-    expect(settings.workspaceDir).toBe('/srv/orca-workspaces')
+    expect(settings.workspaceDir).toBe('/srv/loft-workspaces')
     expect(settings.workspaceDirHistory).toEqual([
       validLayout,
-      { path: '  /srv/orca-workspaces', nestWorkspaces: false }
+      { path: '  /srv/loft-workspaces', nestWorkspaces: false }
     ])
   })
 })

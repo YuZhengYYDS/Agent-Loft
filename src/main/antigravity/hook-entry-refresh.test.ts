@@ -68,7 +68,7 @@ afterEach(() => {
 })
 
 describe('Antigravity startup hook refresh', () => {
-  it('refreshes an existing script without writing config that has no Orca commands', async () => {
+  it('refreshes an existing script without writing config that has no Agent Loft commands', async () => {
     seed('{ "agent-loft-status": { "Stop": [{"command":"echo user"}] }, "other": 1 }\n')
     const scriptPath = join(
       home.dir,
@@ -146,7 +146,7 @@ describe('Antigravity startup hook refresh', () => {
     })
 
     await expect(new AntigravityHookService().refreshManagedScripts()).rejects.toThrow(
-      'changed while Orca was updating it'
+      'changed while Agent Loft was updating it'
     )
 
     expect(readFileSync(configPath(), 'utf8')).toBe('{ "user saved": "newer configuration" }\n')
@@ -189,7 +189,7 @@ describe('Antigravity startup hook refresh', () => {
     Object.defineProperty(process, 'platform', { configurable: true, value: 'win32' })
     try {
       const service = new AntigravityHookService()
-      service.setWindowsRuntimePathProvider(async () => 'C:\\Orca\\Orca.exe')
+      service.setWindowsRuntimePathProvider(async () => 'C:\\Loft\\Orca.exe')
       expect((await service.install()).state).toBe('installed')
 
       const installed = JSON.parse(readFileSync(configPath(), 'utf8'))
@@ -485,7 +485,7 @@ describe('Antigravity startup hook refresh', () => {
     Object.defineProperty(process, 'platform', { configurable: true, value: 'win32' })
     try {
       const service = new AntigravityHookService()
-      service.setWindowsRuntimePathProvider(async () => 'C:\\Orca\\Orca.exe')
+      service.setWindowsRuntimePathProvider(async () => 'C:\\Loft\\Orca.exe')
       expect((await service.install()).state).toBe('installed')
       const current = JSON.parse(readFileSync(configPath(), 'utf8'))[BUNDLE]
       const preCmd = JSON.stringify(current.PreInvocation[0].command)
@@ -733,7 +733,7 @@ describe('Antigravity startup hook refresh', () => {
     Object.defineProperty(process, 'platform', { configurable: true, value: 'win32' })
     try {
       const service = new AntigravityHookService()
-      const runtimeProvider = vi.fn(async () => 'C:\\Orca\\Orca.exe')
+      const runtimeProvider = vi.fn(async () => 'C:\\Loft\\Orca.exe')
       service.setWindowsRuntimePathProvider(runtimeProvider)
       const barePreTool = 'C:/Users/alice/.orca/agent-hooks/antigravity-pre-tool-use.cmd'
       const bareStop = 'C:/Users/alice/.orca/agent-hooks/antigravity-stop.cmd'

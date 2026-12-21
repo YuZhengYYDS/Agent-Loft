@@ -126,7 +126,7 @@ async function openAntigravityRpcHarness(options: HarnessOptions) {
     AGY_HOST_SELECTION.note({ selectedAccountId: null, accounts: [] })
   }
 
-  const appDataDir = await mkdtemp(join(tmpdir(), 'orca-agy-auth-busy-'))
+  const appDataDir = await mkdtemp(join(tmpdir(), 'loft-agy-auth-busy-'))
   disposals.push(() => rm(appDataDir, { recursive: true, force: true }))
 
   const spec = {

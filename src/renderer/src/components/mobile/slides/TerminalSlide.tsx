@@ -11,7 +11,7 @@ const TRANSCRIPT = {
   readTool: 'Read',
   editTool: 'Edit',
   bashTool: 'Bash',
-  editedFile: 'mobile/orca-mobile-sidebar-mock-v3.html',
+  editedFile: 'mobile/loft-mobile-sidebar-mock-v3.html',
   readOutput: '⎿ Read 2103 lines',
   editOutput: '⎿ Replaced pair-scan slide with terminal session',
   testCommand: 'pnpm test --filter mobile',

@@ -43,7 +43,7 @@ const CANDIDATE: StagedLoftdCandidate = {
 
 /** A server on 1.4.300 that is offered 1.4.301, with the real terminal gate and a real intent file. */
 async function makeServer(overrides: Partial<LoftdRemoteUpdaterSetupOptions> = {}) {
-  const userDataPath = await mkdtemp(join(tmpdir(), 'orcad-updater-'))
+  const userDataPath = await mkdtemp(join(tmpdir(), 'loftd-updater-'))
   cleanups.push(() => rm(userDataPath, { recursive: true, force: true }))
   const admission = new TerminalUpdateAdmission(async () => [])
   bindLoftdStopTerminalAdmission(admission)
@@ -621,7 +621,7 @@ describe('operation ownership', () => {
     'host shutdown ends a blocked install probe and its child before it returns',
     async () => {
       // The probe runs `sh` from PATH; this one starts a child and never answers.
-      const bin = await mkdtemp(join(tmpdir(), 'orcad-probe-bin-'))
+      const bin = await mkdtemp(join(tmpdir(), 'loftd-probe-bin-'))
       cleanups.push(() => rm(bin, { recursive: true, force: true }))
       const pids = join(bin, 'pids')
       // The pid file is named through the environment, so no path is spliced into the script.

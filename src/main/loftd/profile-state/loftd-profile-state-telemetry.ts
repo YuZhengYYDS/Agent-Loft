@@ -9,7 +9,7 @@ export function formatLoftdProfileStateAuthoritySelected(
   selection: LoftdProfileStateAuthoritySelection
 ): string {
   // Select fields explicitly so structural typing cannot leak extra runtime data.
-  return `[orcad-telemetry] ${JSON.stringify({
+  return `[loftd-telemetry] ${JSON.stringify({
     event: 'profile_state_authority_selected',
     backend: selection.backend,
     classification: selection.classification,

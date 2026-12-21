@@ -622,7 +622,7 @@ describe('TelegramBridge', () => {
       paneKey: 'pane-1',
       prompt: {
         kind: 'approval',
-        promptId: 'prompt-orca',
+        promptId: 'prompt-loft',
         tool: 'bash',
         summary: 'SECRET_TOKEN_CMD',
         raisedBy: 'orca',
@@ -632,7 +632,7 @@ describe('TelegramBridge', () => {
     await vi.waitFor(() => {
       expect(
         fake.recordedCalls.some(
-          (c) => c.method === 'sendMessage' && c.body.text === 'Needs attention in Orca.'
+          (c) => c.method === 'sendMessage' && c.body.text === 'Needs attention in Agent Loft.'
         )
       ).toBe(true)
     })

@@ -12,11 +12,11 @@ export const LOFTD_MIGRATION_DESTINATION_UNSUPPORTED = 'loftd_migration_destinat
 
 /** Refuse older destinations that would silently strip extra agent arguments. */
 export const LOFTD_MIGRATION_DESTINATION_EXTRA_AGENT_ARGS_UNSUPPORTED =
-  'loftd_migration_destination_extra_agent_args_unsupported:Update Orca on this host to use extra arguments.'
+  'loftd_migration_destination_extra_agent_args_unsupported:Update Agent Loft on this host to use extra arguments.'
 
 /** Unsupported source kinds are refused before any staging request. */
 export const LOFTD_MIGRATION_DESTINATION_SOURCE_KIND_UNSUPPORTED =
-  'loftd_migration_destination_source_kind_unsupported:Update Orca on this host to move this project to it.'
+  'loftd_migration_destination_source_kind_unsupported:Update Agent Loft on this host to move this project to it.'
 
 export type CatalogRequestOptions = {
   signal?: AbortSignal

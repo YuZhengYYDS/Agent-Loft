@@ -164,7 +164,7 @@ export function dropLoftdTerminalRestoreHintsForWorktrees(
   try {
     store.dropForWorktrees(matchesWorktreeId, Date.now())
   } catch (error) {
-    console.warn('[orcad-migration] dropping terminal restore hints failed:', error)
+    console.warn('[loftd-migration] dropping terminal restore hints failed:', error)
   }
 }
 
@@ -191,6 +191,6 @@ function readStoreDocument(path: string): TerminalRestoreHintStoreDocument {
   } catch {
     // Corrupt hints only lose old cwd restoration.
   }
-  console.warn('[orcad-migration] ignoring an unreadable terminal restore hint store')
+  console.warn('[loftd-migration] ignoring an unreadable terminal restore hint store')
   return emptyDocument()
 }

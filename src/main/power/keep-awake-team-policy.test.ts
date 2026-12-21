@@ -8,7 +8,7 @@ import {
 import { AgentAwakeService } from './agent-awake-service'
 import { isKeepAwakeBlockedByTeam } from './keep-awake-team-policy'
 
-const ROOT = '/orca-keep-awake-policy-test'
+const ROOT = '/loft-keep-awake-policy-test'
 
 function setTeamKeepAwakeFlag(allowed: boolean | undefined): void {
   const cloud = {

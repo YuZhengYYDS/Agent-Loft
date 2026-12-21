@@ -17,7 +17,7 @@ const FORBIDDEN_CLOUD_OR_STALE_PATTERNS: ReadonlyArray<readonly [string, RegExp]
   ['legacy onorca.dev URL', /onorca\.dev/i],
   ['legacy github.com/stablyai/orca URL', /github\.com\/stablyai\/orca/i],
   ['PropelAuth cloud auth', /PropelAuth/i],
-  ['Orca Cloud / Agent Loft Cloud', /\b(?:Orca|Agent Loft) Cloud\b/i],
+  ['Agent Loft Cloud / Agent Loft Cloud', /\b(?:Orca|Agent Loft) Cloud\b/i],
   ['disabled plugin catalog CLI', /\bplugin catalog\b/i],
   ['disabled plugin update CLI', /\bplugin update\b/i],
   ['disabled artifacts share CLI', /\bartifacts share\b/i],

@@ -27,7 +27,7 @@ export function renderLoftAccountSettingsSection(
   const serverName = getSettingsHostServerName(model, t)
   return model.showDesktopOnlySettings ? (
     <SettingsSection
-      id="orca-account"
+      id="loft-account"
       title={t('auto.components.settings.orcaAccount.title', 'Cloud account (disabled)')}
       description={
         serverName === null
@@ -41,9 +41,9 @@ export function renderLoftAccountSettingsSection(
               { host: serverName }
             )
       }
-      searchEntries={navigation.getSectionSearchEntries('orca-account')}
+      searchEntries={navigation.getSectionSearchEntries('loft-account')}
     >
-      {!view.isSectionMounted('orca-account') ? null : !model.settingsHostScope.available ? (
+      {!view.isSectionMounted('loft-account') ? null : !model.settingsHostScope.available ? (
         <SettingsHostScopeUnavailableNotice />
       ) : (
         <SettingsGroup bodyClassName="py-4">

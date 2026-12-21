@@ -21,7 +21,7 @@ export function connectorOfferOpenLine(
   kind: ConnectorOfferCardKind = {}
 ): string {
   if (offer.signIn || offer.source === 'webhook') {
-    return 'Open Agent Loft to sign in to Orca Cloud.'
+    return 'Open Agent Loft to sign in to Agent Loft Cloud.'
   }
   if (offer.source === 'google' && kind.googleAnotherAccount) {
     return 'Open Agent Loft to add another Google account.'

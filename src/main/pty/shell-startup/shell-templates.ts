@@ -8,8 +8,8 @@ import {
 
 export const ZSH_WRAPPER_DIR_MARKER_FILE = '.agent-loft-shell-wrapper'
 
-export const ZSH_WRAPPER_DIR_MARKER_CONTENT = `# Orca-generated zsh startup wrapper directory.
-# Its presence is how Orca recognises its own wrapper dir instead of treating it
+export const ZSH_WRAPPER_DIR_MARKER_CONTENT = `# Loft-generated zsh startup wrapper directory.
+# Its presence is how Agent Loft recognises its own wrapper dir instead of treating it
 # as the user's ZDOTDIR. Do not edit; the whole directory is regenerated.
 `
 

@@ -20,9 +20,9 @@ export const PET_IPC_CHANNELS = [
 ] as const
 
 export const LOFT_UNINSTALL_IPC_CHANNELS = [
-  'orcaUninstall:getPlan',
-  'orcaUninstall:runStep',
-  'orcaUninstall:finish'
+  'loftUninstall:getPlan',
+  'loftUninstall:runStep',
+  'loftUninstall:finish'
 ] as const
 
 export const BITBUCKET_IPC_CHANNELS = [

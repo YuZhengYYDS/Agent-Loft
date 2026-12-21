@@ -37,7 +37,7 @@ vi.mock('../rpc/server/pairing/wsl-loftd-runtime-children', () => ({
 }))
 
 // The relaying desktop names its installation from userData when it syncs delegated devices.
-const userData = mkdtempSync(join(tmpdir(), 'orca-relayed-lanes-app-'))
+const userData = mkdtempSync(join(tmpdir(), 'loft-relayed-lanes-app-'))
 setAppEnvironment({
   getPath: () => userData,
   getAppPath: () => userData,
@@ -93,7 +93,7 @@ describe('relayed binary lanes: client -> desktop -> WSL host', () => {
   async function startServer() {
     const server = new LoftRuntimeRpcServer({
       runtime: new LoftRuntimeService(),
-      userDataPath: mkdtempSync(join(tmpdir(), 'orca-relayed-lanes-')),
+      userDataPath: mkdtempSync(join(tmpdir(), 'loft-relayed-lanes-')),
       methods: [
         ...STATUS_METHODS,
         ...PAIRING_METHODS,

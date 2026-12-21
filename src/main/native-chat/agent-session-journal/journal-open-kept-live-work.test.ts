@@ -16,7 +16,7 @@ afterEach(async () => {
 })
 
 async function reopenedTaskState(keptWriter: boolean): Promise<string | undefined> {
-  const root = await mkdtemp(join(tmpdir(), 'orca-kept-live-work-'))
+  const root = await mkdtemp(join(tmpdir(), 'loft-kept-live-work-'))
   roots.push(root)
   const options = {
     identity: {

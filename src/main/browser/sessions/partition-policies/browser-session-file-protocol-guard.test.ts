@@ -16,7 +16,7 @@ afterEach(async () => {
 
 describe('browser-session-file-protocol-guard', () => {
   it('allows direct top-level file navigations and same-directory subresources while blocking cross-directory reads, symlinks, and fetch/XHR', async () => {
-    tempRoot = await mkdtemp(join(tmpdir(), 'orca-file-guard-'))
+    tempRoot = await mkdtemp(join(tmpdir(), 'loft-file-guard-'))
     const previewDir = join(tempRoot, 'preview')
     const nestedDir = join(previewDir, 'assets')
     const secretDir = join(tempRoot, 'secret')
@@ -129,7 +129,7 @@ describe('browser-session-file-protocol-guard', () => {
   })
 
   it('scopes a directory page to that directory and allows names that start with two dots', async () => {
-    tempRoot = await mkdtemp(join(tmpdir(), 'orca-file-guard-'))
+    tempRoot = await mkdtemp(join(tmpdir(), 'loft-file-guard-'))
     const previewDir = join(tempRoot, 'preview')
     await mkdir(previewDir, { recursive: true })
     const dottedPath = join(previewDir, '..foo.css')

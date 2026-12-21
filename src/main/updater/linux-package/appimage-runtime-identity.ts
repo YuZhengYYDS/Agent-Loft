@@ -94,7 +94,7 @@ function hasAppImagePackageEvidence(runtimeRoot: string, resourcesPath: string):
       typeof marker === 'object' &&
       marker !== null &&
       'name' in marker &&
-      marker.name === 'orca-compiled-output' &&
+      marker.name === 'loft-compiled-output' &&
       'type' in marker &&
       marker.type === 'commonjs'
     )

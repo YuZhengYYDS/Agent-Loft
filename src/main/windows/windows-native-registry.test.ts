@@ -82,7 +82,7 @@ afterEach(() => {
 })
 
 function loadRegistryPackageWithSeededAddon(addonExports: unknown): WindowsNativeRegistryModule {
-  const packageDir = mkdtempSync(join(tmpdir(), 'orca-win-reg-contract-'))
+  const packageDir = mkdtempSync(join(tmpdir(), 'loft-win-reg-contract-'))
   tempDirs.push(packageDir)
   copyFileSync(join(repoRoot, 'native/windows-registry/index.js'), join(packageDir, 'index.js'))
   const addonDir = join(packageDir, 'build', 'Release')
@@ -110,7 +110,7 @@ describe('windows native registry addon error contract', () => {
   it.runIf(builtRegistry.status !== 'skip')('returns null only for an absent key', () => {
     const registry = requireBuiltRegistry()
     expect(
-      registry.getRegistryKey(registry.HK.LM, 'SOFTWARE\\OrcaAbsentKeyForContractTest\\Nope')
+      registry.getRegistryKey(registry.HK.LM, 'SOFTWARE\\LoftAbsentKeyForContractTest\\Nope')
     ).toBeNull()
   })
 
@@ -167,7 +167,7 @@ describe('windows native registry addon error contract', () => {
       await import('../../../config/scripts/native-build/windows/windows-pe-image-fixture.mjs')
 
     const makePackageWithBinary = (bytes: Buffer): string => {
-      const packageDir = mkdtempSync(join(tmpdir(), 'orca-win-reg-bin-'))
+      const packageDir = mkdtempSync(join(tmpdir(), 'loft-win-reg-bin-'))
       tempDirs.push(packageDir)
       const releaseDir = join(packageDir, 'build', 'Release')
       mkdirSync(releaseDir, { recursive: true })
@@ -207,7 +207,7 @@ describe('windows native registry addon error contract', () => {
       assertWindowsRegistryAddonBinary({ packageDir: preFailClosedDir, platform: 'linux' })
     ).not.toThrow()
 
-    const resourcesDir = mkdtempSync(join(tmpdir(), 'orca-win-reg-pkg-'))
+    const resourcesDir = mkdtempSync(join(tmpdir(), 'loft-win-reg-pkg-'))
     tempDirs.push(resourcesDir)
     const packagedReleaseDir = join(
       resourcesDir,

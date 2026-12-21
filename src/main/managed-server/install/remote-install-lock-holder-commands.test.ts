@@ -44,7 +44,7 @@ afterEach(() => {
 })
 
 function lockOwnedBy(token: string): string {
-  const root = mkdtempSync(join(tmpdir(), 'orca-lock-holder-'))
+  const root = mkdtempSync(join(tmpdir(), 'loft-lock-holder-'))
   roots.push(root)
   const lock = join(root, '.install-lock')
   mkdirSync(lock)
@@ -247,7 +247,7 @@ describe.skipIf(!hasFlock)('flock-backed install lock, run for real', () => {
       const localRoots: string[] = []
       const localChildren: ChildProcessWithoutNullStreams[] = []
       const localLockOwnedBy = (token: string): string => {
-        const root = mkdtempSync(join(tmpdir(), 'orca-lock-holder-'))
+        const root = mkdtempSync(join(tmpdir(), 'loft-lock-holder-'))
         localRoots.push(root)
         const lock = join(root, '.install-lock')
         mkdirSync(lock)

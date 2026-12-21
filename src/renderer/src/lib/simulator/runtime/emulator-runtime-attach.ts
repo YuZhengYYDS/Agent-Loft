@@ -70,7 +70,7 @@ type WorkspaceStream = { generation: number; accepted?: AcceptedStream; startedH
 const workspaceStreams = new Map<string, WorkspaceStream>()
 let watchingForwards = false
 
-export const EMULATOR_STREAM_LOST_EVENT = 'orca:emulator-stream-lost'
+export const EMULATOR_STREAM_LOST_EVENT = 'loft:emulator-stream-lost'
 
 function workspaceStream(worktreeId: string): WorkspaceStream {
   let stream = workspaceStreams.get(worktreeId)

@@ -69,7 +69,7 @@ vi.mock('../network/http-client', () => ({
   getMainHttpClient: () => ({ fetch: vi.fn() })
 }))
 
-const TEAM_ROOT = '/tmp/orca-telemetry-team-policy-test'
+const TEAM_ROOT = '/tmp/loft-telemetry-team-policy-test'
 const PROFILE = {
   id: 'profile-1',
   name: 'Work',

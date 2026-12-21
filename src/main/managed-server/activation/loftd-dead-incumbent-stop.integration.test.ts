@@ -53,7 +53,7 @@ function deadPid(): string {
 }
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), 'orcad-dead-incumbent-'))
+  root = mkdtempSync(join(tmpdir(), 'loftd-dead-incumbent-'))
   remoteDir = join(root, '.agent-loft-remote', 'loftd-0.1.0+old')
   mkdirSync(remoteDir, { recursive: true })
   mkdirSync(join(root, '.orca'), { recursive: true })

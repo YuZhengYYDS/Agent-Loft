@@ -122,7 +122,7 @@ async function writePlugin(
 }
 
 async function tempDir(): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), 'orca-language-source-'))
+  const root = await mkdtemp(join(tmpdir(), 'loft-language-source-'))
   roots.push(root)
   return root
 }

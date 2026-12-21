@@ -63,7 +63,7 @@ const git = (cwd: string, ...args: string[]) =>
     encoding: 'utf8'
   }).trim()
 function createWt(branch: string, commit = false) {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), 'orca-bot-prov-')))
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'loft-bot-prov-')))
   closers.push(() => rmSync(root, { recursive: true, force: true }))
   const [repoPath, checkoutPath] = [join(root, 'repo'), join(root, 'wt')]
   execFileSync('git', ['init', '-b', 'main', repoPath])
@@ -295,7 +295,7 @@ describe('bot durable provenance, paired-server fail-closed, host-scoped meta, a
     const merged = prOf('bot/remote', { headSha: wt.headOid })
     const open = prOf('bot/remote', { state: 'open', headSha: wt.headOid })
     const onLoftd = (o?: PassOpts) =>
-      runPass(wt, 'refs/heads/bot/remote', { meta: fMeta, instId: 'orcad-inst', db, ...o })
+      runPass(wt, 'refs/heads/bot/remote', { meta: fMeta, instId: 'loftd-inst', db, ...o })
 
     const insAtt = `INSERT INTO remote_dispatch_attachments(dispatch_id,task_id,home_peer_fingerprint,runtime_epoch,state,stage,worktree_id,terminal_handle) VALUES('rd1','rt1','fp','ep','ready','ready',?,'tr1')`
     const insRes = `INSERT INTO worker_terminal_resources(id,origin_dispatch_id,owner_dispatch_id,worktree_id,terminal_handle,ownership_state,release_state) VALUES('rr1','rd1','rd1',?,'tr1','owned','retained')`

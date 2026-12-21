@@ -15,19 +15,19 @@ if (!existsSync(appImage)) {
 }
 
 const suffix = `${process.pid}-${Date.now()}`
-const artifactVolume = `orca-headless-pairing-artifact-${suffix}`
-const network = `orca-headless-pairing-${suffix}`
+const artifactVolume = `loft-headless-pairing-artifact-${suffix}`
+const network = `loft-headless-pairing-${suffix}`
 const containers = new Set()
 const images = [
   {
     name: 'ubuntu-24.04',
-    tag: 'orca-headless-pairing:ubuntu-24.04',
+    tag: 'loft-headless-pairing:ubuntu-24.04',
     base: 'ubuntu@sha256:4fbb8e6a8395de5a7550b33509421a2bafbc0aab6c06ba2cef9ebffbc7092d90',
     libasound: 'libasound2t64'
   },
   {
     name: 'debian-13',
-    tag: 'orca-headless-pairing:debian-13',
+    tag: 'loft-headless-pairing:debian-13',
     base: 'debian@sha256:020c0d20b9880058cbe785a9db107156c3c75c2ac944a6aa7ab59f2add76a7bd',
     libasound: 'libasound2t64'
   }
@@ -103,9 +103,9 @@ async function validateAuthenticatedPairing() {
     image: images[0],
     launch: 'direct',
     mode: 'json',
-    address: 'ws://orca-pairing-server:6768/runtime?route=runtime',
+    address: 'ws://loft-pairing-server:6768/runtime?route=runtime',
     port: '6768',
-    networkAlias: 'orca-pairing-server'
+    networkAlias: 'loft-pairing-server'
   })
   const payload = readyJson(server.stdout)
   const client = runPairingClient(payload.pairing.url)
@@ -145,7 +145,7 @@ async function startAndWait({
   noPairing = false,
   startupTimeoutMs = STARTUP_TIMEOUT_MS
 }) {
-  const name = `orca-pairing-${suffix}-${containers.size}`
+  const name = `loft-pairing-${suffix}-${containers.size}`
   const args = [
     'run',
     '-d',
@@ -208,7 +208,7 @@ async function waitForReady(name, startupTimeoutMs) {
 
 function hasCompleteReadyContract(stdout) {
   if (
-    stdout.includes('Orca server ready\n') &&
+    stdout.includes('Agent Loft server ready\n') &&
     (stdout.includes('\nPairing URL: ') || stdout.includes('\nPairing guidance: '))
   ) {
     return true

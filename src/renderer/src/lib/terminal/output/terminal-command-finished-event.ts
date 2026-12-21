@@ -1,4 +1,4 @@
-export const LOFT_TERMINAL_COMMAND_FINISHED_EVENT = 'orca:terminal-command-finished'
+export const LOFT_TERMINAL_COMMAND_FINISHED_EVENT = 'loft:terminal-command-finished'
 
 export type TerminalCommandFinishedEventDetail = {
   worktreeId: string

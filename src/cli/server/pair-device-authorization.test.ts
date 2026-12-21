@@ -13,7 +13,7 @@ import {
 } from '../../shared/remote-runtime/host-store/runtime-environment-store-execution'
 
 it('refuses pairing administration through a saved environment before opening a connection', async () => {
-  const profile = mkdtempSync(join(tmpdir(), 'orca-pair-authorization-'))
+  const profile = mkdtempSync(join(tmpdir(), 'loft-pair-authorization-'))
   let connections = 0
   const server = createServer((socket) => {
     connections++

@@ -23,7 +23,7 @@ import { LOFTD_TERMINAL_HOST_FILENAME } from '../../../../src/shared/remote-runt
 const argv = process.argv.slice(2)
 const archiveArg = argv[argv.indexOf('--archive') + 1]
 if (!argv.includes('--archive') || !archiveArg) {
-  fail('Usage: smoke-orcad-server-artifact.mjs --archive <orca-server-*.tar.gz>')
+  fail('Usage: smoke-loftd-server-artifact.mjs --archive <orca-server-*.tar.gz>')
 }
 const archive = resolve(archiveArg)
 const work = realpathSync(mkdtempSync(join(tmpdir(), 'orca-server-smoke-')))

@@ -43,7 +43,7 @@ const patch = { artifactSharingEnabled: true }
 let directory: string
 
 beforeEach(() => {
-  directory = mkdtempSync(join(tmpdir(), 'orca-artifact-sharing-'))
+  directory = mkdtempSync(join(tmpdir(), 'loft-artifact-sharing-'))
 })
 
 afterEach(async () => {
@@ -127,7 +127,7 @@ it('refuses publishing changes from a browser and persists paired desktop consen
       transport: 'direct',
       v2TokenCapabilities: true
     })
-    const browser = new WebSocket(connection.endpoint, { origin: 'https://orca.example.test' })
+    const browser = new WebSocket(connection.endpoint, { origin: 'https://loft.example.test' })
     const desktop = new RemoteRuntimeRequestConnection(
       connection,
       ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES
@@ -159,7 +159,7 @@ it('refuses publishing changes from a browser and persists paired desktop consen
         ok: false,
         error: {
           code: 'invalid_argument',
-          message: 'Change this setting from the Orca desktop app.'
+          message: 'Change this setting from the Agent Loft desktop app.'
         }
       })
       await expect(cli.request('settings.update', patch, 5_000)).resolves.toMatchObject({

@@ -86,7 +86,7 @@ describe('isAppSilencedByMacosFocus', () => {
   let paths: MacosFocusStorePaths
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'orca-focus-'))
+    dir = mkdtempSync(join(tmpdir(), 'loft-focus-'))
     paths = {
       assertions: join(dir, 'Assertions.json'),
       modeConfigurations: join(dir, 'ModeConfigurations.json'),
@@ -107,15 +107,15 @@ describe('isAppSilencedByMacosFocus', () => {
   })
 
   it.each([
-    ['allows Orca for all notifications', { listType: 0, allowed: { [LOFT]: 2 } }, false],
-    ['allows Orca for time-sensitive only', { listType: 0, allowed: { [LOFT]: 1 } }, true],
+    ['allows Agent Loft for all notifications', { listType: 0, allowed: { [LOFT]: 2 } }, false],
+    ['allows Agent Loft for time-sensitive only', { listType: 0, allowed: { [LOFT]: 1 } }, true],
     ['allows only other apps', { listType: 0, allowed: { 'com.example.chat': 2 } }, true],
     ['silences only other apps', { listType: 1, silenced: ['com.example.chat'] }, false],
-    ['silences Orca', { listType: 1, silenced: ['com.example.chat', LOFT] }, true],
+    ['silences Agent Loft', { listType: 1, silenced: ['com.example.chat', LOFT] }, true],
     ['silences other apps, intelligent off', { listType: 1, intelligentManagement: 1 }, false],
     ['silences other apps, intelligent on', { listType: 1, intelligentManagement: 2 }, true],
     [
-      'allows Orca, intelligent on',
+      'allows Agent Loft, intelligent on',
       { listType: 0, intelligentManagement: 2, allowed: { [LOFT]: 2 } },
       false
     ],
@@ -125,7 +125,7 @@ describe('isAppSilencedByMacosFocus', () => {
     await expect(silenced()).resolves.toBe(expected)
   })
 
-  it('silences unless every live Focus allows Orca', async () => {
+  it('silences unless every live Focus allows Agent Loft', async () => {
     const allowsLoft = { listType: 0, allowed: { [LOFT]: 2 } }
     writeStore(paths, [WORK, PERSONAL], { [WORK]: allowsLoft, [PERSONAL]: allowsLoft })
     await expect(silenced()).resolves.toBe(false)

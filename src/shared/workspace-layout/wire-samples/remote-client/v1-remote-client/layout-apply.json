@@ -19,17 +19,17 @@
       "command": {
         "type": "moveTabToWorkspace",
         "workspace": "repo-1::/Users/dev/orca",
-        "toWorkspace": "repo-1::/Users/dev/orca-wt2",
+        "toWorkspace": "repo-1::/Users/dev/loft-wt2",
         "tabs": [
           {
             "tabId": "tab-editor-1",
             "newTabId": "tab-editor-moved-1",
-            "newEntityId": "/Users/dev/orca-wt2/README.md"
+            "newEntityId": "/Users/dev/loft-wt2/README.md"
           }
         ],
         "groupId": "group-dest-1",
         "file": {
-          "filePath": "/Users/dev/orca-wt2/README.md",
+          "filePath": "/Users/dev/loft-wt2/README.md",
           "relativePath": "README.md",
           "language": "markdown"
         }

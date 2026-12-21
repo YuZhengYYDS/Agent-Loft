@@ -1064,11 +1064,11 @@
 }
 
 .rich-markdown-code-block-wrapper .orca-hl {
-  color: var(--orca-hl-light);
+  color: var(--loft-hl-light);
 }
 
 .dark .rich-markdown-code-block-wrapper .orca-hl {
-  color: var(--orca-hl-dark);
+  color: var(--loft-hl-dark);
 }
 
 .rich-markdown-editor hr {

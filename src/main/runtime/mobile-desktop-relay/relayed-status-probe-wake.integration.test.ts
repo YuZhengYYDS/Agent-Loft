@@ -71,7 +71,7 @@ const bridge: WslLoftdConnection = {
 
 /** The Windows desktop relaying its WSL host to a paired Mac CLI, with the real phone gate. */
 function windowsDesktop() {
-  const userData = mkdtempSync(join(tmpdir(), 'orca-relayed-status-probe-'))
+  const userData = mkdtempSync(join(tmpdir(), 'loft-relayed-status-probe-'))
   dirs.push(userData)
   const registry = new DeviceRegistry(userData)
   const mac = registry.addDevice('Mac', 'runtime')
@@ -201,7 +201,7 @@ function windowsDesktop() {
   return { relay, wakes, syncs, loftStatus }
 }
 
-describe('`orca status` on a relayed WSL host Orca stopped idle', () => {
+describe('`orca status` on a relayed WSL host Agent Loft stopped idle', () => {
   it('wakes it at most once per interval, whatever the desktop syncs for the CLI', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-12-12T22:32:00Z'))

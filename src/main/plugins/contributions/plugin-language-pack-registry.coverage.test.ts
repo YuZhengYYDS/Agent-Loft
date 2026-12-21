@@ -57,7 +57,7 @@ beforeAll(async () => {
   await callHook(plugin.buildStart, { meta: { watchMode: false } })
   subset = JSON.parse(String(await callHook(plugin.load, {}, ENGLISH_PATH)))
   mainPaths = translatableCatalogPaths(subset)
-  rootDir = await mkdtemp(join(tmpdir(), 'orca-language-coverage-'))
+  rootDir = await mkdtemp(join(tmpdir(), 'loft-language-coverage-'))
   await mkdir(join(rootDir, 'locales'))
 })
 

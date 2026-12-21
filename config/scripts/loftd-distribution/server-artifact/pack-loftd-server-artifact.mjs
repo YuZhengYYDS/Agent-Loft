@@ -164,7 +164,7 @@ function stageSlot(templateDir, target, slotDir, expectedRuntime = null) {
 // `serve` at a desktop app this install does not have.
 function launcherScript(nodeRelativePath) {
   return `#!/bin/sh
-# Orca server-only launcher: runs the bundled Orca CLI under the bundled Node.
+# Agent Loft server-only launcher: runs the bundled Agent Loft CLI under the bundled Node.
 set -e
 self=$0
 if command -v readlink >/dev/null 2>&1 && resolved=$(readlink -f -- "$self" 2>/dev/null); then
@@ -181,7 +181,7 @@ exec "$node" "$root/${SLOT_DIR}/${ORCAD_CLI_ENTRY_FILENAME}" "$@"
 
 function standaloneLauncherScript() {
   return `#!/bin/sh
-# Orca server-only launcher: dispatches compiled-in CLI for AOT slots, or BUN_BE_BUN for legacy non-AOT slots.
+# Agent Loft server-only launcher: dispatches compiled-in CLI for AOT slots, or BUN_BE_BUN for legacy non-AOT slots.
 set -e
 self=$0
 if command -v readlink >/dev/null 2>&1 && resolved=$(readlink -f -- "$self" 2>/dev/null); then
@@ -219,7 +219,7 @@ try {
   const version = readFileSync(join(slot, ${JSON.stringify(LOFTD_VERSION_FILENAME)}), 'utf8').trim()
   selection = ${selectionExpr}
 } catch (error) {
-  process.stderr.write('This Orca server install is incomplete; extract the release archive again.\\n')
+  process.stderr.write('This Agent Loft server install is incomplete; extract the release archive again.\\n')
   process.exit(1)
 }
 process.stdout.write('AGENT_LOFT_SERVE_RUNTIME ' + JSON.stringify(selection) + '\\n')
@@ -340,7 +340,7 @@ if (isDirectInvocation(import.meta.url, process.argv[1])) {
   const target = argument(process.argv, '--target')
   if (!templateDir || !target) {
     throw new Error(
-      'Usage: pack-orcad-server-artifact.mjs --template <dir> --target <target> [--out-dir <dir>]'
+      'Usage: pack-loftd-server-artifact.mjs --template <dir> --target <target> [--out-dir <dir>]'
     )
   }
   const expectedRuntime = argument(process.argv, '--expected-runtime')

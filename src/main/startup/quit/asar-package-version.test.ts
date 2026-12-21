@@ -35,7 +35,7 @@ function buildAsar(files: Record<string, string>): Buffer {
 }
 
 it('reads the version from the archive bytes, not from a cached header', async () => {
-  dir = await mkdtemp(join(tmpdir(), 'orca-asar-version-'))
+  dir = await mkdtemp(join(tmpdir(), 'loft-asar-version-'))
   const archive = join(dir, 'app.asar')
   await writeFile(archive, buildAsar({ 'package.json': '{"version":"1.4.255"}' }))
   expect(await readAsarPackageVersion(archive)).toBe('1.4.255')
@@ -49,7 +49,7 @@ it('reads the version from the archive bytes, not from a cached header', async (
 })
 
 it('returns null for a missing archive, non-asar path, or invalid archive', async () => {
-  dir = await mkdtemp(join(tmpdir(), 'orca-asar-version-'))
+  dir = await mkdtemp(join(tmpdir(), 'loft-asar-version-'))
   expect(await readAsarPackageVersion(join(dir, 'absent.asar'))).toBeNull()
   expect(await readAsarPackageVersion(join(dir, 'unpacked-app'))).toBeNull()
   const archive = join(dir, 'app.asar')

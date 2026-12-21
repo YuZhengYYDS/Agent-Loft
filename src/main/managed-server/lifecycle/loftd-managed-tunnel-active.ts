@@ -145,7 +145,7 @@ export function recordActiveLoftdTunnel(
 class LoftdTunnelSupersededError extends Error {
   constructor() {
     super('Agent Loft SSH tunnel setup was superseded.')
-    this.name = 'OrcadTunnelSupersededError'
+    this.name = 'LoftdTunnelSupersededError'
   }
 }
 

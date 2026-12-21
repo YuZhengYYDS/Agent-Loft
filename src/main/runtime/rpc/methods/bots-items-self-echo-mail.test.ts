@@ -50,7 +50,7 @@ afterEach(async () => {
 })
 
 async function createRig() {
-  const dir = await mkdtemp(join(tmpdir(), 'orca-item-self-echo-'))
+  const dir = await mkdtemp(join(tmpdir(), 'loft-item-self-echo-'))
   const itemDbPath = join(dir, 'items.sqlite')
   const orchDbPath = join(dir, 'orchestration.sqlite')
 

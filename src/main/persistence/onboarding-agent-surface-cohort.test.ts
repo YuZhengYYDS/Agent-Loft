@@ -37,7 +37,7 @@ vi.mock('node:crypto', async (importOriginal) => ({
 }))
 
 beforeAll(async () => {
-  bundleRoot = mkdtempSync(join(tmpdir(), 'orca-onboarding-writer-'))
+  bundleRoot = mkdtempSync(join(tmpdir(), 'loft-onboarding-writer-'))
   workerPath = join(bundleRoot, 'profile-state-writer-worker-entry.cjs')
   await build({
     entryPoints: ['src/main/persistence/profile-state/writer/profile-state-writer-worker-entry.ts'],
@@ -62,7 +62,7 @@ afterEach(async () => {
 afterAll(() => rmSync(bundleRoot, { recursive: true, force: true }))
 
 function profile(): ProfileStateStartupAuthorityOptions {
-  const userDataPath = mkdtempSync(join(tmpdir(), 'orca-onboarding-cohort-'))
+  const userDataPath = mkdtempSync(join(tmpdir(), 'loft-onboarding-cohort-'))
   roots.add(userDataPath)
   installFakeAppEnvironment({ getPath: () => userDataPath })
   initDataPath()

@@ -137,7 +137,7 @@ export function formatSignatureLine(signature) {
 
 // One PowerShell process for the whole payload, not one per file.
 export function readPayloadSignatures(root, relativePaths, spawnSyncImpl = spawnSync) {
-  const listDir = mkdtempSync(join(tmpdir(), 'orca-payload-signatures-'))
+  const listDir = mkdtempSync(join(tmpdir(), 'loft-payload-signatures-'))
   try {
     const listPath = join(listDir, 'files.txt')
     writeFileSync(listPath, relativePaths.join('\n'), 'utf8')

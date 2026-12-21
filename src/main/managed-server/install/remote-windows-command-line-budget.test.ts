@@ -49,7 +49,7 @@ describe('Windows install commands sent inline', () => {
         ...LOFTD_STANDALONE_INSTALL_MODEL.requiredArtifacts(host),
         LOFTD_STANDALONE_INSTALL_MODEL.installCompleteFilename
       ]),
-      powerShellScriptFileCommand(`${base}/orca-script-${'0'.repeat(36)}.txt`)
+      powerShellScriptFileCommand(`${base}/loft-script-${'0'.repeat(36)}.txt`)
     ]
     expect(Math.max(...commands.map((command) => command.length))).toBeLessThanOrEqual(8_000)
   })

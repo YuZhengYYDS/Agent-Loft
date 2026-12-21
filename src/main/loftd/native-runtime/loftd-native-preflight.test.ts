@@ -15,7 +15,7 @@ const stubAbi = {
   nodeAbi: '127'
 }
 
-describe('evaluateOrcadNativePreflightReport', () => {
+describe('evaluateLoftdNativePreflightReport', () => {
   it('returns ok when a verified Rust PTY host binary passes its readiness probe', async () => {
     const checkNodePty = vi.fn()
     const report = await evaluateLoftdNativePreflightReport({
@@ -76,7 +76,7 @@ describe('evaluateOrcadNativePreflightReport', () => {
   })
 })
 
-describe('runOrcadNativePreflightVerdict on Bun standalone', () => {
+describe('runLoftdNativePreflightVerdict on Bun standalone', () => {
   // The verdict records the terminal cause at module scope; shared-worker files reuse that module,
   // so a leftover cause would surface as a terminal degradation in later files' runtime status.
   afterEach(() => {

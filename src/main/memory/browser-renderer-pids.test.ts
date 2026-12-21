@@ -52,7 +52,7 @@ describe('collectBrowserRendererPids', () => {
     expect(isBrowserSession).toHaveBeenCalledTimes(6)
   })
 
-  it('keeps any PID shared with an Orca UI surface or its subframes out of browser PIDs', () => {
+  it('keeps any PID shared with an Agent Loft UI surface or its subframes out of browser PIDs', () => {
     const defaultSession = { name: 'default' }
     const browserSession = { name: 'browser' }
 

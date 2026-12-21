@@ -46,7 +46,7 @@ async function git(cwd: string, args: string[], envOverrides?: NodeJS.ProcessEnv
 }
 
 async function createTempRepo(): Promise<string> {
-  const dir = await mkdtemp(path.join(tmpdir(), 'orca-ckpt-core-attrs-'))
+  const dir = await mkdtemp(path.join(tmpdir(), 'loft-ckpt-core-attrs-'))
   cleanupDirs.push(dir)
   await git(dir, ['init', '-b', 'main'])
   return dir
@@ -398,7 +398,7 @@ describe('git-checkpoint core.attributesFile and info/attributes safety (STA-234
       expect(await readFile(path.join(repo, 'other.txt'), 'utf8')).toBe('v2-live\n')
 
       // External symlink from .git/info/attributes pointing outside the worktree is allowed
-      const extDir = await mkdtemp(path.join(tmpdir(), 'orca-ext-attrs-'))
+      const extDir = await mkdtemp(path.join(tmpdir(), 'loft-ext-attrs-'))
       cleanupDirs.push(extDir)
       const extAttrs = path.join(extDir, 'ext.attrs')
       await writeFile(extAttrs, '*.ext filter=lfs\n', 'utf8')
@@ -519,7 +519,7 @@ describe('git-checkpoint core.attributesFile and info/attributes safety (STA-234
       expect(await pathExists(path.join(repo, 'drop.txt'))).toBe(false)
 
       // Intermediate in-worktree symlink hop: .git/info/attributes -> <repo>/attrs-link -> <extDir>/rules
-      const extDir = await mkdtemp(path.join(tmpdir(), 'orca-hop-ext-'))
+      const extDir = await mkdtemp(path.join(tmpdir(), 'loft-hop-ext-'))
       cleanupDirs.push(extDir)
       const extRules = path.join(extDir, 'rules.attrs')
       await writeFile(extRules, '*.bin filter=lfs\n', 'utf8')
@@ -710,7 +710,7 @@ describe('git-checkpoint core.attributesFile and info/attributes safety (STA-234
 
       // Case 2: repo whose `.git` is a symlink to an external directory
       const symRepo = await createTempRepo()
-      const extGitParent = await mkdtemp(path.join(tmpdir(), 'orca-ext-gitdir-'))
+      const extGitParent = await mkdtemp(path.join(tmpdir(), 'loft-ext-gitdir-'))
       cleanupDirs.push(extGitParent)
       const extGitDir = path.join(extGitParent, 'repo.git')
       await writeFile(path.join(symRepo, 'code.ts'), 'v1\n', 'utf8')

@@ -11,7 +11,7 @@ type XtermTerminalWithUnicodeCore = {
   _core?: XtermUnicodeServiceCore
 }
 
-const LOFT_UNICODE_VERSION = 'orca-11-zwj'
+const LOFT_UNICODE_VERSION = 'loft-11-zwj'
 const UNICODE11_VERSION = '11'
 const ZERO_WIDTH_JOINER = 0x200d
 

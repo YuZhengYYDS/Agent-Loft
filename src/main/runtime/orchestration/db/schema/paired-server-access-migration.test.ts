@@ -22,7 +22,7 @@ describe('migrating per-agent allowances from an older build to per-computer swi
   let path: string
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'orca-paired-server-access-'))
+    dir = mkdtempSync(join(tmpdir(), 'loft-paired-server-access-'))
     path = join(dir, 'orchestration.db')
   })
 

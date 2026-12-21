@@ -43,22 +43,22 @@ export function assertSafeLoftdBunOutDir(
 
   if (dirname(resolved) === resolved) {
     throw new Error(
-      `[build-orcad-bun] Refusing to remove filesystem root as --out-dir: ${resolved}`
+      `[build-loftd-bun] Refusing to remove filesystem root as --out-dir: ${resolved}`
     )
   }
   if (resolved === resolvedRoot) {
     throw new Error(
-      `[build-orcad-bun] Refusing to remove repository root as --out-dir: ${resolved}`
+      `[build-loftd-bun] Refusing to remove repository root as --out-dir: ${resolved}`
     )
   }
   if (resolvedHome && resolved === resolvedHome) {
-    throw new Error(`[build-orcad-bun] Refusing to remove home directory as --out-dir: ${resolved}`)
+    throw new Error(`[build-loftd-bun] Refusing to remove home directory as --out-dir: ${resolved}`)
   }
   // A checkout or home under tmpdir/RUNNER_TEMP must not be swept up by an allowed-root match.
   for (const protectedDir of [resolvedRoot, resolvedHome]) {
     if (protectedDir && isStrictSubpath(resolved, protectedDir)) {
       throw new Error(
-        `[build-orcad-bun] Refusing to remove --out-dir that contains ${protectedDir}: ${resolved}`
+        `[build-loftd-bun] Refusing to remove --out-dir that contains ${protectedDir}: ${resolved}`
       )
     }
   }
@@ -68,7 +68,7 @@ export function assertSafeLoftdBunOutDir(
     (resolvedRunnerTemp && resolved === resolvedRunnerTemp)
   ) {
     throw new Error(
-      `[build-orcad-bun] Refusing to remove base directory as --out-dir: ${resolved} (pass a dedicated subdirectory)`
+      `[build-loftd-bun] Refusing to remove base directory as --out-dir: ${resolved} (pass a dedicated subdirectory)`
     )
   }
 
@@ -81,7 +81,7 @@ export function assertSafeLoftdBunOutDir(
 
   if (!inAllowedRoot && !hasBuildMarker && !allowUnsafe) {
     throw new Error(
-      `[build-orcad-bun] Refusing to recursively delete --out-dir outside ${resolvedOutBase} or ${resolvedTmp}: ${resolved}. ` +
+      `[build-loftd-bun] Refusing to recursively delete --out-dir outside ${resolvedOutBase} or ${resolvedTmp}: ${resolved}. ` +
         'Pass a subdirectory under out/ or tmpdir, or set --allow-unsafe-out-dir / ORCAD_BUN_ALLOW_UNSAFE_OUT_DIR=1.'
     )
   }

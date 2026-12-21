@@ -280,7 +280,7 @@ export class WslLoftdLivenessSupervisor {
         return this.onDistroStopped(entry)
       // A restarted distro, like an exited orcad, relaunches only for visible work and never after an idle stop.
       case 'distro-restarted':
-      case 'orcad-exited': {
+      case 'loftd-exited': {
         disarmSupervised(entry)
         const generation = entry.generation
         const visible = await revives(this.deps, entry.distro)

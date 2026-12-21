@@ -444,7 +444,7 @@ function regeneratePackage(packageEntry, manifest, context) {
 export function regenerateXtermPatches({
   mode,
   repoRoot = DEFAULT_REPO_ROOT,
-  workDir = path.join(tmpdir(), 'orca-xterm-patch-build'),
+  workDir = path.join(tmpdir(), 'loft-xterm-patch-build'),
   log = console.info
 } = {}) {
   const manifest = JSON.parse(readFileSync(path.join(repoRoot, MANIFEST_RELATIVE_PATH), 'utf8'))

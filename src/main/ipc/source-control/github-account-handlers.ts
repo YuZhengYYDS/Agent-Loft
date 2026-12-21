@@ -16,8 +16,8 @@ import { assertRegisteredGitHubRepo, getGitHubLocalGitOptionArgs } from './githu
 
 export function registerGitHubAccountHandlers(store: Store, ipc: IpcHandleRegistrar): void {
   ipc.handle('gh:viewer', () => getAuthenticatedViewer())
-  ipc.handle('gh:checkOrcaStarred', () => checkLoftStarred())
-  ipc.handle('gh:starOrca', async (_event, source: unknown) => {
+  ipc.handle('gh:checkLoftStarred', () => checkLoftStarred())
+  ipc.handle('gh:starLoft', async (_event, source: unknown) => {
     const sourceParse = appStarSourceSchema.safeParse(source)
     const starred = await starLoft()
     if (starred && sourceParse.success) {

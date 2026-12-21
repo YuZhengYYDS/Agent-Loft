@@ -46,7 +46,7 @@ vi.mock('@agent-loft/process-host', async (importOriginal) => {
 let root: string
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), 'orca-open-file-check-'))
+  root = mkdtempSync(join(tmpdir(), 'loft-open-file-check-'))
 })
 
 afterEach(() => {

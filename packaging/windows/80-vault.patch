@@ -1,6 +1,8 @@
+diff --git a/src/main/host/local-vault.ts b/src/main/host/local-vault.ts
+index b353bb7..519f3a7 100644
 --- a/src/main/host/local-vault.ts
 +++ b/src/main/host/local-vault.ts
-@@ -5,13 +5,50 @@
+@@ -7,13 +7,50 @@ import { LEGACY_DATA_FILE } from '../../shared/legacy/orca-persisted-names'
  import { createRequire } from 'node:module'
  import type { App } from 'electron'
 +import { loadWindowsSecurity } from '../../shared/secure-storage/windows-security-addon'
@@ -53,14 +55,14 @@
 +  if (stat.uid !== process.getuid?.() || (stat.mode & 0o7777) !== 0o700) {
      throw new Error('local_vault_permissions')
    }
-@@ -37,5 +74,5 @@
+@@ -39,5 +76,5 @@ function inspectLocalProfile(root: string, temp: string, key?: Buffer): void {
    function stat(path: string) {
      const info = lstatSync(path, { throwIfNoEntry: false })
 -    if (info && (info.uid !== process.getuid?.() || info.isSymbolicLink())) fail()
 +    if (info && (info.isSymbolicLink() || (!windows && info.uid !== process.getuid?.()))) fail()
      return info
    }
-@@ -145,5 +182,8 @@
+@@ -147,5 +184,8 @@ function localOnly(root: string, temp: string): Buffer {
    mkdirSync(root, {recursive:true, mode:0o700})
    const info = lstatSync(root)
 -  if (!info.isDirectory() || info.uid !== process.getuid?.() || (info.mode & 0o022)) throw new Error('local_vault_permissions')
@@ -70,7 +72,7 @@
 +  }
    const key = lstatSync(dir,{throwIfNoEntry:false}) ? readLocalKey(root) : undefined
    if (!key && lstatSync(marker,{throwIfNoEntry:false})) throw new Error('local_vault_key')
-@@ -153,7 +193,16 @@
+@@ -155,7 +195,16 @@ function localOnly(root: string, temp: string): Buffer {
      try {
        const fresh = randomBytes(32)
 -      writeFileSync(join(staged,'key'),Buffer.concat([fresh,createHash('sha256').update(fresh).digest()]),{mode:0o600,flag:'wx',flush:true})
@@ -89,7 +91,7 @@
 +    }
    }
    if (!lstatSync(marker,{throwIfNoEntry:false})) writeFileSync(marker,'',{mode:0o600,flag:'wx',flush:true})
-@@ -187,21 +236,18 @@
+@@ -188,11 +237,6 @@ export function prepareVault(app: App): void {
    // Do not open the original profile in a degraded host. Autosaves cannot modify its stores.
    const isolated = mkdtempSync(join(app.getPath('temp'), 'loft-recovery-'))
 -  const dir = join(isolated, '.loft-vault')
@@ -103,11 +105,7 @@
 +  master = randomBytes(32)
    app.setPath('userData', isolated)
    app.setPath('sessionData', isolated)
-   if (process.env.AGENT_LOFT_USER_DATA_PATH) {
-     process.env.AGENT_LOFT_USER_DATA_PATH = isolated
-   }
-   if (process.env.AGENT_LOFT_DEV_USER_DATA_PATH) {
-     process.env.AGENT_LOFT_DEV_USER_DATA_PATH = isolated
+@@ -204,5 +248,7 @@ export function prepareVault(app: App): void {
    }
    if (official) { enableRecovery(isolated) }
 -  const title = 'Agent Loft · 临时会话，原数据保留，本次改动不会合并。' + (official
@@ -116,9 +114,11 @@
 +    : official
      ? '退出后用 --retry-loft-credentials 重试。缺失密钥需先恢复原备份。'
      : '请退出并恢复原目录配套密钥，旧凭据请用原版本和原配置访问。此目录不支持钥匙串迁移。')
+diff --git a/src/main/host/loft-vault.test.ts b/src/main/host/loft-vault.test.ts
+index 0a7e2bc..c505594 100644
 --- a/src/main/host/loft-vault.test.ts
 +++ b/src/main/host/loft-vault.test.ts
-@@ -113,4 +113,33 @@
+@@ -113,4 +113,33 @@ describe('local-only profile preflight', () => {
      } finally { rmSync(temp,{recursive:true,force:true}) }
    })
 +  it.runIf(process.platform === 'win32')('never replaces a damaged DPAPI key or writes a raw fallback', () => {

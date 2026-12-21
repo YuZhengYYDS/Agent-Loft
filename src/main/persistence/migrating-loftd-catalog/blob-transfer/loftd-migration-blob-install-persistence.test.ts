@@ -70,11 +70,11 @@ const checkpoint = {
   checkpointedAt: '2026-11-30T00:00:00.000Z'
 }
 
-describe('OrcadMigrationBlobInstallPersistence terminal history', () => {
+describe('LoftdMigrationBlobInstallPersistence terminal history', () => {
   let root: string
 
   beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), 'orca-moved-history-'))
+    root = mkdtempSync(join(tmpdir(), 'loft-moved-history-'))
     vi.stubEnv(LOFT_E2E_WSL_MOVE_DESTINATION_ENV, '1')
   })
 

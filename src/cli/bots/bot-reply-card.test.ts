@@ -37,7 +37,7 @@ const VALID_CARD = {
 
 const tempDirs: string[] = []
 async function makeTempDir(): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), 'orca-card-test-'))
+  const dir = await mkdtemp(join(tmpdir(), 'loft-card-test-'))
   tempDirs.push(dir)
   return dir
 }

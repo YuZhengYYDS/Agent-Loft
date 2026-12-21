@@ -173,7 +173,7 @@ export function loftCloudCallbackOutcome(outcome: LoftCloudCallbackOutcome): str
   if (outcome.status === 'connected') {
     return loftCallbackOutcome({
       ok: true,
-      heading: translate('bots.cloudSignIn.signedIn', 'Signed in to Orca'),
+      heading: translate('bots.cloudSignIn.signedIn', 'Signed in to Agent Loft'),
       line: translate(
         'auth.callback.closeTabReturnApp',
         'You can close this tab and return to the app.'
@@ -183,19 +183,19 @@ export function loftCloudCallbackOutcome(outcome: LoftCloudCallbackOutcome): str
   if (outcome.status === 'cancelled') {
     return loftCallbackOutcome({
       ok: null,
-      heading: translate('auth.callback.orcaCancelled', 'Orca sign-in was cancelled'),
+      heading: translate('auth.callback.orcaCancelled', 'Agent Loft sign-in was cancelled'),
       line: translate(
         'auth.callback.stoppedWaiting',
-        'Orca stopped waiting for this sign-in. Return to Orca to sign in again.'
+        'Agent Loft stopped waiting for this sign-in. Return to Agent Loft to sign in again.'
       )
     })
   }
   return loftCallbackOutcome({
     ok: false,
-    heading: translate('auth.callback.orcaFailed', 'Orca could not finish signing in'),
+    heading: translate('auth.callback.orcaFailed', 'Agent Loft could not finish signing in'),
     line: translate(
       'auth.callback.tryAgainWithError',
-      'Return to Orca and try again. ({{error}})',
+      'Return to Agent Loft and try again. ({{error}})',
       { error: outcome.error }
     )
   })

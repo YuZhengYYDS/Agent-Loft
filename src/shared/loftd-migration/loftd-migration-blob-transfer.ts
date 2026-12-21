@@ -215,7 +215,7 @@ export function findUnsupportedMigrationBlobKind(
 }
 
 export function loftdMigrationBlobKindUnsupportedBlocker(kind: LoftdMigrationBlobKind): string {
-  return `${ORCAD_MIGRATION_DESTINATION_BLOB_KIND_UNSUPPORTED}:${kind}:Update Orca on this host to move this project's ${kind} to it.`
+  return `${ORCAD_MIGRATION_DESTINATION_BLOB_KIND_UNSUPPORTED}:${kind}:Update Agent Loft on this host to move this project's ${kind} to it.`
 }
 
 export function decodeLoftdMigrationBlobChunk(bytesBase64: string): Buffer {

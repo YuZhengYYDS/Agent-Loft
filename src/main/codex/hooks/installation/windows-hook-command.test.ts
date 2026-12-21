@@ -32,7 +32,7 @@ describe.skipIf(process.platform !== 'win32')('Codex hook delivery through Power
   it.each([windowsPowerShell, ...(windowsPwsh ? [windowsPwsh] : [])])(
     'delivers all eight events exactly once from a Unicode profile through %s',
     async (shell) => {
-      const root = mkdtempSync(join(tmpdir(), 'orca-codex-cjk-'))
+      const root = mkdtempSync(join(tmpdir(), 'loft-codex-cjk-'))
       const home = join(root, "测试 사용자 O'Brien")
       mkdirSync(home)
       const scriptPath = join(home, 'codex-hook.cmd')

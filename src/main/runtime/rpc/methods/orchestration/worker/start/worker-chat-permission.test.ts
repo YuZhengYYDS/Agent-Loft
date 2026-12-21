@@ -220,14 +220,14 @@ it.each<Case>([
     switchAfterStart: true
   },
   {
-    name: 'a paired Orca outside a chat lineage',
+    name: 'a paired Agent Loft outside a chat lineage',
     worker: 'codex',
     global: 'full-access',
     expected: 'full-access',
     caller: 'peer'
   },
   {
-    name: "a paired Orca's chat-lineage start from a saved full-access chat",
+    name: "a paired Agent Loft's chat-lineage start from a saved full-access chat",
     saved: 'full-access',
     worker: 'codex',
     global: 'full-access',
@@ -235,7 +235,7 @@ it.each<Case>([
     caller: 'peer-lineage'
   },
   {
-    name: "a paired Orca's chat-lineage start under global Ask",
+    name: "a paired Agent Loft's chat-lineage start under global Ask",
     saved: 'full-access',
     worker: 'codex',
     global: 'ask',
@@ -243,7 +243,7 @@ it.each<Case>([
     caller: 'peer-lineage'
   },
   {
-    name: "a paired Orca's retry of a chat-lineage worker without the lineage claim",
+    name: "a paired Agent Loft's retry of a chat-lineage worker without the lineage claim",
     saved: 'full-access',
     worker: 'codex',
     global: 'full-access',
@@ -251,7 +251,7 @@ it.each<Case>([
     caller: 'peer-retry'
   },
   {
-    name: "a paired Orca's follow-up of a chat-lineage worker without the lineage claim",
+    name: "a paired Agent Loft's follow-up of a chat-lineage worker without the lineage claim",
     saved: 'full-access',
     worker: 'codex',
     global: 'full-access',

@@ -162,7 +162,7 @@ describe('readHooksFileAsync', () => {
   })
 
   function makeTempRepo(): string {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-hooks-async-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loft-hooks-async-'))
     tempDirs.push(dir)
     return dir
   }

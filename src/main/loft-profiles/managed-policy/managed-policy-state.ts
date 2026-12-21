@@ -14,7 +14,7 @@ export async function initializeManagedPolicy(
   initialized = true
   if (currentState.status === 'invalid') {
     console.warn(
-      `[orca-managed-policy] Managed policy from ${currentState.source} is invalid; failing closed: ${currentState.error}`
+      `[loft-managed-policy] Managed policy from ${currentState.source} is invalid; failing closed: ${currentState.error}`
     )
   }
   return currentState

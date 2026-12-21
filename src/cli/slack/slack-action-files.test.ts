@@ -18,7 +18,7 @@ let close: (() => Promise<void>) | undefined
 const received: { headers: IncomingHttpHeaders; body: Buffer }[] = []
 
 beforeAll(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'orca-slack-upload-'))
+  dir = await mkdtemp(join(tmpdir(), 'loft-slack-upload-'))
   const server = createServer((request, response) => {
     const chunks: Buffer[] = []
     request.on('data', (chunk: Buffer) => chunks.push(chunk))

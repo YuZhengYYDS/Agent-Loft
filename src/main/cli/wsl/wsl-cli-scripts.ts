@@ -9,15 +9,15 @@ import {
 } from '../../../shared/legacy/orca-persisted-names'
 import { LOFT_WSL_DATA_DIR } from '../../../shared/loft-persisted-names'
 
-const MANAGED_MARKER = '# Orca managed WSL CLI launcher'
-const BRIDGE_MANAGED_MARKER = '# Orca managed WSL CLI PowerShell bridge'
+const MANAGED_MARKER = '# Agent Loft managed WSL CLI launcher'
+const BRIDGE_MANAGED_MARKER = '# Agent Loft managed WSL CLI PowerShell bridge'
 
 const FIND_INTEROP_POWERSHELL = `if command -v powershell.exe >/dev/null 2>&1; then
   AGENT_LOFT_POWERSHELL=powershell.exe
 elif [ -x /mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe ]; then
   AGENT_LOFT_POWERSHELL=/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe
 else
-  echo "Orca WSL CLI requires Windows interop and could not find powershell.exe." >&2
+  echo "Agent Loft WSL CLI requires Windows interop and could not find powershell.exe." >&2
   exit 1
 fi`
 
@@ -68,7 +68,7 @@ export function buildColocatedWslLauncher(
     `"$(dirname -- "$0")/${LEGACY_WSL_BRIDGE_SCRIPT_FILE}"`,
     `AGENT_LOFT_POWERSHELL=$(wslpath -u ${quotePosixShellDoubleQuotedApostrophe(windowsPowerShellPath)})
 if [ ! -x "$AGENT_LOFT_POWERSHELL" ]; then
-  echo "Orca WSL CLI requires Windows interop and access to $AGENT_LOFT_POWERSHELL." >&2
+  echo "Agent Loft WSL CLI requires Windows interop and access to $AGENT_LOFT_POWERSHELL." >&2
   exit 1
 fi`
   )
@@ -153,22 +153,22 @@ $exitCode = 0
 try {
   # Why: a param block prefix-binds forwarded flags such as --for in PowerShell 5.1.
   if ($args.Count -lt 1) {
-    throw 'Invalid Orca WSL CLI bridge invocation.'
+    throw 'Invalid Agent Loft WSL CLI bridge invocation.'
   }
-  [string]$OrcaLauncher = $args[0]
+  [string]$LoftLauncher = $args[0]
   [string]$WslCwd = ''
   [string]$WslDistro = ''
   [int]$ForwardArgStart = 1
   if ($args.Count -ge 2 -and $args[1] -eq '-WslCwd') {
     if ($args.Count -lt 3) {
-      throw 'Invalid Orca WSL CLI bridge invocation.'
+      throw 'Invalid Agent Loft WSL CLI bridge invocation.'
     }
     $WslCwd = $args[2]
     $ForwardArgStart = 3
   }
   if ($ForwardArgStart -eq 3 -and $args.Count -ge 4 -and $args[3] -eq '-WslDistro') {
     if ($args.Count -lt 5) {
-      throw 'Invalid Orca WSL CLI bridge invocation.'
+      throw 'Invalid Agent Loft WSL CLI bridge invocation.'
     }
     $WslDistro = $args[4]
     $ForwardArgStart = 5
@@ -188,11 +188,11 @@ try {
   } else {
     $env:AGENT_LOFT_CLI_WSL_DISTRO = $WslDistro
   }
-  $LauncherDirectory = Split-Path -Parent $OrcaLauncher
+  $LauncherDirectory = Split-Path -Parent $LoftLauncher
   Push-Location -LiteralPath $LauncherDirectory
   # Why: Windows PowerShell 5.1 cannot losslessly splat strings to native argv.
   $StartInfo = [System.Diagnostics.ProcessStartInfo]::new()
-  $StartInfo.FileName = $OrcaLauncher
+  $StartInfo.FileName = $LoftLauncher
 ${bridgeLines(setAppEnv)}  $StartInfo.Arguments = (($ForwardArgs | ForEach-Object {
     ConvertTo-NativeCommandLineArgument $_
   }) -join ' ')
@@ -206,7 +206,7 @@ ${bridgeLines(setAppEnv)}  $StartInfo.Arguments = (($ForwardArgs | ForEach-Objec
   $StartInfo.WorkingDirectory = $LauncherDirectory
   $Process = [System.Diagnostics.Process]::Start($StartInfo)
   if ($null -eq $Process) {
-    throw 'Unable to start the Orca Windows CLI launcher.'
+    throw 'Unable to start the Agent Loft Windows CLI launcher.'
   }
   $Process.WaitForExit()
   $exitCode = $Process.ExitCode
@@ -223,7 +223,7 @@ exit $exitCode
 function buildDevCliEnv(cliEntryPath: string): string[] {
   return [
     "$env:ELECTRON_RUN_AS_NODE = '1'",
-    "if (-not $env:AGENT_LOFT_APP_EXECUTABLE) { $env:AGENT_LOFT_APP_EXECUTABLE = $OrcaLauncher; $env:AGENT_LOFT_APP_EXECUTABLE_NEEDS_APP_ROOT = '1' }",
+    "if (-not $env:AGENT_LOFT_APP_EXECUTABLE) { $env:AGENT_LOFT_APP_EXECUTABLE = $LoftLauncher; $env:AGENT_LOFT_APP_EXECUTABLE_NEEDS_APP_ROOT = '1' }",
     '$env:AGENT_LOFT_NODE_OPTIONS = $env:NODE_OPTIONS',
     '$env:AGENT_LOFT_NODE_REPL_EXTERNAL_MODULE = $env:NODE_REPL_EXTERNAL_MODULE',
     'Remove-Item Env:NODE_OPTIONS, Env:NODE_REPL_EXTERNAL_MODULE -ErrorAction SilentlyContinue',

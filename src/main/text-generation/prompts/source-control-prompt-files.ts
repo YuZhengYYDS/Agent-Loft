@@ -105,7 +105,7 @@ export const WSL_PROMPT_PREPARATION = `
 nonce=$1; count=$2; shift 2
 custom_names=0
 if [ "\${1-}" = --task-files ]; then custom_names=1; shift; fi
-dir=/tmp/orca-generation-$nonce
+dir=/tmp/loft-generation-$nonce
 old_umask=$(umask)
 umask 077
 mkdir "$dir" || exit 1
@@ -136,7 +136,7 @@ export function prepareWslPrompt<T extends GenerationArgument>(
   distro: string
 ) {
   const nonce = randomUUID()
-  const directory = `/tmp/orca-generation-${nonce}`
+  const directory = `/tmp/loft-generation-${nonce}`
   const files = generationFiles(plan)
   const proof = `AGENT_LOFT_GENERATION_READY:${nonce}`
   let partial = ''

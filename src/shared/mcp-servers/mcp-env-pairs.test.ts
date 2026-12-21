@@ -66,7 +66,7 @@ describe.skipIf(process.platform === 'win32')(
 
     it('starts nothing from a cut-off answer', async () => {
       const whole = encodeMcpEnvPairs({ DATABASE_URL: 'postgres://db' })
-      const { code, stdout } = await runWrapped(fakeLoft(whole.slice(0, whole.indexOf('ORCA'))))
+      const { code, stdout } = await runWrapped(fakeLoft(whole.slice(0, whole.indexOf('LOFT'))))
       expect(code).toBe(1)
       expect(stdout).toBe('')
     })

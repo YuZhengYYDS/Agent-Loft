@@ -22,7 +22,7 @@ export type WslLoftdConnectionStatus =
   | { state: 'ready'; census: LoftdTerminalCensus | null }
   | {
       state: 'reconnecting'
-      reason: 'orcad-exited' | 'distro-restarted' | 'distro-stopped' | 'census'
+      reason: 'loftd-exited' | 'distro-restarted' | 'distro-stopped' | 'census'
       attempt: number
       /** Until the next try; null while one runs. */
       retryInMs: number | null

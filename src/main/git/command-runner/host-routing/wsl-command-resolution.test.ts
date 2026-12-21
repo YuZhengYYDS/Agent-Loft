@@ -153,7 +153,7 @@ describe('WSL Git pathspec and lock env forwarding', () => {
   it.skipIf(originalPlatform === 'win32')(
     'neutralizes all four WSL guest pathspec exports when running generated shell commands in bash',
     () => {
-      const repo = mkdtempSync(path.join(tmpdir(), 'orca-wsl-pathspec-'))
+      const repo = mkdtempSync(path.join(tmpdir(), 'loft-wsl-pathspec-'))
       try {
         execFileSync('git', ['init', '-q'], { cwd: repo })
         writeFileSync(path.join(repo, '.gitattributes'), '*.root filter=lfs\n')

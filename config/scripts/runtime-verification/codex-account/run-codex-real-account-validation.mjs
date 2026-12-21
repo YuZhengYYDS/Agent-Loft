@@ -100,7 +100,7 @@ export async function createValidationLayout(options = {}) {
         'Pass --temp-parent <dir> or set AGENT_LOFT_CODEX_VALIDATION_TEMP_PARENT to a directory outside it.'
     )
   }
-  const tempRoot = await mkdtemp(path.join(tempParent, 'orca-codex-real-'))
+  const tempRoot = await mkdtemp(path.join(tempParent, 'loft-codex-real-'))
   const homeDir = path.join(tempRoot, 'home')
   const userDataDir = path.join(tempRoot, 'user-data')
   await Promise.all([
@@ -452,7 +452,7 @@ async function main() {
   })
   const reportPath =
     options.reportPath ??
-    path.join(os.tmpdir(), `orca-codex-real-account-${options.scenario}-${Date.now()}.json`)
+    path.join(os.tmpdir(), `loft-codex-real-account-${options.scenario}-${Date.now()}.json`)
   const launchEnv = createValidationEnv(process.env, layout)
   let app = null
   let tripwire = null

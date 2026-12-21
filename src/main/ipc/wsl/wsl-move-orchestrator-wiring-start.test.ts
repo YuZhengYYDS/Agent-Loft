@@ -14,7 +14,7 @@ const state = vi.hoisted(
 )
 
 vi.mock('electron', () => ({
-  app: { getPath: () => '/tmp/orca-test-user-data', getVersion: () => '0.0.0' },
+  app: { getPath: () => '/tmp/loft-test-user-data', getVersion: () => '0.0.0' },
   ipcMain: { handle: () => {}, removeHandler: () => {} }
 }))
 vi.mock('../../window/app-window-registry', () => ({

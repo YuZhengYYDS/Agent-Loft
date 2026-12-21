@@ -73,7 +73,7 @@ describe('Lark connector status recovery through real FakeLarkServer and RPC wir
 
   beforeEach(async () => {
     observedStates.length = 0
-    tmpDir = mkdtempSync(join(tmpdir(), 'orca-lark-status-'))
+    tmpDir = mkdtempSync(join(tmpdir(), 'loft-lark-status-'))
     previousSecretStore = Object.getOwnPropertyDescriptor(globalThis, SECRET_STORE_SLOT)
     setSecretStore({
       isEncryptionAvailable: () => true,

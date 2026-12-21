@@ -18,7 +18,7 @@ it('decodes a real Secret Service reply and round-trips the same body', () => {
         [
           '/org/freedesktop/secrets/session/s2',
           Buffer.alloc(0),
-          Buffer.from('orca-test-secret'),
+          Buffer.from('loft-test-secret'),
           'text/plain'
         ]
       ]

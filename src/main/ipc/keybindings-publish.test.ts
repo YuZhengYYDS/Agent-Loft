@@ -106,7 +106,7 @@ function setup() {
 
 describe('opening or revealing keybindings publishes the committed snapshot', () => {
   beforeEach(() => {
-    homePath = mkdtempSync(join(tmpdir(), 'orca-keybindings-publish-'))
+    homePath = mkdtempSync(join(tmpdir(), 'loft-keybindings-publish-'))
     electron.openPath.mockReset()
     electron.showItemInFolder.mockReset()
   })

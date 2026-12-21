@@ -53,7 +53,7 @@ describe('hidden-probe-cwd sync fs contract', () => {
 
   beforeEach(() => {
     previousUserDataPath = process.env.AGENT_LOFT_USER_DATA_PATH
-    tempDir = actualFs.mkdtempSync(join(tmpdir(), 'orca-hidden-probe-cwd-perf-'))
+    tempDir = actualFs.mkdtempSync(join(tmpdir(), 'loft-hidden-probe-cwd-perf-'))
     invalidateHiddenProbeCwd()
     resetFsSpies()
   })

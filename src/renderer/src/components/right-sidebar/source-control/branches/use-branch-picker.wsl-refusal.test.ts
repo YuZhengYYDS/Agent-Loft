@@ -26,7 +26,7 @@ afterEach(() => {
   client.searchRuntimeRemoteBranches.mockReset()
 })
 
-const refusal = wslDistroStoppedMessage('orca-qa', false)
+const refusal = wslDistroStoppedMessage('loft-qa', false)
 const overIpc = (method: string) =>
   new Error(`Error invoking remote method '${method}': WslDistroStoppedError: ${refusal}`)
 
@@ -36,7 +36,7 @@ const options: BranchPickerOptions = {
   context: {
     target: { kind: 'local' },
     worktreeId: 'wt',
-    worktreePath: '\\\\wsl.localhost\\orca-qa\\home\\qa\\repo'
+    worktreePath: '\\\\wsl.localhost\\loft-qa\\home\\qa\\repo'
   },
   repoId: 'repo',
   hostId: 'local',
@@ -68,6 +68,6 @@ it('keeps the generic message for any other failure', async () => {
   client.listRuntimeGitBranches.mockRejectedValue(new Error('git exited with 128.'))
   client.searchRuntimeRemoteBranches.mockRejectedValue(new Error('git exited with 128.'))
   const { result } = await openPicker()
-  expect(result.current.error).toBe("Orca couldn't list local branches. Try reopening the picker.")
-  expect(result.current.discoveryError).toMatch(/^Orca couldn't find remote branches/)
+  expect(result.current.error).toBe("Agent Loft couldn't list local branches. Try reopening the picker.")
+  expect(result.current.discoveryError).toMatch(/^Loft couldn't find remote branches/)
 })

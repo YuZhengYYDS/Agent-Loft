@@ -111,7 +111,7 @@
       "description": "Source repository URL.",
       "x-orca-since": "1.4.160",
       "examples": [
-        "https://github.com/acme/orca-gleam-syntax"
+        "https://github.com/acme/loft-gleam-syntax"
       ],
       "type": "string",
       "maxLength": 2048

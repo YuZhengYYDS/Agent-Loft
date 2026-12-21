@@ -91,7 +91,7 @@ const openedBy = (externalId: string | null, { claim = false }: { claim?: boolea
   }
   answered.mockResolvedValue([
     {
-      itemId: 'orca:m1',
+      itemId: 'loft:m1',
       revision: 0,
       sequence: 1,
       observedAt: 1,

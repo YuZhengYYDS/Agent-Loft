@@ -35,7 +35,7 @@ describe('issue-command atomic write', () => {
   const commandPath = (): string => getIssueCommandFilePath(repoDir)
 
   beforeEach(() => {
-    repoDir = mkdtempSync(join(tmpdir(), 'orca-issue-cmd-atomic-'))
+    repoDir = mkdtempSync(join(tmpdir(), 'loft-issue-cmd-atomic-'))
     writeFileSync(join(repoDir, '.gitignore'), '.orca\n', 'utf8')
     mkdirSync(join(repoDir, '.orca'))
   })

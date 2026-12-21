@@ -8,7 +8,7 @@ import { buildWindowsDevLauncher, buildWindowsForwarder } from './cli-dev-launch
 
 describe.skipIf(process.platform !== 'win32')('Windows CLI batch launchers', () => {
   it('preserves percent/bang paths, delayed-expansion callers, and quoted NODE_OPTIONS without cmd injection', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'orca-win-launcher-'))
+    const root = await mkdtemp(join(tmpdir(), 'loft-win-launcher-'))
     try {
       const targetDir = join(root, '100% %USERNAME% app!USER! (a&b)')
       await mkdir(targetDir, { recursive: true })

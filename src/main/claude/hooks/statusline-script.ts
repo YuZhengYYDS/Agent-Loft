@@ -39,10 +39,10 @@ export function getManagedStatusLineScript(target: 'local' | 'posix' = 'local'):
       'set "AGENT_LOFT_STATUSLINE_PANE_ID=%AGENT_LOFT_PANE_KEY:~-36%"',
       'set "AGENT_LOFT_STATUSLINE_PANE_ID=%AGENT_LOFT_STATUSLINE_PANE_ID::=_%"',
       // Buffer before spawning curl; per-pane names avoid same-second %RANDOM% collisions.
-      'set "AGENT_LOFT_STATUSLINE_PAYLOAD_FILE=%TEMP%\\orca-claude-statusline-%AGENT_LOFT_STATUSLINE_PANE_ID%.tmp"',
+      'set "AGENT_LOFT_STATUSLINE_PAYLOAD_FILE=%TEMP%\\loft-claude-statusline-%AGENT_LOFT_STATUSLINE_PANE_ID%.tmp"',
       `${WINDOWS_HOOK_STDIN_READER} >"%AGENT_LOFT_STATUSLINE_PAYLOAD_FILE%" 2>nul`,
       // Builtin throttling avoids findstr and curl spawns on streaming ticks.
-      'set "AGENT_LOFT_STATUSLINE_STAMP_FILE=%TEMP%\\orca-claude-statusline-last-%AGENT_LOFT_STATUSLINE_PANE_ID%.tmp"',
+      'set "AGENT_LOFT_STATUSLINE_STAMP_FILE=%TEMP%\\loft-claude-statusline-last-%AGENT_LOFT_STATUSLINE_PANE_ID%.tmp"',
       'set "AGENT_LOFT_STATUSLINE_NOW="',
       'set "AGENT_LOFT_STATUSLINE_TIME=%TIME: =0%"',
       'for /f "tokens=1-3 delims=:.," %%a in ("%AGENT_LOFT_STATUSLINE_TIME%") do set /a "AGENT_LOFT_STATUSLINE_NOW=(1%%a %% 100)*3600+(1%%b %% 100)*60+(1%%c %% 100)" 2>nul',
@@ -141,7 +141,7 @@ export function getManagedStatusLineScript(target: 'local' | 'posix' = 'local'):
     '    esac',
     '    ;;',
     'esac',
-    'orca_statusline_stamp="${TMPDIR:-/tmp}/orca-claude-statusline-last-${orca_statusline_pane_id}"',
+    'orca_statusline_stamp="${TMPDIR:-/tmp}/loft-claude-statusline-last-${orca_statusline_pane_id}"',
     // Use the payload clock to avoid per-tick date spawns; fall back if the schema changes.
     'orca_statusline_now=',
     'case "$payload" in',

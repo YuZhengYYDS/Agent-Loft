@@ -75,7 +75,7 @@ describe('orchestration db perf contracts', () => {
 
   it('configures a 32 MiB SQLite page cache and drops the superseded handle index without recreating it', () => {
     expect(createCoreTablesSql()).not.toContain('idx_worker_terminal_resources_handle')
-    const dir = mkdtempSync(join(tmpdir(), 'orca-orch-db-reopen-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loft-orch-db-reopen-'))
     tempDirs.push(dir)
     const filename = join(dir, 'orchestration.db')
 
@@ -300,7 +300,7 @@ describe('orchestration db perf contracts', () => {
   })
 
   it('lists unread bot requests via idx_bot_requests_to_bot and covering partial idx_messages_unread_id', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-orch-db-unread-bot-req-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loft-orch-db-unread-bot-req-'))
     tempDirs.push(dir)
     const filename = join(dir, 'orchestration.db')
 
@@ -353,7 +353,7 @@ describe('orchestration db perf contracts', () => {
   })
 
   it('installs idx_dispatch_contexts_active_incarnation on upgrade of populated dispatch_contexts and serves structuredWorkerOwesWork via covering index', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-orch-db-active-incarnation-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loft-orch-db-active-incarnation-'))
     tempDirs.push(dir)
     const filename = join(dir, 'orchestration.db')
 
@@ -425,7 +425,7 @@ describe('orchestration db perf contracts', () => {
   })
 
   it('serves hasOpenChildBotRequest and listOpenBotHandoffs from open_bot_requests without scanning settled history', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-orch-db-open-child-plan-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loft-orch-db-open-child-plan-'))
     tempDirs.push(dir)
     const db = new OrchestrationDb(join(dir, 'orchestration.db'))
     dbs.push(db)

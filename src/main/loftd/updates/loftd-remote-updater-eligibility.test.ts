@@ -34,7 +34,7 @@ afterEach(async () => {
 })
 
 async function basePackage(versionFile: string): Promise<{ installRoot: string; data: string }> {
-  const root = await mkdtemp(join(tmpdir(), 'orcad-eligibility-'))
+  const root = await mkdtemp(join(tmpdir(), 'loftd-eligibility-'))
   roots.push(root)
   await mkdir(join(root, 'orca-server', 'bin'), { recursive: true })
   await mkdir(join(root, 'orca-server', 'orcad'))
@@ -43,7 +43,7 @@ async function basePackage(versionFile: string): Promise<{ installRoot: string; 
   return { installRoot: join(root, 'orca-server', 'orcad'), data: join(root, 'data') }
 }
 
-describe('classifyStandaloneOrcadInstall', () => {
+describe('classifyStandaloneLoftdInstall', () => {
   const identity = 'orca 1.4.300\norcad 0.1.0+aaaaaaaaaaaa\ntarget linux-x64-glibc\n'
 
   it('tells a Node package, a Bun package and an unreadable manifest apart', async () => {
@@ -80,7 +80,7 @@ describe('classifyStandaloneOrcadInstall', () => {
   })
 })
 
-describe('orcadRemoteUpdaterLaunchArch', () => {
+describe('loftdRemoteUpdaterLaunchArch', () => {
   it('allows supervised Linux x64 launches and gates arm64 off', () => {
     expect(
       loftdRemoteUpdaterLaunchArch({
@@ -141,7 +141,7 @@ describe('orcadRemoteUpdaterLaunchArch', () => {
   })
 })
 
-describe('writePendingOrcadActivationIntent', () => {
+describe('writePendingLoftdActivationIntent', () => {
   const intent = {
     schemaVersion: 1,
     candidateVersion: '0.1.0+aaaaaaaaaaaa',

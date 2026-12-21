@@ -52,7 +52,7 @@ export async function captureWslCheckpoint(
   ])
   const token = randomUUID()
   const tempIndex = `/tmp/orca-checkpoint-index-${token}`
-  const tempLfs = `/tmp/orca-checkpoint-lfs-${token}`
+  const tempLfs = `/tmp/loft-checkpoint-lfs-${token}`
   const hostTempIndex =
     process.platform === 'win32' ? toWindowsWslUncPath(tempIndex, wslDistro) : tempIndex
   const hostTempLfs =

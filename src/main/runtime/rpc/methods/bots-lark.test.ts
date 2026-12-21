@@ -76,7 +76,7 @@ describe('BOT_LARK_METHODS', () => {
   let ctx: RpcContext
 
   beforeEach(() => {
-    tmpDir = mkdtempSync(join(tmpdir(), 'orca-lark-rpc-'))
+    tmpDir = mkdtempSync(join(tmpdir(), 'loft-lark-rpc-'))
     previousSecretStore = Object.getOwnPropertyDescriptor(globalThis, SECRET_STORE_SLOT)
     setSecretStore({
       isEncryptionAvailable: () => true,

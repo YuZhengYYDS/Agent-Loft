@@ -27,7 +27,7 @@ const STORED = BotSharesSchema.parse([
 ])
 const LINK: BotShareLink = {
   shareId: 'share-1',
-  url: 'https://orca.example/s/x',
+  url: 'https://loft.example/s/x',
   versionId: 'v1',
   updatedAt: null,
   digest: null

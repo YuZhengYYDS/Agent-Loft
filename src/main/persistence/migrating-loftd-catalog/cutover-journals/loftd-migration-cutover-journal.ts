@@ -14,7 +14,7 @@ import {
 class LoftdMigrationCutoverJournalUnreadableError extends Error {
   constructor(detail: string) {
     super(`The migration journal cannot be read, so the SSH host stays fenced: ${detail}`)
-    this.name = 'OrcadMigrationCutoverJournalUnreadableError'
+    this.name = 'LoftdMigrationCutoverJournalUnreadableError'
   }
 }
 

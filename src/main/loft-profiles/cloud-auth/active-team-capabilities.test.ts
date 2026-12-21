@@ -129,7 +129,7 @@ it('reads an account flag as off when the session has no flags', () => {
   }
   const profile = { ...createDefaultLocalLoftProfile(1), cloud }
   initializeActiveTeamProfile(
-    '/orca-flags',
+    '/loft-flags',
     profile
   )({
     accessToken: 'access',

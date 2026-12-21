@@ -46,7 +46,7 @@ async function wrap(overrides: Partial<AppProviderScopeDeps> = {}) {
 
 describe('wrapProviderOwnerInTerminalScope (app side)', () => {
   it('never binds an app-launched agent to the daemon', async () => {
-    expect(APP_PROVIDER_SLICE).toBe('orca_agents.slice')
+    expect(APP_PROVIDER_SLICE).toBe('loft_agents.slice')
     expect((await wrap()).args.join(' ')).not.toContain('orca_ptys_')
   })
 
@@ -110,7 +110,7 @@ describe('wrapProviderOwnerInTerminalScope (app side)', () => {
       envBinary: '/usr/bin/env',
       noExpandEnvironment: true,
       managerRuntimeDir: null,
-      launchId: 'orca_daemon_1234_abcd'
+      launchId: 'loft_daemon_1234_abcd'
     }
     expect(
       wrapProviderOwnerInTerminalScope(OWNER, OWNER_ARGS, env, boundScope, () => false)

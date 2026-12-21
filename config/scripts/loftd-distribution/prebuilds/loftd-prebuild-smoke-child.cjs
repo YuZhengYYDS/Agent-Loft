@@ -4,7 +4,7 @@ const { tmpdir } = require('node:os')
 
 const [nodePtyDir, expectedVersion, ...addons] = process.argv.slice(2)
 if (!nodePtyDir || !expectedVersion) {
-  throw new Error('usage: orcad-prebuild-smoke-child.cjs <node-pty dir> <expected node version>')
+  throw new Error('usage: loftd-prebuild-smoke-child.cjs <node-pty dir> <expected node version>')
 }
 if (process.version !== `v${expectedVersion}`) {
   throw new Error(`smoke must run on the pinned Node v${expectedVersion}, got ${process.version}`)
@@ -21,7 +21,7 @@ if (process.platform === 'win32') {
   loadNativeModule('conpty_console_list')
 }
 
-const token = 'orca-prebuild-smoke-ok'
+const token = 'loft-prebuild-smoke-ok'
 
 function smokeSpawn(backend, windowsOptions) {
   return new Promise((resolve) => {

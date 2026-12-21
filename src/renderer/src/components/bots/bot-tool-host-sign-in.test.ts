@@ -127,7 +127,7 @@ it('uses routed mode for local sign-in and keeps it running when the last holder
   expect(started.has(key)).toBe(true)
 })
 
-it('keeps a routed sign-in alive when Settings unmounts while the Orca browser is opening', async () => {
+it('keeps a routed sign-in alive when Settings unmounts while the Agent Loft browser is opening', async () => {
   const key = startedKey(remoteBot, 'vercel')
   const release = holdHostSignIn(key)
   const deferred = Promise.withResolvers<boolean>()
@@ -261,7 +261,7 @@ it('returns browser choices on waiting face and routes openAgain(destination)', 
   })
 })
 
-it('restarts a waiting paired Orca sign-in in the regular browser when chosen from the row', async () => {
+it('restarts a waiting paired Agent Loft sign-in in the regular browser when chosen from the row', async () => {
   const tool = {
     name: 'posthog',
     transport: 'http' as const,

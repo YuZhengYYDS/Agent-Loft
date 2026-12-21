@@ -18,7 +18,7 @@ export const starNagApi = {
   complete: (): Promise<void> => ipcRenderer.invoke('star-nag:complete'),
   disable: (): Promise<void> => ipcRenderer.invoke('star-nag:disable'),
   openWeb: (): Promise<void> => ipcRenderer.invoke('star-nag:openWeb'),
-  starLoft: (): Promise<boolean> => ipcRenderer.invoke('star-nag:starOrca'),
+  starLoft: (): Promise<boolean> => ipcRenderer.invoke('star-nag:starLoft'),
   forceShow: (): Promise<void> => ipcRenderer.invoke('star-nag:forceShow'),
   onRecorderChanged: (callback: (enabled: boolean) => void): (() => void) => {
     const unsubscribe = subscribeToIpc('star-nag:recorderChanged', (_event, enabled: boolean) =>

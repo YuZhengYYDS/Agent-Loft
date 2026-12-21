@@ -113,7 +113,7 @@ type AgentsPaneSearchOptions = {
 
 const AGENT_AWAKE_SEARCH_ENTRY_ID = 'agent-awake'
 const DELETE_AGENT_HISTORY_SEARCH_ENTRY_ID = 'delete-agent-history'
-const DELETE_LOFT_CHATS_SEARCH_ENTRY_ID = 'delete-orca-chats'
+const DELETE_LOFT_CHATS_SEARCH_ENTRY_ID = 'delete-loft-chats'
 const AGENT_CHAT_CHOICE_SEARCH_ENTRY_ID = 'agent-chat-choice'
 /** The Installed list, where each chat agent's row holds its Chat | CLI choice. */
 export const AGENTS_INSTALLED_SECTION_ID = 'agents-installed'

@@ -122,7 +122,7 @@ async function run(ctx) {
   const runDir = mkdtempSync(path.join(tmpdir(), 'orca-serve-switch-'))
   const userDataDir = path.join(runDir, 'userData')
   const heartbeatFile = path.join(runDir, 'heartbeat.txt')
-  const canary = `ORCA-SERVE-SWITCH-${Date.now()}`
+  const canary = `LOFT-SERVE-SWITCH-${Date.now()}`
   ctx.userDataDir = userDataDir
 
   const installed = silentInstall(installer)
@@ -158,7 +158,7 @@ async function run(ctx) {
   ctx.daemonPid = before.pid
   check(
     'desktop daemon runs from the relocated daemon-host',
-    /\\Orca\\(?:rust-)?daemon-host(?:-profiles)?\\/i.test(before.commandLine),
+    /\\Loft\\(?:rust-)?daemon-host(?:-profiles)?\\/i.test(before.commandLine),
     before.commandLine.slice(0, 160)
   )
   await closeApp(ctx.session.app, 45_000, { allowForceKill: false })
@@ -179,7 +179,7 @@ async function run(ctx) {
     `${daemon?.state} pid ${daemon?.pid} (before ${before.pid})`
   )
   if (!adoptedOk) {
-    log('orcad-stderr', serve.stderr().slice(-1500))
+    log('loftd-stderr', serve.stderr().slice(-1500))
     try {
       const daemonLog = readFileSync(path.join(userDataDir, 'logs', 'daemon.log'), 'utf8')
       log('daemon-log', daemonLog.slice(-1500))

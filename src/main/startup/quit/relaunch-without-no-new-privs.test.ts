@@ -35,7 +35,7 @@ vi.mock('@agent-loft/process-host', async (importActual) => {
   return { spawnProcess }
 })
 
-const MOUNT = '/tmp/.mount_orcaAbc'
+const MOUNT = '/tmp/.mount_loftAbc'
 const original = {
   platform: process.platform,
   execPath: process.execPath,
@@ -54,7 +54,7 @@ function simulate(platform: NodeJS.Platform, execPath: string, env: NodeJS.Proce
 beforeEach(() => {
   relaunch.mockReset()
   spawnProcess.mockClear()
-  scratch = mkdtempSync(join(tmpdir(), 'orca-relaunch-without-no-new-privs-'))
+  scratch = mkdtempSync(join(tmpdir(), 'loft-relaunch-without-no-new-privs-'))
 })
 
 afterEach(() => {
@@ -78,7 +78,7 @@ afterEach(() => {
 
 it.each<[NodeJS.Platform, Electron.RelaunchOptions?]>([
   ['darwin'],
-  ['win32', { execPath: 'C:\\Orca\\Orca.exe', args: ['--admin'] }]
+  ['win32', { execPath: 'C:\\Loft\\Orca.exe', args: ['--admin'] }]
 ])('keeps app.relaunch on %s', (platform, options) => {
   simulate(platform, `${MOUNT}/orca-ide`, { APPIMAGE: '/home/u/orca.AppImage' })
   relaunch.mockReturnValue(false)
@@ -162,7 +162,7 @@ describe.skipIf(process.platform !== 'linux')('Linux', () => {
         '/bin/sh',
         '-c',
         expect.any(String),
-        'orca-relaunch',
+        'loft-relaunch',
         String(process.pid),
         appImage,
         ...args
@@ -182,7 +182,7 @@ describe.skipIf(process.platform !== 'linux')('Linux', () => {
   ])(
     'relaunches %s through the helper so it does not inherit NO_NEW_PRIVS',
     async (_, callerExecPath, expectedArgs) => {
-      simulate('linux', callerExecPath ? join(scratch, 'old-orca') : installed, {
+      simulate('linux', callerExecPath ? join(scratch, 'old-loft') : installed, {
         PATH: '/usr/bin:/bin'
       })
       process.argv = [process.execPath, '--open', '/home/u/repo']

@@ -18,7 +18,7 @@ afterEach(async () => {
 })
 
 it('reclaims only releases no live process recorded itself in', async () => {
-  data = await mkdtemp(join(tmpdir(), 'orca-release-users-'))
+  data = await mkdtemp(join(tmpdir(), 'loft-release-users-'))
   const root = join(data, 'agent-runtimes', 'claude')
   const publish = async (version: string) => {
     await mkdir(join(root, version, 'bin'), { recursive: true })
@@ -51,7 +51,7 @@ it('reclaims only releases no live process recorded itself in', async () => {
 
 // Each reclaim scans every running process, which takes seconds on a loaded host.
 it('keeps a release a process runs from without having recorded itself', async () => {
-  data = await mkdtemp(join(tmpdir(), 'orca-release-users-'))
+  data = await mkdtemp(join(tmpdir(), 'loft-release-users-'))
   const root = join(data, 'agent-runtimes', 'claude')
   await mkdir(root, { recursive: true })
   expect(await reclaimRuntimeReleases(root, ['2.0.0'])).toEqual([])
@@ -77,7 +77,7 @@ it('keeps a release a process runs from without having recorded itself', async (
 }, 60_000)
 
 it('puts back a release a crash left retired while a process still uses it', async () => {
-  data = await mkdtemp(join(tmpdir(), 'orca-release-users-'))
+  data = await mkdtemp(join(tmpdir(), 'loft-release-users-'))
   const root = join(data, 'agent-runtimes', 'claude')
   await mkdir(root, { recursive: true })
   expect(await reclaimRuntimeReleases(root, ['2.0.0'])).toEqual([])
@@ -105,7 +105,7 @@ it('puts back a release a crash left retired while a process still uses it', asy
 })
 
 it('rebuilds a baseline a failed write left empty, so later releases are still reclaimed', async () => {
-  data = await mkdtemp(join(tmpdir(), 'orca-release-users-'))
+  data = await mkdtemp(join(tmpdir(), 'loft-release-users-'))
   const root = join(data, 'agent-runtimes', 'claude')
   const publish = async (version: string) => {
     await mkdir(join(root, version, 'bin'), { recursive: true })

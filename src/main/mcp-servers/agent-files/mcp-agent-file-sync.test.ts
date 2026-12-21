@@ -129,7 +129,7 @@ async function setUp() {
   return { homeDir, folder, paths }
 }
 
-describe("Orca's servers in agents' own MCP files", () => {
+describe("Agent Loft's servers in agents' own MCP files", () => {
   it('withdrawing consent leaves each file as it was plus only the user’s own edits', async () => {
     const { homeDir, folder, paths } = await setUp()
     const app = instance(folder, homeDir, join(homeDir, 'one', 'orca'))
@@ -270,7 +270,7 @@ describe("Orca's servers in agents' own MCP files", () => {
     expect(existsSync(path)).toBe(false)
   })
 
-  it('renames entries an earlier Orca wrote under the plain server name on the next sync', async () => {
+  it('renames entries an earlier Agent Loft wrote under the plain server name on the next sync', async () => {
     const { homeDir, folder, paths } = await setUp()
     const app = instance(folder, homeDir, join(homeDir, 'orca'))
     await setMcpAgentFileAllowed('cursor', true, folder)
@@ -304,7 +304,7 @@ describe("Orca's servers in agents' own MCP files", () => {
       '"mcpServers": {\n    // keep: my token lives in ~/.factory/env',
       '{\n  "mcpServers": {\n    // keep: my token lives in ~/.factory/env\n  }\n}\n'
     ]
-  ])('keeps a file Orca made once the user writes a comment after %s', async (at, noted, left) => {
+  ])('keeps a file Agent Loft made once the user writes a comment after %s', async (at, noted, left) => {
     const { homeDir, folder, paths } = await setUp()
     const app = instance(folder, homeDir, join(homeDir, 'orca'))
     await setMcpAgentFileAllowed('droid', true, folder)
@@ -363,7 +363,7 @@ describe("Orca's servers in agents' own MCP files", () => {
     expect(read(paths.droid)).toBe(save)
     expect(readdirSync(dirname(paths.droid))).toEqual(['mcp.json'])
   })
-  it('cleans up orphaned JSON entries identifiable as this Orca even without a ledger record', async () => {
+  it('cleans up orphaned JSON entries identifiable as this Agent Loft even without a ledger record', async () => {
     const { homeDir, folder, paths } = await setUp()
     const app = instance(folder, homeDir, join(homeDir, 'one', 'orca'))
     await setMcpAgentFileAllowed('cursor', true, folder)
@@ -407,7 +407,7 @@ describe("Orca's servers in agents' own MCP files", () => {
     await syncMcpAgentFiles(app)
     expect(read(paths.cursor)).toBe(truncated)
   })
-  it('rebuilds a file Orca wrote that a crash left blank from the user’s text, keeping the backup', async () => {
+  it('rebuilds a file Agent Loft wrote that a crash left blank from the user’s text, keeping the backup', async () => {
     const { homeDir, folder, paths } = await setUp()
     const app = instance(folder, homeDir, join(homeDir, 'orca'))
     for (const agent of ['grok', 'cursor'] as const) {
@@ -462,7 +462,7 @@ describe("Orca's servers in agents' own MCP files", () => {
     expect(next.mcpServers.context7).toBeDefined()
     expect(parse(read(`${paths.cursor}.bak`)).mcpServers.context7).toBeDefined()
   })
-  it('treats an emptied JSON file Orca wrote as none, so servers the user removed stay removed', async () => {
+  it('treats an emptied JSON file Agent Loft wrote as none, so servers the user removed stay removed', async () => {
     const { homeDir, folder, paths } = await setUp()
     const app = instance(folder, homeDir, join(homeDir, 'orca'))
     await setMcpAgentFileAllowed('cursor', true, folder)

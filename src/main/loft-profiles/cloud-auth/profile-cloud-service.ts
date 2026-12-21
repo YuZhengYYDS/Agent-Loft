@@ -137,15 +137,15 @@ export async function connectCurrentLoftProfile(
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     if (
-      message === 'orca_cloud_auth_timeout' &&
+      message === 'loft_cloud_auth_timeout' &&
       connectAttempts.isNewestCloudConnectAttempt(attempt)
     ) {
       return finish({ status: 'timed-out', auth: getCurrentLoftProfileAuthStatus(userDataPath) })
     }
     if (
-      message === 'orca_cloud_auth_timeout' ||
-      message === 'orca_cloud_auth_denied' ||
-      message === 'orca_cloud_auth_cancelled'
+      message === 'loft_cloud_auth_timeout' ||
+      message === 'loft_cloud_auth_denied' ||
+      message === 'loft_cloud_auth_cancelled'
     ) {
       return finish({ status: 'cancelled', auth: getCurrentLoftProfileAuthStatus(userDataPath) })
     }

@@ -40,7 +40,7 @@ async function read(
 }
 
 // One fake clock for the whole block: the running-list cache outlives a test and answers by probe start.
-describe('readWslOrcadLivenessRunning', () => {
+describe('readWslLoftdLivenessRunning', () => {
   const platform = process.platform
 
   beforeAll(() => {

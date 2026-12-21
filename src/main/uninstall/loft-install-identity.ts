@@ -27,7 +27,7 @@ export type LoftInstallIdentityInput = {
 // Every channel (stable, RC, dev builds) ships this bundle id; see config/electron-builder.config.cjs.
 const UPSTREAM_ORCA_BUNDLE_ID = 'com.stablyai.orca'
 // Cask tokens from Casks/orca.rb and Casks/orca@rc.rb.
-const LOFT_CASKS = ['orca', 'orca@rc']
+const LOFT_CASKS = ['orca', 'loft@rc']
 const CASKROOMS = ['/opt/homebrew/Caskroom', '/usr/local/Caskroom']
 const LINUX_PACKAGE_NAME = 'orca-ide'
 const LINUX_PACKAGE_EXECUTABLE = '/opt/Orca/orca-ide'
@@ -88,7 +88,7 @@ async function otherWindowsBuild(
       dir.toLowerCase() !== own?.toLowerCase() &&
       (await input.exists(win32.join(dir, 'Orca.exe')))
     ) {
-      return `Orca in ${dir}`
+      return `Agent Loft in ${dir}`
     }
   }
   return null
@@ -106,7 +106,7 @@ async function homebrewCask(input: Required<LoftInstallIdentityInput>): Promise<
 }
 
 async function hasLinuxPackage(input: Required<LoftInstallIdentityInput>): Promise<string | null> {
-  return (await input.exists(LINUX_PACKAGE_EXECUTABLE)) ? 'Orca (system package)' : null
+  return (await input.exists(LINUX_PACKAGE_EXECUTABLE)) ? 'Agent Loft (system package)' : null
 }
 
 export async function resolveLoftInstallIdentity(

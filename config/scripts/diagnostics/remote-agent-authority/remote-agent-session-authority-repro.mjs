@@ -38,7 +38,7 @@ const binPath = path.join(scratch, 'bin')
 const spawnMarkerPath = path.join(scratch, 'agent-spawns.txt')
 const inputMarkerPath = path.join(scratch, 'agent-input.txt')
 const exitTriggerPath = path.join(scratch, 'exit-agent')
-const agentSessionToken = '--orca-repro-agent-session'
+const agentSessionToken = '--loft-repro-agent-session'
 const childProcesses = new Set()
 let server = null
 let activePairingCode = null
@@ -55,9 +55,9 @@ try {
       '-C',
       projectPath,
       '-c',
-      'user.name=Orca Repro',
+      'user.name=Loft Repro',
       '-c',
-      'user.email=orca-repro@example.invalid',
+      'user.email=loft-repro@example.invalid',
       'commit',
       '--allow-empty',
       '-m',

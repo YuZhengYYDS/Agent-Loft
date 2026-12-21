@@ -17,7 +17,7 @@ const CHROME_MULTI_PROFILE: DetectedImportBrowser = {
   selectedProfile: 'Default'
 }
 
-describe('resolveActiveOrcaProfileAccountEmail', () => {
+describe('resolveActiveLoftProfileAccountEmail', () => {
   it('returns the cloud email from orcaProfileAuthStatus when loaded', () => {
     expect(
       resolveActiveLoftProfileAccountEmail({
@@ -53,7 +53,7 @@ describe('resolveActiveOrcaProfileAccountEmail', () => {
 })
 
 describe('defaultBrowserImportSourceOption', () => {
-  it('selects the browser profile matching the active Orca profile account (case-insensitive and trimmed)', () => {
+  it('selects the browser profile matching the active Agent Loft profile account (case-insensitive and trimmed)', () => {
     const browsers = [CHROME_MULTI_PROFILE]
     const options = buildBrowserImportSourceOptions(browsers)
 

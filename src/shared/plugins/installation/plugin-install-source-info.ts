@@ -77,7 +77,7 @@ export function pluginInstallSourceLines(source: PluginInstallSourceInfo): strin
   }
   if (source.catalog) {
     lines.push(
-      `Listed by: ${source.catalog.name || source.catalog.url}${source.catalog.official ? " (Orca's official catalog)" : ''}.`
+      `Listed by: ${source.catalog.name || source.catalog.url}${source.catalog.official ? " (Agent Loft's official catalog)" : ''}.`
     )
   }
   if (source.publisher) {

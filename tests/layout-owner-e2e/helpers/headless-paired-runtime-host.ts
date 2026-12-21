@@ -117,14 +117,14 @@ export async function launchHeadlessPairedRuntimeHost(
   } = {}
 ): Promise<HeadlessPairedRuntimeHost> {
   const userDataDir = mkdtempSync(
-    path.join(options.userDataParent ?? os.tmpdir(), 'orca-e2e-headless-paired-')
+    path.join(options.userDataParent ?? os.tmpdir(), 'loft-e2e-headless-paired-')
   )
   const servePort = options.pinnedServePort === true ? await reserveFreeLoopbackPort() : 0
   let agentBrowserSocketDir: string | null = null
   let app: ElectronApplication | undefined
   try {
     agentBrowserSocketDir = options.agentBrowserSocketParent
-      ? mkdtempSync(path.join(options.agentBrowserSocketParent, 'orca-ab-'))
+      ? mkdtempSync(path.join(options.agentBrowserSocketParent, 'loft-ab-'))
       : null
     writeFileSync(
       path.join(userDataDir, 'orca-data.json'),

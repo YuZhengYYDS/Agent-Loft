@@ -41,7 +41,7 @@ describe('classifyWindowsTreeKillTarget', () => {
     expect(classifyWindowsTreeKillTarget(4242, rows, LOFT_PID)).toBe('foreign')
   })
 
-  it('rejects a chain longer than the ConPTY/winpty depth even if Orca is above it', () => {
+  it('rejects a chain longer than the ConPTY/winpty depth even if Agent Loft is above it', () => {
     const rows = [
       link(LOFT_PID, 900),
       link(10, LOFT_PID),

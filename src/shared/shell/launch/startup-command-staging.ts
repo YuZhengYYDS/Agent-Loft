@@ -10,7 +10,7 @@ import {
 } from './startup-command-submission'
 import { quoteStartupArg } from '../../agent-launch/startup/tui-agent-startup-shell'
 
-export const STAGED_STARTUP_COMMAND_PREFIX = 'orca-launch-'
+export const STAGED_STARTUP_COMMAND_PREFIX = 'loft-launch-'
 
 /** Which delivery ran for a spawn's typed startup line, decided by the host that owns the PTY. */
 export type StartupLineDelivery = 'typed' | 'staged' | 'typed-after-stage-failed'

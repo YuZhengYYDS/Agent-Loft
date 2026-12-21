@@ -27,7 +27,7 @@ const ORPHAN = '7c2d9e10-3f4a-4b5c-8d6e-2f1a0b9c8d02'
 async function withSweep(
   run: (database: JournalSqlDatabase, store: AgentSessionAttachmentStore) => Promise<void>
 ) {
-  const root = await mkdtemp(join(tmpdir(), 'orca-attachment-sweep-'))
+  const root = await mkdtemp(join(tmpdir(), 'loft-attachment-sweep-'))
   const database = await JournalSqlDatabase.open(root, {
     writerPath: journalSqlWorkerPath(),
     readerPath: journalSqlReaderPath(),

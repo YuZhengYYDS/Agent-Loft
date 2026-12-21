@@ -23,7 +23,7 @@ describe('Kimi hook install beside an inline hooks array', () => {
   let inline: string
 
   beforeEach(() => {
-    home = mkdtempSync(join(tmpdir(), 'orca-kimi-hooks-'))
+    home = mkdtempSync(join(tmpdir(), 'loft-kimi-hooks-'))
     mkdirSync(join(home, '.kimi-code'))
     configPath = join(home, '.kimi-code', 'config.toml')
     homedirMock.mockReturnValue(home)

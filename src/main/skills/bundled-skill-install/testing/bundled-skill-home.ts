@@ -53,7 +53,7 @@ export type SkillHome = {
 const directories: string[] = []
 
 export async function makeSkillHome(): Promise<SkillHome> {
-  const root = await realpath(await mkdtemp(join(tmpdir(), 'orca-bundled-skill-')))
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'loft-bundled-skill-')))
   directories.push(root)
   const home = join(root, 'home')
   await mkdir(home, { recursive: true })

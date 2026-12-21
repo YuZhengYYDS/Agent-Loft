@@ -93,7 +93,7 @@ function start(followUpOf?: string): string {
 }
 
 beforeEach(() => {
-  directory = mkdtempSync(join(tmpdir(), 'orca-room-follow-up-'))
+  directory = mkdtempSync(join(tmpdir(), 'loft-room-follow-up-'))
 })
 afterEach(() => {
   retryDelay.mockReset()

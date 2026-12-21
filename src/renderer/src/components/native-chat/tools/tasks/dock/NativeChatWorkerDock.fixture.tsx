@@ -43,19 +43,19 @@ function worker(
   }
 }
 
-const ask = worker(3, 'ORCA-20', 'Migrate the orders schema', 'needs-you', 6, {
+const ask = worker(3, 'LOFT-20', 'Migrate the orders schema', 'needs-you', 6, {
   changedAt: minutes(1),
   question: 'Approve: run the migration against the staging copy of the orders database?'
 })
-const failed = worker(4, 'ORCA-21', 'Split the dock read model', 'failed', 8, {
+const failed = worker(4, 'LOFT-21', 'Split the dock read model', 'failed', 8, {
   changedAt: minutes(3),
   reason: 'Typecheck failed: 3 errors in worker-dock-read.ts',
   settlement: 'settled:ctx_bot_4',
   resultId: 'result:ctx_bot_4'
 })
 const rows = [
-  worker(1, 'ORCA-18', 'Fix streaming journal amplification', 'running', 12),
-  worker(2, 'ORCA-19', 'Fix repeated worktree catalog scans', 'running', 9, {
+  worker(1, 'LOFT-18', 'Fix streaming journal amplification', 'running', 12),
+  worker(2, 'LOFT-19', 'Fix repeated worktree catalog scans', 'running', 9, {
     progressNote: 'Running renderer typecheck',
     progressUpdatedAt: minutes(1)
   }),
@@ -123,7 +123,7 @@ function composerChat(expanded: boolean, footer?: ReactNode) {
         }
         draftScopeKey="fixture:worker-dock-composer"
         textareaRef={{ current: null }}
-        draft="Ship both fixes once ORCA-20 is approved"
+        draft="Ship both fixes once LOFT-20 is approved"
         disabled={false}
         hasPty
         canSend
@@ -268,7 +268,7 @@ export const retryFocusAfterSettle360 = defineFixture({
 // The folded island with one worker in each state, then two, at the narrowest chat width.
 const lone = worker(
   5,
-  'ORCA-22',
+  'LOFT-22',
   'Fix the sidebar keeping a reviewed notification after navigating away',
   'running',
   4

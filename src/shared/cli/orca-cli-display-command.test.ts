@@ -3,7 +3,7 @@ import { LOFT_CLI_SHELL_LAUNCHER, loftCliDisplayToolInput } from './orca-cli-dis
 
 const launcher = LOFT_CLI_SHELL_LAUNCHER
 
-describe('orcaCliDisplayToolInput', () => {
+describe('loftCliDisplayToolInput', () => {
   it.each([
     ['input start', `${launcher} bot item list`, 'agent-loft bot item list'],
     [

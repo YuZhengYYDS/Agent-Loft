@@ -62,7 +62,7 @@ afterEach(async () => {
 })
 
 async function startHostAndDesktop() {
-  const userDataPath = mkdtempSync(join(tmpdir(), 'orca-idle-passive-control-'))
+  const userDataPath = mkdtempSync(join(tmpdir(), 'loft-idle-passive-control-'))
   const server = new LoftRuntimeRpcServer({
     runtime: new LoftRuntimeService(),
     userDataPath,

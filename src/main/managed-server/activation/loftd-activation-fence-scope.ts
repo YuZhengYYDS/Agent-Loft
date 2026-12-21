@@ -5,7 +5,7 @@ import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quo
 import { isSshCommandExitError } from '../../ssh/remote-exec/remote-exec-command'
 
 export const LOFTD_FENCE_OWNER_FILENAME = LOFT_HOST_INSTALL_NAMES.fenceOwner
-export const ORCAD_FENCE_LOST_MARKER = '__ORCAD_FENCE_LOST__'
+export const ORCAD_FENCE_LOST_MARKER = '__LOFTD_FENCE_LOST__'
 /** EX_TEMPFAIL: this superseded generation cannot retry its step. */
 export const ORCAD_FENCE_LOST_EXIT = 75
 
@@ -27,7 +27,7 @@ export class LoftdFenceLostError extends Error {
     super(
       "This run's activation fence was taken over by another run, so it stopped before changing the host."
     )
-    this.name = 'OrcadFenceLostError'
+    this.name = 'LoftdFenceLostError'
   }
 }
 

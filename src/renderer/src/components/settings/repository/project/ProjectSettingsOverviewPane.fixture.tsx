@@ -117,7 +117,7 @@ const repoSections: SettingsProjectNavSection[] = [
     repoIcon: repos[0].repoIcon,
     badgeColor: repos[0].badgeColor,
     project: {
-      selectionKey: 'proj-orca',
+      selectionKey: 'proj-loft',
       project: projects[0],
       representativeRepoId: 'orca',
       setups: [makeSetup(repos[0])]

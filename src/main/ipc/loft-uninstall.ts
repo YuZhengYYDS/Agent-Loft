@@ -81,13 +81,13 @@ export function registerLoftUninstallHandlers(
   // Steps update the plan the renderer last read, so retries keep earlier results.
   let current: LoftUninstallPlan | null = null
 
-  ipc.handle('orcaUninstall:getPlan', async (): Promise<LoftUninstallPlan> => {
+  ipc.handle('loftUninstall:getPlan', async (): Promise<LoftUninstallPlan> => {
     current = await buildLoftUninstallPlan(await createHost(store))
     return current
   })
 
   ipc.handle(
-    'orcaUninstall:runStep',
+    'loftUninstall:runStep',
     async (_event, args: LoftUninstallRunStepArgs): Promise<LoftUninstallPlan> => {
       if (!LOFT_UNINSTALL_STEPS.includes(args?.step)) {
         throw new Error(`Unknown uninstall step: ${String(args?.step)}`)
@@ -107,7 +107,7 @@ export function registerLoftUninstallHandlers(
   )
 
   ipc.handle(
-    'orcaUninstall:finish',
+    'loftUninstall:finish',
     async (_event, action: LoftUninstallFinishAction): Promise<void> => {
       const appPath = current?.appPath ?? (await createHost(store)).identity.appPath
       if (action === 'reveal-app') {

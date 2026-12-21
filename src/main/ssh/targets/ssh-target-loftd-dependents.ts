@@ -175,7 +175,7 @@ export function dependentStateSummary(dependencies: LoftdMigrationDependency[]):
 
 export function dependentStateMessage(dependencies: LoftdMigrationDependency[]): string {
   return (
-    'This SSH target is still referenced by saved Orca state that this host’s Orca server cannot take ' +
+    'This SSH target is still referenced by saved Agent Loft state that this host’s Agent Loft server cannot take ' +
     `over yet: ${dependentStateSummary(dependencies)}. Remove it, or keep this host in direct SSH mode.`
   )
 }

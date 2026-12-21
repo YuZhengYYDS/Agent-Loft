@@ -180,7 +180,7 @@ export function stub(options: StubOptions): void {
       ok: true,
       value: {
         installUrl: 'https://github.com/apps/orca-ide/installations/new',
-        account: { userId: '42', login: 'cos-orca' },
+        account: { userId: '42', login: 'cos-loft' },
         installations: [
           ...(options.sameService
             ? [
@@ -197,7 +197,7 @@ export function stub(options: StubOptions): void {
         accounts: [
           {
             userId: '42',
-            login: 'cos-orca',
+            login: 'cos-loft',
             installations: [...(options.sameService ? ['2'] : []), '1'],
             defaultBotId: null,
             linkedAccounts: []

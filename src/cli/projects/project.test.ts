@@ -9,7 +9,7 @@ import { wslHostWindowsDriveRefusalMessage } from '../../shared/remote-runtime/w
 import { PROJECT_HANDLERS } from './project'
 import { REPO_HANDLERS } from './repo'
 
-const CWD = join(tmpdir(), 'orca-project-cli-cwd')
+const CWD = join(tmpdir(), 'loft-project-cli-cwd')
 const REFUSAL = 'requires --path to be an absolute path on the remote server'
 const SETUP_METHODS = {
   'project setup-existing-folder': 'projectHostSetup.setupExistingFolder',

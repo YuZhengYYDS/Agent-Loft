@@ -1,7 +1,7 @@
 import { originalPluginPosition } from './declarative-source-maps'
 
 /** Mirrors PLUGIN_FRAME_RESERVED_SEGMENT: Orca's own files (this runtime) are never the culprit. */
-export const LOFT_RESERVED_PATH_PREFIX = '/__orca/'
+export const LOFT_RESERVED_PATH_PREFIX = '/__loft/'
 
 const STACK_FRAME_URL = /([a-z][a-z0-9+.-]*:\/\/[^\s()]+):(\d+):(\d+)\)?\s*$/i
 // A transpile or import error module already names `file:line:column`; its `throw` frame is noise.

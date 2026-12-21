@@ -100,8 +100,8 @@ function items(db: Database.Database, sessionId: string): string[] {
     .map((row) => String(row.item_id))
 }
 
-it('keeps every chat and turn an older Orca saved after a downgrade, without changing either side', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+it('keeps every chat and turn an older Agent Loft saved after a downgrade, without changing either side', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'loft-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
@@ -197,7 +197,7 @@ it('keeps every chat and turn an older Orca saved after a downgrade, without cha
 })
 
 it('fills in revisions for chats converted before they were kept, then still keeps later turns', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'loft-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
@@ -265,7 +265,7 @@ function tabbedChats(db: Database.Database): string[] {
 }
 
 it('keeps closed chats closed and adds no copies when a file from before revisions were kept upgrades', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'loft-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
@@ -295,8 +295,8 @@ it('keeps closed chats closed and adds no copies when a file from before revisio
   await unchanged.close()
 })
 
-it('keeps only what an older Orca wrote after a file from before revisions were kept copied it', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+it('keeps only what an older Agent Loft wrote after a file from before revisions were kept copied it', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'loft-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
@@ -358,8 +358,8 @@ it('keeps only what an older Orca wrote after a file from before revisions were 
   })
 })
 
-it('keeps a message an older Orca queued in a chat from before revisions were kept', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+it('keeps a message an older Agent Loft queued in a chat from before revisions were kept', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'loft-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
@@ -400,8 +400,8 @@ it('keeps a message an older Orca queued in a chat from before revisions were ke
   ).toContainEqual({ message_id: 'older-queued' })
 })
 
-it('records a chat it cannot keep and does not retry it until the older Orca writes it again', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+it('records a chat it cannot keep and does not retry it until the older Agent Loft writes it again', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'loft-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
@@ -438,7 +438,7 @@ it('records a chat it cannot keep and does not retry it until the older Orca wri
 })
 
 it('keeps a fresh copy when another build readied a copy before its history converted here', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'loft-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
@@ -473,7 +473,7 @@ it('keeps a fresh copy when another build readied a copy before its history conv
 })
 
 it('leaves a copy whose history failed to convert to an open, not to every idle pass', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'loft-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
@@ -516,7 +516,7 @@ it('leaves a copy whose history failed to convert to an open, not to every idle 
 it.each(['ABORT', 'ROLLBACK'] as const)(
   'isolates a %s claim refusal and retains recovery across launches',
   async (mode) => {
-    const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+    const root = mkdtempSync(join(tmpdir(), 'loft-legacy-reconcile-'))
     cleanup.push(() => rmSync(root, { recursive: true, force: true }))
     const { db: original } = openJournalDatabase(journalDatabasePath(root))
     cleanup.push(() => original.close())
@@ -620,7 +620,7 @@ it.each(['ABORT', 'ROLLBACK'] as const)(
 )
 
 it('keeps attachment-only claims even when the original history is unchanged', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'loft-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
@@ -644,7 +644,7 @@ it('keeps attachment-only claims even when the original history is unchanged', a
 })
 
 it('keeps the original upload custody when a forced copy cannot be adopted', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'loft-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
@@ -695,7 +695,7 @@ it('keeps the original upload custody when a forced copy cannot be adopted', asy
 })
 
 it('queues a history compare even when the chat has a refused claim', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'loft-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
@@ -720,7 +720,7 @@ it('queues a history compare even when the chat has a refused claim', async () =
 })
 
 it('records a failed chat even when the original changes during reconciliation', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'loft-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
@@ -757,7 +757,7 @@ it('records a failed chat even when the original changes during reconciliation',
 })
 
 it('releases failed custody holds after the older store removes the chat', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'loft-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())
@@ -789,7 +789,7 @@ it('releases failed custody holds after the older store removes the chat', async
 })
 
 it('clears a failure an earlier build saved when a damaged original could not read the chat', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
+  const root = mkdtempSync(join(tmpdir(), 'loft-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
   cleanup.push(() => original.close())

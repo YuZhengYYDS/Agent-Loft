@@ -42,7 +42,7 @@ export type LinkedWorktreeFixture = {
  * takes the first value, so only the single-valued remote is overridden.) No network: remotes are only config.
  */
 export async function createLinkedWorktreeFixture(roots: string[]): Promise<LinkedWorktreeFixture> {
-  const root = await realpath(await mkdtemp(join(tmpdir(), 'orca-tracked-upstream-')))
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'loft-tracked-upstream-')))
   roots.push(root)
   const globalConfigPath = join(root, 'global.gitconfig')
   await writeFile(globalConfigPath, '')

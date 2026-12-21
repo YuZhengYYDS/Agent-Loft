@@ -9,7 +9,7 @@ import { isRootLikePath } from '../providers/working-directory/path-safety'
 
 // Folder names predate the generic probe naming; keep them so existing dirs are reused.
 const HIDDEN_PROBE_CWD_DIR = 'rate-limit-pty-cwd'
-const WSL_HIDDEN_PROBE_CWD_DIR = 'orca-rate-limit-pty-cwd'
+const WSL_HIDDEN_PROBE_CWD_DIR = 'loft-rate-limit-pty-cwd'
 // Concurrent probes whose spawn failed right before a sibling recreated the folder still retry once.
 const CONCURRENT_RECOVERY_WINDOW_MS = 5_000
 

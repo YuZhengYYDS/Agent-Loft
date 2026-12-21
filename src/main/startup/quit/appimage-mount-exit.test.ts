@@ -24,7 +24,7 @@ vi.mock('@agent-loft/process-host', () => ({
   spawnProcess: vi.fn(() => ({ once: vi.fn(), unref: vi.fn() }))
 }))
 
-const MOUNT = '/tmp/.mount_Orca-abc123'
+const MOUNT = '/tmp/.mount_Loft-abc123'
 const APPIMAGE = '/home/u/orca-linux.AppImage'
 const SESSION = '700'
 type FakeProc = {
@@ -53,7 +53,7 @@ function defaultProcs(): Record<string, FakeProc> {
       }
     },
     '40': { exe: `${MOUNT}/chrome_crashpad_handler` },
-    '41': { exe: '/tmp/.mount_Orca-zzz999/chrome_crashpad_handler' },
+    '41': { exe: '/tmp/.mount_Loft-zzz999/chrome_crashpad_handler' },
     '42': { exe: `${MOUNT}/orca-ide`, session: SESSION },
     // Detached from main's session, like the mount-fallback daemon and provider supervisors.
     '43': { exe: `${MOUNT}/orca-ide`, session: '900' },

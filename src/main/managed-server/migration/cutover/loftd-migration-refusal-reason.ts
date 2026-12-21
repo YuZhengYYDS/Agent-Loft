@@ -39,7 +39,7 @@ function blockerWords(blocker: LoftdMigrationBlocker): string[] {
       )
     case 'loftd_migration_dependency_unverifiable':
       return [
-        `saved state Orca could not read (${blocker.sources.map((kind) => DEPENDENCY_WORDS[kind]).join(', ')})`
+        `saved state Agent Loft could not read (${blocker.sources.map((kind) => DEPENDENCY_WORDS[kind]).join(', ')})`
       ]
     case 'loftd_migration_direct_ssh_repositories':
     case 'loftd_migration_direct_ssh_folder_workspaces':

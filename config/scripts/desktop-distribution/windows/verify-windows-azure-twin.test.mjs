@@ -111,7 +111,7 @@ describe('verify-windows-azure-twin', () => {
       })
     ).toThrow(/Invalid AGENT_LOFT_WINDOWS_SIGNING_PROVIDER/)
 
-    const dir = mkdtempSync(join(tmpdir(), 'orca-signing-provider-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loft-signing-provider-'))
     tempDirs.push(dir)
     mkdirSync(dir, { recursive: true })
     writeFileSync(join(dir, 'package.json'), JSON.stringify({ orcaSigningProvider: 'azure' }))

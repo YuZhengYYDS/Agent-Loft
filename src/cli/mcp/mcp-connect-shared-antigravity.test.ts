@@ -140,7 +140,7 @@ describe('shared Antigravity orca mcp connect boundary', () => {
       const configure = vi.fn()
       try {
         const run = runCliMain(
-          ['mcp', 'connect', 'srv-orca-hub', '--agent', 'antigravity'],
+          ['mcp', 'connect', 'srv-loft-hub', '--agent', 'antigravity'],
           process.cwd(),
           configure
         )

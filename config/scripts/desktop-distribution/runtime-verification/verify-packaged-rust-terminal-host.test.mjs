@@ -18,7 +18,7 @@ describe('verifyPackagedRustTerminalHostBoots', () => {
   })
 
   it('passes when the packaged binary prints a valid version banner', () => {
-    resourcesDir = mkdtempSync(join(tmpdir(), 'orca-rust-host-verify-'))
+    resourcesDir = mkdtempSync(join(tmpdir(), 'loft-rust-host-verify-'))
     const binName = process.platform === 'win32' ? 'orca-terminal-host.exe' : 'orca-terminal-host'
     const binPath = join(resourcesDir, 'bin', binName)
     mkdirSync(join(resourcesDir, 'bin'), { recursive: true })
@@ -38,7 +38,7 @@ describe('verifyPackagedRustTerminalHostBoots', () => {
   })
 
   it('throws when the packaged binary is missing or exits with bad output', () => {
-    resourcesDir = mkdtempSync(join(tmpdir(), 'orca-rust-host-verify-'))
+    resourcesDir = mkdtempSync(join(tmpdir(), 'loft-rust-host-verify-'))
     expect(() =>
       verifyPackagedRustTerminalHostBoots(resourcesDir, {
         platform: process.platform,
@@ -71,7 +71,7 @@ describe('verifyPackagedRustTerminalHostBoots', () => {
   })
 
   it('skips foreign targets when optional and throws when required', () => {
-    resourcesDir = mkdtempSync(join(tmpdir(), 'orca-rust-host-verify-'))
+    resourcesDir = mkdtempSync(join(tmpdir(), 'loft-rust-host-verify-'))
     const foreignPlatform = process.platform === 'win32' ? 'linux' : 'win32'
     const binName = foreignPlatform === 'win32' ? 'orca-terminal-host.exe' : 'orca-terminal-host'
     mkdirSync(join(resourcesDir, 'bin'), { recursive: true })
@@ -95,7 +95,7 @@ describe('verifyPackagedRustTerminalHostBoots', () => {
   })
 
   it('treats darwin target as foreign on a non-darwin host even when arch matches', () => {
-    resourcesDir = mkdtempSync(join(tmpdir(), 'orca-rust-host-verify-'))
+    resourcesDir = mkdtempSync(join(tmpdir(), 'loft-rust-host-verify-'))
     mkdirSync(join(resourcesDir, 'bin'), { recursive: true })
     writeFileSync(join(resourcesDir, 'bin', 'orca-terminal-host'), 'stub')
 

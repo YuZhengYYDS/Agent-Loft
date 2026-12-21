@@ -22,8 +22,8 @@ export const dirs = { root: '', home: '' }
 /** Writes the pane's startup files and a scratch home for the calling test file. */
 export function setUpGuestShellDirs(): void {
   beforeAll(() => {
-    dirs.root = mkdtempSync(join(tmpdir(), 'orca-exit-shells-'))
-    dirs.home = mkdtempSync(join(tmpdir(), 'orca-exit-shells-home-'))
+    dirs.root = mkdtempSync(join(tmpdir(), 'loft-exit-shells-'))
+    dirs.home = mkdtempSync(join(tmpdir(), 'loft-exit-shells-home-'))
     for (const [path, content] of buildLocalShellReadyWrapperFiles(dirs.root)) {
       mkdirSync(dirname(path), { recursive: true })
       writeFileSync(path, content)

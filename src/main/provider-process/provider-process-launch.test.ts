@@ -12,16 +12,16 @@ describe('resolveProviderChildEnv', () => {
     const env = resolveProviderChildEnv(
       {
         env: {
-          PATH: '/home/u/.config/orca/linux-orca-cli-shim:/tmp/.mount_orcaX/usr/bin:/usr/bin',
+          PATH: '/home/u/.config/orca/linux-orca-cli-shim:/tmp/.mount_loftX/usr/bin:/usr/bin',
           AGENT_LOFT_CLI_COMMAND: '/home/u/.config/orca/linux-orca-cli-shim/orca'
         }
       },
       {
         APPIMAGE: '/home/u/Orca.AppImage',
-        APPDIR: '/tmp/.mount_orcaX',
+        APPDIR: '/tmp/.mount_loftX',
         ARGV0: 'orca-ide',
         OWD: '/home/u',
-        LD_LIBRARY_PATH: '/tmp/.mount_orcaX/usr/lib',
+        LD_LIBRARY_PATH: '/tmp/.mount_loftX/usr/lib',
         PATH: '/usr/bin',
         HOME: '/home/u'
       }

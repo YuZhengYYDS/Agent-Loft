@@ -42,7 +42,7 @@ async function main() {
       await loadProbe(bundleDir)
     const roots = []
     for (let index = 0; index < 5; index++) {
-      const createdRoot = await mkdtemp(join(tmpdir(), `orca-watcher-resource-${index}-`))
+      const createdRoot = await mkdtemp(join(tmpdir(), `loft-watcher-resource-${index}-`))
       createdRoots.push(createdRoot)
       roots.push(await realpath(createdRoot))
     }

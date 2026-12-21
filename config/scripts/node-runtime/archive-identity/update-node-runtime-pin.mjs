@@ -375,7 +375,7 @@ async function main() {
   }
   const workParent = argument('--work-dir') ?? tmpdir()
   mkdirSync(workParent, { recursive: true })
-  const workDir = mkdtempSync(join(workParent, 'orca-node-runtime-pin-'))
+  const workDir = mkdtempSync(join(workParent, 'loft-node-runtime-pin-'))
   try {
     const shasumsPath = join(workDir, 'SHASUMS256.txt')
     await download(nodeRuntimeReleaseUrl('official', 'SHASUMS256.txt', version), shasumsPath)

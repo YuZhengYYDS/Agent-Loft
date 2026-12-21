@@ -62,7 +62,7 @@ const AGENT_LOFT_E2E_SLOWMO_MS = ((): number => {
   const parsed = Number(AGENT_LOFT_E2E_SLOWMO_MS_RAW)
   if (!Number.isFinite(parsed)) {
     console.warn(
-      `[orca-e2e] AGENT_LOFT_E2E_SLOWMO_MS="${AGENT_LOFT_E2E_SLOWMO_MS_RAW}" is not a number; ignoring (using 0).`
+      `[loft-e2e] AGENT_LOFT_E2E_SLOWMO_MS="${AGENT_LOFT_E2E_SLOWMO_MS_RAW}" is not a number; ignoring (using 0).`
     )
     return 0
   }
@@ -151,7 +151,7 @@ export const test = base.extend<LoftTestFixtures, LoftWorkerFixtures>({
     // Depend on cleanup registration so its finalizer runs after Electron releases watchers, terminals and daemons.
     void registerPostElectronShutdownCleanup
     const mainPath = path.join(process.cwd(), 'out', 'main', 'index.js')
-    const userDataDir = mkdtempSync(path.join(os.tmpdir(), 'orca-e2e-userdata-'))
+    const userDataDir = mkdtempSync(path.join(os.tmpdir(), 'loft-e2e-userdata-'))
 
     if (dismissOnboarding) {
       // Seed completed onboarding; an empty profile implies an existing-user cohort and can show a telemetry overlay.

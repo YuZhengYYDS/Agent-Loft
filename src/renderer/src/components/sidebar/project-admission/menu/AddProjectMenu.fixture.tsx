@@ -98,7 +98,7 @@ const composerHosts: ProjectHostSetupOption[] = [
     kind: 'ready',
     id: 'setup-ubuntu',
     projectId: 'orca',
-    repoId: 'orca-ubuntu',
+    repoId: 'loft-ubuntu',
     hostId: 'runtime:wsl-ubuntu',
     label: 'Ubuntu-24.04',
     detail: 'WSL',

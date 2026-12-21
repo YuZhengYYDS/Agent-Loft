@@ -181,7 +181,7 @@ export function NativeChatMcpAppFrame({
         platform: isWebClientLocation() ? 'web' : 'desktop',
         locale: navigator.language,
         timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        userAgent: `orca/${appVersion}`,
+        userAgent: `loft/${appVersion}`,
         deviceCapabilities: {
           touch: window.matchMedia('(pointer: coarse)').matches,
           hover: window.matchMedia('(hover: hover)').matches

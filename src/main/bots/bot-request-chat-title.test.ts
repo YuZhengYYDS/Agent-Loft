@@ -93,7 +93,7 @@ describe('paired senders saved before one field named them', () => {
     expect(botRequestSenderName({ fromBotName: 'Docs' }, 'qa-gate')).toBe('Docs')
   })
 
-  it('marks a sender that named itself, never an Orca agent, with a command icon', () => {
+  it('marks a sender that named itself, never an Agent Loft agent, with a command icon', () => {
     const marked = (address: string) =>
       agentMessageSenderIsSelfNamed({
         party: { address, terminalHandle: null, loftSessionId: null }

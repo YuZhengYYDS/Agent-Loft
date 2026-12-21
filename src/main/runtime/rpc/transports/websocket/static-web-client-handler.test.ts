@@ -51,7 +51,7 @@ describe('static web client gzip negotiation', () => {
   const pngBytes = Buffer.alloc(4096, 0x89)
 
   beforeAll(async () => {
-    root = await mkdtemp(join(tmpdir(), 'orca-static-web-client-'))
+    root = await mkdtemp(join(tmpdir(), 'loft-static-web-client-'))
     await mkdir(join(root, 'assets'), { recursive: true })
     await writeFile(join(root, 'assets', 'app.js'), largeScript)
     await writeFile(join(root, 'assets', 'small.js'), smallScript)

@@ -32,7 +32,7 @@ function maxTurnsNotification(timestamp: string): string {
 }
 
 function createHarness() {
-  dir = mkdtempSync(join(tmpdir(), 'orca-claude-helper-'))
+  dir = mkdtempSync(join(tmpdir(), 'loft-claude-helper-'))
   const transcriptPath = join(dir, `${SESSION}.jsonl`)
   writeFileSync(transcriptPath, '')
   const state = createHookListenerState()

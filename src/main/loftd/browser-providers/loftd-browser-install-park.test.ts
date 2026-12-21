@@ -36,7 +36,7 @@ describe('Windows orcad browser install lock', () => {
   })
 
   function makeLocalAppData(): { root: string; lockPath: string } {
-    const root = mkdtempSync(join(tmpdir(), 'orca-win-install-lock-'))
+    const root = mkdtempSync(join(tmpdir(), 'loft-win-install-lock-'))
     dirs.push(root)
     const lockPath = windowsInstallLockPath(root)
     mkdirSync(dirname(lockPath), { recursive: true })

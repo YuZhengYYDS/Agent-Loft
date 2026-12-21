@@ -38,7 +38,7 @@ describe('native-chat paste folder on disk', () => {
   let folder: string
 
   beforeEach(() => {
-    root = mkdtempSync(path.join(tmpdir(), 'orca-native-chat-pastes-'))
+    root = mkdtempSync(path.join(tmpdir(), 'loft-native-chat-pastes-'))
     folder = path.join(root, 'native-chat-pastes')
     mkdirSync(folder)
     installFakeAppEnvironment({ getPath: () => root })
@@ -89,7 +89,7 @@ describe('native-chat paste folder on disk', () => {
   it('keeps a paste reached through a symlinked alias of the folder, as /var is of /private/var', async () => {
     const kept = path.join(folder, 'orca-paste-1.png')
     writeFileSync(kept, 'png')
-    const alias = path.join(tmpdir(), `orca-native-chat-pastes-alias-${process.pid}`)
+    const alias = path.join(tmpdir(), `loft-native-chat-pastes-alias-${process.pid}`)
     rmSync(alias, { force: true })
     symlinkSync(root, alias, 'junction')
     try {

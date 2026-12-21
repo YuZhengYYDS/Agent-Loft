@@ -38,7 +38,7 @@ type InstallOptions = ClockOptions & {
   worktreeHasLiveShells?: (worktreeId: string) => boolean
 }
 
-const loftdMigrationBlobInstallContext = Symbol('OrcadMigrationBlobInstallPersistence')
+const loftdMigrationBlobInstallContext = Symbol('LoftdMigrationBlobInstallPersistence')
 type LoftdMigrationBlobInstallContext = {
   runtime: LoftdMigrationBlobInstallRuntime
   /** One terminal-history install at a time, so two never race on a blob; it never rejects. */
@@ -90,7 +90,7 @@ export class LoftdMigrationBlobInstallPersistence {
         installCommitted(context, receipt, options)
       } catch (error) {
         console.error(
-          `[orcad-migration] installing received blobs for ${receipt.migrationId} failed:`,
+          `[loftd-migration] installing received blobs for ${receipt.migrationId} failed:`,
           error
         )
       }
@@ -172,7 +172,7 @@ function queueTerminalHistoryInstall(
       await installLoftdMigrationReceivedTerminalHistory(install)
     } catch (error) {
       console.error(
-        `[orcad-migration] installing terminal history for ${install.migration.migrationId} failed:`,
+        `[loftd-migration] installing terminal history for ${install.migration.migrationId} failed:`,
         error
       )
     }

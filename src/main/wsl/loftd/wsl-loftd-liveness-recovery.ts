@@ -14,7 +14,7 @@ import type { WslLoftdConnectionStatus } from './wsl-loftd-connection-status'
 import type { WslLivenessVerdict } from './wsl-loftd-liveness-verdict'
 import type { WslLoftdReconnectBackoff } from './wsl-loftd-reconnect-backoff'
 
-export type WslLoftdRecoveryReason = 'orcad-exited' | 'distro-restarted' | 'distro-stopped'
+export type WslLoftdRecoveryReason = 'loftd-exited' | 'distro-restarted' | 'distro-stopped'
 
 export type WslLoftdRecoveryContext = {
   distro: string
@@ -36,7 +36,7 @@ export async function recoverWslLoftd(
   context: WslLoftdRecoveryContext,
   reason: WslLoftdRecoveryReason
 ): Promise<WslLivenessVerdict | null> {
-  const terminals = reason === 'orcad-exited' ? 'unverifiable' : 'exited'
+  const terminals = reason === 'loftd-exited' ? 'unverifiable' : 'exited'
   for (;;) {
     const decision = context.backoff.next(context.now())
     if (decision.kind === 'give-up') {

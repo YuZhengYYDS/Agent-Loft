@@ -103,7 +103,7 @@ export function startLoftdEventLoopWatchdog(options: {
   try {
     worker = spawnWorkerThread(LOFTD_EVENT_LOOP_WATCHDOG_WORKER_SOURCE, {
       eval: true,
-      name: 'orcad-event-loop-watchdog',
+      name: 'loftd-event-loop-watchdog',
       workerData: data
     })
   } catch (error) {

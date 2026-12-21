@@ -12,7 +12,7 @@ import { PluginMarketplaceService } from './plugin-marketplace-service'
 import { PluginMarketplaceStore } from './plugin-marketplace-store'
 
 it('protects managed catalogs from both governing teams and blocks excluded sources', async () => {
-  const pluginsDataDir = await mkdtemp(join(tmpdir(), 'orca-plugin-policy-'))
+  const pluginsDataDir = await mkdtemp(join(tmpdir(), 'loft-plugin-policy-'))
   const store = new PluginMarketplaceStore(pluginsDataDir)
   const community = COMMUNITY_MARKETPLACE_GIT_SOURCE
   const member = { ...community, url: 'https://git.example.com/member/catalog.git' }
@@ -77,7 +77,7 @@ it('protects managed catalogs from both governing teams and blocks excluded sour
 })
 
 it('keeps discovery and install lookups within every governing version range and catalog', async () => {
-  const pluginsDataDir = await mkdtemp(join(tmpdir(), 'orca-plugin-range-'))
+  const pluginsDataDir = await mkdtemp(join(tmpdir(), 'loft-plugin-range-'))
   const store = new PluginMarketplaceStore(pluginsDataDir)
   const internal = {
     kind: 'git',

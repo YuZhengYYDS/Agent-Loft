@@ -16,11 +16,11 @@ const oldChat = () =>
     ...RULES,
     delivered: false,
     rebuilt: false,
-    recorded: 'key-from-orca-build'
+    recorded: 'key-from-loft-build'
   })
 
 describe('bot rules update host identity', () => {
-  it('tells a chat from the old build that it runs in Agent Loft and that Orca was its old name', () => {
+  it('tells a chat from the old build that it runs in Agent Loft and that Agent Loft was its old name', () => {
     const plan = withBotRulesUpdate(oldChat(), undefined, null, vi.fn())
     const lines = plan?.text.split('\n') ?? []
     expect(lines[0]).toMatch(

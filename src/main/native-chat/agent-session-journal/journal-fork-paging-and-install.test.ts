@@ -93,7 +93,7 @@ const textMessage = (text: string) => ({
 })
 
 it('paginates fork headers past page 1 with clear floor and equal-sequence ties', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'orca-fork-headers-'))
+  const root = await mkdtemp(join(tmpdir(), 'loft-fork-headers-'))
   roots.push(root)
   const store = await openTestAgentSessionRecordStore(root)
   const sessionId = 'chat-headers-src'
@@ -239,7 +239,7 @@ it('paginates fork headers past page 1 with clear floor and equal-sequence ties'
 })
 
 it('applyJournalForkStagePage omits empty auxiliary and clears completed auxiliary at slice budget', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'orca-fork-stage-'))
+  const root = await mkdtemp(join(tmpdir(), 'loft-fork-stage-'))
   roots.push(root)
   const { db } = openJournalDomainDatabase(join(root, 'journal.db'))
   try {
@@ -265,9 +265,9 @@ it('applyJournalForkStagePage omits empty auxiliary and clears completed auxilia
       },
       source: {
         sessionId: 'src-1',
-        throughItemId: 'orca:a',
+        throughItemId: 'loft:a',
         capability: 'portable',
-        retained: 'orca:a',
+        retained: 'loft:a',
         location: {
           executionHostId: 'local',
           wslDistro: null,
@@ -347,7 +347,7 @@ it('applyJournalForkStagePage omits empty auxiliary and clears completed auxilia
 })
 
 it('SqlAgentSessionJournal persists the right physical epoch across fork install, child writes, reopen, and epoch-replace', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'orca-fork-epoch-'))
+  const root = await mkdtemp(join(tmpdir(), 'loft-fork-epoch-'))
   roots.push(root)
   const store = await openTestAgentSessionRecordStore(root)
   const database = await openTestAgentSessionDatabase(root)

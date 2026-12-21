@@ -101,7 +101,7 @@ console.log(
 `
 
 it.skipIf(!bun)('keeps Bun read-only connections truly read-only, TEMP tables included', () => {
-  const directory = mkdtempSync(join(tmpdir(), 'orca-sqlite-bun-'))
+  const directory = mkdtempSync(join(tmpdir(), 'loft-sqlite-bun-'))
   directories.push(directory)
   const child = spawnSync(bun!, ['-e', CHILD, directory], {
     encoding: 'utf8',
@@ -153,7 +153,7 @@ console.log(JSON.stringify({ countBefore, countAfter, closeMs }))
 `
 
 it.skipIf(!bun)('does not block writable close() on concurrent WAL readers under Bun', () => {
-  const directory = mkdtempSync(join(tmpdir(), 'orca-sqlite-bun-close-'))
+  const directory = mkdtempSync(join(tmpdir(), 'loft-sqlite-bun-close-'))
   directories.push(directory)
   const child = spawnSync(bun!, ['-e', CLOSE_WHILE_READER_OPEN_CHILD, directory], {
     encoding: 'utf8',

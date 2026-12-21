@@ -65,7 +65,7 @@ function chat(
   family?: 'chain' | 'card' | 'answered' | 'unsettled'
 ): Database {
   const chained = family === 'chain'
-  const directory = mkdtempSync(join(tmpdir(), 'orca-operation-window-'))
+  const directory = mkdtempSync(join(tmpdir(), 'loft-operation-window-'))
   directories.push(directory)
   const db = new Database(join(directory, 'journal.sqlite'))
   migrateJournalDomainSchema(db)

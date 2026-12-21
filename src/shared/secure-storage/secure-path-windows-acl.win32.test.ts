@@ -41,8 +41,8 @@ describeOnWindows('Windows secure paths against a real filesystem', () => {
     }
     addon = loaded.addon
     sid = loaded.userSid
-    root = mkdtempSync(join(tmpdir(), 'orca-acl-win32-'))
-    relocatedRoot = join('C:\\', `orca-acl-test-${randomBytes(4).toString('hex')}`)
+    root = mkdtempSync(join(tmpdir(), 'loft-acl-win32-'))
+    relocatedRoot = join('C:\\', `loft-acl-test-${randomBytes(4).toString('hex')}`)
     mkdirSync(relocatedRoot)
   })
 

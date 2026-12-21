@@ -47,7 +47,7 @@ describe('worktree removal records group-commit perf contract', () => {
   })
 
   it('bounds snapshot writes across 750 concurrent removals and their 3 checkpoints', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'orca-removal-gc-perf-'))
+    const dir = await mkdtemp(join(tmpdir(), 'loft-removal-gc-perf-'))
     createdDirs.push(dir)
     setWorktreeRemovalRecordsDirectory(dir)
 

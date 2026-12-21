@@ -20,7 +20,7 @@ afterEach(() => {
 
 describe('safeRemoveOverlay', () => {
   it('keeps missing owned paths a silent no-op', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'orca-overlay-missing-'))
+    const root = await mkdtemp(join(tmpdir(), 'loft-overlay-missing-'))
     tempRoots.push(root)
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     safeRemoveOverlay(join(root, 'missing', 'leaf'), join(root, 'missing'))
@@ -28,7 +28,7 @@ describe('safeRemoveOverlay', () => {
   })
 
   it('refuses cleanup through an intermediate symlink and unlinks only a leaf symlink', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'orca-overlay-symlink-'))
+    const root = await mkdtemp(join(tmpdir(), 'loft-overlay-symlink-'))
     tempRoots.push(root)
     const overlay = join(root, 'overlay')
     const outside = join(root, 'outside')
@@ -47,7 +47,7 @@ describe('safeRemoveOverlay', () => {
   })
 
   it('removes valid overlay children whose names start with dot-dot', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'orca-overlay-root-'))
+    const root = await mkdtemp(join(tmpdir(), 'loft-overlay-root-'))
     tempRoots.push(root)
     const overlayDir = join(root, '..session-overlay')
     mkdirSync(overlayDir, { recursive: true })
@@ -61,7 +61,7 @@ describe('safeRemoveOverlay', () => {
   })
 
   it('refuses to remove the overlay root itself', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'orca-overlay-root-'))
+    const root = await mkdtemp(join(tmpdir(), 'loft-overlay-root-'))
     tempRoots.push(root)
     const marker = join(root, 'marker.txt')
     writeFileSync(marker, 'root')
@@ -74,7 +74,7 @@ describe('safeRemoveOverlay', () => {
   })
 
   it('refuses parent traversal outside the overlay root', async () => {
-    const parent = await mkdtemp(join(tmpdir(), 'orca-overlay-parent-'))
+    const parent = await mkdtemp(join(tmpdir(), 'loft-overlay-parent-'))
     tempRoots.push(parent)
     const root = join(parent, 'root')
     const outside = join(parent, 'outside')

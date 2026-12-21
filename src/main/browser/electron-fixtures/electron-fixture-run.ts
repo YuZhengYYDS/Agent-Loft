@@ -23,7 +23,7 @@ export async function runElectronFixture(
   // Inside the repo, so a package the bundle leaves external resolves from its node_modules.
   const cache = join(import.meta.dirname, '../../../../node_modules/.cache')
   await mkdir(cache, { recursive: true })
-  const root = await mkdtemp(join(cache, 'orca-electron-fixture-'))
+  const root = await mkdtemp(join(cache, 'loft-electron-fixture-'))
   try {
     await build({
       configFile: false,

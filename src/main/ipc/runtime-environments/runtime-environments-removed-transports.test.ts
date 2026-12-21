@@ -85,7 +85,7 @@ import {
 import { personWorkspaceKey } from '../../../shared/workspace/identity/person-workspace-key'
 import { teammateViewOwner } from '../../../shared/workspace/identity/teammate-view-owner-name'
 
-const userDataPath = mkdtempSync(join(tmpdir(), 'orca-removed-desktop-'))
+const userDataPath = mkdtempSync(join(tmpdir(), 'loft-removed-desktop-'))
 getPathMock.mockReturnValue(userDataPath)
 let fixture: Awaited<ReturnType<typeof startRemovedServerFixture>>
 const settings = { activeRuntimeEnvironmentId: null }

@@ -76,9 +76,9 @@ function seedMultiPageJournal(dbPath: string, totalChats: number): void {
   }
 }
 
-describe('readOrcaJournalDiscoveryRows keyset paging', () => {
+describe('readLoftJournalDiscoveryRows keyset paging', () => {
   it('pages across more than 256 chats and matches an unbounded single-page scan', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-journal-discover-page-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loft-journal-discover-page-'))
     tempDirs.push(dir)
     const dbPath = join(dir, 'agent-session-domain.db')
     seedMultiPageJournal(dbPath, LOFT_JOURNAL_DISCOVERY_PAGE_SIZE + 80)
@@ -110,7 +110,7 @@ describe('readOrcaJournalDiscoveryRows keyset paging', () => {
   })
 
   it('uses the partial journal_chat_ready index without a temp sort', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-journal-discover-plan-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loft-journal-discover-plan-'))
     tempDirs.push(dir)
     const dbPath = join(dir, 'agent-session-domain.db')
     seedMultiPageJournal(dbPath, 10)

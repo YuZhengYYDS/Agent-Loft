@@ -33,7 +33,7 @@ describe('readTextOrFileFlag --body-file from a WSL shell', () => {
 
 describe('readTextOrFileFlag --<flag>-file saved by a Windows editor', () => {
   it('drops the UTF-8 BOM so JSON flags like --values-file parse', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'orca-body-bom-'))
+    const dir = await mkdtemp(join(tmpdir(), 'loft-body-bom-'))
     try {
       const file = join(dir, 'rows.json')
       await writeFile(file, '\uFEFF[["Ada",42]]')
@@ -47,7 +47,7 @@ describe('readTextOrFileFlag --<flag>-file saved by a Windows editor', () => {
   })
 
   it('decodes a UTF-16LE file, the Windows PowerShell 5.1 Out-File default', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'orca-body-bom-'))
+    const dir = await mkdtemp(join(tmpdir(), 'loft-body-bom-'))
     try {
       const file = join(dir, 'body.md')
       await writeFile(file, Buffer.from('fffee8553dd842de', 'hex'))
@@ -61,7 +61,7 @@ describe('readTextOrFileFlag --<flag>-file saved by a Windows editor', () => {
   })
 
   it('refuses a UTF-32 file instead of sending NULs between its letters', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'orca-body-bom-'))
+    const dir = await mkdtemp(join(tmpdir(), 'loft-body-bom-'))
     try {
       const file = join(dir, 'body.md')
       await writeFile(file, Buffer.from('fffe000041000000', 'hex'))
@@ -124,7 +124,7 @@ describe('readTextOrFileFlag with a blank file or stdin', () => {
     ['BOM-only', '\uFEFF'],
     ['UTF-16LE BOM-only', Buffer.from('fffe', 'hex')]
   ])('refuses a blank file (%s)', async (_name, contents) => {
-    const dir = await mkdtemp(join(tmpdir(), 'orca-body-blank-'))
+    const dir = await mkdtemp(join(tmpdir(), 'loft-body-blank-'))
     try {
       await writeFile(join(dir, 'spec.md'), contents)
 

@@ -22,9 +22,9 @@ const loftRepo: Repo = {
 }
 
 const personalLoftRepo: Repo = {
-  id: 'personal-orca-local',
-  path: '/Users/alice/Projects/personal-orca',
-  displayName: 'orca-cloud',
+  id: 'personal-loft-local',
+  path: '/Users/alice/Projects/personal-loft',
+  displayName: 'loft-cloud',
   badgeColor: '#14b8a6',
   repoIcon: null,
   addedAt: 2
@@ -53,12 +53,12 @@ const projects: NewWorkspaceProjectOption[] = [
   },
   {
     kind: 'project',
-    id: 'personal-orca',
-    projectId: 'personal-orca',
-    displayName: 'orca-cloud',
+    id: 'personal-loft',
+    projectId: 'personal-loft',
+    displayName: 'loft-cloud',
     badgeColor: personalLoftRepo.badgeColor,
     repo: personalLoftRepo,
-    detail: 'stablyai/orca-cloud'
+    detail: 'stablyai/loft-cloud'
   },
   {
     kind: 'project',

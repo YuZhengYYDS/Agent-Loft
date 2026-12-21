@@ -53,7 +53,7 @@ async function runtimeWithAgyTerminal(
   } = {}
 ) {
   const conversation = options.conversation === undefined ? 'conv' : options.conversation
-  folder = mkdtempSync(join(tmpdir(), 'orca-agy-switch-'))
+  folder = mkdtempSync(join(tmpdir(), 'loft-agy-switch-'))
   let session: WorkspaceSessionState = {
     ...getDefaultWorkspaceSession(),
     tabsByWorktree: {

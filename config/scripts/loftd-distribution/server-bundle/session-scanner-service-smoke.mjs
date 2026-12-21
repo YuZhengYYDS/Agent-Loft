@@ -55,7 +55,7 @@ child.send({ type: 'init', protocol: Number(protocol) })
  * @param options.runtimePath - Node to run under; the build's own Node when omitted.
  */
 export function smokeSessionScannerService(outDir, { runtimePath, timeoutMs = 60_000 } = {}) {
-  const directory = mkdtempSync(join(tmpdir(), 'orca-session-scanner-smoke-'))
+  const directory = mkdtempSync(join(tmpdir(), 'loft-session-scanner-smoke-'))
   try {
     const home = join(directory, 'home')
     const project = join(home, '.claude', 'projects', 'smoke-project')

@@ -9,7 +9,7 @@ import { nativeSkillInstallFilesystem } from '../filesystem/skill-install-filesy
 const temporaryDirectories: string[] = []
 
 async function temporaryDirectory(): Promise<string> {
-  const directory = await mkdtemp(join(tmpdir(), 'orca-skill-install-test-'))
+  const directory = await mkdtemp(join(tmpdir(), 'loft-skill-install-test-'))
   temporaryDirectories.push(directory)
   return directory
 }

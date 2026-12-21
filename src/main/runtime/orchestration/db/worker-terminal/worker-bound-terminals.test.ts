@@ -42,7 +42,7 @@ describe('terminals bound to a worker', () => {
 
   beforeEach(() => {
     runningSetups.clear()
-    directory = mkdtempSync(join(tmpdir(), 'orca-worker-bound-terminals-'))
+    directory = mkdtempSync(join(tmpdir(), 'loft-worker-bound-terminals-'))
     db = new OrchestrationDb(join(directory, 'orchestration.db'))
     runId = db.createRun({
       objective: 'bound',
@@ -246,7 +246,7 @@ describe('terminals bound to a worker', () => {
     expect(closed).toEqual([second.setup.terminalHandle, first.setup.terminalHandle])
   })
 
-  it('closes bound terminals found by their pane after Orca reminted their handles', async () => {
+  it('closes bound terminals found by their pane after Agent Loft reminted their handles', async () => {
     const worker = startWorker(botChat)
     const { runtime, closed, remint } = host(worker)
     remint(worker.setup.terminalHandle, 'term_setup_after_restart')
@@ -392,7 +392,7 @@ describe('terminals bound to a worker', () => {
     expect(closed).toContain('term_opened')
   })
 
-  it('a worker whose shell outlived an Orca restart still owns what it opens', async () => {
+  it('a worker whose shell outlived an Agent Loft restart still owns what it opens', async () => {
     const worker = startWorker(botChat)
     const { runtime, closed, remint } = host(worker)
     // The shell keeps its pre-restart handle; Orca knows the pane by a new one.

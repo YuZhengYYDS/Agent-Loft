@@ -81,8 +81,8 @@ const GITHUB_ISSUE_MUTATION_CHANNELS = [
 
 const GITHUB_ACCOUNT_CHANNELS = [
   'gh:viewer',
-  'gh:checkOrcaStarred',
-  'gh:starOrca',
+  'gh:checkLoftStarred',
+  'gh:starLoft',
   'gh:rateLimit',
   'gh:diagnoseAuth',
   'gh:listBindableAccounts',

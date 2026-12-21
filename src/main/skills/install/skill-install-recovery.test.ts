@@ -39,7 +39,7 @@ async function interruptedUpdate(phase: SkillInstallJournalV1['phase']): Promise
   stateDirectory: string
   journal: SkillInstallJournalV1
 }> {
-  const root = await mkdtemp(join(tmpdir(), 'orca-skill-recovery-test-'))
+  const root = await mkdtemp(join(tmpdir(), 'loft-skill-recovery-test-'))
   roots.push(root)
   const first = await packageVersion(root, 'version_1', '# First')
   const second = await packageVersion(root, 'version_2', '# Second')

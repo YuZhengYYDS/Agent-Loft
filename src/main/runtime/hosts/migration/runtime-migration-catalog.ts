@@ -139,7 +139,7 @@ export abstract class LoftRuntimeWithMigrationCatalog extends LoftRuntimeWithTer
         ...(await this.getResolvedWorktreeMap()).values()
       ]))
     ) {
-      console.warn('[orcad-migration] shell history waits: the terminal inventory did not answer')
+      console.warn('[loftd-migration] shell history waits: the terminal inventory did not answer')
       return
     }
     store.installPendingLoftdMigrationReceivedBlobs({
@@ -158,7 +158,7 @@ export abstract class LoftRuntimeWithMigrationCatalog extends LoftRuntimeWithTer
           worktreeHasLiveShells: this.migrationWorktreeHasLiveShells
         })
       } catch (error) {
-        console.error('[orcad-migration] installing deferred shell history failed:', error)
+        console.error('[loftd-migration] installing deferred shell history failed:', error)
       }
     }
     return result

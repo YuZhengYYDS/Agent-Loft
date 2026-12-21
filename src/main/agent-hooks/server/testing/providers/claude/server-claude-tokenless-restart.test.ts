@@ -21,7 +21,7 @@ describe('tokenless Claude adoption across launch-token fences', () => {
   let server: AgentHookServer
 
   beforeEach(async () => {
-    root = mkdtempSync(join(tmpdir(), 'orca-tokenless-claude-'))
+    root = mkdtempSync(join(tmpdir(), 'loft-tokenless-claude-'))
     server = new AgentHookServer()
     await server.start({ env: 'production', userDataPath: join(root, 'orca') })
   })

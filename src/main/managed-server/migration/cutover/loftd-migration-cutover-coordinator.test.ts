@@ -54,7 +54,7 @@ afterEach(async () => {
 })
 
 async function setup() {
-  const userDataPath = mkdtempSync(join(tmpdir(), 'orcad-cutover-coordinator-'))
+  const userDataPath = mkdtempSync(join(tmpdir(), 'loftd-cutover-coordinator-'))
   directories.push(userDataPath)
   const store = createSqliteTestStore(Store, { dataFile: join(userDataPath, 'orca-data.json') })
   store.addSshTarget(TARGET)

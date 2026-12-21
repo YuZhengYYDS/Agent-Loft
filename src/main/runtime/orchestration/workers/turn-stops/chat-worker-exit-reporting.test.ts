@@ -414,7 +414,7 @@ it('wakes on a proven exit when the journal detail read fails and leaves an expl
   expect(await worker.readReports()).toHaveLength(1)
 })
 
-it('escalates a usage limit once while Orca keeps continuing the worker, and again once it stops', async () => {
+it('escalates a usage limit once while Agent Loft keeps continuing the worker, and again once it stops', async () => {
   const autoContinue = { enabled: true }
   const worker = await startWorker({ autoContinue })
   const resetsAt = new Date(NOW + 60_000).toISOString()
@@ -435,12 +435,12 @@ it('escalates a usage limit once while Orca keeps continuing the worker, and aga
   const reports = await worker.readReports()
   expect(reports).toHaveLength(2)
   expect(reports[1]).toMatchObject({ failureKind: 'usageLimitReached', resetsAt })
-  expect(reports[1]).not.toHaveProperty('orcaContinues')
+  expect(reports[1]).not.toHaveProperty('loftContinues')
 })
 
 // Invariant: a coordinator whose worker Orca promised to continue is woken again within a bounded
 // time if the hold never lifts, exactly once per limit, across a restart too.
-it('wakes the coordinator once when a usage-limit hold outlasts the continue Orca promised', async () => {
+it('wakes the coordinator once when a usage-limit hold outlasts the continue Agent Loft promised', async () => {
   const worker = await startWorker({ autoContinue: { enabled: true } })
   await worker.finishAtUsageLimit()
   expect(await worker.readReports()).toHaveLength(1)
@@ -464,7 +464,7 @@ it('wakes the coordinator once when a usage-limit hold outlasts the continue Orc
     continuesAt: new Date(later).toISOString()
   })
   expect(reports[1]).toHaveProperty('stalledSince')
-  expect(reports[1]).not.toHaveProperty('orcaContinues')
+  expect(reports[1]).not.toHaveProperty('loftContinues')
 
   // That later continue is the next promise, armed as the reminder went out: if it never comes
   // either, one last reminder, with Orca running throughout.
@@ -689,7 +689,7 @@ it('keeps one hourly probe for a reminder whose saves gave up, and delivers it o
   expect(worker.pendingTimers()).toBe(0)
 })
 
-it('holds a deadline that passed while Orca was down until its continue sweep had its chance', async () => {
+it('holds a deadline that passed while Agent Loft was down until its continue sweep had its chance', async () => {
   const worker = await startWorker({ autoContinue: { enabled: true } })
   await worker.finishAtUsageLimit()
   expect(await worker.readReports()).toHaveLength(1)
@@ -717,7 +717,7 @@ it('owes no stall wake for a usage limit with no reset time: its one escalation 
   await worker.finishAtUsageLimit('work', {})
   const [first] = await worker.readReports()
   expect(first).toMatchObject({ failureKind: 'usageLimitReached' })
-  expect(first).not.toHaveProperty('orcaContinues')
+  expect(first).not.toHaveProperty('loftContinues')
   worker.restart()
   await worker.advanceTo(NOW + 2 * USAGE_LIMIT_UNKNOWN_RESET_STALL_MS)
   expect(await worker.readReports()).toHaveLength(1)
@@ -747,11 +747,11 @@ async function leaveStopUnproven(
 
 it.each([
   [
-    'an Orca eviction',
+    'an Agent Loft eviction',
     (worker: Awaited<ReturnType<typeof startWorker>>) => worker.current.host.close(SESSION, 'evict')
   ],
   [
-    'an Orca eviction that joins a workspace sleep stop',
+    'an Agent Loft eviction that joins a workspace sleep stop',
     async (worker: Awaited<ReturnType<typeof startWorker>>) => {
       // Sleep's stop is left unproven, so the eviction joins its 'user-close' on the live provider.
       await leaveStopUnproven(worker, () =>
@@ -777,7 +777,7 @@ it.each([
     }
   ],
   [
-    'quitting Orca',
+    'quitting Agent Loft',
     (worker: Awaited<ReturnType<typeof startWorker>>) =>
       worker.current.host.flushAllStreamedEvents({ trigger: 'quit' })
   ]

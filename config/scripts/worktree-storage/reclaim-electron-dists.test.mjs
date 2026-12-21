@@ -25,7 +25,7 @@ afterEach(async () => {
 })
 
 async function createRepoFixture() {
-  const root = await mkdtemp(join(tmpdir(), 'orca-electron-cache-prune-'))
+  const root = await mkdtemp(join(tmpdir(), 'loft-electron-cache-prune-'))
   roots.push(root)
   const mainRepo = join(root, 'main')
   const sibling = join(root, 'sibling')

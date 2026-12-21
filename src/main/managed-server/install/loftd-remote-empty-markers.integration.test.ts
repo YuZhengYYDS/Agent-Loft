@@ -38,7 +38,7 @@ function runSlotEntry(entry: string): void {
 }
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), 'orcad-markers-'))
+  root = mkdtempSync(join(tmpdir(), 'loftd-markers-'))
   versionDir = join(root, '.orca-remote', 'orcad-0.1.0+old')
   mkdirSync(versionDir, { recursive: true })
 })

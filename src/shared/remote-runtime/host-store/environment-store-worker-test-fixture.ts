@@ -26,7 +26,7 @@ vi.mock('../../../main/worker-threads/worker-thread-spawn', async (importOrigina
 let bundleRoot: string | undefined
 function workerPath(): string {
   if (!bundleRoot) {
-    bundleRoot = mkdtempSync(join(tmpdir(), 'orca-environment-worker-'))
+    bundleRoot = mkdtempSync(join(tmpdir(), 'loft-environment-worker-'))
     buildSync({
       entryPoints: [
         resolve('src/shared/remote-runtime/host-store/runtime-environment-store-worker-entry.ts')

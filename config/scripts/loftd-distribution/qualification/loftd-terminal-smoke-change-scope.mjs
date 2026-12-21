@@ -39,8 +39,8 @@ export async function classifyLoftdTerminalSmokeChanges(
     (file) =>
       ENTRY_POINTS.includes(file) ||
       file === '.github/workflows/pr.yml' ||
-      file.startsWith('config/scripts/orcad-terminal-smoke-') ||
-      file.startsWith('config/scripts/loftd-distribution/qualification/orcad-terminal-smoke-') ||
+      file.startsWith('config/scripts/loftd-terminal-smoke-') ||
+      file.startsWith('config/scripts/loftd-distribution/qualification/loftd-terminal-smoke-') ||
       file.startsWith('config/scripts/runtime-serve-terminal-smoke') ||
       file.startsWith(
         'config/scripts/runtime-verification/daemon-lifecycle/runtime-serve-terminal-smoke'

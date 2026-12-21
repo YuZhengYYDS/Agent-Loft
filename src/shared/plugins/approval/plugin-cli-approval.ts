@@ -112,11 +112,11 @@ type ApprovalSubject = {
 const EXECUTION_DESCRIPTIONS: Record<PluginExecutionProfile, string> = {
   data: 'Content only (themes, icons, syntaxes, translations); nothing runs.',
   declarative:
-    'Runs Orca actions you could run yourself through the commands, shortcuts or VM recipes it declares.',
+    'Runs Agent Loft actions you could run yourself through the commands, shortcuts or VM recipes it declares.',
   'sandboxed-ui':
-    'Shows its own code in sandboxed panels or editors inside Orca; an editor reads every file it opens.',
+    'Shows its own code in sandboxed panels or editors inside Agent Loft; an editor reads every file it opens.',
   'trusted-worker':
-    'Runs its own code in a separate Node.js process on the Orca host, with your user account’s access to that machine.'
+    'Runs its own code in a separate Node.js process on the Agent Loft host, with your user account’s access to that machine.'
 }
 
 /** Content-only plugins never need the flag; main decides this from the verified manifest. */
@@ -210,8 +210,8 @@ export function buildPluginApprovalRequest(
     isDev: subject.isDev,
     grants,
     why: pluginNeedsCliApproval(subject.manifest)
-      ? `It can run code or act in Orca, so Orca does not enable it without an explicit approval bound to exactly these files and this access.${devNote}`
-      : 'It now comes from a different repository or folder, so Orca does not keep it on without an explicit approval bound to exactly these files.',
+      ? `It can run code or act in Agent Loft, so Agent Loft does not enable it without an explicit approval bound to exactly these files and this access.${devNote}`
+      : 'It now comes from a different repository or folder, so Agent Loft does not keep it on without an explicit approval bound to exactly these files.',
     approveFlag,
     nextSteps: [
       'Approving grants the access listed above. Confirm with your user first unless they already asked for exactly this plugin and access.',
@@ -257,7 +257,7 @@ export function formatPluginApprovalMessage(request: PluginApprovalRequest, stal
     ...request.grants.capabilities.map((capability) => `- ${capability.description}`),
     ...(request.grants.replacements ?? []).map(
       (replacement) =>
-        `- Runs "${replacement.command}" instead of Orca's own ${replacement.action} (switch it back on the plugin's page)`
+        `- Runs "${replacement.command}" instead of Agent Loft's own ${replacement.action} (switch it back on the plugin's page)`
     )
   ]
   if (request.grants.contributions.length > 0) {
@@ -295,12 +295,12 @@ export class PluginNotFoundError extends Error {
   readonly data: { pluginKey: string; nextSteps: string[] }
 
   constructor(pluginKey: string) {
-    super(`No valid plugin ${pluginKey} is loaded on this Orca host.`)
+    super(`No valid plugin ${pluginKey} is loaded on this Agent Loft host.`)
     this.name = 'PluginNotFoundError'
     this.data = {
       pluginKey,
       nextSteps: [
-        'Check the plugin key, and that the plugin is installed or loaded on this Orca host.'
+        'Check the plugin key, and that the plugin is installed or loaded on this Agent Loft host.'
       ]
     }
   }

@@ -10,7 +10,7 @@ export function isBackgroundWakeSender(from: string | undefined): boolean {
   return (
     from === BACKGROUND_WAKE_SENDER ||
     from === LEGACY_BACKGROUND_TASKS_MAIL_SENDER ||
-    from === 'orca-bg-wake'
+    from === 'loft-bg-wake'
   )
 }
 

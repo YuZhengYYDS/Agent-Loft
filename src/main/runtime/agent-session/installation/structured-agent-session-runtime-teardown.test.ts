@@ -44,7 +44,7 @@ let counter = 0
 const openDatabases = new Set<JournalSqlDatabase>()
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), 'orca-runtime-teardown-drain-'))
+  root = await mkdtemp(join(tmpdir(), 'loft-runtime-teardown-drain-'))
 })
 
 afterEach(async () => {

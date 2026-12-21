@@ -51,7 +51,7 @@ const refused = (
 
 const LONG = 'orca-cli-orchestration-and-worktree-handoff'
 const REVIEW_BACKUP =
-  '/Users/sam/.agents/.agent-loft-skill-backups/orca-review-2026-11-24T10-00-00-000Z-1'
+  '/Users/sam/.agents/.agent-loft-skill-backups/loft-review-2026-11-24T10-00-00-000Z-1'
 const FORMER_ROOT_COPY = `/Users/sam/.gemini/skills/.${LONG}.agent-loft-old-0c6e2f19-91aa-4d0b-8f3e-5a2b7c9d1e44`
 const linked = (name: string): BundledSkillOpOutcome => ({
   path: `/Users/sam/.claude/skills/${name}`,

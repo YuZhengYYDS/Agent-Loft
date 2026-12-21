@@ -90,13 +90,13 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-it('tells the user to reopen Orca before quitting a switch whose relaunch fails', async () => {
+it('tells the user to reopen Agent Loft before quitting a switch whose relaunch fails', async () => {
   fromWebContents.mockReturnValue(visibleWindow)
   let dismiss!: () => void
   showMessageBox.mockReturnValue(new Promise<void>((resolve) => (dismiss = resolve)))
   const { handlers, event } = registerHandlers()
 
-  await expect(handlers.get('orcaProfiles:switch')!(event, { profileId: 'next' })).resolves.toEqual(
+  await expect(handlers.get('loftProfiles:switch')!(event, { profileId: 'next' })).resolves.toEqual(
     {
       status: 'relaunch-failed'
     }
@@ -104,7 +104,7 @@ it('tells the user to reopen Orca before quitting a switch whose relaunch fails'
   expect(event.sender.send).toHaveBeenCalledExactlyOnceWith('app:restart-committed')
   expect(showMessageBox).toHaveBeenCalledExactlyOnceWith(
     visibleWindow,
-    expect.objectContaining({ message: 'Profile switched', detail: 'Reopen Orca to finish.' })
+    expect.objectContaining({ message: 'Profile switched', detail: 'Reopen Agent Loft to finish.' })
   )
   await vi.advanceTimersByTimeAsync(1000)
   expect(quitProcess).not.toHaveBeenCalled()
@@ -118,7 +118,7 @@ it('quits without a notice when no visible window can show it', async () => {
   fromWebContents.mockReturnValue(null)
   const { handlers, event } = registerHandlers()
 
-  await expect(handlers.get('orcaProfiles:switch')!(event, { profileId: 'next' })).resolves.toEqual(
+  await expect(handlers.get('loftProfiles:switch')!(event, { profileId: 'next' })).resolves.toEqual(
     {
       status: 'relaunch-failed'
     }
@@ -128,13 +128,13 @@ it('quits without a notice when no visible window can show it', async () => {
   expect(quitProcess).toHaveBeenCalledOnce()
 })
 
-it('tells the user to reopen Orca after an active project move whose relaunch fails', async () => {
+it('tells the user to reopen Agent Loft after an active project move whose relaunch fails', async () => {
   fromWebContents.mockReturnValue(visibleWindow)
   showMessageBox.mockResolvedValue({ response: 0 })
   transferLoftProfileProject.mockReturnValueOnce({ status: 'transferred', mode: 'move' })
   const { handlers, event } = registerHandlers()
 
-  await expect(handlers.get('orcaProfiles:transferProject')!(event, moveArgs)).resolves.toEqual({
+  await expect(handlers.get('loftProfiles:transferProject')!(event, moveArgs)).resolves.toEqual({
     status: 'transferred',
     mode: 'move',
     appExit: 'relaunch-failed'
@@ -155,7 +155,7 @@ it('keeps the transfer error when recovery cannot register a relaunch', async ()
   })
   const { handlers, event } = registerHandlers()
 
-  await expect(handlers.get('orcaProfiles:transferProject')!(event, moveArgs)).rejects.toThrow(
+  await expect(handlers.get('loftProfiles:transferProject')!(event, moveArgs)).rejects.toThrow(
     'transfer_failed'
   )
   await vi.advanceTimersByTimeAsync(150)

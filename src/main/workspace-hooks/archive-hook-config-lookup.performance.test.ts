@@ -53,7 +53,7 @@ const makeRepo = async (name: string, yaml?: string) => {
 
 beforeEach(async () => {
   reads.count = 0
-  scratchDir = await mkdtemp(join(tmpdir(), 'orca-archive-hook-perf-'))
+  scratchDir = await mkdtemp(join(tmpdir(), 'loft-archive-hook-perf-'))
 })
 afterEach(() => rm(scratchDir, { recursive: true, force: true }))
 

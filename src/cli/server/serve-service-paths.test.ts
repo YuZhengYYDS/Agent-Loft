@@ -14,8 +14,8 @@ describe.skipIf(process.platform !== 'linux')('serve systemd unit paths', () => 
   const deps: ServeServiceDeps = {
     platform: 'linux',
     env: {
-      AGENT_LOFT_USER_DATA_PATH: '/tmp/orca-test-profile',
-      XDG_CONFIG_HOME: '/tmp/orca-shell-config',
+      AGENT_LOFT_USER_DATA_PATH: '/tmp/loft-test-profile',
+      XDG_CONFIG_HOME: '/tmp/loft-shell-config',
       XDG_RUNTIME_DIR: '/tmp/orca-runtime'
     },
     homeDir,
@@ -59,7 +59,7 @@ describe.skipIf(process.platform !== 'linux')('serve systemd unit paths', () => 
   })
 
   it('uses the manager directory for install, status and uninstall alike', async () => {
-    const root = mkdtempSync(join('/var/tmp', 'orca-unit-dir-'))
+    const root = mkdtempSync(join('/var/tmp', 'loft-unit-dir-'))
     try {
       const managerDir = join(root, 'manager config', 'systemd', 'user')
       mkdirSync(managerDir, { recursive: true })

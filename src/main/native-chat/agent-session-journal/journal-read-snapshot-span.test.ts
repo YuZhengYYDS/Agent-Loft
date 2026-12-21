@@ -51,7 +51,7 @@ describe('journal read snapshot slow span', () => {
       'domain-history'
     )
     recordLongJournalReadSnapshot('fork-capture', JOURNAL_READ_SNAPSHOT_SLOW_MS, 'fork-next')
-    recordLongJournalReadSnapshot('ai-vault-discover', 7_432.6, 'orcaJournalDiscover')
+    recordLongJournalReadSnapshot('ai-vault-discover', 7_432.6, 'loftJournalDiscover')
 
     expect(spans).toHaveLength(2)
     expect(spans[0]).toMatchObject({
@@ -69,7 +69,7 @@ describe('journal read snapshot slow span', () => {
         kind: 'agent-session',
         'journal_read.owner': 'ai-vault-discover',
         'journal_read.duration_ms': 7_433,
-        'journal_read.operation': 'orcaJournalDiscover'
+        'journal_read.operation': 'loftJournalDiscover'
       }
     })
   })
@@ -80,7 +80,7 @@ describe('journal read snapshot slow span', () => {
     const worker = inProcessWorker((request: LoftJournalSqliteRequest) => ({
       id: request.id,
       ok: true,
-      kind: 'orcaJournalDiscover',
+      kind: 'loftJournalDiscover',
       value: { rows: [], issues: [] },
       maxSnapshotMs: 6_250
     }))
@@ -105,7 +105,7 @@ describe('journal read snapshot slow span', () => {
         attributes: {
           'journal_read.owner': 'ai-vault-discover',
           'journal_read.duration_ms': 6_250,
-          'journal_read.operation': 'orcaJournalDiscover'
+          'journal_read.operation': 'loftJournalDiscover'
         }
       })
     } finally {

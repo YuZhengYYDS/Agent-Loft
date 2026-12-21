@@ -142,7 +142,7 @@ describe('a desktop paired over Relay only', () => {
   )
 
   it(
-    'when Orca Cloud turns one link off: the live link is cut, and its streams and calls hear why',
+    'when Agent Loft Cloud turns one link off: the live link is cut, and its streams and calls hear why',
     async () => {
       vi.stubEnv('AGENT_LOFT_TEST_REMOTE_RUNTIME_ONE_LINK', '1')
       const host = await startHostOverRelay(cleanups, { mainOpener: true })

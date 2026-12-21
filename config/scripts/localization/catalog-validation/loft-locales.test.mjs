@@ -29,7 +29,7 @@ it.each(SUPPORTED_UI_LOCALES)('renders local setup and pairing copy in %s', asyn
     expect(fallback).toBeTruthy()
     const text = translate(key, fallback)
     expect(text.trim()).not.toBe('')
-    expect(text).not.toMatch(/{{|https?:|Orca|Relay/i)
+    expect(text).not.toMatch(/{{|https?:|Agent Loft|Relay/i)
     if (locale !== 'en') {
       expect(text).not.toEqual(fallback)
     }

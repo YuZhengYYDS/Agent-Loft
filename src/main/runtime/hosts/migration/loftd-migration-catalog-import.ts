@@ -61,7 +61,7 @@ function installReceivedBlobs(
     store.installLoftdMigrationReceivedBlobs?.(manifest, { worktreeHasLiveShells })
   } catch (error) {
     // The catalog is committed; a failed install keeps its blob for the next retry.
-    console.error('[orcad-migration] installing received blobs failed:', error)
+    console.error('[loftd-migration] installing received blobs failed:', error)
   }
 }
 

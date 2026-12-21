@@ -21,7 +21,7 @@ const USE_DETACHED_PROCESS_GROUP = process.platform !== 'win32'
 
 const DEFAULT_LOCAL_TARGET: LocalLoftdHostTarget = {
   kind: 'local',
-  id: 'local-orcad',
+  id: 'local-loftd',
   label: 'local'
 }
 

@@ -41,7 +41,7 @@ const servers: Server[] = []
 const tempDirs: string[] = []
 
 async function makeTempDir(): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), 'orca-release-'))
+  const dir = await mkdtemp(join(tmpdir(), 'loft-release-'))
   tempDirs.push(dir)
   return dir
 }

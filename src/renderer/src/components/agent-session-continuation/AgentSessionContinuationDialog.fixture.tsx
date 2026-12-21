@@ -13,7 +13,7 @@ const repo: Repo = {
 }
 
 const worktree: Worktree = {
-  id: 'orca::/Users/me/orca/workspaces/fix-login',
+  id: 'loft::/Users/me/orca/workspaces/fix-login',
   repoId: repo.id,
   path: '/Users/me/orca/workspaces/fix-login',
   displayName: 'fix-login',

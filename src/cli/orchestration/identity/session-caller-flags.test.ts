@@ -11,7 +11,7 @@ const refuse = (command: string, from: string) => () =>
 describe("a session's caller flags", () => {
   it("lets a session's send go as its background job's wake", () => {
     expect(refuse('send', 'orca:background-tasks')).not.toThrow()
-    expect(refuse('send', 'orca-bg-wake')).not.toThrow()
+    expect(refuse('send', 'loft-bg-wake')).not.toThrow()
   })
 
   it('still refuses any other caller name, and the wake name on other commands', () => {

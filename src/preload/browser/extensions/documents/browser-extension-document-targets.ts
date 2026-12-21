@@ -1,7 +1,7 @@
 import type { BrowserExtensionMainWorldBridge } from '../api/browser-extension-main-world'
 
 /** Main-only namespace listing a tab's frames with Orca's documentIds; never on `chrome`. */
-export const PRELOAD_DOCUMENT_TARGETS_NAMESPACE = 'orcaDocumentTargets'
+export const PRELOAD_DOCUMENT_TARGETS_NAMESPACE = 'loftDocumentTargets'
 
 type ApiObject = Record<string, unknown>
 type ExtensionCallable = (...args: unknown[]) => unknown
@@ -36,7 +36,7 @@ export function installBrowserExtensionDocumentTargets(
   const tabs = isObject(chromeApi.tabs) ? chromeApi.tabs : null
   const nativeSendMessage = tabs?.sendMessage
   const nativeMessages = isObject(runtime.onMessage) ? runtime.onMessage : null
-  const probeKey = 'orcaDocumentTargetProbe'
+  const probeKey = 'loftDocumentTargetProbe'
 
   /** frameId → Orca's documentId for the tab's current documents. */
   const framesOf = async (tabId: unknown): Promise<Map<number, string>> => {
@@ -44,7 +44,7 @@ export function installBrowserExtensionDocumentTargets(
     if (typeof tabId !== 'number') {
       return frames
     }
-    const reply = await bridge.call('orcaDocumentTargets', 'frames', [tabId]).catch(() => null)
+    const reply = await bridge.call('loftDocumentTargets', 'frames', [tabId]).catch(() => null)
     if (reply?.ok && Array.isArray(reply.value)) {
       for (const entry of reply.value) {
         if (

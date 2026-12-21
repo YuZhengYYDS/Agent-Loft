@@ -156,7 +156,7 @@ afterEach(async () => {
 
 describe('AcpSharedServerPool', () => {
   it('multiplexes concurrent sessions onto one process with isolated routing, cancel, close, and stripped per-chat env', async () => {
-    const home = await mkdtemp(join(tmpdir(), 'orca-shared-acp-'))
+    const home = await mkdtemp(join(tmpdir(), 'loft-shared-acp-'))
     dirs.push(home)
     const spawned: ScriptedServer[] = []
     let handlers!: ReturnType<typeof installDefaultAcpHandlers>
@@ -275,7 +275,7 @@ describe('AcpSharedServerPool', () => {
   })
 
   it('separates pools by permission flags and accountKey, and stops idle servers on launchGate.run', async () => {
-    const home = await mkdtemp(join(tmpdir(), 'orca-shared-acp-gate-'))
+    const home = await mkdtemp(join(tmpdir(), 'loft-shared-acp-gate-'))
     dirs.push(home)
     const gate = new AcpLaunchGate('Antigravity')
     const spawned: ScriptedServer[] = []
@@ -335,7 +335,7 @@ describe('AcpSharedServerPool', () => {
   })
 
   it('fans out unexpected server crash to every active lease', async () => {
-    const home = await mkdtemp(join(tmpdir(), 'orca-shared-acp-crash-'))
+    const home = await mkdtemp(join(tmpdir(), 'loft-shared-acp-crash-'))
     dirs.push(home)
     const spawned: ScriptedServer[] = []
     const pool = new AcpSharedServerPool({
@@ -368,7 +368,7 @@ describe('AcpSharedServerPool', () => {
   })
 
   it('keeps server keys stable across --gemini-dir mtime updates, stripped permission flags, and NO_PROXY variance', async () => {
-    const home = await mkdtemp(join(tmpdir(), 'orca-shared-key-'))
+    const home = await mkdtemp(join(tmpdir(), 'loft-shared-key-'))
     dirs.push(home)
     const geminiDir = join(home, 'managed-gemini')
     await mkdir(geminiDir, { recursive: true })
@@ -431,7 +431,7 @@ describe('AcpSharedServerPool', () => {
   })
 
   it('isolates per-lease pauseReading, rejected resume fallback, refused session/close retry, and solo server retirement', async () => {
-    const home = await mkdtemp(join(tmpdir(), 'orca-shared-acp-invariants-'))
+    const home = await mkdtemp(join(tmpdir(), 'loft-shared-acp-invariants-'))
     dirs.push(home)
     const spawned: ScriptedServer[] = []
     let closeRejectOnce = true
@@ -536,7 +536,7 @@ describe('AcpSharedServerPool', () => {
   })
 
   it('orders paused prompt end_turn after queued updates, isolates paused buffer overflow, and rejects conflicting sessionId binds', async () => {
-    const home = await mkdtemp(join(tmpdir(), 'orca-shared-acp-pause-'))
+    const home = await mkdtemp(join(tmpdir(), 'loft-shared-acp-pause-'))
     dirs.push(home)
     const spawned: ScriptedServer[] = []
     const closedIds: string[] = []
@@ -655,7 +655,7 @@ describe('AcpSharedServerPool', () => {
   })
 
   it('guards retired/stopping servers across closeAll, frees abandoned session/new capacity, and retires on auth failure', async () => {
-    const home = await mkdtemp(join(tmpdir(), 'orca-shared-acp-lifecycle-'))
+    const home = await mkdtemp(join(tmpdir(), 'loft-shared-acp-lifecycle-'))
     dirs.push(home)
     const spawned: ScriptedServer[] = []
     let failAuth = true

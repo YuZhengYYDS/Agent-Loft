@@ -412,7 +412,7 @@ describe('follow-up custody for retained worker chats', () => {
       change: 'closed',
       error: (dispatchId: string) => ({
         code: 'runtime_error',
-        message: expect.stringContaining(`Dispatch ${dispatchId} has no worker Orca started`)
+        message: expect.stringContaining(`Dispatch ${dispatchId} has no worker Agent Loft started`)
       }),
       apply: () => visible.delete(NATIVE_SESSION)
     }
@@ -706,7 +706,7 @@ describe('follow-up custody for retained worker chats', () => {
       if (state === 'start_unknown') {
         h.db.markWorkerStartUnknown(dispatch.id, 'authority_attached', 'Interrupted legacy start')
       }
-      const directory = mkdtempSync(join(tmpdir(), 'orca-legacy-worker-'))
+      const directory = mkdtempSync(join(tmpdir(), 'loft-legacy-worker-'))
       try {
         const path = join(directory, 'orchestration.db')
         // Copy before the runtime's background backfill can write to this connection.

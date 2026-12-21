@@ -34,9 +34,9 @@ afterEach(() => {
 it.skipIf(process.platform === 'win32')(
   'runs the profile on the launch PATH, so profile entries appear once',
   async () => {
-    dir = mkdtempSync(join(tmpdir(), 'orca-login-shell-'))
+    dir = mkdtempSync(join(tmpdir(), 'loft-login-shell-'))
     const rcBin = join(dir, 'rc-bin')
-    const loftSeeded = join(dir, 'orca-seeded-bin')
+    const loftSeeded = join(dir, 'loft-seeded-bin')
     const shell = join(dir, 'fake-shell')
     // Stands in for `zsh -ilc`: the "rc file" prepends rcBin, then the command runs.
     writeFileSync(shell, `#!/bin/sh\nexport PATH="${rcBin}:$PATH"\nexec /bin/sh -c "$2"\n`)

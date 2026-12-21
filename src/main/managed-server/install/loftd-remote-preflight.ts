@@ -34,7 +34,7 @@ import type { LoftdHostTransport } from './loftd-host-transport'
 export class LoftdPreflightUnansweredError extends Error {
   constructor(cause: unknown) {
     super(errorMessage(cause), { cause })
-    this.name = 'OrcadPreflightUnansweredError'
+    this.name = 'LoftdPreflightUnansweredError'
   }
 }
 

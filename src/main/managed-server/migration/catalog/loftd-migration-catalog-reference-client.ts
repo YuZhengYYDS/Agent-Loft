@@ -15,7 +15,7 @@ import { advertisesCapability } from '../../../../shared/remote-runtime/protocol
 
 /** Unlike migration-unsupported, this refusal cannot prove no earlier stage exists. */
 export const LOFTD_MIGRATION_DESTINATION_ABORT_BY_REFERENCE_UNSUPPORTED =
-  'loftd_migration_destination_abort_by_reference_unsupported:Update Orca on this host to cancel this move.'
+  'loftd_migration_destination_abort_by_reference_unsupported:Update Agent Loft on this host to cancel this move.'
 
 /** Abort by manifest identity when the full request cannot fit the sealed frame. */
 export async function abortRemoteLoftdMigrationCatalogByReference(

@@ -67,7 +67,7 @@ const createAgyHarness = (options?: Parameters<typeof createHarness>[1]) =>
 beforeEach(async () => {
   // Match the fixture's file-backed login on hosts with a keyring.
   vi.stubEnv('SSH_CONNECTION', '192.0.2.10 54000 192.0.2.20 22')
-  root = await mkdtemp(join(tmpdir(), 'orca-agy-automatic-'))
+  root = await mkdtemp(join(tmpdir(), 'loft-agy-automatic-'))
   setAppEnvironment({
     getPath: () => root,
     getAppPath: () => root,

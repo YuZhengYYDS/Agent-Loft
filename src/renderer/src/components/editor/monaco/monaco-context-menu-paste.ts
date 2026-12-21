@@ -13,7 +13,7 @@ import {
 
 // Override Monaco’s sandbox-blocked clipboard read through trusted IPC, matching terminal paste.
 export const LOFT_CONTEXT_MENU_PASTE_PRIORITY = 10001
-export const LOFT_CONTEXT_MENU_PASTE_NAME = 'orca-ipc-paste'
+export const LOFT_CONTEXT_MENU_PASTE_NAME = 'loft-ipc-paste'
 
 type PasteCapableEditor = MonacoPasteEditor &
   Pick<editor.ICodeEditor, 'getModel' | 'hasTextFocus' | 'getOption' | 'trigger'>

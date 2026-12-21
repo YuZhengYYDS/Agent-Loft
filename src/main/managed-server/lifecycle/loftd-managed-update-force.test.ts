@@ -25,7 +25,7 @@ function planWith(force: ReturnType<typeof managedLoftdUpdateForce>) {
   })
 }
 
-describe('managedOrcadUpdateForce', () => {
+describe('managedLoftdUpdateForce', () => {
   it('keeps a bare force (CLI --force) deferring over an uncounted census', () => {
     const force = managedLoftdUpdateForce({ force: true })
     expect(force).toBe('live-terminals')

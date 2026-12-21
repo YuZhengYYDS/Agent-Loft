@@ -101,7 +101,7 @@ type RunResult = {
 }
 
 async function runScriptedSession(mode: 'cached' | 'uncached'): Promise<RunResult> {
-  const root = await mkdtemp(join(tmpdir(), `orca-m2-${mode}-`))
+  const root = await mkdtemp(join(tmpdir(), `loft-m2-${mode}-`))
   roots.push(root)
   let clock = BASE_TIME
   const tick = (ms = 100) => {

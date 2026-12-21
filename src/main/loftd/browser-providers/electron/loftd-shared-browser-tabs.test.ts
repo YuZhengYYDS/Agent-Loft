@@ -50,7 +50,7 @@ describe('orcad shared-workspace and isolated-profile agent browser tab placemen
       folderWorkspaceId: undefined,
       shares: [{ kind: 'account', status: 'active' }]
     }
-    const processHandle = new ElectronServeBrowserProcess('/bin/echo', '/tmp/fake-orcad')
+    const processHandle = new ElectronServeBrowserProcess('/bin/echo', '/tmp/fake-loftd')
     const sidecarCalls: { method: string; params: Record<string, unknown> }[] = []
     let nextSidecarId = 0
     processHandle['metadata'] = {

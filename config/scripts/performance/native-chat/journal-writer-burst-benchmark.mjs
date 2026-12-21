@@ -31,7 +31,7 @@ const args = Object.fromEntries(
       []
     )
 )
-const dir = resolve(args.dir ?? join(tmpdir(), 'orca-journal-burst'))
+const dir = resolve(args.dir ?? join(tmpdir(), 'loft-journal-burst'))
 const rows = Number(args.rows ?? 3_200_000)
 const sessionCounts = String(args.sessions ?? '1,25,50')
   .split(',')

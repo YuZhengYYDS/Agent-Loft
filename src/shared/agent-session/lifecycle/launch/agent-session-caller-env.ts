@@ -33,7 +33,7 @@ export const SHARED_TOOL_PROCESS_SESSION_FILES = [
     sessionIdEnvs: ['HERMES_SESSION_ID', 'HERMES_SESSION_CHAT_ID'],
     homeEnv: 'HERMES_HOME',
     defaultHome: '.hermes',
-    dir: 'orca-sessions',
+    dir: 'loft-sessions',
     readsTokenFromFile: false
   },
   {
@@ -42,7 +42,7 @@ export const SHARED_TOOL_PROCESS_SESSION_FILES = [
     sessionIdEnvs: ['ANTIGRAVITY_CONVERSATION_ID'],
     homeEnv: 'ANTIGRAVITY_APP_DATA_DIR',
     defaultHome: '.gemini/antigravity-cli',
-    dir: 'orca-sessions',
+    dir: 'loft-sessions',
     readsTokenFromFile: true
   }
 ] as const

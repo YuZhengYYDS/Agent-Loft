@@ -73,7 +73,7 @@ export function openDetectedFilePath(
   )
   const refuseExplicitNonEditorRoute = (): boolean =>
     refuseOpenInGroupRequest(mappedFilePath, explicitGroupRequest, isCurrentRequest)
-  const explicitBrowser = deps.explicitDestination === 'orca-browser'
+  const explicitBrowser = deps.explicitDestination === 'loft-browser'
   const explicitEditor = deps.explicitDestination === 'editor'
   const linkContext = deps.sourceTabId ? { linkIntent, isCurrentRequest } : undefined
   const reportBrowserOpenFailure = (): void => {

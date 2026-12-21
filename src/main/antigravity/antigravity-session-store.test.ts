@@ -56,7 +56,7 @@ const installationIdPlatforms =
 
 describe('antigravity per-chat session store', () => {
   it('copies only the login slot agy reads on a file-store host, with its flag, and never leaves the other slot behind', async () => {
-    const { dataDir, userHome, geminiDir, canonical } = await makeRoot('orca-agy-unified-slot-')
+    const { dataDir, userHome, geminiDir, canonical } = await makeRoot('loft-agy-unified-slot-')
     await mkdir(canonical, { recursive: true })
     const prepare = () =>
       prepareAntigravitySessionStore({
@@ -118,7 +118,7 @@ describe('antigravity per-chat session store', () => {
   })
 
   it('strips a closed slot holding only a unified login down to its conversations', async () => {
-    const { root } = await makeRoot('orca-agy-unified-strip-')
+    const { root } = await makeRoot('loft-agy-unified-strip-')
     const slot = join(root, 'slot')
     await mkdir(join(slot, 'conversations'), { recursive: true })
     const login = [
@@ -135,7 +135,7 @@ describe('antigravity per-chat session store', () => {
   })
 
   it('isolates slots, dereferences symlinked settings, preserves keyring mtime and slot MCP tokens, and deletes safely', async () => {
-    const { root, dataDir, userHome, geminiDir, canonical } = await makeRoot('orca-agy-slot-')
+    const { root, dataDir, userHome, geminiDir, canonical } = await makeRoot('loft-agy-slot-')
     const slotA = resolveAntigravitySessionSlot(dataDir, 'chat-a', geminiDir)
     expect(slotA.slotDir).toBe(antigravitySessionSlotDir(dataDir, 'chat-a'))
     expect(slotA.slotDir).not.toBe(
@@ -213,7 +213,7 @@ describe('antigravity per-chat session store', () => {
   })
 
   it('keeps the MCP tool cache per slot and unlinks one shared by an earlier build', async () => {
-    const { dataDir, userHome, geminiDir, canonical } = await makeRoot('orca-agy-mcp-cache-')
+    const { dataDir, userHome, geminiDir, canonical } = await makeRoot('loft-agy-mcp-cache-')
     const canonicalTool = join(canonical, 'mcp', 'srv', 'tool.json')
     await mkdir(join(canonical, 'mcp', 'srv'), { recursive: true })
     await mkdir(join(canonical, 'skills'), { recursive: true })
@@ -241,7 +241,7 @@ describe('antigravity per-chat session store', () => {
   it.each(installationIdPlatforms)(
     'links every slot to the home installation_id, seeding one only in an existing home (%s)',
     async (platform) => {
-      const { dataDir, userHome, geminiDir, canonical } = await makeRoot('orca-agy-install-id-')
+      const { dataDir, userHome, geminiDir, canonical } = await makeRoot('loft-agy-install-id-')
       const prepare = (sessionId: string) =>
         prepareAntigravitySessionStore({
           dataDirectory: dataDir,
@@ -293,7 +293,7 @@ describe('antigravity per-chat session store', () => {
   it.each(installationIdPlatforms)(
     'links concurrent first slots in a fresh home to one seeded installation_id (%s)',
     async (platform) => {
-      const { dataDir, userHome, geminiDir, canonical } = await makeRoot('orca-agy-install-race-')
+      const { dataDir, userHome, geminiDir, canonical } = await makeRoot('loft-agy-install-race-')
       await mkdir(canonical, { recursive: true })
       const sessionIds = Array.from({ length: 10 }, (_, i) => `chat-${i}`)
       await Promise.all(
@@ -322,7 +322,7 @@ describe('antigravity per-chat session store', () => {
   )
 
   it('re-stages uncommitted migration on retry, copies swarm/subagent brains, guards concurrent DB/brain writes, and respects cancel', async () => {
-    const { dataDir, userHome, geminiDir, canonical } = await makeRoot('orca-agy-mig-')
+    const { dataDir, userHome, geminiDir, canonical } = await makeRoot('loft-agy-mig-')
     const convId = 'f4a656b3-6007-4ca0-8b42-e3223c31ac7b'
     const childId = 'a1b2c3d4-6007-4ca0-8b42-e3223c31ac7b'
     const swarmId = 'c1d2e3f4-6007-4ca0-8b42-e3223c31ac7b'
@@ -437,7 +437,7 @@ describe('antigravity per-chat session store', () => {
   })
 
   it('discards uncommitted staged migrations on replacement and sweeps stale .migrating markers on next launch', async () => {
-    const { dataDir, userHome, geminiDir, canonical } = await makeRoot('orca-agy-discard-')
+    const { dataDir, userHome, geminiDir, canonical } = await makeRoot('loft-agy-discard-')
     const convA = 'e1a656b3-6007-4ca0-8b42-e3223c31ac7b'
     const subA = 'e2a656b3-6007-4ca0-8b42-e3223c31ac7b'
     const convB = 'e3a656b3-6007-4ca0-8b42-e3223c31ac7b'
@@ -526,7 +526,7 @@ describe('antigravity per-chat session store', () => {
   })
 
   it('wires unpooled ANTIGRAVITY_LAUNCH_SPEC slots, last-flag brain dir, and isolated fork/CLI copy', async () => {
-    const { dataDir, userHome, geminiDir, canonical } = await makeRoot('orca-agy-fork-')
+    const { dataDir, userHome, geminiDir, canonical } = await makeRoot('loft-agy-fork-')
     expect('sharedServer' in ANTIGRAVITY_LAUNCH_SPEC).toBe(false)
     expect('sharedToolProcess' in ANTIGRAVITY_LAUNCH_SPEC).toBe(false)
 
@@ -694,8 +694,8 @@ describe('antigravity per-chat session store', () => {
     expect(new Set(await readdir(join(dataDir, 'agy-sessions')))).toEqual(beforeSlots)
   })
 
-  it('shares plugin_bin via Orca fallback when canonical is absent, then canonical once present, replacing legacy slot copies', async () => {
-    const { dataDir, userHome, geminiDir, canonical } = await makeRoot('orca-agy-plugin-bin-')
+  it('shares plugin_bin via Agent Loft fallback when canonical is absent, then canonical once present, replacing legacy slot copies', async () => {
+    const { dataDir, userHome, geminiDir, canonical } = await makeRoot('loft-agy-plugin-bin-')
     const prepare = (sessionId: string) =>
       prepareAntigravitySessionStore({
         dataDirectory: dataDir,
@@ -754,7 +754,7 @@ describe('antigravity per-chat session store', () => {
   })
 
   it('guards aliased canonical plugin_bin from deletion and strips only real slot copies and swap backups at rest', async () => {
-    const { dataDir, userHome, geminiDir, canonical } = await makeRoot('orca-agy-plugin-bin-guard-')
+    const { dataDir, userHome, geminiDir, canonical } = await makeRoot('loft-agy-plugin-bin-guard-')
     await mkdir(canonical, { recursive: true })
     const prepare = (sessionId: string) =>
       prepareAntigravitySessionStore({
@@ -793,13 +793,13 @@ describe('antigravity per-chat session store', () => {
       // Same alias protection holds for Orca-owned homes during idle strip.
       const loftHomeCanon = join(dataDir, 'antigravity-agy-chat', 'antigravity-acp')
       await mkdir(loftHomeCanon, { recursive: true })
-      const loftAliasedSlot = antigravitySessionSlotDir(dataDir, 'chat-orca-aliased')
+      const loftAliasedSlot = antigravitySessionSlotDir(dataDir, 'chat-loft-aliased')
       const loftNested = join(loftAliasedSlot, 'plugin_bin', 'nested')
       await mkdir(loftNested, { recursive: true })
-      await writeFile(join(loftNested, 'keep'), 'orca-precious')
+      await writeFile(join(loftNested, 'keep'), 'loft-precious')
       await symlink(loftNested, join(loftHomeCanon, 'plugin_bin'))
       expect(await stripAntigravitySessionSlotDir(loftAliasedSlot, userHome)).toBe(false)
-      expect(await readFile(join(loftNested, 'keep'), 'utf8')).toBe('orca-precious')
+      expect(await readFile(join(loftNested, 'keep'), 'utf8')).toBe('loft-precious')
       await rm(join(loftHomeCanon, 'plugin_bin'), { force: true })
     }
 

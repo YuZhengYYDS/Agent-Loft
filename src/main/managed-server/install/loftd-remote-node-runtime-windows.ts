@@ -31,7 +31,7 @@ function prelude(): string[] {
   return [
     // Suppress slow progress records and CLIXML leakage into stdout.
     "$ProgressPreference = 'SilentlyContinue'",
-    'function Get-OrcaSha256([string]$p) { if (Test-Path -LiteralPath $p -PathType Leaf) { (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() } else { "" } }'
+    'function Get-LoftSha256([string]$p) { if (Test-Path -LiteralPath $p -PathType Leaf) { (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() } else { "" } }'
   ]
 }
 
@@ -66,7 +66,7 @@ export function windowsNodeRuntimeProbeCommand(
     [
       ...prelude(),
       ...runtimeVariables(runtimeDir),
-      `if ((Get-OrcaSha256 $exe) -eq ${powerShellLiteral(pinnedNodeRuntimeAsset(target).executableSha256)}) {`,
+      `if ((Get-LoftSha256 $exe) -eq ${powerShellLiteral(pinnedNodeRuntimeAsset(target).executableSha256)}) {`,
       `if (Test-Path -LiteralPath $verified -PathType Leaf) { Write-Output ${powerShellLiteral(REMOTE_NODE_RUNTIME_READY)}; exit 0 }`,
       // Adopt markerless runtimes left by older clients after the same version check used in promotion.
       `try { $adoptOut = ((& $exe --version 2>&1) | ForEach-Object { "$_" }) -join ''; if (($LASTEXITCODE -eq 0) -and ($adoptOut.Trim() -eq ${powerShellLiteral(`v${NODE_RUNTIME_PIN.version}`)})) { [IO.File]::WriteAllText($verified, ''); Write-Output ${powerShellLiteral(REMOTE_NODE_RUNTIME_READY)}; exit 0 } } catch { }`,
@@ -127,8 +127,8 @@ export function windowsNodeRuntimePromoteScript(args: {
     `$pin = ${powerShellLiteral(asset.executableSha256)}`,
     // return leaves the function and reaches stage cleanup; exit would skip it.
     '$script:code = 0',
-    'function Invoke-OrcaPromote {',
-    `$archiveHash = Get-OrcaSha256 $archive`,
+    'function Invoke-LoftPromote {',
+    `$archiveHash = Get-LoftSha256 $archive`,
     `if ($archiveHash -eq '') { Write-Output 'AGENT_LOFT_NODE_RUNTIME_ARCHIVE_MISSING'; $script:code = 1; return }`,
     `if ($archiveHash -ne ${powerShellLiteral(asset.archiveSha256)}) { ${modified('the uploaded archive changed after it was written')}; return }`,
     SYSTEM_TAR,
@@ -141,7 +141,7 @@ export function windowsNodeRuntimePromoteScript(args: {
     "try { Expand-Archive -LiteralPath $archive -DestinationPath $stage -Force -ErrorAction Stop; $extractedBy = 'Expand-Archive' } catch { Write-Output ('AGENT_LOFT_NODE_RUNTIME_EXTRACT_FAILED ' + $_.Exception.Message); $script:code = 1; return }",
     '}',
     `if (-not (Test-Path -LiteralPath $extracted -PathType Leaf)) { ${modified('node.exe vanished after extraction')}; return }`,
-    `if ((Get-OrcaSha256 $extracted) -ne $pin) { ${modified('node.exe changed after extraction')}; return }`,
+    `if ((Get-LoftSha256 $extracted) -ne $pin) { ${modified('node.exe changed after extraction')}; return }`,
     // Hashes alone cannot detect application-control or antivirus execution blocks.
     "$runOut = ''; $runStatus = $null",
     'try { $runOut = ((& $extracted --version 2>&1) | ForEach-Object { "$_" }) -join "`n"; $runStatus = $LASTEXITCODE } catch { $runStatus = -1; $runOut = $_.Exception.Message }',
@@ -151,22 +151,22 @@ export function windowsNodeRuntimePromoteScript(args: {
     'Write-Output ($runOut.Substring(0, [Math]::Min(4000, $runOut.Length)))',
     'return',
     '}',
-    `if ((Get-OrcaSha256 $extracted) -ne $pin) { ${modified('node.exe changed after it ran')}; return }`,
+    `if ((Get-LoftSha256 $extracted) -ne $pin) { ${modified('node.exe changed after it ran')}; return }`,
     '$null = New-Item -ItemType Directory -Force -Path $candidate -ErrorAction Stop',
     `Move-Item -LiteralPath $extracted -Destination (Join-Path $candidate ${powerShellLiteral(LOFTD_NODE_RUNTIME_WINDOWS_EXECUTABLE)}) -ErrorAction Stop`,
     `[IO.File]::WriteAllText((Join-Path $candidate ${powerShellLiteral(REMOTE_NODE_RUNTIME_VERIFIED_MARKER)}), '')`,
     '$null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $runtimeDir) -ErrorAction Stop',
-    'if ((Test-Path -LiteralPath $runtimeDir) -and ((Get-OrcaSha256 $exe) -ne $pin)) { Remove-Item -LiteralPath $runtimeDir -Recurse -Force -ErrorAction Stop }',
+    'if ((Test-Path -LiteralPath $runtimeDir) -and ((Get-LoftSha256 $exe) -ne $pin)) { Remove-Item -LiteralPath $runtimeDir -Recurse -Force -ErrorAction Stop }',
     // Directory.Move refuses an existing target; Move-Item would nest inside it.
     // Retry while on-access scanning briefly holds the directory.
     'for ($attempt = 1; ($attempt -le 5) -and -not (Test-Path -LiteralPath $runtimeDir); $attempt++) { try { [IO.Directory]::Move($candidate, $runtimeDir) } catch { Start-Sleep -Milliseconds 400 } }',
     "if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'The pinned Node runtime directory could not be published' }",
     "if (-not (Test-Path -LiteralPath $verified -PathType Leaf)) { [IO.File]::WriteAllText($verified, '') }",
-    `if ((Get-OrcaSha256 $exe) -ne $pin) { Remove-Item -LiteralPath $verified -Force -ErrorAction SilentlyContinue; ${modified('node.exe changed after it was published')}; return }`,
+    `if ((Get-LoftSha256 $exe) -ne $pin) { Remove-Item -LiteralPath $verified -Force -ErrorAction SilentlyContinue; ${modified('node.exe changed after it was published')}; return }`,
     `Write-Output ('extracted-by ' + $extractedBy)`,
     `Write-Output ${powerShellLiteral(REMOTE_NODE_RUNTIME_READY)}`,
     '}',
-    'try { Invoke-OrcaPromote } catch { [Console]::Error.WriteLine($_.Exception.Message); $script:code = 1 }',
+    'try { Invoke-LoftPromote } catch { [Console]::Error.WriteLine($_.Exception.Message); $script:code = 1 }',
     'Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue',
     'exit $script:code'
   ].join('\n')

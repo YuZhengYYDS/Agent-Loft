@@ -23,7 +23,7 @@ import {
 
 let dir: string
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'orca-agy-vault-test-'))
+  dir = mkdtempSync(join(tmpdir(), 'loft-agy-vault-test-'))
   setSecretStore({
     isEncryptionAvailable: () => true,
     describeProtectionGap: () => null,

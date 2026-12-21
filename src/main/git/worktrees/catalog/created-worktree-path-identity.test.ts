@@ -40,7 +40,7 @@ async function initSeededRepo(repoPath: string): Promise<void> {
 }
 
 beforeEach(async () => {
-  scratchDir = await realpath(await mkdtemp(join(tmpdir(), 'orca-created-worktree-path-')))
+  scratchDir = await realpath(await mkdtemp(join(tmpdir(), 'loft-created-worktree-path-')))
 })
 
 afterEach(async () => {

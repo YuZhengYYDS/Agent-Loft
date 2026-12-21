@@ -12,7 +12,7 @@ import type {
 } from '../../../../../shared/loft-profiles/loft-profiles'
 import type { AppState } from '../../types'
 
-export const SIGN_IN_FAILED_TOAST_ID = 'orca-sign-in-failed'
+export const SIGN_IN_FAILED_TOAST_ID = 'loft-sign-in-failed'
 
 function showSignInFailedToast(description: string): void {
   toast.error(

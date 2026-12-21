@@ -67,7 +67,7 @@ afterEach(async () => {
 })
 
 it('keeps OrchestrationDbMaintenance stopped across cold agent.send, chat callbacks, and agent.wait while preserving off-main WAL backstop', async () => {
-  directory = mkdtempSync(join(tmpdir(), 'orca-receipt-db-'))
+  directory = mkdtempSync(join(tmpdir(), 'loft-receipt-db-'))
   const dbPath = join(directory, 'orchestration.sqlite')
   const current = await createQueuedMessageTestRig({ sessionId: CHAT })
   rig = current

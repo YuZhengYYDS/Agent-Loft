@@ -64,7 +64,7 @@ server.listen(process.argv[process.argv.indexOf('--socket') + 1], () => process.
 type Profile = Awaited<ReturnType<typeof makeProfile>>
 
 async function makeProfile() {
-  const userDataPath = await realpath(await mkdtemp(join(tmpdir(), 'orcad-stage-')))
+  const userDataPath = await realpath(await mkdtemp(join(tmpdir(), 'loftd-stage-')))
   cleanups.push(() => rm(userDataPath, { recursive: true, force: true }))
   const remoteRoot = join(userDataPath, '.agent-loft-remote')
   const runtimeDir = daemonRuntimeDirFor(userDataPath)
@@ -202,7 +202,7 @@ describe.skipIf(process.platform === 'win32')('standalone slot collection', () =
 
   it('pins a daemon reached through a symlinked data root', async () => {
     const profile = await profileAfterTwoUpdates()
-    const alias = join(await realpath(await mkdtemp(join(tmpdir(), 'orcad-alias-'))), 'data')
+    const alias = join(await realpath(await mkdtemp(join(tmpdir(), 'loftd-alias-'))), 'data')
     cleanups.push(() => rm(dirname(alias), { recursive: true, force: true }))
     await symlink(profile.userDataPath, alias)
     await profile.daemon(9001, join(alias, '.agent-loft-remote', `loftd-${A}`, 'daemon-entry.js'))
@@ -215,7 +215,7 @@ describe.skipIf(process.platform === 'win32')('standalone slot collection', () =
 
   it('still pins a daemon whose entry file is gone when it was recorded through a symlinked data root', async () => {
     const profile = await profileAfterTwoUpdates()
-    const alias = join(await realpath(await mkdtemp(join(tmpdir(), 'orcad-alias-'))), 'data')
+    const alias = join(await realpath(await mkdtemp(join(tmpdir(), 'loftd-alias-'))), 'data')
     cleanups.push(() => rm(dirname(alias), { recursive: true, force: true }))
     await symlink(profile.userDataPath, alias)
     await profile.daemon(9001, join(alias, '.agent-loft-remote', `loftd-${A}`, 'daemon-entry.js'))
@@ -231,7 +231,7 @@ describe.skipIf(process.platform === 'win32')('standalone slot collection', () =
     const profile = await profileAfterTwoUpdates()
     // Long enough that the daemon's socket is relocated to a directory named after this spelling.
     const alias = join(
-      await realpath(await mkdtemp(join(tmpdir(), 'orcad-alias-'))),
+      await realpath(await mkdtemp(join(tmpdir(), 'loftd-alias-'))),
       'a-data-root-spelled-long-enough-to-relocate-its-terminal-daemon-socket-somewhere-shorter'
     )
     cleanups.push(() => rm(dirname(alias), { recursive: true, force: true }))

@@ -321,7 +321,7 @@ const invoke = (channel: string, ...args: unknown[]) => handlers.get(channel)!({
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(NOW)
-  testState.dir = mkdtempSync(join(tmpdir(), 'orca-window-session-write-'))
+  testState.dir = mkdtempSync(join(tmpdir(), 'loft-window-session-write-'))
 })
 
 afterEach(async () => {

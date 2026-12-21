@@ -79,10 +79,10 @@ export type TestHarness = {
 
 export async function createMultiPartitionStore(): Promise<TestHarness> {
   if (!appDir) {
-    appDir = mkdtempSync(join(tmpdir(), 'orca-group-commit-app-'))
+    appDir = mkdtempSync(join(tmpdir(), 'loft-group-commit-app-'))
     installFakeAppEnvironment({ getPath: () => appDir })
   }
-  const directory = mkdtempSync(join(tmpdir(), 'orca-group-commit-store-'))
+  const directory = mkdtempSync(join(tmpdir(), 'loft-group-commit-store-'))
   const dbPath = join(directory, 'profile-state.db')
   const inner = new ProfileStateSqliteAuthority(dbPath, 'group-commit-test')
   const base = buildProfileStateCutoverFixture(directory)

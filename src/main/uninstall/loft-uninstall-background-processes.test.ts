@@ -29,7 +29,7 @@ describe.skipIf(process.platform !== 'linux')('app uninstall background service'
   const plan = planFor(backgroundService)
 
   function setup() {
-    const root = mkdtempSync(join('/var/tmp', 'orca-uninstall-bg-'))
+    const root = mkdtempSync(join('/var/tmp', 'loft-uninstall-bg-'))
     const home = join(root, 'home')
     const managerDir = join(root, 'manager', 'systemd', 'user')
     mkdirSync(managerDir, { recursive: true })

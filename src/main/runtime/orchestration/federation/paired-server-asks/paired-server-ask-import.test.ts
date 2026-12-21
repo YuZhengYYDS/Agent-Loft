@@ -22,7 +22,7 @@ describe('importPairedServerItem', () => {
   })
 
   it('drops pulled items with non-peerconv conversation IDs so worker dispatches are never exposed', async () => {
-    dir = mkdtempSync(join(tmpdir(), 'orca-paired-server-ask-import-'))
+    dir = mkdtempSync(join(tmpdir(), 'loft-paired-server-ask-import-'))
     db = new OrchestrationDb(join(dir, 'computer.db'))
     const runtime = new LoftRuntimeService(null)
     vi.spyOn(runtime, 'readMachineName').mockReturnValue("Alice's Mac")

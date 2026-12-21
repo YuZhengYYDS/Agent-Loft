@@ -239,7 +239,7 @@ describe('deferred ACP permission mode lifecycle', () => {
     expect(hasDeferredAcpPermissionMode(fake.session)).toBe(false)
   })
 
-  it('waits on turns.whenIdle while an Orca prompt is running, then applies immediately at turn end', async () => {
+  it('waits on turns.whenIdle while an Agent Loft prompt is running, then applies immediately at turn end', async () => {
     let running = true
     const idle = Promise.withResolvers<void>()
     const fake = makeFakeSession('ask')

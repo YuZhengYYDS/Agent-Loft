@@ -8,7 +8,7 @@ const { packageWindowsWerHelper } = createRequire(import.meta.url)(
 )
 let directory
 beforeEach(() => {
-  directory = mkdtempSync(join(tmpdir(), 'orca-wer-'))
+  directory = mkdtempSync(join(tmpdir(), 'loft-wer-'))
 })
 afterEach(() => rmSync(directory, { recursive: true, force: true }))
 it('preserves the helper bytes under the packaged executable name and tolerates builder renaming', () => {

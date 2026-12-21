@@ -184,10 +184,10 @@ it.each([
 
 it.each([
   // Started from an Orca-only chat: no conversation asked for it.
-  ['an Orca-started worker', BOT, undefined],
+  ['an Loft-started worker', BOT, undefined],
   // Another coordinator started it: the Run's coordinator can't prove the worker is its own.
   ["another coordinator's worker", OTHER_BOT, 'connector' as const]
-])("keeps the bot's final words in Orca after %s errors", async (_, creator, turnSource) => {
+])("keeps the bot's final words in Agent Loft after %s errors", async (_, creator, turnSource) => {
   const { opener, answersThere } = await workerErrorMail(THREAD, creator, turnSource)
   expect(answersThere).toBe(false)
   expect(await endTurn(THREAD, opener)).toEqual([])

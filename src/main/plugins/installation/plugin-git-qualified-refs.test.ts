@@ -7,14 +7,14 @@ import { resolvePluginGitSource } from './plugin-git-ref-resolution'
 import { checkoutPluginGitSource } from './plugin-git-repository'
 
 const SHIM = join(__dirname, '../catalog/plugin-private-marketplace-ssh-shim.cjs')
-const REPOSITORY_URL = 'ssh://git@orca.test/plugin.git'
+const REPOSITORY_URL = 'ssh://git@loft.test/plugin.git'
 
 let root: string
 let commits: { branch: string; tag: string }
 
 describe('fully qualified plugin Git refs', () => {
   beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), 'orca-qualified-ref-'))
+    root = await mkdtemp(join(tmpdir(), 'loft-qualified-ref-'))
     const server = join(root, 'server')
     const identity = ['user.name=t', 'user.email=t@t', 'commit.gpgsign=false', 'tag.gpgsign=false']
     const git = (...args: string[]): string =>

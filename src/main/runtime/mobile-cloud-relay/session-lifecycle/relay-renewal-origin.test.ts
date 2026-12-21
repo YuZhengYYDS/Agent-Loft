@@ -49,7 +49,7 @@ function fakeAuth(plan: { refresh?: Outcome[]; relayToken?: Outcome[] }) {
       throw new TypeError('fetch failed')
     }
     if (outcome === 'local') {
-      throw new Error('orca_cloud_refresh_replay_blocked')
+      throw new Error('loft_cloud_refresh_replay_blocked')
     }
     if (outcome !== 'ok') {
       throw new LoftCloudRequestError(outcome === 'malformed' ? 502 : outcome)

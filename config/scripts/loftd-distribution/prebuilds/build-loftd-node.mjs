@@ -107,7 +107,7 @@ async function main() {
     process.exit(result.code ?? 1)
   }
   if (runtimePath && !existsSync(runtimePath)) {
-    throw new Error(`build-orcad removed the runtime at ${runtimePath}`)
+    throw new Error(`build-loftd removed the runtime at ${runtimePath}`)
   }
 }
 

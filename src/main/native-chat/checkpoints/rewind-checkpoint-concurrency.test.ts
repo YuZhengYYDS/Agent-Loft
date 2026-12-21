@@ -84,7 +84,7 @@ async function git(cwd: string, args: string[]): Promise<string> {
 }
 
 async function createRepo(): Promise<string> {
-  const dir = await mkdtemp(path.join(tmpdir(), 'orca-rewind-conc-'))
+  const dir = await mkdtemp(path.join(tmpdir(), 'loft-rewind-conc-'))
   cleanupDirs.push(dir)
   await git(dir, ['init', '-b', 'main'])
   await mkdir(path.join(dir, 'packages', 'a', 'nested'), { recursive: true })
@@ -146,7 +146,7 @@ describe('RewindCheckpointService restore concurrency fence (STA-23198)', () => 
     const pkgA = path.join(repo, 'packages', 'a')
     const pkgANested = path.join(pkgA, 'nested')
     const pkgB = path.join(repo, 'packages', 'b')
-    const aliasBase = await mkdtemp(path.join(tmpdir(), 'orca-rewind-alias-'))
+    const aliasBase = await mkdtemp(path.join(tmpdir(), 'loft-rewind-alias-'))
     cleanupDirs.push(aliasBase)
     const symlinkRepo = path.join(aliasBase, 'repo-link')
     await symlink(repo, symlinkRepo)

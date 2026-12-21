@@ -186,7 +186,7 @@ function stageArtifacts() {
         'set -euo pipefail',
         'cp /input/orca-linux.AppImage /artifacts/orca-linux.AppImage',
         'chmod +x /artifacts/orca-linux.AppImage',
-        'chown -R orca:orca /artifacts',
+        'chown -R loft:loft /artifacts',
         // Use the AppImage runtime's no-FUSE extraction path.
         'cd /artifacts && runuser --user orca -- ./orca-linux.AppImage --appimage-extract >/dev/null',
         'test -x /artifacts/squashfs-root/resources/bin/orca-ide'

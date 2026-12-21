@@ -17,7 +17,7 @@ export function installLoftdMigrationScrollbackRetention(
       store.syncLoftdMigrationScrollbackRetention(pending.map((cutover) => cutover.manifest))
     } catch (error) {
       // An unreadable journal keeps whatever is held; releasing on a guess could lose bytes.
-      console.warn('[orcad-migration] Could not sync scrollback retention:', error)
+      console.warn('[loftd-migration] Could not sync scrollback retention:', error)
     }
   }
   setLoftdMigrationJournalChangeListener(sync)

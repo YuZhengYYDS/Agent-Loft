@@ -60,7 +60,7 @@ afterEach(async () => {
 })
 
 async function start(agent: 'codex' | 'claude' = 'codex') {
-  directory = mkdtempSync(join(tmpdir(), 'orca-agent-send-'))
+  directory = mkdtempSync(join(tmpdir(), 'loft-agent-send-'))
   const current = await createQueuedMessageTestRig({
     sessionId: CHAT,
     ...(agent === 'claude' ? { agent } : {})

@@ -170,13 +170,13 @@ export async function assembleLoftdArtifact(args: {
     }
     await writeFile(join(stagingDir, LOFTD_VERSION_FILENAME), `${fullVersion}\n`, { mode: 0o600 })
     if (!(await verifyCompleteArtifact(stagingDir, fullVersion, sources, sourceHashes, nowMs))) {
-      throw new Error('Orcad artifact sources changed while copying')
+      throw new Error('Loftd artifact sources changed while copying')
     }
     try {
       await rename(stagingDir, targetDir)
     } catch (error) {
       if (!(await verifyCompleteArtifact(targetDir, fullVersion, sources, sourceHashes, nowMs))) {
-        throw new Error(`Orcad artifact cache entry is unavailable or corrupted: ${targetDir}`, {
+        throw new Error(`Loftd artifact cache entry is unavailable or corrupted: ${targetDir}`, {
           cause: error
         })
       }

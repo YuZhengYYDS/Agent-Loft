@@ -23,7 +23,7 @@ describe('assertOwnedHostCodexManagedHomePath', () => {
   let systemHomePath: string
 
   beforeEach(() => {
-    rootDir = mkdtempSync(join(tmpdir(), 'orca-managed-home-ownership-'))
+    rootDir = mkdtempSync(join(tmpdir(), 'loft-managed-home-ownership-'))
     userDataDir = join(rootDir, 'user-data')
     systemHomePath = join(rootDir, 'home', '.codex')
     mkdirSync(join(userDataDir, 'codex-accounts'), { recursive: true })

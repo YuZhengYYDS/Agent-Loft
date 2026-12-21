@@ -11,8 +11,8 @@ import { SessionSearchStore } from './session-search-store'
 const V1_4_308_TITLE =
   '<orca_context>mentioned /repo/auth.ts</orca_context> Investigate login timeout'
 
-it('rereads an Antigravity search row indexed with its Orca context block once', async () => {
-  const harness = await openSessionSearchIndexerHarness('orca-antigravity-context-repair')
+it('rereads an Antigravity search row indexed with its Agent Loft context block once', async () => {
+  const harness = await openSessionSearchIndexerHarness('loft-antigravity-context-repair')
   const home = join(harness.root, 'provider-home')
   const brain = join(home, '.gemini', 'antigravity-cli', 'brain')
   await writeAntigravityTranscript(brain, 'ag-1', [
@@ -51,7 +51,7 @@ it('rereads an Antigravity search row indexed with its Orca context block once',
     await indexAndReadTitles()
     harness.write((db) => {
       db.prepare('UPDATE sessions SET title = ?').run(V1_4_308_TITLE)
-      db.prepare('DELETE FROM meta WHERE key = ?').run('antigravity_orca_context_files_version')
+      db.prepare('DELETE FROM meta WHERE key = ?').run('antigravity_loft_context_files_version')
     })
 
     expect(await indexAndReadTitles()).toEqual([{ title: 'Investigate login timeout' }])
