@@ -22,7 +22,7 @@ import { INSTALL_LOCK_FENCE_EXIT_CODE } from './remote-install-lock-holder-comma
 import { LOCAL_INSTALL_OWNER_PREFIX } from './remote-install-local-gate'
 import type { InstallLockHolder } from './remote-install-lock-holder'
 import { holdInstallLock } from './loftd-wsl-install-lock'
-import { ORCAD_FENCE_OWNER_FILENAME } from '../activation/loftd-activation-fence-scope'
+import { LOFTD_FENCE_OWNER_FILENAME } from '../activation/loftd-activation-fence-scope'
 import { forgetHeldLoftdFence, rememberHeldLoftdFence } from '../activation/loftd-held-fence-tokens'
 import { exitedOwnLockProof } from '../activation/loftd-exited-own-lock'
 import { loftdWindowsBaseDir } from './loftd-remote-windows-node'
@@ -130,7 +130,7 @@ export async function installLoftdBundle(
   }
   // Persist the token so a relaunch can prove ownership of an interrupted upload lock.
   const token = `${cleanupConn ? LOCAL_INSTALL_OWNER_PREFIX : ''}${randomUUID()}`
-  const owner = { fileName: ORCAD_FENCE_OWNER_FILENAME, token }
+  const owner = { fileName: LOFTD_FENCE_OWNER_FILENAME, token }
   rememberHeldLoftdFence(token)
   let waited = false
   const lockOptions = {

@@ -6,7 +6,6 @@ import type { RemoteInstallTransport } from './remote-install-transport'
 import { execHostCommand } from '../../ssh/remote-exec/remote-host-exec'
 import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
 import { RELAY_INSTALL_LOCK_NAME } from '../../../shared/remote-runtime/relay/relay-install-lock-name'
-import { RELAY_REMOTE_DIR } from './remote-install-root'
 import { remoteInstallDirName, type RemoteInstallModel } from './remote-install-model'
 import { probeRemoteInstallCompleteCommands } from './remote-install-completeness-command'
 import { removeOwnedInstallLockCommand } from './remote-install-lock-owner-commands'
@@ -155,7 +154,7 @@ function remoteInstallDirSegments(
   fullVersion: string,
   pathFlavor: RemotePathFlavor
 ): string[] {
-  const segments = [RELAY_REMOTE_DIR, remoteInstallDirName(model, fullVersion)]
+  const segments = [model.remoteDir, remoteInstallDirName(model, fullVersion)]
   for (const segment of segments) {
     assertSafeRemotePathSegment(segment, pathFlavor)
     // Versions reach logs; reject CR/LF to prevent forged diagnostic lines.

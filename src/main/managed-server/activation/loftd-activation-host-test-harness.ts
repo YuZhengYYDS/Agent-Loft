@@ -7,6 +7,8 @@ import {
 } from './loftd-activation-record'
 import { isSnapshotCaptureCommand } from './testing/loftd-snapshot-capture-command'
 import { sshCommandExitError } from '../../ssh/remote-exec/remote-exec-command'
+import { lockRecord, readyLine } from './testing/loftd-fake-host-lines'
+import { LOFT_HOST_INSTALL_NAMES as HOST } from '../../../shared/loft-persisted-names'
 
 export const OLD = '0.1.0+aa01'
 export const NEW = '0.2.0+bb01'
@@ -20,7 +22,9 @@ export function isReadinessRead(command: string): boolean {
   return command.startsWith('head -c ') || command.includes('loftd_readiness_wait')
 }
 
-const WAKE_OWNER = '.orca-fence-owner'
+const WAKE_OWNER = HOST.fenceOwner
+const SLOT_VERSION = new RegExp(`/${HOST.slotPrefix}-(\\d+\\.\\d+\\.\\d+\\+[0-9a-f]+)`, 'u')
+const SNAPSHOT_DIR = new RegExp(`${HOST.stateSnapshots}/([A-Za-z0-9][A-Za-z0-9.+-]*)`, 'u')
 const FENCE_GUARD =
   /^\[ "\$\(cat '[^']*' 2>\/dev\/null\)" = '([^']*)' \] \|\| \{ echo (__ORCAD_FENCE_LOST__; exit 75|SUPERSEDED; exit 0); \};\s*/u
 
@@ -109,7 +113,7 @@ export class FakeLoftdHost {
     this.mutate(() => {
       if (path.endsWith('transaction.json')) {
         this.journal = contents
-      } else if (path.endsWith('orcad-active.json')) {
+      } else if (path.endsWith(HOST.activationRecord)) {
         this.record = contents
       }
     })
@@ -159,8 +163,8 @@ export class FakeLoftdHost {
         ? '__ORCAD_RECORD_ABSENT__\n'
         : `__ORCAD_RECORD_PRESENT__\n${this.wakeOwner}`
     }
-    const version = /\/orcad-(\d+\.\d+\.\d+\+[0-9a-f]+)/u.exec(command)?.[1] ?? null
-    const snapshot = /orcad-state-snapshots\/([A-Za-z0-9][A-Za-z0-9.+-]*)/u.exec(command)?.[1]
+    const version = SLOT_VERSION.exec(command)?.[1] ?? null
+    const snapshot = SNAPSHOT_DIR.exec(command)?.[1]
     if (
       command.includes('__ORCAD_RECORD_PRESENT__') &&
       command.includes('agent-loft-daemon.lock')
@@ -281,46 +285,4 @@ export class FakeLoftdHost {
       ...(verdict === 'exited' ? { retirement: this.retirement } : {})
     })
   }
-}
-
-function lockRecord(version: string) {
-  return {
-    pid: 1,
-    startedAtMs: null,
-    identity: 'uid-1000',
-    version,
-    acquiredAt: new Date(0).toISOString(),
-    nonce: `nonce-${version}`
-  }
-}
-
-export function readyLine(version: string): string {
-  return JSON.stringify({
-    type: 'orca_server_ready',
-    schemaVersion: 1,
-    runtimeId: 'r1',
-    boundEndpoint: 'ws://127.0.0.1:7777',
-    advertisedEndpoint: null,
-    managedWslCliReconciliation: 'settled',
-    pairing: { available: false, reason: 'disabled_by_operator', guidance: 'n/a' },
-    health: {
-      buildHash: BUILD_HASH,
-      buildVersion: version,
-      nodeVersion: '24.21.0',
-      nodeAbi: '137',
-      platform: 'linux',
-      arch: 'x64',
-      pid: 1,
-      stopRequests: 1,
-      terminalDaemon: {
-        state: 'live',
-        ownsFreshSessions: true,
-        pid: 2,
-        buildVersion: version,
-        entryPath: '/x/daemon-entry.js',
-        protocolVersion: 3,
-        selfTest: { ok: true, coverage: 'pty-spawn', verdict: 'healthy', durationMs: 5 }
-      }
-    }
-  })
 }

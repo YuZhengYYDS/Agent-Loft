@@ -2,8 +2,8 @@
 import { execLoftdStateMutation } from '../host-state/loftd-state-mutation-exec'
 import { loftdRemoteBaseDir } from '../install/loftd-remote-windows-node'
 import type { ServeReadiness } from '../../server/serve-readiness'
-import { RELAY_REMOTE_DIR } from '../install/remote-install-root'
-import { LOFTD_STATE_SNAPSHOT_DIR, type LoftdActivationRecord } from './loftd-activation-record'
+import { loftdHostLayoutNames } from '../install/loftd-host-layout'
+import type { LoftdActivationRecord } from './loftd-activation-record'
 import type { LoftdSnapshotVerdict } from './loftd-activation-transaction'
 import type {
   LoftdCandidateProcess,
@@ -50,9 +50,8 @@ type LoftdIncumbentRecovery =
 export function loftdSnapshotPath(options: LoftdSlotOptions, dirName: string): string {
   return joinRemotePath(
     options.host,
-    options.remoteHome,
-    RELAY_REMOTE_DIR,
-    LOFTD_STATE_SNAPSHOT_DIR,
+    loftdRemoteBaseDir(options.host, options.remoteHome, options.hostLayout),
+    loftdHostLayoutNames(options.hostLayout).stateSnapshots,
     dirName
   )
 }
@@ -130,6 +129,10 @@ async function decideChangedStateRestore(
   state: LoftdSnapshotVerdict,
   candidate: LoftdCandidateProcess | undefined
 ): Promise<'unchanged' | 'restore' | Extract<LoftdIncumbentRecovery, { outcome: 'refused' }>> {
+  // A move off 1.7.x verifies the candidate on the 1.7.x root: nothing it wrote there may stay.
+  if (state.scope === 'data-root') {
+    return 'restore'
+  }
   if (state.state === 'captured') {
     const snapshotDir = loftdSnapshotPath(options, state.dirName)
     // A lost read-only comparison can conservatively mean changed.
@@ -139,7 +142,7 @@ async function decideChangedStateRestore(
         options.host,
         options.userDataDir,
         snapshotDir,
-        loftdRemoteBaseDir(options.host, options.remoteHome)
+        loftdRemoteBaseDir(options.host, options.remoteHome, options.hostLayout)
       )
     ).catch(() => '')
     if (loftdSnapshotIsUnchanged(comparison)) {
@@ -178,12 +181,14 @@ async function restoreState(options: LoftdSlotOptions, state: LoftdSnapshotVerdi
           options.host,
           options.userDataDir,
           loftdSnapshotPath(options, state.dirName),
-          loftdRemoteBaseDir(options.host, options.remoteHome)
+          loftdRemoteBaseDir(options.host, options.remoteHome, options.hostLayout),
+          state.scope ?? 'members'
         )
       : clearLoftdStateSnapshotMembersCommand(
           options.host,
           options.userDataDir,
-          loftdRemoteBaseDir(options.host, options.remoteHome)
+          loftdRemoteBaseDir(options.host, options.remoteHome, options.hostLayout),
+          state.scope ?? 'members'
         )
   const restored = parseLoftdSnapshotRestore(await execLoftdStateMutation(options, command))
   if (restored !== 'restored') {

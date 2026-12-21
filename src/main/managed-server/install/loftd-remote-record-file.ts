@@ -45,7 +45,7 @@ function windowsBaseDir(target: LoftdRemoteExecTarget): string {
       'orcad host records on Windows need the remote home to find the pinned node.exe'
     )
   }
-  return loftdRemoteBaseDir(target.host, target.remoteHome)
+  return loftdRemoteBaseDir(target.host, target.remoteHome, target.hostLayout)
 }
 
 export async function readBoundedLoftdRemoteRecord(

@@ -1,4 +1,5 @@
 // Target claims preserve environment identity so interrupted deploys resume the same registration.
+import { loftdManagedRemotePort } from './loftd-managed-remote-port'
 import { LOFTD_HOST_APP_VERSION } from '../activation/loftd-host-version-admission'
 import { randomUUID } from 'node:crypto'
 import { assertRuntimeEnvironmentNotReconciling } from '../../../shared/remote-runtime/host-catalog/runtime-environment-reconciliation-record'
@@ -8,10 +9,9 @@ import {
   getLoftdSshDeployment,
   redactRuntimeEnvironment
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import {
-  LOFTD_MANAGED_REMOTE_PORT,
-  type LoftdManagedDeferral,
-  type LoftdManagedDeployResult
+import type {
+  LoftdManagedDeferral,
+  LoftdManagedDeployResult
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import { getManagedLoftdFenceEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-loftd-ssh-owner'
 import { runTargetLifecycle } from '../../ipc/ssh/ssh-target-lifecycle-queue'
@@ -24,7 +24,11 @@ import {
 import { recoverInterruptedLoftdActivation } from '../activation/loftd-activation-recovery'
 import { wakeAlreadyActiveLoftd } from './loftd-already-active-wake'
 import { readLoftdActivationRecord } from '../activation/loftd-activation-record-store'
-import { resolveLoftdRemoteContext, type LoftdRemoteContext } from '../install/loftd-remote-context'
+import {
+  loftLoftdContext,
+  resolveLoftdRemoteContext,
+  type LoftdRemoteContext
+} from '../install/loftd-remote-context'
 import { deployLoftd } from '../install/loftd-remote-deploy'
 import { holdWslForSshUpgrade } from '../../wsl/execution/wsl-ssh-upgrade-hold'
 import {
@@ -103,7 +107,7 @@ export async function createManagedLoftdEnvironment(
     try {
       const connection = await connectionManager.connect(claimed)
       let context = await resolveLoftdRemoteContext(claimed, connection, args.signal)
-      const slot = managedLoftdSlot(context, LOFTD_MANAGED_REMOTE_PORT, args.signal)
+      const slot = managedLoftdSlot(context, loftdManagedRemotePort(), args.signal)
       const recovery = await recoverInterruptedLoftdActivation(slot)
       if (recovery.outcome === 'pending' || recovery.outcome === 'refused') {
         throw new Error(recovery.reason)
@@ -150,7 +154,7 @@ export async function createManagedLoftdEnvironment(
         claimed,
         connection,
         tunnel.remotePort,
-        { ...tunnel, preferredPort: LOFTD_MANAGED_REMOTE_PORT }
+        { ...tunnel, preferredPort: loftdManagedRemotePort() }
       )
       const environment = await addManagedLoftdEnvironment(userDataPath, {
         id: environmentId,
@@ -160,7 +164,7 @@ export async function createManagedLoftdEnvironment(
           sshTargetId: claimed.id,
           sshTargetGeneration: targetGeneration,
           localPort,
-          remotePort: LOFTD_MANAGED_REMOTE_PORT
+          remotePort: loftdManagedRemotePort()
         }
       })
       environmentRegistered = true
@@ -195,20 +199,26 @@ async function deployOwnLoftd(
 }
 
 async function deployHeldLoftd(
-  context: LoftdRemoteContext<SshTarget>,
-  slot: ReturnType<typeof managedLoftdSlot>,
+  heldContext: LoftdRemoteContext<SshTarget>,
+  heldSlot: ReturnType<typeof managedLoftdSlot>,
   localLoftdDir: string,
   args: { force?: boolean; signal?: AbortSignal }
 ): Promise<DeployedLoftd | LoftdManagedDeferral> {
   const appVersion = LOFTD_HOST_APP_VERSION
   const deployResult = await deployLoftd({
-    ...slot,
+    ...heldSlot,
     localLoftdDir,
-    target: context.serverTarget,
-    ...managedLoftdDeployPolicy(context, appVersion, args.force ? 'force' : 'connect'),
+    target: heldContext.serverTarget,
+    ...managedLoftdDeployPolicy(heldContext, appVersion, args.force ? 'force' : 'connect'),
     force: args.force,
     appVersion
   })
+  const context =
+    deployResult.outcome === 'installed-not-activated'
+      ? heldContext
+      : await loftLoftdContext(heldContext, heldSlot.signal)
+  const slot =
+    context === heldContext ? heldSlot : managedLoftdSlot(context, heldSlot.port, heldSlot.signal)
   if (deployResult.outcome === 'installed-not-activated') {
     return {
       outcome: 'deferred',

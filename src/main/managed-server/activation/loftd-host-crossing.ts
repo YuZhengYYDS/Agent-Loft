@@ -1,0 +1,135 @@
+// The one move off a 1.7.x install: its record is retired, never rewritten in 1.8.0's place, so a 1.7.x desktop refuses before it uploads.
+import { LOFTD_REMOTE_DIR } from '../install/remote-install-root'
+import {
+  readBoundedLoftdRemoteRecord,
+  writeAtomicLoftdRemoteRecord
+} from '../install/loftd-remote-record-file'
+import type { LoftdRemoteExecTarget } from '../install/loftd-remote-runtime-control'
+import {
+  parseLoftdActivationRecord,
+  serializeLoftdActivationRecord,
+  type LoftdActivationRecord
+} from './loftd-activation-record'
+import { loftdActivationPath, readLoftdActivationRecord } from './loftd-activation-record-store'
+import { releaseLoftdActivationFence } from './loftd-activation-lock'
+
+/** 1.7.x shows this inside "activation record schemaVersion … is not 1". */
+export const LOFTD_RETIRED_LEGACY_RECORD_MARK = `moved to ~/${LOFTD_REMOTE_DIR} by Agent Loft 1.8.0; update this computer to 1.8.0`
+
+const RECORD_MAX_BYTES = 64 * 1024
+
+type HostTarget = LoftdRemoteExecTarget & { remoteHome: string }
+
+/** Moving off a 1.7.x install: the caller holds its fence too, and `retained` says whether either fence stays. */
+export type LoftdActivationCrossing = {
+  legacyRemoteHome: string
+  legacyFenceToken: string
+  retained: () => boolean
+}
+
+export type LoftdLegacyInstallRead =
+  | { state: 'absent' }
+  | { state: 'live'; record: LoftdActivationRecord }
+  | { state: 'retired' }
+  | { state: 'unreadable'; reason: string }
+
+export function legacyLoftdHostView<T extends HostTarget>(options: T, legacyRemoteHome: string): T {
+  return { ...options, remoteHome: legacyRemoteHome, hostLayout: 'legacy' }
+}
+
+export function isEmptyLoftdActivationRecord(record: LoftdActivationRecord): boolean {
+  return record.active === null && record.previous === null
+}
+
+export async function readLegacyLoftdInstall(legacy: HostTarget): Promise<LoftdLegacyInstallRead> {
+  const read = await readBoundedLoftdRemoteRecord(
+    legacy,
+    loftdActivationPath(legacy.host, legacy.remoteHome, 'legacy'),
+    RECORD_MAX_BYTES
+  )
+  if (read.state === 'absent') {
+    return read
+  }
+  if (isRetiredLegacyRecord(read.raw)) {
+    return { state: 'retired' }
+  }
+  const parsed = parseLoftdActivationRecord(read.raw)
+  return parsed.state === 'ok' ? { state: 'live', record: parsed.record } : parsed
+}
+
+function isRetiredLegacyRecord(raw: string): boolean {
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    return (
+      typeof parsed === 'object' &&
+      parsed !== null &&
+      'schemaVersion' in parsed &&
+      parsed.schemaVersion === LOFTD_RETIRED_LEGACY_RECORD_MARK
+    )
+  } catch {
+    return false
+  }
+}
+
+export function retireLegacyLoftdRecord(legacy: HostTarget): Promise<void> {
+  return writeAtomicLoftdRemoteRecord(
+    legacy,
+    loftdActivationPath(legacy.host, legacy.remoteHome, 'legacy'),
+    `${JSON.stringify({ schemaVersion: LOFTD_RETIRED_LEGACY_RECORD_MARK }, null, 2)}\n`
+  )
+}
+
+export function restoreLegacyLoftdRecord(
+  legacy: HostTarget,
+  record: LoftdActivationRecord
+): Promise<void> {
+  return writeAtomicLoftdRemoteRecord(
+    legacy,
+    loftdActivationPath(legacy.host, legacy.remoteHome, 'legacy'),
+    serializeLoftdActivationRecord(record)
+  )
+}
+
+/** Settle the old install after a crossing journal resolved: committed keeps it retired, restored brings its record back. */
+export async function settleLegacyLoftdInstall(
+  legacy: HostTarget,
+  legacyFenceToken: string,
+  outcome: { committed: true } | { committed: false; recordBefore: LoftdActivationRecord }
+): Promise<void> {
+  const current = await readLegacyLoftdInstall(legacy)
+  if (outcome.committed) {
+    if (current.state === 'live') {
+      await retireLegacyLoftdRecord(legacy)
+    }
+  } else if (current.state !== 'live') {
+    await restoreLegacyLoftdRecord(legacy, outcome.recordBefore)
+  }
+  // Only this crossing's fence: release leaves any other owner's in place.
+  await releaseLoftdActivationFence(legacy, legacyFenceToken)
+}
+
+/** Under both fences: another 1.8.0 desktop may have finished the move since this one looked. */
+export async function locateCrossingActivationRecord(
+  options: HostTarget,
+  crossing: LoftdActivationCrossing | undefined
+): Promise<
+  { record: LoftdActivationRecord; crossing?: LoftdActivationCrossing } | { refusal: string }
+> {
+  const record = await readLoftdActivationRecord(options)
+  if (!crossing || !isEmptyLoftdActivationRecord(record)) {
+    return { record }
+  }
+  const old = await readLegacyLoftdInstall(legacyLoftdHostView(options, crossing.legacyRemoteHome))
+  if (old.state === 'live') {
+    return { record: old.record, crossing }
+  }
+  if (old.state === 'absent') {
+    return { record }
+  }
+  return {
+    refusal:
+      old.state === 'unreadable'
+        ? `The Agent Loft 1.7 install on this host has an unreadable record (${old.reason}), so nothing was moved.`
+        : 'The Agent Loft 1.7 install on this host was retired, but no 1.8 record replaced it. Nothing was changed; reconnect to recover it.'
+  }
+}

@@ -15,11 +15,16 @@ import {
   isWindowsRemoteHost,
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
+import { LEGACY_SERVER_SLOT_PREFIX } from '../../../shared/legacy/orca-persisted-names'
+import { LOFT_HOST_INSTALL_NAMES } from '../../../shared/loft-persisted-names'
+import { LEGACY_LOFTD_REMOTE_DIR, LOFTD_REMOTE_DIR, RELAY_REMOTE_DIR } from './remote-install-root'
 
 type RemoteInstallModelId = 'relay' | 'orcad'
 
 export type RemoteInstallModel = {
   readonly id: RemoteInstallModelId
+  /** Folder under the remote home that holds this model's version dirs. */
+  readonly remoteDir: string
   /** Leading segment of every version dir: `<dirPrefix>-<fullVersion>`. */
   readonly dirPrefix: string
   /** npm package name written into the remote `package.json` for native deps. */
@@ -32,6 +37,7 @@ export type RemoteInstallModel = {
 
 export const RELAY_INSTALL_MODEL: RemoteInstallModel = {
   id: 'relay',
+  remoteDir: RELAY_REMOTE_DIR,
   dirPrefix: 'relay',
   nativeDepsPackageName: 'orca-relay',
   versionFilename: RELAY_VERSION_FILENAME,
@@ -41,13 +47,21 @@ export const RELAY_INSTALL_MODEL: RemoteInstallModel = {
 
 export const ORCAD_INSTALL_MODEL: RemoteInstallModel = {
   id: 'orcad',
-  dirPrefix: 'orcad',
+  remoteDir: LOFTD_REMOTE_DIR,
+  dirPrefix: LOFT_HOST_INSTALL_NAMES.slotPrefix,
   nativeDepsPackageName: 'orca-orcad',
   versionFilename: LOFTD_VERSION_FILENAME,
   installCompleteFilename: LOFTD_INSTALL_COMPLETE_FILENAME,
   // Pass the full target when known so non-compat Linux glibc slots require bin/orca-terminal-host.
   requiredArtifacts: (host, target) =>
     loftdArtifactFilenames(target ?? `${host.os}-${host.arch}`, [])
+}
+
+/** 1.7.x slots, read only to stop, verify or restart such a host's server while taking it over. */
+export const LEGACY_LOFTD_INSTALL_MODEL: RemoteInstallModel = {
+  ...ORCAD_INSTALL_MODEL,
+  remoteDir: LEGACY_LOFTD_REMOTE_DIR,
+  dirPrefix: LEGACY_SERVER_SLOT_PREFIX
 }
 
 export const LOFTD_STANDALONE_INSTALL_MODEL: RemoteInstallModel = {

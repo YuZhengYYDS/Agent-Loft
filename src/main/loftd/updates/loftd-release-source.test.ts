@@ -87,7 +87,7 @@ async function buildSampleTarball(
 
 async function stageFixture(bytes: Buffer, arch: 'x64' | 'arm64' = 'x64') {
   const userDataPath = await makeTempDir()
-  const remoteRoot = join(userDataPath, '.orca-remote')
+  const remoteRoot = join(userDataPath, '.agent-loft-remote')
   await mkdir(remoteRoot)
   const baseUrlOverride = await startServer((_req, res) => res.end(bytes))
   const assetName = `orca-server-linux-${arch}.tar.gz`
@@ -316,11 +316,11 @@ describe.skipIf(process.platform === 'win32')('orcad release archive', () => {
 
   it('sweeps interrupted staging without removing installed slots', async () => {
     const userDataPath = await makeTempDir()
-    const remoteRoot = join(userDataPath, '.orca-remote')
+    const remoteRoot = join(userDataPath, '.agent-loft-remote')
     await mkdir(join(remoteRoot, '.staging-orphan-old'), { recursive: true })
-    await mkdir(join(remoteRoot, 'orcad-0.1.0+abcdef123456'))
+    await mkdir(join(remoteRoot, 'loftd-0.1.0+abcdef123456'))
     await cleanupStaleLoftdStagingDirs(userDataPath)
-    expect(await readdir(remoteRoot)).toEqual(['orcad-0.1.0+abcdef123456'])
+    expect(await readdir(remoteRoot)).toEqual(['loftd-0.1.0+abcdef123456'])
   })
 })
 

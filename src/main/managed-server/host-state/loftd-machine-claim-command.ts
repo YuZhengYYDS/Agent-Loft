@@ -1,6 +1,7 @@
+import { LOFT_HOST_INSTALL_NAMES } from '../../../shared/loft-persisted-names'
 import { randomUUID } from 'node:crypto'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
-import { RELAY_REMOTE_DIR } from '../install/remote-install-root'
+import { LOFTD_REMOTE_DIR } from '../install/remote-install-root'
 import {
   ORCAD_MACHINE_CLAIM_FILENAME,
   LOFTD_MACHINE_CLAIM_SCHEMA_VERSION,
@@ -8,10 +9,9 @@ import {
 } from './loftd-machine-home'
 import { dfAvailableKb } from './remote-filesystem-space'
 import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import { LEGACY_MACHINE_CLAIM_ARBITER_DIR } from '../../../shared/legacy/orca-persisted-names'
 
-/** Claim arbiter under ~/.orca-remote when hard links cannot elect an owner. */
-export const ORCAD_MACHINE_CLAIM_ARBITER_DIRNAME = LEGACY_MACHINE_CLAIM_ARBITER_DIR
+/** Claim arbiter under ~/.agent-loft-remote when hard links cannot elect an owner. */
+export const ORCAD_MACHINE_CLAIM_ARBITER_DIRNAME = LOFT_HOST_INSTALL_NAMES.machineClaimArbiter
 
 export const ORCAD_MACHINE_CLAIM_FAILED = 'CLAIM_FAILED'
 export const ORCAD_MACHINE_CLAIM_SPACE = 'CLAIM_SPACE'
@@ -42,7 +42,7 @@ export function loftdMachineClaimCommand(
   machineKey: string
 ): string {
   const remoteDir = (...parts: string[]): string =>
-    quotePosixShell(joinRemotePath(host, loginHome, RELAY_REMOTE_DIR, ...parts))
+    quotePosixShell(joinRemotePath(host, loginHome, LOFTD_REMOTE_DIR, ...parts))
   const attempt = randomUUID()
   const base = remoteDir()
   const claim = remoteDir(ORCAD_MACHINE_CLAIM_FILENAME)
@@ -86,7 +86,7 @@ export function readLoftdMachineClaimAnswer(
 ): { state: 'present'; machineKey: string } | { state: 'failed'; message: string } {
   const lines = output.split('\n').map((line) => line.trim())
   const failed = lines.find((line) => line.startsWith(`${ORCAD_MACHINE_CLAIM_FAILED} `))
-  const base = `~/${RELAY_REMOTE_DIR}`
+  const base = `~/${LOFTD_REMOTE_DIR}`
   const claim = `${base}/${ORCAD_MACHINE_CLAIM_FILENAME}`
   if (!failed) {
     // Scan lines because gateways can merge shell stderr into the claim reply (#30491).
@@ -125,6 +125,6 @@ function claimFailure(
         'reconnect.'
   return {
     state: 'failed',
-    message: `orcad could not claim this host's ${RELAY_REMOTE_DIR}: ${what}. ${advice}`
+    message: `orcad could not claim this host's ${LOFTD_REMOTE_DIR}: ${what}. ${advice}`
   }
 }

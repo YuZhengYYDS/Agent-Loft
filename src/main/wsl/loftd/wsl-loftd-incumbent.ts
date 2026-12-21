@@ -1,8 +1,8 @@
 /** E1: open a temporary bridge for incumbent census before activation. Unproven state is unverifiable, never zero; WSL has no standing deploy tunnel. */
+import { loftdManagedRemotePort } from '../../managed-server/lifecycle/loftd-managed-remote-port'
 import { pairedRuntimeConnectionFromOffer } from '../../../shared/remote-runtime/pairing/paired-runtime-connection'
 import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing'
 import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
-import { LOFTD_MANAGED_REMOTE_PORT } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import {
   type LoftdTerminalCensus,
   UNVERIFIABLE_LOFTD_TERMINAL_CENSUS
@@ -211,7 +211,7 @@ async function countIncumbentTerminals(
   try {
     forward = await dependencies.listen(
       args.slot.conn,
-      loftdBoundPort(readiness) ?? LOFTD_MANAGED_REMOTE_PORT,
+      loftdBoundPort(readiness) ?? loftdManagedRemotePort(),
       args.context.target
     )
     // Use enrolled grants; startup offers would enroll a fresh device on every census.

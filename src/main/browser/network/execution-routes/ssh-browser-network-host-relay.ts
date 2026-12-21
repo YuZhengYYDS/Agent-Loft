@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events'
 import type { ClientChannel } from 'ssh2'
 import type { SshConnection } from '../../../ssh/connection/ssh-connection'
-import { RELAY_REMOTE_DIR } from '../../../managed-server/install/remote-install-root'
+import { LOFTD_REMOTE_DIR } from '../../../managed-server/install/remote-install-root'
 import {
   launchBrowserNetworkRelay,
   type BrowserNetworkRelayChild
@@ -20,7 +20,7 @@ export type LaunchHostRelay = (
   signal: AbortSignal
 ) => Promise<BrowserNetworkRelayChild>
 
-const SSH_BROWSER_NETWORK_RELAY_DIR = `${RELAY_REMOTE_DIR}/browser-network`
+const SSH_BROWSER_NETWORK_RELAY_DIR = `${LOFTD_REMOTE_DIR}/browser-network`
 
 /**
  * Runs the browser relay in an exec session on the SSH host, for hosts that refuse to forward

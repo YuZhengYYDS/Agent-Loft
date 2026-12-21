@@ -29,7 +29,7 @@ import type {
   stageAndPreflightLoftdRelease
 } from './loftd-remote-updater-staging'
 import { setRemoteServerUpdaterUnavailable } from '../../runtime/hosts/management/remote-server-updater'
-import { ORCAD_ACTIVATION_FILENAME } from '../../managed-server/activation/loftd-activation-record'
+import { LOFTD_ACTIVATION_FILENAME } from '../../managed-server/activation/loftd-activation-record'
 import {
   LOFTD_ACTIVATION_TRANSACTION_DIRNAME,
   LOFTD_ACTIVATION_TRANSACTION_FILENAME
@@ -103,7 +103,7 @@ export async function classifyStandaloneLoftdInstall(
   }
   // A first cutover boots the candidate before the activation record is committed.
   const markers = [
-    join(remoteRoot, ORCAD_ACTIVATION_FILENAME),
+    join(remoteRoot, LOFTD_ACTIVATION_FILENAME),
     join(remoteRoot, LOFTD_ACTIVATION_TRANSACTION_DIRNAME, LOFTD_ACTIVATION_TRANSACTION_FILENAME)
   ]
   for (const marker of markers) {

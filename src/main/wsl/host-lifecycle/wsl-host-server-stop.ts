@@ -1,9 +1,9 @@
 /** Stop terminals by handle, then managed-decommission orcad/daemon. Claim stopped only with zero-session census, exact serving-orcad identity and retired daemon evidence. */
+import { loftdManagedRemotePort } from '../../managed-server/lifecycle/loftd-managed-remote-port'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { errorMessage } from '../../../shared/errors/error-message'
 import type { LoftdDecommissionResult } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-decommission'
-import { LOFTD_MANAGED_REMOTE_PORT } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import type { LoftdTerminalCensus } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
 import type { RuntimeTerminalListResult } from '../../../shared/terminal/runtime/runtime-terminal-contracts'
 import { wslHostServerStopReason } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
@@ -175,7 +175,7 @@ export function decommissionWslHostLoftd(
 ): WslHostServerStopSteps['decommission'] {
   return async (census, servingRuntimeId) => {
     const context = await resolveLoftdRemoteContext(target, transport)
-    const slot = managedLoftdSlot(context, LOFTD_MANAGED_REMOTE_PORT)
+    const slot = managedLoftdSlot(context, loftdManagedRemotePort())
     const active = context.activationRecord.active
     if (active) {
       const stopTarget = await readRemoteLoftdManagedStopTarget(slot, active)

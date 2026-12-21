@@ -25,6 +25,15 @@ import {
   ORCAD_STATE_MUTATION_LOCK_DIRNAME,
   ORCAD_STATE_RESTORE_STAGE_DIRNAME
 } from './loftd-state-snapshot-members'
+import {
+  dataRootMembersScript,
+  rejectWindowsDataRootScope,
+  removeDataRootEntriesCommand,
+  restoreDataRootScript,
+  type LoftdSnapshotScope
+} from './loftd-state-snapshot-data-root'
+
+export type { LoftdSnapshotScope }
 import { loftdWindowsHostOpCommand } from '../install/loftd-remote-windows-node'
 import {
   posixStateMutationGroupRecord,
@@ -131,12 +140,25 @@ export function captureLoftdStateSnapshotCommand(
   userDataDir: string,
   snapshotDir: string,
   baseDir: string,
-  prune?: { snapshotsRoot: string; keep: readonly string[] }
+  prune?: { snapshotsRoot: string; keep: readonly string[] },
+  scope: LoftdSnapshotScope = 'members'
 ): string {
   const windows = windowsStateCommand(host, baseDir, 'snapshot-capture', [userDataDir, snapshotDir])
   if (windows) {
+    rejectWindowsDataRootScope(scope)
     return windows
   }
+  const listMembers =
+    scope === 'data-root'
+      ? dataRootMembersScript('snapshot_fail "$m: a name Orca does not snapshot"')
+      : [
+          // Members intentionally undergo shell word splitting into separate tar arguments.
+          `members=; for m in ${plainMemberWords()}; do`,
+          'if [ -e "$root/$m" ] || [ -L "$root/$m" ]; then',
+          'links=$(find "$root/$m" -type l -print 2>&1) && [ -z "$links" ] ||',
+          'snapshot_fail "$m holds a symbolic link or an entry Orca cannot read: $links";',
+          'members="$members $m"; fi; done;'
+        ].join(' ')
   return serializedStateMutationCommand(
     baseDir,
     [
@@ -144,12 +166,7 @@ export function captureLoftdStateSnapshotCommand(
       `archive="$dir"/state.tar;`,
       `snapshot_fail() { printf '${ORCAD_SNAPSHOT_FAILURE} %s\\n' "$(printf %s "$1" | tr '\\n' ' ' | cut -c 1-400)"; echo FAILED; exit 0; };`,
       prune ? pruneLoftdSnapshotsScript(prune.snapshotsRoot, prune.keep) : '',
-      // Members intentionally undergo shell word splitting into separate tar arguments.
-      `members=; for m in ${plainMemberWords()}; do`,
-      'if [ -e "$root/$m" ] || [ -L "$root/$m" ]; then',
-      'links=$(find "$root/$m" -type l -print 2>&1) && [ -z "$links" ] ||',
-      'snapshot_fail "$m holds a symbolic link or an entry Orca cannot read: $links";',
-      'members="$members $m"; fi; done;',
+      listMembers,
       // Set umask before directory creation so the whole snapshot is owner-only.
       'if [ -z "$members" ]; then echo EMPTY; else umask 077;',
       // Publish only a completed tar; interrupted capture must never look restorable.
@@ -207,11 +224,19 @@ export function restoreLoftdStateSnapshotCommand(
   host: RemoteHostPlatform,
   userDataDir: string,
   snapshotDir: string,
-  baseDir: string
+  baseDir: string,
+  scope: LoftdSnapshotScope = 'members'
 ): string {
   const windows = windowsStateCommand(host, baseDir, 'snapshot-restore', [userDataDir, snapshotDir])
   if (windows) {
+    rejectWindowsDataRootScope(scope)
     return windows
+  }
+  if (scope === 'data-root') {
+    return serializedStateMutationCommand(
+      baseDir,
+      restoreDataRootScript(host, userDataDir, snapshotDir)
+    )
   }
   const members = plainMemberWords()
   return serializedStateMutationCommand(
@@ -241,17 +266,21 @@ export function restoreLoftdStateSnapshotCommand(
 export function clearLoftdStateSnapshotMembersCommand(
   host: RemoteHostPlatform,
   userDataDir: string,
-  baseDir: string
+  baseDir: string,
+  scope: LoftdSnapshotScope = 'members'
 ): string {
   const windows = windowsStateCommand(host, baseDir, 'snapshot-clear', [userDataDir])
   if (windows) {
+    rejectWindowsDataRootScope(scope)
     return windows
   }
   return serializedStateMutationCommand(
     baseDir,
     [
       `root=${quotePosixShell(userDataDir)}; test -d "$root" || mkdir -p "$root"; ok=1;`,
-      removeMembersCommand(plainMemberWords()),
+      scope === 'data-root'
+        ? removeDataRootEntriesCommand()
+        : removeMembersCommand(plainMemberWords()),
       'if [ -n "$ok" ]; then echo RESTORED; else echo FAILED; fi'
     ].join(' ')
   )

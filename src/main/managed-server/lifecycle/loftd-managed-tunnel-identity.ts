@@ -1,10 +1,10 @@
 // Open forwards prove no identity; require an authenticated status call from the pinned server.
+import { loftdManagedRemotePort } from './loftd-managed-remote-port'
 import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing'
 import {
   pairedRuntimeConnectionFromOffer,
   type PairedRuntimeConnection
 } from '../../../shared/remote-runtime/pairing/paired-runtime-connection'
-import { LOFTD_MANAGED_REMOTE_PORT } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import {
   isRecoverableRemoteRuntimeConnectionError,
   toRemoteRuntimeClientErrorLike
@@ -209,10 +209,10 @@ export function deployedLoftdTunnelChecks(
   let readiness = initial
   return {
     readiness: () => readiness,
-    remotePort: loftdBoundPort(initial) ?? LOFTD_MANAGED_REMOTE_PORT,
+    remotePort: loftdBoundPort(initial) ?? loftdManagedRemotePort(),
     rereadRemotePort: async () => {
       readiness = await rereadReadiness()
-      return loftdBoundPort(readiness) ?? LOFTD_MANAGED_REMOTE_PORT
+      return loftdBoundPort(readiness) ?? loftdManagedRemotePort()
     },
     verify: async (localPort: number): Promise<LoftdTunnelIdentity> => {
       const pairing = parsePairingCode(tunneledLoftdPairingCode(readiness, localPort))

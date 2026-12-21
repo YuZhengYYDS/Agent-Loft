@@ -11,6 +11,8 @@ const SPACE_MARKER = 'SNAPSHOT_SPACE'
 const CAPTURE_PREFIX = 'pre-'
 // Allow tar overhead and state growth between measurement and server stop.
 const SPACE_FACTOR = 1.05
+// A whole-root restore extracts a second copy while the archive is still on disk.
+const DATA_ROOT_SPACE_FACTOR = 2.05
 const SPACE_SLACK_KB = 1024
 const SPACE_SCAN_DEADLINE_SECONDS = 12
 
@@ -33,13 +35,23 @@ export function loftdSnapshotSpaceCommand(
   userDataDir: string,
   snapshotsRoot: string,
   baseDir: string,
-  keep: readonly string[]
+  keep: readonly string[],
+  scope: 'members' | 'data-root' = 'members'
 ): string | null {
   if (isWindowsRemoteHost(host)) {
     return null
   }
   const root = quotePosixShell(userDataDir)
   const members = LOFTD_SNAPSHOT_MEMBERS.map((member) => `${root}/${quotePosixShell(member)}`)
+  // A whole root is measured without its daemon/ and logs/, which a data-root snapshot leaves out.
+  const measureNeed =
+    scope === 'data-root'
+      ? [
+          `need=$( set --; for p in ${root}/* ${root}/.[!.]* ${root}/..?*; do { [ -e "$p" ] || [ -L "$p" ]; } || continue;`,
+          'case "${p##*/}" in (daemon|logs) ;; (*) set -- "$@" "$p";; esac; done;',
+          '[ $# -eq 0 ] || $deadline du -sk "$@" 2>/dev/null ); need_status=$?;'
+        ].join(' ')
+      : `need=$($deadline du -sk ${members.join(' ')} 2>/dev/null); need_status=$?;`
   // Shell arithmetic, not awk: minimal distros ship none (#65477). du -sk prints whole KiB.
   const sum =
     'total=0; while read -r kb rest; do case "$kb" in ("" | *[!0-9]*) ;; (*) total=$((total + kb));; esac; done; echo "$total"'
@@ -49,7 +61,7 @@ export function loftdSnapshotSpaceCommand(
     `elif timeout -t 1 true 2>/dev/null; then deadline="timeout -t ${SPACE_SCAN_DEADLINE_SECONDS}"; fi;`,
     `set --; for old in ${quotePosixShell(snapshotsRoot)}/${CAPTURE_PREFIX}*; do [ -d "$old" ] || continue;`,
     `case "\${old##*/}" in (${prunePatterns(keep)}) ;; (*) set -- "$@" "$old";; esac; done;`,
-    `need=$($deadline du -sk ${members.join(' ')} 2>/dev/null); need_status=$?;`,
+    measureNeed,
     'reclaim=; reclaim_status=0; if [ $# -gt 0 ]; then reclaim=$($deadline du -sk "$@" 2>/dev/null); reclaim_status=$?; fi;',
     `if [ "$need_status" -ge 124 ] || [ "$reclaim_status" -ge 124 ]; then echo "${SPACE_MARKER} UNMEASURED"; else`,
     `echo "${SPACE_MARKER} $(printf '%s\\n' "$need" | { ${sum}; }) $(printf '%s\\n' "$reclaim" | { ${sum}; })`,
@@ -78,11 +90,15 @@ export function parseLoftdSnapshotSpace(output: string): LoftdSnapshotSpace | nu
   }
 }
 
-export function loftdSnapshotShortfallKb(space: LoftdSnapshotSpace | null): number | null {
+export function loftdSnapshotShortfallKb(
+  space: LoftdSnapshotSpace | null,
+  scope: 'members' | 'data-root' = 'members'
+): number | null {
   if (!space || space.neededKb === 0) {
     return null
   }
-  const required = Math.ceil(space.neededKb * SPACE_FACTOR) + SPACE_SLACK_KB
+  const factor = scope === 'data-root' ? DATA_ROOT_SPACE_FACTOR : SPACE_FACTOR
+  const required = Math.ceil(space.neededKb * factor) + SPACE_SLACK_KB
   return space.availableKb >= required ? null : required - space.availableKb
 }
 

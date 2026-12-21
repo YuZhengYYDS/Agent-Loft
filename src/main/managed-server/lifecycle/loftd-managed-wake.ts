@@ -1,5 +1,5 @@
 // Orcad exit does not prove terminal exit: the terminal daemon can outlive the server.
-import { ORCAD_FENCE_OWNER_FILENAME } from '../activation/loftd-activation-fence-scope'
+import { loftdHostLayoutNames } from '../install/loftd-host-layout'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import { readLoftdActivationRecord } from '../activation/loftd-activation-record-store'
 import { randomUUID } from 'node:crypto'
@@ -206,8 +206,8 @@ const interruptedWakes = new Map<string, string>()
 function wakeOwnerPath(options: LoftdSlotOptions): string {
   return joinRemotePath(
     options.host,
-    loftdActivationFenceLockDir(options.host, options.remoteHome),
-    ORCAD_FENCE_OWNER_FILENAME
+    loftdActivationFenceLockDir(options.host, options.remoteHome, options.hostLayout),
+    loftdHostLayoutNames(options.hostLayout).fenceOwner
   )
 }
 

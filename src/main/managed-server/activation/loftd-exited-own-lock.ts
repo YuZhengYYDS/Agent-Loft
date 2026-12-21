@@ -1,8 +1,6 @@
 /** Reclaim this desktop's exited-holder lock early only with unchanged token/instance and three quiet heartbeats (BUG-23). sshd can outlive the desktop: fence takeover also requires an absent mutation lock, holds it during the steal, and makes admitted mutations recheck ownership. */
-import {
-  ORCAD_FENCE_OWNER_FILENAME,
-  posixLoftdFenceOwnedTest
-} from './loftd-activation-fence-scope'
+import { loftdHostLayoutNames } from '../install/loftd-host-layout'
+import { posixLoftdFenceOwnedTest } from './loftd-activation-fence-scope'
 import {
   forgetHeldLoftdFence,
   loftdFenceTokensHeldByExitedProcesses
@@ -77,7 +75,7 @@ async function findOnPosix(
 ): Promise<string | null> {
   const owner = await readBoundedLoftdRemoteRecord(
     target,
-    joinRemotePath(target.host, lockDir, ORCAD_FENCE_OWNER_FILENAME),
+    joinRemotePath(target.host, lockDir, loftdHostLayoutNames(target.hostLayout).fenceOwner),
     64
   )
   const token = owner.state === 'present' ? owner.raw.trim() : ''

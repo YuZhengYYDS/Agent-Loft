@@ -1,4 +1,5 @@
 import { LOFTD_STARTUP_READINESS_TIMEOUT_MS } from '../../../shared/remote-runtime/loftd-distribution/loftd-profile-preflight'
+import type { LoftdHostLayout } from './loftd-host-layout'
 import {
   loftdLaunchCommand,
   parseLoftdReadinessOutput,
@@ -48,6 +49,8 @@ export type LoftdRemoteExecTarget = {
   signal?: AbortSignal
   /** Locates the runtime store for host-record scripts; required on Windows, unused elsewhere. */
   remoteHome?: string
+  /** Only the one-time move off a 1.7.x install reads `legacy` names; everything else is `loft`. */
+  hostLayout?: LoftdHostLayout
 }
 
 /** A held activation fence must still name this run before any host step. */

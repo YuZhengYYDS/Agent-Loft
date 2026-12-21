@@ -1,20 +1,17 @@
 // Keep activation identity, rollback target and state snapshot outside version directories so GC cannot erase recovery metadata.
+import { LOFT_HOST_INSTALL_NAMES } from '../../../shared/loft-persisted-names'
 import {
   remoteInstallDirName,
   remoteInstallVersionDirRegex,
   ORCAD_INSTALL_MODEL
 } from '../install/remote-install-model'
-import {
-  LEGACY_DAEMON_ACTIVE_FILE,
-  LEGACY_PERSISTED_PROPERTY_KEYS,
-  LEGACY_STATE_SNAPSHOTS_DIR
-} from '../../../shared/legacy/orca-persisted-names'
+import { LEGACY_PERSISTED_PROPERTY_KEYS } from '../../../shared/legacy/orca-persisted-names'
 import { withCurrentPersistedKeys } from '../../../shared/loft-property-keys'
 
-export const ORCAD_ACTIVATION_FILENAME = LEGACY_DAEMON_ACTIVE_FILE
+export const LOFTD_ACTIVATION_FILENAME = LOFT_HOST_INSTALL_NAMES.activationRecord
 export const ORCAD_ACTIVATION_SCHEMA_VERSION = 1
 
-export const LOFTD_STATE_SNAPSHOT_DIR = LEGACY_STATE_SNAPSHOTS_DIR
+export const LOFTD_STATE_SNAPSHOT_DIR = LOFT_HOST_INSTALL_NAMES.stateSnapshots
 
 export type LoftdStateSnapshot = {
   dirName: string

@@ -1,8 +1,7 @@
 // Unreadable activation records must fail closed; treating them as absent could overwrite a live install and its rollback target.
 import type { LoftdHostTransport } from '../install/loftd-host-transport'
-import { RELAY_REMOTE_DIR } from '../install/remote-install-root'
+import { loftdHostLayoutNames, type LoftdHostLayout } from '../install/loftd-host-layout'
 import {
-  ORCAD_ACTIVATION_FILENAME,
   emptyLoftdActivationRecord,
   parseLoftdActivationRecord,
   parseLoftdActivationRecordStrict,
@@ -23,10 +22,16 @@ type ActivationRecordTarget = {
   host: RemoteHostPlatform
   remoteHome: string
   signal?: AbortSignal
+  hostLayout?: LoftdHostLayout
 }
 
-export function loftdActivationPath(host: RemoteHostPlatform, remoteHome: string): string {
-  return joinRemotePath(host, remoteHome, RELAY_REMOTE_DIR, ORCAD_ACTIVATION_FILENAME)
+export function loftdActivationPath(
+  host: RemoteHostPlatform,
+  remoteHome: string,
+  layout?: LoftdHostLayout
+): string {
+  const names = loftdHostLayoutNames(layout)
+  return joinRemotePath(host, remoteHome, names.remoteDir, names.activationRecord)
 }
 
 async function readActivationRecordState(
@@ -34,7 +39,7 @@ async function readActivationRecordState(
 ): Promise<LoftdActivationReadResult> {
   const read = await readBoundedLoftdRemoteRecord(
     options,
-    loftdActivationPath(options.host, options.remoteHome),
+    loftdActivationPath(options.host, options.remoteHome, options.hostLayout),
     LOFTD_ACTIVATION_RECORD_MAX_BYTES
   )
   return read.state === 'absent' ? read : parseLoftdActivationRecord(read.raw)
@@ -57,7 +62,7 @@ export async function readLoftdActivationRecord(
 export async function readLoftdActivationRecordStrict(
   options: ActivationRecordTarget
 ): Promise<LoftdActivationRecord> {
-  const path = loftdActivationPath(options.host, options.remoteHome)
+  const path = loftdActivationPath(options.host, options.remoteHome, options.hostLayout)
   const read = await readBoundedLoftdRemoteRecord(options, path, LOFTD_ACTIVATION_RECORD_MAX_BYTES)
   if (read.state === 'absent') {
     return emptyLoftdActivationRecord()
@@ -82,7 +87,7 @@ export async function writeLoftdActivationRecord(
   }
   await writeAtomicLoftdRemoteRecord(
     options,
-    loftdActivationPath(options.host, options.remoteHome),
+    loftdActivationPath(options.host, options.remoteHome, options.hostLayout),
     serializeLoftdActivationRecord(record)
   )
 }

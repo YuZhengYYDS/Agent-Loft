@@ -30,7 +30,8 @@ const SafeSnapshotNameSchema = lazyZodSchema(() =>
 const SnapshotVerdictSchema = lazyZodSchema(() =>
   z.object({
     dirName: SafeSnapshotNameSchema,
-    state: z.enum(['pending', 'captured', 'empty'])
+    state: z.enum(['pending', 'captured', 'empty']),
+    scope: z.literal('data-root').optional()
   })
 )
 const createLoftdActivationTransactionCommonFields = () => ({
@@ -55,6 +56,9 @@ export const LoftdActivationTransactionSchema = lazyZodSchema(() => {
         candidateAppVersion: z.string().min(1).nullable().optional(),
         recordAfter: z.unknown().nullable(),
         snapshot: SnapshotVerdictSchema,
+        crossing: z
+          .object({ legacyRemoteHome: z.string().min(1), legacyFenceToken: z.uuid() })
+          .optional(),
         candidateProcess: z
           .object({
             pid: z.number().int().positive(),

@@ -39,7 +39,7 @@ describe('startup qualification of a standalone slot', () => {
     ).toBe(false)
     expect(
       await isQualifiableLoftdSlot(
-        join(userDataPath, '.orca-remote', 'runtimes'),
+        join(userDataPath, '.agent-loft-remote', 'runtimes'),
         profile,
         undefined
       )
@@ -54,7 +54,7 @@ describe('startup qualification of a standalone slot', () => {
     expect(await isQualifiableLoftdSlot(slotDir, aliased, undefined)).toBe(true)
     expect(
       await isQualifiableLoftdSlot(
-        join(alias, '.orca-remote', basename(slotDir)),
+        join(alias, '.agent-loft-remote', basename(slotDir)),
         profile,
         undefined
       )

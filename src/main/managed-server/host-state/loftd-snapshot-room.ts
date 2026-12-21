@@ -1,10 +1,8 @@
 /** Check snapshot room before stopping a serving incumbent (#30491). */
 import { loftdRemoteBaseDir } from '../install/loftd-remote-windows-node'
 import { execLoftdRemoteOr } from '../install/loftd-remote-runtime-control'
-import {
-  LOFTD_STATE_SNAPSHOT_DIR,
-  type LoftdActivationRecord
-} from '../activation/loftd-activation-record'
+import type { LoftdActivationRecord } from '../activation/loftd-activation-record'
+import { loftdHostLayoutNames } from '../install/loftd-host-layout'
 import {
   loftdSnapshotShortfallKb,
   loftdSnapshotShortfallMessage,
@@ -17,33 +15,44 @@ import type { LoftdSlotOptions } from '../activation/loftd-recovery-slot'
 
 export const LOFTD_SNAPSHOT_SPACE_INSUFFICIENT_CODE = 'loftd_snapshot_space_insufficient'
 
-export function loftdSnapshotsRoot(options: Pick<LoftdSlotOptions, 'host' | 'remoteHome'>): string {
+export function loftdSnapshotsRoot(
+  options: Pick<LoftdSlotOptions, 'host' | 'remoteHome' | 'hostLayout'>
+): string {
   return joinRemotePath(
     options.host,
-    loftdRemoteBaseDir(options.host, options.remoteHome),
-    LOFTD_STATE_SNAPSHOT_DIR
+    loftdRemoteBaseDir(options.host, options.remoteHome, options.hostLayout),
+    loftdHostLayoutNames(options.hostLayout).stateSnapshots
   )
 }
 
-/** Unknown room proceeds to authoritative capture; return a refusal only for proven insufficient space. */
+/** Unknown room proceeds to authoritative capture, except for a whole root; refuse proven insufficient space. */
 export async function loftdSnapshotRoomRefusal(
   options: LoftdSlotOptions,
   record: LoftdActivationRecord,
-  fullVersion: string
+  fullVersion: string,
+  scope: 'members' | 'data-root' = 'members'
 ): Promise<string | null> {
-  const baseDir = loftdRemoteBaseDir(options.host, options.remoteHome)
+  const baseDir = loftdRemoteBaseDir(options.host, options.remoteHome, options.hostLayout)
   const command = loftdSnapshotSpaceCommand(
     options.host,
     options.userDataDir,
     loftdSnapshotsRoot(options),
     baseDir,
-    record.snapshot ? [record.snapshot.dirName] : []
+    record.snapshot ? [record.snapshot.dirName] : [],
+    scope
   )
   if (!command) {
     return null
   }
   const space = parseLoftdSnapshotSpace(await measureRoom(options, command))
-  const shortfall = loftdSnapshotShortfallKb(space)
+  if (!space && scope === 'data-root') {
+    // Capture would stop 1.7.x first, then copy a root of unknown size under a long deadline.
+    return (
+      `The size of ${options.userDataDir} could not be measured in time, so Agent Loft 1.8 did ` +
+      `not start moving it to ${fullVersion}. Nothing was stopped. Reconnect to try again.`
+    )
+  }
+  const shortfall = loftdSnapshotShortfallKb(space, scope)
   return space && shortfall !== null
     ? loftdSnapshotShortfallMessage(space, shortfall, {
         userDataDir: options.userDataDir,

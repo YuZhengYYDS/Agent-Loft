@@ -13,6 +13,7 @@ import {
   listLoftdArtifactFilenames,
   readLoftdArtifactIdentity
 } from '../../artifact-slots/loftd-artifact-identity'
+import { LOFT_HOST_INSTALL_NAMES as HOST } from '../../../../shared/loft-persisted-names'
 
 const TARGET = 'linux-x64-glibc'
 const roots: string[] = []
@@ -28,7 +29,7 @@ export async function createQualifiableLoftdSlot(): Promise<{
 }> {
   const userDataPath = await realpath(await mkdtemp(join(tmpdir(), 'orcad-qualify-')))
   roots.push(userDataPath)
-  const slotDir = join(userDataPath, '.orca-remote', 'orcad-0.1.0+aaaaaaaaaaaa')
+  const slotDir = join(userDataPath, HOST.remoteDir, `${HOST.slotPrefix}-0.1.0+aaaaaaaaaaaa`)
   const digest = nodeRuntimeAsset(TARGET)!.executableSha256
   const write = async (filename: string, contents: string): Promise<void> => {
     await mkdir(dirname(join(slotDir, filename)), { recursive: true })

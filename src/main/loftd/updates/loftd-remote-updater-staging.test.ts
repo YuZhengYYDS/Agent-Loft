@@ -66,11 +66,11 @@ type Profile = Awaited<ReturnType<typeof makeProfile>>
 async function makeProfile() {
   const userDataPath = await realpath(await mkdtemp(join(tmpdir(), 'orcad-stage-')))
   cleanups.push(() => rm(userDataPath, { recursive: true, force: true }))
-  const remoteRoot = join(userDataPath, '.orca-remote')
+  const remoteRoot = join(userDataPath, '.agent-loft-remote')
   const runtimeDir = daemonRuntimeDirFor(userDataPath)
   await mkdir(join(remoteRoot, 'runtimes'), { recursive: true })
   await mkdir(runtimeDir, { recursive: true })
-  const slotDir = (fullVersion: string): string => join(remoteRoot, `orcad-${fullVersion}`)
+  const slotDir = (fullVersion: string): string => join(remoteRoot, `loftd-${fullVersion}`)
   const runtimePath = (digest: string): string => join(remoteRoot, 'runtimes', `node-${digest}`)
   return {
     userDataPath,
@@ -94,7 +94,7 @@ async function makeProfile() {
     },
     async record(active: string | null, previous: string | null): Promise<void> {
       await writeFile(
-        join(remoteRoot, 'orcad-active.json'),
+        join(remoteRoot, 'loftd-active.json'),
         serializeLoftdActivationRecord({ ...emptyLoftdActivationRecord(), active, previous })
       )
     },
@@ -205,7 +205,7 @@ describe.skipIf(process.platform === 'win32')('standalone slot collection', () =
     const alias = join(await realpath(await mkdtemp(join(tmpdir(), 'orcad-alias-'))), 'data')
     cleanups.push(() => rm(dirname(alias), { recursive: true, force: true }))
     await symlink(profile.userDataPath, alias)
-    await profile.daemon(9001, join(alias, '.orca-remote', `orcad-${A}`, 'daemon-entry.js'))
+    await profile.daemon(9001, join(alias, '.agent-loft-remote', `loftd-${A}`, 'daemon-entry.js'))
 
     await profile.gc()
 
@@ -218,7 +218,7 @@ describe.skipIf(process.platform === 'win32')('standalone slot collection', () =
     const alias = join(await realpath(await mkdtemp(join(tmpdir(), 'orcad-alias-'))), 'data')
     cleanups.push(() => rm(dirname(alias), { recursive: true, force: true }))
     await symlink(profile.userDataPath, alias)
-    await profile.daemon(9001, join(alias, '.orca-remote', `orcad-${A}`, 'daemon-entry.js'))
+    await profile.daemon(9001, join(alias, '.agent-loft-remote', `loftd-${A}`, 'daemon-entry.js'))
     await rm(join(profile.slotDir(A), 'daemon-entry.js'))
 
     await profile.gc()
@@ -455,7 +455,7 @@ describe.skipIf(process.platform === 'win32')('standalone slot collection', () =
   it('keeps the slot of an accepted install request', async () => {
     const profile = await profileAfterTwoUpdates()
     await writeFile(
-      join(profile.remoteRoot, 'orcad-pending-activation.json'),
+      join(profile.remoteRoot, 'loftd-pending-activation.json'),
       JSON.stringify({
         schemaVersion: 1,
         candidateVersion: D,
@@ -582,7 +582,7 @@ describe.skipIf(process.platform === 'win32')('standalone slot collection', () =
     const pidFile = join(profile.userDataPath, 'listing-pid')
     const listingSent = Promise.withResolvers<void>()
     const isSlotListing = (command: string): boolean =>
-      command.includes(`found=$(find "$base" -mindepth 1 -maxdepth 1 -type d -name 'orcad-*'`)
+      command.includes(`found=$(find "$base" -mindepth 1 -maxdepth 1 -type d -name 'loftd-*'`)
     // The slot listing hangs the way a stuck filesystem would; only the transport can cancel it.
     const conn = observedTransport(createLocalLoftdHostTransport(), {
       work: (command) => isSlotListing(command) && listingSent.resolve(),
@@ -763,7 +763,7 @@ describe.skipIf(process.platform !== 'linux')('staging a release on a real profi
       ).rejects.toThrow(/does not support supervised updates/)
 
       expect(existsSync(profile.slotDir(D))).toBe(false)
-      expect(existsSync(join(profile.remoteRoot, 'orcad-pending-activation.json'))).toBe(false)
+      expect(existsSync(join(profile.remoteRoot, 'loftd-pending-activation.json'))).toBe(false)
       expect(existsSync(profile.slotDir(C))).toBe(true)
     }
   )

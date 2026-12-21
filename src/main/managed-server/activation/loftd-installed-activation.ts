@@ -2,11 +2,8 @@
 import { loftdRemoteBaseDir } from '../install/loftd-remote-windows-node'
 import { randomUUID } from 'node:crypto'
 import type { LoftdDeployOptions, LoftdDeployResult } from '../install/loftd-remote-deploy'
-import { withActivatedVersion } from './loftd-activation-record'
-import {
-  readLoftdActivationRecord,
-  writeLoftdActivationRecord
-} from './loftd-activation-record-store'
+import { emptyLoftdActivationRecord, withActivatedVersion } from './loftd-activation-record'
+import { writeLoftdActivationRecord } from './loftd-activation-record-store'
 import { launchAndJudgeLoftdSlot } from './loftd-candidate-launch-verdict'
 import { recountLostInProcessCount } from './loftd-update-plan'
 import {
@@ -52,16 +49,25 @@ import {
 import { withLoftdLogTail } from '../install/loftd-remote-log-tail'
 import { loftdCandidateLaunchFailureCode } from '../../loftd/diagnostics/loftd-host-unavailable'
 import { errorMessage } from '../../../shared/errors/error-message'
+import {
+  legacyLoftdHostView,
+  locateCrossingActivationRecord,
+  restoreLegacyLoftdRecord,
+  retireLegacyLoftdRecord,
+  type LoftdActivationCrossing
+} from './loftd-host-crossing'
 
 type Outcome = Extract<LoftdDeployResult, { outcome: 'installed-not-activated' }>
 
 export const LOFTD_ACTIVATION_POLICY_REFUSED_CODE = 'loftd_activation_policy_refused'
+const LOFTD_HOST_CROSSING_UNSETTLED_CODE = 'loftd_host_crossing_unsettled'
 
 export async function activateInstalledLoftd(
   options: LoftdDeployOptions & { localLoftdDir: string },
   fullVersion: string,
   remoteDir: string,
-  lock: LoftdActivationLockControl
+  lock: LoftdActivationLockControl,
+  crossingInput?: LoftdActivationCrossing
 ): Promise<LoftdDeployResult> {
   const now = options.now ?? ((): Date => new Date())
   const notActivated = (
@@ -71,7 +77,12 @@ export async function activateInstalledLoftd(
   ): Outcome => ({ outcome: 'installed-not-activated', fullVersion, code, reason, ...extra })
   const deferred = (defer: Extract<LoftdUpdatePlan, { action: 'defer' }>): Outcome =>
     notActivated(defer.code, defer.reason, defer.forceable ? { forceable: true } : {})
-  const record = await readLoftdActivationRecord(options)
+  const located = await locateCrossingActivationRecord(options, crossingInput)
+  if ('refusal' in located) {
+    return notActivated(LOFTD_HOST_CROSSING_UNSETTLED_CODE, located.refusal)
+  }
+  const { record, crossing } = located
+  const legacy = crossing ? legacyLoftdHostView(options, crossing.legacyRemoteHome) : null
   const planFor = loftdUpdatePlanner(record, fullVersion, options.force)
   const census = censusForLockedRecord(options, record)
   let plan = planFor(census)
@@ -116,7 +127,11 @@ export async function activateInstalledLoftd(
   let leaveStopped = census.incumbentStopped === true
   let incumbent: LoftdSlotIdentity | null = null
   if (record.active) {
-    const resolved = await resolveTransactionIncumbent(options, record.active, leaveStopped)
+    const resolved = await resolveTransactionIncumbent(
+      legacy ?? options,
+      record.active,
+      leaveStopped
+    )
     if ('unverified' in resolved) {
       return notActivated(
         'loftd_incumbent_identity_unverifiable',
@@ -143,7 +158,8 @@ export async function activateInstalledLoftd(
   }
 
   // Scan snapshot room before recount so slow scans cannot outdate stop admission.
-  const roomless = await loftdSnapshotRoomRefusal(options, record, fullVersion)
+  const scope = crossing ? 'data-root' : 'members'
+  const roomless = await loftdSnapshotRoomRefusal(options, record, fullVersion, scope)
   if (roomless) {
     return notActivated(LOFTD_SNAPSHOT_SPACE_INSUFFICIENT_CODE, roomless)
   }
@@ -155,7 +171,15 @@ export async function activateInstalledLoftd(
     appVersion: options.appVersion,
     recordBefore: record,
     snapshotDirName: loftdSnapshotDirName(fullVersion, startedAt.getTime()),
-    now: startedAt
+    now: startedAt,
+    ...(crossing
+      ? {
+          crossing: {
+            legacyRemoteHome: crossing.legacyRemoteHome,
+            legacyFenceToken: crossing.legacyFenceToken
+          }
+        }
+      : {})
   })
   const beginMutating = (): void => {
     lock.retainOnError()
@@ -215,6 +239,15 @@ export async function activateInstalledLoftd(
   }
   transaction = withLoftdActivationIncumbentStopped(transaction, now())
   await writeLoftdActivationTransaction(options, transaction)
+  if (legacy) {
+    await retireLegacyLoftdRecord(legacy)
+  }
+  // A crossing that settled back on the old install must leave it readable to 1.7.x again.
+  const restoreLegacy = async (): Promise<void> => {
+    if (legacy && crossing && !crossing.retained()) {
+      await restoreLegacyLoftdRecord(legacy, record)
+    }
+  }
 
   const captured = await captureLoftdActivationSnapshot(options, transaction, record)
   if (captured.state === 'failed') {
@@ -222,6 +255,7 @@ export async function activateInstalledLoftd(
     const restarted = incumbent
       ? ` The incumbent was stopped before snapshotting; ${await restartAfterSnapshotFailure(options, incumbent, lock, leaveStopped)}`
       : ''
+    await restoreLegacy()
     throw new Error(
       `Could not snapshot ${options.userDataDir} before activating ${fullVersion}` +
         `${reason ? `: ${reason}` : ''}. Agent Loft's persisted state carries no schema version, so ` +
@@ -255,15 +289,23 @@ export async function activateInstalledLoftd(
       restoreState: transaction.snapshot,
       leaveIncumbentStopped: leaveStopped
     })
-    const located =
+    await restoreLegacy()
+    const logged =
       `${reason} Candidate stderr is at ` +
       `${joinRemotePath(options.host, remoteDir, ORCAD_LOG_FILENAME)}. ${restored}`
-    return notActivated(code, await withLoftdLogTail(options, remoteDir, located), {
+    return notActivated(code, await withLoftdLogTail(options, remoteDir, logged), {
       startCheckFailed: true
     })
   }
 
-  const recordAfter = withActivatedVersion(record, fullVersion, snapshot, now(), options.appVersion)
+  // 1.8.0 keeps no rollback target on the old install: its data root is moved next.
+  const recordAfter = withActivatedVersion(
+    crossing ? emptyLoftdActivationRecord() : record,
+    fullVersion,
+    crossing ? null : snapshot,
+    now(),
+    options.appVersion
+  )
   transaction = withLoftdActivationCandidateReady(transaction, recordAfter, now())
   await writeLoftdActivationTransaction(options, transaction)
   await writeLoftdActivationRecord(options, recordAfter)

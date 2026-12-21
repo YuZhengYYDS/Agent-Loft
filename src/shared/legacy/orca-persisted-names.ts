@@ -69,6 +69,10 @@ export const LEGACY_SERVER_CHECKSUMS_FILE = 'orca-server-sha256sums.txt'
 // Under `~/.orca-remote`, shared with 1.7.x desktops installing on the same host.
 export const LEGACY_STATE_SNAPSHOTS_DIR = 'orcad-state-snapshots'
 export const LEGACY_MACHINE_CLAIM_ARBITER_DIR = 'orcad-machine.arbiter'
+export const LEGACY_ACTIVATION_TRANSACTION_DIR = '.orcad-activation-transaction'
+export const LEGACY_FENCE_OWNER_FILE = '.orca-fence-owner'
+/** Server slots are `<prefix>-<version>` folders. */
+export const LEGACY_SERVER_SLOT_PREFIX = 'orcad'
 // Hidden marker and bookkeeping files next to user data (Codex homes, overlays, task folders, temp folders).
 export const LEGACY_CONFIG_SETTINGS_BASELINE_FILE = '.orca-config-settings-baseline.json'
 export const LEGACY_HISTORY_CLEANUP_STAMP_FILE = '.orca-history-cleanup-stamp.json'

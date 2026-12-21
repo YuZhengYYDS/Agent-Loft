@@ -4,7 +4,7 @@ import {
   ORCAD_RUNTIMES_DIRNAME
 } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
-import { RELAY_REMOTE_DIR } from './remote-install-root'
+import { LOFTD_REMOTE_DIR } from './remote-install-root'
 import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 
 /** Empty per-version reference files protect runtimes from GC. */
@@ -47,7 +47,7 @@ export function runtimeStoreInventoryCommand(
   remoteHome: string,
   options?: RuntimeStoreInventoryOptions
 ): string {
-  const root = joinRemotePath(host, remoteHome, RELAY_REMOTE_DIR)
+  const root = joinRemotePath(host, remoteHome, LOFTD_REMOTE_DIR)
   const skipIdleProcs = options?.skipProcessesWhenNoCandidates === true
   const validPins = (options?.currentPins ?? []).filter((pin) => SHA256.test(pin))
   const pinsValue = validPins.length > 0 ? ` ${validPins.join(' ')} ` : ' '

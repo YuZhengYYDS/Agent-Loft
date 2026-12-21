@@ -64,11 +64,11 @@ describe('classifyStandaloneOrcadInstall', () => {
 
   it('recognizes a slot only once this profile has activated or journaled it', async () => {
     const { data } = await basePackage(identity)
-    const slot = join(data, '.orca-remote', 'orcad-0.1.0+bbbbbbbbbbbb')
+    const slot = join(data, '.agent-loft-remote', 'loftd-0.1.0+bbbbbbbbbbbb')
     await mkdir(slot, { recursive: true })
 
     await expect(classifyStandaloneLoftdInstall(slot, data)).resolves.toBe('none')
-    await writeFile(join(data, '.orca-remote', 'orcad-active.json'), '{}')
+    await writeFile(join(data, '.agent-loft-remote', 'loftd-active.json'), '{}')
     await expect(classifyStandaloneLoftdInstall(slot, data)).resolves.toBe('activated-slot')
 
     // The server sees its own root with links resolved while the data root keeps its configured spelling.
@@ -161,7 +161,7 @@ describe('writePendingOrcadActivationIntent', () => {
 
     await expect(writing).rejects.toThrow(/stopping/)
     expect(existsSync(loftdPendingActivationPath(data))).toBe(false)
-    await expect(readdir(join(data, '.orca-remote'))).resolves.toEqual([])
+    await expect(readdir(join(data, '.agent-loft-remote'))).resolves.toEqual([])
   })
 
   it('withdraws the request when the stop lands after the publish check has answered', async () => {
@@ -182,7 +182,7 @@ describe('writePendingOrcadActivationIntent', () => {
 
     await expect(writePendingLoftdActivationIntent(data, intent, stop)).rejects.toThrow(/stopping/)
 
-    await expect(readdir(join(data, '.orca-remote'))).resolves.toEqual([])
+    await expect(readdir(join(data, '.agent-loft-remote'))).resolves.toEqual([])
   })
 
   it('publishes the whole request when nothing stops it', async () => {

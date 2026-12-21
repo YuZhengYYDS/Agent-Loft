@@ -62,6 +62,7 @@ export async function readActiveManagedLoftdReadiness(input: {
     conn: context.connection,
     host: context.host,
     remoteHome: context.remoteHome,
+    hostLayout: context.hostLayout,
     remoteInstallDir: managedLoftdInstallDir(context, active)
   })
 }

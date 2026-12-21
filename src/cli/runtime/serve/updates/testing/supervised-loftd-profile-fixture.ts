@@ -17,6 +17,7 @@ import { loftdRemoteBaseDir } from '../../../../../main/managed-server/install/l
 import { getRemoteHostPlatform } from '../../../../../main/ssh/remote-host/ssh-remote-platform'
 import { LOFTD_TARBALL_CORE_ARTIFACTS } from '../../../../../shared/remote-runtime/serve-supervisor/loftd-supervised-update-handoff'
 import { selectSupervisedLoftdBoot } from '../serve-loftd-slot-selection'
+import { LOFT_HOST_INSTALL_NAMES as NAMES } from '../../../../../shared/loft-persisted-names'
 
 const tempDirs: string[] = []
 afterEach(async () => {
@@ -72,7 +73,7 @@ export function recordingTransport(
 }
 
 export async function installSlot(userDataPath: string, version: string): Promise<string> {
-  const slotDir = join(userDataPath, '.orca-remote', `orcad-${version}`)
+  const slotDir = join(userDataPath, NAMES.remoteDir, `${NAMES.slotPrefix}-${version}`)
   await mkdir(join(slotDir, 'out', 'cli'), { recursive: true })
   for (const artifact of LOFTD_TARBALL_CORE_ARTIFACTS) {
     await writeFile(
@@ -111,7 +112,7 @@ export async function createProfile(
   await mkdir(join(baseRuntime, '..'), { recursive: true })
   await writeFile(baseRuntime, `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} "$@"\n`)
   await chmod(baseRuntime, 0o755)
-  const runtime = join(userDataPath, '.orca-remote', 'runtimes', `node-${NODE_SHA}`, 'bin', 'node')
+  const runtime = join(userDataPath, NAMES.remoteDir, 'runtimes', `node-${NODE_SHA}`, 'bin', 'node')
   await mkdir(join(runtime, '..'), { recursive: true })
   // The owner probe runs real JavaScript through the slot's pinned runtime.
   await writeFile(runtime, `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} "$@"\n`)
@@ -120,7 +121,7 @@ export async function createProfile(
   const commands: string[] = []
   const conn = recordingTransport(commands)
   const target = { conn, host: HOST, remoteHome: userDataPath }
-  const snapshotDir = join(userDataPath, '.orca-remote', 'orcad-state-snapshots', SNAPSHOT)
+  const snapshotDir = join(userDataPath, NAMES.remoteDir, NAMES.stateSnapshots, SNAPSHOT)
   const captured = await execLoftdStateMutationOr(
     target,
     captureLoftdStateSnapshotCommand(
@@ -133,7 +134,7 @@ export async function createProfile(
   expect(parseLoftdSnapshotCapture(captured)).toBe('captured')
   const activeDir = await installSlot(userDataPath, ACTIVE)
   const previousDir = await installSlot(userDataPath, PREVIOUS)
-  const recordPath = join(userDataPath, '.orca-remote', 'orcad-active.json')
+  const recordPath = join(userDataPath, NAMES.remoteDir, NAMES.activationRecord)
   const writeRecord = (record: Partial<LoftdActivationRecord>): Promise<void> =>
     writeFile(
       recordPath,
@@ -204,13 +205,13 @@ export const alive = (pid: number): boolean => {
 /** A profile serving ACTIVE with CANDIDATE staged as a complete slot beside it. */
 export async function createCandidateProfile() {
   const profile = await createProfile()
-  const remote = join(profile.userDataPath, '.orca-remote')
+  const remote = join(profile.userDataPath, NAMES.remoteDir)
   const candidateDir = await installSlot(profile.userDataPath, CANDIDATE)
   const paths = {
-    intent: join(remote, 'orcad-pending-activation.json'),
-    notice: join(remote, 'orcad-update-notice.json'),
-    journal: join(remote, '.orcad-activation-transaction', 'transaction.json'),
-    fence: join(remote, '.orcad-activation-transaction'),
+    intent: join(remote, NAMES.pendingActivation),
+    notice: join(remote, NAMES.updateNotice),
+    journal: join(remote, NAMES.activationTransactionDir, 'transaction.json'),
+    fence: join(remote, NAMES.activationTransactionDir),
     lock: join(profile.userDataPath, 'agent-loft-daemon.lock')
   }
   const record = async () => JSON.parse(await readFile(profile.recordPath, 'utf8'))
@@ -252,12 +253,12 @@ process.on('message', (m) => {
   if (m.kind === 'arm' && mode === 'stalls-before-lock' && !m.unstalled) return whenUnstalled(() => process.emit('message', { ...m, unstalled: true }));
   if (m.kind === 'arm') {
     if (mode === 'loses-profile') process.exit(1);
-    const journal = JSON.parse(fs.readFileSync(join(root, '.orca-remote', '.orcad-activation-transaction', 'transaction.json'), 'utf8'));
+    const journal = JSON.parse(fs.readFileSync(join(root, '${NAMES.remoteDir}', '${NAMES.activationTransactionDir}', 'transaction.json'), 'utf8'));
     fs.writeFileSync(lock, JSON.stringify({ ...journal.candidateProcess, identity: 'tester', version: '${CANDIDATE}',
       acquiredAt: '2026-12-01T00:00:00.000Z', nonce: 'candidate-lock' }));
     if (!m.admitted) return whenAdmitted(() => process.emit('message', { ...m, unstalled: true, admitted: true }));
     if (mode === 'changes-state' || mode === 'loses-snapshot') fs.writeFileSync(join(root, 'orca-data.json'), '{"state":"candidate"}\\n');
-    if (mode === 'loses-snapshot') { const snaps = join(root, '.orca-remote', 'orcad-state-snapshots');
+    if (mode === 'loses-snapshot') { const snaps = join(root, '${NAMES.remoteDir}', '${NAMES.stateSnapshots}');
       for (const dir of fs.readdirSync(snaps)) fs.rmSync(join(snaps, dir, 'state.tar'), { force: true }); }
     if (mode === 'never-binds') return tell('holding');
     if (mode === 'crashes-before-bound') { fs.rmSync(lock); process.exit(7); }
@@ -267,7 +268,7 @@ process.on('message', (m) => {
         ownsFreshSessions: true, selfTest: { ok: true, coverage: 'pty-spawn', verdict: 'healthy', durationMs: 1 } } } } });
   }
   if (m.kind === 'commit') committed = true;
-  if (m.kind === 'commit') { fs.copyFileSync(join(root, '.orca-remote', 'orcad-active.json'), join(root, 'record-when-serving')); tell('serving'); }
+  if (m.kind === 'commit') { fs.copyFileSync(join(root, '${NAMES.remoteDir}', '${NAMES.activationRecord}'), join(root, 'record-when-serving')); tell('serving'); }
 });
 `
 /** Like the real launcher: loads the server entry only while it matches the digest built into the launcher. */

@@ -1,14 +1,16 @@
 // Shared-home hosts need per-machine state and runtime GC: a PID can prove ownership only on the machine that issued it (#29059).
+import { LOFT_HOST_INSTALL_NAMES } from '../../../shared/loft-persisted-names'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { sliceAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
-import { RELAY_REMOTE_DIR } from '../install/remote-install-root'
+import { LOFTD_REMOTE_DIR } from '../install/remote-install-root'
+import { loftdHostLayoutNames, type LoftdHostLayout } from '../install/loftd-host-layout'
 import {
   machineKeyOf,
   namedMachineHome,
   ORCAD_MACHINE_NAME_PROBE,
   parseLoftdMachineNameProbe
 } from './loftd-machine-name-home'
-import { ORCAD_ACTIVATION_FILENAME } from '../activation/loftd-activation-record'
+import { LOFTD_ACTIVATION_FILENAME } from '../activation/loftd-activation-record'
 import { parseDarwinPlatformUuid } from '../../persistence/profile-state/access/profile-state-access-identity'
 import {
   joinRemotePath,
@@ -16,12 +18,9 @@ import {
   validateRemoteHome,
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
-import {
-  LEGACY_DAEMON_MACHINE_FILE,
-  LEGACY_MACHINE_DIR_PREFIX
-} from '../../../shared/legacy/orca-persisted-names'
+import { LEGACY_MACHINE_DIR_PREFIX } from '../../../shared/legacy/orca-persisted-names'
 
-export const ORCAD_MACHINE_CLAIM_FILENAME = LEGACY_DAEMON_MACHINE_FILE
+export const ORCAD_MACHINE_CLAIM_FILENAME = LOFT_HOST_INSTALL_NAMES.machineClaim
 export const ORCAD_MACHINE_HOMES_DIRNAME = 'hosts'
 export const LOFTD_MACHINE_CLAIM_SCHEMA_VERSION = 1
 
@@ -31,6 +30,7 @@ const CLAIM_PRESENT = 'PRESENT'
 const RECORD_MAX_BYTES = 4096
 const ACCESS_ROOT = '.orca/.profile-state-access'
 const INSTALLED = 'INSTALLED'
+const LEGACY_CLAIM = 'LEGACY_CLAIM'
 // Unknown filesystem types may be shared; recognize only proven local disk types.
 const LOCAL_FILESYSTEM_TYPES = new Set([
   'ext2/ext3',
@@ -76,6 +76,8 @@ export type LoftdMachineHomeProbe = {
     machineIdentity: string | null
   }[]
   machineHomeKeys: readonly string[]
+  /** The claim was read from a 1.7.x install's root; the new root has none yet. */
+  claimInLegacyRoot: boolean
   loginHomeInstalled: boolean
   /** Local disks cannot belong to another machine's live server. */
   homeOnLocalDisk: boolean
@@ -90,15 +92,21 @@ export type LoftdMachineHomeDecision =
   /** Shared pre-claim installs require attribution before takeover. */
   | { kind: 'unresolved'; machineKey: string; cause: LoftdMachineOwnershipUnresolvedCause }
 
-type LoftdMachineOwnershipUnresolvedCause = 'stopped-install' | 'unattributed-owner'
+export type LoftdMachineOwnershipUnresolvedCause = 'stopped-install' | 'unattributed-owner'
 
 /** Probe home ownership once, using the same machine identity sources as profile-state access. */
 export function loftdMachineHomeProbeCommand(host: RemoteHostPlatform): string {
-  const claim = `"$HOME"/${quotePosixShell(`${RELAY_REMOTE_DIR}/${ORCAD_MACHINE_CLAIM_FILENAME}`)}`
+  // Until a 1.8.0 desktop moves it, a 1.7.x install's claim and homes still decide placement.
+  const at = (layout: LoftdHostLayout, name: string): string =>
+    `"$HOME"/${quotePosixShell(`${loftdHostLayoutNames(layout).remoteDir}/${name}`)}`
+  const legacy = loftdHostLayoutNames('legacy')
+  const newClaim = at('loft', ORCAD_MACHINE_CLAIM_FILENAME)
+  const claim = '"$c"'
   const access = `"$HOME"/${quotePosixShell(ACCESS_ROOT)}`
-  const homes = `"$HOME"/${quotePosixShell(`${RELAY_REMOTE_DIR}/${ORCAD_MACHINE_HOMES_DIRNAME}`)}`
-  const activation = `"$HOME"/${quotePosixShell(`${RELAY_REMOTE_DIR}/${ORCAD_ACTIVATION_FILENAME}`)}`
+  const homes = `${at('loft', ORCAD_MACHINE_HOMES_DIRNAME)} ${at('legacy', ORCAD_MACHINE_HOMES_DIRNAME)}`
+  const installed = `{ [ -e ${at('loft', LOFTD_ACTIVATION_FILENAME)} ] || [ -e ${at('legacy', legacy.activationRecord)} ]; }`
   return [
+    `c=${newClaim}; { [ -e "$c" ] || [ -L "$c" ]; } || c=${at('legacy', legacy.machineClaim)};`,
     `printf '%s\\n' "$HOME"; echo ${SECTION};`,
     host.os === 'darwin'
       ? // Try PATH first for relocated host tools before the standard macOS location.
@@ -108,6 +116,7 @@ export function loftdMachineHomeProbeCommand(host: RemoteHostPlatform): string {
     `echo; echo ${SECTION}; uname -n 2>/dev/null; echo;`,
     `${ORCAD_MACHINE_NAME_PROBE} echo ${SECTION};`,
     // Full disks can leave an empty claim; publication can replace it.
+    `[ "$c" = ${newClaim} ] || echo ${LEGACY_CLAIM};`,
     `if { [ ! -e ${claim} ] && [ ! -L ${claim} ]; } || { [ -f ${claim} ] && [ ! -s ${claim} ]; };`,
     `then echo ${CLAIM_ABSENT};`,
     `elif [ -f ${claim} ]; then echo ${CLAIM_PRESENT}; head -c ${RECORD_MAX_BYTES} ${claim}; echo;`,
@@ -115,7 +124,7 @@ export function loftdMachineHomeProbeCommand(host: RemoteHostPlatform): string {
     `for f in ${access}/participants/*/*.owner ${access}/maintenance/*.owner; do`,
     `[ -f "$f" ] && { head -c ${RECORD_MAX_BYTES} "$f"; echo; }; done; echo ${SECTION};`,
     `ls -1 ${homes} 2>/dev/null; echo ${SECTION};`,
-    `[ -e ${activation} ] && echo ${INSTALLED}; echo ${SECTION};`,
+    `${installed} && echo ${INSTALLED}; echo ${SECTION};`,
     // BSD stat -f has different semantics; macOS uses df device source instead.
     host.os === 'darwin' ? '' : `stat -f -c %T "$HOME" 2>/dev/null; echo ${SECTION};`,
     `df -P "$HOME" 2>/dev/null | tail -n 1; true`
@@ -145,7 +154,8 @@ export function parseLoftdMachineHomeProbe(
       machineRaw.trim(),
       hostnameLines.find((line) => line && !line.startsWith('ORCA_')) ?? ''
     ),
-    claim: parseClaimSection(claimRaw.trim()),
+    claim: parseClaimSection(claimRaw.trim().replace(LEGACY_CLAIM_LINE, '')),
+    claimInLegacyRoot: LEGACY_CLAIM_LINE.test(claimRaw.trim()),
     dataRootOwners: ownersRaw
       .split('\n')
       .map((line) => parseOwnerLine(line.trim()))
@@ -182,6 +192,8 @@ export function loftdMachineIdentity(
   const hostname = /^[\x21-\x7e]{1,255}$/u.test(hostnameRaw) ? hostnameRaw : null
   return { key, machineIdentity, hostname }
 }
+
+const LEGACY_CLAIM_LINE = new RegExp(`^${LEGACY_CLAIM}\\n`, 'u')
 
 function parseClaimSection(raw: string): LoftdMachineClaimRead {
   if (raw === CLAIM_ABSENT) {
@@ -270,7 +282,7 @@ export function decideLoftdMachineHome(
   }
   if (claim.state === 'unreadable') {
     throw new Error(
-      `orcad cannot tell which machine owns ${RELAY_REMOTE_DIR}/${ORCAD_MACHINE_CLAIM_FILENAME}: ${claim.reason}`
+      `orcad cannot tell which machine owns ${LOFTD_REMOTE_DIR}/${ORCAD_MACHINE_CLAIM_FILENAME}: ${claim.reason}`
     )
   }
   if (claim.state === 'present') {
@@ -294,32 +306,19 @@ export function decideLoftdMachineHome(
     : { kind: 'claim', machineKey: identity.key }
 }
 
-export function loftdMachineOwnershipUnresolvedMessage(
-  machineKey: string,
-  hostname: string | null,
-  cause: LoftdMachineOwnershipUnresolvedCause = 'stopped-install'
-): string {
-  const claim = JSON.stringify({ schemaVersion: LOFTD_MACHINE_CLAIM_SCHEMA_VERSION, machineKey })
-  const path = `~/${RELAY_REMOTE_DIR}/${ORCAD_MACHINE_CLAIM_FILENAME}`
-  const why =
-    cause === 'stopped-install'
-      ? 'that stopped server left no record of its own'
-      : 'the older Orca server there recorded only a hostname, which does not identify its machine'
-  return (
-    `Orca can't tell which machine set up the Orca server in ~/${RELAY_REMOTE_DIR}: ` +
-    `this home may be shared by several machines, and ${why}. ` +
-    'If another machine set it up, connect to that one and run the command shown there. ' +
-    `If ${hostname ?? 'this machine'} set it up, run this on it, then reconnect: ` +
-    `mkdir -p ~/${RELAY_REMOTE_DIR} && printf '%s' '${claim}' > ${path}`
-  )
-}
-
 export function loftdMachineHomeDir(
   host: RemoteHostPlatform,
   loginHome: string,
-  machineKey: string
+  machineKey: string,
+  layout?: LoftdHostLayout
 ): string {
-  return joinRemotePath(host, loginHome, RELAY_REMOTE_DIR, ORCAD_MACHINE_HOMES_DIRNAME, machineKey)
+  return joinRemotePath(
+    host,
+    loginHome,
+    loftdHostLayoutNames(layout).remoteDir,
+    ORCAD_MACHINE_HOMES_DIRNAME,
+    machineKey
+  )
 }
 
 /** Keep data roots shallow beside ~/.orca so long shared-home paths fit Unix socket limits. */

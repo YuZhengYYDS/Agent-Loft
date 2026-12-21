@@ -1,4 +1,5 @@
 // Journal before mutation and retain until the recorded slot is restored; recordAfter/core matching determines commit during recovery.
+import { LOFT_HOST_INSTALL_NAMES } from '../../../shared/loft-persisted-names'
 import {
   parseLoftdActivationRecord,
   coreLoftdActivationRecord,
@@ -20,35 +21,42 @@ import {
 import { errorMessage } from '../../../shared/errors/error-message'
 import type { LoftdCandidateProcess } from './loftd-foreground-candidate-process'
 import { RELAY_INSTALL_LOCK_NAME } from '../../../shared/remote-runtime/relay/relay-install-lock-name'
-import { RELAY_REMOTE_DIR } from '../install/remote-install-root'
+import { loftdHostLayoutNames, type LoftdHostLayout } from '../install/loftd-host-layout'
 import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import type { LoftdManagedStopRequest } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
 
 export const LOFTD_ACTIVATION_TRANSACTION_FILENAME = 'transaction.json'
-export const LOFTD_ACTIVATION_TRANSACTION_DIRNAME = '.orcad-activation-transaction'
+export const LOFTD_ACTIVATION_TRANSACTION_DIRNAME = LOFT_HOST_INSTALL_NAMES.activationTransactionDir
 
 export function loftdActivationTransactionRoot(
   host: RemoteHostPlatform,
-  remoteHome: string
+  remoteHome: string,
+  layout?: LoftdHostLayout
 ): string {
-  return joinRemotePath(host, remoteHome, RELAY_REMOTE_DIR, LOFTD_ACTIVATION_TRANSACTION_DIRNAME)
+  const names = loftdHostLayoutNames(layout)
+  return joinRemotePath(host, remoteHome, names.remoteDir, names.activationTransactionDir)
 }
 
-export function loftdActivationFenceLockDir(host: RemoteHostPlatform, remoteHome: string): string {
+export function loftdActivationFenceLockDir(
+  host: RemoteHostPlatform,
+  remoteHome: string,
+  layout?: LoftdHostLayout
+): string {
   return joinRemotePath(
     host,
-    loftdActivationTransactionRoot(host, remoteHome),
+    loftdActivationTransactionRoot(host, remoteHome, layout),
     RELAY_INSTALL_LOCK_NAME
   )
 }
 
 export function loftdActivationTransactionPath(
   host: RemoteHostPlatform,
-  remoteHome: string
+  remoteHome: string,
+  layout?: LoftdHostLayout
 ): string {
   return joinRemotePath(
     host,
-    loftdActivationTransactionRoot(host, remoteHome),
+    loftdActivationTransactionRoot(host, remoteHome, layout),
     LOFTD_ACTIVATION_TRANSACTION_FILENAME
   )
 }
@@ -56,6 +64,7 @@ export function loftdActivationTransactionPath(
 export type LoftdSnapshotVerdict = {
   dirName: string
   state: 'pending' | 'captured' | 'empty'
+  scope?: 'data-root'
 }
 
 export type LoftdActivateTransaction = {
@@ -73,7 +82,11 @@ export type LoftdActivateTransaction = {
   snapshot: LoftdSnapshotVerdict
   /** A foreground candidate has no slot PID file; journaled before it may take the profile. */
   candidateProcess?: LoftdCandidateProcess
+  /** Moving off a 1.7.x install: `recordBefore` and the incumbent live there, under its own fence. */
+  crossing?: LoftdHostCrossingJournal
 }
+
+export type LoftdHostCrossingJournal = { legacyRemoteHome: string; legacyFenceToken: string }
 
 export type LoftdRollbackTransaction = {
   schemaVersion: typeof LOFTD_ACTIVATION_TRANSACTION_SCHEMA_VERSION
