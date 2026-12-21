@@ -1,8 +1,8 @@
 import { Transform, type TransformCallback } from 'node:stream'
 import {
-  LOFTD_STDIO_BRIDGE_NO_NODE,
-  ORCAD_STDIO_BRIDGE_READY,
-  ORCAD_STDIO_BRIDGE_REFUSED,
+  LOFTD_STDIO_BRIDGE_NO_NODE_LINES,
+  LOFTD_STDIO_BRIDGE_READY_LINES,
+  LOFTD_STDIO_BRIDGE_REFUSED_PREFIXES,
   type LoftdStdioBridgeMode
 } from './loftd-stdio-bridge-script'
 
@@ -14,13 +14,13 @@ const NEWLINE = 0x0a
 
 function sentinelOf(line: string): LoftdStdioBridgeSignal | null {
   const trimmed = line.trim()
-  if (trimmed === ORCAD_STDIO_BRIDGE_READY) {
+  if (LOFTD_STDIO_BRIDGE_READY_LINES.includes(trimmed)) {
     return 'ready'
   }
-  if (trimmed.startsWith(ORCAD_STDIO_BRIDGE_REFUSED)) {
+  if (LOFTD_STDIO_BRIDGE_REFUSED_PREFIXES.some((prefix) => trimmed.startsWith(prefix))) {
     return 'refused'
   }
-  return trimmed === LOFTD_STDIO_BRIDGE_NO_NODE ? 'no-node' : null
+  return LOFTD_STDIO_BRIDGE_NO_NODE_LINES.includes(trimmed) ? 'no-node' : null
 }
 
 /** Emit one sentinel signal; pass bytes only after ready, never after refused/no-node. */

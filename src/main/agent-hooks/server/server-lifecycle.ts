@@ -15,6 +15,7 @@ import { readClaudeStatusLineModel } from '../../../shared/agent-hook-listener/p
 import { mergeAgentHookRequestHeaders } from '../../../shared/agent-hook-listener/hook-envelope'
 import { readWindowsHookAgentProcess } from './windows-hook-agent-process'
 import { readRequestBody } from '../../../shared/agent-hook-listener/request-body'
+import { readHookTokenHeader } from '../../../shared/agent-hook-listener/hook-header-names'
 import { hookPathname, resolveHookSource } from '../../../shared/agent-hook-listener/source-routing'
 import { HOOK_REQUEST_SLOWLORIS_MS } from '../../../shared/agent-hook-listener/listener-limits'
 import { isMatchingAgentHookToken } from '../../../shared/agent-hook-listener/transport/agent-hook-token-check'
@@ -72,7 +73,7 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerClaudeStat
         res.end()
         return
       }
-      if (!isMatchingAgentHookToken(req.headers['x-orca-agent-hook-token'], this.token)) {
+      if (!isMatchingAgentHookToken(readHookTokenHeader(req.headers), this.token)) {
         res.writeHead(403)
         res.end()
         return

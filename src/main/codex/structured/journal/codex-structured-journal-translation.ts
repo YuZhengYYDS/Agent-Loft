@@ -1,4 +1,4 @@
-import { CODEX_RELAY_CONTINUATION_RETIRED } from '../../app-server/codex-relay-item-continuation'
+import { CODEX_RELAY_CONTINUATION_RETIRED_METHODS } from '../../app-server/codex-relay-item-continuation'
 import { retireCodexRelayContinuation } from './codex-relay-continuation-retire'
 import { CODEX_TOKEN_USAGE_METHOD } from '../background-work/codex-subagent-activity'
 import {
@@ -213,7 +213,7 @@ function createCodexTranslation(
       if (event.type !== 'notification') {
         return CODEX_JOURNAL_ADMITTED
       }
-      if (event.method === CODEX_RELAY_CONTINUATION_RETIRED) {
+      if (CODEX_RELAY_CONTINUATION_RETIRED_METHODS.includes(event.method)) {
         return retireCodexRelayContinuation(items, deps.sink, event.threadId, event.params)
       }
       if (event.method === 'turn/started' || event.method === 'turn/completed') {

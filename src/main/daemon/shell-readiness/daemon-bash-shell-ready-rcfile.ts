@@ -1,3 +1,5 @@
+import { SHELL_READY_MARKER } from './daemon-shell-ready-marker'
+import { SHELL_READY_OSC_NAME } from '../../../shared/shell/osc-marker-names'
 import { BASH_CWD_REPORT_BLOCK } from '../../pty/shell-startup/shell-cwd-report'
 import { getPosixOmpShellWrapper } from '../../pty/shell-startup/omp-shell-wrapper'
 import { LOFT_CLI_POSIX_PATH_RESTORE } from '../../../shared/shell/launch/orca-cli-shell-path'
@@ -62,7 +64,7 @@ __orca_osc133_precmd() {
   local exit_code=$?
   __orca_in_prompt_command=1
   if [[ -n "\${__orca_restore_ready_ps1:-}" ]]; then
-    PS1="\${PS1%'\\[\\e]777;orca-shell-ready\\a\\]'}"
+    PS1="\${PS1%'\\[\\e]777;${SHELL_READY_OSC_NAME}\\a\\]'}"
     unset __orca_restore_ready_ps1
   fi
   __orca_osc133_cwd_report
@@ -132,11 +134,11 @@ __orca_osc133_epilogue() {
     if [[ -n "\${_ble_attached-}" ]]; then
       # Its first render runs this before the key decoder attaches; wait for a later prompt.
       if [[ "\${_ble_decode_bind_state:-none}" != none ]]; then
-        printf "\\033]777;orca-shell-ready\\007"
+        printf "${SHELL_READY_MARKER}"
         __orca_ready_marker=""
       fi
     else
-      PS1="\${PS1-}"'\\[\\e]777;orca-shell-ready\\a\\]'
+      PS1="\${PS1-}"'\\[\\e]777;${SHELL_READY_OSC_NAME}\\a\\]'
       __orca_restore_ready_ps1=1
       __orca_ready_marker=""
     fi

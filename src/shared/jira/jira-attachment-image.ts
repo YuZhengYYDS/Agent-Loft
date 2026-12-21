@@ -1,4 +1,8 @@
-export const JIRA_IMAGE_SCHEME = 'orca-jira-image'
+import { LEGACY_JIRA_IMAGE_SCHEME } from '../legacy/orca-persisted-names'
+
+export const JIRA_IMAGE_SCHEME = 'agent-loft-jira-image'
+/** The scheme minted by 1.8.0 plus the pre-1.8.0 alias that saved chats may still hold. */
+export const JIRA_IMAGE_SCHEMES = [JIRA_IMAGE_SCHEME, LEGACY_JIRA_IMAGE_SCHEME] as const
 export const JIRA_IMAGE_CAPABILITY = 'jira.attachment-images.v1' as const
 export const JIRA_IMAGE_MAX_BYTES = 8 * 1024 * 1024
 export const JIRA_IMAGE_MAX_REFERENCES = 24
@@ -11,10 +15,12 @@ export function jiraImageReference(url: string | undefined): string | null {
     return null
   }
   const match =
-    /^orca-jira-image:\/\/attachment\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(
+    /^([a-z-]+):\/\/attachment\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(
       url
     )
-  return match?.[1] ?? null
+  return match && JIRA_IMAGE_SCHEMES.some((scheme) => scheme === match[1]?.toLowerCase())
+    ? (match[2] ?? null)
+    : null
 }
 
 export function isJiraImageMimeType(value: string): boolean {

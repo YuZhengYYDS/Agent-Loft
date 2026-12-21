@@ -26,7 +26,10 @@ import {
 } from './loftd-remote-host-support'
 import { loftdManagedLaunchEnv, type LoftdLaunchSpec } from './loftd-remote-launch'
 import { LOFTD_WINDOWS_LAUNCH_REFUSED_CODE } from '../../loftd/diagnostics/loftd-host-unavailable'
-import { LEGACY_SERVER_LAUNCHER_FILE } from '../../../shared/legacy/orca-persisted-names'
+import {
+  LEGACY_LOFTD_ARGS_FLAG,
+  LEGACY_SERVER_LAUNCHER_FILE
+} from '../../../shared/legacy/orca-persisted-names'
 
 export class LoftdWindowsLaunchRefusedError extends Error {
   readonly code = LOFTD_WINDOWS_LAUNCH_REFUSED_CODE
@@ -103,7 +106,7 @@ export function windowsLoftdLaunchCommand(
       WINDOWS_BREAKAWAY_ENV_FLAG,
       `${name}=${value}`
     ]),
-    LOFTD_WINDOWS_BREAKAWAY_CONTRACT.argsFlag,
+    LEGACY_LOFTD_ARGS_FLAG,
     '--json',
     '--bind',
     spec.bindHost,

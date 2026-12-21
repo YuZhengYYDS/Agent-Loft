@@ -1,4 +1,7 @@
-export const SHELL_STARTUP_IDENTITY_PREFIX = '\x1b]777;orca-shell-start:'
+import { SHELL_START_MARKER_PREFIXES } from '../../../shared/shell/osc-wire-markers'
+
+const markerPrefixOf = (candidate: string): string | undefined =>
+  SHELL_START_MARKER_PREFIXES.find((prefix) => candidate.startsWith(prefix))
 const POSSIBLE_PID_SUFFIX = /^\d{0,20}$/
 
 export type ShellStartupIdentityScanState = {
@@ -21,14 +24,11 @@ export function drainShellStartupIdentityHeldBytes(state: ShellStartupIdentitySc
 }
 
 function isPossibleMarker(candidate: string): boolean {
-  if (candidate.length <= SHELL_STARTUP_IDENTITY_PREFIX.length) {
-    return SHELL_STARTUP_IDENTITY_PREFIX.startsWith(candidate)
+  const prefix = markerPrefixOf(candidate)
+  if (!prefix) {
+    return SHELL_START_MARKER_PREFIXES.some((known) => known.startsWith(candidate))
   }
-  if (!candidate.startsWith(SHELL_STARTUP_IDENTITY_PREFIX)) {
-    return false
-  }
-  const suffix = candidate.slice(SHELL_STARTUP_IDENTITY_PREFIX.length)
-  return POSSIBLE_PID_SUFFIX.test(suffix)
+  return POSSIBLE_PID_SUFFIX.test(candidate.slice(prefix.length))
 }
 
 export function scanForShellStartupIdentity(
@@ -40,7 +40,7 @@ export function scanForShellStartupIdentity(
   state.heldBytes = ''
 
   while (pending.length > 0) {
-    const start = pending.indexOf(SHELL_STARTUP_IDENTITY_PREFIX[0] as string)
+    const start = pending.indexOf('\x1b')
     if (start === -1) {
       output += pending
       break
@@ -51,13 +51,14 @@ export function scanForShellStartupIdentity(
       state.heldBytes = candidate
       break
     }
-    if (candidate.startsWith(SHELL_STARTUP_IDENTITY_PREFIX)) {
-      const suffix = candidate.slice(SHELL_STARTUP_IDENTITY_PREFIX.length)
+    const prefix = markerPrefixOf(candidate)
+    if (prefix) {
+      const suffix = candidate.slice(prefix.length)
       const terminator = suffix.indexOf('\x07')
       const pidText = terminator === -1 ? '' : suffix.slice(0, terminator)
       if (/^\d+$/.test(pidText)) {
         const shellPid = Number(pidText)
-        const markerLength = SHELL_STARTUP_IDENTITY_PREFIX.length + terminator + 1
+        const markerLength = prefix.length + terminator + 1
         return {
           output: output + candidate.slice(markerLength),
           shellPid: Number.isSafeInteger(shellPid) && shellPid > 0 ? shellPid : null

@@ -1,3 +1,5 @@
+import { LEGACY_OSC_WSL_ROOT_NAME } from '../../legacy/orca-persisted-names'
+import { WSL_ROOT_MARKER_NAMES } from '../osc-wire-markers'
 import type { AgentProcessIdentity } from '../../agent-status/process/agent-process-presence'
 
 /** The guest PID and Linux start identity of a WSL pane's root shell, printed once by its
@@ -5,7 +7,9 @@ import type { AgentProcessIdentity } from '../../agent-status/process/agent-proc
 export type WslGuestRoot = { pid: number; startTime: string }
 
 // oxlint-disable-next-line no-control-regex -- the marker is an OSC sequence: ESC ... BEL.
-const MARKER_RE = /\x1b\]777;orca-wsl-root:(\d{1,10}):([0-9a-f-]{36}):(\d{1,20})\x07/
+const MARKER_RE = new RegExp(
+  `\\x1b\\]777;(?:${WSL_ROOT_MARKER_NAMES.join('|')})(\\d{1,10}):([0-9a-f-]{36}):(\\d{1,20})\\x07`
+)
 const MARKER_MAX_LENGTH = 96
 // The bootstrap prints before exec'ing the login shell; later output is the user's, never trusted.
 const LAUNCH_WINDOW_BYTES = 64 * 1024
@@ -21,7 +25,7 @@ export function wslGuestRootMarkerCommand(procRoot = '/proc'): string {
     `IFS= read -r _orca_boot < ${procRoot}/sys/kernel/random/boot_id && ` +
     `IFS= read -r _orca_stat < ${procRoot}/$$/stat && _orca_root_start \${_orca_stat##*") "} && ` +
     '[ -n "$_orca_start" ] && ' +
-    'printf \'\\033]777;orca-wsl-root:%s:%s:%s\\007\' "$$" "$_orca_boot" "$_orca_start"; true; } 2>/dev/null'
+    `printf '\\033]777;${LEGACY_OSC_WSL_ROOT_NAME}%s:%s:%s\\007' "$$" "$_orca_boot" "$_orca_start"; true; } 2>/dev/null`
   )
 }
 

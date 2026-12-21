@@ -76,6 +76,21 @@ describe('normalizeBrowserPageReference', () => {
   })
 })
 
+describe('new Copy Tab ID labels', () => {
+  it('reads the 1.8.0 labels, and the pre-1.8.0 ones above', async () => {
+    const { client } = clientReturning(inventory)
+    await expect(
+      resolveTerminalReference(client, `loftTabId: ${TERMINAL_TAB}\ntabKind: terminal`)
+    ).resolves.toBe('term_one')
+    expect(normalizeBrowserPageReference(` loftTabId: ${BROWSER_TAB.toUpperCase()} `)).toBe(
+      BROWSER_TAB
+    )
+    expect(
+      chatSessionForTabId('loftTabId: agent-chat-tab-v1-1\ntabKind: chat\nloftSessionId: sess-42')
+    ).toBe('sess-42')
+  })
+})
+
 describe('resolveTerminalReference', () => {
   it('maps a copied terminal tab id to the handle of its only terminal', async () => {
     const { client } = clientReturning(inventory)
@@ -142,7 +157,7 @@ describe('copied chat and recipient tab ids', () => {
       resolveRecipientReference(client, `structured-agent-session-${CHAT_SESSION}`, {
         remote: true
       })
-    ).resolves.toBe(`orca_session_id:${CHAT_SESSION}`)
+    ).resolves.toBe(`agent_loft_session_id:${CHAT_SESSION}`)
     await expect(resolveRecipientReference(client, TERMINAL_TAB, { remote: true })).resolves.toBe(
       TERMINAL_TAB
     )

@@ -1,6 +1,7 @@
 import { Buffer } from 'node:buffer'
 import type { IncomingHttpHeaders } from 'node:http'
 
+import { readHookHeaderValue } from './hook-header-names'
 import type { AgentHookSource } from './transport/agent-hook-relay'
 import { parsePaneKey } from '../workspace-layout/stable-pane-id'
 import { MAX_PANE_KEY_LEN, warnOnHookEnvOrVersionMismatch } from './listener-limits'
@@ -48,9 +49,8 @@ export function isUserEndedSessionEnd(
   )
 }
 
-function readHookHeader(headers: IncomingHttpHeaders, name: string): string | undefined {
-  const value = headers[name]
-  return Array.isArray(value) ? value[0] : value
+function readHookHeader(headers: IncomingHttpHeaders, suffix: string): string | undefined {
+  return readHookHeaderValue(headers, suffix)
 }
 
 function decodeBase64HookHeader(value: string): string | undefined {
@@ -88,7 +88,7 @@ function readPackedHookMetadata(
   headers: IncomingHttpHeaders,
   encoding: 'base64' | undefined
 ): HookMetadata | null {
-  const encoded = readHookHeader(headers, 'x-orca-agent-hook-meta')
+  const encoded = readHookHeader(headers, 'agent-hook-meta')
   if (encoded === undefined || encoding !== 'base64') {
     return null
   }
@@ -108,24 +108,24 @@ function readPackedHookMetadata(
 /** Rebuilds the canonical envelope for POSIX hooks that carry raw JSON bodies. */
 export function mergeAgentHookRequestHeaders(body: unknown, headers: IncomingHttpHeaders): unknown {
   const metadataEncoding =
-    readHookHeader(headers, 'x-orca-agent-hook-meta-encoding')?.trim().toLowerCase() === 'base64'
+    readHookHeader(headers, 'agent-hook-meta-encoding')?.trim().toLowerCase() === 'base64'
       ? 'base64'
       : undefined
   const metadata = readPackedHookMetadata(headers, metadataEncoding) ?? {
-    paneKey: readHookMetadataHeader(headers, 'x-orca-pane-key', metadataEncoding) ?? '',
-    tabId: readHookMetadataHeader(headers, 'x-orca-tab-id', metadataEncoding),
-    launchToken: readHookMetadataHeader(headers, 'x-orca-launch-token', metadataEncoding),
-    worktreeId: readHookMetadataHeader(headers, 'x-orca-worktree-id', metadataEncoding),
-    env: readHookMetadataHeader(headers, 'x-orca-agent-hook-env', metadataEncoding),
-    version: readHookMetadataHeader(headers, 'x-orca-agent-hook-version', metadataEncoding)
+    paneKey: readHookMetadataHeader(headers, 'pane-key', metadataEncoding) ?? '',
+    tabId: readHookMetadataHeader(headers, 'tab-id', metadataEncoding),
+    launchToken: readHookMetadataHeader(headers, 'launch-token', metadataEncoding),
+    worktreeId: readHookMetadataHeader(headers, 'worktree-id', metadataEncoding),
+    env: readHookMetadataHeader(headers, 'agent-hook-env', metadataEncoding),
+    version: readHookMetadataHeader(headers, 'agent-hook-version', metadataEncoding)
   }
   if (!metadata.paneKey) {
     return body
   }
   return {
     ...metadata,
-    agentProcess: readHookHeader(headers, 'x-orca-agent-process'),
-    tmuxPane: readHookHeader(headers, 'x-orca-tmux-pane'),
+    agentProcess: readHookHeader(headers, 'agent-process'),
+    tmuxPane: readHookHeader(headers, 'tmux-pane'),
     payload: body
   }
 }

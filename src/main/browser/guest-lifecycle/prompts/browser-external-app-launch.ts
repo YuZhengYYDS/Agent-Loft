@@ -1,7 +1,7 @@
 import { app, shell } from 'electron'
 
-import { DOC_PREVIEW_SCHEME } from '../../../../shared/document-preview/doc-preview-scheme'
-import { BROWSER_EXTENSION_API_SCHEME } from '../../../../shared/browser/extensions/browser-extension-worker-api'
+import { DOC_PREVIEW_SCHEMES } from '../../../../shared/document-preview/doc-preview-scheme'
+import { BROWSER_EXTENSION_API_SCHEMES } from '../../../../shared/browser/extensions/browser-extension-worker-api'
 import {
   BROWSER_SITE_PERMISSION_LOCAL_FILES_ORIGIN,
   browserExternalAppPermission
@@ -29,7 +29,7 @@ const NEVER_EXTERNAL_APP_PROTOCOLS: ReadonlySet<string> = new Set([
   'chrome:',
   // Why: extension pages and Orca's extension API are browser-internal, as in Chrome.
   'chrome-extension:',
-  `${BROWSER_EXTENSION_API_SCHEME}:`,
+  ...BROWSER_EXTENSION_API_SCHEMES.map((scheme) => `${scheme}:`),
   'data:',
   'devtools:',
   'disk:',
@@ -48,7 +48,7 @@ const NEVER_EXTERNAL_APP_PROTOCOLS: ReadonlySet<string> = new Set([
   'vbscript:',
   'view-source:',
   'vnd.ms.radio:',
-  `${DOC_PREVIEW_SCHEME}:`
+  ...DOC_PREVIEW_SCHEMES.map((scheme) => `${scheme}:`)
 ])
 
 export function toBrowserExternalAppUrl(rawUrl: string | undefined): URL | null {

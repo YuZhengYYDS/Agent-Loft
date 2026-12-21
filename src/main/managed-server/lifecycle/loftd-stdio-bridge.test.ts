@@ -152,3 +152,23 @@ describe('reading a bridge channel', () => {
     expect(Buffer.concat(out)).toEqual(Buffer.from([0, 1, 0xff]))
   })
 })
+
+describe('reading the new bridge lines', () => {
+  it('reads the 1.8.0 lines next to the pre-1.8.0 ones', async () => {
+    for (const [line, signal] of [
+      ['LOFT-STDIO-BRIDGE READY', 'ready'],
+      ['LOFT-STDIO-BRIDGE REFUSED ECONNREFUSED', 'refused'],
+      ['LOFT-STDIO-BRIDGE NO_NODE', 'no-node'],
+      ['ORCA-STDIO-BRIDGE REFUSED ECONNREFUSED', 'refused'],
+      ['ORCA-STDIO-BRIDGE NO_NODE', 'no-node']
+    ] as const) {
+      const decoder = new LoftdStdioBridgeDecoder('raw')
+      const signals: string[] = []
+      decoder.on('signal', (value: string) => signals.push(value))
+      decoder.resume()
+      decoder.end(Buffer.from(`noise\n${line}\n`))
+      await new Promise((resolve) => decoder.on('end', resolve))
+      expect(signals).toEqual([signal])
+    }
+  })
+})

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { LEGACY_BROWSER_EXTENSION_API_SCHEME } from '../../../../shared/legacy/orca-persisted-names'
 import {
   buildBrowserExtensionWorkerShimInjection,
   withBrowserExtensionModuleShimImport
@@ -38,5 +39,28 @@ describe('background worker path', () => {
     expect(() => buildBrowserExtensionWorkerShimInjection(manifestWithWorker('../sw.js'))).toThrow(
       'must be inside the extension folder'
     )
+  })
+})
+
+describe('extension page connect-src', () => {
+  it('lists exactly the two API schemes next to self', () => {
+    const injected = buildBrowserExtensionWorkerShimInjection({
+      manifest_version: 3,
+      name: 'x',
+      version: '1',
+      background: { service_worker: 'sw.js' },
+      content_security_policy: { extension_pages: "script-src 'self'; connect-src 'self'" }
+    } as never)
+    const csp = injected?.manifest.content_security_policy as
+      | { extension_pages: string }
+      | undefined
+    const policy = csp?.extension_pages ?? ''
+    const connect = policy.split(';').find((d) => d.trim().startsWith('connect-src')) ?? ''
+    expect(connect.trim().split(/\s+/)).toEqual([
+      'connect-src',
+      "'self'",
+      'agent-loft-extension-api:',
+      `${LEGACY_BROWSER_EXTENSION_API_SCHEME}:`
+    ])
   })
 })

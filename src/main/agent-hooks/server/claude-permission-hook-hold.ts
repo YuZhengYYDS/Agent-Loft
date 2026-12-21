@@ -1,3 +1,4 @@
+import { readHookHeaderValue } from '../../../shared/agent-hook-listener/hook-header-names'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { AgentHookEventPayload } from '../../../shared/agent-hook-listener/listener-event'
 import { AGENT_TOOL_DECISION_HEADER } from '../tool-events/agent-tool-plugin-hooks'
@@ -115,7 +116,8 @@ export class ClaudePermissionHookHolds {
     if (
       !holds ||
       event.hookEventName !== 'PermissionRequest' ||
-      req.headers[AGENT_TOOL_DECISION_HEADER] !== CLAUDE_PERMISSION_REQUEST_DECISION
+      readHookHeaderValue(req.headers, AGENT_TOOL_DECISION_HEADER) !==
+        CLAUDE_PERMISSION_REQUEST_DECISION
     ) {
       return false
     }
