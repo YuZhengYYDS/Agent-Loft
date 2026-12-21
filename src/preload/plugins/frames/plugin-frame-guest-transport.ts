@@ -1,6 +1,6 @@
 /** The sandboxed preload is one self-contained bundle; the test pins these to plugin-frame-guest.ts. */
 export const PRELOAD_PLUGIN_FRAME_IPC_CHANNEL = 'agent-loft-plugin-frame'
-export const PRELOAD_PLUGIN_FRAME_TRANSPORT_GLOBAL = '__orcaPluginFrameTransport'
+export const PRELOAD_PLUGIN_FRAME_TRANSPORT_GLOBAL = '__loftPluginFrameTransport'
 export const PRELOAD_PLUGIN_FRAME_KEY_CHANNEL = 'agent-loft-plugin-frame-key'
 
 /**

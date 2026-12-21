@@ -21,11 +21,11 @@ import { isBunStandaloneRuntime } from '../../../shared/runtime/bun-compiled-exe
 export const PTY_SPAWN_HEALTH_TIMEOUT_MS = 4_000
 
 function daemonEnvironmentDiagSuffix(): string {
-  const orca = process.env.AGENT_LOFT_APP_VERSION?.trim() || '0.0.0-dev'
+  const version = process.env.AGENT_LOFT_APP_VERSION?.trim() || '0.0.0-dev'
   const systemVersion =
     (process as NodeJS.Process & { getSystemVersion?: () => string }).getSystemVersion?.() ||
     release()
-  return ` (orca: ${orca}, arch: ${process.arch}, platform: ${process.platform} ${systemVersion})`
+  return ` (agent-loft: ${version}, arch: ${process.arch}, platform: ${process.platform} ${systemVersion})`
 }
 
 function formatMissingDaemonPathError(kind: 'helper' | 'cwd', path: string): DaemonProtocolError {

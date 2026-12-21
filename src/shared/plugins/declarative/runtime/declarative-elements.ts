@@ -1,10 +1,10 @@
-/** JSX element factory for the guest `orca` module. Elements are plain data until rendered. */
+/** JSX element factory for the guest `agent-loft` module. Elements are plain data until rendered. */
 
-export const LOFT_ELEMENT = Symbol.for('orca.declarative.element')
-export const Fragment = Symbol.for('orca.declarative.fragment')
+export const LOFT_ELEMENT = Symbol.for('loft.declarative.element')
+export const Fragment = Symbol.for('loft.declarative.fragment')
 
 export type LoftProps = Record<string, unknown>
-/** Loosely typed on purpose: author-facing prop types live in the published `orca` typings. */
+/** Loosely typed on purpose: author-facing prop types live in the published `agent-loft` typings. */
 export type LoftComponent = (props: LoftProps) => unknown
 export type LoftElementType = string | typeof Fragment | LoftComponent
 

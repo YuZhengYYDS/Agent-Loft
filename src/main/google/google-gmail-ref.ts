@@ -13,7 +13,7 @@ const VIEW_TOKEN = new RegExp(`^[${TOKEN_ALPHABET}]{20,200}$`)
 const GMAIL_LINK = 'https://mail.google.com/'
 
 const UNREADABLE_LINK =
-  "Agent Loft can't read the id in that Gmail link. Find the mail with `orca gmail search` by its subject, or with rfc822msgid:<Message-ID>, and use the ref it prints."
+  "Agent Loft can't read the id in that Gmail link. Find the mail with `agent-loft gmail search` by its subject, or with rfc822msgid:<Message-ID>, and use the ref it prints."
 
 /** A Gmail view token's API id, or null when it isn't one Agent Loft can map to an API id. */
 export function decodeGmailViewToken(token: string): GmailRef | null {
@@ -60,7 +60,7 @@ export function parseGmailRef(ref: string): GmailRef {
     return { kind: 'thread', id: trimmed }
   }
   throw new GoogleToolError(
-    `"${sliceAtCodeUnitLimit(trimmed, 80)}" isn't a Gmail id. Use gmail:thread:… or gmail:msg:… from \`orca gmail search\`.`
+    `"${sliceAtCodeUnitLimit(trimmed, 80)}" isn't a Gmail id. Use gmail:thread:… or gmail:msg:… from \`agent-loft gmail search\`.`
   )
 }
 

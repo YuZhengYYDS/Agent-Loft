@@ -5,7 +5,7 @@ import type { SessionMcpTools } from '../mcp-servers/session-mcp-tools'
 import { jsEnvRead } from '../../shared/loft-env'
 
 export const PI_BOT_TOOLS_ENV = 'AGENT_LOFT_PI_BOT_TOOLS'
-export const PI_BOT_TOOLS_EXTENSION_FILE = 'orca-bot-tools.ts'
+export const PI_BOT_TOOLS_EXTENSION_FILE = 'agent-loft-bot-tools.ts'
 
 /**
  * An extension that registers the servers `envName` holds (Pi's `mcp.json` entries, by name). The

@@ -17,9 +17,9 @@ declare module 'agent-loft' {
   /** Catalog tags are JSX-only: write `<Stack>`, never call `Stack()`. */
   export type LoftComponent<P> = (props: P) => LoftNode
   /** Read with `read()`; reading while rendering re-renders when it changes. */
-  export type ReadonlyAtom<T> = { readonly __orcaAtom: T }
+  export type ReadonlyAtom<T> = { readonly __loftAtom: T }
   /** Changed with `set()` or `update()`. */
-  export type Atom<T> = ReadonlyAtom<T> & { readonly __orcaWritable: true }
+  export type Atom<T> = ReadonlyAtom<T> & { readonly __loftWritable: true }
   export type Disposable = { dispose(): void }
   export type Theme = { colorScheme: 'light' | 'dark' }
   export type JsonValue =
@@ -122,11 +122,11 @@ declare module 'agent-loft' {
     "workspace.created": { workspaceId: string; workspaceListId?: string; kind: "worktree" | "folder"; path: string; branch: string }
     /** A worktree workspace was removed; `workspaceListId` (host API 1.7) is the id `workspace.list` gave it. */
     "workspace.removed": { workspaceId: string; workspaceListId?: string; kind: "worktree" | "folder"; path: string }
-    /** An agent in a terminal pane changed status; `workspaceId` is null when Orca cannot tie the pane to a workspace, `workspaceListId` (host API 1.7) is the id `workspace.list` gives that workspace, `terminalId` names its terminal when Orca lists it, and `sessionId` (host API 1.8) is what `agent.resume` takes. `blocked` and `waiting` both mean the agent needs a person; which one appears depends on the agent. */
+    /** An agent in a terminal pane changed status; `workspaceId` is null when Agent Loft cannot tie the pane to a workspace, `workspaceListId` (host API 1.7) is the id `workspace.list` gives that workspace, `terminalId` names its terminal when Agent Loft lists it, and `sessionId` (host API 1.8) is what `agent.resume` takes. `blocked` and `waiting` both mean the agent needs a person; which one appears depends on the agent. */
     "agent.status.changed": { workspaceId: string | null; workspaceListId?: string; paneKey: string; terminalId?: string; title?: string; state: "working" | "blocked" | "waiting" | "done"; receivedAt: number; mainAgent?: { state: "working" | "blocked" | "waiting" | "done"; outcome?: "success" | "failure" | "cancellation" | "superseded" | "interruption" | "unconfirmed"; stateStartedAt: number }; sessionId?: string }
     /** The focused workspace changed, or its terminals were opened, closed or renamed; `context` is what `workspace.readContext` now answers, its `workspaceId` included. Each new subscriber first gets the current context. */
     "workspace.changed": { context: { workspaceId?: string; branch: string; displayName: string; terminals: { id: string; title?: string }[] } | null }
-    /** What Orca's file editor uses changed (a setting or the editor zoom); the payload is what `editor.readTypography` now answers. Needs no capability. */
+    /** What Agent Loft's file editor uses changed (a setting or the editor zoom); the payload is what `editor.readTypography` now answers. Needs no capability. */
     "editor.typography.changed": { fontFamily: string; cssFontFamily: string; fontSize: number; fontWeight: string; lineHeight: number; fontLigatures: boolean; wordWrap: "on" | "off"; minimap: boolean }
   }
   // </generated>

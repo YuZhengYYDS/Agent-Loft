@@ -50,9 +50,9 @@ asked to approve:
 - `declarative`: commands that run Agent Loft actions, shortcuts, VM recipes. Reviewed before they
   are enabled.
 - `sandboxed-ui`: panels and custom editors, in a sandboxed frame that talks to Agent Loft only
-  through `window.loft` (see [Frames](#frames-windoworca)) and can call only the host methods
+  through `window.loft` (see [Frames](#frames-windowloft)) and can call only the host methods
   whose surfaces list `panel` or `editor`.
-  Agent Loft's colors reach frame CSS as `--orca-background`, `--orca-foreground`, `--orca-primary`
+  Agent Loft's colors reach frame CSS as `--loft-background`, `--loft-foreground`, `--loft-primary`
   and the rest of its [frame variables](plugin-theme-tokens.md#frame-css-variables), so they never
   collide with a frame's own variables.
 - `trusted-worker`: `main` runs in a separate Node process and can call every host method its
@@ -427,7 +427,7 @@ hosts): a larger file shows "too large to open", and a larger edit is rejected w
 Past 16 MiB the tab notes that the file may take a moment. Agent Loft saves on its own save shortcut pressed
 inside the frame, never on a call alone.
 
-Theme changes do not reload the frame: the shell updates the `--orca-*` variables and the
+Theme changes do not reload the frame: the shell updates the `--loft-*` variables and the
 `light`/`dark` class on `<html>` in place and emits `theme`. Restyle from the variables, or
 listen with `loft.on('theme', …)`, to follow it.
 

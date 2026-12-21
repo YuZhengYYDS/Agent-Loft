@@ -19,14 +19,14 @@ export function managedAuthGateErrorMessage(gate: LoftManagedAuthGateState): str
     case 'policy-invalid':
       return `Agent Loft is locked because the device's organization policy is invalid (${gate.error ?? 'unknown error'}). Contact your IT administrator.`
     case 'org-switch-required':
-      return 'Switch to an organization approved for this device before using Agent Loft (`orca auth login`).'
+      return 'Switch to an organization approved for this device before using Agent Loft (`agent-loft auth login`).'
     case 'org-mismatch':
-      return 'Agent Loft is managed by your organization. Sign in with an account belonging to an approved organization (`orca auth login`).'
+      return 'Agent Loft is managed by your organization. Sign in with an account belonging to an approved organization (`agent-loft auth login`).'
     case 'offline-grace-expired':
-      return 'Your organization session needs to be refreshed online. Reconnect to the internet and sign in again (`orca auth login`).'
+      return 'Your organization session needs to be refreshed online. Reconnect to the internet and sign in again (`agent-loft auth login`).'
     case 'sign-in-required':
     case undefined:
-      return 'Sign in is required by your organization before using Agent Loft (`orca auth login`).'
+      return 'Sign in is required by your organization before using Agent Loft (`agent-loft auth login`).'
   }
 }
 

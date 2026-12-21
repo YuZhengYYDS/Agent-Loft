@@ -1,7 +1,7 @@
 export const ROOT_HELP_TEXT_PRIMARY = [
   'Agent Loft',
   '',
-  'Usage: orca <command> [options]',
+  'Usage: agent-loft <command> [options]',
   '',
   'Startup:',
   '  open                      Launch Agent Loft and wait for the runtime to be reachable',

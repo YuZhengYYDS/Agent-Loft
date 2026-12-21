@@ -84,12 +84,12 @@ export function pluginFrameSourceLocation(
   return lineNumber > 0 ? `${path}:${lineNumber}` : path
 }
 
-// After shortening, Agent Loft's own guest files read `__orca/…`; authors only need their own frames.
+// After shortening, Agent Loft's own guest files read `__loft/…`; authors only need their own frames.
 const LOFT_STACK_FRAME = new RegExp(`^\\s+at (?:.*\\()?${PLUGIN_FRAME_RESERVED_SEGMENT}/`)
 // `at Array.forEach (<anonymous>)`, `at new Promise (<anonymous>)`: engine frames with no source.
 const SOURCELESS_STACK_FRAME = /^\s+at (?:.*\((?:<anonymous>|native)\)|<anonymous>|native)\s*$/
 
-/** Drops stack lines inside Agent Loft's guest runtime (`__orca/agent-loft-runtime.mjs`) and the engine's. */
+/** Drops stack lines inside Agent Loft's guest runtime (`__loft/agent-loft-runtime.mjs`) and the engine's. */
 export function withoutLoftStackFrames(text: string): string {
   return text
     .split('\n')

@@ -14,7 +14,7 @@ import {
 } from './local-base-branch-sync-checks'
 
 /** Reflog message prefix of a base sync; <=1.7.x wrote LEGACY_BASE_SYNC_REFLOG_PREFIX. */
-export const BASE_SYNC_REFLOG_PREFIX = 'loft: sync '
+export const BASE_SYNC_REFLOG_PREFIX = 'agent-loft: sync '
 
 export type LocalBaseBranchSyncRequest = {
   localBranch: string
@@ -174,7 +174,7 @@ export async function undoLocalBaseBranchSync(
         'update-ref',
         '--no-deref',
         '-m',
-        `orca: undo sync of ${localBranch}, local commits stay on ${backupBranch}`,
+        `agent-loft: undo sync of ${localBranch}, local commits stay on ${backupBranch}`,
         fullRef,
         localOid,
         remoteOid

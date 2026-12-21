@@ -277,7 +277,7 @@ export class RuntimeLinearCommentCommands extends RuntimeLinearCreateCommands {
       `No Linear issue comment ${commentId} was found.`,
       {
         nextSteps: [
-          'Run `orca linear issue <id> --comments --json` and pass a comment `id` from it.'
+          'Run `agent-loft linear issue <id> --comments --json` and pass a comment `id` from it.'
         ]
       }
     )

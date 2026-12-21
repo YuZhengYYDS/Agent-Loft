@@ -10,7 +10,7 @@ import {
   NATIVE_CHAT_PASTED_TEXT_TOKEN,
   nativeChatPastedTextOperations as operations,
   nativeChatPastedTextId,
-  nativeChatPastedTextToken,
+  nativeChatTextHasPastedText,
   nativeChatPasteNotSavedNotice
 } from './native-chat-pasted-text-reference'
 
@@ -147,7 +147,7 @@ export function settleNativeChatPastedText(id: string, path?: string): boolean {
   operations.delete(id)
   const scopeKey = currentDraftScope(operation.scopeKey)
   const draft = readNativeChatComposerDraft(scopeKey)
-  const present = draft.text.includes(nativeChatPastedTextToken(id))
+  const present = nativeChatTextHasPastedText(draft.text, id)
   if (present && path) {
     updateNativeChatComposerDraft(
       scopeKey,

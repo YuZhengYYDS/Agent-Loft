@@ -12,14 +12,14 @@ import { PLUGIN_PARTITION_PREFIX } from '../../browser/loft-partition-names'
 export const PLUGIN_FRAME_SCHEME = 'agent-loft-plugin-frame'
 const PLUGIN_FRAME_PROTOCOL = `${PLUGIN_FRAME_SCHEME}:`
 export const PLUGIN_FRAME_PARTITION_PREFIX = PLUGIN_PARTITION_PREFIX
-/** `sendToHost` / `webview.send` channel carrying the `{orca:1, …}` envelopes. */
+/** `sendToHost` / `webview.send` channel carrying the `{loft:1, …}` envelopes. */
 export const PLUGIN_FRAME_IPC_CHANNEL = PLUGIN_FRAME_SCHEME
 /** Preload → host only: modifier chords from trusted keydowns, the one source of a guest save. */
 export const PLUGIN_FRAME_KEY_CHANNEL = `${PLUGIN_FRAME_SCHEME}-key`
 /** One-shot main-world handoff from the guest preload to Agent Loft's injected frame shell. */
-export const PLUGIN_FRAME_TRANSPORT_GLOBAL = '__orcaPluginFrameTransport'
+export const PLUGIN_FRAME_TRANSPORT_GLOBAL = '__loftPluginFrameTransport'
 /** One-shot main-world hook letting Agent Loft's declarative boot script post `ui.*` events. */
-export const PLUGIN_DECLARATIVE_POST_GLOBAL = '__orcaDeclarativePost'
+export const PLUGIN_DECLARATIVE_POST_GLOBAL = '__loftDeclarativePost'
 /** Loft-served files under the reserved prefix (plugin-frame-protocol.ts). */
 export const PLUGIN_DECLARATIVE_HOST_FILE = 'declarative-host.html'
 export const PLUGIN_DECLARATIVE_RUNTIME_FILE = 'agent-loft-runtime.mjs'

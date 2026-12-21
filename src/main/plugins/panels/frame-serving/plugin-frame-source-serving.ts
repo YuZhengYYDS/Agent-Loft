@@ -33,7 +33,7 @@ export function pluginAliasPathIn(
 }
 
 /** Marks the request for a `.ts` frame entry's module; the same path without it is its page. */
-export const PLUGIN_SOURCE_MODULE_QUERY = 'orca-module'
+export const PLUGIN_SOURCE_MODULE_QUERY = 'loft-module'
 
 /** The page Agent Loft serves for a `.tsx`/`.ts` frame entry: it only loads that entry as a module. */
 export function pluginSourceModuleDocumentBody(relativePath: string): string {

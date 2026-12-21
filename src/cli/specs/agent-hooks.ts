@@ -5,28 +5,28 @@ export const AGENT_HOOK_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['agent', 'hooks', 'prepare-codex'],
     summary: "Prepare a WSL pane's Agent Loft-managed Codex home before a shell launch",
-    usage: 'orca agent hooks prepare-codex',
+    usage: 'agent-loft agent hooks prepare-codex',
     allowedFlags: [...LOCAL_COMMAND_FLAGS]
   },
   {
     path: ['agent', 'hooks', 'status'],
     summary: 'Show whether Agent Loft-managed agent status hooks are enabled',
-    usage: 'orca agent hooks status [--json]',
+    usage: 'agent-loft agent hooks status [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS],
-    examples: ['orca agent hooks status', 'orca agent hooks status --json']
+    examples: ['agent-loft agent hooks status', 'agent-loft agent hooks status --json']
   },
   {
     path: ['agent', 'hooks', 'off'],
     summary: 'Disable Agent Loft-managed agent status hooks and remove local hook entries',
-    usage: 'orca agent hooks off [--json]',
+    usage: 'agent-loft agent hooks off [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS],
-    examples: ['orca agent hooks off']
+    examples: ['agent-loft agent hooks off']
   },
   {
     path: ['agent', 'hooks', 'on'],
     summary: 'Enable Agent Loft-managed agent status hooks',
-    usage: 'orca agent hooks on [--json]',
+    usage: 'agent-loft agent hooks on [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS],
-    examples: ['orca agent hooks on']
+    examples: ['agent-loft agent hooks on']
   }
 ]

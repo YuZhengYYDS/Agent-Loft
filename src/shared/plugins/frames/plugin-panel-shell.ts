@@ -33,7 +33,7 @@ export const PLUGIN_PANEL_CSP =
 /** Renderer fills theme/tokens before mounting srcdoc; main cannot know the active presentation values. */
 export const PANEL_SHELL_TOKENS_PLACEHOLDER = '/*__ORCA_PANEL_TOKENS__*/'
 export const PANEL_SHELL_COLOR_SCHEME_PLACEHOLDER = '__ORCA_COLOR_SCHEME__'
-const PANEL_SHELL_TOKENS_STYLE_ID = 'orca-design-tokens'
+const PANEL_SHELL_TOKENS_STYLE_ID = 'loft-design-tokens'
 
 export type PluginFrameSurface = 'panel' | 'editor'
 
@@ -97,7 +97,7 @@ function frameApiScript(surface: PluginFrameSurface, transport: FrameTransport):
       if (event.source === parent) receive(event.data)
     })
   }
-  function post(message) { send(Object.assign({ orca: C.protocol }, message)) }
+  function post(message) { send(Object.assign({ loft: C.protocol }, message)) }
   function failure(error) {
     var e = new Error(String(error && error.message || 'host call failed'))
     e.code = C.codes.indexOf(error && error.code) >= 0 ? error.code : 'action_failed'
@@ -166,7 +166,7 @@ function frameApiScript(surface: PluginFrameSurface, transport: FrameTransport):
     emit('theme', { colorScheme: theme.colorScheme })
   }
   function receive(m) {
-    if (!m || m.orca !== C.protocol) return
+    if (!m || m.loft !== C.protocol) return
     if (m.kind === 'res') {
       var settle = pending.get(m.id)
       if (settle) { pending.delete(m.id); settle(m) }

@@ -1,10 +1,12 @@
 import { posix } from 'node:path'
 import {
   BROWSER_EXTENSION_API_SCHEMES,
+  BROWSER_EXTENSION_LEGACY_WORKER_SHIM_FILE,
   BROWSER_EXTENSION_LEGACY_WORKER_WRAPPER_FILE,
   BROWSER_EXTENSION_ORIGINAL_WORKER_FILE,
   BROWSER_EXTENSION_WORKER_SHIM_FILE
 } from '../../../../shared/browser/extensions/browser-extension-worker-api'
+import { LEGACY_BROWSER_EXTENSION_WORKER_WRAPPER_HEADER } from '../../../../shared/legacy/orca-persisted-names'
 import { referencesParentDirectory } from './browser-extension-manifest'
 
 type Manifest = Record<string, unknown>
@@ -65,6 +67,7 @@ function withBrowserExtensionApiConnectSource(policy: string): string {
 
 const SHIM_URL = JSON.stringify(`/${BROWSER_EXTENSION_WORKER_SHIM_FILE}`)
 const MODULE_SHIM_IMPORT = `import ${SHIM_URL};`
+const LEGACY_MODULE_SHIM_IMPORT = `import ${JSON.stringify(`/${BROWSER_EXTENSION_LEGACY_WORKER_SHIM_FILE}`)};`
 const LEGACY_WRAPPER_PATTERN = `/\\/${BROWSER_EXTENSION_LEGACY_WORKER_WRAPPER_FILE.replaceAll('.', '\\.')}$/`
 /** Starts every classic wrapper, and tells a later run it from the extension's script: never change it. */
 const WRAPPER_HEADER = '// Written by Agent Loft:'
@@ -131,12 +134,14 @@ export function buildBrowserExtensionWorkerShimInjection(
 
 /** Whether a worker file is Agent Loft's classic wrapper rather than the extension's own script. */
 export function isBrowserExtensionWorkerWrapper(source: Buffer): boolean {
-  return source.subarray(0, WRAPPER_HEADER.length).toString('latin1') === WRAPPER_HEADER
+  return [WRAPPER_HEADER, LEGACY_BROWSER_EXTENSION_WORKER_WRAPPER_HEADER].some(
+    (header) => source.subarray(0, header.length).toString('latin1') === header
+  )
 }
 
 /**
  * A module worker with the shim import first, or null when it is already there (store folders are
- * prepared in place on every run). Why after a hashbang: it is only valid as the very first line.
+ * prepared in place on every run); a 1.7.x import of the old shim is swapped for the new one. Why after a hashbang: it is only valid as the very first line.
  */
 export function withBrowserExtensionModuleShimImport(source: Buffer): Buffer | null {
   let at = source.subarray(0, 3).equals(Buffer.from([0xef, 0xbb, 0xbf])) ? 3 : 0
@@ -153,6 +158,14 @@ export function withBrowserExtensionModuleShimImport(source: Buffer): Buffer | n
   }
   if (source.subarray(at, at + load.length).toString('latin1') === load) {
     return null
+  }
+  const legacy = LEGACY_MODULE_SHIM_IMPORT
+  if (source.subarray(at, at + legacy.length).toString('latin1') === legacy) {
+    return Buffer.concat([
+      source.subarray(0, at),
+      Buffer.from(load),
+      source.subarray(at + legacy.length)
+    ])
   }
   return Buffer.concat([source.subarray(0, at), Buffer.from(load), source.subarray(at)])
 }

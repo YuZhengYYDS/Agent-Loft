@@ -10,6 +10,7 @@ import type { StructuredAgentSessionTargetSelection } from '../../../../../share
 import { isAgentSessionProviderSwitchReleased } from '../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
 import { isStructuredAgentId } from '../../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import { NATIVE_CHAT_DRAFT_KEY_PREFIX } from '../../../../../shared/browser-storage/browser-storage-keys'
+import { nativeChatTextHasPastedText } from '../paste/native-chat-pasted-text-reference'
 
 export type NativeChatComposerDraftImage = {
   id: string
@@ -197,7 +198,7 @@ export function parseStoredNativeChatComposerDraft(
           /^[0-9a-f-]{36}$/.test(id) &&
           typeof path === 'string' &&
           path !== '' &&
-          text.includes(`[Pasted text](orca-paste:${id})`)
+          nativeChatTextHasPastedText(text, id)
             ? [[id, path]]
             : []
         )

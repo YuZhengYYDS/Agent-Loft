@@ -67,7 +67,7 @@ export type RowAgentIdentity = {
   authority?: number
 }
 
-/** What a row publishes as `orcaSessionId`: its id; null while a failed link may still succeed
+/** What a row publishes as `loftSessionId`: its id; null while a failed link may still succeed
  *  (Copy retries); nothing for a settled read-only miss, where Copy could never succeed. */
 export function publishedLoftSessionId(
   identity: RowAgentIdentity | undefined

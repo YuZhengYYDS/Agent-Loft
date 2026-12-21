@@ -95,7 +95,7 @@ export function saveComputerCliScreenshot<TResult>(
 
 const COMPUTER_SCREENSHOT_TEMP_DIR = {
   envVar: 'AGENT_LOFT_COMPUTER_SCREENSHOT_TMPDIR',
-  dirName: 'orca-computer-use'
+  dirName: 'agent-loft-computer-use'
 }
 
 export function formatListApps(result: ComputerListAppsResult): string {

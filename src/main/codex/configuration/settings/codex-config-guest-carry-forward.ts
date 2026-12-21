@@ -1,4 +1,5 @@
 import { join } from 'node:path'
+import { LEGACY_CODEX_GUEST_CARRY_FORWARD_MARKER } from '../../../../shared/legacy/orca-persisted-names'
 import { writeFileAtomicallyIfUnchanged } from '../../../filesystem/atomic-file-publication'
 import {
   writeCodexSettingsBaseline,
@@ -6,7 +7,8 @@ import {
   type CodexSettingsBaseline
 } from './config-settings-baseline'
 
-const CODEX_GUEST_CARRY_FORWARD_MARKER = '# orca: tab edit kept from before the update'
+// Only a 1.7.x build wrote this mark; it is stripped, never written.
+const CODEX_GUEST_CARRY_FORWARD_MARKER = LEGACY_CODEX_GUEST_CARRY_FORWARD_MARKER
 
 /**
  * Turn kept values back into ordinary pending tab edits: strip their marks from the managed copy,

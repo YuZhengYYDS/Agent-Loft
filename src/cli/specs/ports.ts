@@ -5,7 +5,7 @@ export const PORTS_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['ports'],
     summary: 'List the listening ports Agent Loft detected for a workspace',
-    usage: 'orca ports [--worktree <selector>] [--all] [--json]',
+    usage: 'agent-loft ports [--worktree <selector>] [--all] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'worktree', 'all'],
     notes: [
       'Defaults to the Agent Loft workspace that contains the current directory.',
@@ -14,10 +14,10 @@ export const PORTS_COMMAND_SPECS: CommandSpec[] = [
       'url is the address the dev server printed in an Agent Loft terminal; it is missing when Agent Loft did not see one.'
     ],
     examples: [
-      'orca ports',
-      'orca ports --worktree branch:feature/login --json',
-      'orca ports --all',
-      "orca ports --json | jq -r '.result.ports[0].advertisedUrl'"
+      'agent-loft ports',
+      'agent-loft ports --worktree branch:feature/login --json',
+      'agent-loft ports --all',
+      "agent-loft ports --json | jq -r '.result.ports[0].advertisedUrl'"
     ]
   }
 ]

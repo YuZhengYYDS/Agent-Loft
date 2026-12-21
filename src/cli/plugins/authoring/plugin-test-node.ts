@@ -13,7 +13,7 @@ export type PluginTestNode = {
   program: string
   /** Extra environment: Agent Loft's own runtime needs ELECTRON_RUN_AS_NODE to act as Node. */
   env: Record<string, string>
-  source: 'system' | 'orca'
+  source: 'system' | 'agent-loft'
   version: string
 }
 
@@ -70,7 +70,7 @@ export async function selectPluginTestNode(
   return {
     program: deps.execPath,
     env: deps.electron ? { ELECTRON_RUN_AS_NODE: '1' } : {},
-    source: 'orca',
+    source: 'agent-loft',
     version: deps.version
   }
 }

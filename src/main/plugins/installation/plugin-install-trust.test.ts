@@ -48,13 +48,14 @@ describe('plugin install trust', () => {
   const refused = (key: string): string =>
     `${key} uses a name reserved for official Agent Loft plugins; Agent Loft installs it only from its official catalog`
 
+  // Orca's repository is not an official catalog for Agent Loft: it uses the old plugin API.
   it.each<[string, PluginInstallSource, boolean]>([
     [
       'stablyai.orca-secrets',
       marketplace(official, 'git@github.com:stablyai/orca-secrets.git'),
-      true
+      false
     ],
-    ['openai.tools', marketplace(official, 'https://github.com/stablyai/tools.git'), true],
+    ['openai.tools', marketplace(official, 'https://github.com/stablyai/tools.git'), false],
     ['stablyai.orca-secrets', marketplace(official, 'https://github.com/attacker/x.git'), false],
     [
       'stablyai.orca-secrets',
@@ -76,9 +77,12 @@ describe('plugin install trust', () => {
     ],
     ['github.tools', { kind: 'git', url: 'https://github.com/acme/t.git', ref: '' }, false],
     ['acme.tools', { kind: 'git', url: 'https://github.com/acme/t.git', ref: '' }, true]
-  ])('accepts reserved %s only from the official catalog', (key, source, accepted) => {
-    expect(pluginInstallTrustError(key, source)).toBe(accepted ? null : refused(key))
-  })
+  ])(
+    'accepts reserved %s only from an official catalog, and none exists yet',
+    (key, source, accepted) => {
+      expect(pluginInstallTrustError(key, source)).toBe(accepted ? null : refused(key))
+    }
+  )
 
   it('rejects locally installed reserved identities before publication', async () => {
     const sourcePath = await tempRoot('loft-reserved-plugin-')

@@ -19,7 +19,7 @@ List each in `contributes.events` (`{ "on": "<event>" }`), with `main`, the `tru
 
 ## Frame events (`loft.on(event, handler)` in HTML panels and custom editors)
 
-- `theme: FrameTheme`: The `--orca-*` variables and the `light`/`dark` class on `<html>` already changed.
+- `theme: FrameTheme`: The `--loft-*` variables and the `light`/`dark` class on `<html>` already changed.
 - `'editor.document': EditorDocument`: Custom editors: a new document; `loft.document.onDidChange` is the usual way to listen.
 - `'editor.flush': undefined`: Custom editors: post pending edits before a save; Agent Loft waits for a returned promise.
 

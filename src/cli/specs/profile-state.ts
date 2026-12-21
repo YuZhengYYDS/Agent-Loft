@@ -5,7 +5,7 @@ export const PROFILE_STATE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['profile', 'state', 'exports'],
     summary: 'List retained SQLite backups and JSON exports for profile-state recovery',
-    usage: 'orca profile state exports [--profile-id <id>] [--json]',
+    usage: 'agent-loft profile state exports [--profile-id <id>] [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'profile-id']
   },
   {
@@ -14,7 +14,7 @@ export const PROFILE_STATE_COMMAND_SPECS: CommandSpec[] = [
     summary:
       'Repair damaged sections, restore a SQLite backup or retained JSON export, or keep the current JSON or SQLite profile',
     usage:
-      'orca profile state rollback (--repair | --backup <id> | --revision <revision> | --current-json | --current-sqlite | --latest-json) [--profile-id <id>] [--json]',
+      'agent-loft profile state rollback (--repair | --backup <id> | --revision <revision> | --current-json | --current-sqlite | --latest-json) [--profile-id <id>] [--json]',
     allowedFlags: [
       ...LOCAL_COMMAND_FLAGS,
       'repair',
@@ -36,13 +36,13 @@ export const PROFILE_STATE_COMMAND_SPECS: CommandSpec[] = [
       '--current-sqlite keeps the current SQLite state and discards JSON edits from an older build. The JSON is archived, then rewritten from SQLite.'
     ],
     examples: [
-      'orca profile state exports',
-      'orca profile state rollback --repair',
-      'orca profile state rollback --backup <id>',
-      'orca profile state rollback --revision 1',
-      'orca profile state rollback --latest-json',
-      'orca profile state rollback --current-json',
-      'orca profile state rollback --current-sqlite'
+      'agent-loft profile state exports',
+      'agent-loft profile state rollback --repair',
+      'agent-loft profile state rollback --backup <id>',
+      'agent-loft profile state rollback --revision 1',
+      'agent-loft profile state rollback --latest-json',
+      'agent-loft profile state rollback --current-json',
+      'agent-loft profile state rollback --current-sqlite'
     ]
   }
 ]
