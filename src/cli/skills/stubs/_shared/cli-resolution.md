@@ -10,14 +10,10 @@ Choose the executable once and reuse it for every later command:
   in sessions it starts when it knows their executable, such as WSL terminals and agent
   chats.
 - Otherwise, in a dev checkout whose session exposes `AGENT_LOFT_DEV_REPO_ROOT`, use `orca-dev`.
-- Otherwise, on Linux outside an Agent Loft-managed terminal, use `orca-ide`. Never run bare
-  `orca` there — outside Agent Loft's terminals it normally resolves to the
-  GNOME Orca screen reader (`/usr/bin/orca`) and starts speech on the user's machine.
 - Otherwise, use `agent-loft` if it is available on `PATH` (for example `command -v agent-loft`
   in POSIX shells, `Get-Command agent-loft -ErrorAction SilentlyContinue` in PowerShell, or
-  `where agent-loft` in cmd.exe). Only on SSH remotes and Windows, where the CLI may still be
-  installed under its former name, fall back to `orca` if `agent-loft` is not found. macOS has
-  no `orca` command: if `agent-loft` is missing there, report it and stop.
+  `where agent-loft` in cmd.exe). If `agent-loft` is missing, report it and stop; there is no
+  other command name to try.
 
 Below, `AGENT_LOFT` is a placeholder for the executable you resolved. Substitute it before
 running anything; do not create a shell variable or run `AGENT_LOFT` literally. This works the

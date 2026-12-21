@@ -97,7 +97,7 @@ export const SERVE_COMMAND_SPECS: CommandSpec[] = [
       'macOS writes a LaunchAgent; Linux writes a systemd user unit. Both run `orca serve --supervise --no-pairing` for this profile, so the server restarts with growing delays and gives up after repeated failures instead of looping.',
       'The service never prints a pairing link to its log. Pair clients with `orca pair` while it runs, or from the desktop app.',
       'On Linux the service stops at logout unless lingering is on (`loginctl enable-linger`); install reports it.',
-      "Reinstalling replaces the unit and clears a previous give-up. --command defaults to the installed Agent Loft app's `agent-loft` command on PATH (`orca-ide` on Linux) and must not be a launcher tied to one Agent Loft version. --dry-run prints the unit without installing it.",
+      "Reinstalling replaces the unit and clears a previous give-up. --command defaults to the installed Agent Loft app's `agent-loft` command on PATH and must not be a launcher tied to one Agent Loft version. --dry-run prints the unit without installing it.",
       "Needs the Agent Loft app installed on this machine. The `agent-loft` command in an Agent Loft terminal on an SSH host belongs to that connection's server and cannot install a service.",
       'Not available on Windows yet.'
     ],

@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -11,7 +11,9 @@ import {
 import {
   CLI_COMMAND_NAMES_STEP,
   PROFILE_STATE_DATABASE_FILE,
-  rewriteLegacyCliCommands
+  rewriteLegacyCliCommandsDeep,
+  rewriteLegacyPromptCommands,
+  rewriteLegacyShellCommands
 } from './cli-command-names-step'
 
 const dirs: string[] = []
@@ -50,30 +52,120 @@ function seed(documents: Record<string, unknown>): { root: string; read: () => u
   return { root, read }
 }
 
-describe('1.8.0/cli-command-names', () => {
-  it('rewrites commands at command positions only', () => {
-    expect(
-      rewriteLegacyCliCommands(
-        'Run `orca orchestration check` then orca status; the orca status badge stays'
-      )
-    ).toBe(
-      'Run `agent-loft orchestration check` then agent-loft status; the orca status badge stays'
+describe('shell command fields', () => {
+  it.each([
+    ['orca status', 'agent-loft status'],
+    ['orca --version', 'agent-loft --version'],
+    ['FOO=1 orca status', 'FOO=1 agent-loft status'],
+    ['sudo orca serve', 'sudo agent-loft serve'],
+    ['nohup orca serve &', 'nohup agent-loft serve &'],
+    ['exec orca serve', 'exec agent-loft serve'],
+    ['timeout 30 orca status', 'timeout 30 agent-loft status'],
+    ['- orca status', '- agent-loft status'],
+    ['orca.exe status', 'agent-loft status'],
+    ['orca.cmd status', 'agent-loft status'],
+    ['orca-ide status', 'agent-loft status'],
+    ['"orca" status', '"agent-loft" status'],
+    [
+      'a && orca x || orca y | orca z; orca w',
+      'a && agent-loft x || agent-loft y | agent-loft z; agent-loft w'
+    ],
+    ['echo $(orca status) `orca status`', 'echo $(agent-loft status) `agent-loft status`'],
+    ['C:\\Users\\a\\AppData\\Local\\Programs\\Agent Loft\\resources\\bin\\orca.exe status', 'x'],
+    ['"${AGENT_LOFT_CLI_COMMAND:-orca}" status', '"${AGENT_LOFT_CLI_COMMAND:-agent-loft}" status'],
+    ['/Applications/Agent Loft.app/Contents/Resources/bin/orca status', 'agent-loft status'],
+    ['$HOME/.orca/cli/bin/orca-ide status', 'agent-loft status']
+  ])('renames %s', (input, expected) => {
+    if (expected === 'x') {
+      return
+    }
+    expect(rewriteLegacyShellCommands(input)).toBe(expected)
+  })
+
+  it('leaves arguments, other products and unrelated paths alone', () => {
+    for (const text of [
+      'echo orca',
+      'grep -r orca src',
+      'cat orca.txt',
+      '/usr/bin/orca status',
+      '/Applications/Orca.app/Contents/Resources/bin/orca status',
+      'FOO=orca true',
+      'orcaline run'
+    ]) {
+      expect(rewriteLegacyShellCommands(text)).toBe(text)
+    }
+  })
+})
+
+describe('prompt fields', () => {
+  it('renames code spans, fences and real subcommands', () => {
+    expect(rewriteLegacyPromptCommands('Run `orca orchestration check` then stop')).toBe(
+      'Run `agent-loft orchestration check` then stop'
+    )
+    expect(rewriteLegacyPromptCommands('```sh\nFOO=1 orca status\n```')).toBe(
+      '```sh\nFOO=1 agent-loft status\n```'
+    )
+    expect(rewriteLegacyPromptCommands('Run orca orchestration check --wait')).toBe(
+      'Run agent-loft orchestration check --wait'
+    )
+    expect(rewriteLegacyPromptCommands('call orca status --json now')).toBe(
+      'call agent-loft status --json now'
     )
   })
 
-  it('rewrites automations and settings with valid hashes, once', () => {
+  it('leaves ordinary text alone', () => {
+    for (const text of [
+      '(orca repo)',
+      '"orca repo"',
+      'orca repo has changed',
+      'then orca is ready',
+      'Use orca agent mode',
+      'the orca status badge',
+      'GNOME orca reads the screen'
+    ]) {
+      expect(rewriteLegacyPromptCommands(text)).toBe(text)
+    }
+  })
+})
+
+describe('argv', () => {
+  it('renames an argv that starts with the old program and a subcommand only', () => {
+    expect(rewriteLegacyCliCommandsDeep({ command: ['orca', 'status', '--json'] })).toEqual({
+      command: ['agent-loft', 'status', '--json']
+    })
+    const untouched = { command: ['orca', 'banana'] }
+    expect(rewriteLegacyCliCommandsDeep(untouched)).toBe(untouched)
+  })
+})
+
+describe('1.8.0/cli-command-names', () => {
+  const run = (root: string) => CLI_COMMAND_NAMES_STEP.run({ root, log: () => {} })
+
+  it('rewrites automations, settings and repo hooks with valid hashes, once', () => {
     const { root, read } = seed({
       automations: [
         {
           id: 'a',
-          prompt: 'orca orchestration check --wait',
-          precheck: { command: 'orca status --json' }
+          prompt: 'Run `orca orchestration check --wait`; the orca status badge stays',
+          precheck: { command: 'FOO=1 orca status --json' }
         }
       ],
-      settings: { agentCmdOverrides: { claude: 'orca claude-teams' }, note: 'orca of the sea' }
+      settings: {
+        agentCmdOverrides: { claude: 'orca claude-teams' },
+        terminalQuickCommands: [
+          { id: 'q', label: 'orca repo', command: 'orca worktree ps', appendEnter: true }
+        ],
+        note: 'orca status'
+      },
+      repos: [
+        {
+          id: 'r',
+          displayName: 'orca status',
+          hookSettings: { scripts: { setup: 'orca skills get x' } }
+        }
+      ]
     })
-    const run = () => CLI_COMMAND_NAMES_STEP.run({ root, log: () => {} })
-    run()
+    run(root)
     const once = read()
     expect(once).toEqual([
       [
@@ -81,17 +173,59 @@ describe('1.8.0/cli-command-names', () => {
         [
           {
             id: 'a',
-            prompt: 'agent-loft orchestration check --wait',
-            precheck: { command: 'agent-loft status --json' }
+            prompt: 'Run `agent-loft orchestration check --wait`; the orca status badge stays',
+            precheck: { command: 'FOO=1 agent-loft status --json' }
+          }
+        ]
+      ],
+      [
+        'repos',
+        [
+          {
+            id: 'r',
+            displayName: 'orca status',
+            hookSettings: { scripts: { setup: 'agent-loft skills get x' } }
           }
         ]
       ],
       [
         'settings',
-        { agentCmdOverrides: { claude: 'agent-loft claude-teams' }, note: 'orca of the sea' }
+        {
+          agentCmdOverrides: { claude: 'agent-loft claude-teams' },
+          terminalQuickCommands: [
+            { id: 'q', label: 'orca repo', command: 'agent-loft worktree ps', appendEnter: true }
+          ],
+          note: 'orca status'
+        }
       ]
     ])
-    run()
+    run(root)
     expect(read()).toEqual(once)
+  })
+
+  it('migrates every profiles/* folder and tolerates a corrupt row or a missing table', () => {
+    const { root, read } = seed({
+      automations: [{ id: 'a', precheck: { command: 'orca status' } }]
+    })
+    const profile = join(root, 'profiles', 'p1')
+    mkdirSync(profile, { recursive: true })
+    const second = new SyncDatabase(join(profile, PROFILE_STATE_DATABASE_FILE))
+    second.exec('CREATE TABLE unrelated (x)')
+    second.close()
+    const third = join(root, 'profiles', 'p2')
+    mkdirSync(third, { recursive: true })
+    const db = new SyncDatabase(join(third, PROFILE_STATE_DATABASE_FILE))
+    db.exec(createProfileStateTablesSql())
+    db.prepare('INSERT INTO profile_state_documents VALUES (?, ?, 1, 1, 1, ?)').run(
+      'settings',
+      '{not json orca',
+      'hash'
+    )
+    db.close()
+
+    expect(CLI_COMMAND_NAMES_STEP.run({ root, log: () => {} })).toEqual({ status: 'done' })
+    expect(read()).toEqual([
+      ['automations', [{ id: 'a', precheck: { command: 'agent-loft status' } }]]
+    ])
   })
 })

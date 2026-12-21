@@ -168,7 +168,8 @@ async function verifyManagedDispatch() {
       const setup = preamble(target()).split('```powershell\n')[1].split('\n```')[0]
       assert.ok(preamble(target('ssh')).includes(setup))
       assert.ok(first.includes(';& $p orchestration brief --dispatch ' + id + '`'))
-      assert.match(first, /agent-loft.exe.*GetFileSystemEntries.*-band 1024/)
+      assert.match(first, /agent-loft.exe.*-band 1024/)
+      assert.ok(!first.includes('GetFileSystemEntries'))
       assert.ok(first.includes('$env:AGENT_LOFT_USER_DATA_PATH.Replace'))
       for (const key of ['AGENT_LOFT_USER_DATA_PATH', 'AGENT_LOFT_CLI_COMMAND']) {
         assert.ok(setup.includes("$env:" + key + ".Replace('/','\\')"))
@@ -185,6 +186,11 @@ async function verifyManagedDispatch() {
         assert.ok(parsed.ok && parsed.tokens.includes(first), shell)
       }
     }
+    // A pane that survived a 1.7.x handover still names orca.exe, which the server keeps as a forwarder.
+    setAppEnvironment({ ...host, getCliLauncherPath: () => win32.join(userDataDir, 'cli', 'bin', 'orca.exe') })
+    const old = pointer()
+    assert.match(old, /GetFileSystemEntries.*orca\.exe.*-band 1024/)
+    assert.equal(getLoftDispatchBriefPointerDispatchId(old), id)
     const primary = win32.join(userDataDir, 'cli', 'bin', 'agent-loft.exe')
     setAppEnvironment({ ...host, getCliLauncherPath: () => primary })
     assert.ok(!pointer().includes('orca.exe'))
@@ -323,7 +329,10 @@ async function verify() {
     { encoding: 'utf8' }
   )
   assert.equal(version.trim(), PRODUCT_VERSION)
-  assert.ok(!fs.existsSync(join(home, 'cli/bin/orca')))
+  assert.equal(
+    require('node:child_process').execFileSync(join(home, 'cli/bin/orca'), ['--version'], { encoding: 'utf8' }).trim(),
+    PRODUCT_VERSION
+  )
   const result = await selectServeRuntime({
     env: { AGENT_LOFT_SERVE_RUNTIME: 'orcad' },
     platform: 'darwin',

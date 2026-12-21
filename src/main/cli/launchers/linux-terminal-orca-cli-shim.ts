@@ -1,12 +1,4 @@
-import {
-  chmodSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  type Stats
-} from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, readFileSync, statSync, type Stats } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import {
   hasAppImagePathEnvironment,
@@ -32,7 +24,9 @@ import {
 } from '../../../shared/legacy/orca-persisted-names'
 import { quotePosixShellDoubleQuotedApostrophe } from '../../../shared/shell/launch/shell-argument-quoting'
 
-const SHIM_DIR_NAME = 'linux-orca-cli-shim'
+const SHIM_DIR_NAME = 'linux-agent-loft-cli-shim'
+// remove in 1.9.0: 1.7.x panes that survive a daemon handover still name files in this folder.
+const LEGACY_SHIM_DIR_NAME = 'linux-orca-cli-shim'
 
 export type LinuxTerminalLoftCliShimOptions = {
   userDataPath: string
@@ -187,21 +181,26 @@ const LEGACY_SHIM_NAMES = [LEGACY_CLI_COMMAND, LEGACY_IDE_CLI_COMMAND]
 
 function ensureShimForScript(userDataPath: string, script: string): string | null {
   const shimDir = join(userDataPath, SHIM_DIR_NAME)
-  const shimPath = join(shimDir, LINUX_CLI_COMMAND_NAME)
   try {
-    if (readShim(shimPath) !== script) {
-      mkdirSync(shimDir, { recursive: true })
-      // Bash reads scripts incrementally; an in-place rewrite can run a half-old, half-new shim.
-      writeFileAtomically(shimPath, script, { mode: 0o755 })
-    }
-    chmodSync(shimPath, 0o755)
-    for (const name of LEGACY_SHIM_NAMES) {
-      rmSync(join(shimDir, name), { force: true })
+    publishShim(join(shimDir, LINUX_CLI_COMMAND_NAME), script)
+    // Off the PATH of new terminals, so the old names resolve only through a 1.7.x pane's pinned path.
+    const legacyDir = join(userDataPath, LEGACY_SHIM_DIR_NAME)
+    for (const name of [LINUX_CLI_COMMAND_NAME, ...LEGACY_SHIM_NAMES]) {
+      publishShim(join(legacyDir, name), script)
     }
   } catch {
     return null
   }
   return shimDir
+}
+
+function publishShim(shimPath: string, script: string): void {
+  if (readShim(shimPath) !== script) {
+    mkdirSync(dirname(shimPath), { recursive: true })
+    // Bash reads scripts incrementally; an in-place rewrite can run a half-old, half-new shim.
+    writeFileAtomically(shimPath, script, { mode: 0o755 })
+  }
+  chmodSync(shimPath, 0o755)
 }
 
 function readShim(shimPath: string): string | null {

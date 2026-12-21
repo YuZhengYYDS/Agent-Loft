@@ -181,15 +181,19 @@ export function resolveRuntimeTerminalOrchestrationCliTarget(
     runtimeCliCommand: runtimeOrchestrationCliCommand()
   })
   const terminalAgent = pty.foregroundAgent ?? pty.launchAgent ?? pty.launchCommandAgent
+  // Why: a WSL pane cannot read the host's managed launcher path, so it stays on the plain setup.
+  const isWsl = !pty.connectionId && isWslOrchestrationTerminal(terminal)
   return {
     cliCommand,
     ...(pty.connectionId ||
-    (cliCommand === 'agent-loft' && hasAppEnvironment() && getAppEnvironment().getCliLauncherPath)
+    (!isWsl &&
+      cliCommand === 'agent-loft' &&
+      hasAppEnvironment() &&
+      getAppEnvironment().getCliLauncherPath)
       ? { managedTerminal: true }
       : {}),
     // Native means this host, not SSH or WSL.
-    runsOnNativeWindows:
-      process.platform === 'win32' && !pty.connectionId && !isWslOrchestrationTerminal(terminal),
+    runsOnNativeWindows: process.platform === 'win32' && !pty.connectionId && !isWsl,
     ...(terminalAgent
       ? { agent: terminalAgent, runsInAntigravity: terminalAgent === 'antigravity' }
       : {})

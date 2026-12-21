@@ -28,7 +28,7 @@ describe.skipIf(process.platform === 'win32').each(['darwin', 'linux'])(
       for (const file of [launcher, electron, metadata]) {
         mkdirSync(dirname(file), { recursive: true })
       }
-      copyFileSync(`resources/${platform}/bin/${name}`, launcher)
+      copyFileSync(`resources/${platform}/bin/${mac ? 'loft' : name}`, launcher)
       writeFileSync(electron, '#!/bin/sh\necho electron\n', { mode: 0o755 })
       writeFileSync(metadata, '{"version":"1.2.3"}\n')
       const custom = join(home, 'custom profile')

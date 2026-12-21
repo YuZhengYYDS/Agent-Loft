@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { ensureLinuxTerminalLoftCliShimDir } from './linux-terminal-orca-cli-shim'
 
@@ -23,10 +23,10 @@ function createShimFixture() {
   const resourcesPath = join(root, 'resources')
   mkdirSync(join(resourcesPath, 'bin'), { recursive: true })
   writeExecutable(join(resourcesPath, 'bin', 'agent-loft'), 'echo "cli $*"')
-  // An AppImage mount puts its Electron binary, also named agent-loft, on the inherited PATH.
+  // An AppImage mount puts its Electron binary, named orca-ide, on the inherited PATH.
   const appDir = join(root, 'appdir')
   mkdirSync(appDir)
-  writeExecutable(join(appDir, 'agent-loft'), 'echo gui; exit 133')
+  writeExecutable(join(appDir, 'orca-ide'), 'echo gui; exit 133')
 
   const options = { userDataPath: join(root, 'userData'), resourcesPath, appImagePath: null }
   const shimDir = ensureLinuxTerminalLoftCliShimDir(options)
@@ -39,9 +39,10 @@ function createShimFixture() {
 }
 
 describe.skipIf(process.platform === 'win32')('ensureLinuxTerminalLoftCliShimDir', () => {
-  it('routes agent-loft to the CLI ahead of a same-named GUI binary and republishes nothing', () => {
+  it('routes agent-loft to the CLI, leaves the GUI orca-ide alone and republishes nothing', () => {
     const { options, shimDir, run } = createShimFixture()
     expect(run('agent-loft claude-teams --x')).toBe('cli claude-teams --x\n')
+    expect(run('command -v orca-ide')).toMatch(/appdir\/orca-ide\n$/)
 
     const inode = () => statSync(join(shimDir, 'agent-loft')).ino
     const before = inode()
@@ -49,13 +50,14 @@ describe.skipIf(process.platform === 'win32')('ensureLinuxTerminalLoftCliShimDir
     expect(inode()).toBe(before)
   })
 
-  it('removes the shims 1.7.x left under the old names and restores a deleted shim dir', () => {
+  it('keeps the 1.7.x names as forwarders outside the new PATH folder and restores a deleted shim dir', () => {
     const { options, shimDir, run } = createShimFixture()
-    for (const old of ['orca', 'orca-ide']) {
-      writeExecutable(join(shimDir, old), 'echo older')
-    }
-    expect(ensureLinuxTerminalLoftCliShimDir(options)).toBe(shimDir)
+    const legacyDir = join(dirname(shimDir), 'linux-orca-cli-shim')
     expect(readdirSync(shimDir)).toEqual(['agent-loft'])
+    expect(readdirSync(legacyDir).sort()).toEqual(['agent-loft', 'orca', 'orca-ide'])
+    expect(execFileSync(join(legacyDir, 'orca'), ['x']).toString()).toBe(
+      execFileSync(join(shimDir, 'agent-loft'), ['x']).toString()
+    )
 
     rmSync(shimDir, { recursive: true })
     expect(ensureLinuxTerminalLoftCliShimDir(options)).toBe(shimDir)

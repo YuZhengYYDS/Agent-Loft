@@ -26,43 +26,112 @@ export const PROFILE_STATE_DATABASE_FILE = 'profile-state.db'
 
 const OLD_NAMES = [LEGACY_IDE_CLI_COMMAND, LEGACY_CLI_COMMAND].join('|')
 const SUBCOMMANDS = CLI_COMMAND_NAMES.join('|')
-// A command position: line start, a shell separator, an opening quote or backtick, or a verb that
-// introduces a command. A bare word in prose ("the orca status badge") never matches.
-const OLD_COMMAND = new RegExp(
-  String.raw`(^|[\n\r;&|(\`'"]|\$\(|\b(?:run|Run|use|Use|type|Type|call|Call|execute|try|Try|then|do)\s+)([ \t]*)(?:${OLD_NAMES})(?=\s+(?:${SUBCOMMANDS})(?![\w-]))`,
+// A path that names one of Agent Loft's own old launchers, never an upstream Orca install.
+const OWN_PATH_SEGMENT =
+  /(^|[\\/])(Agent Loft[^\\/]*|\.agent-loft|agent-loft|\.orca)([\\/]|$)|[\\/]orca[\\/](cli|appimage)/i
+// Words that take a command as their argument or lead into one.
+const WRAPPERS = String.raw`(?:sudo(?:[ \t]+-\S+)*|nohup|exec|env|command|time|nice(?:[ \t]+-n[ \t]*\d+)?|timeout(?:[ \t]+-\S+)*[ \t]+\d+\S*|then|do|else|!)`
+const ENV_ASSIGNMENT = String.raw`[A-Za-z_][A-Za-z0-9_]*=(?:"[^"]*"|'[^']*'|\S*)`
+// A command position: line start (with a list dash), a shell separator, a quote or `$(`.
+const SHELL_COMMAND = new RegExp(
+  String.raw`(^[ \t]*(?:[-*][ \t]+)?|[;&|({\`\n]|\$\()([ \t]*(?:(?:${ENV_ASSIGNMENT}|${WRAPPERS})[ \t]+)*)(["']?)((?:[A-Za-z]:)?(?:[^"'\`;&|()\n]*[\\/])?)(?:${OLD_NAMES})(?:\.exe|\.cmd)?(["']?)(?=[ \t]|$|[;&|)\`])`,
   'gm'
 )
 
-/** The text with every old command position naming agent-loft; unchanged text is returned as is. */
-export function rewriteLegacyCliCommands(text: string): string {
+function renameCommandWord(
+  match: string,
+  lead: string,
+  middle: string,
+  open: string,
+  path: string,
+  close: string
+): string {
+  if (path && !OWN_PATH_SEGMENT.test(path)) {
+    return match
+  }
+  return `${lead}${middle}${open}${LOFT_CLI_COMMAND_NAME}${close}`
+}
+
+/** Shell text with every old launcher at a command position renamed; other text is returned as is. */
+export function rewriteLegacyShellCommands(text: string): string {
   if (!text.includes(LEGACY_CLI_COMMAND)) {
     return text
   }
   return text
     .replaceAll(LEGACY_CLI_SHELL_LAUNCHER, LOFT_CLI_SHELL_LAUNCHER)
-    .replace(OLD_COMMAND, (_match, lead: string, space: string) => {
-      return `${lead}${space}${LOFT_CLI_COMMAND_NAME}`
-    })
+    .replace(SHELL_COMMAND, renameCommandWord)
 }
 
-/** The value with every string rewritten; the same object when nothing changed. */
-export function rewriteLegacyCliCommandsDeep(value: unknown): unknown {
+// Verbs of the 1.7.x CLI's two-level commands; a word after `orca <subcommand>` that is not one
+// of these (`orca repo has`, `orca agent mode`) is prose.
+const SECOND_LEVEL_VERBS =
+  'check|send|reply|ask|brief|task-update|worker-start|worker-show|worker-stop|list|ls|ps|create|show|run|runs|read|add|remove|edit|get|launch|open|update|comment|set|split|close|stop|wait|focus|rename|delete|cancel-run|trigger-options|info|install|start|status'
+const PROSE_COMMAND = new RegExp(
+  String.raw`(?<![\w./\\-])(?:${OLD_NAMES})(?=[ \t]+(?:${SUBCOMMANDS})[ \t]+(?:-{1,2}[A-Za-z<]|<|(?:${SECOND_LEVEL_VERBS})(?![\w-])))`,
+  'g'
+)
+const CODE_SPAN = /(```[^\n]*\n[\s\S]*?```|`[^`\n]+`)/g
+
+/** Prose with the old command renamed inside code spans and fences, and where a real subcommand follows. */
+export function rewriteLegacyPromptCommands(text: string): string {
+  if (!text.includes(LEGACY_CLI_COMMAND)) {
+    return text
+  }
+  return text
+    .split(CODE_SPAN)
+    .map((part, index) =>
+      index % 2 === 1 ? rewriteCodeSpan(part) : part.replace(PROSE_COMMAND, LOFT_CLI_COMMAND_NAME)
+    )
+    .join('')
+}
+
+function rewriteCodeSpan(span: string): string {
+  if (span.startsWith('```')) {
+    const lineEnd = span.indexOf('\n') + 1
+    const body = span.slice(lineEnd, -3)
+    return `${span.slice(0, lineEnd)}${rewriteLegacyShellCommands(body)}\`\`\``
+  }
+  return `\`${rewriteLegacyShellCommands(span.slice(1, -1))}\``
+}
+
+type Rewriter = (text: string) => string
+
+// Fields that hold a shell command line, and fields that hold prose an agent reads.
+const SHELL_KEYS = new Set(['command'])
+const SHELL_CONTAINER_KEYS = new Set(['agentCmdOverrides', 'scripts'])
+const PROSE_KEYS = new Set(['prompt'])
+
+/** The value with command fields rewritten; the same object when nothing changed. */
+export function rewriteLegacyCliCommandsDeep(
+  value: unknown,
+  mode: Rewriter | null = null,
+  key = ''
+): unknown {
   if (typeof value === 'string') {
-    return rewriteLegacyCliCommands(value)
+    const rewrite =
+      mode ??
+      (SHELL_KEYS.has(key)
+        ? rewriteLegacyShellCommands
+        : PROSE_KEYS.has(key)
+          ? rewriteLegacyPromptCommands
+          : null)
+    return rewrite ? rewrite(value) : value
   }
   if (Array.isArray(value)) {
-    // An argv: the program name alone, followed by a subcommand.
-    const argv = rewriteLegacyArgv(value)
-    const items = argv.map(rewriteLegacyCliCommandsDeep)
+    const argv = mode || SHELL_KEYS.has(key) ? rewriteLegacyArgv(value) : [...value]
+    // An argv's own words are never shell text.
+    const itemKey = mode ? key : ''
+    const items = argv.map((item) => rewriteLegacyCliCommandsDeep(item, mode, itemKey))
     return items.every((item, index) => item === value[index]) ? value : items
   }
   if (value !== null && typeof value === 'object') {
     let changed = false
     const next: Record<string, unknown> = {}
-    for (const [key, item] of Object.entries(value)) {
-      const rewritten = rewriteLegacyCliCommandsDeep(item)
+    for (const [childKey, item] of Object.entries(value)) {
+      const childMode = SHELL_CONTAINER_KEYS.has(key) ? rewriteLegacyShellCommands : mode
+      const rewritten = rewriteLegacyCliCommandsDeep(item, childMode, childKey)
       changed ||= rewritten !== item
-      next[key] = rewritten
+      next[childKey] = rewritten
     }
     return changed ? next : value
   }

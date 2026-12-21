@@ -108,8 +108,7 @@ export function planHostedAgentPrompt(
       cmdOverrides: {},
       agentArgs: null,
       platform: facts.platform ?? 'linux',
-      shell: facts.shell,
-      isRemote: true
+      shell: facts.shell
     },
     prompt,
     promptDelivery,

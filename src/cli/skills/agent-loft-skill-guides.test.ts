@@ -274,7 +274,7 @@ describe('Agent Loft bundled skill guides, host gate, and digests', () => {
       expect(skillFile).toContain('Otherwise, use `agent-loft` if it is available on `PATH`')
       expect(skillFile).toContain('command -v agent-loft')
       expect(skillFile).toContain('Get-Command agent-loft')
-      expect(skillFile).toContain('fall back to `orca`')
+      expect(skillFile).not.toContain('orca-ide')
       expect(skillFile).toContain('AGENT_LOFT skills get')
     }
   })

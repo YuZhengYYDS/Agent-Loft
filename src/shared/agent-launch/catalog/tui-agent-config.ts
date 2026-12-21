@@ -31,7 +31,7 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
   },
   'claude-agent-teams': {
     // This launch mode uses Agent Loft’s CLI wrapper rather than a separate agent binary.
-    detectCmd: LOFT_CLI_COMMAND_NAME,
+    detectCmd: 'agent-loft',
     detectCmdAliases: ['orca-dev'],
     // Agent Loft’s always-present shim alone must not report installed Agent Teams without Claude.
     detectRequiredCommands: ['claude'],

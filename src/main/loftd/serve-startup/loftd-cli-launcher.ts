@@ -51,19 +51,16 @@ export async function prepareLoftdCliLauncher(): Promise<void> {
     aotRuntime ? 'bun-aot' : isBunCompiledExecutable() ? 'bun-compiled' : 'node'
   )
   await mkdir(binDir, { recursive: true })
-  const path = join(binDir, LOFT_CLI_COMMAND_NAME)
-  const current = await readFile(path, 'utf8').catch(() => null)
-  if (current !== script) {
-    writeFileAtomically(path, script, { mode: 0o700 })
+  // remove in 1.9.0: panes that outlive a 1.7.x daemon handover still run these old names.
+  for (const name of [LOFT_CLI_COMMAND_NAME, LEGACY_CLI_COMMAND, LEGACY_IDE_CLI_COMMAND]) {
+    const path = join(binDir, name)
+    const current = await readFile(path, 'utf8').catch(() => null)
+    if (current !== script) {
+      writeFileAtomically(path, script, { mode: 0o700 })
+    }
+    await chmod(path, 0o700)
   }
-  await chmod(path, 0o700)
-  // Launchers 1.7.x wrote into this folder.
-  await Promise.all(
-    [LEGACY_CLI_COMMAND, LEGACY_IDE_CLI_COMMAND].map((name) =>
-      rm(join(binDir, name), { force: true }).catch(() => {})
-    )
-  )
-  launcherPath = path
+  launcherPath = join(binDir, LOFT_CLI_COMMAND_NAME)
 }
 
 export function buildWindowsCliLauncherConfig(
@@ -98,13 +95,16 @@ async function prepareWindowsLauncher(
   await mkdir(binDir, { recursive: true })
   await removeRetiredLaunchers(binDir)
   const binary = await readFile(source)
-  if (!(await nodeFileContentsEqual(path, binary).catch(() => false))) {
-    try {
-      writeFileAtomically(path, binary)
-    } catch {
-      // Windows locks running images against overwrite but allows retirement by rename.
-      await rename(path, `${path}.${randomUUID()}${RETIRED_LAUNCHER_SUFFIX}`)
-      writeFileAtomically(path, binary)
+  // remove in 1.9.0: panes that outlive a 1.7.x daemon handover still run the old name.
+  for (const target of [path, join(binDir, `${LEGACY_CLI_COMMAND}.exe`)]) {
+    if (!(await nodeFileContentsEqual(target, binary).catch(() => false))) {
+      try {
+        writeFileAtomically(target, binary)
+      } catch {
+        // Windows locks running images against overwrite but allows retirement by rename.
+        await rename(target, `${target}.${randomUUID()}${RETIRED_LAUNCHER_SUFFIX}`)
+        writeFileAtomically(target, binary)
+      }
     }
   }
   const configPath = join(binDir, LOFTD_WINDOWS_CLI_LAUNCHER_CONFIG_FILENAME)
@@ -122,12 +122,13 @@ async function prepareWindowsLauncher(
 
 async function removeRetiredLaunchers(binDir: string): Promise<void> {
   const names = await readdir(binDir).catch(() => [])
-  await rm(join(binDir, `${LEGACY_CLI_COMMAND}.exe`), { force: true }).catch(() => {})
+  const prefixes = [`${LEGACY_CLI_COMMAND}.exe.`, `${LOFT_CLI_COMMAND_NAME}.exe.`]
   await Promise.all(
     names
       .filter(
         (name) =>
-          name.startsWith(`${LEGACY_CLI_COMMAND}.exe.`) && name.endsWith(RETIRED_LAUNCHER_SUFFIX)
+          prefixes.some((prefix) => name.startsWith(prefix)) &&
+          name.endsWith(RETIRED_LAUNCHER_SUFFIX)
       )
       // Running retired images remain until a later cleanup.
       .map((name) => rm(join(binDir, name), { force: true }).catch(() => {}))
