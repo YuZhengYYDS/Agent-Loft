@@ -1,6 +1,8 @@
-import { expect, it, vi } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { BUNDLE_ID } from '../../../shared/loft-build'
 import { ensureMacPressAndHoldDefault, type PressAndHoldHost } from './macos-press-and-hold-default'
+
+afterEach(() => vi.unstubAllEnvs())
 
 it('leaves the macOS preference and first-run decision untouched for an E2E profile', () => {
   const unexpectedAccess = (): never => {
@@ -8,22 +10,19 @@ it('leaves the macOS preference and first-run decision untouched for an E2E prof
   }
   const host: PressAndHoldHost = {
     platform: 'darwin',
-    resolveBundleIdentifier: () => BUNDLE_ID,
-    readRecord: () => null,
+    resolveBundleIdentifier: unexpectedAccess,
+    readRecord: unexpectedAccess,
     writeRecord: unexpectedAccess,
     readDomainPreference: unexpectedAccess,
     writeDomainPreference: unexpectedAccess,
-    now: () => ''
+    now: unexpectedAccess
   }
   vi.stubEnv('AGENT_LOFT_E2E_USER_DATA_DIR', 'isolated-profile')
-  try {
-    expect(ensureMacPressAndHoldDefault(host)).toBe('skipped-e2e')
-  } finally {
-    vi.unstubAllEnvs()
-  }
+  expect(ensureMacPressAndHoldDefault(host)).toBe('skipped-e2e')
 })
 
 it('rechecks a migrated decision without ever writing the old domain or overriding a user', () => {
+  vi.stubEnv('AGENT_LOFT_E2E_USER_DATA_DIR', undefined)
   const writeDomainPreference = vi.fn(() => true)
   const host: PressAndHoldHost = {
     platform: 'darwin',
