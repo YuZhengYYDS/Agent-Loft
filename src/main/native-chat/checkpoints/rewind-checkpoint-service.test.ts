@@ -182,7 +182,7 @@ describe('RewindCheckpointService', () => {
     expect(await git(repo, ['branch', '--show-current'])).toBe('main')
   })
 
-  it('restores a checkpoint whose ref and row 1.7.x wrote under the old prefix', async () => {
+  it('restores a checkpoint whose ref and row sit under the loft prefix', async () => {
     const repo = await createRepo()
     const { storage } = createSqliteStorage()
     const service = new RewindCheckpointService(storage, silentLogger)
@@ -200,13 +200,13 @@ describe('RewindCheckpointService', () => {
       wslDistro: null
     })
     for (const row of await storage.read({ kind: 'list-session', sessionId: 'sess-old' })) {
-      const legacyRef = row.checkpointRef.replace(
-        'refs/loft/checkpoints',
-        LEGACY_CHECKPOINT_REFS_PREFIX
+      const loftRef = row.checkpointRef.replace(
+        LEGACY_CHECKPOINT_REFS_PREFIX,
+        'refs/loft/checkpoints'
       )
-      await git(repo, ['update-ref', legacyRef, await git(repo, ['rev-parse', row.checkpointRef])])
+      await git(repo, ['update-ref', loftRef, await git(repo, ['rev-parse', row.checkpointRef])])
       await git(repo, ['update-ref', '-d', row.checkpointRef])
-      await storage.write({ kind: 'upsert', row: { ...row, checkpointRef: legacyRef } })
+      await storage.write({ kind: 'upsert', row: { ...row, checkpointRef: loftRef } })
     }
 
     const restored = await service.restoreForRewind({
