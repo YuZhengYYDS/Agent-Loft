@@ -1,3 +1,5 @@
+import { posix } from 'node:path'
+import { parseWslUncPath } from '../../shared/file-access/wsl-paths'
 import { LEGACY_WSL_DATA_DIR } from '../../shared/legacy/orca-persisted-names'
 import { LOFT_MOVED_FROM_LEGACY_DIR, LOFT_WSL_DATA_DIR } from '../../shared/loft-persisted-names'
 import { quotePosixShell } from '../../shared/shell/launch/shell-argument-quoting'
@@ -9,14 +11,23 @@ export const WSL_DATA_DIR_STEP_ID = '1.8.0/wsl-data-dir'
 const RESULT_PREFIX = 'loft-wsl-data-dir:'
 
 export type WslDataDirMoveOutcome =
-  | { state: 'moved' }
+  /** `home` is the guest `$HOME` whose folder moved; only saved paths under it follow. */
+  | { state: 'moved'; home: string }
   | { state: 'absent' }
   | { state: 'deferred'; pids: number[] }
+  /** The old name is a symlink: what it points at is the user's, so nothing moves. */
+  | { state: 'refused' }
+  /** Another pass holds the guest lock. */
+  | { state: 'busy' }
+  /** The folder could not move (permissions, a mount point); saved paths stay. */
+  | { state: 'failed' }
 
 /**
  * Moves `~/.local/share/orca` to `~/.local/share/agent-loft` in one guest and leaves a notice file.
  * Waits while any process names the old folder in its environment (CODEX_HOME, CLAUDE_CONFIG_DIR,
- * the Claude profile pointer) or has its cwd or an open file in it. Reruns finish a crashed move.
+ * the Claude profile pointer) or has its cwd or an open file in it; a process that starts during
+ * the rename puts the folder back. Reports `moved` only once the new folder exists and the old
+ * name is the notice. Reruns finish a crashed move.
  */
 export function wslDataDirMoveScript(): string {
   const oldPattern = LEGACY_WSL_DATA_DIR.replace(/[.]/g, '\\.')
@@ -27,30 +38,44 @@ export function wslDataDirMoveScript(): string {
     `say() { printf '${RESULT_PREFIX}%s\\n' "$1"; }`,
     'notice() {',
     '  [ -e "$old" ] || [ -L "$old" ] && return 0',
-    `  printf '%s' ${quotePosixShell(hostFolderMovedNotice(`~/${LOFT_WSL_DATA_DIR}`))} > "$old.notice.$$"`,
-    '  mv -f "$old.notice.$$" "$old"',
+    `  printf '%s' ${quotePosixShell(hostFolderMovedNotice(`~/${LOFT_WSL_DATA_DIR}`))} > "$old.notice.$$" &&`,
+    '    mv -f "$old.notice.$$" "$old"',
     '}',
-    'if [ -L "$old" ] || [ ! -d "$old" ]; then',
-    '  if [ -d "$new" ]; then notice; say moved; else say absent; fi',
+    // The Claude profile pointers name a profile home; they follow the folder.
+    'repoint() {',
+    '  for f in "$new"/claude-profiles/selected-wsl-*; do',
+    '    [ -f "$f" ] && [ ! -L "$f" ] || continue',
+    '    h=$(cat "$f")',
+    '    case "$h" in "$old"|"$old"/*) printf \'%s\' "$new${h#"$old"}" > "$f.$$" && mv -f "$f.$$" "$f" ;; esac',
+    '  done',
+    '}',
+    'finish() {',
+    '  if [ -d "$new" ] && [ ! -L "$new" ] && [ -f "$old" ] && [ ! -L "$old" ]; then',
+    '    repoint; say "moved ${HOME%/}"',
+    '  else say failed; fi',
+    '}',
+    // One scan: no fork per process or open file.
+    'users_of() {',
+    '  if [ -d /proc/self/fd ]; then',
+    `    { grep -lsEz -- '${oldPattern}(/|:|$)' /proc/[0-9]*/environ`,
+    '      find /proc/[0-9]*/cwd /proc/[0-9]*/fd/ -maxdepth 1 \\( -lname "$1" -o -lname "$1/*" \\) 2>/dev/null',
+    "    } | sed -n 's#^/proc/\\([0-9]*\\)/.*#\\1#p' | sort -un | while read -r pid; do",
+    '      [ "$pid" = "$$" ] || printf \' %s\' "$pid"; done',
+    '  else',
+    // No /proc (a macOS sandbox host, which hides environments): open files and cwds only.
+    '    lsof -t +D "$1" 2>/dev/null | sort -u | while read -r pid; do [ "$pid" = "$$" ] || printf \' %s\' "$pid"; done',
+    '  fi',
+    '}',
+    'if [ -L "$old" ]; then say refused; exit 0; fi',
+    'mkdir -p "${new%/*}" || { say failed; exit 0; }',
+    'if command -v flock >/dev/null 2>&1; then',
+    '  exec 9>"${new%/*}/.agent-loft-data-dir-move.lock" && flock -n 9 || { say busy; exit 0; }',
+    'fi',
+    'if [ ! -d "$old" ]; then',
+    '  if [ -d "$new" ]; then notice; finish; else say absent; fi',
     '  exit 0',
     'fi',
-    'users=""',
-    'if [ -d /proc/self/fd ]; then',
-    '  for p in /proc/[0-9]*; do',
-    '    pid=${p#/proc/}',
-    '    [ "$pid" = "$$" ] && continue',
-    `    if tr '\\000' '\\n' < "$p/environ" 2>/dev/null | grep -Eq '${oldPattern}(/|:|$)'; then users="$users $pid"; continue; fi`,
-    '    cwd=$(readlink "$p/cwd" 2>/dev/null || true)',
-    '    case "$cwd" in "$old"|"$old"/*) users="$users $pid"; continue ;; esac',
-    '    for fd in "$p"/fd/*; do',
-    '      target=$(readlink "$fd" 2>/dev/null || true)',
-    '      case "$target" in "$old"|"$old"/*) users="$users $pid"; continue 2 ;; esac',
-    '    done',
-    '  done',
-    'else',
-    // No /proc (a macOS sandbox host, which hides environments): open files and cwds only.
-    '  users=$(lsof -t +D "$old" 2>/dev/null | sort -u | while read -r pid; do [ "$pid" = "$$" ] || printf \' %s\' "$pid"; done)',
-    'fi',
+    'users=$(users_of "$old")',
     'if [ -n "$users" ]; then say "deferred$users"; exit 0; fi',
     'merge() {',
     '  for entry in "$1"/* "$1"/.[!.]* "$1"/..?*; do',
@@ -62,29 +87,37 @@ export function wslDataDirMoveScript(): string {
     '  done',
     '  rmdir "$1" 2>/dev/null || true',
     '}',
-    'mkdir -p "${new%/*}"',
-    'if [ ! -e "$new" ] && [ ! -L "$new" ]; then mv "$old" "$new"; fi',
-    'if [ -d "$old" ] && [ ! -L "$old" ]; then',
+    'if [ ! -e "$new" ] && [ ! -L "$new" ]; then',
+    '  if mv "$old" "$new" 2>/dev/null; then',
+    '    late=$(users_of "$new")',
+    '    if [ -n "$late" ]; then mv "$new" "$old"; say "deferred$late"; exit 0; fi',
+    '  fi',
+    'fi',
+    'if [ -d "$old" ] && [ ! -L "$old" ] && [ -d "$new" ] && [ ! -L "$new" ]; then',
     '  merge "$old" "$new"',
     // What both held stays readable beside the new folder; the old name becomes the notice.
     '  if [ -d "$old" ]; then',
     `    kept="$new/${LOFT_MOVED_FROM_LEGACY_DIR}/$(date -u +%Y%m%dT%H%M%SZ)-$$"`,
-    '    mkdir -p "$kept" && mv "$old" "$kept/"',
+    '    mkdir -p "$kept" && mv "$old" "$kept/" 2>/dev/null',
     '  fi',
     'fi',
     'notice',
-    'say moved'
+    'finish'
   ].join('\n')
 }
 
 export function parseWslDataDirMoveOutput(stdout: string): WslDataDirMoveOutcome | null {
   const line = stdout.split(/\r?\n/u).findLast((entry) => entry.startsWith(RESULT_PREFIX))
-  const result = line?.slice(RESULT_PREFIX.length).trim()
-  if (result === 'moved' || result === 'absent') {
-    return { state: result }
+  const result = line?.slice(RESULT_PREFIX.length)
+  if (result?.startsWith('moved /')) {
+    return { state: 'moved', home: result.slice('moved '.length) }
   }
-  if (result?.startsWith('deferred')) {
-    const pids = result
+  const word = result?.trim()
+  if (word === 'absent' || word === 'refused' || word === 'busy' || word === 'failed') {
+    return { state: word }
+  }
+  if (word?.startsWith('deferred')) {
+    const pids = word
       .slice('deferred'.length)
       .trim()
       .split(/\s+/u)
@@ -110,15 +143,35 @@ const PATH_FIELDS = [
   'wslLinuxAuthPath'
 ] as const
 
-/** The account with its paths in `distro` moved to the 1.8.0 folder; the same object when none were. */
-export function withMovedWslDataDirPaths<T extends WslAccountPaths>(account: T, distro: string): T {
-  if (account.wslDistro !== distro) {
+/** The Linux form of a saved guest path (Linux or `\\wsl$` UNC), or null. */
+function guestLinuxPath(path: string): string | null {
+  return path.startsWith('/') ? path : (parseWslUncPath(path)?.linuxPath ?? null)
+}
+
+/**
+ * The account with its paths in `distro` moved to the 1.8.0 folder; the same object when none were.
+ * With `home`, only paths under that guest home's 1.7.x folder move.
+ */
+export function withMovedWslDataDirPaths<T extends WslAccountPaths>(
+  account: T,
+  distro: string,
+  home?: string
+): T {
+  if (account.wslDistro?.trim().toLowerCase() !== distro.trim().toLowerCase()) {
     return account
   }
+  const legacyRoot = home === undefined ? null : posix.join(home, LEGACY_WSL_DATA_DIR)
   let next = account
   for (const field of PATH_FIELDS) {
     const value = account[field]
-    const moved = typeof value === 'string' ? movedWslDataDirPath(value) : null
+    if (typeof value !== 'string') {
+      continue
+    }
+    const linux = legacyRoot === null ? null : guestLinuxPath(value)
+    if (legacyRoot !== null && !(linux === legacyRoot || linux?.startsWith(`${legacyRoot}/`))) {
+      continue
+    }
+    const moved = movedWslDataDirPath(value)
     if (moved !== null) {
       next = { ...next, [field]: moved }
     }

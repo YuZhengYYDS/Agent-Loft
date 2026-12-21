@@ -1,11 +1,13 @@
 import { spawn, spawnSync } from 'node:child_process'
 import {
+  chmodSync,
   lstatSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
   rmSync,
+  symlinkSync,
   writeFileSync
 } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -16,10 +18,15 @@ import { LOFT_WSL_DATA_DIR } from '../../shared/loft-persisted-names'
 import { movedWslDataDirPath } from './wsl-data-dir-names'
 import { moveWslDataDirs, type RunGuestScript } from './wsl-data-dir-move'
 import { parseWslDataDirMoveOutput, wslDataDirMoveScript } from './wsl-data-dir-steps'
+import { waitForWslDataDirMove } from './wsl-data-dir-move-hold'
 
 const homes: string[] = []
 const children: { kill(): void }[] = []
+const locked: string[] = []
 afterEach(() => {
+  for (const dir of locked.splice(0)) {
+    chmodSync(dir, 0o755)
+  }
   for (const child of children.splice(0)) {
     child.kill()
   }
@@ -83,7 +90,7 @@ describe('1.8.0/wsl-data-dir', () => {
     write(join(next, 'codex-accounts', 'fresh', 'home', 'auth.json'), '{"f":1}')
     write(join(next, 'bridge.ps1'), 'new')
     write(join(old, 'bridge.ps1'), 'old')
-    const linux = (dir: string, id: string) => `/home/u/${dir}/codex-accounts/${id}/home`
+    const linux = (dir: string, id: string) => `${home}/${dir}/codex-accounts/${id}/home`
     const accounts = store({
       codex: [
         { id: 'acct', wslDistro: 'Ubuntu', wslLinuxHomePath: linux(LEGACY_WSL_DATA_DIR, 'acct') },
@@ -93,7 +100,7 @@ describe('1.8.0/wsl-data-dir', () => {
         {
           id: 'cl',
           wslDistro: 'Ubuntu',
-          wslLinuxAuthPath: `/home/u/${LEGACY_WSL_DATA_DIR}/claude-profiles/cl/home`
+          wslLinuxAuthPath: `${home}/${LEGACY_WSL_DATA_DIR}/claude-profiles/cl/home`
         }
       ]
     })
@@ -114,7 +121,7 @@ describe('1.8.0/wsl-data-dir', () => {
     session.kill()
     await new Promise((resolve) => session.once('exit', resolve))
     const moved = await moveWslDataDirs(accounts, runIn(home), () => {})
-    expect(moved.get('Ubuntu')).toEqual({ state: 'moved' })
+    expect(moved.get('Ubuntu')).toEqual({ state: 'moved', home })
     expect(readFileSync(old, 'utf8')).toContain(`~/${LOFT_WSL_DATA_DIR}`)
     expect(readFileSync(join(next, 'codex-accounts', 'acct', 'home', 'auth.json'), 'utf8')).toBe(
       '{"a":1}'
@@ -131,13 +138,13 @@ describe('1.8.0/wsl-data-dir', () => {
       { id: 'host', wslDistro: null, managedHomePath: '/Users/u/.agent-loft/codex/home' }
     ])
     expect(accounts.state.claudeManagedAccounts[0]).toMatchObject({
-      wslLinuxAuthPath: `/home/u/${LOFT_WSL_DATA_DIR}/claude-profiles/cl/home`
+      wslLinuxAuthPath: `${home}/${LOFT_WSL_DATA_DIR}/claude-profiles/cl/home`
     })
     // Nothing left to move: no saved path is old, and the guest script reports moved again.
     expect((await moveWslDataDirs(accounts, runIn(home), () => {})).size).toBe(0)
     expect(
       parseWslDataDirMoveOutput((await runIn(home)('Ubuntu', wslDataDirMoveScript())).stdout)
-    ).toEqual({ state: 'moved' })
+    ).toEqual({ state: 'moved', home })
   })
 
   it('finishes a move that crashed after the rename: the notice is written and paths follow', async () => {
@@ -148,17 +155,101 @@ describe('1.8.0/wsl-data-dir', () => {
         {
           id: 'a',
           wslDistro: 'D',
-          wslLinuxHomePath: `/h/${LEGACY_WSL_DATA_DIR}/codex-accounts/a/home`
+          wslLinuxHomePath: `${home}/${LEGACY_WSL_DATA_DIR}/codex-accounts/a/home`
         }
       ],
       claude: []
     })
     expect((await moveWslDataDirs(accounts, runIn(home), () => {})).get('D')).toEqual({
-      state: 'moved'
+      state: 'moved',
+      home
     })
     expect(lstatSync(join(home, LEGACY_WSL_DATA_DIR)).isFile()).toBe(true)
     expect(accounts.state.codexManagedAccounts[0]).toMatchObject({
-      wslLinuxHomePath: `/h/${LOFT_WSL_DATA_DIR}/codex-accounts/a/home`
+      wslLinuxHomePath: `${home}/${LOFT_WSL_DATA_DIR}/codex-accounts/a/home`
     })
+  })
+
+  it('reports failed, and keeps every saved path, when the folder cannot move', async () => {
+    const home = guestHome()
+    const share = join(home, LEGACY_WSL_DATA_DIR, '..')
+    write(join(home, LEGACY_WSL_DATA_DIR, 'codex-accounts', 'a', 'home', 'auth.json'), '{}')
+    const saved = `${home}/${LEGACY_WSL_DATA_DIR}/codex-accounts/a/home`
+    const accounts = store({
+      codex: [{ id: 'a', wslDistro: 'D', wslLinuxHomePath: saved }],
+      claude: []
+    })
+    chmodSync(share, 0o555)
+    locked.push(share)
+    expect((await moveWslDataDirs(accounts, runIn(home), () => {})).get('D')).toEqual({
+      state: 'failed'
+    })
+    expect(lstatSync(join(home, LEGACY_WSL_DATA_DIR)).isDirectory()).toBe(true)
+    expect(accounts.state.codexManagedAccounts[0]).toMatchObject({ wslLinuxHomePath: saved })
+  })
+
+  it('refuses a symlinked old folder and rewrites only paths under the home that moved', async () => {
+    const home = guestHome()
+    const elsewhere = join(home, 'elsewhere')
+    mkdirSync(join(home, LOFT_WSL_DATA_DIR), { recursive: true })
+    mkdirSync(elsewhere)
+    symlinkSync(elsewhere, join(home, LEGACY_WSL_DATA_DIR))
+    const saved = `${home}/${LEGACY_WSL_DATA_DIR}/codex-accounts/a/home`
+    const accounts = store({
+      codex: [{ id: 'a', wslDistro: 'D', wslLinuxHomePath: saved }],
+      claude: []
+    })
+    expect((await moveWslDataDirs(accounts, runIn(home), () => {})).get('D')).toEqual({
+      state: 'refused'
+    })
+    expect(lstatSync(join(home, LEGACY_WSL_DATA_DIR)).isSymbolicLink()).toBe(true)
+    expect(accounts.state.codexManagedAccounts[0]).toMatchObject({ wslLinuxHomePath: saved })
+
+    const other = guestHome()
+    write(join(other, LEGACY_WSL_DATA_DIR, 'codex-accounts', 'b', 'home', 'auth.json'), '{}')
+    const outside = `/somewhere/else/${LEGACY_WSL_DATA_DIR}/codex-accounts/b/home`
+    const both = store({
+      codex: [
+        {
+          id: 'b',
+          wslDistro: 'D',
+          wslLinuxHomePath: `${other}/${LEGACY_WSL_DATA_DIR}/codex-accounts/b/home`
+        },
+        { id: 'c', wslDistro: 'd', wslLinuxHomePath: outside }
+      ],
+      claude: []
+    })
+    expect((await moveWslDataDirs(both, runIn(other), () => {})).get('D')).toEqual({
+      state: 'moved',
+      home: other
+    })
+    expect(both.state.codexManagedAccounts.map((a) => a.wslLinuxHomePath)).toEqual([
+      `${other}/${LOFT_WSL_DATA_DIR}/codex-accounts/b/home`,
+      outside
+    ])
+  })
+
+  it('holds launches into the distro until the paths are rewritten, and repoints the Claude profile', async () => {
+    const home = guestHome()
+    const old = join(home, LEGACY_WSL_DATA_DIR)
+    const pointer = join('claude-profiles', 'selected-wsl-test')
+    write(join(old, pointer), `${old}/claude-profiles/cl/home`)
+    const saved = `${old}/claude-profiles/cl/home`
+    const accounts = store({
+      codex: [],
+      claude: [{ id: 'cl', wslDistro: 'Ubuntu', wslLinuxAuthPath: saved }]
+    })
+    let launchSaw: string | undefined
+    let launch: Promise<void> | undefined
+    const run: RunGuestScript = async (distro, script) => {
+      launch = waitForWslDataDirMove('ubuntu').then(() => {
+        launchSaw = accounts.state.claudeManagedAccounts[0].wslLinuxAuthPath
+      })
+      return runIn(home)(distro, script)
+    }
+    await moveWslDataDirs(accounts, run, () => {})
+    await launch
+    expect(launchSaw).toBe(`${home}/${LOFT_WSL_DATA_DIR}/claude-profiles/cl/home`)
+    expect(readFileSync(join(home, LOFT_WSL_DATA_DIR, pointer), 'utf8')).toBe(launchSaw)
   })
 })

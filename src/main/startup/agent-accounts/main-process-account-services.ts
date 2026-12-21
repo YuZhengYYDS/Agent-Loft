@@ -43,6 +43,7 @@ export async function initializeMainProcessAccountServices(
     isQuitting
   )
   const services = createProviderAccountServices(store, {
+    moveWslDataDirs: true,
     codexAccountLifecycle: { onHostSystemDefaultSelected: core.codexSessionMigration.requestRun },
     setClaudeStatusLineListener: (listener) =>
       agentHookServer.setClaudeStatusLineListener(listener),

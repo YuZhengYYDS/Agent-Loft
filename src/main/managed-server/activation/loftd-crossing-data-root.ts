@@ -58,8 +58,10 @@ export async function serveCrossedSlotFromLoftDataRoot(
       return
     }
     await launchLoftdSlot({ ...options, userDataDir: loftUserDataDir }, identity)
-    await pruneCommittedCrossingSnapshot(options, loftdSnapshotPath(options, snapshot.dirName))
   } catch (error) {
     console.warn(`[loftd] crossed slot did not restart on ${loftUserDataDir}: ${String(error)}`)
+  } finally {
+    // The move is committed either way; the prune keeps the snapshot while the old root is a folder.
+    await pruneCommittedCrossingSnapshot(options, loftdSnapshotPath(options, snapshot.dirName))
   }
 }

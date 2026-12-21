@@ -10,7 +10,7 @@ export function startWslDataDirMoves(store: Store): () => void {
   return scheduleWslDataDirMoves(store, async (distro, script) => {
     // A stopped distro is not booted for this; the next pass tries it again.
     const running = await listRunningWslDistrosAsync({ requireConfirmed: true })
-    if (!running.includes(distro)) {
+    if (!running.some((name) => name.toLowerCase() === distro.toLowerCase())) {
       return { code: null, stdout: '' }
     }
     return runWslProcess({

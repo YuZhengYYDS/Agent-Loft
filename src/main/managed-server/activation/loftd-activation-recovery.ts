@@ -25,7 +25,6 @@ import {
 import { RemoteInstallLockBusyError } from '../install/remote-install-lock'
 import {
   dataRootOwnerAdmission,
-  ensureLoftdSlotServing,
   loftdSlotDir,
   resolveLoftdSlotIdentity
 } from './loftd-recovery-slot'
@@ -38,7 +37,7 @@ import {
 } from './loftd-incumbent-recovery'
 import type { LoftdManagedRefusal } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import { resumeInterruptedLoftdCandidate } from './loftd-interrupted-candidate-resume'
-import { serveCommittedCrossing } from './loftd-crossing-commit-serve'
+import { serveCommittedLoftdVersion } from './loftd-crossing-commit-serve'
 import { legacyServerDataRoot } from '../../legacy-migration/server-data-root-names'
 import { errorMessage } from '../../../shared/errors/error-message'
 import { isLoftdLaunchFailure } from './loftd-launch-failure'
@@ -187,19 +186,17 @@ async function reconcileLoftdTransaction(
   /** A move off 1.7.x: the data root a committed server serves from. */
   committedUserDataDir?: string
 ): Promise<LoftdActivationRecoveryResult> {
-  const serveCommitted = async (version: string): Promise<ServeReadiness> => {
-    const identity = await resolveLoftdSlotIdentity(options, version)
-    return committedUserDataDir
-      ? serveCommittedCrossing(
-          options,
-          identity,
-          committedUserDataDir,
+  const committedMove = committedUserDataDir
+    ? {
+        userDataDir: committedUserDataDir,
+        snapshotDir:
           transaction.operation === 'activate'
             ? loftdSnapshotPath(options, transaction.snapshot.dirName)
             : null
-        )
-      : ensureLoftdSlotServing(options, identity)
-  }
+      }
+    : null
+  const serveCommitted = (version: string) =>
+    serveCommittedLoftdVersion(options, version, committedMove)
   // Whatever the journal decides next, the child of the lost supervisor must not keep the profile.
   const candidateStop =
     transaction.operation === 'activate' && transaction.candidateProcess
@@ -269,7 +266,7 @@ async function reconcileLoftdTransaction(
       outcome: 'recovered',
       resolution: 'committed',
       activeVersion,
-      readiness: options.skipIncumbentLaunch ? null : await serveCommitted(activeVersion)
+      readiness: await serveCommitted(activeVersion)
     }
   }
   let launchFailure: Error | undefined

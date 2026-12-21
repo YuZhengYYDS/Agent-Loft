@@ -7,6 +7,7 @@ import {
 } from '../install/loftd-remote-runtime-control'
 import {
   ensureLoftdSlotServing,
+  resolveLoftdSlotIdentity,
   stopLoftdSlot,
   type LoftdSlotIdentity,
   type LoftdSlotOptions
@@ -42,6 +43,27 @@ export async function serveCommittedCrossing(
     await pruneCommittedCrossingSnapshot(onLegacyRoot, snapshotDir)
   }
   return readiness
+}
+
+/**
+ * Serves a committed version: a committed move from its new root. Told not to launch, a committed
+ * move still drops its snapshot, which the prune keeps while the 1.7.x root is a folder.
+ */
+export async function serveCommittedLoftdVersion(
+  options: LoftdSlotOptions & { skipIncumbentLaunch?: boolean },
+  version: string,
+  move: { userDataDir: string; snapshotDir: string | null } | null
+): Promise<ServeReadiness | null> {
+  if (options.skipIncumbentLaunch) {
+    if (move?.snapshotDir) {
+      await pruneCommittedCrossingSnapshot(options, move.snapshotDir)
+    }
+    return null
+  }
+  const identity = await resolveLoftdSlotIdentity(options, version)
+  return move
+    ? serveCommittedCrossing(options, identity, move.userDataDir, move.snapshotDir)
+    : ensureLoftdSlotServing(options, identity)
 }
 
 /**

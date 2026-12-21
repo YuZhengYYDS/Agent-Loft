@@ -7,6 +7,7 @@ import {
   wslDataDirMoveScript,
   type WslDataDirMoveOutcome
 } from './wsl-data-dir-steps'
+import { holdWslLaunchesDuring } from './wsl-data-dir-move-hold'
 
 type AccountSettings = Pick<GlobalSettings, 'codexManagedAccounts' | 'claudeManagedAccounts'>
 
@@ -21,12 +22,16 @@ export type RunGuestScript = (
 ) => Promise<{ code: number | null; stdout: string; timedOut?: boolean }>
 
 const RETRY_MS = 15 * 60_000
+// A pass that timed out or met another may already have moved the folder: look again soon.
+const SOON_MS = 60_000
 
-/** Saved WSL account paths follow the guest folder only once it has moved. */
-function rewriteMovedAccounts(store: WslDataDirMoveStore, distro: string): void {
+/** Saved WSL account paths follow the guest folder only once it has moved, and only under its home. */
+function rewriteMovedAccounts(store: WslDataDirMoveStore, distro: string, home: string): void {
   const settings = store.getSettings()
-  const codex = settings.codexManagedAccounts.map((a) => withMovedWslDataDirPaths(a, distro))
-  const claude = settings.claudeManagedAccounts.map((a) => withMovedWslDataDirPaths(a, distro))
+  const moved = <T extends Parameters<typeof withMovedWslDataDirPaths>[0]>(account: T): T =>
+    withMovedWslDataDirPaths(account, distro, home)
+  const codex = settings.codexManagedAccounts.map(moved)
+  const claude = settings.claudeManagedAccounts.map(moved)
   const changed =
     codex.some((account, index) => account !== settings.codexManagedAccounts[index]) ||
     claude.some((account, index) => account !== settings.claudeManagedAccounts[index])
@@ -55,20 +60,36 @@ export async function moveWslDataDirs(
   ])
   const outcomes = new Map<string, WslDataDirMoveOutcome | null>()
   for (const distro of distros) {
-    let outcome: WslDataDirMoveOutcome | null = null
-    try {
-      const result = await run(distro, wslDataDirMoveScript())
-      outcome =
-        result.code === 0 && !result.timedOut ? parseWslDataDirMoveOutput(result.stdout) : null
-    } catch (error) {
-      log(`${WSL_DATA_DIR_STEP_ID} in ${distro} failed: ${String(error)}`)
-    }
+    // Launches into this distro wait from the check to the rewrite, so none starts on the old paths.
+    const outcome = await holdWslLaunchesDuring(distro, async () => {
+      let result: WslDataDirMoveOutcome | null = null
+      try {
+        const ran = await run(distro, wslDataDirMoveScript())
+        // A timed-out guest may still finish the move; the next pass, soon, reads what it did.
+        result = ran.timedOut
+          ? { state: 'busy' }
+          : ran.code === 0
+            ? parseWslDataDirMoveOutput(ran.stdout)
+            : null
+      } catch (error) {
+        log(`${WSL_DATA_DIR_STEP_ID} in ${distro} failed: ${String(error)}`)
+      }
+      if (result?.state === 'moved') {
+        rewriteMovedAccounts(store, distro, result.home)
+      }
+      return result
+    })
     outcomes.set(distro, outcome)
     if (outcome?.state === 'moved') {
-      rewriteMovedAccounts(store, distro)
       log(`${WSL_DATA_DIR_STEP_ID} moved ${distro}'s data folder and its saved account paths`)
     } else if (outcome?.state === 'deferred') {
       log(`${WSL_DATA_DIR_STEP_ID} waits in ${distro}: processes ${outcome.pids.join(', ')} use it`)
+    } else if (outcome?.state === 'refused') {
+      log(`${WSL_DATA_DIR_STEP_ID} leaves ${distro}'s data folder: it is a symlink`)
+    } else if (outcome?.state === 'failed') {
+      log(`${WSL_DATA_DIR_STEP_ID} could not move ${distro}'s data folder; its saved paths stay`)
+    } else if (outcome?.state === 'busy') {
+      log(`${WSL_DATA_DIR_STEP_ID} in ${distro} is still running or locked; it looks again soon`)
     } else if (outcome === null) {
       log(`${WSL_DATA_DIR_STEP_ID} in ${distro} gave no result; it runs again later`)
     }
@@ -80,17 +101,19 @@ export async function moveWslDataDirs(
 export function scheduleWslDataDirMoves(
   store: WslDataDirMoveStore,
   run: RunGuestScript,
-  retryMs = RETRY_MS
+  retryMs = RETRY_MS,
+  soonMs = SOON_MS
 ): () => void {
   let timer: ReturnType<typeof setTimeout> | null = null
   let stopped = false
   const pass = async (): Promise<void> => {
-    const outcomes = await moveWslDataDirs(store, run).catch(() => new Map())
-    const pending = [...outcomes.values()].some(
-      (outcome) => outcome === null || outcome.state === 'deferred'
+    const outcomes = [...(await moveWslDataDirs(store, run).catch(() => new Map())).values()]
+    const soon = outcomes.some((outcome) => outcome?.state === 'busy')
+    const later = outcomes.some(
+      (outcome) => outcome === null || outcome.state === 'deferred' || outcome.state === 'failed'
     )
-    if (pending && !stopped) {
-      timer = setTimeout(() => void pass(), retryMs)
+    if ((soon || later) && !stopped) {
+      timer = setTimeout(() => void pass(), soon ? Math.min(soonMs, retryMs) : retryMs)
       timer.unref?.()
     }
   }

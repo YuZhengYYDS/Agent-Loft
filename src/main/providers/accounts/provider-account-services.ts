@@ -46,6 +46,8 @@ export function createProviderAccountServices(
     setClaudeStatusLineListener: (listener: (event: ClaudeStatusLineRateLimits) => void) => void
     statusBarVisibility?: ProviderAccountStatusBarVisibilitySource
     readingsFilePath?: string
+    /** The desktop owns the WSL guests' data folders; a server process must not move them too. */
+    moveWslDataDirs?: boolean
   }
 ): ProviderAccountServices {
   const agentView = getClaudeAgentViewService()
@@ -74,7 +76,7 @@ export function createProviderAccountServices(
   )
   const claudeRuntimeAuth = new ClaudeRuntimeAuthService(store)
   const claudeAccounts = new ClaudeAccountService(store, rateLimits, claudeRuntimeAuth)
-  if (process.platform === 'win32') {
+  if (process.platform === 'win32' && options.moveWslDataDirs === true) {
     void import('../../legacy-migration/wsl-data-dir-move-wiring')
       .then(({ startWslDataDirMoves }) => startWslDataDirMoves(store))
       .catch((error: unknown) => console.warn('[legacy-migration] 1.8.0/wsl-data-dir:', error))

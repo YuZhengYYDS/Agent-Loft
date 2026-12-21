@@ -7,6 +7,7 @@ import {
 } from '../../../../shared/agent-accounts/claude/claude-profile-routing'
 import { WSL_CLAUDE_PROFILE_HELPER_FILENAME } from '../../../../shared/remote-runtime/loftd-distribution/remote-bundle-artifacts'
 import { parseWslUncPath, toWindowsWslPath } from '../../../../shared/file-access/wsl-paths'
+import { waitForWslDataDirMove } from '../../../legacy-migration/wsl-data-dir-move-hold'
 import { getWslHomeAsync, listRunningWslDistrosAsync } from '../../../wsl/discovery/distro-catalog'
 import { runWslProcess, type WslSpec } from '../../../wsl/execution/wsl-runner'
 import { runWslGuestNodeHelper } from '../../../wsl/execution/wsl-guest-node-helper'
@@ -79,6 +80,8 @@ export class ClaudeWslProfileRouter {
   }
 
   private async resolve(distro: string) {
+    // A pointer published during a 1.8.0/wsl-data-dir pass could name the folder it moves.
+    await waitForWslDataDirMove(distro)
     const home = parseWslUncPath((await getWslHomeAsync(distro)) ?? '')?.linuxPath
     if (!home?.startsWith('/')) {
       throw new Error(`Could not read the home folder of WSL distro ${distro}.`)
