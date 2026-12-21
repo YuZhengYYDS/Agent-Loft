@@ -57,6 +57,8 @@ export type LoftdRemoteContext<Target extends LoftdHostTarget = SshTarget> = {
   /** `legacy` while only a 1.7.x install exists: `remoteHome` is its home until a deploy moves it to `loftRemoteHome`. */
   hostLayout?: LoftdHostLayout
   loftRemoteHome?: string
+  /** Where a 1.7.x install on this host would live, while none exists. */
+  legacyRemoteHome?: string
   target: Target
   userDataDir: string
   /** The data root the server moves to once a legacy-layout deploy commits. */
@@ -156,6 +158,7 @@ export async function resolveLoftdRemoteContext<Target extends LoftdHostTarget =
     connection,
     host,
     remoteHome,
+    legacyRemoteHome: legacyLoftdHome,
     target,
     userDataDir
   }
@@ -288,21 +291,7 @@ function loginHomeDataRoots(
   }
 }
 
-/** Spread into exec targets built from a context so a 1.7.x install is read in its own layout. */
-export function loftdContextLayout(
-  context: Pick<
-    LoftdRemoteContext<LoftdHostTarget>,
-    'hostLayout' | 'loftRemoteHome' | 'loftUserDataDir'
-  >
-): { hostLayout?: 'legacy'; loftRemoteHome?: string; loftUserDataDir?: string } {
-  return context.hostLayout === 'legacy'
-    ? {
-        hostLayout: 'legacy',
-        loftRemoteHome: context.loftRemoteHome,
-        loftUserDataDir: context.loftUserDataDir
-      }
-    : {}
-}
+export { loftdContextLayout } from './loftd-context-layout'
 
 /** After a deploy committed, the active install is in the new root even if this connect began on a 1.7.x one. */
 export async function loftLoftdContext<C extends LoftdRemoteContext<LoftdHostTarget>>(

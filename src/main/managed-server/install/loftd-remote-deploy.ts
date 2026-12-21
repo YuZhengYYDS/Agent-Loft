@@ -36,6 +36,7 @@ import type {
 } from '../activation/loftd-activation-lock'
 import {
   legacyLoftdHostView,
+  retireAbsentLegacyLoftdInstall,
   type LoftdActivationCrossing
 } from '../activation/loftd-host-crossing'
 import { randomUUID } from 'node:crypto'
@@ -47,6 +48,8 @@ export type LoftdDeployOptions = {
   /** `legacy` when only a 1.7.x install exists: `remoteHome` is its home and this deploy moves it to `loftRemoteHome`. */
   hostLayout?: LoftdHostLayout
   loftRemoteHome?: string
+  /** Without `legacy`: where a 1.7.x install would live; a committed deploy leaves a retired record there. */
+  legacyRemoteHome?: string
   /** With `legacy`: the data root the committed server moves to. */
   loftUserDataDir?: string
   /** An already assembled bundle; otherwise materialize the packaged template for this host. */
@@ -205,6 +208,18 @@ export async function deployLoftd(
         : activate(NO_OUTER_LOCK),
     ['installed-and-activated', 'already-active']
   )
+  if (
+    !legacy &&
+    options.legacyRemoteHome &&
+    (result.outcome === 'installed-and-activated' || result.outcome === 'already-active')
+  ) {
+    // Without it a 1.7.x desktop installs its own server on a separate ~/.orca and strands this one.
+    await retireAbsentLegacyLoftdInstall(
+      legacyLoftdHostView(options, options.legacyRemoteHome)
+    ).catch((error: unknown) =>
+      console.warn('[loftd] could not mark the 1.7.x install retired:', error)
+    )
+  }
   return installed === 'uploaded' && result.outcome === 'installed-not-activated'
     ? { ...result, freshlyInstalled: true }
     : result

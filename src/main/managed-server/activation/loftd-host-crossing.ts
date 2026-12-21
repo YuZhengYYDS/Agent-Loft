@@ -4,7 +4,13 @@ import {
   readBoundedLoftdRemoteRecord,
   writeAtomicLoftdRemoteRecord
 } from '../install/loftd-remote-record-file'
-import type { LoftdRemoteExecTarget } from '../install/loftd-remote-runtime-control'
+import {
+  execLoftdRemote,
+  type LoftdRemoteExecTarget
+} from '../install/loftd-remote-runtime-control'
+import { loftdHostLayoutNames } from '../install/loftd-host-layout'
+import { isWindowsRemoteHost, joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
+import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import {
   parseLoftdActivationRecord,
   serializeLoftdActivationRecord,
@@ -87,6 +93,21 @@ export function retireLegacyLoftdRecord(legacy: HostTarget): Promise<void> {
     loftdActivationPath(legacy.host, legacy.remoteHome, 'legacy'),
     `${JSON.stringify({ schemaVersion: LOFTD_RETIRED_LEGACY_RECORD_MARK }, null, 2)}\n`
   )
+}
+
+/** A host first set up by 1.8.0 has no 1.7.x record, so a 1.7.x desktop would install its own server beside it. */
+export async function retireAbsentLegacyLoftdInstall(legacy: HostTarget): Promise<void> {
+  if ((await readLegacyLoftdInstall(legacy)).state === 'absent') {
+    if (!isWindowsRemoteHost(legacy.host)) {
+      const folder = joinRemotePath(
+        legacy.host,
+        legacy.remoteHome,
+        loftdHostLayoutNames('legacy').remoteDir
+      )
+      await execLoftdRemote(legacy, `umask 077; mkdir -p ${quotePosixShell(folder)}`)
+    }
+    await retireLegacyLoftdRecord(legacy)
+  }
 }
 
 export function restoreLegacyLoftdRecord(
