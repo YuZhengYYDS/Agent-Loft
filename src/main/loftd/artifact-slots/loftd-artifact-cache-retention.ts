@@ -2,7 +2,7 @@
 // Unknown machine/boot ownership must preserve slots too.
 import { existsSync } from 'node:fs'
 import { readdir, rename, rm, stat } from 'node:fs/promises'
-import { join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { nodeRuntimeAsset } from '../../../shared/node-runtime/node-runtime-pin'
 import { LOFTD_LOCK_FILE_NAMES } from '../instance-lock/loftd-instance-lock'
 import { readLoftdInstanceLockRecord } from '../instance-lock/loftd-instance-lock-record'
@@ -78,6 +78,7 @@ export async function pruneDesktopLoftdArtifactCache(
 ): Promise<string[]> {
   const cacheRoot = loftdArtifactCacheRoot(userDataPath)
   const legacyRoot = legacyLoftdArtifactCacheRoot(userDataPath)
+  await removeLegacyCacheTrash(legacyRoot)
   const judge = defaultLoftdSlotPeerJudge()
   const daemonSlots = liveDaemonLoftdSlots(
     userDataPath,
@@ -108,6 +109,17 @@ export async function pruneDesktopLoftdArtifactCache(
     ))
   )
   return removed
+}
+
+/** A retired cache whose delete was cut short stays behind under a trash name; nothing reads it. */
+async function removeLegacyCacheTrash(legacyRoot: string): Promise<void> {
+  const parent = dirname(legacyRoot)
+  const prefix = `${basename(legacyRoot)}.trash-`
+  for (const name of await listNames(parent)) {
+    if (name.startsWith(prefix)) {
+      await rm(join(parent, name), { recursive: true, force: true }).catch(() => undefined)
+    }
+  }
 }
 
 /** 1.8.0 materializes into the new folder only; the 1.7.x one goes once no daemon or server runs from it. */

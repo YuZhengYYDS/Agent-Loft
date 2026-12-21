@@ -123,7 +123,9 @@ parts that stay under both names, because a 1.7.x process can still be running b
 | Daemon scope and slice names, host terminal ledger | Chosen by daemon protocol (`daemon-name-generation.ts`): a 1.7.x terminal daemon (protocol 74 or earlier) kept past an update keeps its names; daemons from protocol 75 (M2b-3) create `loftd-daemon-*`, `loftd-terminal-host-*`, `loftd_ptys_*` slices with `loftd_pty_*`/`loftd_provider_*` scopes, and the `/tmp/.loftd-<uid>` ledger. Both are recognised; the ledger also counts the other name's live shares, read-only |
 
 Activation records stamp Agent Loft's release (`ORCAD_HOST_APP_VERSION`), not the engine version
-every build shares, so a 1.7.x desktop sees a host a later release activated as newer and keeps it.
+every build shares, so a 1.7.x desktop that meets a host a later release activated before the
+1.8.0 move commits sees it as newer and keeps it. After the commit the 1.7.x record is retired and
+the old names are notice files, so it fails cleanly.
 
 M2b-1 moves the remote install root (`~/.orca-remote`) during activation. The first 1.8.0
 activation on a 1.7.x host waits until no terminal is open there, verifies the new server on the

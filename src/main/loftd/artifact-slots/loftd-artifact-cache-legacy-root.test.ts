@@ -46,3 +46,10 @@ it('pins a slot a relay daemon runs from', async () => {
   await pruneDesktopLoftdArtifactCache(userData)
   expect(existsSync(join(slot, 'loftd.js'))).toBe(true)
 })
+
+it('deletes a trash folder an earlier run left behind', async () => {
+  const trash = join(userData, `${LEGACY_ARTIFACT_CACHE_DIR}.trash-1-2`)
+  mkdirSync(join(trash, 'linux-x64'), { recursive: true })
+  await pruneDesktopLoftdArtifactCache(userData)
+  expect(existsSync(trash)).toBe(false)
+})
