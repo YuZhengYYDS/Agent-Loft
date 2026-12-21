@@ -15,7 +15,7 @@ export type WslDataDirMoveOutcome =
   | { state: 'moved'; home: string }
   | { state: 'absent' }
   | { state: 'deferred'; pids: number[] }
-  /** The old name is a symlink: what it points at is the user's, so nothing moves. */
+  /** The old name is a symlink or a mount point: what it reaches is the user's, so nothing moves. */
   | { state: 'refused' }
   /** Another pass holds the guest lock. */
   | { state: 'busy' }
@@ -54,8 +54,15 @@ export function wslDataDirMoveScript(): string {
     '    repoint; say "moved ${HOME%/}"',
     '  else say failed; fi',
     '}',
-    // One scan: no fork per process or open file.
+    // One scan: no fork per process or open file. A scan it cannot run counts as in use.
+    'scan_ok() {',
+    '  if [ -d /proc/self/fd ]; then',
+    "    printf 'ax\\0' | grep -qEz 'x$' 2>/dev/null &&",
+    '      [ -n "$(find /proc/self/cwd -maxdepth 0 -lname \'/*\' 2>/dev/null)" ]',
+    '  else command -v lsof >/dev/null 2>&1; fi',
+    '}',
     'users_of() {',
+    '  scan_ok || return 2',
     '  if [ -d /proc/self/fd ]; then',
     `    { grep -lsEz -- '${oldPattern}(/|:|$)' /proc/[0-9]*/environ`,
     '      find /proc/[0-9]*/cwd /proc/[0-9]*/fd/ -maxdepth 1 \\( -lname "$1" -o -lname "$1/*" \\) 2>/dev/null',
@@ -66,16 +73,30 @@ export function wslDataDirMoveScript(): string {
     '    lsof -t +D "$1" 2>/dev/null | sort -u | while read -r pid; do [ "$pid" = "$$" ] || printf \' %s\' "$pid"; done',
     '  fi',
     '}',
+    'dev() { stat -c %d "$1" 2>/dev/null || stat -f %d "$1" 2>/dev/null; }',
+    // Puts a folder back at the old name, unless something made a new one there meanwhile.
+    'put_back() {',
+    '  if [ ! -e "$old" ] && [ ! -L "$old" ] && mv "$1" "$old"; then say "$2"; else say failed; fi',
+    '  exit 0',
+    '}',
     'if [ -L "$old" ]; then say refused; exit 0; fi',
     'mkdir -p "${new%/*}" || { say failed; exit 0; }',
     'if command -v flock >/dev/null 2>&1; then',
     '  exec 9>"${new%/*}/.agent-loft-data-dir-move.lock" && flock -n 9 || { say busy; exit 0; }',
     'fi',
+    // A merge that crashed part way left the rest staged; it goes back and the pass starts over.
+    `stage="\${new%/*}/.agent-loft-data-dir-merge"`,
+    'if [ -d "$stage" ] && [ ! -L "$stage" ]; then',
+    '  if [ ! -e "$old" ] && [ ! -L "$old" ] && mv "$stage" "$old"; then :; else say failed; exit 0; fi',
+    'fi',
     'if [ ! -d "$old" ]; then',
     '  if [ -d "$new" ]; then notice; finish; else say absent; fi',
     '  exit 0',
     'fi',
-    'users=$(users_of "$old")',
+    // A mount point cannot be renamed or archived; what is mounted there is the user's.
+    'if command -v mountpoint >/dev/null 2>&1 && mountpoint -q "$old"; then say refused; exit 0; fi',
+    'if [ "$(dev "$old")" != "$(dev "${old%/*}")" ]; then say refused; exit 0; fi',
+    'users=$(users_of "$old") || { say deferred; exit 0; }',
     'if [ -n "$users" ]; then say "deferred$users"; exit 0; fi',
     'merge() {',
     '  for entry in "$1"/* "$1"/.[!.]* "$1"/..?*; do',
@@ -87,18 +108,20 @@ export function wslDataDirMoveScript(): string {
     '  done',
     '  rmdir "$1" 2>/dev/null || true',
     '}',
+    // Each path renames first and checks again, so a process that started meanwhile puts it back.
     'if [ ! -e "$new" ] && [ ! -L "$new" ]; then',
-    '  if mv "$old" "$new" 2>/dev/null; then',
-    '    late=$(users_of "$new")',
-    '    if [ -n "$late" ]; then mv "$new" "$old"; say "deferred$late"; exit 0; fi',
-    '  fi',
-    'fi',
-    'if [ -d "$old" ] && [ ! -L "$old" ] && [ -d "$new" ] && [ ! -L "$new" ]; then',
-    '  merge "$old" "$new"',
+    '  mv "$old" "$new" 2>/dev/null || { say failed; exit 0; }',
+    '  late=$(users_of "$new") || late=\' ?\'',
+    '  [ -z "$late" ] || put_back "$new" "deferred$late"',
+    'elif [ -d "$new" ] && [ ! -L "$new" ]; then',
+    '  mv "$old" "$stage" 2>/dev/null || { say failed; exit 0; }',
+    '  late=$(users_of "$stage") || late=\' ?\'',
+    '  [ -z "$late" ] || put_back "$stage" "deferred$late"',
+    '  merge "$stage" "$new"',
     // What both held stays readable beside the new folder; the old name becomes the notice.
-    '  if [ -d "$old" ]; then',
+    '  if [ -d "$stage" ]; then',
     `    kept="$new/${LOFT_MOVED_FROM_LEGACY_DIR}/$(date -u +%Y%m%dT%H%M%SZ)-$$"`,
-    '    mkdir -p "$kept" && mv "$old" "$kept/" 2>/dev/null',
+    '    { mkdir -p "$kept" && mv "$stage" "$kept/${old##*/}"; } || put_back "$stage" failed',
     '  fi',
     'fi',
     'notice',

@@ -83,7 +83,11 @@ export async function moveWslDataDirs(
     if (outcome?.state === 'moved') {
       log(`${WSL_DATA_DIR_STEP_ID} moved ${distro}'s data folder and its saved account paths`)
     } else if (outcome?.state === 'deferred') {
-      log(`${WSL_DATA_DIR_STEP_ID} waits in ${distro}: processes ${outcome.pids.join(', ')} use it`)
+      log(
+        outcome.pids.length > 0
+          ? `${WSL_DATA_DIR_STEP_ID} waits in ${distro}: processes ${outcome.pids.join(', ')} use it`
+          : `${WSL_DATA_DIR_STEP_ID} waits in ${distro}: it could not check what uses the folder`
+      )
     } else if (outcome?.state === 'refused') {
       log(`${WSL_DATA_DIR_STEP_ID} leaves ${distro}'s data folder: it is a symlink`)
     } else if (outcome?.state === 'failed') {

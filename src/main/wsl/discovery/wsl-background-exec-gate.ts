@@ -68,9 +68,14 @@ export function runAsWslLaunchUserAct<T>(
   launch: { isWsl: boolean; passiveRestore: boolean; distro: string | null | undefined },
   act: () => Promise<T>
 ): Promise<T> {
-  return launch.isWsl && !launch.passiveRestore
-    ? runAsWslExecUserAct(launch.distro ?? null, act)
-    : act()
+  if (!launch.isWsl) {
+    return act()
+  }
+  if (!launch.passiveRestore) {
+    return runAsWslExecUserAct(launch.distro ?? null, act)
+  }
+  // A restore is no user act, but it still must not start on the paths a pass is moving.
+  return waitForWslDataDirMove(launch.distro?.trim() || null).then(act)
 }
 
 /** Runs `act` as a user act on `distro` (null: the default), so its `wsl.exe` runs may start it. */

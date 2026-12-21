@@ -14,6 +14,7 @@ import { loftdActivationFenceLockDir } from '../activation/loftd-activation-tran
 import { joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
 
 import { readLoftdActivationTransaction } from '../activation/loftd-activation-transaction-store'
+import { prunePendingCrossingSnapshots } from '../activation/loftd-crossing-snapshot-prune'
 import {
   LOFTD_RECOVERY_UNVERIFIABLE_CODE,
   recoverInterruptedLoftdActivation
@@ -25,6 +26,16 @@ import {
   slotLiveness,
   type LoftdSlotOptions
 } from '../activation/loftd-recovery-slot'
+
+/** Ready on the new root: drops a committed move's snapshot that an earlier failed restart kept. */
+async function serveAndPruneCrossing(
+  options: LoftdSlotOptions,
+  identity: Awaited<ReturnType<typeof resolveLoftdSlotIdentity>>
+): Promise<ServeReadiness> {
+  const readiness = await ensureLoftdSlotServing(options, identity)
+  await prunePendingCrossingSnapshots(options)
+  return readiness
+}
 
 type LoftdManagedWake =
   | { outcome: 'serving' | 'not-activated' | 'unverifiable' }
@@ -83,7 +94,7 @@ export function wakeExpectedLoftdUnderOneFence(
           return { outcome: liveness === 'LIVE' ? 'serving' : 'unverifiable' }
         }
         const identity = await resolveLoftdSlotIdentity(options, expectActive)
-        return { outcome: 'started', readiness: await ensureLoftdSlotServing(options, identity) }
+        return { outcome: 'started', readiness: await serveAndPruneCrossing(options, identity) }
       },
       (): LoftdManagedWake => ({ outcome: 'fenced' }),
       token
@@ -164,7 +175,7 @@ async function wakeAfterPrior(
       }
       const identity = await resolveLoftdSlotIdentity(options, active)
       onStarting()
-      return { outcome: 'started', readiness: await ensureLoftdSlotServing(options, identity) }
+      return { outcome: 'started', readiness: await serveAndPruneCrossing(options, identity) }
     },
     (): LoftdManagedWake => ({ outcome: 'fenced' }),
     token
