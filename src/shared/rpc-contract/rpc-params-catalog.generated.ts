@@ -53,10 +53,10 @@ import {
   DesktopBrowserBridgeResultChunkParams,
   DesktopBrowserBridgeResultParams
 } from '../browser/client-hosting/desktop-browser-bridge-protocol'
-import { MobileWebBundleChunkParamsSchema } from '../mobile-web-bundle/bundle-rpc-contract'
-import { MobileWebBundleLocaleCatalogParamsSchema } from '../mobile-web-bundle/locale-catalog-contract'
 import { LoftdMigrationBlobChunkRequestSchema } from '../loftd-migration/loftd-migration-blob-transfer'
 import { LoftdMigrationSnapshotChunkRequestSchema } from '../loftd-migration/loftd-migration-scrollback'
+import { MobileWebBundleChunkParamsSchema } from '../mobile-web-bundle/bundle-rpc-contract'
+import { MobileWebBundleLocaleCatalogParamsSchema } from '../mobile-web-bundle/locale-catalog-contract'
 import {
   WorkerDockAcknowledge,
   WorkerDockRead,
@@ -644,6 +644,11 @@ import {
 import { DiagnosticsMemoryParams } from './host-management/diagnostics-memory-params'
 import { EnvironmentDoctorParams } from './host-management/environment-doctor-params'
 import {
+  LoftdMigrationCatalogParams,
+  LoftdMigrationCatalogReferenceParams,
+  LoftdMigrationCommitCatalogParams
+} from './host-management/loftd-migration-params'
+import {
   ManagedRuntimeAgentParams,
   ManagedRuntimeCancelParams
 } from './host-management/managed-runtime-install-params'
@@ -653,11 +658,6 @@ import {
   ManagedServerStatus,
   ManagedServerUpdate
 } from './host-management/managed-server-params'
-import {
-  LoftdMigrationCatalogParams,
-  LoftdMigrationCatalogReferenceParams,
-  LoftdMigrationCommitCatalogParams
-} from './host-management/loftd-migration-params'
 import { RecipeVmWakeParams } from './host-management/recipe-vm-wake-params'
 import { ClientCapabilitiesUpdate } from './host-management/runtime-client-capabilities-params'
 import { StatusGetParams } from './host-management/status-params'
@@ -726,6 +726,14 @@ import {
 import { CreateProject } from './linear/linear-project-create-params'
 import { LinkPreviewGetParams } from './link-preview/link-preview-params'
 import {
+  LoftAccountSelectOrgParams,
+  LoftAccountSignInCompleteParams,
+  LoftAccountSignInFlowParams,
+  LoftAccountSignInStartParams,
+  LoftAccountSignInWaitParams,
+  LoftAccountUnsubscribeParams
+} from './loft-account-params'
+import {
   McpServerAdd,
   McpServerAgentFilesAllow,
   McpServerConnect,
@@ -756,14 +764,6 @@ import {
   NotificationUnsubscribeParams,
   NotificationsSubscribeParams
 } from './notifications/notifications-params'
-import {
-  LoftAccountSelectOrgParams,
-  LoftAccountSignInCompleteParams,
-  LoftAccountSignInFlowParams,
-  LoftAccountSignInStartParams,
-  LoftAccountSignInWaitParams,
-  LoftAccountUnsubscribeParams
-} from './loft-account-params'
 import { ApprovalAnswerParams } from './orchestration/orchestration-approval-answer-params'
 import {
   FederationDispatchParams,
@@ -2106,6 +2106,23 @@ export const RPC_PARAMS_BY_METHOD = {
   'linear.testConnection': WorkspaceSelection,
   'linear.updateIssue': IssueUpdateOfLinearParams,
   'linkPreview.get': LinkPreviewGetParams,
+  'loftAccount.selectOrg': LoftAccountSelectOrgParams,
+  'loftAccount.signIn.cancel': LoftAccountSignInFlowParams,
+  'loftAccount.signIn.complete': LoftAccountSignInCompleteParams,
+  'loftAccount.signIn.start': LoftAccountSignInStartParams,
+  'loftAccount.signIn.wait': LoftAccountSignInWaitParams,
+  'loftAccount.signOut': null,
+  'loftAccount.status': null,
+  'loftAccount.subscribe': null,
+  'loftAccount.unsubscribe': LoftAccountUnsubscribeParams,
+  'loftd.migration.abortCatalog': LoftdMigrationCatalogParams,
+  'loftd.migration.abortCatalogByReference': LoftdMigrationCatalogReferenceParams,
+  'loftd.migration.catalogState': LoftdMigrationCatalogParams,
+  'loftd.migration.commitCatalog': LoftdMigrationCommitCatalogParams,
+  'loftd.migration.stageBlobChunk': LoftdMigrationBlobChunkRequestSchema,
+  'loftd.migration.stageCatalog': LoftdMigrationCatalogParams,
+  'loftd.migration.stageSnapshotChunk': LoftdMigrationSnapshotChunkRequestSchema,
+  'loftd.terminalCensus': LoftdTerminalCensusParamsSchema,
   'managedRuntime.cancel': ManagedRuntimeCancelParams,
   'managedRuntime.install': ManagedRuntimeAgentParams,
   'managedRuntime.remove': ManagedRuntimeAgentParams,
@@ -2164,23 +2181,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'notifications.testPush': null,
   'notifications.unregisterPush': null,
   'notifications.unsubscribe': NotificationUnsubscribeParams,
-  'orcaAccount.selectOrg': LoftAccountSelectOrgParams,
-  'orcaAccount.signIn.cancel': LoftAccountSignInFlowParams,
-  'orcaAccount.signIn.complete': LoftAccountSignInCompleteParams,
-  'orcaAccount.signIn.start': LoftAccountSignInStartParams,
-  'orcaAccount.signIn.wait': LoftAccountSignInWaitParams,
-  'orcaAccount.signOut': null,
-  'orcaAccount.status': null,
-  'orcaAccount.subscribe': null,
-  'orcaAccount.unsubscribe': LoftAccountUnsubscribeParams,
-  'orcad.migration.abortCatalog': LoftdMigrationCatalogParams,
-  'orcad.migration.abortCatalogByReference': LoftdMigrationCatalogReferenceParams,
-  'orcad.migration.catalogState': LoftdMigrationCatalogParams,
-  'orcad.migration.commitCatalog': LoftdMigrationCommitCatalogParams,
-  'orcad.migration.stageBlobChunk': LoftdMigrationBlobChunkRequestSchema,
-  'orcad.migration.stageCatalog': LoftdMigrationCatalogParams,
-  'orcad.migration.stageSnapshotChunk': LoftdMigrationSnapshotChunkRequestSchema,
-  'orcad.terminalCensus': LoftdTerminalCensusParamsSchema,
   'orchestration.approvalAnswer': ApprovalAnswerParams,
   'orchestration.ask': AskParams,
   'orchestration.brief': BriefParams,
@@ -2394,19 +2394,19 @@ export const RPC_PARAMS_BY_METHOD = {
   'sidebarInputs.workspaceCreations': null,
   'sidebarInputs.workspaceRows': null,
   'sidebarSession.begin': SidebarSessionBeginParams,
-  'skills.autoUpdateBundledOrca': BundledSkillAutoUpdateRequestSchema,
+  'skills.autoUpdateBundledLoft': BundledSkillAutoUpdateRequestSchema,
   'skills.beginUpload': SkillUploadBeginRequestSchema,
   'skills.cancelInstall': SkillsCancelInstallParams,
   'skills.cancelUpload': SkillUploadCommitRequestSchema,
   'skills.commitUpload': SkillUploadCommitRequestSchema,
   'skills.delete': SkillDeleteRequestSchema,
   'skills.discover': SkillsDiscoverParams,
-  'skills.executeBundledOrca': BundledSkillExecuteRequestSchema,
+  'skills.executeBundledLoft': BundledSkillExecuteRequestSchema,
   'skills.getInstallProgress': SkillsGetInstallProgressParams,
   'skills.install': SkillInstallRequestSchema,
   'skills.installBundle': SkillBundleInstallRequestSchema,
   'skills.listManagedInstalls': null,
-  'skills.planBundledOrca': BundledSkillPlanRequestSchema,
+  'skills.planBundledLoft': BundledSkillPlanRequestSchema,
   'skills.previewDelete': SkillDeleteRequestSchema,
   'skills.previewInstall': SkillInstallPreviewRequestSchema,
   'skills.removeInstall': SkillRemoveRequestSchema,
@@ -2509,10 +2509,10 @@ export const RPC_PARAMS_BY_METHOD = {
   'window.release': WindowReleaseParams,
   'workspaceCleanup.applyRules': WorkspaceCleanupApplyRulesParams,
   'workspaceCleanup.codexHistoryDiskUsage': WorkspaceCleanupCodexHistoryDiskUsageParams,
-  'workspaceCleanup.deleteOldOrcaChats': WorkspaceCleanupDeleteOldLoftChatsParams,
+  'workspaceCleanup.deleteOldLoftChats': WorkspaceCleanupDeleteOldLoftChatsParams,
   'workspaceCleanup.getCachedScan': null,
-  'workspaceCleanup.oldOrcaChats': null,
-  'workspaceCleanup.orcaChatHistoryDiskUsage': null,
+  'workspaceCleanup.loftChatHistoryDiskUsage': null,
+  'workspaceCleanup.oldLoftChats': null,
   'workspaceCleanup.preview': WorkspaceCleanupPreviewParams,
   'workspaceCleanup.releaseCodexHistoryDiskUsage':
     WorkspaceCleanupReleaseCodexHistoryDiskUsageParams,

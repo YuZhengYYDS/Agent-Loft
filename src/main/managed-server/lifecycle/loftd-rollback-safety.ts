@@ -13,13 +13,13 @@ type LoftdRollbackSafety =
   | { safety: 'unsafe'; code: LoftdRollbackUnsafeCode; reason: string }
 
 type LoftdRollbackUnsafeCode =
-  | 'orcad_rollback_no_target'
-  | 'orcad_rollback_snapshot_missing'
-  | 'orcad_rollback_orphans_live_terminals'
-  | 'orcad_rollback_census_unavailable'
-  | 'orcad_rollback_snapshot_unverifiable'
-  | 'orcad_rollback_strands_live_terminals'
-  | 'orcad_rollback_daemon_protocol_unverifiable'
+  | 'loftd_rollback_no_target'
+  | 'loftd_rollback_snapshot_missing'
+  | 'loftd_rollback_orphans_live_terminals'
+  | 'loftd_rollback_census_unavailable'
+  | 'loftd_rollback_snapshot_unverifiable'
+  | 'loftd_rollback_strands_live_terminals'
+  | 'loftd_rollback_daemon_protocol_unverifiable'
 
 /** Restoring a pre-activation snapshot discards later state. Post-activation terminal creation makes rollback unsafe: the surviving daemon would own PTYs absent from restored rows. Settings/UI-only changes are merely lossy. */
 export function assessLoftdRollback(input: {
@@ -36,7 +36,7 @@ export function assessLoftdRollback(input: {
   if (!target) {
     return {
       safety: 'unsafe',
-      code: 'orcad_rollback_no_target',
+      code: 'loftd_rollback_no_target',
       reason:
         'This host has no previous orcad version recorded, so there is nothing to roll back ' +
         'to. Deploy a known-good build instead.'
@@ -45,7 +45,7 @@ export function assessLoftdRollback(input: {
   if (input.record.snapshot && input.snapshotPresent === null) {
     return {
       safety: 'unsafe',
-      code: 'orcad_rollback_snapshot_unverifiable',
+      code: 'loftd_rollback_snapshot_unverifiable',
       reason:
         'The host did not give a trustworthy answer about the pre-activation snapshot. Retry ' +
         'when the host is reachable; loss of contact is not evidence the snapshot is gone.'
@@ -54,7 +54,7 @@ export function assessLoftdRollback(input: {
   if (!input.record.snapshot || !input.snapshotPresent) {
     return {
       safety: 'unsafe',
-      code: 'orcad_rollback_snapshot_missing',
+      code: 'loftd_rollback_snapshot_missing',
       reason:
         `The pre-activation state snapshot for ${input.record.active ?? 'the active version'} ` +
         'is gone, and Agent Loft state carries no schema version that could prove the older build ' +
@@ -66,7 +66,7 @@ export function assessLoftdRollback(input: {
   if (startedSinceActivation === null) {
     return {
       safety: 'unsafe',
-      code: 'orcad_rollback_census_unavailable',
+      code: 'loftd_rollback_census_unavailable',
       reason:
         'The daemon did not answer how many of its terminals started after this version was ' +
         'activated, so a snapshot restore might orphan running work. Retry when the host is ' +
@@ -76,7 +76,7 @@ export function assessLoftdRollback(input: {
   if (startedSinceActivation > 0) {
     return {
       safety: 'unsafe',
-      code: 'orcad_rollback_orphans_live_terminals',
+      code: 'loftd_rollback_orphans_live_terminals',
       reason:
         `${startedSinceActivation} terminal${startedSinceActivation === 1 ? '' : 's'} started ` +
         'after this version was activated. The daemon survives the rollback and would keep ' +
@@ -88,7 +88,7 @@ export function assessLoftdRollback(input: {
   if (crossing.state === 'unverifiable') {
     return {
       safety: 'unsafe',
-      code: 'orcad_rollback_daemon_protocol_unverifiable',
+      code: 'loftd_rollback_daemon_protocol_unverifiable',
       reason:
         'The terminal daemon did not report its protocol, so this rollback cannot show that ' +
         `${target} would reach the terminals still running. Retry when the daemon answers.`
@@ -97,7 +97,7 @@ export function assessLoftdRollback(input: {
   if (crossing.state === 'strands-live-terminals') {
     return {
       safety: 'unsafe',
-      code: 'orcad_rollback_strands_live_terminals',
+      code: 'loftd_rollback_strands_live_terminals',
       reason:
         `A terminal daemon on this host speaks ${describeDaemonProtocols(crossing.unattachable)}, ` +
         `which ${target} does not list. Rolling back now would leave any terminals it runs ` +

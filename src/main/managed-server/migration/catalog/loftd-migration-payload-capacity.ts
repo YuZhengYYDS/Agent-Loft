@@ -2,7 +2,7 @@ import { MAX_LOFTD_MIGRATION_MANIFEST_BYTES } from '../../../../shared/loftd-mig
 import type { LoftdMigrationCatalogPayload } from '../../../../shared/loftd-migration/loftd-migration-manifest'
 import { formatFileSize } from '../../../../shared/text/format-bytes'
 
-export const ORCAD_MIGRATION_MANIFEST_TOO_LARGE = 'orcad_migration_manifest_too_large'
+export const ORCAD_MIGRATION_MANIFEST_TOO_LARGE = 'loftd_migration_manifest_too_large'
 
 /** Name the largest sections and how to trim the largest; a bare error code was unhelpful (#30126). */
 export function describeOversizedLoftdMigrationPayload(

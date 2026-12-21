@@ -15,38 +15,38 @@ import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/s
 
 // Assign the long slot path once to reduce command size on the wire.
 function assignLoftdSlot(directory: string): string {
-  return `orcad_slot=${quotePosixShell(directory.replace(/\/+$/, ''))}; `
+  return `loftd_slot=${quotePosixShell(directory.replace(/\/+$/, ''))}; `
 }
 
 // Rollback must still accept legacy single-entry slots; standalone binaries need no script entry.
 export function selectLoftdSlotEntryCommand(host: RemoteHostPlatform, directory: string): string {
   assertPosixLoftdHost(host)
-  const standalone = `"$orcad_slot"/${quotePosixShell(ORCAD_STANDALONE_POSIX_EXECUTABLE)}`
-  const server = `"$orcad_slot"/${quotePosixShell(LOFTD_SERVER_ENTRY_FILENAME)}`
-  const launcher = `"$orcad_slot"/${quotePosixShell(LOFTD_LAUNCHER_FILENAME)}`
+  const standalone = `"$loftd_slot"/${quotePosixShell(ORCAD_STANDALONE_POSIX_EXECUTABLE)}`
+  const server = `"$loftd_slot"/${quotePosixShell(LOFTD_SERVER_ENTRY_FILENAME)}`
+  const launcher = `"$loftd_slot"/${quotePosixShell(LOFTD_LAUNCHER_FILENAME)}`
   return (
     `${assignLoftdSlot(directory)}` +
-    `if [ -x ${standalone} ]; then orcad_entry=; ` +
-    `elif [ -f ${server} ]; then orcad_entry=${server}; else orcad_entry=${launcher}; fi`
+    `if [ -x ${standalone} ]; then loftd_entry=; ` +
+    `elif [ -f ${server} ]; then loftd_entry=${server}; else loftd_entry=${launcher}; fi`
   )
 }
 
-/** Set $orcad_runtime or exit 78; callers decide what an absent marker means. */
+/** Set $loftd_runtime or exit 78; callers decide what an absent marker means. */
 export function loftdNodeSlotRuntimeCommand(host: RemoteHostPlatform, directory: string): string {
   assertPosixLoftdHost(host)
-  const nodeMarker = `"$orcad_slot"/${quotePosixShell(ORCAD_NODE_RUNTIME_MARKER_FILENAME)}`
-  const nodeRuntimePrefix = `"\${orcad_slot%/*}"/${quotePosixShell(
+  const nodeMarker = `"$loftd_slot"/${quotePosixShell(ORCAD_NODE_RUNTIME_MARKER_FILENAME)}`
+  const nodeRuntimePrefix = `"\${loftd_slot%/*}"/${quotePosixShell(
     `${ORCAD_RUNTIMES_DIRNAME}/${ORCAD_NODE_RUNTIME_DIR_PREFIX}`
   )}`
   const nodeExecutable = quotePosixShell(`/${ORCAD_NODE_RUNTIME_POSIX_EXECUTABLE}`)
   return (
-    `${assignLoftdSlot(directory)}orcad_node_sha=$(cat ${nodeMarker}) || exit 78; ` +
+    `${assignLoftdSlot(directory)}loftd_node_sha=$(cat ${nodeMarker}) || exit 78; ` +
     // The digest becomes a path segment; reject non-SHA256 values.
     // Leading ( keeps the case pattern parseable inside command substitution.
-    'case "$orcad_node_sha" in ("" | *[!0-9a-f]*) exit 78;; esac; ' +
-    '[ "${#orcad_node_sha}" -eq 64 ] || exit 78; ' +
-    `orcad_runtime=${nodeRuntimePrefix}"$orcad_node_sha"${nodeExecutable}; ` +
-    '[ -x "$orcad_runtime" ] || exit 78; '
+    'case "$loftd_node_sha" in ("" | *[!0-9a-f]*) exit 78;; esac; ' +
+    '[ "${#loftd_node_sha}" -eq 64 ] || exit 78; ' +
+    `loftd_runtime=${nodeRuntimePrefix}"$loftd_node_sha"${nodeExecutable}; ` +
+    '[ -x "$loftd_runtime" ] || exit 78; '
   )
 }
 
@@ -54,7 +54,7 @@ export function loftdNodeSlotRuntimeCommand(host: RemoteHostPlatform, directory:
  * Caps any WASM memory in orcad at 64 MiB. Pinned Node only: older host Node rejects the flag. */
 const LOFTD_PINNED_NODE_FLAGS = '--disable-wasm-trap-handler --wasm-max-mem-pages=1024'
 
-/** Also sets $orcad_runtime_flags. Legacy host Node fallback must never hide an incomplete Node or Bun slot. */
+/** Also sets $loftd_runtime_flags. Legacy host Node fallback must never hide an incomplete Node or Bun slot. */
 export function selectLoftdSlotRuntimeCommand(
   host: RemoteHostPlatform,
   directory: string,
@@ -71,11 +71,11 @@ export function selectLoftdSlotRuntimeCommand(
   const target = quotePosixShell(joinRemotePath(host, directory, LOFTD_BUILD_TARGET_FILENAME))
   return (
     // One compound command: launch chains it with && after cd.
-    `if [ -x ${standalone} ]; then orcad_runtime=${standalone}; orcad_runtime_flags=; ` +
+    `if [ -x ${standalone} ]; then loftd_runtime=${standalone}; loftd_runtime_flags=; ` +
     `elif [ -e ${nodeMarker} ]; then ${loftdNodeSlotRuntimeCommand(host, directory)}` +
-    `orcad_runtime_flags=${quotePosixShell(LOFTD_PINNED_NODE_FLAGS)}; ` +
+    `loftd_runtime_flags=${quotePosixShell(LOFTD_PINNED_NODE_FLAGS)}; ` +
     `elif [ -e ${target} ] || [ -e ${runtime} ]; then ` +
-    `[ -x ${runtime} ] || exit 78; orcad_runtime=${runtime}; orcad_runtime_flags=; ` +
-    `else orcad_runtime=${quotePosixShell(legacyNodePath)}; orcad_runtime_flags=; fi`
+    `[ -x ${runtime} ] || exit 78; loftd_runtime=${runtime}; loftd_runtime_flags=; ` +
+    `else loftd_runtime=${quotePosixShell(legacyNodePath)}; loftd_runtime_flags=; fi`
   )
 }

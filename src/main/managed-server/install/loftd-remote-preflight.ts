@@ -56,14 +56,14 @@ export function loftdProfilePreflightCommand(
   const launch = [
     'ORCA_BACKGROUND_LAUNCH=1',
     ...(recordStartupQualification ? [`${ORCAD_RECORD_STARTUP_QUALIFICATION_ENV}=1`] : []),
-    '"$orcad_runtime"',
-    '${orcad_entry:+"$orcad_entry"}',
+    '"$loftd_runtime"',
+    '${loftd_entry:+"$loftd_entry"}',
     LOFTD_PROFILE_PREFLIGHT_FLAG,
     quotePosixShell(nonce),
     ...(probeDaemonsUnder === undefined ? [] : [quotePosixShell(probeDaemonsUnder)])
   ].join(' ')
   return (
-    `if [ -x ${standalone} ]; then orcad_runtime=${standalone}; orcad_entry=; ` +
+    `if [ -x ${standalone} ]; then loftd_runtime=${standalone}; loftd_entry=; ` +
     `elif [ -e ${marker} ]; then ${loftdNodeSlotRuntimeCommand(host, directory)}${selectLoftdSlotEntryCommand(host, directory)}; ` +
     `else exit 78; fi; unset BUN_BE_BUN BUN_OPTIONS; ${launch}`
   )

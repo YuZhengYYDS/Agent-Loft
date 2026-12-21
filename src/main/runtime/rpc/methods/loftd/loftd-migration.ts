@@ -13,7 +13,7 @@ import { defineMethod, type RpcContext } from '../../core'
 
 export const LOFTD_MIGRATION_METHODS = [
   defineMethod({
-    name: 'orcad.migration.stageCatalog',
+    name: 'loftd.migration.stageCatalog',
     permission: 'host-admin',
     share: 'not-shared',
     params: LoftdMigrationCatalogParams,
@@ -25,7 +25,7 @@ export const LOFTD_MIGRATION_METHODS = [
     }
   }),
   defineMethod({
-    name: 'orcad.migration.commitCatalog',
+    name: 'loftd.migration.commitCatalog',
     permission: 'host-admin',
     share: 'not-shared',
     params: LoftdMigrationCommitCatalogParams,
@@ -38,7 +38,7 @@ export const LOFTD_MIGRATION_METHODS = [
     }
   }),
   defineMethod({
-    name: 'orcad.migration.stageSnapshotChunk',
+    name: 'loftd.migration.stageSnapshotChunk',
     permission: 'host-admin',
     share: 'not-shared',
     params: LoftdMigrationSnapshotChunkRequestSchema,
@@ -50,7 +50,7 @@ export const LOFTD_MIGRATION_METHODS = [
   // A separate method, not a field on stageSnapshotChunk: an older host would strip the field and
   // stage the bytes as a snapshot.
   defineMethod({
-    name: 'orcad.migration.stageBlobChunk',
+    name: 'loftd.migration.stageBlobChunk',
     permission: 'host-admin',
     share: 'not-shared',
     params: LoftdMigrationBlobChunkRequestSchema,
@@ -60,7 +60,7 @@ export const LOFTD_MIGRATION_METHODS = [
     }
   }),
   defineMethod({
-    name: 'orcad.migration.abortCatalog',
+    name: 'loftd.migration.abortCatalog',
     permission: 'host-admin',
     share: 'not-shared',
     params: LoftdMigrationCatalogParams,
@@ -73,7 +73,7 @@ export const LOFTD_MIGRATION_METHODS = [
   }),
   // Why a reference: a source fenced on a manifest no request can carry must still be releasable.
   defineMethod({
-    name: 'orcad.migration.abortCatalogByReference',
+    name: 'loftd.migration.abortCatalogByReference',
     permission: 'host-admin',
     share: 'not-shared',
     params: LoftdMigrationCatalogReferenceParams,
@@ -85,7 +85,7 @@ export const LOFTD_MIGRATION_METHODS = [
     }
   }),
   defineMethod({
-    name: 'orcad.migration.catalogState',
+    name: 'loftd.migration.catalogState',
     permission: 'host-admin',
     share: 'not-shared',
     params: LoftdMigrationCatalogParams,
@@ -106,6 +106,6 @@ function migrationManifest(params: z.infer<typeof LoftdMigrationCatalogParams>) 
 
 function requireMigrationRuntimeClient(context: RpcContext): void {
   if (context.clientKind !== 'runtime' || !context.pairedDeviceId) {
-    throw new Error('orcad_migration_runtime_client_required')
+    throw new Error('loftd_migration_runtime_client_required')
   }
 }

@@ -108,7 +108,7 @@ describe('acquireOrcadInstanceLock', () => {
     const legacy = JSON.stringify(persistedRecord())
     writeFileSync(join(root, LEGACY_LOFTD_LOCK_FILE_NAME), legacy)
     expect(() => acquireLoftdInstanceLock(root, hooks({ processIsAlive: () => true }))).toThrow(
-      expect.objectContaining({ code: 'orcad_instance_lock_held' })
+      expect.objectContaining({ code: 'loftd_instance_lock_held' })
     )
     expect(readdirSync(root)).toEqual([LEGACY_LOFTD_LOCK_FILE_NAME])
     expect(readFileSync(join(root, LEGACY_LOFTD_LOCK_FILE_NAME), 'utf8')).toBe(legacy)
@@ -128,7 +128,7 @@ describe('acquireOrcadInstanceLock', () => {
         root,
         hooks({ processIsAlive: () => true, identity: () => 'uid-1000' })
       )
-    ).toThrow(expect.objectContaining({ code: 'orcad_instance_lock_held' }))
+    ).toThrow(expect.objectContaining({ code: 'loftd_instance_lock_held' }))
     lock.release()
     expect(readdirSync(root)).toEqual([])
   })
@@ -158,7 +158,7 @@ describe('acquireOrcadInstanceLock', () => {
       incarnation: () => incarnation
     }
     expect(() => acquireLoftdInstanceLock(root, hooks(drifted))).toThrow(
-      expect.objectContaining({ code: 'orcad_instance_lock_held' })
+      expect.objectContaining({ code: 'loftd_instance_lock_held' })
     )
     const reused = { ...drifted, incarnation: () => ({ ...incarnation, linuxStartTicks: '9' }) }
     expect(acquireLoftdInstanceLock(root, hooks(reused)).record.nonce).not.toBe('stale')
@@ -184,7 +184,7 @@ describe('acquireOrcadInstanceLock', () => {
     })
 
     expect(() => acquireLoftdInstanceLock(root, lockHooks)).toThrow(
-      expect.objectContaining({ code: 'orcad_instance_lock_held' })
+      expect.objectContaining({ code: 'loftd_instance_lock_held' })
     )
     expect(JSON.parse(readFileSync(lockPath, 'utf8')).nonce).toBe('successor')
   })
@@ -196,7 +196,7 @@ describe('acquireOrcadInstanceLock', () => {
       JSON.stringify(persistedRecord({ identity: 'uid-2000', nonce: 'other' }))
     )
     expect(() => acquireLoftdInstanceLock(root, hooks({ processIsAlive: () => false }))).toThrow(
-      expect.objectContaining({ code: 'orcad_instance_lock_foreign_identity' })
+      expect.objectContaining({ code: 'loftd_instance_lock_foreign_identity' })
     )
   })
 
@@ -215,7 +215,7 @@ describe('acquireOrcadInstanceLock', () => {
     mkdirSync(join(root, ORCAD_LOCK_FILE_NAME))
 
     expect(() => acquireLoftdInstanceLock(root, hooks())).toThrow(
-      expect.objectContaining({ code: 'orcad_instance_lock_unreadable' })
+      expect.objectContaining({ code: 'loftd_instance_lock_unreadable' })
     )
   })
 
@@ -225,7 +225,7 @@ describe('acquireOrcadInstanceLock', () => {
     writeFileSync(lockPath, 'x'.repeat(64 * 1024 + 1))
 
     expect(() => acquireLoftdInstanceLock(root, hooks())).toThrow(
-      expect.objectContaining({ code: 'orcad_instance_lock_unreadable' })
+      expect.objectContaining({ code: 'loftd_instance_lock_unreadable' })
     )
     expect(statSync(lockPath).size).toBe(64 * 1024 + 1)
   })
@@ -246,7 +246,7 @@ describe('acquireOrcadInstanceLock', () => {
     () => {
       const root = makeRoot()
       expect(() => acquireLoftdInstanceLock('/tmp', hooks())).toThrow(
-        expect.objectContaining({ code: 'orcad_data_root_wrong_owner' })
+        expect.objectContaining({ code: 'loftd_data_root_wrong_owner' })
       )
       expect(acquireLoftdInstanceLock(root, hooks()).record.identity).toBe('uid-1000')
     }
@@ -260,7 +260,7 @@ describe('acquireOrcadInstanceLock', () => {
     for (const role of ['orcad', 'desktop'] as const) {
       expect(() => acquireLoftdInstanceLock(root, hooks({ role }))).toThrow(
         expect.objectContaining({
-          code: 'orcad_instance_lock_holder_unverifiable',
+          code: 'loftd_instance_lock_holder_unverifiable',
           message: expect.stringContaining('from another machine')
         })
       )
@@ -281,7 +281,7 @@ describe('acquireOrcadInstanceLock', () => {
     const lockPath = join(root, ORCAD_LOCK_FILE_NAME)
     writeFileSync(lockPath, JSON.stringify(persistedRecord({ machineIdentity: 'machine-b' })))
     expect(() => acquireLoftdInstanceLock(root, hooks({ reclaimConfirmed: () => true }))).toThrow(
-      expect.objectContaining({ code: 'orcad_instance_lock_holder_unverifiable' })
+      expect.objectContaining({ code: 'loftd_instance_lock_holder_unverifiable' })
     )
     expect(readLoftdInstanceLockRecord(lockPath)?.nonce).toBe('stale')
   })
@@ -292,11 +292,11 @@ describe('acquireOrcadInstanceLock', () => {
     writeFileSync(lockPath, JSON.stringify(persistedRecord({ bootId: 'boot-1' })))
     const shared = { dataRootIsOnLocalDisk: () => false }
     expect(() => acquireLoftdInstanceLock(root, hooks(shared))).toThrow(
-      expect.objectContaining({ code: 'orcad_instance_lock_holder_unverifiable' })
+      expect.objectContaining({ code: 'loftd_instance_lock_holder_unverifiable' })
     )
     expect(() =>
       acquireLoftdInstanceLock(root, hooks({ ...shared, machineIdentity: () => null }))
-    ).toThrow(expect.objectContaining({ code: 'orcad_instance_lock_holder_unverifiable' }))
+    ).toThrow(expect.objectContaining({ code: 'loftd_instance_lock_holder_unverifiable' }))
     expect(readLoftdInstanceLockRecord(lockPath)?.nonce).toBe('stale')
 
     const sameBoot = hooks({
@@ -338,7 +338,7 @@ describe('acquireOrcadInstanceLock', () => {
 
     expect(owners).toHaveLength(1)
     expect(readLoftdInstanceLockRecord(lockPath)?.nonce).toBe(owners[0]?.record.nonce)
-    expect(failures).toEqual([expect.objectContaining({ code: 'orcad_instance_lock_held' })])
+    expect(failures).toEqual([expect.objectContaining({ code: 'loftd_instance_lock_held' })])
     expect(readdirSync(root).sort()).toEqual([ORCAD_LOCK_FILE_NAME, LEGACY_LOFTD_LOCK_FILE_NAME])
   })
 
@@ -391,7 +391,7 @@ describe('instance lock heartbeat', () => {
         expect(readLoftdInstanceLockRecord(lock.path)?.nonce).toBe(lock.record.nonce)
       )
       expect(() => acquireLoftdInstanceLock(root, hooks({ processIsAlive: () => true }))).toThrow(
-        expect.objectContaining({ code: 'orcad_instance_lock_held' })
+        expect.objectContaining({ code: 'loftd_instance_lock_held' })
       )
       expect(onExclusivityLost).not.toHaveBeenCalled()
       lock.release()

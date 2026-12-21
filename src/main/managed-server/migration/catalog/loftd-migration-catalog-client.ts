@@ -29,10 +29,10 @@ import { sendSupportedMigrationRequest } from './loftd-migration-request'
 type LoftdCatalogMigrationOperation = 'abort' | 'commit' | 'stage' | 'state'
 
 const METHOD_BY_OPERATION: Record<LoftdCatalogMigrationOperation, string> = {
-  abort: 'orcad.migration.abortCatalog',
-  commit: 'orcad.migration.commitCatalog',
-  stage: 'orcad.migration.stageCatalog',
-  state: 'orcad.migration.catalogState'
+  abort: 'loftd.migration.abortCatalog',
+  commit: 'loftd.migration.commitCatalog',
+  stage: 'loftd.migration.stageCatalog',
+  state: 'loftd.migration.catalogState'
 }
 
 export function stageRemoteLoftdMigrationCatalog(
@@ -72,7 +72,7 @@ export async function abortRemoteLoftdMigrationCatalog(
   const parsed = parseLoftdMigrationCatalogAbortResult(result, manifest)
   // Older already-absent replies prove no durability, unlike real aborts.
   if (parsed.state === 'absent' && !parsed.aborted && parsed.durableAbsent !== true) {
-    throw new Error('orcad_migration_abort_durability_unverifiable:destination_update_required')
+    throw new Error('loftd_migration_abort_durability_unverifiable:destination_update_required')
   }
   return parsed
 }
@@ -96,7 +96,7 @@ async function request(
 ): Promise<unknown> {
   const pairing = parsePairingCode(pairingCode)
   if (!pairing) {
-    throw new Error('orcad_migration_pairing_code_invalid')
+    throw new Error('loftd_migration_pairing_code_invalid')
   }
   // Preserve exact { manifest } wire shape for blob-free and SSH moves.
   const params = expectedBlobs.length > 0 ? { manifest, expectedBlobs } : { manifest }
@@ -140,7 +140,7 @@ async function request(
     }
   )
   if (!response.ok) {
-    throw new Error(`orcad_migration_${operation}_failed:${response.error.message}`)
+    throw new Error(`loftd_migration_${operation}_failed:${response.error.message}`)
   }
   return response.result
 }

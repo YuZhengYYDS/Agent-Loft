@@ -106,21 +106,21 @@ export async function evaluateLoftdNativePreflightReport(
 ): Promise<LoftdNativePreflightReport> {
   const rustPtyHost = await (deps.probeRustPtyHost ?? probeRustPtyHostReadiness)()
   if (rustPtyHost === 'ready') {
-    return { type: 'orcad_native_preflight', status: 'ok', reason: null }
+    return { type: 'loftd_native_preflight', status: 'ok', reason: null }
   }
   if ((deps.isBunStandalone ?? isBunStandaloneRuntime)()) {
     if (rustPtyHost === 'unanswered') {
-      return { type: 'orcad_native_preflight', status: 'unverifiable', reason: 'unknown' }
+      return { type: 'loftd_native_preflight', status: 'unverifiable', reason: 'unknown' }
     }
     return {
-      type: 'orcad_native_preflight',
+      type: 'loftd_native_preflight',
       status: 'blocked',
       reason: 'rust_pty_host_unavailable'
     }
   }
   const verdict = await (deps.checkNodePty ?? checkNodePtyPrecondition)()
   return {
-    type: 'orcad_native_preflight',
+    type: 'loftd_native_preflight',
     status: verdict.status,
     reason: verdict.reason ?? null
   }

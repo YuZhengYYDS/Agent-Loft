@@ -43,6 +43,10 @@ function buildStrictStorage(schema: z.core.$ZodType): z.ZodType {
       rest: rest && buildStrictStorage(rest)
     })
   }
+  if (schema instanceof z.ZodPipe && schema.in instanceof z.ZodTransform) {
+    // A preprocess (the read-both of a 1.7.x key) feeds the closed schema.
+    return schema.clone({ ...schema.def, out: buildStrictStorage(schema.out) })
+  }
   if (schema instanceof z.ZodRecord) {
     return schema.clone({ ...schema.def, valueType: buildStrictStorage(schema.def.valueType) })
   }

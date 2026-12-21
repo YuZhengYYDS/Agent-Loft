@@ -29,6 +29,7 @@ import {
   WSL_HOOK_RELAY_VERSION_ENV,
   WSL_HOOK_RELAY_VERSION_FILE
 } from '../../../shared/agent-hook-listener/transport/wsl-hook-relay-contract'
+import { LOFT_INTERNAL_CHILD_SENT_FLAG } from '../../../shared/runtime/loftd-internal-child'
 
 const INSTALL_TIMEOUT_MS = 30_000
 
@@ -78,7 +79,7 @@ export function buildGuestLaunchScript(version: string): string {
     `for c in ${standaloneSlots} ${machineStandaloneSlots}; do`,
     '  [ -n "$c" ] && [ -x "$c" ] || continue',
     `  if [ -f "$(dirname "$c")/.aot" ] && [ "$(cat "$(dirname "$c")/.aot" 2>/dev/null)" = "1" ] && "$c" --version >/dev/null 2>&1; then`,
-    `    exec "$c" --orca-internal-child run-script "$d/${WSL_HOOK_RELAY_BUNDLE_NAME}"`,
+    `    exec "$c" ${LOFT_INTERNAL_CHILD_SENT_FLAG} run-script "$d/${WSL_HOOK_RELAY_BUNDLE_NAME}"`,
     '  fi',
     `  if BUN_BE_BUN=1 "$c" --config=/dev/null --no-env-file -e 'process.exit(Number(process.versions.node.split(".")[0])>=18?0:1)' 2>/dev/null; then`,
     `    exec env BUN_BE_BUN=1 "$c" --config=/dev/null --no-env-file "$d/${WSL_HOOK_RELAY_BUNDLE_NAME}"`,

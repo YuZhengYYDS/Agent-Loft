@@ -9,6 +9,7 @@ import type {
 } from './remote-runtime-shared-control-types'
 import { getSubscriptionId, isEndResult } from './remote-runtime-shared-control-protocol'
 import { tagRuntimeSubscriptionReplayResponse } from '../rpc/runtime-subscription-replay'
+import { currentWireResponse } from '../protocol/loft-wire-names'
 
 export function rejectSharedControlPendingRequest(
   pendingRequests: Map<string, SharedControlPendingRequest<unknown>>,
@@ -124,11 +125,11 @@ export function handleSharedControlSubscriptionResponse(
       subscription.remoteSubscriptionId = subscriptionId
     }
   }
-  let delivered = response
+  let delivered = currentWireResponse(response)
   if (subscription.pendingReplayTag) {
     subscription.pendingReplayTag = false
     if (response.ok) {
-      delivered = tagRuntimeSubscriptionReplayResponse(response)
+      delivered = tagRuntimeSubscriptionReplayResponse(delivered)
     }
   }
   subscription.callbacks.onResponse(delivered)

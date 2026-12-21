@@ -9,7 +9,7 @@ export function possiblyReusedPidError(
   const name = processName(existing.pid)
   const holder = existing.role === 'desktop' ? 'the Orca desktop app' : 'orcad'
   return new LoftdInstanceLockError(
-    'orcad_instance_lock_held',
+    'loftd_instance_lock_held',
     `The orcad instance lock at ${lockPath} names pid ${existing.pid}, which is still running ` +
       `(as ${name ? `"${name}"` : 'an unknown program'}). This lock, written by ${holder} at ` +
       `${existing.acquiredAt}, does not record which boot it came from, so Orca cannot tell ` +

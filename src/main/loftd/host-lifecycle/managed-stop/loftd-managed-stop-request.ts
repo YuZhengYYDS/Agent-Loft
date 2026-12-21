@@ -23,7 +23,7 @@ export function loftdManagedStopRequestPath(instance: LoftdManagedStopInstance):
 
 export function readLoftdManagedStopRequest(path: string): LoftdManagedStopRequest {
   if (!lstatSync(path).isFile()) {
-    throw new Error('orcad_managed_stop_request_not_regular_file')
+    throw new Error('loftd_managed_stop_request_not_regular_file')
   }
   const { buffer } = readNodeFileSyncWithinLimit(path, LOFTD_MANAGED_STOP_REQUEST_MAX_BYTES)
   return LoftdManagedStopRequestSchema.parse(JSON.parse(buffer.toString('utf8')))
@@ -64,10 +64,10 @@ export function validateLoftdManagedStopRequest(
     resolve(request.instance.lockPath) !== resolve(context.instance.lockPath) ||
     !sameLoftdManagedStopInstance(request.instance, context.instance)
   ) {
-    throw new Error('orcad_managed_stop_request_identity_mismatch')
+    throw new Error('loftd_managed_stop_request_identity_mismatch')
   }
   if (!loftdInstanceLockNames(context.instance)) {
-    throw new Error('orcad_managed_stop_instance_lock_changed')
+    throw new Error('loftd_managed_stop_instance_lock_changed')
   }
   return request
 }

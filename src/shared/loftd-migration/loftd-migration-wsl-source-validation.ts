@@ -15,11 +15,11 @@ export function parseLocalWslSource(
 ): LoftdMigrationLocalWslManifestSource {
   // A non-SSH source naming an SSH target could only be a confused or forged manifest.
   if (value.sshTargetId !== undefined) {
-    throw new Error('orcad_migration_manifest_source_invalid')
+    throw new Error('loftd_migration_manifest_source_invalid')
   }
   const generation = value.generation
   if (!Number.isSafeInteger(generation) || Number(generation) < 1) {
-    throw new Error('orcad_migration_manifest_source_generation_invalid')
+    throw new Error('loftd_migration_manifest_source_generation_invalid')
   }
   return {
     kind: 'local-wsl',
@@ -60,6 +60,6 @@ export function assertLocalWslScopeMatchesPayload(manifest: LoftdMigrationManife
     !sameIds(source.scopeRepoIds, payload.repositories) ||
     !sameIds(source.scopeFolderWorkspaceIds, payload.folderWorkspaces)
   ) {
-    throw new Error('orcad_migration_manifest_source_scope_mismatch')
+    throw new Error('loftd_migration_manifest_source_scope_mismatch')
   }
 }

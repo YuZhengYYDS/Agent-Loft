@@ -280,6 +280,7 @@ function buildRecipeEnv(
     ORCA_WORKSPACE_NAME: context.workspaceName ?? '',
     AGENT_LOFT_REPO_PATH: context.repoPath,
     LOFT_REPO_PATH: context.repoPath,
+    AGENT_LOFT_REPO_URL: context.repoUrl ?? '',
     LOFT_REPO_URL: context.repoUrl ?? '',
     AGENT_LOFT_REPO_BRANCH: context.branch ?? '',
     LOFT_REPO_BRANCH: context.branch ?? '',

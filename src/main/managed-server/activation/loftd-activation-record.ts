@@ -4,7 +4,11 @@ import {
   remoteInstallVersionDirRegex,
   ORCAD_INSTALL_MODEL
 } from '../install/remote-install-model'
-import { LEGACY_DAEMON_ACTIVE_FILE } from '../../../shared/legacy/orca-persisted-names'
+import {
+  LEGACY_DAEMON_ACTIVE_FILE,
+  LEGACY_PERSISTED_PROPERTY_KEYS
+} from '../../../shared/legacy/orca-persisted-names'
+import { withCurrentPersistedKeys } from '../../../shared/loft-property-keys'
 
 export const ORCAD_ACTIVATION_FILENAME = LEGACY_DAEMON_ACTIVE_FILE
 export const ORCAD_ACTIVATION_SCHEMA_VERSION = 1
@@ -106,7 +110,9 @@ function parsePreviousBase(value: unknown): Pick<LoftdActivationRecord, 'previou
   if (typeof value !== 'object' || value === null) {
     return {}
   }
-  const { loftdVersion, buildHash }: Partial<Record<keyof LoftdBaseIdentity, unknown>> = value
+  // Read-both: a 1.7.x build wrote this host file with its key.
+  const { loftdVersion, buildHash }: Partial<Record<keyof LoftdBaseIdentity, unknown>> =
+    withCurrentPersistedKeys(value)
   return typeof loftdVersion === 'string' && typeof buildHash === 'string'
     ? { previousBase: { loftdVersion, buildHash } }
     : {}
@@ -161,8 +167,17 @@ export function coreLoftdActivationRecord(record: LoftdActivationRecord): LoftdA
   return core
 }
 
+/** Writes `previousBase` with the 1.7.x key until 1.9.0: a rollback to 1.7.x still reads it. */
+export function withLegacyBaseKey(key: string, value: unknown): unknown {
+  if (key !== 'previousBase' || typeof value !== 'object' || value === null) {
+    return value
+  }
+  const { loftdVersion, ...rest } = value as LoftdBaseIdentity
+  return { [LEGACY_PERSISTED_PROPERTY_KEYS.loftdVersion]: loftdVersion, ...rest }
+}
+
 export function serializeLoftdActivationRecord(record: LoftdActivationRecord): string {
-  return `${JSON.stringify(record, null, 2)}\n`
+  return `${JSON.stringify(record, withLegacyBaseKey, 2)}\n`
 }
 
 export function withActivatedVersion(

@@ -55,7 +55,7 @@ export function awaitsCandidateDaemonProbe(
   return (
     asksCandidate &&
     plan.action === 'defer' &&
-    (plan.code === 'orcad_update_daemon_protocol_unverifiable' || census.incumbentStopped === true)
+    (plan.code === 'loftd_update_daemon_protocol_unverifiable' || census.incumbentStopped === true)
   )
 }
 

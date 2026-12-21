@@ -45,7 +45,7 @@ export function claimLoftdManagedStopDecision(
   }
   if (!writeDurableSecureJsonFile(staged, record)) {
     rmSync(staged, { force: true })
-    throw new Error('orcad_managed_stop_decision_permissions_unconfirmed')
+    throw new Error('loftd_managed_stop_decision_permissions_unconfirmed')
   }
   try {
     const canClaim = mayClaim?.() ?? true
@@ -62,7 +62,7 @@ export function claimLoftdManagedStopDecision(
     // Expiration prevents a new claim. A committed decision still owns the stop.
     const standing = readLoftdManagedStopDecision(request)
     if (!standing && canClaim) {
-      throw new Error('orcad_managed_stop_decision_unverifiable')
+      throw new Error('loftd_managed_stop_decision_unverifiable')
     }
     return standing
   } finally {

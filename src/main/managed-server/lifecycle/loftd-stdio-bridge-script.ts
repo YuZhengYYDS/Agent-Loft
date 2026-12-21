@@ -4,6 +4,7 @@ import {
   loftdPosixNodeRuntimeGlobs,
   loftdPosixStandaloneBinaryGlobs
 } from '../install/loftd-node-runtime-globs'
+import { LOFT_INTERNAL_CHILD_SENT_FLAG } from '../../../shared/runtime/loftd-internal-child'
 
 export type LoftdStdioBridgeMode = 'raw' | 'base64'
 
@@ -78,7 +79,7 @@ export function loftdPosixStdioBridgeCommand(port: number): string {
     `${machineStandaloneSlots}; do`,
     `if [ -x "$runtime" ] && "$runtime" --version >/dev/null 2>&1; then`,
     `if [ -f "$(dirname "$runtime")/.aot" ] && [ "$(cat "$(dirname "$runtime")/.aot" 2>/dev/null)" = "1" ]; then`,
-    `exec "$runtime" --orca-internal-child stdio-bridge ${String(port)};`,
+    `exec "$runtime" ${LOFT_INTERNAL_CHILD_SENT_FLAG} stdio-bridge ${String(port)};`,
     `elif BUN_BE_BUN=1 "$runtime" --config=/dev/null --no-env-file -e 0 >/dev/null 2>&1; then`,
     `exec env BUN_BE_BUN=1 "$runtime" --config=/dev/null --no-env-file -e ${quotePosixShell(script)} ${String(port)}; fi; fi;`,
     `done; echo ${quotePosixShell(LOFTD_STDIO_BRIDGE_NO_NODE)}; exit 127`

@@ -34,6 +34,8 @@ class LoftdCandidateCommit {
     ['commit', Promise.withResolvers<void>()]
   ])
   committed = false
+  // Answer in the name the supervisor's `arm` used: a 1.7.x supervisor reads only its own.
+  private replyType: LoftdSupervisorMessage['type'] | undefined
 
   constructor(
     private readonly txn: string,
@@ -51,6 +53,7 @@ class LoftdCandidateCommit {
   private readonly onMessage = (value: unknown): void => {
     const message = parseLoftdSupervisorMessage(value, this.txn)
     if (message && message.kind !== 'bound') {
+      this.replyType = message.type
       this.received.get(message.kind)?.resolve()
     }
   }
@@ -72,10 +75,11 @@ class LoftdCandidateCommit {
 
   /** Reports the bound endpoint privately, then holds until the supervisor's durable commit. */
   async commit(bound: () => Promise<LoftdCandidateBound>): Promise<void> {
-    const message: LoftdSupervisorMessage = loftdSupervisorMessage(this.txn, {
-      kind: 'bound',
-      bound: await Promise.race([bound(), this.lost.promise])
-    })
+    const message: LoftdSupervisorMessage = loftdSupervisorMessage(
+      this.txn,
+      { kind: 'bound', bound: await Promise.race([bound(), this.lost.promise]) },
+      this.replyType
+    )
     if (this.host.connected) {
       this.host.send?.(message)
     } else {

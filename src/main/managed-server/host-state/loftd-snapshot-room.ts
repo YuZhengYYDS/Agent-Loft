@@ -15,7 +15,7 @@ import { joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
 import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
 import type { LoftdSlotOptions } from '../activation/loftd-recovery-slot'
 
-export const LOFTD_SNAPSHOT_SPACE_INSUFFICIENT_CODE = 'orcad_snapshot_space_insufficient'
+export const LOFTD_SNAPSHOT_SPACE_INSUFFICIENT_CODE = 'loftd_snapshot_space_insufficient'
 
 export function loftdSnapshotsRoot(options: Pick<LoftdSlotOptions, 'host' | 'remoteHome'>): string {
   return joinRemotePath(

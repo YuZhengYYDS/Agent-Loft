@@ -291,7 +291,7 @@ export type SshManagedServerLinkedProject = {
 export type SshManagedServerServingNote = { state: 'unverifiable'; detail: string }
 
 export const SSH_MANAGED_SERVER_RELAY_REASONS = [
-  'orcad_unavailable',
+  'loftd_unavailable',
   'relay_terminals_live',
   'relay_terminals_unverifiable',
   'source_changed',

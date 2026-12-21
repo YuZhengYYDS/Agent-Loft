@@ -9,6 +9,7 @@ import { track } from '../../telemetry/client'
 import type { HostServerConnectEvent } from './ssh-host-server-connect-events'
 import type { SshHostPlatformFacts } from '../remote-host/ssh-host-platform-memo'
 import type { LoftdTunnelTransport } from '../../managed-server/lifecycle/loftd-tunnel-transport-memo'
+import { currentWireCode } from '../../../shared/remote-runtime/protocol/loft-wire-names'
 
 type HostProps = Pick<EventProps<'ssh_host_server_decided'>, 'host_os' | 'host_arch' | 'host_libc'>
 type FailureCode = (typeof SSH_HOST_SERVER_FAILURE_VALUES)[number]
@@ -37,13 +38,17 @@ export function hostProps(facts: SshHostPlatformFacts | null): HostProps {
 
 export function hostServerRefusal(code: string | null): RefusalCode {
   return code
-    ? pick(SSH_HOST_SERVER_REFUSAL_VALUES, code.replace(/^orcad_migration_/u, ''), 'other')
+    ? pick(
+        SSH_HOST_SERVER_REFUSAL_VALUES,
+        currentWireCode(code).replace(/^loftd_migration_/u, ''),
+        'other'
+      )
     : 'none'
 }
 
 export function hostServerFailure(code: string | null): FailureCode {
   return code
-    ? pick(SSH_HOST_SERVER_FAILURE_VALUES, code.replace(/^orcad_/u, ''), 'other')
+    ? pick(SSH_HOST_SERVER_FAILURE_VALUES, currentWireCode(code).replace(/^loftd_/u, ''), 'other')
     : 'other'
 }
 

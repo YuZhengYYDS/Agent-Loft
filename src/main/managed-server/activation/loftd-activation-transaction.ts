@@ -3,6 +3,7 @@ import {
   parseLoftdActivationRecord,
   coreLoftdActivationRecord,
   serializeLoftdActivationRecord,
+  withLegacyBaseKey,
   type LoftdActivationRecord
 } from './loftd-activation-record'
 import {
@@ -210,7 +211,7 @@ export function serializeLoftdActivationTransaction(
   // Decommission serialization must preserve any existing fenceToken.
   const journal =
     transaction.operation === 'decommission' ? loftdDecommissionJournal(transaction) : transaction
-  return `${JSON.stringify(journal, null, 2)}\n`
+  return `${JSON.stringify(journal, withLegacyBaseKey, 2)}\n`
 }
 
 export function planLoftdTransactionRecovery(
@@ -298,7 +299,7 @@ function recordChangedRefusal(
 ): Extract<LoftdTransactionRecoveryPlan, { action: 'refuse' }> {
   return {
     action: 'refuse',
-    code: 'orcad_recovery_activation_record_changed',
+    code: 'loftd_recovery_activation_record_changed',
     reason:
       `The activation record matches neither side of the interrupted ${transaction.operation}. ` +
       'Preserving the activation fence for operator inspection.'

@@ -45,7 +45,7 @@ async function sendSnapshots(
   for (const snapshot of snapshots) {
     let offset = offsets.get(snapshot.ref)
     if (offset === undefined) {
-      throw new Error('orcad_migration_snapshot_transfer_unsupported')
+      throw new Error('loftd_migration_snapshot_transfer_unsupported')
     }
     while (offset < snapshot.byteLength) {
       const chunk = args.source.readLoftdMigrationSourceSnapshotChunk(
@@ -54,7 +54,7 @@ async function sendSnapshots(
         offset
       )
       if (chunk.totalBytes !== snapshot.byteLength || !chunk.bytesBase64) {
-        throw new Error('orcad_migration_source_snapshot_changed')
+        throw new Error('loftd_migration_source_snapshot_changed')
       }
       const request: LoftdMigrationSnapshotChunkRequest = {
         migrationId: args.manifest.migrationId,
@@ -73,7 +73,7 @@ async function sendSnapshots(
     (verified.snapshotUploads ?? []).length !== snapshots.length ||
     (verified.snapshotUploads ?? []).some((entry) => entry.receivedBytes !== entry.byteLength)
   ) {
-    throw new Error('orcad_migration_snapshot_transfer_incomplete')
+    throw new Error('loftd_migration_snapshot_transfer_incomplete')
   }
 }
 
@@ -85,7 +85,7 @@ async function stageChunkWithRecovery(
   try {
     const result = await args.destination.stageChunk(request)
     if (result.acknowledgedOffset !== expectedOffset) {
-      throw new Error('orcad_migration_snapshot_ack_invalid')
+      throw new Error('loftd_migration_snapshot_ack_invalid')
     }
     return result.acknowledgedOffset
   } catch (error) {

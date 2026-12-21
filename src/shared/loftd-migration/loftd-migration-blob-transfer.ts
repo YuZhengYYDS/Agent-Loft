@@ -12,6 +12,7 @@ import {
 import { requiredRecord } from './loftd-migration-dormant-value-validation'
 import { assertUniqueKeys } from './loftd-migration-manifest-fields'
 import { LOFTD_MIGRATION_BLOB_CHANNEL_RUNTIME_CAPABILITY } from '../remote-runtime/protocol/loftd-runtime-capabilities'
+import { advertisesCapability } from '../remote-runtime/protocol/loft-wire-names'
 
 export const LOFTD_MIGRATION_BLOB_KINDS = [
   'terminal-restore-hints',
@@ -40,31 +41,31 @@ export const LOFTD_MIGRATION_BLOB_KIND_CONTRACTS: Record<
   'terminal-restore-hints': {
     key: /^migration$/,
     maxBytes: 4 * MIB,
-    capability: 'orcad.migration-blob.terminal-restore-hints.v1'
+    capability: 'loftd.migration-blob.terminal-restore-hints.v1'
   },
   // `hashWorktreeId` (16 hex) plus the shell whose history file it is.
   'shell-history': {
     key: /^[a-f0-9]{16}-(?:zsh|bash|fish)$/,
     maxBytes: 64 * MIB,
-    capability: 'orcad.migration-blob.shell-history.v1'
+    capability: 'loftd.migration-blob.shell-history.v1'
   },
   // The agent session id; agent CLIs mint lowercase UUID-like ids.
   'agent-session-records': {
     key: /^[a-z0-9][a-z0-9_-]{0,127}$/,
     maxBytes: 64 * MIB,
-    capability: 'orcad.migration-blob.agent-session-records.v1'
+    capability: 'loftd.migration-blob.agent-session-records.v1'
   },
   // 16 hex of the pane key's sha256; the session id it restores as travels inside.
   'terminal-history': {
     key: /^[a-f0-9]{16}$/,
     maxBytes: 16 * MIB,
-    capability: 'orcad.migration-blob.terminal-history.v1'
+    capability: 'loftd.migration-blob.terminal-history.v1'
   },
   // One document per migration; the signed manifest names its digest, and commit imports it.
   'automation-run-history': {
     key: /^migration$/,
     maxBytes: 64 * MIB,
-    capability: 'orcad.migration-blob.automation-run-history.v1'
+    capability: 'loftd.migration-blob.automation-run-history.v1'
   }
 }
 
@@ -86,7 +87,7 @@ export type LoftdMigrationBlobUploadState = LoftdMigrationBlobDescriptor & {
 }
 
 export const ORCAD_MIGRATION_DESTINATION_BLOB_KIND_UNSUPPORTED =
-  'orcad_migration_destination_blob_kind_unsupported'
+  'loftd_migration_destination_blob_kind_unsupported'
 
 // Windows refuses these as file names whatever the extension, so a key must never be one.
 const WINDOWS_RESERVED_FILE_NAME = /^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\..*)?$/i
@@ -104,11 +105,11 @@ export const LoftdMigrationBlobDescriptorSchema = lazyZodSchema(() =>
       if (!contract.key.test(value.key) || WINDOWS_RESERVED_FILE_NAME.test(value.key)) {
         context.addIssue({
           code: 'custom',
-          message: 'orcad_migration_blob_key_invalid'
+          message: 'loftd_migration_blob_key_invalid'
         })
       }
       if (value.byteLength > contract.maxBytes) {
-        context.addIssue({ code: 'custom', message: 'orcad_migration_blob_too_large' })
+        context.addIssue({ code: 'custom', message: 'loftd_migration_blob_too_large' })
       }
     })
 )
@@ -137,7 +138,7 @@ export type LoftdMigrationBlobChunkResult = {
 export function parseLoftdMigrationBlobDescriptor(value: unknown): LoftdMigrationBlobDescriptor {
   const parsed = LoftdMigrationBlobDescriptorSchema.safeParse(value)
   if (!parsed.success) {
-    throw new Error(parsed.error.issues[0]?.message ?? 'orcad_migration_blob_descriptor_invalid')
+    throw new Error(parsed.error.issues[0]?.message ?? 'loftd_migration_blob_descriptor_invalid')
   }
   return {
     blobKind: parsed.data.blobKind,
@@ -151,12 +152,12 @@ export function assertLoftdMigrationBlobSet(
   descriptors: readonly LoftdMigrationBlobDescriptor[]
 ): void {
   if (descriptors.length > MAX_LOFTD_MIGRATION_BLOBS) {
-    throw new Error('orcad_migration_blobs_too_many')
+    throw new Error('loftd_migration_blobs_too_many')
   }
-  assertUniqueKeys([...descriptors], loftdMigrationBlobIdentity, 'orcad_migration_blob_duplicate')
+  assertUniqueKeys([...descriptors], loftdMigrationBlobIdentity, 'loftd_migration_blob_duplicate')
   const total = descriptors.reduce((sum, entry) => sum + entry.byteLength, 0)
   if (total > MAX_LOFTD_MIGRATION_BLOB_TOTAL_BYTES) {
-    throw new Error('orcad_migration_blobs_too_large')
+    throw new Error('loftd_migration_blobs_too_large')
   }
 }
 
@@ -199,11 +200,13 @@ export function findUnsupportedMigrationBlobKind(
   descriptors: readonly Pick<LoftdMigrationBlobDescriptor, 'blobKind'>[],
   capabilities: readonly string[]
 ): LoftdMigrationBlobKind | null {
-  const advertised = new Set(capabilities)
   for (const descriptor of descriptors) {
     if (
-      !advertised.has(LOFTD_MIGRATION_BLOB_CHANNEL_RUNTIME_CAPABILITY) ||
-      !advertised.has(LOFTD_MIGRATION_BLOB_KIND_CONTRACTS[descriptor.blobKind].capability)
+      !advertisesCapability(capabilities, LOFTD_MIGRATION_BLOB_CHANNEL_RUNTIME_CAPABILITY) ||
+      !advertisesCapability(
+        capabilities,
+        LOFTD_MIGRATION_BLOB_KIND_CONTRACTS[descriptor.blobKind].capability
+      )
     ) {
       return descriptor.blobKind
     }
@@ -216,7 +219,7 @@ export function loftdMigrationBlobKindUnsupportedBlocker(kind: LoftdMigrationBlo
 }
 
 export function decodeLoftdMigrationBlobChunk(bytesBase64: string): Buffer {
-  return decodeLoftdMigrationChunk(bytesBase64, 'orcad_migration_blob_chunk_invalid')
+  return decodeLoftdMigrationChunk(bytesBase64, 'loftd_migration_blob_chunk_invalid')
 }
 
 /** Absent on hosts that predate blobs or hold none staged; both mean every blob starts at 0. */
@@ -227,18 +230,18 @@ export function parseLoftdMigrationBlobUploadStates(
     return undefined
   }
   if (!Array.isArray(value) || value.length > MAX_LOFTD_MIGRATION_BLOBS) {
-    throw new Error('orcad_migration_blob_state_invalid')
+    throw new Error('loftd_migration_blob_state_invalid')
   }
   const uploads = value.map((entry) => {
     // Fails closed on an unknown kind by design: only blobs this desktop staged can appear here.
-    const record = requiredRecord(entry, 'orcad_migration_blob_state_invalid')
+    const record = requiredRecord(entry, 'loftd_migration_blob_state_invalid')
     const descriptor = parseLoftdMigrationBlobDescriptor(record)
     if (
       !Number.isSafeInteger(record.receivedBytes) ||
       Number(record.receivedBytes) < 0 ||
       Number(record.receivedBytes) > descriptor.byteLength
     ) {
-      throw new Error('orcad_migration_blob_state_invalid')
+      throw new Error('loftd_migration_blob_state_invalid')
     }
     return { ...descriptor, receivedBytes: Number(record.receivedBytes) }
   })
@@ -250,7 +253,7 @@ export function parseLoftdMigrationBlobChunkResult(
   value: unknown,
   request: LoftdMigrationBlobChunkRequest
 ): LoftdMigrationBlobChunkResult {
-  const record = requiredRecord(value, 'orcad_migration_blob_chunk_result_invalid')
+  const record = requiredRecord(value, 'loftd_migration_blob_chunk_result_invalid')
   const receivedBytes = request.offset + decodeLoftdMigrationBlobChunk(request.bytesBase64).length
   if (
     record.migrationId !== request.migrationId ||
@@ -259,7 +262,7 @@ export function parseLoftdMigrationBlobChunkResult(
     record.key !== request.blob.key ||
     record.receivedBytes !== receivedBytes
   ) {
-    throw new Error('orcad_migration_blob_chunk_result_invalid')
+    throw new Error('loftd_migration_blob_chunk_result_invalid')
   }
   return {
     migrationId: request.migrationId,

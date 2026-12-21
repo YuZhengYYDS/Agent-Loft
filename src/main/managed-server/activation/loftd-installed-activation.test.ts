@@ -110,7 +110,7 @@ describe('activating a bundle whose build identity is unreadable', () => {
     )
     expect(result).toMatchObject({
       outcome: 'installed-not-activated',
-      code: 'orcad_candidate_identity_unreadable',
+      code: 'loftd_candidate_identity_unreadable',
       startCheckFailed: true
     })
     // The incumbent was never signaled and still serves.

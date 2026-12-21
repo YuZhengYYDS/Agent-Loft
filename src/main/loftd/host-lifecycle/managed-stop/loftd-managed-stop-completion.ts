@@ -98,7 +98,7 @@ export async function completeLoftdManagedStop(
   const request = LoftdManagedStopRequestSchema.parse(input)
   const attempts = options.attempts ?? LOFTD_STOP_COMPLETION_POLL_ATTEMPTS
   if (!Number.isSafeInteger(attempts) || attempts < 1 || attempts > 240) {
-    throw new Error('orcad_managed_stop_invalid_attempts')
+    throw new Error('loftd_managed_stop_invalid_attempts')
   }
   const completed = (): 'exited' => {
     persistLoftdCompletedStopReceipt(request, (options.now ?? (() => new Date()))())
@@ -121,7 +121,7 @@ export async function completeLoftdManagedStop(
     return 'unverifiable'
   }
   if (!writeDurableSecureJsonFile(requestPath, request)) {
-    throw new Error('orcad_managed_stop_request_permissions_unconfirmed')
+    throw new Error('loftd_managed_stop_request_permissions_unconfirmed')
   }
   // A cancel between the first check and write had no request file to remove.
   if (readLoftdManagedStopDecision(request) === 'canceled') {

@@ -449,7 +449,7 @@ if (shouldSmoke) {
         `Version check failed (expected ${fullVersion}): status=${versionCheck.status} signal=${versionCheck.signal} error=${versionCheck.error?.message ?? 'none'} stdout=${versionCheck.stdout} stderr=${versionCheck.stderr}`
       )
     }
-    const cliVersionCheck = spawnSync(loftdBinPath, ['--orca-internal-child', 'cli', '--version'], {
+    const cliVersionCheck = spawnSync(loftdBinPath, ['--loft-internal-child', 'cli', '--version'], {
       cwd: isolatedCwd,
       encoding: 'utf8',
       timeout: SMOKE_PROBE_TIMEOUT_MS
@@ -465,7 +465,7 @@ if (shouldSmoke) {
     }
     const ownerAdmissionCheck = spawnSync(
       loftdBinPath,
-      ['--orca-internal-child', 'owner-admission', '[]'],
+      ['--loft-internal-child', 'owner-admission', '[]'],
       {
         cwd: isolatedCwd,
         encoding: 'utf8',

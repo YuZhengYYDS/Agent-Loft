@@ -112,7 +112,7 @@ async function acquireServiceLock(userDataPath: string) {
     } catch (error) {
       if (
         !(error instanceof LoftdInstanceLockError) ||
-        error.code !== 'orcad_instance_lock_held' ||
+        error.code !== 'loftd_instance_lock_held' ||
         Date.now() >= deadline
       ) {
         throw error

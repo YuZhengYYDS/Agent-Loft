@@ -5,6 +5,7 @@ import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/ru
 import type { HandlerContext } from '../dispatch/dispatch'
 import { RuntimeClientError } from '../runtime/connection/types'
 import type { AuthInterruptSource } from './auth-interrupts'
+import { advertisesCapability } from '../../shared/remote-runtime/protocol/loft-wire-names'
 
 const SETTLED = new Set<HostAccountSignInPhase>(['signedIn', 'failed', 'cancelled'])
 // The host waits up to 10 s for the sign-in to stop; allow for the round trip.
@@ -22,11 +23,13 @@ export async function assertHostCapability(
   { client }: HandlerContext,
   capability: string,
   message: string
-): Promise<void> {
+): Promise<readonly string[]> {
   const status = await client.call<RuntimeStatus>('status.get')
-  if (!status.result.capabilities?.includes(capability)) {
+  const capabilities = status.result.capabilities ?? []
+  if (!advertisesCapability(capabilities, capability)) {
     throw new RuntimeClientError('incompatible_runtime', message)
   }
+  return capabilities
 }
 
 class Interrupted extends Error {}

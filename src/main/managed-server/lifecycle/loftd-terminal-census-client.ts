@@ -19,6 +19,7 @@ import { sendRemoteRuntimeRequestOnSocket } from '../../../shared/remote-runtime
 import type { LoftdActivationRecord } from '../activation/loftd-activation-record'
 import { ensureLoftdManagedTunnel } from './loftd-managed-tunnel'
 import { verifyLoftdManagedServing } from './loftd-managed-serving-verify'
+import { advertisesCapability } from '../../../shared/remote-runtime/protocol/loft-wire-names'
 
 export type LoftdTerminalCensusRequestOptions = {
   releaseFinishedAutomationTerminals?: boolean
@@ -86,13 +87,19 @@ export async function requestLoftdTerminalCensus(
       (status) => {
         if (
           !status.ok ||
-          !status.result.capabilities?.includes(LOFTD_TERMINAL_CENSUS_RUNTIME_CAPABILITY)
+          !advertisesCapability(
+            status.result.capabilities,
+            LOFTD_TERMINAL_CENSUS_RUNTIME_CAPABILITY
+          )
         ) {
           throw new Error('This host’s Agent Loft server does not report a terminal census.')
         }
         if (
           options.admissionFenceId &&
-          !status.result.capabilities?.includes(LOFTD_MANAGED_STOP_FENCE_RUNTIME_CAPABILITY)
+          !advertisesCapability(
+            status.result.capabilities,
+            LOFTD_MANAGED_STOP_FENCE_RUNTIME_CAPABILITY
+          )
         ) {
           throw new Error(
             'This host’s Agent Loft server does not support a managed stop admission fence.'

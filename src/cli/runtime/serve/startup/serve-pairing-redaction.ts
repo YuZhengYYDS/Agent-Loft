@@ -1,6 +1,7 @@
 import type { ProcessSpec } from '@agent-loft/process-host/process-spec'
 import type { superviseForegroundServe } from '../updates/serve-update-supervisor'
 import { createInterface } from 'node:readline'
+import { SERVER_READY_TYPES } from '../../../../shared/remote-runtime/protocol/loft-wire-names'
 
 export const PAIRING_HIDDEN_LINE =
   'Pairing URL: hidden because this supervised server is not writing to a terminal. Pair from the desktop app, or run `agent-loft serve` in a terminal.'
@@ -9,7 +10,10 @@ export const PAIRING_HIDDEN_LINE =
 export function createPairingRedactor(): (line: string) => string | null {
   let inQr = false
   return (line) => {
-    if (line.startsWith('{') && line.includes('"orca_server_ready"')) {
+    if (
+      line.startsWith('{') &&
+      SERVER_READY_TYPES.some((type) => line.includes(JSON.stringify(type)))
+    ) {
       return redactReadyJson(line)
     }
     if (line.startsWith('Mobile pairing QR:')) {

@@ -8,7 +8,8 @@ import type { PairedRuntimeConnection } from '../pairing/paired-runtime-connecti
 import type {
   RuntimeOrchestrationEnvelope,
   RuntimeRequestPreparation,
-  RuntimeRequestGuard
+  RuntimeRequestGuard,
+  RuntimeRequestSelection
 } from '../rpc/runtime-rpc-envelope'
 import { pairedRuntimeConnectionToken } from '../pairing/paired-runtime-connection'
 
@@ -16,6 +17,13 @@ type SerializeRequest = (
   params: unknown,
   envelope: RuntimeOrchestrationEnvelope | undefined
 ) => string
+
+export function selectRequestForStatus(
+  selection: RuntimeRequestSelection,
+  status: unknown
+): [params: unknown, method: string | undefined] {
+  return [selection.paramsForStatus(status), selection.methodForStatus?.(status)]
+}
 
 /** Serializes one request, letting the caller's preparation pick its params against their exact wire size. */
 export function serializePreparedRemoteRuntimeRequest(
@@ -87,14 +95,14 @@ export function prepareRuntimeSocketRequest(
         method: 'status.get'
       })
     : null
-  const prepare = (selectedParams: unknown) =>
+  const prepare = (selectedParams: unknown, selectedMethod: string = method) =>
     prepareRemoteRuntimeRequest(new Map(), () =>
       serializePreparedRemoteRuntimeRequest(
         (selected, selectedEnvelope) =>
           serializeRemoteRuntimeRpcRequest({
             requestId,
             deviceToken: pairedRuntimeConnectionToken(connection),
-            method,
+            method: selectedMethod,
             params: selected,
             envelope: selectedEnvelope
           }),

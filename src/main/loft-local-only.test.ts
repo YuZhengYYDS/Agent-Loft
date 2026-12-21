@@ -189,8 +189,8 @@ it('ignores old open-url and second-instance links', () => {
 
 it('rejects cloud RPCs and keeps local routes available', () => {
   for (const key of [
-    'orcaAccount.signOut',
-    'orcaAccount.signIn.start',
+    'loftAccount.signOut',
+    'loftAccount.signIn.start',
     'connector.act',
     'connector.react',
     'bots.connectors',

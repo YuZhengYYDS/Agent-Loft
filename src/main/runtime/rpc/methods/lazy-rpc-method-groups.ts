@@ -107,8 +107,8 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     },
     { streamingNames: ACCOUNT_STREAMING_METHOD_NAMES }
   ),
-  group(['orcaAccount.'], async () => (await import('./loft-account')).LOFT_ACCOUNT_METHODS, {
-    streamingNames: ['orcaAccount.subscribe']
+  group(['loftAccount.'], async () => (await import('./loft-account')).LOFT_ACCOUNT_METHODS, {
+    streamingNames: ['loftAccount.subscribe']
   }),
   group(['github.'], async () => (await import('./source-control/github/github')).GITHUB_METHODS),
   group(['stats.'], async () => (await import('./host-management/stats')).STATS_METHODS),
@@ -128,7 +128,7 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     { exactNames: ['worktree.archive', 'worktree.restore'] }
   ),
   group(
-    ['orcad.migration.'],
+    ['loftd.migration.'],
     async () => (await import('./loftd/loftd-migration')).LOFTD_MIGRATION_METHODS
   ),
   group(['files.'], async () => (await import('./files/files')).FILE_METHODS, {

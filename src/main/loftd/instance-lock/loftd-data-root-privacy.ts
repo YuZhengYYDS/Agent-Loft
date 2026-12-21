@@ -3,14 +3,14 @@ import process from 'node:process'
 import { restrictWindowsPathSync } from '../../../shared/secure-storage/secure-path-windows-acl'
 
 type LoftdInstanceLockCode =
-  | 'orcad_data_root_unusable'
-  | 'orcad_data_root_wrong_owner'
-  | 'orcad_data_root_shared'
-  | 'orcad_instance_lock_held'
+  | 'loftd_data_root_unusable'
+  | 'loftd_data_root_wrong_owner'
+  | 'loftd_data_root_shared'
+  | 'loftd_instance_lock_held'
   /** Shared-home/foreign-machine owners may still run and cannot be judged here. */
-  | 'orcad_instance_lock_holder_unverifiable'
-  | 'orcad_instance_lock_foreign_identity'
-  | 'orcad_instance_lock_unreadable'
+  | 'loftd_instance_lock_holder_unverifiable'
+  | 'loftd_instance_lock_foreign_identity'
+  | 'loftd_instance_lock_unreadable'
 
 export class LoftdInstanceLockError extends Error {
   constructor(
@@ -38,7 +38,7 @@ export function assertLoftdDataRootIsPrivate(
       hooks.restrictWindowsDataRoot ?? ((path: string) => restrictWindowsPathSync(path, true))
     if (!restrict(dataRoot)) {
       throw new LoftdInstanceLockError(
-        'orcad_data_root_shared',
+        'loftd_data_root_shared',
         `Could not restrict the orcad data root ${dataRoot} to this user. orcad keeps ` +
           'private session and credential state there, so it refuses to start. Point ORCA_USER_DATA at a ' +
           'directory this account owns.'
@@ -51,14 +51,14 @@ export function assertLoftdDataRootIsPrivate(
     stats = statSync(dataRoot)
   } catch (error) {
     throw new LoftdInstanceLockError(
-      'orcad_data_root_unusable',
+      'loftd_data_root_unusable',
       `Cannot stat the orcad data root ${dataRoot}: ${error instanceof Error ? error.message : String(error)}`
     )
   }
   const uid = process.getuid?.()
   if (uid !== undefined && stats.uid !== uid) {
     throw new LoftdInstanceLockError(
-      'orcad_data_root_wrong_owner',
+      'loftd_data_root_wrong_owner',
       `The orcad data root ${dataRoot} is owned by uid ${stats.uid}, not by uid ${uid} running ` +
         'this process. Give orcad its own data root (ORCA_USER_DATA) or chown this one.'
     )
@@ -76,13 +76,13 @@ export function assertLoftdDataRootIsPrivate(
     mode = statSync(dataRoot).mode
   } catch (error) {
     throw new LoftdInstanceLockError(
-      'orcad_data_root_unusable',
+      'loftd_data_root_unusable',
       `Cannot stat the orcad data root ${dataRoot}: ${error instanceof Error ? error.message : String(error)}`
     )
   }
   if ((mode & 0o077) !== 0) {
     throw new LoftdInstanceLockError(
-      'orcad_data_root_shared',
+      'loftd_data_root_shared',
       `The orcad data root ${dataRoot} is accessible to other users (mode ` +
         `${(mode & 0o777).toString(8)}) and could not be tightened. orcad keeps ` +
         'private session and credential state there, so it refuses to start. Run `chmod 700` on it, or point ORCA_USER_DATA ' +

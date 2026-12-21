@@ -73,14 +73,14 @@ export async function readRemoteLoftdManagedStopTarget(
   )
   if (readiness.state !== 'ready' || !readiness.readiness.health) {
     return refused(
-      'orcad_managed_stop_readiness_unverifiable',
+      'loftd_managed_stop_readiness_unverifiable',
       `orcad ${version} has no readable readiness record, so the running instance is unknown.`
     )
   }
   const { health, runtimeId } = readiness.readiness
   if (health.stopRequests !== ORCAD_STOP_REQUESTS_CAPABILITY) {
     return refused(
-      'orcad_managed_stop_unsupported',
+      'loftd_managed_stop_unsupported',
       `orcad ${version} predates managed stop requests; it can only be stopped by signal.`
     )
   }
@@ -92,7 +92,7 @@ export async function readRemoteLoftdManagedStopTarget(
   const lock = lockRead.state === 'present' ? parseLoftdInstanceLockRecord(lockRead.raw) : null
   if (!lock || lock.pid !== health.pid || !runtimeId) {
     return refused(
-      'orcad_managed_stop_instance_unverifiable',
+      'loftd_managed_stop_instance_unverifiable',
       `The instance lock does not name the orcad ${version} that published readiness.`
     )
   }
@@ -157,7 +157,7 @@ async function runSlotCommand(
         `${selectLoftdSlotRuntimeCommand(options.host, slotDir, options.nodePath)} && ` +
           `${selectLoftdSlotEntryCommand(options.host, slotDir)}; ` +
           `unset BUN_BE_BUN BUN_OPTIONS; ` +
-          `"$orcad_runtime" \${orcad_entry:+"$orcad_entry"} ${flag} ${quotePosixShell(JSON.stringify(request))}`,
+          `"$loftd_runtime" \${loftd_entry:+"$loftd_entry"} ${flag} ${quotePosixShell(JSON.stringify(request))}`,
         options.signal,
         beforeDispatch
       )

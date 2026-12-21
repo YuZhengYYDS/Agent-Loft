@@ -34,7 +34,7 @@ export async function dispatchLoftdInternalMainChild(
     case 'run-script': {
       const scriptPath = remainingArgs[0]
       if (!scriptPath) {
-        process.stderr.write('Missing script path for --orca-internal-child run-script\n')
+        process.stderr.write('Missing script path for --loft-internal-child run-script\n')
         process.exit(1)
       }
       const resolvedPath = resolve(scriptPath)

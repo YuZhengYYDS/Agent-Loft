@@ -65,7 +65,7 @@ export function reexecSupervisorIntoSlot(options: {
   } catch (error) {
     return {
       kind: 'blocked',
-      code: 'orcad_boot_reexec_failed',
+      code: 'loftd_boot_reexec_failed',
       slot: options.slot.version,
       retry: true,
       diagnostic: `Could not restart the supervisor from active server slot ${options.slot.version}: ${errorMessage(error)}`

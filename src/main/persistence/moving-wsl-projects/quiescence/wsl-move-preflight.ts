@@ -5,6 +5,7 @@ import {
   wslMoveSourcePathToLinux,
   type WslMappedDrive
 } from '../../../../shared/wsl-move/wsl-mapped-drive-paths'
+import { advertisesCapability } from '../../../../shared/remote-runtime/protocol/loft-wire-names'
 
 /** Read once through desktop UNC paths and once on the host. */
 export type WslMovePathFacts = {
@@ -96,7 +97,7 @@ export type WslMoveHostReadiness = 'ready' | 'update-host'
 
 /** Older host templates must update before accepting WSL-source moves. */
 export function wslMoveHostReadiness(capabilities: readonly string[]): WslMoveHostReadiness {
-  return capabilities.includes(LOFTD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY)
+  return advertisesCapability(capabilities, LOFTD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY)
     ? 'ready'
     : 'update-host'
 }

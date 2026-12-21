@@ -37,7 +37,7 @@ export async function reconcileLoftdDecommission(
       return {
         outcome: 'refused',
         verdict: settlement.verdict,
-        code: 'orcad_recovery_decommission_unsettled',
+        code: 'loftd_recovery_decommission_unsettled',
         reason: settlement.reason
       }
     }
@@ -64,7 +64,7 @@ export async function reconcileLoftdDecommission(
     return {
       outcome: 'refused',
       verdict: liveness === 'LIVE' ? 'live' : 'unverifiable',
-      code: 'orcad_recovery_decommissioned_slot_not_exited',
+      code: 'loftd_recovery_decommissioned_slot_not_exited',
       reason: `orcad ${plan.version} is recorded as stopped but is ${liveness.toLowerCase()}.`
     }
   }

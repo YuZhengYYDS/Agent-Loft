@@ -2,14 +2,14 @@
 import type { ServeReadiness } from '../../server/serve-readiness'
 
 type LoftdActivationRejectCode =
-  | 'orcad_activation_no_readiness'
-  | 'orcad_activation_no_health'
-  | 'orcad_activation_build_mismatch'
-  | 'orcad_activation_not_listening'
-  | 'orcad_activation_daemon_absent'
-  | 'orcad_activation_daemon_degraded'
-  | 'orcad_activation_pty_self_test_failed'
-  | 'orcad_activation_no_persistent_terminals'
+  | 'loftd_activation_no_readiness'
+  | 'loftd_activation_no_health'
+  | 'loftd_activation_build_mismatch'
+  | 'loftd_activation_not_listening'
+  | 'loftd_activation_daemon_absent'
+  | 'loftd_activation_daemon_degraded'
+  | 'loftd_activation_pty_self_test_failed'
+  | 'loftd_activation_no_persistent_terminals'
 
 export type LoftdActivationVerdict =
   | {
@@ -33,7 +33,7 @@ export function evaluateLoftdActivation(
   if (!readiness) {
     return {
       decision: 'reject',
-      code: 'orcad_activation_no_readiness',
+      code: 'loftd_activation_no_readiness',
       reason:
         'The candidate orcad never published an `orca_server_ready` line. It may have exited, ' +
         'failed to bind, or be wedged before readiness. Nothing was activated.'
@@ -43,7 +43,7 @@ export function evaluateLoftdActivation(
   if (!health) {
     return {
       decision: 'reject',
-      code: 'orcad_activation_no_health',
+      code: 'loftd_activation_no_health',
       reason:
         'The candidate published readiness without a health payload, so its terminal daemon ' +
         'is unverified. Absence of a verdict is not a healthy verdict — treat this build as ' +
@@ -54,7 +54,7 @@ export function evaluateLoftdActivation(
   if (health.buildHash !== expected.buildHash) {
     return {
       decision: 'reject',
-      code: 'orcad_activation_build_mismatch',
+      code: 'loftd_activation_build_mismatch',
       reason:
         `The process that answered is running build ${health.buildHash}, not the ` +
         `${expected.buildHash} this deploy installed. Something else owns that port, or the ` +
@@ -64,7 +64,7 @@ export function evaluateLoftdActivation(
   if (!readiness.boundEndpoint) {
     return {
       decision: 'reject',
-      code: 'orcad_activation_not_listening',
+      code: 'loftd_activation_not_listening',
       reason:
         'The candidate reported no bound endpoint, so no client could reach it. Nothing was ' +
         'activated.'
@@ -74,7 +74,7 @@ export function evaluateLoftdActivation(
   if (daemon.state === 'absent') {
     return {
       decision: 'reject',
-      code: 'orcad_activation_daemon_absent',
+      code: 'loftd_activation_daemon_absent',
       reason:
         'The candidate has no terminal daemon. Every terminal on this host would run in the ' +
         'orcad process and die with it, which is the exact regression the daemon exists to ' +
@@ -85,7 +85,7 @@ export function evaluateLoftdActivation(
   if (daemon.state === 'degraded') {
     return {
       decision: 'reject',
-      code: 'orcad_activation_daemon_degraded',
+      code: 'loftd_activation_daemon_degraded',
       reason:
         `The candidate's terminal daemon is degraded (self-test: ${daemon.selfTest.verdict}). ` +
         'Existing sessions keep working, but fresh terminals would not survive a restart. ' +
@@ -95,7 +95,7 @@ export function evaluateLoftdActivation(
   if (!daemon.selfTest.ok) {
     return {
       decision: 'reject',
-      code: 'orcad_activation_pty_self_test_failed',
+      code: 'loftd_activation_pty_self_test_failed',
       reason:
         `The candidate's PTY self-test failed (${daemon.selfTest.verdict}). The host is ` +
         'listening but cannot create a terminal. Nothing was activated.'
@@ -104,7 +104,7 @@ export function evaluateLoftdActivation(
   if (!daemon.ownsFreshSessions) {
     return {
       decision: 'reject',
-      code: 'orcad_activation_no_persistent_terminals',
+      code: 'loftd_activation_no_persistent_terminals',
       reason:
         'The candidate answered healthy but does not own fresh sessions, so new terminals ' +
         'would not survive its own restart. Nothing was activated.'

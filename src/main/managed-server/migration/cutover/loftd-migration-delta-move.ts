@@ -68,11 +68,11 @@ export async function runLoftdDeltaMove(args: LoftdDeltaMoveArgs): Promise<Loftd
   // Capture baseline with the manifest before awaiting so both describe the same source.
   const planned = currentLoftdSourceFingerprint(store, target)
   if (!plan.resumes && plan.added.length === 0) {
-    return refuse('orcad_delta_nothing_new', 'An older build added nothing new to move.')
+    return refuse('loftd_delta_nothing_new', 'An older build added nothing new to move.')
   }
   if (plan.blockers.length > 0) {
     return {
-      ...refuse('orcad_migration_preflight_blocked', loftdMigrationRefusalReason(plan.blockers)),
+      ...refuse('loftd_migration_preflight_blocked', loftdMigrationRefusalReason(plan.blockers)),
       blockers: plan.blockers
     }
   }
@@ -82,7 +82,7 @@ export async function runLoftdDeltaMove(args: LoftdDeltaMoveArgs): Promise<Loftd
   }
   const terminals = await assessLoftdMigrationTerminals(store, target.id, args.censusHost)
   if (terminals.verdict !== 'exited' && terminals.verdict !== 'bridged') {
-    return refuse('orcad_migration_terminals', terminals.reason)
+    return refuse('loftd_migration_terminals', terminals.reason)
   }
   const settled: SettledTerminals = terminals
   retireProvenExitedLeases(store, target.id, terminals)
@@ -91,12 +91,12 @@ export async function runLoftdDeltaMove(args: LoftdDeltaMoveArgs): Promise<Loftd
     const changedAt = store.getSshTarget(target.id)?.loftdFence?.sourceChangedAt
     const head = findLoftdMigrationSourceCutoverForTarget(userDataPath, target.id)
     if (!changedAt || head?.migrationId !== (plan.resumes ?? plan.head).migrationId) {
-      return refuse('orcad_delta_superseded', 'Another move of this host ran first.')
+      return refuse('loftd_delta_superseded', 'Another move of this host ran first.')
     }
     // Source remains writable before fencing; edits during census must not silently become the manifest's baseline.
     if (!plan.resumes && planned !== currentLoftdSourceFingerprint(store, target)) {
       return refuse(
-        'orcad_delta_source_changed',
+        'loftd_delta_source_changed',
         'This host changed while the move was starting. Try the move again.'
       )
     }
@@ -170,12 +170,12 @@ async function commitDelta(
   try {
     const committed = await commitLoftdMigrationDestination(context, cutover.migrationId)
     if (committed.phase !== 'destination-committed' && committed.phase !== 'source-retired') {
-      throw new Error(`orcad_migration_commit_not_proven:${committed.phase}`)
+      throw new Error(`loftd_migration_commit_not_proven:${committed.phase}`)
     }
   } catch (error) {
     const released = await releaseUncommittedDelta(args, context, cutover, changedAt)
     if (released === 'released') {
-      return refuse('orcad_delta_refused_by_server', errorMessage(error))
+      return refuse('loftd_delta_refused_by_server', errorMessage(error))
     }
     if (released === 'kept') {
       throw error
@@ -228,11 +228,11 @@ export async function keepLoftdServerVersion(args: {
   const chain = listLoftdMigrationCutoverChainForTarget(args.userDataPath, args.target.id)
   if (unfinishedLoftdDelta(chain)) {
     // Unfinished moves may already have copied rows; only commit/abort can decide.
-    throw new Error('orcad_delta_move_unfinished')
+    throw new Error('loftd_delta_move_unfinished')
   }
   const head = committedLoftdMigrationChain(chain).at(-1)
   if (!environmentId || !args.target.loftdFence?.sourceChangedAt || !head) {
-    throw new Error('orcad_delta_not_changed')
+    throw new Error('loftd_delta_not_changed')
   }
   const current = collectLoftdMigrationSourceCatalog(args.store, args.target)
   const unmoved = unmovedLoftdSourceRows(current, committedLoftdMigrationChain(chain))

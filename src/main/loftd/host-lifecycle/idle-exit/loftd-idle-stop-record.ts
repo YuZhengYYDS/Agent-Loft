@@ -33,7 +33,7 @@ export function writeLoftdIdleStopRecord(
     idleTimeoutMs: evidence.timeoutMs
   }
   if (!writeDurableSecureJsonFile(loftdIdleStopRecordPath(userDataPath), record)) {
-    throw new Error('orcad_idle_stop_record_permissions_unconfirmed')
+    throw new Error('loftd_idle_stop_record_permissions_unconfirmed')
   }
 }
 

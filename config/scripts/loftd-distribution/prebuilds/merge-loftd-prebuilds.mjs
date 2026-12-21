@@ -87,7 +87,7 @@ function parseArgs(argv) {
   return { sources, outDir }
 }
 
-if (process.argv[1]?.endsWith('merge-orcad-prebuilds.mjs')) {
+if (process.argv[1]?.endsWith('merge-loftd-prebuilds.mjs')) {
   const { sources, outDir } = parseArgs(process.argv.slice(2))
   const merged = mergeLoftdPrebuildTrees(sources, outDir)
   console.log(

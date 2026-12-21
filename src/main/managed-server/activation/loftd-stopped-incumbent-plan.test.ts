@@ -42,7 +42,7 @@ describe('planning an update past a stopped incumbent', () => {
     const decision = plan(undefined)
     expect(decision).toMatchObject({
       action: 'defer',
-      code: 'orcad_update_terminal_census_unavailable'
+      code: 'loftd_update_terminal_census_unavailable'
     })
     expect(decision).not.toHaveProperty('forceable')
     expect('reason' in decision ? decision.reason : '').toContain('could not be started: boom')
@@ -51,7 +51,7 @@ describe('planning an update past a stopped incumbent', () => {
   it('offers force past an attachable live daemon and keeps it', () => {
     expect(plan([61])).toMatchObject({
       action: 'defer',
-      code: 'orcad_update_terminal_census_unavailable',
+      code: 'loftd_update_terminal_census_unavailable',
       forceable: true
     })
     // Plain Force (intent force) sends 'live-terminals'; it must pass too, keeping the daemon.
@@ -65,7 +65,7 @@ describe('planning an update past a stopped incumbent', () => {
   it('never forces past a daemon the candidate cannot attach', () => {
     expect(plan([59], true)).toMatchObject({
       action: 'defer',
-      code: 'orcad_update_strands_live_terminals'
+      code: 'loftd_update_strands_live_terminals'
     })
   })
 

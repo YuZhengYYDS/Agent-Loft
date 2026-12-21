@@ -137,10 +137,10 @@ export function readLoftdMigrationSourceScrollbackChunk(args: {
 }): { bytesBase64: string; totalBytes: number; eof: boolean } {
   const bytes = findSnapshotBytes(args.state, args.descriptor, args.storage, args.retained)
   if (!bytes) {
-    throw new Error('orcad_migration_source_snapshot_changed')
+    throw new Error('loftd_migration_source_snapshot_changed')
   }
   if (!Number.isSafeInteger(args.offset) || args.offset < 0 || args.offset > bytes.length) {
-    throw new Error('orcad_migration_source_snapshot_offset_invalid')
+    throw new Error('loftd_migration_source_snapshot_offset_invalid')
   }
   const end = Math.min(bytes.length, args.offset + args.length)
   return {

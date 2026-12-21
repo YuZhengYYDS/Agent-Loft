@@ -181,7 +181,7 @@ async function launchOverTransport(
     }).catch((error: unknown) => {
       if (!signal?.aborted) {
         recordWslLoftdUpdateFailure(failureHost, incumbentVersion, {
-          code: 'orcad_update_failed',
+          code: 'loftd_update_failed',
           reason: errorMessage(error)
         })
       }

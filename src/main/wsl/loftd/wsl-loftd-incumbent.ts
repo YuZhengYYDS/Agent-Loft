@@ -161,7 +161,7 @@ async function stoppedIncumbent(
   dependencies: WslLoftdIncumbentDependencies
 ): Promise<WslLoftdIncumbent> {
   const remoteDir = managedLoftdInstallDir(args.context, version)
-  // A live data-root owner (e.g. orcad_instance_lock_held) means the incumbent survived its PID record.
+  // A live data-root owner (e.g. loftd_instance_lock_held) means the incumbent survived its PID record.
   const fallback = args.candidateVersion
     ? [managedLoftdInstallDir(args.context, args.candidateVersion)]
     : []

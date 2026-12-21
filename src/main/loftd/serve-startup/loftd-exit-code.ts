@@ -13,7 +13,7 @@ export function resolveLoftdExitCode(error: unknown): number {
   // Supervisors wait for an existing holder instead of abandoning the host.
   if (
     error instanceof LoftdInstanceLockError &&
-    error.code === 'orcad_instance_lock_holder_unverifiable'
+    error.code === 'loftd_instance_lock_holder_unverifiable'
   ) {
     return SINGLE_INSTANCE_ALREADY_RUNNING_EXIT_CODE
   }

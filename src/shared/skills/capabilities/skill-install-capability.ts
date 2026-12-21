@@ -17,14 +17,14 @@ export const SKILL_DELETE_CAPABILITY = 'skills.delete.v1' as const
 export const SKILL_DELETE_UPDATE_REQUIRED_MESSAGE =
   'Update Agent Loft on the selected machine to delete skills.'
 
-/** skills.planBundledOrca/executeBundledOrca v1 freezes op/reason enums; unknown values render “Needs attention”. */
-export const BUNDLED_LOFT_SKILL_CAPABILITY = 'skills.bundled-orca.v1' as const
+/** skills.planBundledLoft/executeBundledLoft v1 freezes op/reason enums; unknown values render “Needs attention”. */
+export const BUNDLED_LOFT_SKILL_CAPABILITY = 'skills.bundled-loft.v1' as const
 /** The host recognizes canonical names and can migrate former placements. */
-export const BUNDLED_LOFT_SKILL_RENAMES_CAPABILITY = 'skills.bundled-orca-renames.v1' as const
+export const BUNDLED_LOFT_SKILL_RENAMES_CAPABILITY = 'skills.bundled-loft-renames.v1' as const
 
-/** Gates skills.autoUpdateBundledOrca; older hosts fall back to asking before every update. */
+/** Gates skills.autoUpdateBundledLoft; older hosts fall back to asking before every update. */
 export const BUNDLED_LOFT_SKILL_AUTO_UPDATE_CAPABILITY =
-  'skills.bundled-orca-auto-update.v1' as const
+  'skills.bundled-loft-auto-update.v1' as const
 
 export const BUNDLED_LOFT_SKILL_UPDATE_REQUIRED_MESSAGE =
   'Update Agent Loft on the server to update its Agent Loft skills.'

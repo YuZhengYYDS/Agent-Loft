@@ -27,13 +27,13 @@ const WAITING_CODES: ReadonlySet<string> = new Set<
   LoftdUpdateDeferCode | typeof LOFTD_ACTIVATION_FENCE_BUSY_CODE
 >([
   LOFTD_ACTIVATION_FENCE_BUSY_CODE,
-  'orcad_update_terminals_running',
-  'orcad_update_terminal_census_unavailable',
-  'orcad_update_strands_live_terminals',
-  'orcad_update_daemon_protocol_unverifiable',
-  'orcad_update_ends_in_process_terminals',
-  'orcad_update_chats_running',
-  'orcad_update_chats_uncounted'
+  'loftd_update_terminals_running',
+  'loftd_update_terminal_census_unavailable',
+  'loftd_update_strands_live_terminals',
+  'loftd_update_daemon_protocol_unverifiable',
+  'loftd_update_ends_in_process_terminals',
+  'loftd_update_chats_running',
+  'loftd_update_chats_uncounted'
 ])
 
 /** Temporary deferrals retry on later connects; interrupted activations require recovery. */

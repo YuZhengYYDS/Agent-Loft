@@ -91,7 +91,7 @@ function assertNoSessionRecordConflicts(
         serializeLoftdMigrationValue(current) !== serializeLoftdMigrationValue(value)
       ) {
         throw new Error(
-          `orcad_migration_dormant_id_conflict:workspace_session:${String(field)}:${key}`
+          `loftd_migration_dormant_id_conflict:workspace_session:${String(field)}:${key}`
         )
       }
     }
@@ -105,11 +105,11 @@ function assertNoSessionEntityConflicts(
   const existingOwners = collectLoftdMigrationSessionEntityOwners(existing)
   for (const [key, owner] of collectLoftdMigrationSessionEntityOwners(incoming)) {
     if (owner === '\0') {
-      throw new Error(`orcad_migration_dormant_id_conflict:workspace_session:${key}`)
+      throw new Error(`loftd_migration_dormant_id_conflict:workspace_session:${key}`)
     }
     const currentOwner = existingOwners.get(key)
     if (currentOwner !== undefined && currentOwner !== owner) {
-      throw new Error(`orcad_migration_dormant_id_conflict:workspace_session:${key}`)
+      throw new Error(`loftd_migration_dormant_id_conflict:workspace_session:${key}`)
     }
   }
 }

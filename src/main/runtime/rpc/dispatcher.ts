@@ -25,6 +25,7 @@ import { admitRpcRequest } from './dispatch/rpc-request-admission-prologue'
 import { resolveLoftdFeatureRequirement, rpcMethodFeatureWait } from './startup/loftd-readiness'
 import { LazyRpcMethodLoader, type LazyRpcMethodGroup } from './lazy-rpc-method-group'
 import { traceTrackedRpcCall } from '../../observability/slow-rpc-trace'
+import { currentWireName } from '../../../shared/remote-runtime/protocol/loft-wire-names'
 
 export type DispatcherOptions = {
   runtime: LoftRuntimeService
@@ -42,6 +43,12 @@ type AdmittedUnaryCall = {
   caller: OrchestrationEntryCaller | undefined
 }
 
+// A 1.7.x client may still call a method by its old name.
+function withCurrentWireMethod(request: RpcRequest): RpcRequest {
+  const method = currentWireName(request.method)
+  return method === request.method ? request : { ...request, method }
+}
+
 export class RpcDispatcher {
   private readonly runtime: LoftRuntimeService
   private readonly lazyLoader: LazyRpcMethodLoader
@@ -57,10 +64,11 @@ export class RpcDispatcher {
 
   /** Loads the lazy group serving `methodName`, if any; returns its caller policy, null if unregistered. */
   async ensureMethodLoaded(methodName: string) {
-    return await this.lazyLoader.loadMethod(methodName)
+    return await this.lazyLoader.loadMethod(currentWireName(methodName))
   }
 
-  async dispatch(request: RpcRequest, options?: RpcDispatchStreamingOptions): Promise<RpcResponse> {
+  async dispatch(sent: RpcRequest, options?: RpcDispatchStreamingOptions): Promise<RpcResponse> {
+    const request = withCurrentWireMethod(sent)
     const { method, params } = request
     const signals = [options?.signal, options?.connectionSignal]
     const run = (): Promise<RpcResponse> => this.dispatchUntraced(request, options)
@@ -119,10 +127,11 @@ export class RpcDispatcher {
 
   // Transport callbacks must clone or encode synchronously before runtime-owned values change.
   async dispatchStreamingObjects(
-    rawRequest: RpcRequest,
+    sent: RpcRequest,
     reply: (response: RpcResponse) => void,
     options?: RpcDispatchStreamingOptions
   ): Promise<void> {
+    const rawRequest = withCurrentWireMethod(sent)
     const meta = this.meta()
     const pendingAdmission = this.admit(
       rawRequest,

@@ -134,7 +134,7 @@ describe('migration cutover coordinator', () => {
     await stageLoftdMigrationDestination(h.context, h.migrationId)
     h.store.updateRepo(h.store.getRepo('repo-1')!, { displayName: 'Renamed' })
     await expect(commitLoftdMigrationDestination(h.context, h.migrationId)).rejects.toThrow(
-      'orcad_migration_source_changed'
+      'loftd_migration_source_changed'
     )
     expect(h.destination.commit).not.toHaveBeenCalled()
   })
@@ -168,7 +168,7 @@ describe('migration cutover coordinator', () => {
     await h.destination.commit(h.journal()!.manifest)
     await expect(abortLoftdMigrationCutover(h.context, h.migrationId)).resolves.toMatchObject({
       outcome: 'refused',
-      code: 'orcad_migration_committed_source_cannot_be_released'
+      code: 'loftd_migration_committed_source_cannot_be_released'
     })
     expect(h.journal()?.phase).toBe('destination-committed')
     expect(h.owner()).toBe('env-1')
@@ -205,7 +205,7 @@ describe('migration cutover coordinator', () => {
       stagedAt: '2026-10-01T00:00:00.000Z'
     })
     await expect(stageLoftdMigrationDestination(h.context, h.migrationId)).rejects.toThrow(
-      'orcad_migration_destination_state_mismatch'
+      'loftd_migration_destination_state_mismatch'
     )
     expect(h.journal()?.phase).toBe('source-fenced')
   })
@@ -230,7 +230,7 @@ describe('migration cutover coordinator', () => {
       })
       const manifest = exportFor()
       expect(() => assertLoftdMigrationRequestFits({ manifest })).toThrow(
-        /orcad_migration_manifest_too_large/
+        /loftd_migration_manifest_too_large/
       )
       writeLoftdMigrationSourceCutover(h.context.userDataPath, {
         ...cutover,
@@ -299,7 +299,7 @@ describe('migration cutover coordinator', () => {
       })
       await expect(abortLoftdMigrationCutover(h.context, h.migrationId)).resolves.toMatchObject({
         outcome: 'refused',
-        code: 'orcad_migration_committed_source_cannot_be_released'
+        code: 'loftd_migration_committed_source_cannot_be_released'
       })
       expect(h.owner()).toBe('env-1')
     })

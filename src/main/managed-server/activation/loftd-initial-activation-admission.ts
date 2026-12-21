@@ -15,6 +15,7 @@ import {
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
 import { loftdWindowsSlotOpCommand } from '../install/loftd-remote-windows-node'
+import { LOFT_INTERNAL_CHILD_SENT_FLAG } from '../../../shared/runtime/loftd-internal-child'
 
 const OWNER_RECORD_MAX_BYTES = 64 * 1024
 const LINUX_MACHINE_ID_PATH = '/etc/machine-id'
@@ -99,8 +100,8 @@ export function initialLoftdActivationAdmissionCommand(
   return (
     `(cd ${quotePosixShell(remoteInstallDir)} >/dev/null 2>&1 || exit 1; unset BUN_OPTIONS BUN_BE_BUN; ` +
     `${selectLoftdSlotRuntimeCommand(host, remoteInstallDir, legacyNodePath)}; ` +
-    `if [ -f "$(dirname "$orcad_runtime")/.aot" ] && [ "$(cat "$(dirname "$orcad_runtime")/.aot" 2>/dev/null)" = "1" ]; then "$orcad_runtime" --orca-internal-child owner-admission ${ownersArg}; ` +
-    `else BUN_BE_BUN=1 "$orcad_runtime" -e ${quotePosixShell(script)} ${ownersArg}; fi)`
+    `if [ -f "$(dirname "$loftd_runtime")/.aot" ] && [ "$(cat "$(dirname "$loftd_runtime")/.aot" 2>/dev/null)" = "1" ]; then "$loftd_runtime" ${LOFT_INTERNAL_CHILD_SENT_FLAG} owner-admission ${ownersArg}; ` +
+    `else BUN_BE_BUN=1 "$loftd_runtime" -e ${quotePosixShell(script)} ${ownersArg}; fi)`
   )
 }
 
@@ -115,7 +116,7 @@ export function parseInitialLoftdActivationAdmission(
   if (live) {
     return {
       decision: 'defer',
-      code: 'orcad_initial_runtime_live',
+      code: 'loftd_initial_runtime_live',
       livePid: live[2],
       ...(live[3] ? { liveStartedAt: live[3] } : {}),
       reason:
@@ -126,7 +127,7 @@ export function parseInitialLoftdActivationAdmission(
   const record = /^UNVERIFIABLE ([^ ]+)$/u.exec(result)?.[1] ?? 'owner record'
   return {
     decision: 'defer',
-    code: 'orcad_initial_runtime_unverifiable',
+    code: 'loftd_initial_runtime_unverifiable',
     reason:
       `The host could not safely interpret ${record}, so it cannot prove the shared data root ` +
       'is quiescent. Preserve the file, verify its owner on the host, and retry after the owner exits.'

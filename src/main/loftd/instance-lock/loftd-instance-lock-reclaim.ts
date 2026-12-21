@@ -41,7 +41,7 @@ export function reclaimAndPublish(
   return withRecoveryLock(lockPath, inspectedContents, owner, () => {
     if (readBoundedLockFile(lockPath) !== inspectedContents) {
       throw new LoftdInstanceLockError(
-        'orcad_instance_lock_held',
+        'loftd_instance_lock_held',
         `Another process took the data root ${dataRoot} while this one was reclaiming a stale lock.`
       )
     }
@@ -60,7 +60,7 @@ function renameAndPublish(
     renameSync(lockPath, claimPath)
   } catch {
     throw new LoftdInstanceLockError(
-      'orcad_instance_lock_held',
+      'loftd_instance_lock_held',
       `Could not reclaim the stale orcad instance lock at ${lockPath}; another process is ` +
         'holding it. Retry, or stop the other orcad.'
     )
@@ -70,7 +70,7 @@ function renameAndPublish(
   if (claimedContents !== inspectedContents) {
     restoreDisplacedLock(claimPath, lockPath, claimedContents)
     throw new LoftdInstanceLockError(
-      'orcad_instance_lock_held',
+      'loftd_instance_lock_held',
       `The orcad instance lock at ${lockPath} changed while reclaiming a stale record.`
     )
   }
@@ -78,7 +78,7 @@ function renameAndPublish(
   unlinkQuietly(claimPath)
   if (!published) {
     throw new LoftdInstanceLockError(
-      'orcad_instance_lock_held',
+      'loftd_instance_lock_held',
       `Another orcad took the data root ${dataRoot} while this one was reclaiming a stale lock.`
     )
   }
@@ -105,7 +105,7 @@ function withRecoveryLock<T>(
   const generation = newest === undefined ? 0 : newest + 1
   if (!free || !takeRecoveryLock(`${prefix}${generation}`, owner.record)) {
     throw new LoftdInstanceLockError(
-      'orcad_instance_lock_held',
+      'loftd_instance_lock_held',
       `Another process is reclaiming the stale orcad instance lock at ${lockPath}. Retry.`
     )
   }
@@ -155,7 +155,7 @@ function takeRecoveryLock(dir: string, ownerRecord: string): boolean {
   } catch (error) {
     rmSync(staged, { recursive: true, force: true })
     throw new LoftdInstanceLockError(
-      'orcad_data_root_unusable',
+      'loftd_data_root_unusable',
       `Cannot create ${staged}: ${error instanceof Error ? error.message : String(error)}`
     )
   }

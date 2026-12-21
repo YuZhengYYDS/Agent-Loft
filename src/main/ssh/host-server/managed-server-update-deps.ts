@@ -27,7 +27,7 @@ export function managedServerUpdateDeps(userDataPath: string): ManagedServerUpda
     recordUpdateFailure: (target, reason) => {
       recordLoftdUpdateFailedThisLaunch(
         { kind: 'ssh', id: target.id },
-        { code: 'orcad_update_failed', reason }
+        { code: 'loftd_update_failed', reason }
       )
       registry.updateTarget(target.id, { managedServerUpdateFailure: { reason, appVersion } })
     },

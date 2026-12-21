@@ -93,7 +93,7 @@ export class LoftdCatalogImportPersistence {
     const context = this[loftdCatalogImportContext]
     const now = options.now ?? (() => new Date())
     if (expireLoftdMigrationStages(context.runtime.state, now().getTime())) {
-      scheduleSave(context.scheduling, ['orcadMigrationStagedCatalogs'])
+      scheduleSave(context.scheduling, ['loftdMigrationStagedCatalogs'])
     }
     pruneLoftdMigrationSnapshotStaging(
       stagedManifests(context.runtime.state),
@@ -114,7 +114,7 @@ export class LoftdCatalogImportPersistence {
     }
     const staged = context.runtime.state.loftdMigrationStagedCatalogs ?? []
     if (staged.length >= MAX_LOFTD_MIGRATION_STAGED_CATALOGS) {
-      throw new Error('orcad_migration_staging_capacity_exceeded')
+      throw new Error('loftd_migration_staging_capacity_exceeded')
     }
     const stagedAt = now().toISOString()
     context.runtime.state.loftdMigrationStagedCatalogs = [
@@ -125,7 +125,7 @@ export class LoftdCatalogImportPersistence {
         stagedAt
       }
     ]
-    scheduleSave(context.scheduling, ['orcadMigrationStagedCatalogs'])
+    scheduleSave(context.scheduling, ['loftdMigrationStagedCatalogs'])
     return stagedCatalogState(manifest, stagedAt, context.runtime)
   }
 
@@ -168,7 +168,7 @@ export class LoftdCatalogImportPersistence {
       return current
     }
     if (current.state !== 'staged') {
-      throw new Error('orcad_migration_catalog_not_staged')
+      throw new Error('loftd_migration_catalog_not_staged')
     }
     const blobRoot = context.runtime.loftdMigrationBlobRoot
     assertLoftdMigrationSnapshotsReady(manifest, context.runtime.terminalScrollbackSnapshotStorage)
@@ -204,7 +204,7 @@ export class LoftdCatalogImportPersistence {
     ).filter((entry) => entry.manifest.migrationId !== manifest.migrationId)
     abortLoftdMigrationSnapshots(manifest, context.runtime.terminalScrollbackSnapshotStorage)
     abortLoftdMigrationBlobs(manifest, context.runtime.loftdMigrationBlobRoot)
-    scheduleSave(context.scheduling, ['orcadMigrationStagedCatalogs'])
+    scheduleSave(context.scheduling, ['loftdMigrationStagedCatalogs'])
     return { ...absentCatalogState(manifest), aborted: true }
   }
 
@@ -281,7 +281,7 @@ function assertCommittedReceipt(
   manifest: LoftdMigrationManifest
 ): void {
   if (receipt.manifestSha256 !== manifest.manifestSha256) {
-    throw new Error('orcad_migration_id_reused_with_different_manifest')
+    throw new Error('loftd_migration_id_reused_with_different_manifest')
   }
   assertLoftdMigrationReceiptMatchesManifest(receipt, manifest)
 }

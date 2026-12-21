@@ -26,13 +26,13 @@ function manifest(): LoftdMigrationManifest {
 }
 
 const MIGRATION_METHOD_NAMES = [
-  'orcad.migration.stageCatalog',
-  'orcad.migration.commitCatalog',
-  'orcad.migration.stageSnapshotChunk',
-  'orcad.migration.stageBlobChunk',
-  'orcad.migration.abortCatalog',
-  'orcad.migration.abortCatalogByReference',
-  'orcad.migration.catalogState'
+  'loftd.migration.stageCatalog',
+  'loftd.migration.commitCatalog',
+  'loftd.migration.stageSnapshotChunk',
+  'loftd.migration.stageBlobChunk',
+  'loftd.migration.abortCatalog',
+  'loftd.migration.abortCatalogByReference',
+  'loftd.migration.catalogState'
 ] as const
 
 function migrationMethod(
@@ -72,7 +72,7 @@ describe('orcad migration RPC', () => {
         method.params?.parse({ manifest: { ...input, manifestSha256: 'invalid' } }),
         context(stageCatalog)
       )
-    ).rejects.toThrow('orcad_migration_manifest_digest_invalid')
+    ).rejects.toThrow('loftd_migration_manifest_digest_invalid')
     await expect(
       method.handler(
         method.params?.parse({
@@ -80,7 +80,7 @@ describe('orcad migration RPC', () => {
         }),
         context(stageCatalog)
       )
-    ).rejects.toThrow('orcad_migration_manifest_digest_mismatch')
+    ).rejects.toThrow('loftd_migration_manifest_digest_mismatch')
     expect(stageCatalog).not.toHaveBeenCalled()
   })
 
@@ -108,12 +108,12 @@ describe('orcad migration RPC', () => {
         method.params?.parse({ manifest: { ...signed, futureField: { enabled: false } } }),
         context(stageCatalog)
       )
-    ).rejects.toThrow('orcad_migration_manifest_digest_mismatch')
+    ).rejects.toThrow('loftd_migration_manifest_digest_mismatch')
     const { futureField: __, ...stripped } = signed
     await expect(
       method.handler(method.params?.parse({ manifest: stripped }), context(stageCatalog)),
       'a peer that drops a signed field'
-    ).rejects.toThrow('orcad_migration_manifest_digest_mismatch')
+    ).rejects.toThrow('loftd_migration_manifest_digest_mismatch')
     expect(stageCatalog).toHaveBeenCalledTimes(1)
   })
 })

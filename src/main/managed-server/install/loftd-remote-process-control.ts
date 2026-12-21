@@ -16,6 +16,8 @@ import {
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
 import { selectLoftdSlotRuntimeCommand } from './loftd-remote-runtime'
 import { loftdWindowsSlotOpCommand } from './loftd-remote-windows-node'
+import { SERVER_READY_TYPES } from '../../../shared/remote-runtime/protocol/loft-wire-names'
+import { LOFT_INTERNAL_CHILD_SENT_FLAG } from '../../../shared/runtime/loftd-internal-child'
 
 /** Corroborate the readiness PID before stopping; justLaunched also covers pre-readiness exits. */
 export function stopLoftdCommand(
@@ -43,7 +45,7 @@ export function stopLoftdCommand(
   )
   const readRuntimePid = [
     `const r = JSON.parse(require('node:fs').readFileSync(process.argv[1], 'utf8'));`,
-    `const pid = r?.type === 'orca_server_ready' ? r.health?.pid : null;`,
+    `const pid = ${JSON.stringify(SERVER_READY_TYPES)}.includes(r?.type) ? r.health?.pid : null;`,
     `if (!Number.isSafeInteger(pid) || pid <= 1) process.exit(1);`,
     `const mode = r.health?.stopRequests === ${ORCAD_STOP_REQUESTS_CAPABILITY} ? 'request' : 'signal';`,
     `process.stdout.write(String(pid) + ':' + mode);`
@@ -59,19 +61,19 @@ export function stopLoftdCommand(
       : [
           `runtime_answer=$(cd ${quotePosixShell(remoteInstallDir)} >/dev/null 2>&1 || exit 1; unset BUN_OPTIONS BUN_BE_BUN; ` +
             `${selectLoftdSlotRuntimeCommand(host, remoteInstallDir, options.nodePath)}; ` +
-            `if [ -f "$(dirname "$orcad_runtime")/.aot" ] && [ "$(cat "$(dirname "$orcad_runtime")/.aot" 2>/dev/null)" = "1" ]; then "$orcad_runtime" --orca-internal-child read-readiness-pid ${readiness} 2>/dev/null; ` +
-            `else BUN_BE_BUN=1 "$orcad_runtime" -e ${quotePosixShell(readRuntimePid)} ${readiness} 2>/dev/null; fi) || { echo UNKNOWN; exit 0; };`,
+            `if [ -f "$(dirname "$loftd_runtime")/.aot" ] && [ "$(cat "$(dirname "$loftd_runtime")/.aot" 2>/dev/null)" = "1" ]; then "$loftd_runtime" ${LOFT_INTERNAL_CHILD_SENT_FLAG} read-readiness-pid ${readiness} 2>/dev/null; ` +
+            `else BUN_BE_BUN=1 "$loftd_runtime" -e ${quotePosixShell(readRuntimePid)} ${readiness} 2>/dev/null; fi) || { echo UNKNOWN; exit 0; };`,
           '[ "$pid" = "${runtime_answer%%:*}" ] || { echo UNKNOWN; exit 0; };',
           'stop_mode=${runtime_answer#*:};'
         ]),
-    'orcad_alive "$pid" || { echo ALREADY_EXITED; exit 0; };',
+    'loftd_alive "$pid" || { echo ALREADY_EXITED; exit 0; };',
     'if [ "$stop_mode" = request ]; then',
     `( umask 077; : > ${requestFile} ) 2>/dev/null || { echo SIGNAL_FAILED; exit 0; };`,
     'else kill -TERM "$pid" 2>/dev/null || { echo SIGNAL_FAILED; exit 0; }; fi;',
     // Past here the stop may be under way, so a lost or unknown answer must keep the fence.
     'echo SIGNALED;',
     `i=0; while [ "$i" -lt ${options.waitSeconds} ]; do`,
-    'orcad_alive "$pid" || { echo STOPPED; exit 0; };',
+    'loftd_alive "$pid" || { echo STOPPED; exit 0; };',
     'sleep 1; i=$((i + 1)); done;',
     'echo STILL_RUNNING'
   ].join(' ')

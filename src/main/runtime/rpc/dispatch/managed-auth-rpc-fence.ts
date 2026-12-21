@@ -3,8 +3,8 @@ import { getActiveManagedAuthGate } from '../../../loft-profiles/cloud-auth/acti
 import type { RpcEnvelopeMeta, RpcRequest, RpcResponse } from '../core'
 import { errorResponse } from '../responses/rpc-response'
 
-const MANAGED_GATE_ALLOWED_PREFIXES = ['orcaAccount.']
-// `status.get` is called first by `orca auth login` before `orcaAccount.signIn.start`.
+const MANAGED_GATE_ALLOWED_PREFIXES = ['loftAccount.']
+// `status.get` is called first by `orca auth login` before `loftAccount.signIn.start`.
 const MANAGED_GATE_ALLOWED_METHODS = new Set(['status.get'])
 
 export function isRpcMethodAllowedUnderManagedGate(methodName: string): boolean {

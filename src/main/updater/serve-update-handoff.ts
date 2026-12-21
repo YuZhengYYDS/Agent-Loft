@@ -6,6 +6,7 @@ import { quitProcess } from '../startup/quit/process-quit-request'
 import { markBrowserEngineSidecarLaunch } from '../runtime/rpc/callers/browser-engine-sidecar-launch'
 import {
   SERVE_APPIMAGE_RELAUNCH_ENV,
+  SERVE_READY_SENT_MESSAGE,
   SERVE_UPDATE_HANDOFF_PATH_ENV,
   getServeUpdateHandoffPath,
   parseServeUpdateHandoffState,
@@ -90,7 +91,7 @@ export function notifyServeSupervisorReady(runtimeId: string): void {
     return
   }
   const message: ServeSupervisorMessage = {
-    type: 'orca:serve-ready',
+    type: SERVE_READY_SENT_MESSAGE,
     version: app.getVersion(),
     runtimeId
   }

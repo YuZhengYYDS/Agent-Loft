@@ -25,7 +25,7 @@ export function createLoftdSecretStore(
     throw new Error(
       state.kind === 'unavailable'
         ? state.message
-        : 'orcad_secret_store_not_prepared — the headless secret store has not loaded its key yet'
+        : 'loftd_secret_store_not_prepared — the headless secret store has not loaded its key yet'
     )
   }
   return {

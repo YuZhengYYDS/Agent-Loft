@@ -19,7 +19,7 @@ export function planPastStoppedIncumbent(input: {
   if (daemons === undefined) {
     return {
       action: 'defer',
-      code: 'orcad_update_terminal_census_unavailable',
+      code: 'loftd_update_terminal_census_unavailable',
       reason:
         `${because} Agent Loft could not check whether a terminal daemon is still running, so this ` +
         'update cannot tell whether work is running on the host. Retry.'
@@ -41,7 +41,7 @@ export function planPastStoppedIncumbent(input: {
   if (unattachable.length > 0) {
     return {
       action: 'defer',
-      code: 'orcad_update_strands_live_terminals',
+      code: 'loftd_update_strands_live_terminals',
       reason:
         `${because} A terminal daemon on this host speaks ${describeDaemonProtocols(unattachable)}, ` +
         `which orcad ${input.candidateVersion} cannot attach to. Updating now would leave any ` +
@@ -52,7 +52,7 @@ export function planPastStoppedIncumbent(input: {
   if (!input.force) {
     return {
       action: 'defer',
-      code: 'orcad_update_terminal_census_unavailable',
+      code: 'loftd_update_terminal_census_unavailable',
       forceable: true,
       reason:
         `${because} A terminal daemon is still running, and with orcad stopped nothing can ` +

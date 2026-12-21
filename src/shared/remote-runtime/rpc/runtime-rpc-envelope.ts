@@ -135,6 +135,8 @@ export type RuntimeRpcDispatchObservation = {
 /** Select request params from the status of the socket that will send them. */
 export type RuntimeRequestSelection = {
   paramsForStatus: (status: unknown) => unknown
+  /** The method name this host serves, from its status (a 1.7.x host knows renamed ones by old names). */
+  methodForStatus?: (status: unknown) => string
   onDispatch?: () => void
 }
 

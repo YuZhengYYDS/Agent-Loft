@@ -114,7 +114,7 @@ export function planLoftdDeltaMove(
 ): LoftdDeltaMovePlan {
   const environmentId = target.loftdFence?.environmentId
   if (!environmentId || !target.loftdFence?.sourceChangedAt) {
-    throw new Error('orcad_delta_not_changed')
+    throw new Error('loftd_delta_not_changed')
   }
   const chain = listLoftdMigrationCutoverChainForTarget(userDataPath, target.id)
   const resumes = unfinishedLoftdDelta(chain)
@@ -125,7 +125,7 @@ export function planLoftdDeltaMove(
     !isRetainedLoftdMigrationSourceCutover(head) ||
     moved.at(-1)?.migrationId !== head.migrationId
   ) {
-    throw new Error('orcad_delta_no_retained_migration')
+    throw new Error('loftd_delta_no_retained_migration')
   }
   const source = loftdDeltaSourceStore(store, target, moved, resumes?.manifest)
   const manifest =

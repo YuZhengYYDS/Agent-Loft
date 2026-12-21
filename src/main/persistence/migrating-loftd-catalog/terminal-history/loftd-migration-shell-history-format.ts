@@ -50,12 +50,12 @@ export function shellHistoryFileName(shell: LoftdMigrationShellHistoryShell): st
 
 export function parseLoftdMigrationShellHistoryKey(key: string): LoftdMigrationShellHistoryKey {
   if (!LOFTD_MIGRATION_BLOB_KIND_CONTRACTS['shell-history'].key.test(key)) {
-    throw new Error('orcad_migration_shell_history_key_invalid')
+    throw new Error('loftd_migration_shell_history_key_invalid')
   }
   const [worktreeHash, shell] = key.split('-')
   const supported = LOFTD_MIGRATION_SHELL_HISTORY_SHELLS.find((entry) => entry === shell)
   if (!supported) {
-    throw new Error('orcad_migration_shell_history_shell_unsupported')
+    throw new Error('loftd_migration_shell_history_shell_unsupported')
   }
   return { worktreeHash, shell: supported }
 }
@@ -71,7 +71,7 @@ export function encodeLoftdMigrationShellHistoryHeader(
   }
   const header = Buffer.from(`${JSON.stringify(document)}\n`, 'utf8')
   if (header.length > LOFTD_MIGRATION_SHELL_HISTORY_HEADER_SCAN_BYTES) {
-    throw new Error('orcad_migration_shell_history_worktree_id_too_long')
+    throw new Error('loftd_migration_shell_history_worktree_id_too_long')
   }
   return header
 }
@@ -85,15 +85,15 @@ export function parseLoftdMigrationShellHistoryHeader(
   const parsedKey = parseLoftdMigrationShellHistoryKey(key)
   const end = head.subarray(0, LOFTD_MIGRATION_SHELL_HISTORY_HEADER_SCAN_BYTES).indexOf(NEWLINE)
   if (end === -1) {
-    throw new Error('orcad_migration_shell_history_header_invalid')
+    throw new Error('loftd_migration_shell_history_header_invalid')
   }
   const { worktreeId, loginShell } = parseHeaderLine(head.subarray(0, end))
   if (hashWorktreeId(worktreeId) !== parsedKey.worktreeHash) {
-    throw new Error('orcad_migration_shell_history_key_mismatch')
+    throw new Error('loftd_migration_shell_history_key_mismatch')
   }
   const byteLength = end + 1
   if (totalBytes <= byteLength) {
-    throw new Error('orcad_migration_shell_history_empty')
+    throw new Error('loftd_migration_shell_history_empty')
   }
   return { worktreeId, loginShell, byteLength }
 }
@@ -109,5 +109,5 @@ function parseHeaderLine(line: Buffer): { worktreeId: string; loginShell: boolea
   } catch {
     // Not UTF-8 JSON; refused below like any other malformed header.
   }
-  throw new Error('orcad_migration_shell_history_header_invalid')
+  throw new Error('loftd_migration_shell_history_header_invalid')
 }

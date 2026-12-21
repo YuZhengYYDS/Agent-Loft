@@ -52,7 +52,7 @@ const RELAYED_CATCH_UP_METHODS: ReadonlySet<string> = new Set([
   'bots.composio.key',
   'bots.list',
   'folderWorkspace.list',
-  'orcaAccount.status',
+  'loftAccount.status',
   'pairedServerAsks.servers',
   'project.list',
   'projectGroup.list',

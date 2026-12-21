@@ -1,4 +1,5 @@
 import { createReadStream } from 'node:fs'
+import { withCurrentCatalogKeys } from '../../../shared/loft-property-keys'
 import { mkdir, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { z } from 'zod'
@@ -211,7 +212,9 @@ export class PluginMarketplaceStore {
     schema: z.ZodType<T>
   ): Promise<T | null> {
     try {
-      const parsed = schema.parse(JSON.parse(await readBoundedText(path, SNAPSHOT_FILE_MAX_BYTES)))
+      const parsed = schema.parse(
+        withCurrentCatalogKeys(JSON.parse(await readBoundedText(path, SNAPSHOT_FILE_MAX_BYTES)))
+      )
       if (parsed.sourceId !== sourceId) {
         throw new Error('marketplace snapshot source identity does not match its cache path')
       }

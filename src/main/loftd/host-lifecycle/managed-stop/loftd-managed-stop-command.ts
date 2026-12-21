@@ -57,16 +57,16 @@ export function runLoftdManagedStopCancelCommand(
 
 function parseRequestArgument(argv: readonly string[], flag: string): LoftdManagedStopRequest {
   if (argv[0] !== flag) {
-    throw new Error('orcad_managed_stop_invalid_arguments')
+    throw new Error('loftd_managed_stop_invalid_arguments')
   }
   if (argv[1] === LOFTD_MANAGED_STOP_REQUEST_FILE_FLAG) {
     if (argv.length !== 3 || !argv[2]) {
-      throw new Error('orcad_managed_stop_invalid_arguments')
+      throw new Error('loftd_managed_stop_invalid_arguments')
     }
     return readLoftdManagedStopRequest(argv[2])
   }
   if (argv.length !== 2 || !argv[1]) {
-    throw new Error('orcad_managed_stop_invalid_arguments')
+    throw new Error('loftd_managed_stop_invalid_arguments')
   }
   return LoftdManagedStopRequestSchema.parse(JSON.parse(argv[1]))
 }
@@ -88,7 +88,7 @@ export async function runLoftdManagedStopCommandAndExit(argv: readonly string[])
     code =
       error instanceof ZodError ||
       error instanceof SyntaxError ||
-      (error instanceof Error && error.message === 'orcad_managed_stop_invalid_arguments')
+      (error instanceof Error && error.message === 'loftd_managed_stop_invalid_arguments')
         ? LOFTD_MANAGED_STOP_EXIT_USAGE
         : LOFTD_MANAGED_STOP_EXIT_FAILED
   }

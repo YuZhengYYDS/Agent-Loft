@@ -92,7 +92,7 @@ class MacLauncherTest(unittest.TestCase):
         for variable in ("ORCA_USER_DATA_PATH", "AGENT_LOFT_USER_DATA_PATH"):
             result = self.run_cli("repo", "list", **{variable: str(profile)})
             self.assertEqual(result.stdout.split("\0"), [
-                str(self.main), str(self.root), "--orca-internal-child", "cli", "repo", "list", ""
+                str(self.main), str(self.root), "--loft-internal-child", "cli", "repo", "list", ""
             ], result.stderr)
         self.assert_electron("profile", "list")
         self.assert_electron("--version", ORCA_DISABLE_BUN_AOT_RUNTIME="1")

@@ -1,9 +1,9 @@
 /** Name conflicting server-owned state and recovery steps; retries cannot resolve different copies. */
 const CONFLICT =
-  /orcad_migration_(repository_path|repository_id|project_group_id|folder_workspace_id|dormant_id|dormant_focus|client_state|close_intent_destination|snapshot_destination)_conflict(?::(.+))?/
+  /loftd_migration_(repository_path|repository_id|project_group_id|folder_workspace_id|dormant_id|dormant_focus|client_state|close_intent_destination|snapshot_destination)_conflict(?::(.+))?/
 
-const LINKED_PROJECT_TERMINALS = /orcad_migration_linked_project_terminals:(.+)/
-const UNOWNED_TERMINALS = /orcad_migration_linked_project_unowned_terminals:(.+)/
+const LINKED_PROJECT_TERMINALS = /loftd_migration_linked_project_terminals:(.+)/
+const UNOWNED_TERMINALS = /loftd_migration_linked_project_unowned_terminals:(.+)/
 
 export function isBridgedTerminalLinkConflict(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error)

@@ -73,7 +73,7 @@ export async function planBundledSkillsOnTarget(
   }
   const plan = await callRuntimeRpc<BundledSkillPlan>(
     { kind: 'environment', environmentId: target.environmentId },
-    'skills.planBundledOrca',
+    'skills.planBundledLoft',
     request,
     { timeoutMs: BUNDLED_SKILL_PLAN_TIMEOUT_MS }
   )
@@ -100,7 +100,7 @@ export async function executeBundledSkillsOnTarget(
   }
   return callRuntimeRpc<BundledSkillInstallResult>(
     { kind: 'environment', environmentId: target.environmentId },
-    'skills.executeBundledOrca',
+    'skills.executeBundledLoft',
     { planDigest, request },
     { timeoutMs: BUNDLED_SKILL_EXECUTE_TIMEOUT_MS }
   )
@@ -132,7 +132,7 @@ export async function autoUpdateBundledSkillsOnTarget(
   }
   return callRuntimeRpc<BundledSkillInstallResult>(
     { kind: 'environment', environmentId: target.environmentId },
-    'skills.autoUpdateBundledOrca',
+    'skills.autoUpdateBundledLoft',
     request,
     {
       timeoutMs: BUNDLED_SKILL_EXECUTE_TIMEOUT_MS,

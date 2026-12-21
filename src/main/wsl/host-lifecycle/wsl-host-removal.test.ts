@@ -46,7 +46,7 @@ function unreachableConnector(): WslHostConnector & { stopCalls: number } {
     resolveDistroName: async () => 'Ubuntu-24.04',
     stopServer: async () => {
       connector.stopCalls += 1
-      throw new Error('orcad_identity_mismatch: the server on remote port 6800 is not this host’s')
+      throw new Error('loftd_identity_mismatch: the server on remote port 6800 is not this host’s')
     },
     disconnect: async () => {},
     releaseHolder: async () => {},

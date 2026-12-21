@@ -32,7 +32,7 @@ export function useServerAccounts(
       }
       asked.current.add(environmentId)
       const target = botHostTarget(toRuntimeExecutionHostId(environmentId))
-      void callRuntimeRpc<LoftAccountServerStatus>(target, 'orcaAccount.status')
+      void callRuntimeRpc<LoftAccountServerStatus>(target, 'loftAccount.status')
         .then(
           (status) => (status.state === 'signed-in' ? (status.email ?? null) : null),
           // An older server can't say; nothing is shown rather than a guess.

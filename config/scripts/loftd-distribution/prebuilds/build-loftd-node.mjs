@@ -109,6 +109,6 @@ async function main() {
   }
 }
 
-if (process.argv[1]?.endsWith('build-orcad-node.mjs')) {
+if (process.argv[1]?.endsWith('build-loftd-node.mjs')) {
   await main()
 }

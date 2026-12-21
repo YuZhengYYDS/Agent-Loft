@@ -15,6 +15,28 @@ import type {
 } from '../rpc/runtime-rpc-envelope'
 import type { RuntimeStatus } from '../session-graph/runtime-session-contracts'
 import { sendRemoteRuntimeRequestOnOwnSocket } from './remote-runtime-request-own-socket'
+import {
+  currentWireResponse,
+  hasLegacyWireMethod,
+  rpcMethodForPeer,
+  statusCapabilities
+} from '../protocol/loft-wire-names'
+
+// A renamed method waits for the host's status, which says whether it still serves the 1.7.x name.
+function withWireMethodSelection(
+  method: string,
+  params: unknown,
+  selection: RuntimeRequestSelection | undefined
+): RuntimeRequestSelection | undefined {
+  if (!hasLegacyWireMethod(method)) {
+    return selection
+  }
+  return {
+    paramsForStatus: selection ? selection.paramsForStatus : () => params,
+    methodForStatus: (status) => rpcMethodForPeer(method, statusCapabilities(status)),
+    ...(selection?.onDispatch ? { onDispatch: selection.onDispatch } : {})
+  }
+}
 
 /**
  * One call to a paired runtime. A host on one link (remote-runtime-one-link.ts) takes it there;
@@ -37,36 +59,45 @@ export async function sendRemoteRuntimeRequestOnSocket<TResult>(
   /** Replaces timeoutMs once the host authenticates, so only a reachable host gets a long reply wait. */
   responseTimeoutMs?: number
 ): Promise<RuntimeRpcResponse<TResult>> {
+  const selection = withWireMethodSelection(method, params, requestSelection)
+  // The method is chosen from the status reply, so a renamed one always asks for it.
+  const statusCheck = validateStatus ?? (selection?.methodForStatus ? () => {} : undefined)
   const oneLink = latchedHostCheck ? null : remoteRuntimeOneLinkFor(connection)
   if (oneLink) {
     signal?.throwIfAborted()
-    return await sendRemoteRuntimeRequestOnOneLink<TResult>(oneLink, {
+    return currentWireResponse(
+      await sendRemoteRuntimeRequestOnOneLink<TResult>(oneLink, {
+        method,
+        params,
+        timeoutMs,
+        envelope,
+        validateStatus: statusCheck,
+        signal,
+        requestSelection: selection,
+        prepareRequest,
+        prepareGuard,
+        responseTimeoutMs
+      }),
+      method
+    )
+  }
+  refuseRelayOnlyHostWithoutLink(connection)
+  return currentWireResponse(
+    await sendRemoteRuntimeRequestOnOwnSocket<TResult>(
+      connection,
       method,
       params,
       timeoutMs,
       envelope,
-      validateStatus,
+      statusCheck,
       signal,
-      requestSelection,
+      clientCapabilities,
+      selection,
       prepareRequest,
+      latchedHostCheck,
       prepareGuard,
       responseTimeoutMs
-    })
-  }
-  refuseRelayOnlyHostWithoutLink(connection)
-  return await sendRemoteRuntimeRequestOnOwnSocket<TResult>(
-    connection,
-    method,
-    params,
-    timeoutMs,
-    envelope,
-    validateStatus,
-    signal,
-    clientCapabilities,
-    requestSelection,
-    prepareRequest,
-    latchedHostCheck,
-    prepareGuard,
-    responseTimeoutMs
+    ),
+    method
   )
 }

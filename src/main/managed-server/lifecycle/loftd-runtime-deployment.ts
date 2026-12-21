@@ -90,10 +90,14 @@ export async function createManagedLoftdEnvironment(
     await claims.flush(args.signal)
     const targetGeneration = claimed.generation
     if (targetGeneration === undefined) {
-      throw new Error('The SSH registration for this host’s Agent Loft server has no durable generation.')
+      throw new Error(
+        'The SSH registration for this host’s Agent Loft server has no durable generation.'
+      )
     }
     if (registered && getLoftdSshDeployment(registered)?.sshTargetGeneration !== targetGeneration) {
-      throw new Error('The saved Agent Loft server for this host has a stale SSH target generation.')
+      throw new Error(
+        'The saved Agent Loft server for this host has a stale SSH target generation.'
+      )
     }
     let environmentRegistered = false
     try {
@@ -248,6 +252,6 @@ function assertMigrationFence(
     fence.cutover.destinationEnvironmentId !== environmentId ||
     fence.cutover.destinationName !== name
   ) {
-    throw new Error('orcad_migration_fence_required')
+    throw new Error('loftd_migration_fence_required')
   }
 }

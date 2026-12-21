@@ -133,7 +133,7 @@ export async function commitLoftdMigrationDestination(
     (observed) => observed.state === 'committed'
   )
   if (state.state !== 'committed') {
-    throw new Error(`orcad_migration_commit_not_committed:${state.state}`)
+    throw new Error(`loftd_migration_commit_not_committed:${state.state}`)
   }
   return recordObservedState(context, staged, state)
 }
@@ -186,7 +186,7 @@ export async function abortLoftdMigrationCutover(
     return committedRefusal()
   }
   if (state.state !== 'absent') {
-    throw new Error(`orcad_migration_abort_not_absent:${state.state}`)
+    throw new Error(`loftd_migration_abort_not_absent:${state.state}`)
   }
   await release(cutover)
   return { outcome: 'released', evidence: 'catalog-absent' }
@@ -199,7 +199,7 @@ export async function confirmDurableCommit(
 ): Promise<LoftdMigrationCatalogState> {
   const state = await destination.commit(manifest)
   if (state.state !== 'committed') {
-    throw new Error(`orcad_migration_commit_not_committed:${state.state}`)
+    throw new Error(`loftd_migration_commit_not_committed:${state.state}`)
   }
   return state
 }
@@ -218,20 +218,20 @@ function recordObservedState(
   state: LoftdMigrationCatalogState
 ): LoftdMigrationSourceCutover {
   if (state.state === 'absent') {
-    throw new Error('orcad_migration_destination_catalog_absent')
+    throw new Error('loftd_migration_destination_catalog_absent')
   }
   if (
     state.migrationId !== cutover.migrationId ||
     state.manifestSha256 !== cutover.manifestSha256
   ) {
-    throw new Error('orcad_migration_destination_state_mismatch')
+    throw new Error('loftd_migration_destination_state_mismatch')
   }
   if (
     state.state === 'committed' &&
     (state.receipt.migrationId !== cutover.migrationId ||
       state.receipt.manifestSha256 !== cutover.manifestSha256)
   ) {
-    throw new Error('orcad_migration_destination_receipt_mismatch')
+    throw new Error('loftd_migration_destination_receipt_mismatch')
   }
   const phase: LoftdMigrationSourceCutoverPhase =
     state.state === 'committed' ? 'destination-committed' : 'destination-staged'
@@ -280,7 +280,7 @@ function requireCutover(userDataPath: string, migrationId: string): LoftdMigrati
     (entry) => entry.migrationId === migrationId
   )
   if (!cutover) {
-    throw new Error('orcad_migration_source_cutover_not_found')
+    throw new Error('loftd_migration_source_cutover_not_found')
   }
   return cutover
 }
@@ -288,7 +288,7 @@ function requireCutover(userDataPath: string, migrationId: string): LoftdMigrati
 function committedRefusal(): LoftdMigrationAbortResult {
   return {
     outcome: 'refused',
-    code: 'orcad_migration_committed_source_cannot_be_released',
+    code: 'loftd_migration_committed_source_cannot_be_released',
     reason: 'This host’s Agent Loft server already holds this migration; it can only move forward.'
   }
 }

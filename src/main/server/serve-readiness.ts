@@ -3,6 +3,7 @@ import type {
   PairingOfferUnavailableReason
 } from '../../shared/remote-runtime/loftd-distribution/loftd-health-types'
 import { describePtyProcessCeiling } from '../../shared/terminal/pty/native-process/pty-process-ceiling-state'
+import { SERVER_READY_SENT_TYPE } from '../../shared/remote-runtime/protocol/loft-wire-names'
 
 export type ServePairingUnavailableReason = PairingOfferUnavailableReason | 'disabled_by_operator'
 
@@ -76,7 +77,7 @@ export function renderServeReadiness(
   }
   if (output.mode === 'json') {
     return JSON.stringify({
-      type: 'orca_server_ready',
+      type: SERVER_READY_SENT_TYPE,
       schemaVersion: 1,
       runtimeId: readiness.runtimeId,
       endpoint: readiness.boundEndpoint,

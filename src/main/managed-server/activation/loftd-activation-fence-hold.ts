@@ -10,8 +10,8 @@ import { isRelayInstallLockStale } from '../install/remote-install-lock'
 import { findExitedOwnLockToken } from './loftd-exited-own-lock'
 import { loftdRemoteBaseDir } from '../install/loftd-remote-windows-node'
 
-export const LOFTD_ACTIVATION_FENCE_BUSY_CODE = 'orcad_activation_fence_busy'
-const LOFTD_ACTIVATION_RECOVERY_REQUIRED_CODE = 'orcad_activation_recovery_required'
+export const LOFTD_ACTIVATION_FENCE_BUSY_CODE = 'loftd_activation_fence_busy'
+const LOFTD_ACTIVATION_RECOVERY_REQUIRED_CODE = 'loftd_activation_recovery_required'
 
 type LoftdActivationFenceRefusal = {
   code: string

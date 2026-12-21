@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Compile the shared Desktop multi-dispatch `orca-runtime` Bun AOT binary covering:
-// - `orca` CLI (default mode + `--orca-internal-child cli`)
+// - `orca` CLI (default mode + `--loft-internal-child cli`)
 // - `daemon-entry` & `daemon-relay-entry`
 // - `session-scanner-service-entry`
 // - `computer-sidecar`
@@ -127,8 +127,8 @@ if (shouldSmoke) {
         `orca-runtime --version mismatch: expected ${cliVersion}, got ${directVer.res.stdout.trim()}`
       )
     }
-    const cliVer = runProbe('orca-runtime --orca-internal-child cli --version', [
-      '--orca-internal-child',
+    const cliVer = runProbe('orca-runtime --loft-internal-child cli --version', [
+      '--loft-internal-child',
       'cli',
       '--version'
     ])
@@ -138,20 +138,20 @@ if (shouldSmoke) {
       )
     }
     const daemonCheck = runProbe(
-      'orca-runtime --orca-internal-child daemon-entry (load-check)',
-      ['--orca-internal-child', 'daemon-entry'],
+      'orca-runtime --loft-internal-child daemon-entry (load-check)',
+      ['--loft-internal-child', 'daemon-entry'],
       { ORCA_DAEMON_ENTRY_LOAD_CHECK: '1' }
     )
     const relayCheck = runProbe(
-      'orca-runtime --orca-internal-child daemon-relay-entry (load-check)',
-      ['--orca-internal-child', 'daemon-relay-entry'],
+      'orca-runtime --loft-internal-child daemon-relay-entry (load-check)',
+      ['--loft-internal-child', 'daemon-relay-entry'],
       { ORCA_DAEMON_ENTRY_LOAD_CHECK: '1' }
     )
     const backendStart = performance.now()
     const backendUserData = join(isolatedCwd, 'backend-user-data')
     mkdirSync(backendUserData, { recursive: true })
     await new Promise((resolveBackend, rejectBackend) => {
-      const child = spawn(runtimeBinPath, ['--orca-internal-child', 'backend-entry'], {
+      const child = spawn(runtimeBinPath, ['--loft-internal-child', 'backend-entry'], {
         cwd: isolatedCwd,
         stdio: ['ignore', 'ignore', 'pipe', 'ipc']
       })

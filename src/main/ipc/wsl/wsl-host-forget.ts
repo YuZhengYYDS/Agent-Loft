@@ -19,7 +19,7 @@ export async function forgetWslHostEnvironment(
     return {
       outcome: 'refused',
       verdict: 'live',
-      code: 'orcad_forget_active_environment',
+      code: 'loftd_forget_active_environment',
       reason:
         'This server is the default host for new projects. Make another host the default in Remote Agent Loft servers settings before forgetting it.'
     }

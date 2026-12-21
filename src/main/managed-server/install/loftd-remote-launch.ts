@@ -44,6 +44,7 @@ import {
   readLoftdE2EIdleTimeoutMs
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-idle-exit'
 import { LOFTD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-managed-launch-env'
+import { isServerReadyType } from '../../../shared/remote-runtime/protocol/loft-wire-names'
 
 export type LoftdLaunchSpec = {
   remoteInstallDir: string
@@ -92,7 +93,7 @@ export function loftdLaunchCommand(
   const readiness = quotePosixShell(LOFTD_READINESS_FILENAME)
   const log = quotePosixShell(ORCAD_LOG_FILENAME)
   // PID writes run outside nohup’s backgrounded cd; reuse one absolute path to stay within command budgets.
-  const pidFile = '"$orcad_pid"'
+  const pidFile = '"$loftd_pid"'
   // Liveness matches runtime argv against the absolute entry or standalone binary path.
   const entry = quotePosixShell(
     joinRemotePath(host, spec.remoteInstallDir, LOFTD_LAUNCHER_FILENAME)
@@ -114,12 +115,12 @@ export function loftdLaunchCommand(
     ...loftdManagedLaunchEnv(spec).map(([name, value]) => `${name}=${quotePosixShell(value)}`)
   ]
   return [
-    `orcad_pid=${quotePosixShell(joinRemotePath(host, spec.remoteInstallDir, ORCAD_PID_FILENAME))};`,
+    `loftd_pid=${quotePosixShell(joinRemotePath(host, spec.remoteInstallDir, ORCAD_PID_FILENAME))};`,
     // Record the launching machine before detaching; absent boot identity leaves it unverified.
-    `{ ${ORCAD_LAUNCH_MACHINE_COMMAND};}>"$orcad_pid${ORCAD_PID_MACHINE_FILENAME.slice(ORCAD_PID_FILENAME.length)}" 2>/dev/null;`,
+    `{ ${ORCAD_LAUNCH_MACHINE_COMMAND};}>"$loftd_pid${ORCAD_PID_MACHINE_FILENAME.slice(ORCAD_PID_FILENAME.length)}" 2>/dev/null;`,
     ...(recordSession ? [captureLoftdLaunchSshSessionCommand()] : []),
     // Preserve login umask for daemon children creating user files.
-    'orcad_login_umask=$(umask);',
+    'loftd_login_umask=$(umask);',
     // Pairing-token artifacts need umask 077 from creation; semicolon also covers the external PID write.
     'umask 077;',
     // A failed write must not leave the previous run's PID to be judged instead (#51014). Not in the
@@ -129,7 +130,7 @@ export function loftdLaunchCommand(
     `{ chmod 700 ${privateDirs.map(quotePosixShell).join(' ')} 2>/dev/null || :; } &&`,
     `cd ${dir} &&`,
     `${selectLoftdSlotRuntimeCommand(host, spec.remoteInstallDir, spec.nodePath)} &&`,
-    `if [ -x ${standalone} ]; then orcad_launch_entry=; orcad_launch_v8_flags=; else orcad_launch_entry=${entry}; orcad_launch_v8_flags=${quotePosixShell(LOFTD_RUNTIME_V8_FLAGS)}; fi &&`,
+    `if [ -x ${standalone} ]; then loftd_launch_entry=; loftd_launch_v8_flags=; else loftd_launch_entry=${entry}; loftd_launch_v8_flags=${quotePosixShell(LOFTD_RUNTIME_V8_FLAGS)}; fi &&`,
     // Truncate so relaunch cannot activate on the previous process’s readiness.
     `: > ${readiness} &&`,
     // Required: truncating redirects retain old file modes.
@@ -140,13 +141,13 @@ export function loftdLaunchCommand(
       ? setsidLaunchTail(spec, readiness, log, pidFile, launchEnv, hostEnv)
       : [
           // Open redirects under 077 before restoring daemon login umask.
-          `{ umask "$orcad_login_umask" && ${PRESERVE_STRIPPED_BUN_CA_POLICY_SH} && unset BUN_BE_BUN BUN_OPTIONS &&`,
+          `{ umask "$loftd_login_umask" && ${PRESERVE_STRIPPED_BUN_CA_POLICY_SH} && unset BUN_BE_BUN BUN_OPTIONS &&`,
           ...launchEnv,
           // exec keeps $! equal to runtime PID; in-place launcher loading also preserves older clients’ argv checks.
-          'exec nohup "$orcad_runtime" $orcad_runtime_flags $orcad_launch_v8_flags ${orcad_launch_entry:+"$orcad_launch_entry"}',
+          'exec nohup "$loftd_runtime" $loftd_runtime_flags $loftd_launch_v8_flags ${loftd_launch_entry:+"$loftd_launch_entry"}',
           `--json --bind ${quotePosixShell(spec.bindHost)} --port ${String(spec.port)};`,
           `} > ${readiness} 2>> ${log} < /dev/null &`,
-          `${writeLoftdPidAtomicallyCommand('$!', '$orcad_pid')} &&`,
+          `${writeLoftdPidAtomicallyCommand('$!', '$loftd_pid')} &&`,
           ...(recordSession
             ? [`${writeLoftdLaunchSshSessionCommand(host, spec.userDataDir)} &&`]
             : []),
@@ -173,15 +174,15 @@ function setsidLaunchTail(
     // Only WSL setsid launches receive this marker.
     `${ORCAD_WSL_HOST_ENV}=1`,
     ...hostEnv.map(launchEnvAssignment),
-    'sh -c \'orcad_detach() { if setsid -f true >/dev/null 2>&1; then setsid -f "$@"; ' +
-      'else setsid "$@" & fi; }; orcad_detach "$@"\' orcad-detach',
+    'sh -c \'loftd_detach() { if setsid -f true >/dev/null 2>&1; then setsid -f "$@"; ' +
+      'else setsid "$@" & fi; }; loftd_detach "$@"\' orcad-detach',
     `sh -c '${writeLoftdPidAtomicallyCommand('$$', '$1')} && umask "$2" && shift 2 && ${PRESERVE_STRIPPED_BUN_CA_POLICY_SH} && unset BUN_BE_BUN BUN_OPTIONS && exec "$@"' orcad-launch ${pidFile}`,
-    '"$orcad_login_umask"',
-    '"$orcad_runtime" $orcad_runtime_flags $orcad_launch_v8_flags ${orcad_launch_entry:+"$orcad_launch_entry"}',
+    '"$loftd_login_umask"',
+    '"$loftd_runtime" $loftd_runtime_flags $loftd_launch_v8_flags ${loftd_launch_entry:+"$loftd_launch_entry"}',
     `--json --bind ${quotePosixShell(spec.bindHost)} --port ${String(spec.port)}`,
     `> ${readiness} 2>> ${log} < /dev/null &&`,
-    `orcad_wait=0; while [ ! -s ${pidFile} ] && [ "$orcad_wait" -lt ${ORCAD_SETSID_PID_WAIT_TRIES} ];`,
-    'do sleep 0.05; orcad_wait=$((orcad_wait + 1)); done;',
+    `loftd_wait=0; while [ ! -s ${pidFile} ] && [ "$loftd_wait" -lt ${ORCAD_SETSID_PID_WAIT_TRIES} ];`,
+    'do sleep 0.05; loftd_wait=$((loftd_wait + 1)); done;',
     `cat ${pidFile}`
   ]
 }
@@ -192,14 +193,14 @@ function launchEnvAssignment([name, value, mode]: LoftdLaunchEnvEntry): string {
   }
   // Inside "${NAME:-default}" quotes are literal, so only quote-free defaults are expressible.
   if (!/^[A-Za-z0-9._=:,/-]+$/.test(value)) {
-    throw new Error(`orcad_launch_env_default_invalid:${name}`)
+    throw new Error(`loftd_launch_env_default_invalid:${name}`)
   }
   return `${assertEnvName(name)}="\${${name}:-${value}}"`
 }
 
 function assertEnvName(name: string): string {
   if (!/^[A-Z_][A-Z0-9_]*$/.test(name)) {
-    throw new Error(`orcad_launch_env_name_invalid:${name}`)
+    throw new Error(`loftd_launch_env_name_invalid:${name}`)
   }
   return name
 }
@@ -239,19 +240,19 @@ export function loftdLivenessProbeCommand(
     posixProcessAliveShellFunction({ refuseUnverifiable: true }),
     posixProcessArgsShellFunction(),
     // PID reuse needs argv identity; absent ps leaves conservative liveness checks to decide.
-    `orcad_launcher=${launcher}; orcad_server=${server}; orcad_standalone=${standalone};`,
+    `loftd_launcher=${launcher}; loftd_server=${server}; loftd_standalone=${standalone};`,
     // The probe's own shell, or the shell wrapping it, carries the slot paths in its argv; after a
     // restart either can hold the old PID. A shell elsewhere may be an older launcher's live parent.
     // Match standalone server flag `--json` so BUN_BE_BUN child workers (detached daemon/CLI) never mimic server liveness.
-    'orcad_reused() { { [ "$1" = "$$" ] || [ "$1" = "$PPID" ]; } && return 0; ' +
-      'args=$(orcad_args "$1") && [ -n "$args" ] && ' +
-      'case "$args" in *"$orcad_launcher"* | *"$orcad_server"* | *"$orcad_standalone --json"*) return 1;; *) return 0;; esac; };',
+    'loftd_reused() { { [ "$1" = "$$" ] || [ "$1" = "$PPID" ]; } && return 0; ' +
+      'args=$(loftd_args "$1") && [ -n "$args" ] && ' +
+      'case "$args" in *"$loftd_launcher"* | *"$loftd_server"* | *"$loftd_standalone --json"*) return 1;; *) return 0;; esac; };',
     posixSlotProcessScanShellFunction(),
     `pid=$(cat ${pidFile} 2>/dev/null);`,
     'case "$pid" in',
-    `"" ) if [ -e ${pidFile} ] || [ -e ${readiness} ]; then orcad_unnamed; else echo ${ORCAD_NEVER_LAUNCHED}; fi;;`,
-    '*[!0-9]* ) orcad_unnamed;;',
-    '* ) if orcad_reused "$pid"; then echo DEAD; elif orcad_alive "$pid"; then echo LIVE; else echo DEAD; fi;;',
+    `"" ) if [ -e ${pidFile} ] || [ -e ${readiness} ]; then loftd_unnamed; else echo ${ORCAD_NEVER_LAUNCHED}; fi;;`,
+    '*[!0-9]* ) loftd_unnamed;;',
+    '* ) if loftd_reused "$pid"; then echo DEAD; elif loftd_alive "$pid"; then echo LIVE; else echo DEAD; fi;;',
     'esac'
   ].join(' ')
 }
@@ -307,10 +308,10 @@ export function parseLoftdReadinessOutput(raw: string): LoftdReadinessParse {
       continue
     }
     const payload = parsed as { type?: unknown }
-    if (payload.type !== 'orca_server_ready') {
+    if (!isServerReadyType(payload.type)) {
       return {
         state: 'malformed',
-        reason: `expected an orca_server_ready line, got type=${JSON.stringify(payload.type)}`
+        reason: `expected a server readiness line, got type=${JSON.stringify(payload.type)}`
       }
     }
     return { state: 'ready', readiness: toServeReadiness(payload as Record<string, unknown>) }

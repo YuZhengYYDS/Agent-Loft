@@ -53,7 +53,7 @@ export function useLoftChatHistoryDiskUsage(
     let current = true
     void callRuntimeRpc<LoftChatHistoryDiskUsage>(
       target,
-      'workspaceCleanup.orcaChatHistoryDiskUsage',
+      'workspaceCleanup.loftChatHistoryDiskUsage',
       undefined,
       { timeoutMs: DISK_USAGE_TIMEOUT_MS }
     ).then(

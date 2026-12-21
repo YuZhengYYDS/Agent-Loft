@@ -15,15 +15,15 @@ export function boundedArray<T>(
   label: string,
   maximum = MAX_LOFTD_MIGRATION_DORMANT_ROWS
 ): T[] {
-  return boundedList(value, maximum, parse, `orcad_migration_dormant_${label}`)
+  return boundedList(value, maximum, parse, `loftd_migration_dormant_${label}`)
 }
 
 export function stringArray(value: unknown, maximum = MAX_LOFTD_MIGRATION_DORMANT_ROWS): string[] {
-  return boundedStringArray(value, maximum, 'orcad_migration_dormant_string_array_invalid')
+  return boundedStringArray(value, maximum, 'loftd_migration_dormant_string_array_invalid')
 }
 
 export function assertUnique<T>(values: T[], key: (value: T) => string, label: string): void {
-  assertUniqueKeys(values, key, `orcad_migration_dormant_${label}_duplicate`)
+  assertUniqueKeys(values, key, `loftd_migration_dormant_${label}_duplicate`)
 }
 
 export function requiredRecord(value: unknown, error: string): Record<string, unknown> {

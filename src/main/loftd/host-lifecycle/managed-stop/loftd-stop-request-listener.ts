@@ -162,7 +162,7 @@ export function installLoftdStopRequestListeners(
           if (decision !== 'dispatched') {
             cancelLoftdManagedStop(request, decision)
             if (decision === 'canceled') {
-              throw new Error('orcad_managed_stop_canceled')
+              throw new Error('loftd_managed_stop_canceled')
             }
             return null
           }

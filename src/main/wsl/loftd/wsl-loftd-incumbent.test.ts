@@ -52,8 +52,8 @@ describe('readWslOrcadIncumbent when the incumbent cannot be woken', () => {
         action: 'defer',
         code:
           force === true
-            ? 'orcad_update_daemon_protocol_unverifiable'
-            : 'orcad_update_terminal_census_unavailable'
+            ? 'loftd_update_daemon_protocol_unverifiable'
+            : 'loftd_update_terminal_census_unavailable'
       })
       expect(plan).not.toHaveProperty('forceable')
       const reason = 'reason' in plan ? plan.reason : ''
@@ -128,7 +128,7 @@ describe('readWslOrcadIncumbent when waking the incumbent fails', () => {
     expect(incumbent.census.incumbentStopped).toBeUndefined()
     expect(plan(incumbent.census, [])).toMatchObject({
       action: 'defer',
-      code: 'orcad_update_terminal_census_unavailable'
+      code: 'loftd_update_terminal_census_unavailable'
     })
   })
 

@@ -370,6 +370,6 @@ async function main() {
   await build()
 }
 
-if (process.argv[1] && process.argv[1].endsWith('build-orcad-prebuilds.mjs')) {
+if (process.argv[1] && process.argv[1].endsWith('build-loftd-prebuilds.mjs')) {
   await main()
 }

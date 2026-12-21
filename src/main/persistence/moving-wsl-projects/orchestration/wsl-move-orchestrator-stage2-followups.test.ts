@@ -213,7 +213,7 @@ describe("Stage 2's away re-check and stored parks", () => {
   const pathConflict = {
     outcome: 'reset',
     migrationId: 'm1',
-    detail: 'orcad_migration_repository_path_conflict:/home/u/app',
+    detail: 'loftd_migration_repository_path_conflict:/home/u/app',
     paused: true
   } as const
 

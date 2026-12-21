@@ -200,7 +200,8 @@ describe('a profile a live 1.7.x process still uses', () => {
       '1.8.0/plugin-tree-hash',
       '1.8.0/databases',
       '1.8.0/browser-partitions',
-      '1.8.0/ephemeral-vm-values'
+      '1.8.0/ephemeral-vm-values',
+      '1.8.0/property-keys'
     ]
     expect(first.profile.deferred.map((step) => step.id)).toEqual(profileSteps)
     expect(readFileSync(join(userData, LEGACY_MUSE_USAGE_FILE), 'utf8')).toBe('{"muse":1}')

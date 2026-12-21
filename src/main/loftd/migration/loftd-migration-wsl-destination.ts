@@ -4,7 +4,7 @@ import { isLoftdMigrationLocalWslSource } from '../../../shared/loftd-migration/
 import { isWslHostLoftdProcess } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
 import { LOFTD_WSL_DISTRO_GUID_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-server-launch-env'
 
-export const LOFTD_MIGRATION_SOURCE_NOT_THIS_HOST = 'orcad_migration_source_not_this_host'
+export const LOFTD_MIGRATION_SOURCE_NOT_THIS_HOST = 'loftd_migration_source_not_this_host'
 
 export function servesLocalWslMigrationSource(
   env: NodeJS.ProcessEnv = process.env,

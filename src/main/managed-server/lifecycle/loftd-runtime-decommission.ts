@@ -54,7 +54,7 @@ export async function stopManagedLoftdEnvironment(
     if (policy.isActiveEnvironment(environment.id)) {
       return refuse(
         'live',
-        'orcad_stop_active_environment',
+        'loftd_stop_active_environment',
         'This server is the default host for new projects. Make another host the default in Remote Agent Loft servers settings before stopping it.'
       )
     }
@@ -96,7 +96,7 @@ export async function forgetRedundantManagedLoftdEnvironment(
     if (!findManagedSshTwin(await listEnvironments(userDataPath), managed.environment)) {
       return refuse(
         'live',
-        'orcad_forget_no_managed_twin',
+        'loftd_forget_no_managed_twin',
         'No other saved entry manages this server anymore, so removing this one would leave it unmanaged. Stop it instead.'
       )
     }
@@ -115,7 +115,7 @@ async function forgetLinkedEnvironment(
   if (policy.isActiveEnvironment(environment.id)) {
     return refuse(
       'live',
-      'orcad_forget_active_environment',
+      'loftd_forget_active_environment',
       'This server is the default host for new projects. Make another host the default in Remote Agent Loft servers settings before forgetting it.'
     )
   }
@@ -155,21 +155,21 @@ async function stopRemote(
       return retried
         ? refuse(
             'unverifiable',
-            'orcad_stop_journal_changed',
+            'loftd_stop_journal_changed',
             'Another run on this server changed its stop while this one waited. Refresh and retry.'
           )
         : stopRemote(userDataPath, environment, deployment, signal, true)
     }
     return refuse(
       'live',
-      'orcad_stop_withdrawn',
+      'loftd_stop_withdrawn',
       'The interrupted stop was withdrawn and the server keeps serving. Stop it again.'
     )
   }
   if (transaction) {
     return refuse(
       'unverifiable',
-      'orcad_activation_recovery_required',
+      'loftd_activation_recovery_required',
       'An earlier update on this server was interrupted. Recover it before stopping.'
     )
   }
@@ -240,7 +240,7 @@ export async function cancelManagedLoftdStop(
             return {
               outcome: 'refused',
               verdict: 'live',
-              code: 'orcad_stop_already_dispatched',
+              code: 'loftd_stop_already_dispatched',
               reason: 'orcad already acted on the stop and is shutting down; it cannot be canceled.'
             }
           }
@@ -254,7 +254,7 @@ export async function cancelManagedLoftdStop(
           return {
             outcome: 'refused',
             verdict: 'unverifiable',
-            code: 'orcad_stop_cancel_unverifiable',
+            code: 'loftd_stop_cancel_unverifiable',
             reason: 'The stop was withdrawn but the server could not be shown to be serving.'
           }
         }
@@ -265,7 +265,7 @@ export async function cancelManagedLoftdStop(
         return {
           outcome: 'refused',
           verdict: 'unverifiable',
-          code: 'orcad_stop_still_running',
+          code: 'loftd_stop_still_running',
           reason: 'A stop on this server may still be running. Retry after it settles.'
         }
       }

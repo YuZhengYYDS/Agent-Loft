@@ -4,7 +4,8 @@ import type { LoftdHealth } from '../loftd-distribution/loftd-health-types'
 import {
   LEGACY_DAEMON_PENDING_ACTIVATION_FILE,
   LEGACY_DAEMON_UPDATE_NOTICE_FILE,
-  LEGACY_REMOTE_DIR
+  LEGACY_REMOTE_DIR,
+  LEGACY_WIRE_SERVE_SUPERVISOR_MESSAGE
 } from '../../legacy/orca-persisted-names'
 
 export const LOFTD_REMOTE_DIRNAME = LEGACY_REMOTE_DIR
@@ -154,7 +155,13 @@ export const LOFT_SERVE_SUPERVISOR_IPC_ENV = 'ORCA_SERVE_SUPERVISOR_IPC'
 /** Names the cutover a candidate belongs to; it serves nothing until that cutover commits. */
 export const LOFT_SERVE_CANDIDATE_TXN_ENV = 'ORCA_SERVE_CANDIDATE_TXN'
 export const LOFTD_SUPERVISOR_IPC_VERSION = '1'
-const SUPERVISOR_MESSAGE_TYPE = 'orca:serve-supervisor'
+const SUPERVISOR_MESSAGE_TYPE = 'loft:serve-supervisor'
+type SupervisorMessageType =
+  | typeof SUPERVISOR_MESSAGE_TYPE
+  | typeof LEGACY_WIRE_SERVE_SUPERVISOR_MESSAGE
+/** 1.8.0 supervisors still send the 1.7.x name: a candidate's version does not tell its generation. */
+export const LOFTD_SUPERVISOR_SENT_MESSAGE_TYPE: SupervisorMessageType =
+  LEGACY_WIRE_SERVE_SUPERVISOR_MESSAGE
 
 /** What this build's preflight declares about itself as an update candidate. */
 export const LOFTD_CANDIDATE_COMMIT_PROOF = {
@@ -178,16 +185,18 @@ export type LoftdCandidateBound = {
 }
 
 /** `arm` lets the candidate take the profile, `bound` reports it, `commit` lets it serve. */
-export type LoftdSupervisorMessage = { type: typeof SUPERVISOR_MESSAGE_TYPE; txn: string } & (
+export type LoftdSupervisorMessage = { type: SupervisorMessageType; txn: string } & (
   | { kind: 'arm' | 'commit' }
   | { kind: 'bound'; bound: LoftdCandidateBound }
 )
 
+/** `type`: the name the peer used, so a candidate answers its supervisor in the supervisor's terms. */
 export function loftdSupervisorMessage(
   txn: string,
-  body: { kind: 'arm' | 'commit' } | { kind: 'bound'; bound: LoftdCandidateBound }
+  body: { kind: 'arm' | 'commit' } | { kind: 'bound'; bound: LoftdCandidateBound },
+  type: SupervisorMessageType = LOFTD_SUPERVISOR_SENT_MESSAGE_TYPE
 ): LoftdSupervisorMessage {
-  return { type: SUPERVISOR_MESSAGE_TYPE, txn, ...body }
+  return { type, txn, ...body }
 }
 
 /** Null for anything not addressed to this cutover, so a stale or foreign message cannot advance it. */
@@ -199,12 +208,16 @@ export function parseLoftdSupervisorMessage(
     return null
   }
   const fields = new Map<string, unknown>(Object.entries(value))
-  if (fields.get('type') !== SUPERVISOR_MESSAGE_TYPE || fields.get('txn') !== txn) {
+  const type = fields.get('type')
+  if (
+    (type !== SUPERVISOR_MESSAGE_TYPE && type !== LEGACY_WIRE_SERVE_SUPERVISOR_MESSAGE) ||
+    fields.get('txn') !== txn
+  ) {
     return null
   }
   const kind = fields.get('kind')
   if (kind === 'arm' || kind === 'commit') {
-    return loftdSupervisorMessage(txn, { kind })
+    return loftdSupervisorMessage(txn, { kind }, type)
   }
   const bound = fields.get('bound')
   if (kind !== 'bound' || typeof bound !== 'object' || bound === null) {
@@ -225,9 +238,13 @@ export function parseLoftdSupervisorMessage(
   ) {
     return null
   }
-  return loftdSupervisorMessage(txn, {
-    kind: 'bound',
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: evaluateOrcadActivation validates every health field it trusts before a commit.
-    bound: { pid, runtimeId, boundEndpoint, health: health as LoftdHealth }
-  })
+  return loftdSupervisorMessage(
+    txn,
+    {
+      kind: 'bound',
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: evaluateOrcadActivation validates every health field it trusts before a commit.
+      bound: { pid, runtimeId, boundEndpoint, health: health as LoftdHealth }
+    },
+    type
+  )
 }

@@ -76,7 +76,7 @@ set -eu
 export ORCA_USER_DATA_PATH=${quotePosixShellDoubleQuotedApostrophe(userDataPath)}
 export AGENT_LOFT_USER_DATA_PATH="$ORCA_USER_DATA_PATH"
 unset BUN_BE_BUN BUN_OPTIONS NODE_OPTIONS NODE_REPL_EXTERNAL_MODULE ELECTRON_RUN_AS_NODE
-exec ${quotePosixShellDoubleQuotedApostrophe(execPathValue)} --orca-internal-child cli "$@"
+exec ${quotePosixShellDoubleQuotedApostrophe(execPathValue)} --loft-internal-child cli "$@"
 `
   }
   if (runtime === 'node' || runtime === 'bun-compiled') {

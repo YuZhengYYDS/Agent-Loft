@@ -103,7 +103,7 @@ async function nextNotice(
   const usage = await withTimeout(
     callRuntimeRpc<LoftChatHistoryDiskUsage>(
       target,
-      'workspaceCleanup.orcaChatHistoryDiskUsage',
+      'workspaceCleanup.loftChatHistoryDiskUsage',
       undefined,
       { timeoutMs: CHAT_HISTORY_TIMEOUT_MS }
     ),
@@ -122,7 +122,7 @@ async function nextNotice(
   }
   tracking.chatHistoryMeasuredAt = Date.now()
   const preview = await withTimeout(
-    callRuntimeRpc<OldLoftChatsPreview | null>(target, 'workspaceCleanup.oldOrcaChats', undefined, {
+    callRuntimeRpc<OldLoftChatsPreview | null>(target, 'workspaceCleanup.oldLoftChats', undefined, {
       timeoutMs: OLD_CHATS_MEASURE_TIMEOUT_MS
     }),
     OLD_CHATS_MEASURE_TIMEOUT_MS,

@@ -29,6 +29,7 @@ import {
   ORCAD_READINESS_MAX_BYTES,
   LOFTD_WINDOWS_PROCESS_FILENAME
 } from '../install/loftd-remote-host-support'
+import { SERVER_READY_TYPES } from '../../../shared/remote-runtime/protocol/loft-wire-names'
 
 export const ORCAD_RECORD_ABSENT_MARKER = '__ORCAD_RECORD_ABSENT__'
 export const LOFTD_RECORD_PRESENT_MARKER = '__ORCAD_RECORD_PRESENT__'
@@ -136,7 +137,7 @@ const ops = {
     const record = orcadRecord(dir)
     if (!record) return answer('NO_PID')
     const ready = readiness(dir)
-    if (ready && ready.type === 'orca_server_ready') {
+    if (ready && ${JSON.stringify(SERVER_READY_TYPES)}.includes(ready.type)) {
       const health = ready.health || {}
       // The readiness PID must corroborate the launcher's, so a reused PID is never addressed.
       if (health.pid !== record.pid) return answer('UNKNOWN')

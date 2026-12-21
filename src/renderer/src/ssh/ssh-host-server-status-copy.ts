@@ -297,7 +297,7 @@ function unservedLine(
           'Agent Loft couldn’t confirm that terminals started by an older version of Agent Loft have exited. Reconnect to try again.'
         )
       }
-    case 'orcad_unavailable':
+    case 'loftd_unavailable':
       return unavailableLine(status.detail, t)
     case 'source_changed':
       return sourceChangedLine(t)

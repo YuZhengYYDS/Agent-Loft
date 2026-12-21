@@ -14,11 +14,27 @@ import {
   WSL_BROWSER_NETWORK_RELAY_STALE_EXIT_CODE,
   WSL_BROWSER_NETWORK_RELAY_VERSION_FILE
 } from '../../../../shared/browser/network/tunnels/wsl-browser-network-relay-contract'
+import { LEGACY_WIRE_BROWSER_NETWORK_RELAY_SENTINEL } from '../../../../shared/legacy/orca-persisted-names'
+import { LOFT_INTERNAL_CHILD_SENT_FLAG } from '../../../../shared/runtime/loftd-internal-child'
 
 const STARTUP_TIMEOUT_MS = 15_000
 const INSTALL_TIMEOUT_MS = 30_000
 const MAX_PRELUDE_BYTES = 64 * 1024
-const RELAY_SENTINEL = Buffer.from(WSL_BROWSER_NETWORK_RELAY_SENTINEL)
+// A relay a 1.7.x build started announces itself with the old line.
+const RELAY_SENTINELS = [
+  Buffer.from(WSL_BROWSER_NETWORK_RELAY_SENTINEL),
+  Buffer.from(LEGACY_WIRE_BROWSER_NETWORK_RELAY_SENTINEL)
+]
+
+function findRelaySentinel(prelude: Buffer): { at: number; length: number } | null {
+  for (const sentinel of RELAY_SENTINELS) {
+    const at = prelude.indexOf(sentinel)
+    if (at !== -1) {
+      return { at, length: sentinel.length }
+    }
+  }
+  return null
+}
 
 /** A relay process on the execution host whose stdio carries tunnel frames. */
 export type BrowserNetworkRelayChild = {
@@ -86,7 +102,7 @@ export function buildBrowserNetworkRelayLaunchScript(version: string): string {
     `for c in ${standaloneSlots} ${machineStandaloneSlots}; do`,
     '  [ -n "$c" ] && [ -x "$c" ] || continue',
     `  if [ -f "$(dirname "$c")/.aot" ] && [ "$(cat "$(dirname "$c")/.aot" 2>/dev/null)" = "1" ] && "$c" --version >/dev/null 2>&1; then`,
-    `    exec "$c" --orca-internal-child run-script "$d/${WSL_BROWSER_NETWORK_RELAY_BUNDLE_NAME}"`,
+    `    exec "$c" ${LOFT_INTERNAL_CHILD_SENT_FLAG} run-script "$d/${WSL_BROWSER_NETWORK_RELAY_BUNDLE_NAME}"`,
     '  fi',
     `  if BUN_BE_BUN=1 "$c" --config=/dev/null --no-env-file -e 'process.exit(Number(process.versions.node.split(".")[0])>=18?0:1)' 2>/dev/null; then`,
     `    exec env BUN_BE_BUN=1 "$c" --config=/dev/null --no-env-file "$d/${WSL_BROWSER_NETWORK_RELAY_BUNDLE_NAME}"`,
@@ -197,9 +213,9 @@ async function startRelay(
     // Login profiles may print before the relay starts; frames begin right after the sentinel.
     const onStdout = (bytes: Buffer): void => {
       prelude = Buffer.concat([prelude, bytes])
-      const at = prelude.indexOf(RELAY_SENTINEL)
-      if (at !== -1) {
-        const frames = prelude.subarray(at + RELAY_SENTINEL.length)
+      const found = findRelaySentinel(prelude)
+      if (found) {
+        const frames = prelude.subarray(found.at + found.length)
         settle({ child })
         if (frames.length > 0) {
           child.stdout.unshift(frames)

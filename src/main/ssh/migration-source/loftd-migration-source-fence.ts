@@ -30,7 +30,7 @@ import {
   type LoftdMigrationPaneLeasePredicate
 } from './loftd-migration-bridged-panes'
 
-export const LOFTD_MIGRATION_LEAVE_BEHIND_TERMINALS = 'orcad_migration_leave_behind_terminals'
+export const LOFTD_MIGRATION_LEAVE_BEHIND_TERMINALS = 'loftd_migration_leave_behind_terminals'
 export const ORCAD_MIGRATION_LEAVE_BEHIND_TERMINALS_REASON =
   'Move anyway needs every terminal on this host closed first, and Orca could not confirm they all exited. Close them, or end them on the host, then connect again.'
 
@@ -89,24 +89,24 @@ export async function fenceLoftdMigrationSource(args: {
 }): Promise<LoftdMigrationFenceResult> {
   const target = args.store.getSshTarget(args.targetId)
   if (!target) {
-    return refuse('unverifiable', 'orcad_migration_target_not_found', 'The SSH host is gone.')
+    return refuse('unverifiable', 'loftd_migration_target_not_found', 'The SSH host is gone.')
   }
   const existing = resolveLoftdMigrationFence(args.userDataPath, target)
   if (existing.state === 'fenced') {
     return existing.cutover.destinationEnvironmentId === args.destinationEnvironmentId
       ? { outcome: 'fenced', cutover: existing.cutover, resumed: true }
-      : refuse('live', 'orcad_migration_in_progress', 'Another migration holds this SSH host.')
+      : refuse('live', 'loftd_migration_in_progress', 'Another migration holds this SSH host.')
   }
   if (existing.state !== 'none') {
     return refuse(
       'unverifiable',
-      `orcad_migration_${existing.state.replaceAll('-', '_')}`,
+      `loftd_migration_${existing.state.replaceAll('-', '_')}`,
       fenceStateReason(existing)
     )
   }
   const proof = args.terminalProof
   if (proof.verdict !== 'exited' && proof.verdict !== 'bridged') {
-    return refuse(proof.verdict, 'orcad_migration_terminals', proof.reason)
+    return refuse(proof.verdict, 'loftd_migration_terminals', proof.reason)
   }
   const preflight = preflightLoftdMigrationExport(
     args.store,
@@ -123,7 +123,7 @@ export async function fenceLoftdMigrationSource(args: {
           .every((blocker) => blocker.category === 'live-or-unverifiable')
           ? 'unverifiable'
           : 'live',
-        'orcad_migration_preflight_blocked',
+        'loftd_migration_preflight_blocked',
         loftdMigrationRefusalReason(preflight.blockers)
       ),
       blockers: preflight.blockers
@@ -181,7 +181,7 @@ export async function fenceLoftdMigrationSource(args: {
   )
   if (underFence.verdict !== 'exited' && underFence.verdict !== 'bridged') {
     await releaseUnstagedFence(args, cutover)
-    return refuse(underFence.verdict, 'orcad_migration_terminals', underFence.reason)
+    return refuse(underFence.verdict, 'loftd_migration_terminals', underFence.reason)
   }
   return { outcome: 'fenced', cutover, resumed: false }
 }
@@ -193,7 +193,7 @@ async function releaseUnstagedFence(
   cutover: LoftdMigrationSourceCutover
 ): Promise<void> {
   if (cutover.phase !== 'source-fenced') {
-    throw new Error('orcad_migration_fence_release_after_stage')
+    throw new Error('loftd_migration_fence_release_after_stage')
   }
   await releaseLoftdMigrationFence(args, cutover)
 }
@@ -221,7 +221,7 @@ export async function releaseUndeployedMigrationFence(args: {
     return 'none'
   }
   if (await args.isDestinationRegistered(cutover.destinationEnvironmentId)) {
-    throw new Error('orcad_migration_destination_registered')
+    throw new Error('loftd_migration_destination_registered')
   }
   await releaseUnstagedFence(args, cutover)
   return 'released'

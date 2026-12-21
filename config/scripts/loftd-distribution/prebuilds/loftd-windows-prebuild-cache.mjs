@@ -191,7 +191,7 @@ export function validateWindowsPrebuildCache({
   return slot
 }
 
-if (process.argv[1]?.endsWith('orcad-windows-prebuild-cache.mjs')) {
+if (process.argv[1]?.endsWith('loftd-windows-prebuild-cache.mjs')) {
   if (process.argv.includes('--fingerprint')) {
     const identity = windowsPrebuildCacheIdentity()
     if (process.env.GITHUB_OUTPUT) {

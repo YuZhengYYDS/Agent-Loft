@@ -44,11 +44,11 @@ export function withLoftdMigrationAutomationRunHistory<
   try {
     document = JSON.parse(text)
   } catch {
-    throw new Error('orcad_migration_automation_run_history_invalid')
+    throw new Error('loftd_migration_automation_run_history_invalid')
   }
-  const record = requiredRecord(document, 'orcad_migration_automation_run_history_invalid')
+  const record = requiredRecord(document, 'loftd_migration_automation_run_history_invalid')
   if (record.version !== LOFTD_MIGRATION_AUTOMATION_RUN_HISTORY_VERSION) {
-    throw new Error('orcad_migration_automation_run_history_version_unsupported')
+    throw new Error('loftd_migration_automation_run_history_version_unsupported')
   }
   const { automationRunHistory: _ref, ...dormantState } = manifest.payload.dormantState ?? {}
   return {

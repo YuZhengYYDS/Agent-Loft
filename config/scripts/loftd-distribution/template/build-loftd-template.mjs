@@ -355,6 +355,6 @@ async function main() {
   process.stdout.write(`[build-orcad-template] ok — ${Object.keys(targets).length} targets\n`)
 }
 
-if (process.argv[1]?.endsWith('build-orcad-template.mjs')) {
+if (process.argv[1]?.endsWith('build-loftd-template.mjs')) {
   await main()
 }

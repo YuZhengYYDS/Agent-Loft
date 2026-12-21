@@ -41,7 +41,7 @@ export async function prepareLoftdSecretStore(
   userDataPath: string
 ): Promise<boolean> {
   if (!loftdSecretStore) {
-    throw new Error('orcad_secret_store_not_installed — call installOrcadHostAdapters() first')
+    throw new Error('loftd_secret_store_not_installed — call installOrcadHostAdapters() first')
   }
   return loftdSecretStore.prepare({ keyDir, userDataPath })
 }

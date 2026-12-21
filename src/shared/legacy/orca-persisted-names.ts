@@ -515,3 +515,112 @@ export const LEGACY_RELAY_SENTINEL = 'ORCA-RELAY v0.1.0 READY\n'
 export const LEGACY_RELAY_SENTINEL_PREFIX = 'ORCA-RELAY v'
 export const LEGACY_RELAY_BRIDGE_CLIENT_ID_PREFIX = 'orca-legacy-relay-bridge:'
 export const LEGACY_RELAY_WINDOWS_PIPE_PREFIX = 'orca-relay-'
+
+// --- Wire names: managed server, CLI and desktop between 1.7.x and 1.8.0 (M7) ---------------------
+// Keyed by the 1.8.0 name. A 1.8.0 receiver accepts both names; a sender uses the old name only
+// with a peer that does not advertise runtime.loft-wire-names.v1 (src/shared/remote-runtime/protocol/
+// loft-wire-names.ts). Remove once no supported peer predates 1.8.0.
+/** RPC methods a 1.7.x server or desktop serves under these names. */
+export const LEGACY_WIRE_RPC_METHODS: Readonly<Record<string, string>> = {
+  'loftd.terminalCensus': 'orcad.terminalCensus',
+  'loftd.migration.stageCatalog': 'orcad.migration.stageCatalog',
+  'loftd.migration.commitCatalog': 'orcad.migration.commitCatalog',
+  'loftd.migration.stageSnapshotChunk': 'orcad.migration.stageSnapshotChunk',
+  'loftd.migration.stageBlobChunk': 'orcad.migration.stageBlobChunk',
+  'loftd.migration.abortCatalog': 'orcad.migration.abortCatalog',
+  'loftd.migration.abortCatalogByReference': 'orcad.migration.abortCatalogByReference',
+  'loftd.migration.catalogState': 'orcad.migration.catalogState',
+  'loftAccount.status': 'orcaAccount.status',
+  'loftAccount.signIn.start': 'orcaAccount.signIn.start',
+  'loftAccount.signIn.wait': 'orcaAccount.signIn.wait',
+  'loftAccount.signIn.complete': 'orcaAccount.signIn.complete',
+  'loftAccount.signIn.cancel': 'orcaAccount.signIn.cancel',
+  'loftAccount.signOut': 'orcaAccount.signOut',
+  'loftAccount.selectOrg': 'orcaAccount.selectOrg',
+  'loftAccount.subscribe': 'orcaAccount.subscribe',
+  'loftAccount.unsubscribe': 'orcaAccount.unsubscribe',
+  'skills.planBundledLoft': 'skills.planBundledOrca',
+  'skills.executeBundledLoft': 'skills.executeBundledOrca',
+  'skills.autoUpdateBundledLoft': 'skills.autoUpdateBundledOrca',
+  'workspaceCleanup.oldLoftChats': 'workspaceCleanup.oldOrcaChats',
+  'workspaceCleanup.deleteOldLoftChats': 'workspaceCleanup.deleteOldOrcaChats',
+  'workspaceCleanup.loftChatHistoryDiskUsage': 'workspaceCleanup.orcaChatHistoryDiskUsage'
+}
+/** Capabilities a 1.7.x server advertises in status.get, and the CLI caller capability a 1.7.x CLI sends. */
+export const LEGACY_WIRE_CAPABILITIES: Readonly<Record<string, string>> = {
+  'loftd.terminal-census.v1': 'orcad.terminal-census.v1',
+  'loftd.managed-stop-fence.v1': 'orcad.managed-stop-fence.v1',
+  'loftd.migration-catalog.v1': 'orcad.migration-catalog.v1',
+  'loftd.migration-catalog-abort-by-reference.v1': 'orcad.migration-catalog-abort-by-reference.v1',
+  'loftd.migration-source.local-wsl.v1': 'orcad.migration-source.local-wsl.v1',
+  'loftd.migration-blob.v1': 'orcad.migration-blob.v1',
+  'loftd.migration-blob.terminal-restore-hints.v1':
+    'orcad.migration-blob.terminal-restore-hints.v1',
+  'loftd.migration-blob.shell-history.v1': 'orcad.migration-blob.shell-history.v1',
+  'loftd.migration-blob.agent-session-records.v1': 'orcad.migration-blob.agent-session-records.v1',
+  'loftd.migration-blob.terminal-history.v1': 'orcad.migration-blob.terminal-history.v1',
+  'loftd.migration-blob.automation-run-history.v1':
+    'orcad.migration-blob.automation-run-history.v1',
+  'loftd.stale-lock-reclaim.v1': 'orcad.stale-lock-reclaim.v1',
+  'loftd.peer-desktops.v1': 'orcad.peer-desktops.v1',
+  'loftd.idle-passive-clients.v1': 'orcad.idle-passive-clients.v1',
+  'loftd.idle-passive-control.v1': 'orcad.idle-passive-control.v1',
+  'loft-account.server-sign-in.v1': 'orca-account.server-sign-in.v1',
+  'loft-account.server-sign-in.approve-in-browser.v1':
+    'orca-account.server-sign-in.approve-in-browser.v1',
+  'skills.bundled-loft.v1': 'skills.bundled-orca.v1',
+  'skills.bundled-loft-renames.v1': 'skills.bundled-orca-renames.v1',
+  'skills.bundled-loft-auto-update.v1': 'skills.bundled-orca-auto-update.v1',
+  'caller.loft-cli.v1': 'caller.orca-cli.v1'
+}
+/** Error and refusal codes a 1.7.x server, CLI or host script sends (`orcad_migration_*`, `orcad_rollback_*`, …). */
+export const LEGACY_WIRE_LOFTD_CODE_PREFIX = 'orcad_'
+/** `type` of the readiness line a 1.7.x server prints on stdout. */
+export const LEGACY_WIRE_SERVER_READY_TYPE = 'orca_server_ready'
+/** IPC between a serve supervisor and its update child, either of which may be 1.7.x. */
+export const LEGACY_WIRE_SERVE_READY_MESSAGE = 'orca:serve-ready'
+export const LEGACY_WIRE_SERVE_SUPERVISOR_MESSAGE = 'orca:serve-supervisor'
+/** argv flag a 1.7.x runtime binary (a host's installed slot, a user's CLI launcher) dispatches on. */
+export const LEGACY_WIRE_INTERNAL_CHILD_FLAG = '--orca-internal-child'
+/** Ready line of a WSL browser network relay a 1.7.x desktop deployed. */
+export const LEGACY_WIRE_BROWSER_NETWORK_RELAY_SENTINEL = 'ORCA-BROWSER-NETWORK-RELAY v2 READY\n'
+
+// --- Property keys 1.8.0 renamed (C3 code rename, M7) --------------------------------------------
+// Keyed by the 1.8.0 name. See src/main/legacy-migration/property-keys-step.ts and
+// src/shared/remote-runtime/protocol/loft-wire-names.ts.
+/** Profile state domains (profile-state.db `profile_state_documents.domain`) a 1.7.x build wrote. */
+export const LEGACY_PROFILE_STATE_DOMAINS: Readonly<Record<string, string>> = {
+  loftdMigrationImportReceipts: 'orcadMigrationImportReceipts',
+  loftdMigrationEvictedReceipts: 'orcadMigrationEvictedReceipts',
+  loftdMigrationStagedCatalogs: 'orcadMigrationStagedCatalogs'
+}
+/** Keys inside stored records: profile state, the environment files, task folder records, journals. */
+export const LEGACY_PERSISTED_PROPERTY_KEYS: Readonly<Record<string, string>> = {
+  loftdDeployment: 'orcadDeployment',
+  loftdMigratedAt: 'orcadMigratedAt',
+  loftdProvisioning: 'orcadProvisioning',
+  loftdFence: 'orcadFence',
+  loftMajor: 'orcaMajor',
+  loftdRetained: 'orcadRetained',
+  branchCreatedByLoft: 'branchCreatedByOrca',
+  loftStop: 'orcaStop',
+  loftdVersion: 'orcadVersion'
+}
+/** Keys in RPC params and results between a 1.8.0 desktop or CLI and a 1.7.x server. */
+export const LEGACY_WIRE_PROPERTY_KEYS: Readonly<Record<string, string>> = {
+  loftSessionId: 'orcaSessionId',
+  loftSessionIds: 'orcaSessionIds',
+  loftStop: 'orcaStop',
+  loftNotice: 'orcaNotice',
+  loftOwned: 'orcaOwned',
+  loftChange: 'orcaChange',
+  loftHome: 'orcaHome',
+  loftVersion: 'orcaVersion',
+  loftCodexHome: 'orcaCodexHome',
+  loftdDeployment: 'orcadDeployment',
+  usesLoftDefaultModel: 'usesOrcaDefaultModel'
+}
+/** Plugin catalog release keys: catalogs and their cached snapshots written for 1.7.x. */
+export const LEGACY_PLUGIN_CATALOG_PROPERTY_KEYS: Readonly<Record<string, string>> = {
+  minimumLoft: 'minimumOrca'
+}
