@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Compile the read-only registry addon for pinned-Node orcad slots, which ship no node_modules package.
+// Compile the read-only registry addon for pinned-Node loftd slots, which ship no node_modules package.
 // Built in a private copy so the desktop's host addon stays; Windows x64 cross-compiles arm64. Usage: --arch=arm64.
 import { copyFileSync, cpSync, existsSync, mkdirSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module'

@@ -9,7 +9,7 @@ export type LoftAccountStorage =
   | { kind: 'host-key'; warning: string }
   | { kind: 'refused'; reason: string }
 
-/** The host's one Orca account as it reports it to a client. */
+/** The host's one Agent Loft account as it reports it to a client. */
 export type LoftAccountServerStatus = {
   state: 'signed-in' | 'signed-out' | 'reconnect-required' | 'unconfigured'
   userId?: string
@@ -18,7 +18,7 @@ export type LoftAccountServerStatus = {
   orgId?: string
   orgName?: string
   organizations?: LoftCloudOrgSummary[]
-  /** When Orca Cloud last confirmed the session (capability refresh), epoch ms. */
+  /** When Agent Loft Cloud last confirmed the session (capability refresh), epoch ms. */
   lastConfirmedAt?: number
   /** Why the host signed out on its own, when it knows. */
   reason?: string
@@ -33,7 +33,7 @@ export type LoftAccountMachinePlatform = 'macos' | 'linux' | 'windows'
 /** Everything the client needs to build the authorize link; the verifier stays on the host. */
 export type LoftAccountAuthorizeRequest = {
   authorizeEndpoint: string
-  /** The client refuses when this is not its own Orca Cloud, before spending the single-use code. */
+  /** The client refuses when this is not its own Agent Loft Cloud, before spending the single-use code. */
   authorizeOrigin: string
   clientId: string
   scope: string
@@ -49,7 +49,7 @@ export type LoftAccountAuthorizeRequest = {
 }
 
 /** Approve in any browser: the person opens the link, checks the code matches, and approves;
- * the host learns of it from Orca Cloud, so nothing is copied back. */
+ * the host learns of it from Agent Loft Cloud, so nothing is copied back. */
 export type LoftAccountApprovalPrompt = {
   kind: 'approve-in-browser'
   verificationUrl: string
@@ -60,7 +60,7 @@ export type LoftAccountApprovalPrompt = {
 }
 
 // Why a fixed list: a paired computer sends this link and the phone opens it, so the phone can't take
-// that computer's word for which site its Orca Cloud is.
+// that computer's word for which site its Agent Loft Cloud is.
 // Why a prefix and not `new URL().origin`: React Native's URL reads parts with regexes, not a real
 // parser. The computer always sends the normalized link, so its text starts with the origin and `/`.
 
@@ -107,7 +107,7 @@ export type LoftAccountSignInStatus = {
 
 export type LoftAccountSignInFrom = 'desktop' | 'terminal' | 'phone'
 
-/** Whether a host's sign-in belongs to the Orca Cloud this client signs in to. */
+/** Whether a host's sign-in belongs to the Agent Loft Cloud this client signs in to. */
 export function isSameLoftCloudOrigin(
   request: Pick<LoftAccountAuthorizeRequest, 'authorizeOrigin' | 'authorizeEndpoint'>,
   clientAuthorizeEndpoint: string

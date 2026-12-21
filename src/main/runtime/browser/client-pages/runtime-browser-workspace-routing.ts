@@ -142,7 +142,7 @@ export abstract class LoftRuntimeWithBrowserWorkspaceRouting extends LoftRuntime
     })
   }
 
-  /** On orcad, sends this host's CLI browser commands to the desktop that opted in to serve them. */
+  /** On loftd, sends this host's CLI browser commands to the desktop that opted in to serve them. */
   routeDesktopBrowserBridgeRpc(
     method: string,
     params: unknown,

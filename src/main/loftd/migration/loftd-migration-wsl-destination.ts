@@ -1,4 +1,4 @@
-// In-place WSL moves require the desktop-launched orcad in the source distro to own the unchanged paths.
+// In-place WSL moves require the desktop-launched loftd in the source distro to own the unchanged paths.
 import type { LoftdMigrationManifestSource } from '../../../shared/loftd-migration/loftd-migration-manifest'
 import { isLoftdMigrationLocalWslSource } from '../../../shared/loftd-migration/loftd-migration-source-kind'
 import { isWslHostLoftdProcess } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
@@ -13,7 +13,7 @@ export function servesLocalWslMigrationSource(
   return isWslHostLoftdProcess(env, platform)
 }
 
-// E2E hosts stand in for a WSL host's orcad; a real one is identified by isWslHostOrcadProcess.
+// E2E hosts stand in for a WSL host's loftd; a real one is identified by isWslHostLoftdProcess.
 export const LOFT_E2E_WSL_MOVE_DESTINATION_ENV = 'AGENT_LOFT_E2E_WSL_MOVE_DESTINATION'
 
 /**

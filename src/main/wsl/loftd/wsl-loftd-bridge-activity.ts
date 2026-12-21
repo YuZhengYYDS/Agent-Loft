@@ -1,7 +1,7 @@
 /**
  * The bridged loopback sockets a WSL host's listener carries (the desktop's own control and
  * request connections), read as a liveness watch so no extra wsl.exe bridge is held just to see
- * orcad exit. The guest ending the last open socket means orcad closed it or exited; anything it
+ * loftd exit. The guest ending the last open socket means loftd closed it or exited; anything it
  * means for certain is settled by the supervisor's verify.
  */
 import type { RemoteCommandChannel } from '../../managed-server/install/remote-install-transport'
@@ -37,7 +37,7 @@ export function observeWslLoftdBridgeChannel(
   return channel
 }
 
-/** Exit signals this close together are one orcad exit, or one-shot sockets coming and going. */
+/** Exit signals this close together are one loftd exit, or one-shot sockets coming and going. */
 export const WSL_LOFTD_BRIDGE_EXIT_COOLDOWN_MS = 2_000
 
 type ActivityListener = (kind: 'exit' | 'idle') => void
@@ -49,7 +49,7 @@ export class WslLoftdBridgeActivity {
 
   constructor(private readonly now: () => number = () => performance.now()) {}
 
-  /** `onExit`: the filtered signal that orcad (or its distro) went away, never a normal close. */
+  /** `onExit`: the filtered signal that loftd (or its distro) went away, never a normal close. */
   events(environmentId: string, onExit?: () => void): WslLoftdBridgeChannelEvents {
     const key = environmentId
     return {
@@ -61,7 +61,7 @@ export class WslLoftdBridgeActivity {
         if (live > 0) {
           return
         }
-        // orcad exiting ends every socket at once; ending one while another stays open is a
+        // loftd exiting ends every socket at once; ending one while another stays open is a
         // normal close, which a WebSocket lets the server finish first, so it reads as guest-ended.
         // Leading-edge cooldown: a burst of one-shot sockets with none held is one verify, not many.
         const last = this.lastExitAt.get(key)

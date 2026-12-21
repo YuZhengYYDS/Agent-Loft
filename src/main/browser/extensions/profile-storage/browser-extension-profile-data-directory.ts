@@ -3,7 +3,7 @@ import { join } from 'node:path'
 
 let loftProfileDirectory: string | null = null
 
-/** Browser profile ids repeat across Orca profiles ("default"), so their extension data lives per Orca profile. */
+/** Browser profile ids repeat across Agent Loft profiles ("default"), so their extension data lives per Agent Loft profile. */
 export function configureBrowserExtensionProfileDataDirectory(profileDirectory: string): void {
   loftProfileDirectory = profileDirectory
 }

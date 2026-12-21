@@ -1,5 +1,5 @@
 // Tidy-up: once a night, a bot tidies its own memory from its new chats. Its run has no tools and
-// replies with a draft (see bot-memory-tidy-up-draft.ts), which Orca checks and writes itself.
+// replies with a draft (see bot-memory-tidy-up-draft.ts), which Agent Loft checks and writes itself.
 import { createHash } from 'node:crypto'
 import { botFailure, botFailureEnglishTable } from '../../shared/bots/bot-failure-copy'
 import type { AgentSessionRecord } from '../../shared/agent-session/lifecycle/agent-session-record'
@@ -255,7 +255,7 @@ export function chatsSpokenInSince<T extends Pick<AgentSessionRecord, 'lastTurn'
 
 /**
  * The owner's own messages since `since`, and the bot's replies in turns only the owner asked: a
- * turn that also took mail, a connector or automation delivery, or one Orca can't place, gives
+ * turn that also took mail, a connector or automation delivery, or one Agent Loft can't place, gives
  * nothing of the bot's, so what an outside sender said never comes back as the bot's own words.
  */
 export function ownerChatLines(

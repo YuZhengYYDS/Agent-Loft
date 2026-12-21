@@ -1,4 +1,4 @@
-// The Connect card a bot asks Orca to put in its chat (`orca bot connectors --offer`). Older clients and
+// The Connect card a bot asks Agent Loft to put in its chat (`orca bot connectors --offer`). Older clients and
 // the phone paint its `text` as a plain line.
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
@@ -42,7 +42,7 @@ export const ConnectorOfferSchema = lazyZodSchema(() =>
     /** Already connected: the card adds access (GitHub repositories or organizations, or another
      *  Slack or Linear workspace). */
     addAccess: z.literal(true).optional(),
-    /** The host is signed out of Orca: the card is a Sign in line for the source's events. */
+    /** The host is signed out of Agent Loft: the card is a Sign in line for the source's events. */
     signIn: z.literal(true).optional()
   })
 )
@@ -123,14 +123,14 @@ function inNamedLinearWorkspace(bot: OfferingBot, workspace: string): boolean {
 }
 
 /**
- * A host signed out of Orca offers Sign in for what reaches the bot through Orca Cloud: webhooks, or a
+ * A host signed out of Agent Loft offers Sign in for what reaches the bot through Agent Loft Cloud: webhooks, or a
  * connector it already has (one it lacks gets the Connect card, whose setup asks for sign-in first).
  * Null when the offer isn't a sign-in one.
  */
 export function signInOfferReply(
   bot: OfferingBot,
   source: OfferSource,
-  /** The host's link to Orca Cloud (ConnectorCloudStatus); undefined without Orca Cloud. */
+  /** The host's link to Agent Loft Cloud (ConnectorCloudStatus); undefined without Agent Loft Cloud. */
   status: string | undefined,
   server?: LoftSignInServer
 ): { offered: boolean; message: string } | null {
@@ -138,7 +138,7 @@ export function signInOfferReply(
   if (source === 'google' || (source !== 'webhook' && !(signedOut && connected(bot, source)))) {
     return null
   }
-  // Only a known link says signed in: no Orca Cloud at all is no proof of it.
+  // Only a known link says signed in: no Agent Loft Cloud at all is no proof of it.
   if (status === undefined) {
     return {
       offered: false,

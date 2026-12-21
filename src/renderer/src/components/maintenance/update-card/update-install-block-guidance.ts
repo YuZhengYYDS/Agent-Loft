@@ -38,7 +38,7 @@ export function getUpdateInstallBlockGuidance(
     }
   }
   if (block.instances.length > 0 && block.instances.every(({ kind }) => kind === 'browser')) {
-    // A helper an older orcad runs never pauses for installs; ending it leaves orcad and terminals up.
+    // A helper an older loftd runs never pauses for installs; ending it leaves loftd and terminals up.
     return {
       title: t('updates.installBlock.readyTitle', 'Your update is ready'),
       summary: t(
@@ -58,8 +58,14 @@ export function getUpdateInstallBlockGuidance(
   return {
     title: t('updates.installBlock.readyTitle', 'Your update is ready'),
     summary: onlyServers
-      ? t('updates.installBlock.serverSummary', 'A background Agent Loft server is still using this app.')
-      : t('updates.installBlock.instanceSummary', 'Another Agent Loft instance is still using this app.'),
+      ? t(
+          'updates.installBlock.serverSummary',
+          'A background Agent Loft server is still using this app.'
+        )
+      : t(
+          'updates.installBlock.instanceSummary',
+          'Another Agent Loft instance is still using this app.'
+        ),
     explainer: onlyServers
       ? t(
           'updates.installBlock.serverGuidance',

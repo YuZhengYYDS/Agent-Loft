@@ -5,7 +5,7 @@ const FOLDER_UNAVAILABLE_PREFIX = 'folder_workspace_path_unavailable:'
 
 /**
  * A refusal over a WSL distro, named: older servers send the raw hold code, and a folder on a
- * distro Orca won't start in the background reads only as "path unavailable".
+ * distro Agent Loft won't start in the background reads only as "path unavailable".
  */
 export function readableWslDistroCliRefusal(message: string): string {
   const held = readableWslDistroHoldText(message)

@@ -231,7 +231,7 @@ describe('daemon command arguments', () => {
       expect(await liveHandoverDeclineReason('same-protocol', { platform: 'darwin' })).toBeNull()
       expect(await liveHandoverDeclineReason('cross-protocol', { platform: 'darwin' })).toBeNull()
 
-      // An uncommitted orcad update candidate must never migrate or retire the incumbent daemon.
+      // An uncommitted loftd update candidate must never migrate or retire the incumbent daemon.
       takeLoftdSupervisorChannel({
         env: {
           [LOFT_SERVE_SUPERVISOR_IPC_ENV]: LOFTD_SUPERVISOR_IPC_VERSION,

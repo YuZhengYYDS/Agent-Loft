@@ -53,7 +53,7 @@ test('counts presses and resets', async () => {
 })
 `
 
-/** Build-less TSX panel: Orca transpiles src/panel.tsx when the panel loads. */
+/** Build-less TSX panel: Agent Loft transpiles src/panel.tsx when the panel loads. */
 export function components(input: PluginTemplateInput): PluginTemplate {
   return {
     description:

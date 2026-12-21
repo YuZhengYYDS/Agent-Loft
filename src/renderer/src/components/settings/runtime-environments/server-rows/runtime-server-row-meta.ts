@@ -106,7 +106,7 @@ export function getRuntimeServerProblemLine(
   if (row.problem) {
     return { text: row.problem, destructive: row.compatibilityBlocked }
   }
-  // Orca updates an SSH-managed host from its row menu; that row shows the host's available update instead.
+  // Agent Loft updates an SSH-managed host from its row menu; that row shows the host's available update instead.
   // Until the host reports one, the hint stays so an outdated row keeps a cue.
   if (
     remoteUpdate?.phase === 'manual' &&
@@ -115,7 +115,10 @@ export function getRuntimeServerProblemLine(
     !isOldLoftdManualUpdate(remoteUpdate)
   ) {
     return {
-      text: t('auto.components.settings.serverList.manualUpdate', 'Update Agent Loft on the server host'),
+      text: t(
+        'auto.components.settings.serverList.manualUpdate',
+        'Update Agent Loft on the server host'
+      ),
       destructive: false
     }
   }

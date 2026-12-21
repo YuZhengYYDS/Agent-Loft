@@ -27,7 +27,7 @@ import {
 } from '../../frames/plugin-protocol'
 
 /**
- * A stand-in for Orca's custom editor host: runs the frame shell's real `window.loft` (document
+ * A stand-in for Agent Loft's custom editor host: runs the frame shell's real `window.loft` (document
  * API and session included) against an in-memory file, so editor sync logic tests in plain Node.
  */
 
@@ -48,7 +48,7 @@ export type MockEditorEdit = {
 export type MockEditorHost = {
   /** The frame API, also installed as `globalThis.loft`. */
   readonly loft: MockEditorFrameApi
-  /** The file as Orca holds it now: text, or undefined for a bytes file. */
+  /** The file as Agent Loft holds it now: text, or undefined for a bytes file. */
   readonly text: string | undefined
   readonly bytes: Uint8Array | undefined
   /** Rises with each document sent to the editor. */
@@ -60,7 +60,7 @@ export type MockEditorHost = {
   /** Refuses the next edit with `conflict`, after landing `outside` first when given. */
   conflictNext(outside?: string | ArrayBuffer | Uint8Array): void
   /** As a save does: asks the editor to post pending edits, and waits for its answer; rejects
-   *  after an edit too large to apply, as Orca then refuses to save. */
+   *  after an edit too large to apply, as Agent Loft then refuses to save. */
   flush(): Promise<void>
   setTheme(colorScheme: 'light' | 'dark'): void
   dispose(): void
@@ -137,7 +137,7 @@ export function mockEditorHost(
   }
   const theme = () => ({ colorScheme, tokens: '' })
 
-  // As Orca's host: an oversized edit is refused before it is read, and blocks saving until a
+  // As Agent Loft's host: an oversized edit is refused before it is read, and blocks saving until a
   // later edit lands, because the buffer lacks the editor's newest change.
   let lostEdit = false
   const applyEdit = (message: FrameMessage): PluginError | null => {

@@ -11,12 +11,12 @@ import { Switch } from '../../ui/switch'
 import { DetailRow } from './PluginDetailSections'
 import { appStoreActions } from '@/store/actions'
 
-/** Orca's own name for a built-in action. */
+/** Agent Loft's own name for a built-in action. */
 export function builtInActionTitle(actionId: string): string {
   return (isKeybindingActionId(actionId) && getKeybindingDefinition(actionId)?.title) || actionId
 }
 
-/** A command that runs in place of a built-in action, with the switch that keeps Orca's own. */
+/** A command that runs in place of a built-in action, with the switch that keeps Agent Loft's own. */
 export function PluginCommandReplacementRow({
   command
 }: {

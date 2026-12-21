@@ -1,5 +1,5 @@
-// Ported word for word from orca-cloud's connector-copy.ts (failed, botPaused) for the connectors
-// Orca runs itself. They can't mention people, so the owner reads as the cloud's fallback.
+// Ported word for word from loft-cloud's connector-copy.ts (failed, botPaused) for the connectors
+// Agent Loft runs itself. They can't mention people, so the owner reads as the cloud's fallback.
 import type { ConnectorFailure } from './connector-failure-contract'
 
 const OWNER = 'the bot’s owner'

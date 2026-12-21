@@ -1,4 +1,4 @@
-// The loopback address a daemon start holds for the agents it keeps, so their tool calls reach Orca's
+// The loopback address a daemon start holds for the agents it keeps, so their tool calls reach Agent Loft's
 // relay across an app restart. The daemon never dials the app and never reads request bytes: each
 // accepted connection is held until the app opens its own authenticated connection to the daemon
 // for it (`tool-relay` hello), and the two are spliced.

@@ -1,6 +1,6 @@
 // A teammate's own workspace in a shared agent's Home lives as long as their share: removing it ends
 // their terminals and pages and drops their list and saved row, and leaves the owner's as they were.
-// It is main's to end, whatever the owner's window is doing, and a share gone while Orca was off
+// It is main's to end, whatever the owner's window is doing, and a share gone while Agent Loft was off
 // ends at startup.
 import { randomUUID } from 'node:crypto'
 import { afterEach, expect, it, vi } from 'vitest'

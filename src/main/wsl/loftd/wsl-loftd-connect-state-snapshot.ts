@@ -1,6 +1,6 @@
 /**
  * One read of the activation state a WSL connect checks before its fence: the activation record,
- * the transaction journal, the activation fence and orcad's instance lock. Each consumer takes it
+ * the transaction journal, the activation fence and loftd's instance lock. Each consumer takes it
  * only as a hint that lets it skip a read whose answer would let it continue unchanged; anything
  * else, and every fenced decision, still reads the host.
  */

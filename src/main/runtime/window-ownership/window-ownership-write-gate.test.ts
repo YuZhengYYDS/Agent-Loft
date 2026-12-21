@@ -290,7 +290,7 @@ describe('multi-window ownership write gates and writer attribution', () => {
           : workspaceIdentityOf(LOCAL_EXECUTION_HOST_ID, key),
       closeTerminalSurfaceFromRenderer: closeSurfaceMock
     }
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test double supplies only the OrcaRuntimeService fields read by registerSessionHandlers.
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test double supplies only the LoftRuntimeService fields read by registerSessionHandlers.
     registerSessionHandlers(store, runtime as unknown as LoftRuntimeService)
 
     // 1. Regression guard: current owner (main) closes 3 browser tabs while a secondary bot window is open.

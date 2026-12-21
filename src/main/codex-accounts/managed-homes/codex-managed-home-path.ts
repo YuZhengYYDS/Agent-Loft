@@ -115,7 +115,7 @@ export class CodexManagedHomePath {
     if (!this.pathsEqual(account.managedHomePath, expectedPath)) {
       throw originalError
     }
-    // Recreate missing homes only at this account's exact persisted Orca path.
+    // Recreate missing homes only at this account's exact persisted Agent Loft path.
     mkdirSync(expectedPath, { recursive: true })
     writeFileSync(join(expectedPath, LEGACY_CODEX_MANAGED_HOME_MARKER), `${account.id}\n`, 'utf-8')
     return this.assert(expectedPath, account.id)

@@ -14,7 +14,7 @@ const item = makeTestBotItem(941, {
 const minutes = (n: number): number => AT + n * 60_000
 const orca = { kind: 'loft' as const, why: 'usage-limit' }
 
-// Orca's own moves to and from Waiting between a bot comment and an owner comment.
+// Agent Loft's own moves to and from Waiting between a bot comment and an owner comment.
 const events: BotItemEvent[] = [
   {
     id: 'o1',

@@ -54,7 +54,7 @@ export async function isSymlinkMarkerConversion(
   }
 }
 
-/** `git worktree remove` rejects a symlinked `.git` even with --force; refuse before Orca tears anything down. */
+/** `git worktree remove` rejects a symlinked `.git` even with --force; refuse before Agent Loft tears anything down. */
 export function assertGitCanRemoveMarker(worktreePath: string, gitdir: string | undefined): void {
   if (gitdir !== undefined && isSymlinkMarkerIdentity(gitdir)) {
     throw new CheckoutIdentityRefusal(

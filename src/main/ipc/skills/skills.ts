@@ -73,7 +73,7 @@ export function registerSkillsHandlers(store: Store, runtime?: LoftRuntimeServic
   }
   registerSkillCloudIpcHandlers(runtime, discoverForUserAct)
 
-  // Local host only; paired hosts plan Orca's skills over RPC.
+  // Local host only; paired hosts plan Agent Loft's skills over RPC.
   handleMainWindowSkillIpc(
     'skills:bundledPlan',
     async (_event, value: unknown): Promise<BundledSkillPlan> =>

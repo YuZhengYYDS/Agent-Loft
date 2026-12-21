@@ -1,4 +1,4 @@
-/** Plain-language copy for the WSL move dialog: no "manifest", "orcad" or "UNC". */
+/** Plain-language copy for the WSL move dialog: no "manifest", "loftd" or "UNC". */
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { wslMoveHostUpdateRequiredMessage } from './wsl-move-host-copy'
@@ -40,7 +40,10 @@ export function wslMoveRefusalMessage(
   switch (refusal.code) {
     case 'wsl_move_unavailable':
       if (refusal.detail === 'preview-failed') {
-        return t('wslMove.refusal.previewFailed', 'Agent Loft could not check these projects. Try again.')
+        return t(
+          'wslMove.refusal.previewFailed',
+          'Agent Loft could not check these projects. Try again.'
+        )
       }
       if (refusal.detail === WSL_MOVE_MAPPED_DRIVE_UNVERIFIABLE_DETAIL) {
         return t(
@@ -201,9 +204,13 @@ export function wslMoveBlockerTitle(
     case 'unverifiable':
       return one
         ? t('wslMove.blocker.unverifiableOne', 'Agent Loft cannot check a terminal right now')
-        : t('wslMove.blocker.unverifiableMany', 'Agent Loft cannot check {{n}} terminals right now', {
-            n
-          })
+        : t(
+            'wslMove.blocker.unverifiableMany',
+            'Agent Loft cannot check {{n}} terminals right now',
+            {
+              n
+            }
+          )
     case 'automation-running':
       return one
         ? t('wslMove.blocker.automationRunningOne', 'An automation run is active')

@@ -10,7 +10,7 @@ import { installHostDaemonProviderRelayRoute } from '../../provider-relay/host-d
 import { admitLoftdProviderRelaySpawn } from '../host-lifecycle/managed-stop/loftd-stop-terminal-admission'
 import { persistLocalQuitResumeRecords } from '../../runtime/terminal/stop/persist-local-quit-resume-records'
 
-/** Before the chat journal opens, so chats kept by the daemon across an orcad restart reattach. */
+/** Before the chat journal opens, so chats kept by the daemon across an loftd restart reattach. */
 export function installLoftdDaemonProviderRelayRoute(
   daemonStartup: Promise<unknown>,
   store: Pick<Store, 'getSettings' | 'getBots'>
@@ -24,7 +24,7 @@ export function installLoftdDaemonProviderRelayRoute(
   })
 }
 
-/** Wires store-backed runtime services that orcad owns once the runtime is constructed. */
+/** Wires store-backed runtime services that loftd owns once the runtime is constructed. */
 export async function attachLoftdRuntimeServices(args: {
   runtime: LoftRuntimeService
   store: Store
@@ -33,7 +33,7 @@ export async function attachLoftdRuntimeServices(args: {
   attachAccounts: () => void
 }): Promise<LoftdRelay> {
   const { runtime, store, userDataPath, registerCleanup } = args
-  // Agent detection answers RPC before release reclaim, and must count Orca's copies then too.
+  // Agent detection answers RPC before release reclaim, and must count Agent Loft's copies then too.
   const { provideManagedAgentDetection } =
     await import('../../runtime/rpc/methods/host-management/managed-copy-detection')
   provideManagedAgentDetection()

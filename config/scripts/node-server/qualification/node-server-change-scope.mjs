@@ -115,7 +115,7 @@ export async function collectNodeServerInputs({ root = ROOT, entryPoints } = {})
       })
     }
   }
-  // General src/main/ bundle/boot regressions are covered by pr.yml's orcad terminal smoke;
+  // General src/main/ bundle/boot regressions are covered by pr.yml's loftd terminal smoke;
   // trace the launcher, child workers, build scripts, and node-server test suites here.
   const entries = entryPoints ?? [
     LOFTD_LAUNCHER_ENTRY_POINT,

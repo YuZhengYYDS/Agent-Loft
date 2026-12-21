@@ -43,7 +43,7 @@ const SERVERS: { kind: HeadlessHostKind; name: string }[] = [
   { kind: 'orcad', name: 'orcad' }
 ]
 
-/** The current server, Electron serve or orcad, on a pinned port so restarts keep its clients. */
+/** The current server, Electron serve or loftd, on a pinned port so restarts keep its clients. */
 async function startServer(kind: HeadlessHostKind) {
   const host = await startHeadlessOracleHost(kind)
   return {
@@ -178,7 +178,7 @@ test.describe('layout compat: released desktop and CLI on the current server', (
             leafId: firstLeaf!,
             host: host.client,
             worktree,
-            // The packaged client draws with the DOM renderer (packaged-old-orca.ts), so rows are text.
+            // The packaged client draws with the DOM renderer (packaged-old-loft.ts), so rows are text.
             readDrawn: () =>
               client.page.locator(`${PANE}[data-leaf-id="${firstLeaf}"] .xterm-rows`).textContent()
           })

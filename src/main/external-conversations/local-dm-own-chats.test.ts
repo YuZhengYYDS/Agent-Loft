@@ -561,7 +561,7 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
     })
     expect(countSent('oc_dm_maya', 'Teammate initial reply')).toBe(0)
 
-    // 2) Worker report after DM turn ended reaches the DM once; Orca-typed turn does NOT post.
+    // 2) Worker report after DM turn ended reaches the DM once; Loft-typed turn does NOT post.
     h.runWorkerReportTurn(ownerSession, 'Worker finished DM check')
     await vi.waitFor(() => expect(countSent('oc_dm_maya', 'Worker finished DM check')).toBe(1))
     h.runLoftTypedTurn(ownerSession, 'local note in Agent Loft', 'Private Agent Loft answer')
@@ -731,7 +731,7 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
       expect(countSent(6002, 'Teammate TG reply')).toBe(1)
     })
 
-    // 2) Worker report reaches DM topic once; Orca-typed turn does NOT post.
+    // 2) Worker report reaches DM topic once; Loft-typed turn does NOT post.
     h.runWorkerReportTurn(topicSession, 'Topic worker finished')
     await vi.waitFor(() => expect(countSent(5001, 'Topic worker finished', 77)).toBe(1))
     h.runLoftTypedTurn(ownerSession, 'typed in Agent Loft', 'TG private Agent Loft note')
@@ -822,7 +822,7 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
       await bridge.poll()
       expect(sentTexts).toEqual(expected)
     })
-    // 2) Worker report after DM turn ended reaches iMessage once; Orca-typed turn does NOT post.
+    // 2) Worker report after DM turn ended reaches iMessage once; Loft-typed turn does NOT post.
     imNow += 3_000
     h.runWorkerReportTurn(migrated.sessionId, 'Worker report green')
     expected.push('[Scout] Worker report green')

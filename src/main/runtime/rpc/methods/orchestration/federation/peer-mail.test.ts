@@ -392,7 +392,7 @@ describe('agent mail between paired Agent Loft servers', () => {
           mood: 1
         }
       ],
-      // A field from a newer Orca, as an older one reads `askers`.
+      // A field from a newer Agent Loft, as an older one reads `askers`.
       fromLaterLoft: { depth: 2 }
     })
     expect(result).toMatchObject({ ok: true })

@@ -142,7 +142,7 @@ if (!ignoreModules.includes('cpu-features')) {
 }
 
 try {
-  // Keep stale-addon deletion inside lock-classifying try: running Orca can hold it and cause EPERM.
+  // Keep stale-addon deletion inside lock-classifying try: running Agent Loft can hold it and cause EPERM.
   assertNodePtyConptySourceDeniesMsysBreakaway()
   for (const moduleName of modulesToRebuild.filter((m) => sharedModules.has(m))) {
     buildSharedElectronModule(moduleName)
@@ -518,7 +518,7 @@ function getPatchedNodePtyRebuildReason() {
     return null
   }
 
-  // Require patched native spawn/job ownership: loadable upstream prebuilds may lack Orca’s changes.
+  // Require patched native spawn/job ownership: loadable upstream prebuilds may lack Agent Loft’s changes.
   const artifactPaths = nodePtyBuildArtifactPaths(
     resolve(projectDir, 'node_modules', 'node-pty'),
     rebuildPlatform

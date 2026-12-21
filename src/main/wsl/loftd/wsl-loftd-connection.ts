@@ -1,4 +1,4 @@
-/** One in-memory connection per distro: C4 launch, C5 stdio bridge and loopback-rewritten pairing. Rebind when orcad moves ports; C7 persists onChange results. */
+/** One in-memory connection per distro: C4 launch, C5 stdio bridge and loopback-rewritten pairing. Rebind when loftd moves ports; C7 persists onChange results. */
 import type {
   WslLoftdConnection,
   WslLoftdConnectionDependencies
@@ -150,7 +150,7 @@ export class WslLoftdConnectionManager {
   }
 
   /**
-   * Ends the loopback listener but keeps the published status: once orcad idled out or the distro
+   * Ends the loopback listener but keeps the published status: once loftd idled out or the distro
    * stopped, any dial to it would spawn wsl.exe and boot the distro again.
    */
   async retireListener(distro: string): Promise<void> {
@@ -196,7 +196,7 @@ export class WslLoftdConnectionManager {
     const transport =
       this.dependencies.createTransport?.(target) ?? createWslLoftdHostTransport({ target })
     const spawns = wslConnectDeploySpawns(distro, transport, this.dependencies, options)
-    // Relaunch stopped orcad on each connect so distro restarts recover.
+    // Relaunch stopped loftd on each connect so distro restarts recover.
     const launch = await (this.dependencies.deployAndLaunch ?? deployAndLaunchWslLoftd)(distro, {
       environmentId,
       label,

@@ -1,4 +1,4 @@
-// Reread readiness after unanswered tunnels: another desktop may have restarted orcad on a new port.
+// Reread readiness after unanswered tunnels: another desktop may have restarted loftd on a new port.
 import type { KnownRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { LoftdManagedServing } from './loftd-managed-serving'
 import type { LoftdManagedServingCheck } from './loftd-managed-tunnel-resume'
@@ -21,7 +21,10 @@ export async function checkManagedTunnelServing(input: {
   const active = tunnels.get(environment.id)
   const target = active && input.getTarget(active.targetId)
   if (!active || !target || !input.ensureServing) {
-    return { state: 'unverifiable', detail: 'The tunnel to this host’s Agent Loft server is not up.' }
+    return {
+      state: 'unverifiable',
+      detail: 'The tunnel to this host’s Agent Loft server is not up.'
+    }
   }
   const serving = await input.ensureServing({
     environment,

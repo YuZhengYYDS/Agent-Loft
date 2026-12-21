@@ -65,7 +65,7 @@ export function SkillFreshnessNudge(): null {
       }
       return
     }
-    // Unedited Orca copies update without consent; the nudge names only edited, unknown or broken ones.
+    // Unedited Agent Loft copies update without consent; the nudge names only edited, unknown or broken ones.
     const autoUpdating = autoUpdateUnmodifiedSkills(target, plan)
     // Fingerprint host, counted skills and offered bytes so changed bundles can prompt again.
     const fingerprint = bundledSkillNudgeKey(targetKey, plan, autoUpdating)
@@ -119,7 +119,10 @@ export function SkillFreshnessNudge(): null {
         : translate(
             'auto.components.skills.SkillFreshnessNudge.title',
             '{{count}} installed Agent Loft skills are out of date',
-            { count: names.size, defaultValue_one: '{{count}} installed Agent Loft skill is out of date' }
+            {
+              count: names.size,
+              defaultValue_one: '{{count}} installed Agent Loft skill is out of date'
+            }
           ),
       {
         description: translate(

@@ -7,14 +7,14 @@ export type LoftInstallIdentity = {
   installKind: LoftUninstallInstallKind
   appPath: string | null
   removeAppCommand: string | null
-  /** Another Orca build that runs the same ~/.orca hook scripts. */
+  /** Another Agent Loft build that runs the same ~/.orca hook scripts. */
   otherLoftBuildName: string | null
 }
 
 export type LoftInstallIdentityInput = {
   platform: NodeJS.Platform
   isPackaged: boolean
-  /** The running Orca executable (Electron's `exe` path). */
+  /** The running Agent Loft executable (Electron's `exe` path). */
   exePath: string
   homeDir: string
   env: NodeJS.ProcessEnv

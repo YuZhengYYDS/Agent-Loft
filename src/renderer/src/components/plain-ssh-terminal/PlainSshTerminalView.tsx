@@ -104,7 +104,7 @@ function resolveThemeColors(
   }
 }
 
-/** One plain SSH session on Orca's standalone terminal; it starts on mount and hangs up on unmount. */
+/** One plain SSH session on Agent Loft's standalone terminal; it starts on mount and hangs up on unmount. */
 export function PlainSshTerminalView({
   targetId,
   hidden,

@@ -108,7 +108,7 @@ describe('LoftRuntimeWithGetStatus capability cache', () => {
       BROWSER_CLIENT_PROFILE_SWITCH_RUNTIME_CAPABILITY
     )
 
-    // orcad lists its engine's profiles but refuses every non-Default one for a desktop-hosted page.
+    // loftd lists its engine's profiles but refuses every non-Default one for a desktop-hosted page.
     setRuntimeBrowserCommandsFactory(() => commands, {
       headless: true,
       clientHostingWithoutEngine: true,

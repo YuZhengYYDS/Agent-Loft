@@ -1,5 +1,5 @@
-// The entry Orca keeps for one of its servers in Grok's, Cursor's or Droid's own MCP file: this
-// app's CLI by absolute path, running `orca mcp connect`, pinned to this Orca's data folder so a dev
+// The entry Agent Loft keeps for one of its servers in Grok's, Cursor's or Droid's own MCP file: this
+// app's CLI by absolute path, running `orca mcp connect`, pinned to this Agent Loft's data folder so a dev
 // build and the installed app each answer for their own list.
 import { createHash } from 'node:crypto'
 import { basename } from 'node:path'
@@ -16,7 +16,7 @@ import { LOFT_AGENT_CONFIG_NAMES } from '../../../shared/loft-persisted-names'
 
 export type McpAgentFileEntry = { command: string; args: string[]; env: Record<string, string> }
 
-/** The Orca instance the entries belong to: its data folder and its CLI launcher. */
+/** The Agent Loft instance the entries belong to: its data folder and its CLI launcher. */
 export type McpAgentFileInstance = { userDataPath: string; launcher: string }
 
 export function mcpAgentFileEntry(
@@ -36,8 +36,8 @@ export function mcpAgentFileEntry(
 }
 
 /**
- * The entry's name: the server's, then this Orca's data folder by name and a short hash of its full
- * path (`linear-orca-3f2a1c`), so two Orcas on one machine never claim one name, even two profiles
+ * The entry's name: the server's, then this Agent Loft's data folder by name and a short hash of its full
+ * path (`linear-loft-3f2a1c`), so two Orcas on one machine never claim one name, even two profiles
  * whose folders are both called `orca`.
  */
 export function mcpAgentFileEntryName(serverName: string, userDataPath: string): string {
@@ -65,7 +65,7 @@ export function mcpEntryUserDataPath(
   )
 }
 
-/** The host server an entry this Orca wrote stands for, by name; null for anyone else's entry. */
+/** The host server an entry this Agent Loft wrote stands for, by name; null for anyone else's entry. */
 export function mcpHostServerNameOfEntry(
   entryName: string,
   entryEnv: Readonly<Record<string, string>> | undefined,

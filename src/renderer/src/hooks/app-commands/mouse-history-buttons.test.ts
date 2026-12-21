@@ -20,7 +20,7 @@ describe('mouse history side buttons and Linux worktree history defaults', () =>
     document.body.append(chrome, browserViewport, remoteViewport)
 
     try {
-      // Back and Forward on Orca chrome fire on release and prevent default browser navigation.
+      // Back and Forward on Agent Loft chrome fire on release and prevent default browser navigation.
       for (const [button, expected] of [
         [3, 'back'],
         [4, 'forward']
@@ -38,7 +38,7 @@ describe('mouse history side buttons and Linux worktree history defaults', () =>
       }
       expect(navigated).toEqual(['back', 'forward'])
 
-      // Press inside a browser viewport yields to the page, even if released over Orca chrome.
+      // Press inside a browser viewport yields to the page, even if released over Agent Loft chrome.
       for (const pageTarget of [browserInner, remoteInner]) {
         const pageDown = new MouseEvent('mousedown', { button: 3, bubbles: true, cancelable: true })
         const chromeUp = new MouseEvent('mouseup', { button: 3, bubbles: true, cancelable: true })

@@ -21,7 +21,7 @@ const PLAIN_NODE_ENTRY_NAMES = [
   'daemon-entry',
   'daemon-relay-entry',
   'parcel-watcher-process-entry',
-  // Utility process on desktop, forked child in orcad.
+  // Utility process on desktop, forked child in loftd.
   'stt-worker',
   'utility-worker-host-entry',
   'session-scanner-service-entry',

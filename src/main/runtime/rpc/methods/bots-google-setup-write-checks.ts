@@ -1,4 +1,4 @@
-// The checks a Google setup write passes before it applies: the key is in Orca, Google answers for
+// The checks a Google setup write passes before it applies: the key is in Agent Loft, Google answers for
 // every chosen service, and the run is still the one the checks read.
 import {
   googleSetupRunActive,
@@ -82,7 +82,7 @@ export async function hostGoogle(): Promise<Pick<
   }
 }
 
-/** Whether the setup's key isn't in Orca; no Google here means no key. */
+/** Whether the setup's key isn't in Agent Loft; no Google here means no key. */
 export function keyMissing(
   run: GoogleSetupRun,
   google: Awaited<ReturnType<typeof hostGoogle>>
@@ -90,7 +90,7 @@ export function keyMissing(
   return !google || googleSetupKeyBlocker(run, google) !== null
 }
 
-/** The bot marks client done only once the key reached Orca, so a missed download shows at once. */
+/** The bot marks client done only once the key reached Agent Loft, so a missed download shows at once. */
 export async function refuseClientDoneWithoutKey(
   botId: string,
   run: GoogleSetupRun | null,

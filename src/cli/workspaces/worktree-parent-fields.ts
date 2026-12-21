@@ -25,7 +25,7 @@ import {
 
 const CALLER_PARENT_INFERENCE_BUDGET_MS = 3_000
 
-/** This machine's own Orca, where a caller-relative parent (active, current, this terminal) lives. */
+/** This machine's own Agent Loft, where a caller-relative parent (active, current, this terminal) lives. */
 export function callerLoftClient(client: RuntimeClient): RuntimeClient {
   return client.isRemote ? new RuntimeClient(client.userDataPath, undefined, null, null) : client
 }
@@ -36,7 +36,7 @@ function serverLabel(client: RuntimeClient): string {
 
 /** `worktree create`'s parent fields. A parent in another environment (--parent-environment, or
  * active/current against a server) is sent as a verified cross-store ref; with no parent flag, the
- * caller's own workspace is inferred on this machine's Orca. */
+ * caller's own workspace is inferred on this machine's Agent Loft. */
 export async function resolveCreateParentFields(
   client: RuntimeClient,
   args: {
@@ -101,7 +101,7 @@ type RemoteCallerContext = {
   callerAgentSessionId?: string
 }
 
-/** No parent flag against a server: this machine's Orca resolves the caller's env, terminal and cwd
+/** No parent flag against a server: this machine's Agent Loft resolves the caller's env, terminal and cwd
  * context exactly as its same-machine create would. Short of a valid parent it creates unnested with
  * one note, and noParent keeps the server's own create-time inference from nesting it anyway. */
 async function inferCallerCrossStoreParent(
@@ -109,7 +109,7 @@ async function inferCallerCrossStoreParent(
   context: RemoteCallerContext,
   cwd: string
 ): Promise<Record<string, unknown>> {
-  // Optional nesting must not hold up the server create behind a stalled Orca on this machine.
+  // Optional nesting must not hold up the server create behind a stalled Agent Loft on this machine.
   const startedAt = Date.now()
   const local = new RuntimeClient(
     client.userDataPath,
@@ -118,7 +118,7 @@ async function inferCallerCrossStoreParent(
     null
   )
   let localTimedOut = false
-  // No Orca running here, or cwd outside its workspaces: no cwd context.
+  // No Agent Loft running here, or cwd outside its workspaces: no cwd context.
   const cwdContext = await resolveWorktreeCreateCwdContext(cwd, local, false).catch(
     (error: unknown): Awaited<ReturnType<typeof resolveWorktreeCreateCwdContext>> => {
       localTimedOut = error instanceof RuntimeClientError && error.code === 'runtime_timeout'

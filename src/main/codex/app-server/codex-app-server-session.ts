@@ -66,7 +66,7 @@ export type CodexAppServerRpc = {
 
 const CODEX_APP_SERVER_KILL_SITE = 'codex-app-server-session'
 
-/** Runs a bounded JSONL session; the POSIX supervisor also stops its group if Orca dies. */
+/** Runs a bounded JSONL session; the POSIX supervisor also stops its group if Agent Loft dies. */
 export async function runCodexAppServerSession<T>(
   invocation: CodexAppServerInvocation,
   body: (rpc: CodexAppServerRpc) => Promise<T>,

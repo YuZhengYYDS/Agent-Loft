@@ -73,7 +73,7 @@ describe('the held "stopped" answer for background WSL readers', () => {
   })
 
   it('reads at least once a minute through 7 minutes of asks, and sees an outside start within one', async () => {
-    // QA step 5: a background reader asks every 10 s; the distro starts outside Orca at minute 2.
+    // QA step 5: a background reader asks every 10 s; the distro starts outside Agent Loft at minute 2.
     const readsPerMinute: number[] = []
     let runningSince: number | null = null
     for (let minute = 0; minute < 7; minute += 1) {

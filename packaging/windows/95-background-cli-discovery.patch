@@ -185,7 +185,7 @@ index c6fd638..5aeefd0 100644
      const env = await claudeProbeEnvAsync(sources)
      for (const cwd of folders) {
 diff --git a/src/main/runtime/agent-session/launch/structured-agent-launch-support.ts b/src/main/runtime/agent-session/launch/structured-agent-launch-support.ts
-index 39e4fd3..2710155 100644
+index fae4ee8..161bb60 100644
 --- a/src/main/runtime/agent-session/launch/structured-agent-launch-support.ts
 +++ b/src/main/runtime/agent-session/launch/structured-agent-launch-support.ts
 @@ -10,4 +10,5 @@ import {

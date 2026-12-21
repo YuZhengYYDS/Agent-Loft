@@ -21,7 +21,7 @@ export function canonicalLoftSessionId(
   return createCanonicalLoftSessionResolver(store)(loftSessionId)
 }
 
-/** A chat row's Orca session ID: its conversation's /clear root, from one lineage index. */
+/** A chat row's Agent Loft session ID: its conversation's /clear root, from one lineage index. */
 export function createChatLoftSessionIdResolver(
   store: ClearLineageReader | null = readAgentSessionRecordStore()
 ): (sessionId: string) => string {
@@ -88,6 +88,6 @@ function canonicalLoftSessionFromPredecessor(
     root = prior
     prior = predecessor(root)
   }
-  // Record ids are minted as Orca session ids; one that is not cannot name the conversation.
+  // Record ids are minted as Agent Loft session ids; one that is not cannot name the conversation.
   return isLoftSessionId(root) ? root : loftSessionId
 }

@@ -1,4 +1,4 @@
-// A Connect card shows only in the bot's Orca chat. When that chat answers a Slack, Linear or GitHub
+// A Connect card shows only in the bot's Agent Loft chat. When that chat answers a Slack, Linear or GitHub
 // thread, the offer's answer tells the bot so, and how its owner gets from the thread to the card.
 import {
   conversationPlaceText,
@@ -12,9 +12,9 @@ type ThreadLink = Pick<ExternalConversationLink, 'source' | 'bot' | 'place'>
 export type ConnectorOfferCardKind = { googleAnotherAccount?: boolean }
 
 /**
- * The line the bot ends a Slack answer with. Orca Cloud puts its "Open this thread in Orca" link under
- * a Slack answer that asks, in English and on one line, to open, answer or check something in Orca,
- * so this line always starts "Open Orca to" (pinned against the cloud's pattern in the tests).
+ * The line the bot ends a Slack answer with. Agent Loft Cloud puts its "Open this thread in Agent Loft" link under
+ * a Slack answer that asks, in English and on one line, to open, answer or check something in Agent Loft,
+ * so this line always starts "Open Agent Loft to" (pinned against the cloud's pattern in the tests).
  */
 export function connectorOfferOpenLine(
   offer: ConnectorOffer,
@@ -33,7 +33,7 @@ export function connectorOfferOpenLine(
 }
 
 /**
- * What the offer's answer adds when the turn answers a conversation outside Orca (`link`, given only
+ * What the offer's answer adds when the turn answers a conversation outside Agent Loft (`link`, given only
  * then): that the card isn't there, and how the owner reaches it. Slack's link comes from the line
  * (as plain text: the cloud adds it to no table), Linear's from its agent session; GitHub has none.
  * Null for another bot's link.

@@ -370,7 +370,7 @@ it('supports raw staged .node bindings without index.js hasNativeExport (orcad) 
   const b = credential('b', 2)
   writeNative(a)
 
-  // Orcad loads windows-security.node directly, which has no index.js hasNativeExport wrapper.
+  // Loftd loads windows-security.node directly, which has no index.js hasNativeExport wrapper.
   const { hasNativeExport: _omitWrapper, ...rawBinding } = fakeSecurity
   setWindowsSecurityForTests(rawBinding)
   const backend = createAntigravityWindowsCredentialBackend(homeDir, () => false)

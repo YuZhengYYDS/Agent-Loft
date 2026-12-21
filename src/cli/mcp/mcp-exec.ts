@@ -1,5 +1,5 @@
 // `orca mcp exec <id>`: an agent terminal's command server whose saved environment stays with
-// Orca. The running Orca on this computer hands over the command and its environment, and this
+// Agent Loft. The running Agent Loft on this computer hands over the command and its environment, and this
 // process becomes the server (execve), or on Windows starts it and stays as its wrapper, so the
 // values never sit in the agent's config, its command line or its own environment.
 import { spawnProcess } from '@agent-loft/process-host'
@@ -59,7 +59,7 @@ function runAsWrapper(
   })
 }
 
-/** The command server `flags` name, as this Orca starts it for that agent and workspace. */
+/** The command server `flags` name, as this Agent Loft starts it for that agent and workspace. */
 async function commandServer({ flags, client, cwd }: HandlerContext): Promise<CommandServer> {
   const id = getRequiredStringFlag(flags, 'id')
   const agent = getRequiredStringFlag(flags, 'agent')
@@ -106,7 +106,7 @@ export const MCP_EXEC_HANDLERS: Record<string, CommandHandler> = {
   },
   // For a WSL guest's wrapper (mcp-env-pairs.ts), which reads it from a pipe over interop. The TTY
   // check only keeps a person at a Windows console from printing the values by mistake; it guards
-  // nothing (any caller this Orca accepts can read them through mcpServers.connect).
+  // nothing (any caller this Agent Loft accepts can read them through mcpServers.connect).
   'mcp env': async (ctx) => {
     if (process.stdout.isTTY) {
       throw new RuntimeClientError(

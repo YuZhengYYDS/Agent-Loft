@@ -45,7 +45,7 @@ vi.mock('./loftd-activation-fence-scope', async (original) => ({
 
 function slotFor(id: string) {
   return {
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: execOrcadRemote is mocked; only the target is read.
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: execLoftdRemote is mocked; only the target is read.
     conn: { getTarget: () => ({ kind: 'wsl', id, distro: id, label: id }) } as LoftdHostTransport,
     host: getRemoteHostPlatform('linux-x64'),
     remoteHome: '/home/u'

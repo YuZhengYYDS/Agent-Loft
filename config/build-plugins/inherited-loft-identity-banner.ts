@@ -1,5 +1,5 @@
 // Rolldown loads a shared chunk's dependencies (thousands of modules) before an entry's first import
-// runs, so the built Electron host entries drop inherited Orca identity from their banner instead.
+// runs, so the built Electron host entries drop inherited Agent Loft identity from their banner instead.
 import type { Plugin } from 'vite'
 import {
   AGENT_TEAMS_TEAM_ID_ENV,
@@ -16,7 +16,7 @@ export const HOST_ENTRY_FILE_NAMES: ReadonlySet<string> = new Set([
 
 const MARKER = '/* orca: drop inherited identity */'
 
-/** Same drop as dropInheritedOrcaIdentityEnv, as the first statement of a built host entry. */
+/** Same drop as dropInheritedLoftIdentityEnv, as the first statement of a built host entry. */
 export function createInheritedLoftIdentityDropBanner(): string {
   return `${MARKER}
 ;(() => {

@@ -1,4 +1,4 @@
-// Connector tokens for the desktop's signed-in Orca account, fetched the way relay tokens are.
+// Connector tokens for the desktop's signed-in Agent Loft account, fetched the way relay tokens are.
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { mainSessionFetch } from '../network/main-session-fetch'
@@ -107,7 +107,7 @@ function withServerTime(fetchImpl: typeof globalThis.fetch): {
 }
 
 /**
- * Runs `operation` with this account's Orca Cloud access token and the sign-in service's address,
+ * Runs `operation` with this account's Agent Loft Cloud access token and the sign-in service's address,
  * refreshing once on a 401, as the connector's own token mint does; for calls beyond the connector's.
  */
 export function connectorAccountCloudCall(
@@ -138,7 +138,7 @@ export function connectorAccountName(userDataPath: string): string {
 
 /**
  * Mints only for `account`; after a switch or sign-out the old client gets no token for the new one.
- * No answer from the connector-token route ever clears the Orca session: a refusal comes back as is.
+ * No answer from the connector-token route ever clears the Agent Loft session: a refusal comes back as is.
  */
 export function desktopConnectorTokenMint(
   authConfig: LoftCloudAuthConfig,
@@ -155,7 +155,7 @@ export function desktopConnectorTokenMint(
       return SIGNED_OUT
     }
     try {
-      // Only a refresh the auth service itself refuses can sign out here, as for any Orca Cloud call.
+      // Only a refresh the auth service itself refuses can sign out here, as for any Agent Loft Cloud call.
       const fresh = await readFreshLoftCloudSession(authConfig, active, userDataPath)
       if (fresh.status !== 'found') {
         return SIGNED_OUT

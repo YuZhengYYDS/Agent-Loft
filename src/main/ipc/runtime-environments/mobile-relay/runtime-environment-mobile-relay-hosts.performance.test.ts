@@ -1,4 +1,4 @@
-// @orca-isolated-worker -- replaces node:fs statSync and closes process-wide environment store owner.
+// @loft-isolated-worker -- replaces node:fs statSync and closes process-wide environment store owner.
 // STA-25510 (regression from #62238): cold windowless phone project-sections activation against real
 // runtime-environment mobile-relay hosts must not run synchronous statSync inline when registering
 // the registry watch, must not perform N full listEnvironments() registry clones across A paired

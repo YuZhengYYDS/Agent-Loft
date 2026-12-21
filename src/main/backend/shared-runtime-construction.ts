@@ -132,7 +132,7 @@ export function bindSharedRuntimeAgentHooks(
 ): () => void {
   agentHookServer.setCliWriterExecutionMatcher(observedPaneIdentities, runtime)
   agentHookServer.setClaudePermissionHolds(runtime.terminalWorkerApprovals)
-  // Both desktop main and headless orcad record live resume state for their own panes so crashes preserve agent resume.
+  // Both desktop main and headless loftd record live resume state for their own panes so crashes preserve agent resume.
   const recordResume = (enriched: Parameters<typeof toAgentStatusIpcPayload>[0]): void =>
     runtime.recordHookStatusResume(toAgentStatusIpcPayload(enriched))
   const unsubscribeEnriched = agentHookServer.subscribeEnrichedStatus(recordResume)

@@ -14,7 +14,7 @@ export const ANTIGRAVITY_LOFT_HOST_PROMPT = [
     : [])
 ].join('\n')
 
-/** Appends Orca's host UI clarification when the server advertises systemPrompt.append. */
+/** Appends Agent Loft's host UI clarification when the server advertises systemPrompt.append. */
 export function antigravityLoftHostSessionMeta(
   initialized: InitializeResponse
 ): Readonly<Record<string, unknown>> | undefined {

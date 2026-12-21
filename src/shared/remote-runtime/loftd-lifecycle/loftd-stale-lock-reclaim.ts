@@ -29,7 +29,7 @@ export const LOFTD_STALE_LOCK_RECLAIM_EXIT_CODES: Record<LoftdStaleLockReclaimSt
   none: 4
 }
 
-/** Managed hosts lack orca/orcad on PATH, so pasteable hints must name the holder’s runtime, entry and data root. */
+/** Managed hosts lack loft/loftd on PATH, so pasteable hints must name the holder’s runtime, entry and data root. */
 export type LoftdReclaimHintRuntime = { execPath: string; entry: string | undefined }
 
 export function loftdStaleLockReclaimCommand(

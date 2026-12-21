@@ -73,7 +73,7 @@ describe('the ready foundation’s WSL mapped drive load', () => {
   })
 
   // The bridge offline rollout is decided there only for a desktop main that isn't serving; a
-  // missing flag reads as a backend or orcad core, which never decides it.
+  // missing flag reads as a backend or loftd core, which never decides it.
   it.each([false, true])('tells it whether this launch serves (serve: %s)', async (serve) => {
     fixture.state.isServeMode = serve
     await expect(initializeReadyFoundation()).rejects.toBe(STOP)

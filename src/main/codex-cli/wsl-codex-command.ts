@@ -67,7 +67,7 @@ export function buildWslCodexLoginArgs(
     '  exit 127',
     'fi',
     `export CODEX_HOME=${quotePosixShell(linuxHomePath)}`,
-    // Avoid a second tab when Orca opens the link.
+    // Avoid a second tab when Agent Loft opens the link.
     ...(options.loftOpensSignInLink ? ['export BROWSER=true'] : []),
     'exec "$resolved" login'
   ].join('\n')

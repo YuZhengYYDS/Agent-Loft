@@ -30,7 +30,7 @@ export class LoftdActiveReadinessError extends Error {
   }
 }
 
-/** A launched orcad that did not publish acceptable readiness; inspection failures stay the base error. */
+/** A launched loftd that did not publish acceptable readiness; inspection failures stay the base error. */
 export class LoftdLaunchReadinessError extends LoftdActiveReadinessError {
   constructor(
     verdict: LoftdReadinessFailureVerdict,

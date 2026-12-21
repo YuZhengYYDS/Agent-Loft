@@ -22,7 +22,7 @@ import {
 } from '../electron-bundle-cache/dev-electron-bundle-cache.mjs'
 
 const repoRoot = path.resolve(import.meta.dirname, '../../../..')
-// Each helper source change builds a new hash dir; keep the current one, any a running dev Orca still uses, and recent ones.
+// Each helper source change builds a new hash dir; keep the current one, any a running dev Agent Loft still uses, and recent ones.
 function pruneStaleDevMenuBars(cacheRoot, currentDir, processTable = getDevBundleProcessTable()) {
   if (processTable === null) {
     return

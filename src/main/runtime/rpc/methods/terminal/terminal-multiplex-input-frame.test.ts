@@ -132,7 +132,7 @@ describe('handleMultiplexInputFrame', () => {
       attach: () => new Promise<boolean>((resolve) => (finishAttach = resolve))
     })
     runtime.registerPty('pty-1', 'wt-1')
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: both protected members are declared on OrcaRuntimeService's inheritance chain.
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: both protected members are declared on LoftRuntimeService's inheritance chain.
     const internals = runtime as unknown as {
       issuePtyHandle: (pty: unknown) => string
       ptysById: Map<string, unknown>

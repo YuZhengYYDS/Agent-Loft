@@ -1,4 +1,4 @@
-// Ownership classification for Orca-written per-chat session files inside agent homes.
+// Ownership classification for Loft-written per-chat session files inside agent homes.
 
 import { constants } from 'node:fs'
 import { lstat, open } from 'node:fs/promises'
@@ -93,8 +93,7 @@ export async function isRemovableLoftSessionFile(
     }
   }
   const fileUserData = record.AGENT_LOFT_USER_DATA_PATH
-  const rawToken =
-    record[AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN_ENV]
+  const rawToken = record[AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN_ENV]
   return (
     typeof fileUserData === 'string' &&
     fileUserData.trim().length > 0 &&

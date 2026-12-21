@@ -210,7 +210,7 @@ function structuredSessionRefusal(flagName: 'from' | 'terminal'): RuntimeClientE
 }
 
 export function throwNoActiveSenderTerminal(flagName: 'from' | 'terminal' = 'from'): never {
-  // A dropped foreign handle is not an env filter's doing; say which Orca the terminal belongs to.
+  // A dropped foreign handle is not an env filter's doing; say which Agent Loft the terminal belongs to.
   if (wasForeignTerminalHandleDropped()) {
     throw new RuntimeClientError(
       'no_active_sender_terminal',
@@ -224,7 +224,7 @@ export function throwNoActiveSenderTerminal(flagName: 'from' | 'terminal' = 'fro
   if (hasStructuredSessionMarker() && !process.env.AGENT_LOFT_TERMINAL_HANDLE) {
     throw structuredSessionRefusal(flagName)
   }
-  // Codex sets CODEX_THREAD_ID after the env filter that can drop Orca identity (#25775).
+  // Codex sets CODEX_THREAD_ID after the env filter that can drop Agent Loft identity (#25775).
   if (process.env.CODEX_THREAD_ID && !process.env.AGENT_LOFT_TERMINAL_HANDLE) {
     throw new RuntimeClientError(
       'no_active_sender_terminal',

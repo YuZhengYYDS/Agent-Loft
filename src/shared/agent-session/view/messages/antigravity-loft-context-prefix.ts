@@ -1,4 +1,4 @@
-// Linear-time recognizer and stripper for well-delimited Orca context blocks prepended to
+// Linear-time recognizer and stripper for well-delimited Agent Loft context blocks prepended to
 // Antigravity prompts. Unbounded multi-line updates (SOUL.md, rules update, first-run rules,
 // non-empty linked skills, took-over notices) stay fail-closed.
 
@@ -103,7 +103,7 @@ function consumeLoftBracketBlock(text: string, pos: number, end: number): number
   if (scan.kind !== 'newline') {
     return -1
   }
-  // Multi-line `[Orca: ...` notes (such as Needs-you lists) wrap a quoted fence and close on one line.
+  // Multi-line `[Agent Loft: ...` notes (such as Needs-you lists) wrap a quoted fence and close on one line.
   const fenceStart = skipSingleLineBreak(text, scan.index, end)
   const fenceEnd = fenceStart === -1 ? -1 : consumeQuotedFence(text, fenceStart, end)
   const tailStart = fenceEnd === -1 ? -1 : skipSingleLineBreak(text, fenceEnd, end)
@@ -164,20 +164,20 @@ function matchesLoftContextPrefix(text: string, end: number, allowOpenNoteTail: 
   return blocks > 0
 }
 
-/** True when `text.slice(0, end)` consists solely of recognized closed Orca context blocks. */
+/** True when `text.slice(0, end)` consists solely of recognized closed Agent Loft context blocks. */
 export function isAntigravityLoftContextPrefix(text: string, end = text.length): boolean {
   return matchesLoftContextPrefix(text, end, false)
 }
 
 /**
- * True when `text.slice(0, end)` consists of recognized Orca context blocks, allowing an unbounded
- * Orca-only opener note (first-run rules or took-over notice) at the tail for reconcile matching.
+ * True when `text.slice(0, end)` consists of recognized Agent Loft context blocks, allowing an unbounded
+ * Loft-only opener note (first-run rules or took-over notice) at the tail for reconcile matching.
  */
 export function isAntigravityReconcileContextPrefix(text: string, end = text.length): boolean {
   return matchesLoftContextPrefix(text, end, true)
 }
 
-/** Strips well-delimited leading Orca context blocks from an Antigravity user prompt. */
+/** Strips well-delimited leading Agent Loft context blocks from an Antigravity user prompt. */
 export function stripAntigravityLoftContextPrefix(text: string): string {
   const end = text.length
   let pos = 0

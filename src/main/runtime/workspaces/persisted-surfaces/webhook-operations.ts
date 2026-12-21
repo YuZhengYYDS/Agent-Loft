@@ -2,7 +2,7 @@ import type { RuntimeAutomationController } from '../../integrations/automations
 import { LoftRuntimeWithOrchestrationDatabaseBinding } from './orchestration-database-binding'
 
 export abstract class LoftRuntimeWithWebhookOperations extends LoftRuntimeWithOrchestrationDatabaseBinding {
-  /** A serve or orcad host (session-window-graph.ts), whose signed-out copy names it. */
+  /** A serve or loftd host (session-window-graph.ts), whose signed-out copy names it. */
   abstract servesWithoutWindow: () => boolean
 
   /** A connector event for a bot automation; null once the automation no longer takes it. */

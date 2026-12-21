@@ -47,7 +47,7 @@ export type TaskFolderMemberCheckout = {
   gitMarkerInode?: string
   /** Proves `gitMarkerInode` was captured at worktree creation rather than inferred during teardown. */
   gitMarkerIdentityOrigin?: 'creation'
-  /** True only when Orca created `branch` for this companion checkout; undefined/false preserves pre-existing branches on teardown. */
+  /** True only when Agent Loft created `branch` for this companion checkout; undefined/false preserves pre-existing branches on teardown. */
   branchCreatedByLoft?: boolean
   attachedDynamically?: boolean
 }

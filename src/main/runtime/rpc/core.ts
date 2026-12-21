@@ -63,7 +63,7 @@ import type {
 export type DeviceSelfRpcContext = {
   registerDeviceKey(params: RegisterDeviceKeyParams): RegisterDeviceKeyResult
   exchangePairingTicket(params: ExchangePairingTicketParams): ExchangePairingTicketResult
-  /** A paired desktop's claimed Orca account; ignored for any other device. */
+  /** A paired desktop's claimed Agent Loft account; ignored for any other device. */
   declareLoftAccount(
     account: DeclareLoftAccountParams['account'],
     clientInstanceId?: DeclareLoftAccountParams['clientInstanceId']
@@ -123,7 +123,7 @@ export type RpcRequest = {
   params?: unknown
   orchestrationContractVersion?: number
   orchestrationRequestId?: string
-  // Untrusted wire input; only a paired Orca's runtime pairing admits it (orchestration-peer-caller).
+  // Untrusted wire input; only a paired Agent Loft's runtime pairing admits it (orchestration-peer-caller).
   orchestrationPeerRun?: unknown
   compatibilityInvocationId?: string
   orchestrationCompatibilityEvidence?: OrchestrationCompatibilityEvidence
@@ -203,7 +203,7 @@ export type RpcContext = {
   replayedMutationReceipt?: unknown
   // Compare declared Run handles against request attestation.
   orchestrationCompatibilityEvidence?: OrchestrationCompatibilityEvidence
-  // Resolved once at dispatch from a session's environment or a paired Orca's pairing; it wins.
+  // Resolved once at dispatch from a session's environment or a paired Agent Loft's pairing; it wins.
   orchestrationCaller?: OrchestrationEntryCaller
   // Only the trusted compatibility router sets this; params cannot bypass Run consumer binding.
   legacyCoordinatorRunId?: string
@@ -277,7 +277,7 @@ export type RpcTypedMethod<TName extends string, TSchema extends ZodType | null,
   // And whether a shared agent's teammate may call it, and under which check.
   readonly share: RpcMethodShare
   readonly params: TSchema
-  // Startup phases this method needs; the dispatcher waits for them, bounded (orcad only).
+  // Startup phases this method needs; the dispatcher waits for them, bounded (loftd only).
   readonly requires?: LoftdFeatureRequirement<RpcParsedParams<TSchema>>
   /** Set only by defineLayoutWriteMethod. */
   readonly answersLayoutWrite?: true

@@ -30,7 +30,7 @@ vi.mock('./native-account-launch', () => ({
   restoreSelectedAntigravityAccount: async () => undefined
 }))
 
-// By default no key is saved in Orca's store.
+// By default no key is saved in Agent Loft's store.
 const hasSavedKey = vi.hoisted(() => vi.fn(async () => false))
 vi.mock('./antigravity-chat-api-key-store', () => ({ hasAntigravityChatApiKey: hasSavedKey }))
 
@@ -216,7 +216,7 @@ it.skipIf(process.platform === 'win32')(
     expect(readFileSync(dest, 'utf8')).toBe(gateway)
     expect(readFileSync(outside, 'utf8')).toBe('{"outside":true}')
 
-    // A symlinked <orca-home>/config -> ~/.gemini/config must be unlinked, never deleting ~/.gemini/config/config.json.
+    // A symlinked <loft-home>/config -> ~/.gemini/config must be unlinked, never deleting ~/.gemini/config/config.json.
     rmSync(join(home, 'config'), { recursive: true, force: true })
     symlinkSync(join(user, '.gemini', 'config'), join(home, 'config'), 'junction')
     await antigravityAgyLoftAccount.prepare!(
@@ -226,7 +226,7 @@ it.skipIf(process.platform === 'win32')(
     expect(existsSync(join(home, 'config'))).toBe(false)
     expect(readFileSync(userConfig, 'utf8')).toBe(gateway)
 
-    // A symlinked <orca-home>/antigravity-acp/cache must not delete acp-auth-state.json outside Orca home.
+    // A symlinked <loft-home>/antigravity-acp/cache must not delete acp-auth-state.json outside Agent Loft home.
     const outsideCache = folder()
     const outsideState = join(outsideCache, 'acp-auth-state.json')
     writeFileSync(outsideState, '{"methodId":"gemini-api-key"}')

@@ -32,7 +32,7 @@ export type TerminalDaemonHealth = {
   /** New PTYs survive restart only while daemon-owned. */
   ownsFreshSessions: boolean
   pid: number | null
-  /** Live daemon build may predate orcad after an update. */
+  /** Live daemon build may predate loftd after an update. */
   buildVersion: string | null
   entryPath: string | null
   protocolVersion: number | null

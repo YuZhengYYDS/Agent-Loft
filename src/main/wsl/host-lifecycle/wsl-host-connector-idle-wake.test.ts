@@ -1,4 +1,4 @@
-// #69749: a plain connect made while another waits out an idle-stopped orcad's exit must share
+// #69749: a plain connect made while another waits out an idle-stopped loftd's exit must share
 // that connect's replacement, not get the fenced incumbent the manager still names.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { WslLoftdConnection } from '../loftd/wsl-loftd-connection-types'
@@ -67,7 +67,7 @@ describe('concurrent connects to an idle-stopped WSL host', () => {
 
     const first = hosts.connect(DISTRO)
     const second = hosts.connect(DISTRO)
-    // Liveness saw the old orcad exit, which releases the first connect's wait.
+    // Liveness saw the old loftd exit, which releases the first connect's wait.
     withWslHostIdleStop(DISTRO, null, { state: 'idle', terminals: 'unverifiable' })
 
     expect((await Promise.all([first, second])).map((c) => c.pid)).toEqual([2, 2])

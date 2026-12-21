@@ -76,7 +76,7 @@ export type LoftdInstanceLockHooks = LoftdDataRootPrivacyHooks & {
   holderIdentity?: (record: LoftdLockRecord) => LoftdProcessIdentityVerdict
   /** Desktop callers must first hold Electron’s single-instance lock to reclaim desktop records. */
   role?: typeof LOFT_LOFTD_LIFECYCLE_NAMES.lockRole | 'desktop'
-  /** Tighten and verify data-root permissions; defaults to on for the orcad role only. */
+  /** Tighten and verify data-root permissions; defaults to on for the loftd role only. */
   enforcePrivateDataRoot?: boolean
   machineIdentity?: () => string | null
   /** Establishes locality for legacy machine-less records. */
@@ -162,7 +162,7 @@ function acquireLockFile(
       `Cannot create the orcad data root ${dataRoot}: ${error instanceof Error ? error.message : String(error)}`
     )
   }
-  // Desktop profiles retain existing permissions; orcad tightens its own roots.
+  // Desktop profiles retain existing permissions; loftd tightens its own roots.
   if (
     hooks.enforcePrivateDataRoot ??
     (hooks.role ?? LOFT_LOFTD_LIFECYCLE_NAMES.lockRole) === LOFT_LOFTD_LIFECYCLE_NAMES.lockRole

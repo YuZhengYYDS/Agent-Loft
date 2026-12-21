@@ -50,7 +50,7 @@ export function codexDaemonSocketPathExceedsLimit(
 
 const unguardableHomesWarned = new Set<string>()
 
-/** Applies (or removes) Orca's daemon override so it tracks the home's current path. */
+/** Applies (or removes) Agent Loft's daemon override so it tracks the home's current path. */
 export function applyCodexDaemonOverride(
   config: string,
   homePath: string,

@@ -21,7 +21,7 @@ export type WslLoftdStdioBridgeOptions = {
   environmentId: string
   /** The distro each bridge child runs in; a dial is refused while it is stopped (E9). */
   distro: string
-  /** orcad's loopback port inside the distro. */
+  /** loftd's loopback port inside the distro. */
   remotePort: number
   /** 0 picks a free one. */
   localPort: number

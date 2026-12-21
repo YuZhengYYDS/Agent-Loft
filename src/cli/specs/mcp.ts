@@ -20,7 +20,7 @@ export const MCP_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'id', 'agent', 'workspace', 'outside-workspace'],
     booleanFlags: ['outside-workspace'],
     positionalArgs: ['id'],
-    // Orca writes it into Grok's, Cursor's and Droid's MCP files; nobody types it.
+    // Agent Loft writes it into Grok's, Cursor's and Droid's MCP files; nobody types it.
     hidden: true
   },
   {
@@ -30,7 +30,7 @@ export const MCP_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'id', 'agent', 'workspace', 'outside-workspace'],
     booleanFlags: ['outside-workspace'],
     positionalArgs: ['id'],
-    // Orca writes it into an agent terminal's MCP config for a server with saved env; nobody types it.
+    // Agent Loft writes it into an agent terminal's MCP config for a server with saved env; nobody types it.
     hidden: true
   },
   {
@@ -40,7 +40,7 @@ export const MCP_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'id', 'agent', 'workspace', 'outside-workspace'],
     booleanFlags: ['outside-workspace'],
     positionalArgs: ['id'],
-    // Orca's WSL wrapper reads its NUL-separated output from a pipe; nobody types it.
+    // Agent Loft's WSL wrapper reads its NUL-separated output from a pipe; nobody types it.
     hidden: true
   }
 ]

@@ -156,7 +156,7 @@ describe('pr-e2e-source-routing', () => {
       expect(needsOldReleaseForPrE2e([file])).toBe(true)
     }
 
-    // Remote-client and shared-control reconnect changes run this focused spec without paying the orcad build.
+    // Remote-client and shared-control reconnect changes run this focused spec without paying the loftd build.
     const focusedOnly = [
       'src/main/runtime/client/runtime-client-state.ts',
       'src/shared/remote-runtime/control/remote-runtime-shared-control-reconnect.ts',
@@ -167,7 +167,7 @@ describe('pr-e2e-source-routing', () => {
       expect(needsLoftdForPrE2e([file])).toBe(false)
     }
 
-    // Unrelated client settings, managed-orcad, and non-paired changes do not trigger this spec.
+    // Unrelated client settings, managed-loftd, and non-paired changes do not trigger this spec.
     const unrelated = [
       'src/main/runtime/client/settings/runtime-client-source-control-ai-projection.ts',
       'src/main/ipc/runtime-environments/managed-loftd/managed-loftd-actions.ts',

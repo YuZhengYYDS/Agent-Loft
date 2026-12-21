@@ -1,4 +1,4 @@
-// Refuse unrelated live Orca app processes before installer/process work; isolated mode refuses a machine with a registered per-user install.
+// Refuse unrelated live Agent Loft app processes before installer/process work; isolated mode refuses a machine with a registered per-user install.
 
 import path from 'node:path'
 import { assertWin32, isElevated } from './platform-guard.mjs'
@@ -17,7 +17,7 @@ export function findAppProcesses() {
     `  [pscustomobject]@{ pid = $_.ProcessId; path = $_.ExecutablePath; commandLine = $_.CommandLine } })`,
     `ConvertTo-Json -InputObject @{ processes = $out } -Depth 4 -Compress`
   ].join('\n')
-  // Fail closed on process-query failure rather than assume no user Orca is running.
+  // Fail closed on process-query failure rather than assume no user Agent Loft is running.
   const { stdout, stderr, code, error } = runCommandSync(command)
   if (error) {
     throw new Error(`Failed to query Agent Loft app processes: ${error.message}`)

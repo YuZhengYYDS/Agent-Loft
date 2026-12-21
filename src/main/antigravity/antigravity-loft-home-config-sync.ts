@@ -237,7 +237,7 @@ export async function readBoundedUserFile(sourcePath: string): Promise<Buffer | 
   }
 }
 
-/** Writes `content` into `<home>/<subDir>/<fileName>` safely within the Orca home if changed. */
+/** Writes `content` into `<home>/<subDir>/<fileName>` safely within the Agent Loft home if changed. */
 export async function writeBoundedUserBytes(
   home: string,
   subDir: string,
@@ -271,7 +271,7 @@ export async function writeBoundedUserBytes(
   }
 }
 
-/** Syncs a bounded user config file into an Orca-owned agy home; removes a stale copy when absent. */
+/** Syncs a bounded user config file into an Loft-owned agy home; removes a stale copy when absent. */
 export async function syncBoundedUserFile(
   home: string,
   subDir: string,

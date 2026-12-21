@@ -397,7 +397,7 @@ function getPatchedNodePtyRebuildReason() {
     return null
   }
 
-  // Loadable upstream prebuilds lack Orca patches; require source-built build/Release artifacts on both platforms.
+  // Loadable upstream prebuilds lack Agent Loft patches; require source-built build/Release artifacts on both platforms.
   const nodePtyDir = resolve(projectDir, 'node_modules', 'node-pty')
   const artifactPaths = nodePtyBuildArtifactPaths(nodePtyDir)
   const missingArtifact = artifactPaths.find((artifactPath) => !existsSync(artifactPath))

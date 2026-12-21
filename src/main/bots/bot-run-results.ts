@@ -62,19 +62,19 @@ export type BotRunDeliveryDependencies = BotOwnerNoticeDeps &
       from: AgentMessageSource,
       messageId: string
     ): Promise<unknown>
-    /** Null when Orca Cloud is not connected. */
+    /** Null when Agent Loft Cloud is not connected. */
     postAsBot(
       bot: Bot,
       body: ConnectorBotPostBody
     ): Promise<ConnectorResult<ConnectorBotPostAnswer>> | null
-    /** This host is signed out of Orca, so nothing posts through Orca Cloud. */
+    /** This host is signed out of Agent Loft, so nothing posts through Agent Loft Cloud. */
     cloudSignedOut(): boolean
     /** This host's name when it is a headless server, whose signed-out note says how it signs in. */
     signInServer?(): LoftSignInServer
-    /** An Orca note in the run's own conversation, where its result shows. */
+    /** An Agent Loft note in the run's own conversation, where its result shows. */
     noteToRun(sessionId: string, noteId: string, text: string): Promise<unknown>
     /** The bot's words in an event's thread through the run's own cloud conversation, linking no
-     *  chat; null when Orca Cloud is not connected. */
+     *  chat; null when Agent Loft Cloud is not connected. */
     replyInThread(
       conversation: ConversationKey,
       replyId: string,

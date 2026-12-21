@@ -1,4 +1,4 @@
-// One English table for Orca-authored Agent Session History scan copy: main builds the wire `message`, the renderer translates by code.
+// One English table for Loft-authored Agent Session History scan copy: main builds the wire `message`, the renderer translates by code.
 export const AI_VAULT_SCAN_ISSUE_COPY = {
   issuesOmitted: 'Additional scan issues were omitted.',
   sessionMetadataUnreadable: 'Session metadata could not be read this scan.',

@@ -19,7 +19,7 @@ import { saveLoftAutomation } from './automation-loft-save'
 import { botTargetError, saveBotAutomation } from './automation-bot-save'
 import type { AutomationSaveContext } from './automation-save-context'
 
-/** Validates editor input then runs the Orca save transaction. */
+/** Validates editor input then runs the Agent Loft save transaction. */
 export function createAutomationSaveAction(context: AutomationSaveContext) {
   return async function saveAutomation(now = Date.now()): Promise<void> {
     const { store, local, destinationForm, destination } = context

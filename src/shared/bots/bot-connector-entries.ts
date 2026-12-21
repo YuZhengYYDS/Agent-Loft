@@ -88,7 +88,7 @@ export function isBotAppTool(tool: AppTool): boolean {
   return isBotUrlTool(tool) && !COMPOSIO_SESSION_MCP_URL.test(tool.detail)
 }
 
-/** Saved values go through Orca's relay, so neither Orca nor its agent's CLI signs in. */
+/** Saved values go through Agent Loft's relay, so neither Agent Loft nor its agent's CLI signs in. */
 export function botToolAppSignsIn({
   tool,
   app

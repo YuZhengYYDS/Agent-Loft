@@ -8,7 +8,7 @@ import type { ApprovedSetupHashes } from '../../shared/worktree/creation/approve
 import type { WorktreeDefaultTabsLaunch } from '../../shared/worktree/creation/launch-types'
 import { shouldRunSetupForCreate } from './effective-hook-config'
 
-/** Same digest as the renderer's hashOrcaHookScript, so host and prompt hashes compare. */
+/** Same digest as the renderer's hashLoftHookScript, so host and prompt hashes compare. */
 export function hashLoftHookTrustContent(content: string): string {
   return createHash('sha256').update(content.trim()).digest('hex')
 }

@@ -77,7 +77,7 @@ export async function requestMobilePairingOffer(
     connectionMode?: MobilePairingConnectionMode
     localPath?: boolean
     rotate?: boolean
-    // Unset leaves the offer without an expiry, as headless serve/orcad mint today.
+    // Unset leaves the offer without an expiry, as headless serve/loftd mint today.
     offerTtlMs?: number
     createdByDeviceId?: string
   },

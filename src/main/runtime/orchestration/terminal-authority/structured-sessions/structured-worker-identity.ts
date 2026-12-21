@@ -91,7 +91,7 @@ function persistedStructuredWorkerPaneKeyIsValid(
   )
 }
 
-/** The Orca session id a `structured:<sessionId>` incarnation names; null for any other. */
+/** The Agent Loft session id a `structured:<sessionId>` incarnation names; null for any other. */
 export function structuredWorkerLoftSessionIdForIncarnation(
   processIncarnation: string | null | undefined
 ): LoftSessionId | null {

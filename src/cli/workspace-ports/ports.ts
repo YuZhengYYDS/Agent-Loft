@@ -114,7 +114,7 @@ async function resolvePortsTarget(
   if (!options.needsWorktreePath) {
     return { selector, worktreePath: null }
   }
-  // Why refuse: Orca ties listeners only to repo-backed workspaces, and host-wide rows would hand
+  // Why refuse: Agent Loft ties listeners only to repo-backed workspaces, and host-wide rows would hand
   // scripts another workspace's dev server.
   if (isNativeFolderSelector(selector)) {
     throw new RuntimeClientError(

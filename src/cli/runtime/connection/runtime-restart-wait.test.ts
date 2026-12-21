@@ -75,7 +75,7 @@ describe('runtime restart marker', () => {
     const later = new RuntimeRestartWait(dir, { now: () => now, sleep: async () => expect.fail() })
     expect(await later.shouldRetry()).toBe(false)
 
-    // Expired: no restart at all, so the CLI reports Orca not running.
+    // Expired: no restart at all, so the CLI reports Agent Loft not running.
     expect(await readActiveRuntimeRestart(dir, writtenAt + 90_000)).toBeNull()
   })
 })

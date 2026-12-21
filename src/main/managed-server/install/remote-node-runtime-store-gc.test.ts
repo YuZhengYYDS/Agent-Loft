@@ -81,7 +81,7 @@ posixOnly('gcRemoteNodeRuntimeStore (real shell)', () => {
 
   it('removes only unreferenced, unpinned, idle, verified runtimes', async () => {
     runtime('a') // current pin
-    runtime('c') // referenced by an orcad slot marker
+    runtime('c') // referenced by an loftd slot marker
     runtime('d') // referenced by a relay ref file
     runtime('e') // unreferenced: collected
     const running_ = runtime('f') // executing

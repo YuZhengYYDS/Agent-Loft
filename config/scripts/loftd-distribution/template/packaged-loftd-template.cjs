@@ -37,7 +37,7 @@ const loftdTemplateNodeModulesExtraResource = {
 // Exclude whole tree from automatic codesign (ELF/PE); afterPack signs darwin files and reseals their hashes before app signing.
 const loftdTemplateMacSignIgnore = ['/loftd-template/']
 
-/** Only the orcad server binary gets the app entitlements; template helpers sign with defaults. */
+/** Only the loftd server binary gets the app entitlements; template helpers sign with defaults. */
 function loftdTemplateMacEntitlements(binaryPath, appEntitlementsPath) {
   return basename(binaryPath) === 'orcad' ? appEntitlementsPath : undefined
 }

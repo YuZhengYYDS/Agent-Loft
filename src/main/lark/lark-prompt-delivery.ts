@@ -24,7 +24,7 @@ export async function postLarkPromptCard(
   if (prompt.kind === 'unsupported') {
     return null
   }
-  // Outside a DM an Orca-raised prompt shows neither its text nor its option labels.
+  // Outside a DM an Loft-raised prompt shows neither its text nor its option labels.
   if (prompt.raisedBy === 'orca' && target.isGroup) {
     await deliverLarkMessage(
       client,

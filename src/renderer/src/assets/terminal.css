@@ -23,7 +23,7 @@
 
 /* Divider (pre-E′ look): a line between split terminal panes, drawn by ::after so that setting
    `background` on the element never hides it. Settings own the color (--loft-terminal-divider-color, set on
-   the terminal container) and thickness (--orca-terminal-divider-thickness, set on the pane root); the values
+   the terminal container) and thickness (--loft-terminal-divider-thickness, set on the pane root); the values
    here are the defaults. ::before is an invisible grab area reaching into one
    neighbor: right of a vertical line (the left pane's scrollbar is on its right edge) and above a
    horizontal line (the lower pane's drag handle is on its top edge). */

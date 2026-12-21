@@ -6,7 +6,7 @@ import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 export type WslGuestIdentity = {
   /** `<boot_id>:<pid 1 start ticks>`; a distro restart (or a VM restart) changes it. */
   distroInstance: string
-  /** orcad's `<pid>:<start ticks>`; null when no pid was asked for or the process is gone. */
+  /** loftd's `<pid>:<start ticks>`; null when no pid was asked for or the process is gone. */
   orcad: string | null
 }
 
@@ -68,7 +68,7 @@ export function parseWslGuestIdentity(output: string): WslGuestIdentity | null {
   }
 }
 
-/** The asked-for PID's identity in the form orcad's instance lock records; null when it is gone. */
+/** The asked-for PID's identity in the form loftd's instance lock records; null when it is gone. */
 export function wslGuestLoftdIncarnation(
   identity: WslGuestIdentity
 ): LoftdProcessIncarnation | null {

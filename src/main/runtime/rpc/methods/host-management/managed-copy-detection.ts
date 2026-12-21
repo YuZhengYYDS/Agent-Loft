@@ -1,4 +1,4 @@
-// Which of Orca's copies of agent CLIs are installed, for agent detection.
+// Which of Agent Loft's copies of agent CLIs are installed, for agent detection.
 
 import {
   installedManagedAgentCommand,
@@ -24,7 +24,7 @@ function rememberedManagedAgents(): ManagedAgentCliId[] {
 }
 
 /** An installed copy is an installed agent to menus and Settings. Until launch reclaim has read
- *  Orca's releases, detection looks for them itself, so no reader waits for that read. */
+ *  Agent Loft's releases, detection looks for them itself, so no reader waits for that read. */
 export function provideManagedAgentDetection(): void {
   if (process.platform === 'win32') {
     provideWindowsCodexAppRegistryReader({
@@ -64,7 +64,7 @@ export function provideManagedAgentDetection(): void {
   })
 }
 
-/** Launch reclaim has read Orca's releases: detection answers from them from now on, and a copy the
+/** Launch reclaim has read Agent Loft's releases: detection answers from them from now on, and a copy the
  *  disk check counted that the read found unusable (damaged, another platform's) is announced. */
 export function noteManagedReleasesRead(): void {
   noteLaunchReleasesRecorded()

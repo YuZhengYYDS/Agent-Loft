@@ -80,7 +80,7 @@ function describeItem(id: number, item: Electron.DownloadItem, extensionId: stri
   }
 }
 
-/** Why a tab: Orca's download UI belongs to a page, so a worker's download lands on the active tab. */
+/** Why a tab: Agent Loft's download UI belongs to a page, so a worker's download lands on the active tab. */
 function downloadOwner(caller: BrowserExtensionCaller): Electron.WebContents {
   const own = caller.webContents
   if (own && !own.isDestroyed() && browserManager.getTabIdForWebContentsId(own.id)) {
@@ -136,7 +136,7 @@ function track(caller: BrowserExtensionCaller, id: number, item: Electron.Downlo
   })
 }
 
-/** Chrome's rule: relative to Downloads, no back-references. Orca keeps only the last segment. */
+/** Chrome's rule: relative to Downloads, no back-references. Agent Loft keeps only the last segment. */
 function requestedFilename(raw: string | undefined): string | undefined {
   if (raw === undefined) {
     return undefined
@@ -216,7 +216,9 @@ async function download(
   const saveAs = options.saveAs === true
   // Why only without saveAs: the save dialog asks before replacing a file itself.
   if (!saveAs && options.conflictAction !== undefined && options.conflictAction !== 'uniquify') {
-    throw new BrowserExtensionApiError('Agent Loft saves downloads only with conflictAction "uniquify"')
+    throw new BrowserExtensionApiError(
+      'Agent Loft saves downloads only with conflictAction "uniquify"'
+    )
   }
   const filename = requestedFilename(options.filename)
   const url = resolveDownloadUrl(caller, options.url)

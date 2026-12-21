@@ -392,7 +392,7 @@ describe('local project window move-in and move-back parked state preservation',
       resolveWorkspaceIdentity: (key: string) => workspaceIdentityOf(LOCAL_EXECUTION_HOST_ID, key),
       closeTerminalSurfaceFromRenderer: vi.fn(async () => {})
     }
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test double supplies only the OrcaRuntimeService fields read by registerSessionHandlers.
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test double supplies only the LoftRuntimeService fields read by registerSessionHandlers.
     registerSessionHandlers(store, runtime as unknown as LoftRuntimeService)
 
     // 1. Pop out repo-002 into a project window.
@@ -781,7 +781,7 @@ describe('local project window move-in and move-back parked state preservation',
       resolveWorkspaceIdentity: (key: string) => workspaceIdentityOf(runtimeHost, key),
       closeTerminalSurfaceFromRenderer: vi.fn(async () => {})
     }
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test double supplies only the OrcaRuntimeService fields read by registerSessionHandlers.
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test double supplies only the LoftRuntimeService fields read by registerSessionHandlers.
     registerSessionHandlers(store, runtime as unknown as LoftRuntimeService)
 
     const claimed = await ownership.claim(

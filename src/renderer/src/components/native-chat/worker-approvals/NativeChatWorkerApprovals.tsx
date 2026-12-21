@@ -355,7 +355,7 @@ function useSecondClock(active: boolean): number {
   return now
 }
 
-/** The chat's address its workers report to, when it can coordinate: an Orca session on its host. */
+/** The chat's address its workers report to, when it can coordinate: an Agent Loft session on its host. */
 export function nativeChatWorkerApprovalParty(pane: { sessionId: string }): string | null {
   return isLoftSessionId(pane.sessionId) ? formatLoftSessionAddress(pane.sessionId) : null
 }

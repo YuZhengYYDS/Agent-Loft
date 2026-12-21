@@ -141,7 +141,7 @@ export abstract class LoftRuntimeWithRepositoryCommands extends LoftRuntimeWithF
     ...args: Parameters<RuntimeWorkspaceCatalog['resolveExplicitWorktreeIdScoped']>
   ): ReturnType<RuntimeWorkspaceCatalog['resolveExplicitWorktreeIdScoped']>
 
-  /** Set only on a renderer-less host (orcad), whose served PR reads must fill its own cache. */
+  /** Set only on a renderer-less host (loftd), whose served PR reads must fill its own cache. */
   hostPRCache: HostPRCache | null = null
 
   /** Rows PR cache backfill reads; targeted calls resolve only the requested repos so slow unrelated repos cannot stall them. */

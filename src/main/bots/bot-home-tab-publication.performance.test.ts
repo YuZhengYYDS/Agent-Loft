@@ -88,7 +88,7 @@ function makeFleetHeadlessRig(workspaceCount: number) {
     getRepo: () => undefined,
     getRepos: () => []
   }
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal profile store stub for headless OrcaRuntimeService perf contract.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal profile store stub for headless LoftRuntimeService perf contract.
   const runtime = new LoftRuntimeService(storeStub as never)
   Object.defineProperty(runtime, 'bots', {
     value: {

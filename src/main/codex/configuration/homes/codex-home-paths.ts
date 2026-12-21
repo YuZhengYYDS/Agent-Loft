@@ -57,7 +57,7 @@ export function getLoftManagedCodexHomePath(): string {
   return managedHomePath
 }
 
-/** Config files an Orca-launched local Codex reads trust from, in the hook installer's lock order. */
+/** Config files an Loft-launched local Codex reads trust from, in the hook installer's lock order. */
 export function getLocalCodexTrustConfigFiles(
   agentHome: string,
   launchCodexHome?: string | null
@@ -209,7 +209,7 @@ function linkSystemCodexResource(
   }
 }
 
-// `codex login` installs its regenerable skills/.system into a new home before Orca links the user's skills.
+// `codex login` installs its regenerable skills/.system into a new home before Agent Loft links the user's skills.
 function holdsOnlyCodexSystemSkills(skillsPath: string): boolean {
   const listing = observe(() => readdirSync(skillsPath, { withFileTypes: true }))
   if (listing.kind !== 'present' || listing.value.length !== 1) {

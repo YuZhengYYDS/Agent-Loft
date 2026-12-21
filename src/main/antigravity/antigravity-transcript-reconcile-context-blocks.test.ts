@@ -64,7 +64,7 @@ const replyLine = (stepIndex: number, text: string) =>
     content: text
   })
 
-/** The `<USER_REQUEST>` agy 1.5.25 writes for Orca's prompt: its text blocks joined with nothing
+/** The `<USER_REQUEST>` agy 1.5.25 writes for Agent Loft's prompt: its text blocks joined with nothing
  *  between them, images and U+200B dropped (observed over `agy acp`). */
 async function agyRecordedRequest(
   journal: Journal,
@@ -151,7 +151,7 @@ async function seedRoomTurns(harness: Harness, sessionId: string) {
     source?: { kind: string }
     context: string
   }[] = [
-    // Agent mail gets Orca's context as its own leading block.
+    // Agent mail gets Agent Loft's context as its own leading block.
     {
       own: {
         kind: 'message',
@@ -259,7 +259,7 @@ it('preserves pre-#60026 glued Agent Loft context turns, strips prefixes on impo
   expect(opened.journal.cursor()).toEqual(cursorBefore)
   expect(userItemIds(await harness.readItems(opened.journal))).toEqual(['loft:op-1', 'loft:op-2'])
 
-  // An actual edit after an Orca block rewinds only that turn and strips the prefix on import.
+  // An actual edit after an Agent Loft block rewinds only that turn and strips the prefix on import.
   const edited = [
     userLine(0, `${idle}${batched}`),
     replyLine(1, 'Reviewed.'),

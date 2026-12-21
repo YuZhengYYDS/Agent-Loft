@@ -1,4 +1,4 @@
-// Launch the real CLI so runtime selection exercises its orcad default and Electron override/fallback.
+// Launch the real CLI so runtime selection exercises its loftd default and Electron override/fallback.
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { spawnProcess } from '@agent-loft/process-host'
@@ -130,7 +130,7 @@ export async function startCliServe(
       '127.0.0.1'
     ],
     env: { ...profile.env, ...extraEnv },
-    // A first run may fetch and verify the pinned Node before orcad starts.
+    // A first run may fetch and verify the pinned Node before loftd starts.
     timeoutMs: 240_000,
     parseReady: parseReadiness
   }).catch(async (error: unknown) => {
@@ -150,7 +150,7 @@ export async function startCliServe(
   }
 }
 
-/** orcad prints its readiness on one line; Electron `--serve-json` pretty-prints it. */
+/** loftd prints its readiness on one line; Electron `--serve-json` pretty-prints it. */
 function parseReadiness(stdout: string): Record<string, unknown> | null {
   const start = stdout.indexOf('{')
   for (

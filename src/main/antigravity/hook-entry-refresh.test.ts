@@ -543,7 +543,7 @@ describe('Antigravity startup hook refresh', () => {
 
   it('ignores user hooks with custom args, skips null array entries on refresh, and follows raw key order for repeated mixed-case Command/Timeout', async () => {
     const service = new AntigravityHookService()
-    // 1. Nested user hook with stale Orca launcher path + custom args must NOT be treated as managed.
+    // 1. Nested user hook with stale Agent Loft launcher path + custom args must NOT be treated as managed.
     seed(
       `{"agent-loft-status":{"PreToolUse":[{"matcher":"*","hooks":[{"type":"command","command":${JSON.stringify(oldCommand)},"args":["--custom"]}]}]}}\n`
     )
@@ -762,7 +762,7 @@ describe('Antigravity startup hook refresh', () => {
         })}\n`
       )
 
-      // Startup refresh repairs orphaned bare and ReadToEnd PowerShell Orca entries even when
+      // Startup refresh repairs orphaned bare and ReadToEnd PowerShell Agent Loft entries even when
       // ~/.orca/agent-hooks is absent, without resolving the runtime path or touching non-.orca paths.
       await service.refreshManagedScripts()
       expect(runtimeProvider).not.toHaveBeenCalled()

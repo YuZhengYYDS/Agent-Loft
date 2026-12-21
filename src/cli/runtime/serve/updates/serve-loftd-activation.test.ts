@@ -645,7 +645,7 @@ describe.skipIf(process.platform === 'win32')('foreground update candidate', () 
       })
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the stop helper reads only exit state, kill and the exit event.
       const stopped = stopServeChildAndWait(child as unknown as ChildProcess)
-      // orcad's own deadline is 15s; a flush that takes 14.9s is a valid shutdown.
+      // loftd's own deadline is 15s; a flush that takes 14.9s is a valid shutdown.
       // A failed signal reports `error` on a live child; that must not end the wait or the escalation.
       child.on('error', () => {})
       child.emit('error', new Error('kill EPERM'))

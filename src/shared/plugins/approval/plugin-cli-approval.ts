@@ -70,7 +70,7 @@ export type PluginApprovalGrants = {
   executionDescription: string
   capabilities: { kind: string; description: string }[]
   contributions: PluginContributionSummaryItem[]
-  /** Commands that run in place of Orca's own actions; absent when there are none. */
+  /** Commands that run in place of Agent Loft's own actions; absent when there are none. */
   replacements?: { command: string; action: string }[]
 }
 

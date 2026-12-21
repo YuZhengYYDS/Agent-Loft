@@ -65,18 +65,23 @@ export function useHelpMenuController(
   const mountedRef = useMountedRef()
 
   // Owned here, not by the menu items: selecting Restart closes the menu and unmounts the items,
-  // so a failure handled there would never clear isRestartingOrca or show the error.
+  // so a failure handled there would never clear isRestartingLoft or show the error.
   const handleRestartLoft = (): void => {
     if (isRestartingLoft) {
       return
     }
     setIsRestartingLoft(true)
-    toast.info(t('auto.components.sidebar.SidebarSettingsHelpMenu.5161eef55d', 'Restarting Agent Loft…'))
+    toast.info(
+      t('auto.components.sidebar.SidebarSettingsHelpMenu.5161eef55d', 'Restarting Agent Loft…')
+    )
     void window.api.app.restart().catch((error) => {
       if (mountedRef.current) {
         setIsRestartingLoft(false)
         toast.error(
-          t('auto.components.sidebar.SidebarSettingsHelpMenu.4e8f5710d3', "Couldn't restart Agent Loft."),
+          t(
+            'auto.components.sidebar.SidebarSettingsHelpMenu.4e8f5710d3',
+            "Couldn't restart Agent Loft."
+          ),
           { description: readIpcErrorDetail(error) }
         )
       }

@@ -49,7 +49,7 @@ export function resolveWslHookRelayBundle(): WslHookRelayBundle | null {
   return null
 }
 
-// Versioned directories keep parallel Orca builds from overwriting each other.
+// Versioned directories keep parallel Agent Loft builds from overwriting each other.
 function guestRelayDirExpr(version: string): string {
   return `$HOME/${WSL_HOOK_RELAY_DIR}/${version}`
 }
@@ -57,7 +57,7 @@ function guestRelayDirExpr(version: string): string {
 /** Probe candidate Node versions: noninteractive sh may miss a newer nvm installation. */
 export function buildGuestLaunchScript(version: string): string {
   const dir = guestRelayDirExpr(version)
-  // A WSL host distro may have no system node; fall back to orcad's pinned Node or standalone Bun binary.
+  // A WSL host distro may have no system node; fall back to loftd's pinned Node or standalone Bun binary.
   const [loftdRuntime, loftdMachineRuntimes] = loftdPosixNodeRuntimeGlobs()
   const [standaloneSlots, machineStandaloneSlots] = loftdPosixStandaloneBinaryGlobs()
   return [

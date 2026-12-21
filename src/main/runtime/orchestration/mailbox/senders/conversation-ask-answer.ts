@@ -36,7 +36,7 @@ const sameSession = (a: string, b: string): boolean =>
     isLoftSessionId(b) &&
     canonicalLoftSessionId(a) === canonicalLoftSessionId(b))
 
-/** Whether Orca's item mail carries the owner's answer to a question the reading chat asked; item
+/** Whether Agent Loft's item mail carries the owner's answer to a question the reading chat asked; item
  *  mail answers no request, so this is its whole check. */
 function answersItemAsk(payloadText: string | null, readerSessionId: string): boolean {
   if (!payloadText) {

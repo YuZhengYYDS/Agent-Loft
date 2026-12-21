@@ -71,7 +71,7 @@ export async function listenLoftdStdioBridge(
     pipeSocketThroughBridge(socket, channel, mode)
   }
 
-  // Why noDelay: bridged orcad RPC carries keystroke echo; Nagle would hold small writes behind an unacked segment.
+  // Why noDelay: bridged loftd RPC carries keystroke echo; Nagle would hold small writes behind an unacked segment.
   const server = createServer({ noDelay: true }, (socket) => {
     sockets.add(socket)
     socket.on('error', () => socket.destroy())

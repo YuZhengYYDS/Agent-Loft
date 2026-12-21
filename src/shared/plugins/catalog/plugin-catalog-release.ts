@@ -72,7 +72,7 @@ export const pluginCatalogReleaseSchema = z
       .regex(/^\d+\.\d+\.\d+$/, 'must be an x.y.z version')
       .meta(
         pluginFieldDoc(
-          'The manifest\'s `engines["agent-loft"]` without `>=`. Older Agent Loft lists the plugin but will not install it.',
+          'The manifest\'s `engines["agent-loft"]` without `>=` (1.7.x `minimumOrca` is still accepted on read). Older Agent Loft lists the plugin but will not install it.',
           NEXT,
           [NEXT]
         )

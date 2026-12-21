@@ -82,7 +82,7 @@ function unnamedHostAccessNotice(access: UsageCredentialAccess, t: Translate): s
   return null
 }
 
-/** A remote host's saved key it cannot use: sealed by its other Orca app, or just unreadable. */
+/** A remote host's saved key it cannot use: sealed by its other Agent Loft app, or just unreadable. */
 export function usageCredentialUnreadableNotice(
   host: UsageCredentialHost,
   unreadable: 'sealed-elsewhere' | 'unreadable' | undefined,

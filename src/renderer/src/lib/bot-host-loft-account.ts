@@ -1,5 +1,5 @@
-// Each bot host's own Orca sign-in as that host reports it (`loftAccount.*`), and the one
-// "Sign <server> in to Orca" per host: the host starts an approve-in-browser sign-in, this window
+// Each bot host's own Agent Loft sign-in as that host reports it (`loftAccount.*`), and the one
+// "Sign <server> in to Agent Loft" per host: the host starts an approve-in-browser sign-in, this window
 // opens its page where that host's own pages open, and the host finishes on its own.
 import { useEffect, useSyncExternalStore } from 'react'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
@@ -78,7 +78,7 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener)
 }
 
-/** Reads the host's sign-in again; an older Orca without `loftAccount.status` reads as unknown. */
+/** Reads the host's sign-in again; an older Agent Loft without `loftAccount.status` reads as unknown. */
 export function refreshBotHostLoftAccount(
   hostId: ExecutionHostId,
   { fresh = false, signal }: { fresh?: boolean; signal?: AbortSignal } = {}
@@ -146,7 +146,7 @@ onBotHostCameBack((hostId) => {
 
 const noSubscribe = (): (() => void) => () => {}
 
-/** The host's Orca sign-in, read when shown and again when its bots change (a sign-in change re-lists them).
+/** The host's Agent Loft sign-in, read when shown and again when its bots change (a sign-in change re-lists them).
  *  `read` false: none is read or followed, and it is null. */
 export function useBotHostLoftAccount(
   hostId: ExecutionHostId,
@@ -177,7 +177,7 @@ export function useBotHostLoftAccountSettled(hostId: ExecutionHostId): boolean {
   return useSyncExternalStore(subscribe, () => hosts.get(hostId)?.settled ?? false)
 }
 
-/** Whether the host runs as this window's own Orca account; this app's own bots always do. */
+/** Whether the host runs as this window's own Agent Loft account; this app's own bots always do. */
 export function useBotHostOnOwnAccount(hostId: ExecutionHostId): boolean {
   const account = useBotHostLoftAccount(hostId)
   const ownEmail = useAppStoreKey(
@@ -221,7 +221,7 @@ export async function readSharedBotHostAccount(
     : null
 }
 
-/** The last read of several hosts' sign-ins, in order; each host's own `useBotHostOrcaAccount` reads it. */
+/** The last read of several hosts' sign-ins, in order; each host's own `useBotHostLoftAccount` reads it. */
 export function useBotHostLoftAccounts(
   hostIds: readonly ExecutionHostId[]
 ): (LoftAccountServerStatus | null)[] {
@@ -239,7 +239,7 @@ function setSignIn(hostId: ExecutionHostId, view: BotHostSignInView): void {
 }
 
 /**
- * "Sign <server> in to Orca" / "Sign <server> in again": any account; Orca Cloud's page warns
+ * "Sign <server> in to Agent Loft" / "Sign <server> in again": any account; Agent Loft Cloud's page warns
  * before it moves the host to another one. `bot` lends its workspace for the host's page.
  * A host that is still signed in locally is re-authenticated with switch. A plain start is
  * refused while one is signed in.

@@ -21,7 +21,7 @@ export function installLoftdUsageService(
   userDataPath: string,
   registerCleanup: (cleanup: BackendServiceCleanup) => void
 ): LoftdUsageClients {
-  // Built now so worktrees removed before the first usage read stay in the Orca scope.
+  // Built now so worktrees removed before the first usage read stay in the Agent Loft scope.
   const worktrees = new UsageWorktreeHistory(
     store,
     join(userDataPath, 'agent-loft-usage-worktree-history.json')

@@ -119,7 +119,7 @@ export const firstUseNotice = defineFixture({
   interact: toastMounted
 })
 
-/** Hosts Orca created itself keep their setting; only Stop is offered. */
+/** Hosts Agent Loft created itself keep their setting; only Stop is offered. */
 export const firstUseNoticeLoftOwnedHost = defineFixture({
   width: 520,
   render: () => <Notice canDisallow={false} />,

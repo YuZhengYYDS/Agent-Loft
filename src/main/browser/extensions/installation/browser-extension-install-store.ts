@@ -36,7 +36,7 @@ const installedExtensionSchema = lazyZodSchema(() =>
 /**
  * The installed list, shared by every local browser profile. Store installs live under
  * `<root>/<id>/<version>/`; unpacked extensions are referenced where the user keeps them and
- * loaded from Orca's copy under `<root>/unpacked/`.
+ * loaded from Agent Loft's copy under `<root>/unpacked/`.
  */
 type LoadedInstallList = {
   entries: Map<string, InstalledBrowserExtension>
@@ -69,7 +69,7 @@ export class BrowserExtensionInstallStore {
     return join(this.rootDirectory, extensionId, version)
   }
 
-  /** Orca's copy of an unpacked folder, stable per folder so its id survives restarts. */
+  /** Agent Loft's copy of an unpacked folder, stable per folder so its id survives restarts. */
   unpackedCopyDirectory(sourceDirectory: string): string {
     const digest = createHash('sha256').update(resolve(sourceDirectory)).digest('hex')
     return join(this.rootDirectory, 'unpacked', digest.slice(0, 32))
@@ -95,7 +95,7 @@ export class BrowserExtensionInstallStore {
     return this.loadForWrite().get(extensionId) ?? null
   }
 
-  /** Monotonic uninstall markers survive reinstall and are shared by every Orca profile. */
+  /** Monotonic uninstall markers survive reinstall and are shared by every Agent Loft profile. */
   removalGenerations(): ReadonlyMap<string, number> {
     return new Map(this.loadRemovals())
   }
@@ -145,7 +145,7 @@ export class BrowserExtensionInstallStore {
     return installed
   }
 
-  /** Forgets the extension and deletes the folders Orca owns (never the user's unpacked folder). */
+  /** Forgets the extension and deletes the folders Agent Loft owns (never the user's unpacked folder). */
   async remove(extensionId: string): Promise<InstalledBrowserExtension | null> {
     const entries = new Map(this.loadForWrite())
     const existing = entries.get(extensionId)

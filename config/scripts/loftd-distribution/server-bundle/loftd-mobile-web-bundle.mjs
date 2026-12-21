@@ -14,7 +14,7 @@ const { assertNoDarkOutputOfOffSwitches } = createRequire(import.meta.url)(
   '../../../dark-build-switches.cjs'
 )
 
-// Require a fresh built page as beforePack does: an orcad package without it cannot serve phones.
+// Require a fresh built page as beforePack does: an loftd package without it cannot serve phones.
 export function stageLoftdMobileWebBundle(outputDir, bundleDir = MOBILE_WEB_BUNDLE_DIR) {
   // The release template refuses the variable itself.
   assertNoDarkOutputOfOffSwitches([bundleDir])

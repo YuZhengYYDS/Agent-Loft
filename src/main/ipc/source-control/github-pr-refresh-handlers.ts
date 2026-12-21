@@ -45,7 +45,7 @@ export function registerGitHubPRRefreshHandlers(
 ): void {
   // The windows these handlers serve are the renderers the coordinator reports to.
   setPRRefreshRendererPort(rendererPort)
-  // Only the desktop drives the coordinator; serve and orcad have no publisher, so phones keep polling there.
+  // Only the desktop drives the coordinator; serve and loftd have no publisher, so phones keep polling there.
   addPRRefreshOutcomeObserver(
     pullRequestChangeObserver((change) => runtime.notifyPullRequestChangedForRemoteClients(change))
   )

@@ -1,4 +1,4 @@
-// Drive built Electron/orcad server through public pairing/RPC, create terminal and require real command output, then shutdown; --browser also checks provider actions.
+// Drive built Electron/loftd server through public pairing/RPC, create terminal and require real command output, then shutdown; --browser also checks provider actions.
 // Boot/port/host.platform can pass with dead PTYs when renderer fallback times out; both targets must satisfy the same end-to-end contract.
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -33,7 +33,7 @@ function fail(message) {
   process.exitCode = 1
 }
 
-// Use packaged Node/CLI for orcad and checkout desktop CLI for Electron.
+// Use packaged Node/CLI for loftd and checkout desktop CLI for Electron.
 export function resolveCli(target, root = projectDir) {
   if (target === 'orcad') {
     const directory = join(root, 'out', 'orcad')

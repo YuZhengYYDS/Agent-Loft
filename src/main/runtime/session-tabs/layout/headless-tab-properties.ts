@@ -54,7 +54,7 @@ export abstract class RuntimeHeadlessTabProperties extends LoftRuntimeWithHeadle
     const hostTabId = snapshot
       ? (this.resolveMobileSessionHostTabId(snapshot, args.tabId) ?? args.tabId)
       : args.tabId
-    // Every client, CLI and older Orca reaches this; Home stays pinned and side chats never pin.
+    // Every client, CLI and older Agent Loft reaches this; Home stays pinned and side chats never pin.
     const pinRefusal = botHomePinRefusal(
       snapshot,
       tabListHomeSessionId(this.store, worktreeId),

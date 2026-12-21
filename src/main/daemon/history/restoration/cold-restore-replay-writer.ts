@@ -2,7 +2,7 @@ import type { HeadlessEmulator } from '../../emulation/headless-emulator'
 
 const REPLAY_CHARS_PER_TURN = 64 * 1024
 const REPLAY_OPERATIONS_PER_TURN = 1024
-// A resize reflows the whole scrollback (milliseconds each), so counts alone held orcad's loop for seconds (#62441).
+// A resize reflows the whole scrollback (milliseconds each), so counts alone held loftd's loop for seconds (#62441).
 const REPLAY_BUSY_MS_PER_TURN = 16
 const SLOW_REPLAY_REPORT_MS = 1_000
 

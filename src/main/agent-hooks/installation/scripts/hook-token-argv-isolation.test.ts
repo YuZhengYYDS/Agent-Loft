@@ -296,7 +296,7 @@ describe('agent hook token auth and argv isolation', () => {
         }
       }
 
-      // Stale endpoint.curl (e.g. rollback/older Orca) and stale pane-<id>.curl must be ignored/refreshed, never sending stale credentials.
+      // Stale endpoint.curl (e.g. rollback/older Agent Loft) and stale pane-<id>.curl must be ignored/refreshed, never sending stale credentials.
       const metaDir = join(endpointDir, 'hook-metadata')
       const paneCurlPath = join(metaDir, `pane-${PANE_KEY.replace(/[:/]/g, '_')}.curl`)
       const staleMetaB64 = Buffer.from(

@@ -75,7 +75,10 @@ export function computerUseErrorRecoveryData(
         'Use a semantic alternative such as `set-value` or `click`, or install the missing desktop dependency if the error names one.'
       )
     case 'permission_denied':
-      if (message?.includes('computer-use agent peer') || message?.includes('computer-use agent token')) {
+      if (
+        message?.includes('computer-use agent peer') ||
+        message?.includes('computer-use agent token')
+      ) {
         return recoverWith(
           'Stop. Agent authentication failed. Check that the running app and sidecar belong to the same signed installation. Do not reset privacy grants.'
         )
@@ -161,7 +164,7 @@ export function computerUseErrorRecoveryData(
         'If the message mentions the payload cap, target a smaller/current window or use `--no-screenshot`.'
       )
     case 'accessibility_error':
-      // Why: an Orca server installed before it bundled computer use reports only this exit (#31777).
+      // Why: an Agent Loft server installed before it bundled computer use reports only this exit (#31777).
       if (message?.startsWith('computer sidecar exited with code')) {
         return recoverWith(
           'If this targets an Agent Loft server (`agent-loft serve`, SSH or WSL), its install may not include computer use: update or reprovision the server, then retry.',

@@ -614,7 +614,7 @@ describe('TelegramBridge', () => {
     })
     bridge.startWatching()
 
-    // Group prompt raised by Orca masks sensitive tool/summary details.
+    // Group prompt raised by Agent Loft masks sensitive tool/summary details.
     watchListener!({
       kind: 'prompt',
       conversation: { source: 'telegram', externalId: 'telegram:100001001:-100500:chain:1' },

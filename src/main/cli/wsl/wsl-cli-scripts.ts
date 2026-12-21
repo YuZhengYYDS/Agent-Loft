@@ -103,7 +103,7 @@ exec "$AGENT_LOFT_POWERSHELL" -NoProfile -ExecutionPolicy Bypass -File "$AGENT_L
 `
 }
 
-/** `app` pins the bridge to one Orca instance; the guest-registered bridge omits it. */
+/** `app` pins the bridge to one Agent Loft instance; the guest-registered bridge omits it. */
 export function buildWslBridgeScript(app?: {
   userDataPath: string
   cliEntryPath?: string
@@ -256,7 +256,7 @@ export function buildSafeReplaceGuard(path: string, managedMarker: string): stri
 
 export function buildRegistrationLockPrelude(commandPath: string): string {
   const lockDir = getPosixDirname(getBridgePathFromCommandPath(commandPath))
-  // flock serializes separate Orca installs; the per-distro queue covers only this process.
+  // flock serializes separate Agent Loft installs; the per-distro queue covers only this process.
   return [
     `if command -v flock >/dev/null 2>&1 && mkdir -p ${quotePosixShellDoubleQuotedApostrophe(lockDir)} 2>/dev/null; then`,
     `  exec 9>${quotePosixShellDoubleQuotedApostrophe(`${lockDir}/${LEGACY_WSL_CLI_LOCK_FILE}`)}`,

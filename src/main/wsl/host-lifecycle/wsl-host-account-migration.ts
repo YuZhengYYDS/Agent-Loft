@@ -44,7 +44,7 @@ export function accountHoldingKey(output: string, publicKeyB64: string): string 
 
 export type WslPairedAccount = { linuxUser: string; offer: PairingOffer }
 
-/** Reads only: the account whose orcad holds the saved pairing's key, or null. */
+/** Reads only: the account whose loftd holds the saved pairing's key, or null. */
 export async function findPairedWslAccount(
   userDataPath: string,
   record: WslHostDeploymentRecord,

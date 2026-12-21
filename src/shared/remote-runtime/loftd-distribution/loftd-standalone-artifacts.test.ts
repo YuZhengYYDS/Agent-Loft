@@ -24,7 +24,7 @@ function rootWorkerEntries(filenames: string[]): string[] {
 // which no build emits; the bundles emit computer-sidecar.js).
 it('standalone slots ship exactly the Node slots’ worker entries', () => {
   const nodeWorkers = rootWorkerEntries(loftdTemplateCommonFilenames([])).filter(
-    // The compiled orcad binary replaces the launcher and server bundles.
+    // The compiled loftd binary replaces the launcher and server bundles.
     (name) => name !== LOFTD_LAUNCHER_FILENAME && name !== LOFTD_SERVER_ENTRY_FILENAME
   )
   expect(rootWorkerEntries(loftdStandaloneTemplateCommonFilenames([]))).toEqual(nodeWorkers)

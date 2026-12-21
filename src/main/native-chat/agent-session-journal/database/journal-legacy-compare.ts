@@ -133,7 +133,7 @@ function heldCards(db: Database.Database, id: string): Set<string> {
   )
 }
 
-/** A message the older Orca queued and never sent has no item, only its card. Its ids convert to 1.8.0 names. */
+/** A message the older Agent Loft queued and never sent has no item, only its card. Its ids convert to 1.8.0 names. */
 function heldEveryItem(
   held: { items: Map<string, number>; cards: Set<string> },
   pages: Iterable<JournalDomainImportPage>
@@ -158,7 +158,7 @@ function heldEveryItem(
 }
 
 /**
- * A forgotten chat takes the revision its compare or copy waited on, so an older Orca's unchanged
+ * A forgotten chat takes the revision its compare or copy waited on, so an older Agent Loft's unchanged
  * copy never brings it back; a forgotten copy drops its mapping, so no key outlives it.
  */
 export function absorbForgottenJournalLegacyChat(db: Database.Database, sessionId: string): void {

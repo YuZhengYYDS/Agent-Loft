@@ -27,7 +27,7 @@ import {
 const root = resolve(import.meta.dirname, '../../../..')
 const target = currentTarget()
 const artifact = process.argv.includes('--artifact')
-// Lanes that provide the pinned Bun and the last Bun orcad slot (design D7 upgrade and rollback).
+// Lanes that provide the pinned Bun and the last Bun loftd slot (design D7 upgrade and rollback).
 const crossRuntime = process.argv.includes('--cross-runtime')
 const testArgs = process.argv
   .slice(2)
@@ -100,7 +100,7 @@ function defaultTestArgs() {
     .sort()
 }
 
-/** The server's own CLI must plan an install of Orca's bundled skills, offline and npx-free. */
+/** The server's own CLI must plan an install of Agent Loft's bundled skills, offline and npx-free. */
 function assertBundledCliPlansSkillInstall() {
   // Why the real path: the planner reports real paths, and macOS tmpdir is a /var symlink.
   const home = realpathSync(mkdtempSync(join(tmpdir(), 'loftd-skills-home-')))

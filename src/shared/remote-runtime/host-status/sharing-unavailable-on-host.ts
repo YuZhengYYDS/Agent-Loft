@@ -1,4 +1,4 @@
-// Only the signed-in desktop app registers Orca cloud services; headless hosts refuse them by name (#33593).
+// Only the signed-in desktop app registers Agent Loft cloud services; headless hosts refuse them by name (#33593).
 export const SHARING_UNAVAILABLE_ON_HOST_CODE = 'sharing_unavailable_on_host' as const
 
 export const SHARING_UNAVAILABLE_ON_HOST_MESSAGE =

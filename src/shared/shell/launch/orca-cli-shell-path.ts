@@ -1,4 +1,4 @@
-// Login profiles can rebuild PATH; re-add Orca's CLI first and Orca's own agent copies last.
+// Login profiles can rebuild PATH; re-add Agent Loft's CLI first and Agent Loft's own agent copies last.
 export const LOFT_CLI_POSIX_PATH_RESTORE = `if [ -n "\${AGENT_LOFT_CLI_BIN_DIR:-}" ]; then
   case "\${PATH:-}" in
     "$AGENT_LOFT_CLI_BIN_DIR"|"$AGENT_LOFT_CLI_BIN_DIR":*) ;;

@@ -107,7 +107,7 @@ export function approvalsAtLoftEntries(
   )
 }
 
-// Positional keys may hold removed user hooks' approvals; only recognize known Orca hashes.
+// Positional keys may hold removed user hooks' approvals; only recognize known Agent Loft hashes.
 export function readKnownLoftHashes(home: CodexHookHome, command: string): CodexHookHashes[] {
   return [
     computeLoftCodexHookHashes(command),

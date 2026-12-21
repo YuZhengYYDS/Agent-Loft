@@ -142,7 +142,7 @@ export type WindowOwnershipPersistencePort = {
   clearWindowPayload(windowKey: string): void
 }
 
-/** Catalog and membership facts supplied by OrcaRuntimeService. */
+/** Catalog and membership facts supplied by LoftRuntimeService. */
 export type WindowOwnershipCatalogPort = {
   getMembershipInput(): ProjectMembershipInput
   getRestoreCatalogSnapshot(): RestoreCatalogSnapshot

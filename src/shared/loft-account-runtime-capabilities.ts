@@ -1,4 +1,4 @@
-// Host-advertised: loftAccount.* lets a client sign this host's Orca account in and out.
+// Host-advertised: loftAccount.* lets a client sign this host's Agent Loft account in and out.
 export const LOFT_ACCOUNT_SERVER_SIGN_IN_RUNTIME_CAPABILITY =
   'loft-account.server-sign-in.v1' as const
 

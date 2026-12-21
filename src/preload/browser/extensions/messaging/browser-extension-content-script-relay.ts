@@ -8,10 +8,10 @@ import type {
 } from '../storage/browser-extension-storage-sync'
 
 /**
- * Content scripts run in Chromium's per-extension isolated world, which no Orca preload reaches,
- * so their chrome.storage.sync is Electron's disabled one. Orca's content script sends those calls
+ * Content scripts run in Chromium's per-extension isolated world, which no Agent Loft preload reaches,
+ * so their chrome.storage.sync is Electron's disabled one. Agent Loft's content script sends those calls
  * as runtime messages to the extension's own worker, which makes them through main, and the worker
- * sends every sync change back to its tabs the same way. The messages carry this key; Orca hides
+ * sends every sync change back to its tabs the same way. The messages carry this key; Agent Loft hides
  * them from the extension's own onMessage listeners.
  */
 export const CONTENT_SCRIPT_RELAY_KEY = 'loftContentScriptRelay'
@@ -202,7 +202,7 @@ export function createContentScriptRelayBridge(
 /**
  * In the worker: sends each sync change to the extension's content scripts in every tab, except
  * the one that made it. Null when the extension has no manifest content scripts (the only ones
- * Orca's content script runs with).
+ * Agent Loft's content script runs with).
  */
 export function createContentScriptSyncForward(): BrowserExtensionStorageSyncForward | null {
   const root: { chrome?: unknown } = globalThis

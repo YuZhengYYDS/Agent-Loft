@@ -36,7 +36,7 @@ type RawWindowsRegistryBinding = {
   getKey?: (root: number, path: string) => (WindowsNativeRegistryValue & { name: string })[] | null
 }
 
-/** The package's own wrapper, for the raw binding an orcad slot stages beside its entry. */
+/** The package's own wrapper, for the raw binding an loftd slot stages beside its entry. */
 export function wrapStagedWindowsRegistry(
   raw: RawWindowsRegistryBinding
 ): WindowsNativeRegistryModule {
@@ -73,7 +73,7 @@ function isModuleNotFound(error: unknown): boolean {
 function loadStagedWindowsRegistry(): WindowsNativeRegistryModule | null {
   if (staged === undefined) {
     try {
-      // An orcad slot ships the binding beside its entry, and no node_modules/@orca package.
+      // An loftd slot ships the binding beside its entry, and no node_modules/@loft package.
       const path = join(installSiblingDir(__dirname), ORCAD_WINDOWS_REGISTRY_FILENAME)
       staged = { registry: wrapStagedWindowsRegistry(requireFromMain(path)) }
     } catch (error) {
@@ -140,7 +140,7 @@ export function loadWindowsNativeRegistry(): WindowsNativeRegistryModule {
   if (registry) {
     return registry
   }
-  // Orcad's Node bundles define this, and a compiled Bun exe is only ever a standalone orcad. A slot
+  // Loftd's Node bundles define this, and a compiled Bun exe is only ever a standalone loftd. A slot
   // always ships the binding, and a bare package lookup from it would walk up to a C:\node_modules
   // another local user can create.
   if (process.env.AGENT_LOFT_LOFTD_SLOT_BUNDLE === '1' || isBunCompiledExecutable()) {

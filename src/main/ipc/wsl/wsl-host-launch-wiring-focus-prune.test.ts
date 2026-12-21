@@ -1,4 +1,4 @@
-// @orca-isolated-worker -- the running-list cache and the shared focus throttle have no test reset.
+// @loft-isolated-worker -- the running-list cache and the shared focus throttle have no test reset.
 import { afterEach, expect, it, vi } from 'vitest'
 
 const { app } = vi.hoisted(() => {

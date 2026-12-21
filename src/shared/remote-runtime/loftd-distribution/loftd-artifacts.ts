@@ -7,7 +7,7 @@ export const LOFTD_BUILD_TARGET_FILENAME = '.build-target'
 export const ORCAD_WINDOWS_PROCESS_TREE_FILENAME = 'windows-process-tree.node'
 /** native/windows-security: secure-file ACLs without spawning icacls. */
 export const LOFTD_WINDOWS_SECURITY_FILENAME = 'windows-security.node'
-/** native/windows-registry: the raw binding, since a slot ships no node_modules/@orca package. */
+/** native/windows-registry: the raw binding, since a slot ships no node_modules/@loft package. */
 export const ORCAD_WINDOWS_REGISTRY_FILENAME = 'windows-registry.node'
 // 1.8.0 slot file names. A 1.7.x slot keeps its own (shared/legacy/orca-persisted-names.ts, LEGACY_SERVER_*,
 // LEGACY_*_BINARY); loftd-slot-entry-names.ts reads either. Inline: Node build scripts load this file without a resolver.
@@ -41,7 +41,7 @@ export const LOFTD_SERVER_TARGET_FILENAME = '.server-target'
 /** The pinned Node executableSha256 enters the version hash here. Never ship .build-target in Node slots:
  * Bun-era selectors exit 78 without bun-runtime (design D7.1 R5). */
 export const ORCAD_NODE_RUNTIME_MARKER_FILENAME = '.runtime-node'
-/** Beside the slot dirs and shared across Orca versions (design D2): `runtimes/node-<sha256>/bin/node`. */
+/** Beside the slot dirs and shared across Agent Loft versions (design D2): `runtimes/node-<sha256>/bin/node`. */
 export const ORCAD_RUNTIMES_DIRNAME = 'runtimes'
 export const ORCAD_NODE_RUNTIME_DIR_PREFIX = 'node-'
 export const ORCAD_NODE_RUNTIME_POSIX_EXECUTABLE = 'bin/node'
@@ -88,7 +88,7 @@ export const LOFTD_NODE_PTY_JS_ARTIFACTS = [
   'lib/worker/conoutSocketWorker.js'
 ].map((file) => `${ORCAD_NODE_PTY_DIR}/${file}`)
 
-/** The prebuild slot's files (config/scripts/orcad-prebuild-slot-contents.mjs), relative to build/Release. */
+/** The prebuild slot's files (config/scripts/loftd-prebuild-slot-contents.mjs), relative to build/Release. */
 export function loftdNodePtySlotFiles(target: string): string[] {
   if (isWindowsTarget(target)) {
     return [
@@ -136,7 +136,7 @@ export const LOFTD_COMPUTER_USE_RUNTIME_ARTIFACTS = [
   'computer-use-windows/runtime.ps1'
 ] as const
 
-// Kept here because build-orcad.mjs imports this manifest directly under Node type stripping.
+// Kept here because build-loftd.mjs imports this manifest directly under Node type stripping.
 export const LOFTD_RIPGREP_ARTIFACTS = [
   'ripgrep/linux-x64/rg',
   'ripgrep/linux-arm64/rg',
@@ -303,7 +303,7 @@ export const LOFTD_ARTIFACTS: readonly LoftdArtifact[] = [
   ...LOFTD_COMPUTER_USE_RUNTIME_ARTIFACTS.map((filename) => ({ filename })),
   // Target-specific even when the JavaScript bundle is shared across packaged slots.
   { filename: LOFTD_SERVER_TARGET_FILENAME },
-  // orcad never depends on a host runtime or host-installed native module.
+  // loftd never depends on a host runtime or host-installed native module.
   { filename: ORCAD_NODE_RUNTIME_MARKER_FILENAME },
   { filename: LOFTD_PARCEL_WATCHER_ENTRY },
   { filename: LOFTD_PARCEL_WATCHER_NATIVE },

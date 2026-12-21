@@ -304,7 +304,7 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerClaudeStat
     this.legacyPaneKeyAliases.clear()
     this.paneKeyAliasPersistenceListener = null
     this.ownerStateInitialized = false
-    // Leave the endpoint: stale files fail open, and unlinking can race another Orca instance.
+    // Leave the endpoint: stale files fail open, and unlinking can race another Agent Loft instance.
     this.providerRowsByTab = null
     clearAllListenerCaches(this.state)
     if (!options?.keepStatus) {

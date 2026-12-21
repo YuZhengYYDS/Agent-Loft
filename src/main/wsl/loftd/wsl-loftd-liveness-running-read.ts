@@ -11,7 +11,7 @@ import type { WslLoftdLivenessDependencies } from './wsl-loftd-liveness-state'
 /**
  * The liveness supervisor's running read. An exit or re-verify always lists afresh. A heartbeat
  * first takes recent proof the distro runs: a live WSL watcher's output within the UNC lease, or,
- * only while a held watch proves orcad, a settled list naming it within that lease. Without a
+ * only while a held watch proves loftd, a settled list naming it within that lease. Without a
  * proving watch nothing would have reported a `wsl --terminate` since that list, and the full
  * verify's identity exec would boot the distro again (E9). Never reuses a stale "stopped".
  */

@@ -10,9 +10,9 @@ import {
   parseDaemonProtocolFacts
 } from '../schema-facts/daemon-protocol-facts.mjs'
 
-/** Files that decide which runtime executable launches orcad or the terminal daemon. */
+/** Files that decide which runtime executable launches loftd or the terminal daemon. */
 export const RUNTIME_LAUNCHER_PATHS = [
-  // orcad handoff to its bundled runtime, and the pinned runtimes it can hand off to.
+  // loftd handoff to its bundled runtime, and the pinned runtimes it can hand off to.
   'src/main/loftd/runtime-launch/loftd-bundled-runtime.ts',
   'src/main/loftd/launcher.ts',
   'config/scripts/loftd-distribution/server-bundle/loftd-entry-build.mjs',
@@ -20,7 +20,7 @@ export const RUNTIME_LAUNCHER_PATHS = [
   'src/main/node-runtime/pinned-runtime-materializer.ts',
   'src/main/node-runtime/runtime-archive-download.ts',
   'src/main/managed-server/install/loftd-remote-node-runtime.ts',
-  // orcad slot layout: which runtime file a packaged slot carries.
+  // loftd slot layout: which runtime file a packaged slot carries.
   'src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts',
   'config/scripts/loftd-distribution/server-bundle/build-loftd.mjs',
   'config/scripts/loftd-distribution/prebuilds/build-loftd-node.mjs',

@@ -29,7 +29,7 @@ export abstract class LoftRuntimeWithCreateManagedWorktree extends LoftRuntimeWi
     childRepo?: Repo
   ): Promise<WorktreeLineageResolution>
 
-  /** Overridden by OrcaRuntimeWithWindowOwnership to place newly created/re-created worktrees before terminals bind. */
+  /** Overridden by LoftRuntimeWithWindowOwnership to place newly created/re-created worktrees before terminals bind. */
   protected async noteWorkspaceCreated(_worktree: Worktree): Promise<void> {}
 
   async createManagedWorktree(

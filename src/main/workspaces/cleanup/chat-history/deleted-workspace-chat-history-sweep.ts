@@ -93,7 +93,7 @@ async function listInScope(
   return [...sessions.values()]
 }
 
-/** Deletes Orca chats and transcripts whose Orca workspace folder is gone. */
+/** Deletes Agent Loft chats and transcripts whose Agent Loft workspace folder is gone. */
 export async function sweepDeletedWorkspaceChatHistory(
   deps: ChatHistorySweepDeps
 ): Promise<ChatHistorySweepParts> {
@@ -126,7 +126,7 @@ export async function sweepDeletedWorkspaceChatHistory(
     }
   }
   const foldersMs = performance.now() - foldersStarted
-  // Run Orca chats first so a long transcript pass cannot starve them.
+  // Run Agent Loft chats first so a long transcript pass cannot starve them.
   const nativePass = await sweepNativeChatsWithTelemetry({
     ...deps,
     listed,

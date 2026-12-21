@@ -1,6 +1,6 @@
 import { ORCAD_WSL_HOST_ENV } from '../../../../../shared/remote-runtime/serve-supervisor/loftd-server-launch-env'
 
-/** Runtime children live only on an orcad a Windows desktop launched in its own WSL distro: it
+/** Runtime children live only on an loftd a Windows desktop launched in its own WSL distro: it
  *  sets the WSL host marker, and WSL sets the distro variables (env only, never a blocking probe). */
 export function hostsRuntimeChildren(
   env: NodeJS.ProcessEnv = process.env,

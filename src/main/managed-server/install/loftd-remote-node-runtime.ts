@@ -1,4 +1,4 @@
-// Orcad slots and vault readers share the content-addressed Node store and its GC lock.
+// Loftd slots and vault readers share the content-addressed Node store and its GC lock.
 import { randomBytes } from 'node:crypto'
 import { rm } from 'node:fs/promises'
 import { basename } from 'node:path'

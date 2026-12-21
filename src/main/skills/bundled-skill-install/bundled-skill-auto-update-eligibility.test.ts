@@ -80,7 +80,7 @@ describe('per-skill silent update of unedited Agent Loft copies', () => {
   it('updates only the unedited skill and leaves a repair and an edited copy to ask about', async () => {
     const home = await makeSkillHome()
     await writeCopy(skillPath(home, 'shared', 'alpha'), text('alpha', 'old'))
-    // An interrupted swap: the target is gone and Orca's old copy waits to be restored.
+    // An interrupted swap: the target is gone and Agent Loft's old copy waits to be restored.
     await writeCopy(join(dirname(home.shared), '.bravo.agent-loft-old-1'), text('bravo', 'old'))
     await writeCopy(skillPath(home, 'shared', 'charlie'), text('charlie', 'my own notes'))
 

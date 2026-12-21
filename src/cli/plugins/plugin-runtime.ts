@@ -85,7 +85,7 @@ export async function callPlugins<T>(
   }
 }
 
-/** Development folders are paths on the Orca host, which may not be this machine. */
+/** Development folders are paths on the Agent Loft host, which may not be this machine. */
 export function resolveHostPluginPath(ctx: HandlerContext, value: string): string {
   if (process.env.AGENT_LOFT_CLI_CWD) {
     throw new RuntimeClientError(

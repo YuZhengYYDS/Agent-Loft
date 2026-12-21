@@ -1,10 +1,10 @@
 /**
- * A structured agent session as a mail address: `agent_loft_session_id:<id>`, the Orca-minted id every agent is
+ * A structured agent session as a mail address: `agent_loft_session_id:<id>`, the Loft-minted id every agent is
  * told is its public address. Recipient routing and pointer delivery both read these rules off the
  * durable session record, so the two can never disagree about which sessions mail can reach.
  *
  * The address names a conversation, not one session of it: any session of a `/clear` lineage names
- * the lineage root's address (`canonicalOrcaSessionId`), and mail reaches the lineage's live session.
+ * the lineage root's address (`canonicalLoftSessionId`), and mail reaches the lineage's live session.
  *
  * A released lease does not end a session: the host stops an idle chat's agent, and the send that
  * points its mail starts it again. For mail, a conversation has ended only when its chat was closed.
@@ -31,7 +31,7 @@ import {
 
 export type LoftAgentSessionLookup =
   | { kind: 'found'; record: AgentSessionConversationView }
-  /** The id is a provider's own session id, which rotates on `/clear`; this names the Orca id. */
+  /** The id is a provider's own session id, which rotates on `/clear`; this names the Agent Loft id. */
   | { kind: 'provider-id'; loftSessionId: string }
   | { kind: 'unknown' }
 

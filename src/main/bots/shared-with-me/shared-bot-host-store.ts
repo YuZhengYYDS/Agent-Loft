@@ -1,4 +1,4 @@
-// The agents other people shared with this Orca account, one entry per share: this device's keys for it,
+// The agents other people shared with this Agent Loft account, one entry per share: this device's keys for it,
 // the host's offer and the relay resume credential. Kept apart from the paired-server registry, which
 // older builds read and would dial as a paired server. It holds each share's keys, so a save keeps
 // every field and entry this build can't read, as written.

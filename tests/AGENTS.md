@@ -1,7 +1,7 @@
 # Automated App Launches
 
 - Set `AGENT_LOFT_BACKGROUND_LAUNCH=1` for all tests and agent-launched apps. Use
-  [`orca-app.ts`](e2e/desktop/electron-fixtures/orca-app.ts) / [`orca-restart.ts`](e2e/desktop/electron-fixtures/orca-restart.ts);
+  [`loft-app.ts`](e2e/desktop/electron-fixtures/loft-app.ts) / [`loft-restart.ts`](e2e/desktop/electron-fixtures/loft-restart.ts);
   raw `electron.launch()` calls must pass the env explicitly.
 - Keep windows hidden and drive renderers through Playwright CDP. Never reveal windows,
   steal focus, or activate the app on the user's desktop. `@headful` is for tests requiring

@@ -1,7 +1,10 @@
 // How a look-around command reads as shell text: its characters, its chain parts and their words,
 // and the shell syntax named when a part isn't plain words.
 
-import { LEGACY_CLI_SHELL_LAUNCHER, LOFT_CLI_SHELL_LAUNCHER } from '../../shared/cli/orca-cli-display-command'
+import {
+  LEGACY_CLI_SHELL_LAUNCHER,
+  LOFT_CLI_SHELL_LAUNCHER
+} from '../../shared/cli/orca-cli-display-command'
 
 /** The shell a command runs in: Bash (or Codex's sh wrapper), or Claude's PowerShell tool on Windows. */
 export type LookAroundShell = 'bash' | 'powershell'
@@ -127,7 +130,7 @@ export function unwrapCodexPowerShell(command: string): string | null {
     : null
 }
 
-/** How a bot's preamble names this session's own CLI on POSIX; Orca seals the variable. */
+/** How a bot's preamble names this session's own CLI on POSIX; Agent Loft seals the variable. */
 // legacy-read: data written by Agent Loft <=1.6.5
 export const BOT_CLI_PREFIXES = [`${LOFT_CLI_SHELL_LAUNCHER} `, `${LEGACY_CLI_SHELL_LAUNCHER} `]
 

@@ -3,7 +3,7 @@ import { isAntigravityIdleComposerBody } from '../../../../shared/terminal/input
 import { hasAntigravityInteractiveDialog } from './antigravity-permission-prompt'
 import type { RuledScreen } from './screen-input-veto'
 
-// Why String.raw: the orcad bundle must stay ASCII, and oxfmt unescapes \uXXXX in regex literals.
+// Why String.raw: the loftd bundle must stay ASCII, and oxfmt unescapes \uXXXX in regex literals.
 const COMPOSER_RULE_RE = new RegExp(String.raw`^\u2500{8,}$`)
 const COMPOSER_CARET_RE = /^>(?:$|\s)/
 const BRAILLE_SPINNER_RE = new RegExp(String.raw`^[\u2800-\u28ff]`)

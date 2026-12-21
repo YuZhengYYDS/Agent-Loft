@@ -36,7 +36,7 @@ export const LOFTD_TERMINAL_CENSUS_METHODS = [
   })
 ]
 
-/** Chats are not terminals, but their providers run inside orcad and end with its stop. */
+/** Chats are not terminals, but their providers run inside loftd and end with its stop. */
 function withChatSessions(census: LoftdTerminalCensus): LoftdTerminalCensus {
   let chatSessions: number | null
   try {

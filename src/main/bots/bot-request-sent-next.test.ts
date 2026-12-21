@@ -14,7 +14,7 @@ import {
 import { AGENT_SESSION_FAILURE_COPY } from '../../shared/agent-session/failures/agent-session-failure-copy'
 
 // A sent request's receipt says it was delivered, not read; only questions and handoffs outside a
-// room expect the notice Orca sends when the chat's agent never starts for it.
+// room expect the notice Agent Loft sends when the chat's agent never starts for it.
 
 const record = (overrides: Partial<BotRequestRecord>): BotRequestRecord => ({
   fromBotId: 'asker',

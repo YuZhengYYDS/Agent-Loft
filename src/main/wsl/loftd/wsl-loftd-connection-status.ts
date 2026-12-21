@@ -9,7 +9,7 @@ import type { WslHostCopyParams } from '../../../shared/remote-runtime/wsl-hosts
 import type { WslLivenessUnverifiableReason } from './wsl-loftd-liveness-verdict'
 import type { InstallLockWait } from '../../managed-server/install/remote-install-lock'
 
-/** C7 publishes terminal verdicts proven by the distro; null leaves ownership to orcad, whose reconnect census reports surviving daemon sessions. */
+/** C7 publishes terminal verdicts proven by the distro; null leaves ownership to loftd, whose reconnect census reports surviving daemon sessions. */
 export type WslLoftdConnectionStatus =
   | {
       state: 'connecting'
@@ -39,7 +39,7 @@ export type WslLoftdConnectionStatus =
       reason: WslLivenessUnverifiableReason
       terminals: 'unverifiable'
     }
-  /** orcad stopped (crash or managed idle exit) with nothing user-visible on it; not relaunched. */
+  /** loftd stopped (crash or managed idle exit) with nothing user-visible on it; not relaunched. */
   | { state: 'idle'; terminals: 'unverifiable' }
   | {
       state: 'failed'

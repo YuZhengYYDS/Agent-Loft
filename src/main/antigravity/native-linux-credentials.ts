@@ -29,7 +29,7 @@ function requireLinux(): void {
   }
 }
 
-/** gdbus or secret-tool, which Orca reads the keyring with, isn't installed; agy talks to the
+/** gdbus or secret-tool, which Agent Loft reads the keyring with, isn't installed; agy talks to the
  *  Secret Service itself, so this says nothing about agy's own store. */
 export class AntigravityKeyringToolMissingError extends Error {
   constructor(

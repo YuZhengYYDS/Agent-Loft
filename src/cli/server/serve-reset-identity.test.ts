@@ -47,7 +47,7 @@ describe('resetServeHostIdentity', () => {
     await resetServeHostIdentity(before.dir)
     expect(existsSync(lockPath)).toBe(false)
 
-    // What an orcad killed before releasing its lock leaves behind; the pid is past any pid_max.
+    // What an loftd killed before releasing its lock leaves behind; the pid is past any pid_max.
     const crashed = acquireLoftdInstanceLock(before.dir)
     crashed.release()
     writeFileSync(lockPath, JSON.stringify({ ...crashed.record, pid: 99_999_999 }))

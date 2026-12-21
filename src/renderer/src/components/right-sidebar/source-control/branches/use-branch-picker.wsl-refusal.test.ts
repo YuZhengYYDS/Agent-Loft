@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// QA (branch picker on a stopped WSL distro): the picker said "Orca couldn't list local branches"
+// QA (branch picker on a stopped WSL distro): the picker said "Agent Loft couldn't list local branches"
 // instead of the gate's refusal, which names the distro and how to start it.
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'

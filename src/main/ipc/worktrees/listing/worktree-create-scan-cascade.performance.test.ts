@@ -1,5 +1,5 @@
 // Perf contracts from the internal desktop-catalog storm report, following #55593's shared catalog
-// owner and #56368: an Orca create's trailing watcher echoes (the .git watcher mid-add and at add
+// owner and #56368: an Agent Loft create's trailing watcher echoes (the .git watcher mid-add and at add
 // end, then the base marker poller a poll later) collapse into one `git worktree list`, plus one for
 // the create's own immediate notice; a prepared burst's rearm joins that release; workspace-cleanup
 // listings share the sidebar's owner instead of running their own.

@@ -235,7 +235,7 @@ export async function saveWebClipboardImageAsTempFile(args?: {
   forStructuredChat?: boolean
   eventImage?: Blob
   png?: Uint8Array
-  /** The name `png` (an image Orca drew) is saved under, as on desktop. */
+  /** The name `png` (an image Agent Loft drew) is saved under, as on desktop. */
   fileName?: string
 }) {
   if (!requireActiveEnvironmentOrNull()) {
@@ -252,7 +252,7 @@ export async function saveWebClipboardImageAsTempFile(args?: {
   if (!rawPngBlob) {
     return null
   }
-  // Only an image Orca drew keeps a name; a clipboard picture is named like any paste.
+  // Only an image Agent Loft drew keeps a name; a clipboard picture is named like any paste.
   const named =
     args?.png && args.fileName && /\.png$/i.test(args.fileName) ? args.fileName : undefined
   const pngBlob =

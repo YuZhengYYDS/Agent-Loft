@@ -87,7 +87,7 @@ export async function addPluginCatalogFromCli(
   return { added: true, catalog: pluginCliCatalogEntry(added) }
 }
 
-/** Removing a catalog only takes trust away, so it needs no approval. Orca's own cannot be removed. */
+/** Removing a catalog only takes trust away, so it needs no approval. Agent Loft's own cannot be removed. */
 export async function removePluginCatalogFromCli(
   deps: CatalogDeps,
   selector: string

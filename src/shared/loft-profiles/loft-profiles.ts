@@ -58,7 +58,7 @@ export type LoftProfileAuthState = 'local' | 'unconfigured' | 'connected' | 'rec
 export type LoftProfileAuthStatus = {
   activeProfileId: string
   configured: boolean
-  /** Configured Orca Cloud sign-in origin (e.g. production or staging), when cloud auth is configured. */
+  /** Configured Agent Loft Cloud sign-in origin (e.g. production or staging), when cloud auth is configured. */
   signInOrigin?: string
   state: LoftProfileAuthState
   persistence: LoftCloudSessionPersistence
@@ -114,7 +114,7 @@ export type SwitchLoftProfileArgs = {
   profileId: string
 }
 
-/** A committed switch or move always quits; relaunch-failed means the user must reopen Orca. */
+/** A committed switch or move always quits; relaunch-failed means the user must reopen Agent Loft. */
 export type LoftProfileAppExit = 'relaunching' | 'relaunch-failed'
 
 export type SwitchLoftProfileResult = {

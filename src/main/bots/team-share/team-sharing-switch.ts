@@ -1,5 +1,5 @@
 import { LOFT_LOCAL_ONLY } from '../../../shared/loft-local-only'
-// Whether this account shares agents with teammates: Orca Cloud's per-account switch, read from the
+// Whether this account shares agents with teammates: Agent Loft Cloud's per-account switch, read from the
 // signed-in session (its last saved copy at launch, so nothing pops in late). Off, before sign-in
 // loads, signed out or offline with no saved session: nothing of sharing shows or runs, and what
 // is stored stays as it was. A dev build may force it on for rigs and tests.
@@ -19,7 +19,7 @@ export function teamSharingOn(): boolean {
   return isActiveCloudFlagOn(LOFT_CLOUD_TEAM_SHARING_FLAG) || teamSharingForcedForRigs()
 }
 
-/** A dev build's forced switch: a rig has no Orca Cloud to answer that it takes shares. */
+/** A dev build's forced switch: a rig has no Agent Loft Cloud to answer that it takes shares. */
 export function teamSharingForcedForRigs(): boolean {
   if (LOFT_LOCAL_ONLY) {
     return false

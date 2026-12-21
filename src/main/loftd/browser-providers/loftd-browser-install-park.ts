@@ -73,7 +73,7 @@ async function watchWindowsInstallLock(
   }
 }
 
-/** Open the async Windows NSIS install lock for orcad's browser sidecar; null off Windows. */
+/** Open the async Windows NSIS install lock for loftd's browser sidecar; null off Windows. */
 export function openWindowsBrowserInstallPark(input: {
   env?: NodeJS.ProcessEnv
   platform?: NodeJS.Platform

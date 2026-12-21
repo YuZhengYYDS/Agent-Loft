@@ -1,5 +1,5 @@
 // Prepares a command MCP server's executable path and environment for `orca mcp connect` and
-// `orca mcp exec`: strips Orca/Electron launcher vars, restores moved Node options, overlays
+// `orca mcp exec`: strips Loft/Electron launcher vars, restores moved Node options, overlays
 // server env case-insensitively on Windows, resolves shims, and pairs sibling Node on PATH.
 import { statSync } from 'node:fs'
 import { homedir } from 'node:os'

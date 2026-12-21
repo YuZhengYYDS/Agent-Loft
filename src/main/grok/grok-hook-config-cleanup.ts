@@ -49,7 +49,7 @@ export function removeManagedGrokHookEntries(
   return { config: nextConfig, removedAny: true }
 }
 
-// Remove Orca-owned hookless remnants even with schema keys, or they look like a deliberate user opt-out.
+// Remove Loft-owned hookless remnants even with schema keys, or they look like a deliberate user opt-out.
 export function isLoftOwnedRemnant(config: HooksConfig): boolean {
   return Object.keys(config.hooks ?? {}).length === 0
 }

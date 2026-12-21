@@ -1,5 +1,5 @@
 /** Escape Win32-OpenSSH’s session job so detached children survive disconnect. libuv does not request breakaway; the staged addon uses CreateProcessW.
- * Legacy relay scripts alone may fall back to WMI, which standard-user network logons deny; orcad has no fallback. */
+ * Legacy relay scripts alone may fall back to WMI, which standard-user network logons deny; loftd has no fallback. */
 import { closeSync, openSync, readSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'

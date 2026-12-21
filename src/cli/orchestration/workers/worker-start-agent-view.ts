@@ -43,7 +43,7 @@ export function isUnobservedTurnStart(value: WorkerStartAgentReceipt): boolean {
   )
 }
 
-/** Its agent wasn't ready at the budget; Orca still waits on it and types the task in once it is. */
+/** Its agent wasn't ready at the budget; Agent Loft still waits on it and types the task in once it is. */
 export function isAwaitingAgent(value: Pick<WorkerStartAgentReceipt, 'state'>): boolean {
   return value.state === 'starting'
 }

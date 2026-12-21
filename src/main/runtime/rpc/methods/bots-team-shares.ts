@@ -1,4 +1,4 @@
-// Who a bot is shared with, by Orca account or invited email: its owner adds and removes them in Orca.
+// Who a bot is shared with, by Agent Loft account or invited email: its owner adds and removes them in Agent Loft.
 import { randomUUID } from 'node:crypto'
 import type { Bot } from '../../../../shared/bot-types'
 import {
@@ -28,7 +28,7 @@ function sharerOnly(context: RpcContext): void {
   requireTeamSharing()
 }
 
-/** Emails each invite and marks the ones that went out; the share reaches them in Orca either way. */
+/** Emails each invite and marks the ones that went out; the share reaches them in Agent Loft either way. */
 async function emailInvites(
   context: RpcContext,
   bot: Bot,

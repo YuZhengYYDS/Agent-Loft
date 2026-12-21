@@ -44,7 +44,7 @@ export function extractCommitMessageFromCatFile(rawCommit: string): string {
   return rawCommit.slice(separator.index + separator[0].length)
 }
 
-/** Parse capture-time LFS filter names from an Orca checkpoint commit message, returning `[]` if absent or malformed. */
+/** Parse capture-time LFS filter names from an Agent Loft checkpoint commit message, returning `[]` if absent or malformed. */
 export function parseCheckpointLfsFilters(commitMessage: string): string[] {
   const lines = commitMessage.split(/\r?\n/)
   if (

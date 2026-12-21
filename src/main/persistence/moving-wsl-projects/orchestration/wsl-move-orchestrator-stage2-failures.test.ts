@@ -1,5 +1,5 @@
 // How Stage 2's own failures wait and when they tell the user: failures that paused nothing back
-// off on a ladder of their own, and every park Orca's own moves never leave raises a notice.
+// off on a ladder of their own, and every park Agent Loft's own moves never leave raises a notice.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { wslMoveJournalKey } from '../../../../shared/wsl-move/wsl-move-cutover'
 import type {

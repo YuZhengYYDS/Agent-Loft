@@ -52,7 +52,7 @@ export type RunRow = {
   coordinator_pane_key: string | null
   /** Bare coordinator session id; cleared chats use their lineage root. */
   coordinator_loft_session_id: LoftSessionId | null
-  /** The consumer_generation the id was written at; see currentRunCoordinatorOrcaSessionId. */
+  /** The consumer_generation the id was written at; see currentRunCoordinatorLoftSessionId. */
   coordinator_loft_session_id_generation: number | null
   consumer_generation: number
   legacy: number

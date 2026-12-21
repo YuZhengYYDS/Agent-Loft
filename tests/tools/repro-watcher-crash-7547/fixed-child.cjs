@@ -140,7 +140,7 @@ function subscribeLikeLoft(dir) {
       (err, events) => {
         if (err) {
           stats.watchErrors++
-          // Orca's error path: unsubscribe from inside the error callback.
+          // Agent Loft's error path: unsubscribe from inside the error callback.
           if (subRef.current) {
             stats.unsubscribes++
             subRef.current.unsubscribe().catch(() => {})

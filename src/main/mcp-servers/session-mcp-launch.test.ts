@@ -105,7 +105,7 @@ describe('the MCP servers a chat launches with', () => {
     expect(await names('claude', 'repo-2::/work/docs')).toEqual(['linear', 'notion', 'sentry'])
     expect(await names('claude', 'folder:scratch')).toEqual(['linear', 'notion', 'sentry'])
 
-    // A server Orca holds the values for goes through the relay under the host's token, never a bot's.
+    // A server Agent Loft holds the values for goes through the relay under the host's token, never a bot's.
     const chat = await sessionMcpLaunchTools(null, session('claude', 'repo-2::/d'), '/d', {
       relay,
       hostFolder

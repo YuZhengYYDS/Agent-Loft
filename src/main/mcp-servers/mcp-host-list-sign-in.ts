@@ -1,4 +1,4 @@
-// Orca's own sign-in to a server in the host's list: which one it has, signing out of it, and
+// Agent Loft's own sign-in to a server in the host's list: which one it has, signing out of it, and
 // telling clients when one changes outside an mcpServers.* call.
 import { resolve } from 'node:path'
 import type { McpServer } from '../../shared/mcp-servers/mcp-servers'
@@ -18,7 +18,7 @@ export const noSignIn = (): McpServersError =>
   new McpServersError('mcp_server_no_sign_in', 'Agent Loft doesn’t sign in to this server.')
 
 /**
- * The server's sign-in, when Orca signs in to it. `starting`: a new sign-in starts on it, so a
+ * The server's sign-in, when Agent Loft signs in to it. `starting`: a new sign-in starts on it, so a
  * lost or unreadable saved entry is replaced with a signed-out sign-in, but only when the address
  * asks for one: a key server keeps its entry for Edit. Throws `BotToolSignInError` when the
  * address can't be signed in to.
@@ -53,7 +53,7 @@ export async function mcpServerSignInKey(
   return replaced ? key : null
 }
 
-/** Signs Orca out of the server: its tokens are revoked, and its row reads signed out, ready to sign in again. */
+/** Signs Agent Loft out of the server: its tokens are revoked, and its row reads signed out, ready to sign in again. */
 export async function signOutMcpServer(
   id: string,
   folder = mcpHostListFolder()

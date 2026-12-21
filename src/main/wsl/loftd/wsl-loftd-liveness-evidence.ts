@@ -19,7 +19,7 @@ export function confirmsRunning(running: WslRunningDistrosRead, key: string): bo
   )
 }
 
-/** Asks only what the classifier still needs, in order: identity, then orcad's port. */
+/** Asks only what the classifier still needs, in order: identity, then loftd's port. */
 export async function gatherWslLivenessEvidence(
   evidence: WslLivenessEvidence,
   probes: {
@@ -37,7 +37,7 @@ export async function gatherWslLivenessEvidence(
   return evidence
 }
 
-/** Visible work relaunches an exited orcad, unless it said it stopped idle: then it stays down
+/** Visible work relaunches an exited loftd, unless it said it stopped idle: then it stays down
  *  until the user needs it, or the open desktop would undo every idle stop (#46567). */
 export async function revives(
   deps: Pick<WslLoftdLivenessDependencies, 'wasIdleStopped' | 'hasUserVisibleWork'>,

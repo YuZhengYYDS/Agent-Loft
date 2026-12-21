@@ -105,7 +105,7 @@ export function isWsl1KernelRelease(release: string): boolean {
 /**
  * Refuses WSL 1, then acquires the holder alongside the read-only context probes: the kernel probe
  * already started the distro, so the holder spawns nothing extra, and it is held before the caller
- * may launch orcad (recovery included) or WSL could idle-stop its distro.
+ * may launch loftd (recovery included) or WSL could idle-stop its distro.
  */
 export async function holdWslDistroWithContext(
   name: string,

@@ -118,7 +118,7 @@ export function scheduleAppRelaunchExit(
   }, 150)
 }
 
-// The user restarted Orca, so the new window comes forward even when `orca open` started this one.
+// The user restarted Agent Loft, so the new window comes forward even when `orca open` started this one.
 function defaultRelaunchOptions(): Electron.RelaunchOptions | undefined {
   const administrator = getWindowsAdministratorRelaunchOptions()
   if (
@@ -135,7 +135,7 @@ function defaultRelaunchOptions(): Electron.RelaunchOptions | undefined {
   }
 }
 
-/** Same-profile relaunches only: CLI callers in surviving terminals then wait instead of reopening Orca. */
+/** Same-profile relaunches only: CLI callers in surviving terminals then wait instead of reopening Agent Loft. */
 export async function announceRuntimeRelaunch(): Promise<void> {
   await writeRuntimeRestartMarker(getCanonicalUserDataPath(), 'relaunch')
 }

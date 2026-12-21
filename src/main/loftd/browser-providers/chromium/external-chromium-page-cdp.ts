@@ -138,7 +138,7 @@ function openSocket(url: string, deadline: number | undefined): Promise<WebSocke
       clearTimeout(timer)
       resolve(socket)
     })
-    // Kept for the socket's life: an unhandled late error would crash orcad; `close` follows it.
+    // Kept for the socket's life: an unhandled late error would crash loftd; `close` follows it.
     socket.on('error', (error) => {
       if (settled) {
         return

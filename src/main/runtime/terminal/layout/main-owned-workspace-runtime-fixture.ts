@@ -170,7 +170,7 @@ export async function setupMainOwnedWorkspace(
     const leafId = index === 0 ? LEAF_A : LEAF_B
     runtime.registerPty(ptyId, WORKTREE_ID, null, { tabId: TAB_ID, leafId })
   }
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: both members are declared on OrcaRuntimeService's inheritance chain.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: both members are declared on LoftRuntimeService's inheritance chain.
   const internals = runtime as unknown as {
     issuePtyHandle: (pty: unknown) => string
     ptysById: Map<string, { title?: string | null; titleUpdatedAt?: number }>

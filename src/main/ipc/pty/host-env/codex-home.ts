@@ -28,7 +28,7 @@ export function shouldSkipCodexHomeEnvForWindowsShell(
   return isWslTerminalSpawn(shellPath, cwd)
 }
 
-// System-default real-home launches must remove inherited Orca overrides when no managed home is selected.
+// System-default real-home launches must remove inherited Agent Loft overrides when no managed home is selected.
 export function shouldStripInheritedLoftCodexHome(args: {
   target: CodexAccountSelectionTarget
   selectedCodexHomePath: string | null
@@ -42,7 +42,7 @@ export function shouldStripInheritedLoftCodexHome(args: {
 
 export const CODEX_HOME_ENV_KEYS = ['CODEX_HOME', 'AGENT_LOFT_CODEX_HOME'] as const
 
-// Remove only overrides matching Orca's private marker, then drop the marker so wrappers cannot restore them; preserve user CODEX_HOME (#8606).
+// Remove only overrides matching Agent Loft's private marker, then drop the marker so wrappers cannot restore them; preserve user CODEX_HOME (#8606).
 export function stripInheritedLoftCodexHomeOverride(baseEnv: Record<string, string>): void {
   for (const key of getLocalLoftCodexHomeEnvKeysToDelete(baseEnv)) {
     delete baseEnv[key]

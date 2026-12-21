@@ -141,7 +141,7 @@ export const loftCallbackReceivedPage = (): string => {
   )}`
 }
 
-/** `ok: null` is no outcome yet, e.g. the tab stopped waiting while Orca still finishes. */
+/** `ok: null` is no outcome yet, e.g. the tab stopped waiting while Agent Loft still finishes. */
 export function loftCallbackOutcome(outcome: {
   ok: boolean | null
   heading: string
@@ -167,7 +167,7 @@ export function loftCloudCallbackOutcomeOf(
   return { status: result.auth.state === 'connected' ? 'connected' : 'cancelled' }
 }
 
-/** How an Orca sign-in tab ends once the app has exchanged (or failed to exchange) its code. */
+/** How an Agent Loft sign-in tab ends once the app has exchanged (or failed to exchange) its code. */
 export function loftCloudCallbackOutcome(outcome: LoftCloudCallbackOutcome): string {
   const translate = callbackTranslate()
   if (outcome.status === 'connected') {

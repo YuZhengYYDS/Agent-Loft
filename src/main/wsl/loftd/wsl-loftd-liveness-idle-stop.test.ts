@@ -1,4 +1,4 @@
-// #46567: an orcad that said it stopped idle stays down under visible work; a crash still relaunches.
+// #46567: an loftd that said it stopped idle stays down under visible work; a crash still relaunches.
 import { describe, expect, it, vi } from 'vitest'
 import { UNVERIFIABLE_LOFTD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
 import type { WslLoftdConnection } from './wsl-loftd-connection-types'
@@ -46,7 +46,7 @@ async function exitLoftd(idleStopped: boolean) {
       }
     },
     readRunning: async () => ({ status: 'confirmed', distros: [DISTRO] }),
-    // Same distro boot; orcad's pid changes once it exits.
+    // Same distro boot; loftd's pid changes once it exits.
     readIdentity: async () => ({ distroInstance: 'boot-1', orcad: `orcad-${pid}` }),
     openWatch: async () => ({
       signal: 'ready',

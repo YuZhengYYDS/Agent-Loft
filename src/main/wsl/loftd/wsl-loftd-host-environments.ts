@@ -2,7 +2,7 @@
 import type { RuntimeRpcResponse } from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 
 const distrosByEnvironment = new Map<string, string>()
-/** The capabilities the connected orcad last reported; dropped on every (re)connect. */
+/** The capabilities the connected loftd last reported; dropped on every (re)connect. */
 const capabilitiesByEnvironment = new Map<string, readonly string[]>()
 
 export function registerWslLoftdHostEnvironment(environmentId: string, distro: string): void {
@@ -46,7 +46,7 @@ function capabilitiesOf(result: unknown): readonly string[] | null {
     : null
 }
 
-/** Records a WSL orcad's capabilities from any `status.get` answer that passes the desktop. */
+/** Records a WSL loftd's capabilities from any `status.get` answer that passes the desktop. */
 const AUTOMATION_MUTATIONS = new Set([
   'automation.create',
   'automation.update',

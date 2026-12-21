@@ -20,7 +20,7 @@ const INSTALL_FILES = new Set([
 const INSTALL_RUNTIME_BINARY = /\.(?:dll|pak)$/i
 
 // The pinned folder becomes InstallLocation, which later updates and uninstalls wipe with RMDir /r;
-// pin only a folder holding nothing but an installed Orca layout so no unrelated files are ever deleted.
+// pin only a folder holding nothing but an installed Agent Loft layout so no unrelated files are ever deleted.
 function isDedicatedLoftInstallDirectory(directory: string): boolean {
   if (win32.parse(directory).root === directory) {
     return false
@@ -42,7 +42,7 @@ function isDedicatedLoftInstallDirectory(directory: string): boolean {
 }
 
 // The uninstaller stages the install in $PLUGINSDIR\old-install ($PLUGINSDIR is %TEMP%\ns*.tmp);
-// a failed update leaves Orca running from that copy, which must not become InstallLocation (#54220).
+// a failed update leaves Agent Loft running from that copy, which must not become InstallLocation (#54220).
 const UNINSTALLER_STAGING_DIRECTORY = /[\\/]ns[^\\/]*\.tmp[\\/]old-install$/i
 const WINDOWS_WELL_KNOWN_TEMP_ROOT = /(?:^|[\\/])(?:appdata[\\/]local|windows)[\\/]temp[\\/]/i
 

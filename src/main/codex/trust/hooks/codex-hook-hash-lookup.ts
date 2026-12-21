@@ -139,7 +139,7 @@ export async function resolveCodexHookAnswer(
 }
 
 function resolveCodexCommandForHookLookup(): Promise<string> {
-  // Keep orcad's cached Windows-copy verdict when native WSL discovery misses.
+  // Keep loftd's cached Windows-copy verdict when native WSL discovery misses.
   return process.env[ORCAD_WSL_HOST_ENV] === '1'
     ? Promise.resolve(resolveCodexCommand())
     : resolveCodexCommandAsync({ skipWindowsAppExecutionAliases: true })
@@ -217,7 +217,7 @@ export function resolveCodexHookAnswerForLaunch(waitMs: number): Promise<CodexHo
   )
 }
 
-/** Include all remembered versions to recognize Orca's earlier approvals. */
+/** Include all remembered versions to recognize Agent Loft's earlier approvals. */
 export function readEveryKnownCodexHookHashes(): CodexHookHashes[] {
   return [...readAnsweredCodexHookHashes(), ...readEveryMemoizedCodexHookHashes()]
 }

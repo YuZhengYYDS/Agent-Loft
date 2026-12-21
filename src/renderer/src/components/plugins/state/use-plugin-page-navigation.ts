@@ -141,7 +141,7 @@ export function readLoftVersion(): Promise<string> {
   return versionRequest
 }
 
-/** The version plugins are gated against, for "Needs Orca X" checks; null until known. Why not
+/** The version plugins are gated against, for "Needs Agent Loft X" checks; null until known. Why not
  *  the raw app version: main gates on pluginHostVersion, and a development build's package version
  *  lags the fields it already reads, so the two must agree. */
 export function useLoftVersion(): string | null {

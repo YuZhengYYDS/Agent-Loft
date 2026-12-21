@@ -1,4 +1,4 @@
-/** Plans an update past an incumbent orcad proven not running (#52171): only daemons can hold terminals then. */
+/** Plans an update past an incumbent loftd proven not running (#52171): only daemons can hold terminals then. */
 import type { LoftdTerminalCensus } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
 import {
   describeDaemonProtocols,
@@ -48,7 +48,7 @@ export function planPastStoppedIncumbent(input: {
         'terminals or kept chats it runs unreachable. Update when they have finished.'
     }
   }
-  // Either force passes: with orcad stopped nothing runs in-process, and the kept daemon's terminals survive.
+  // Either force passes: with loftd stopped nothing runs in-process, and the kept daemon's terminals survive.
   if (!input.force) {
     return {
       action: 'defer',

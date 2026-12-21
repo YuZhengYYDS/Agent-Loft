@@ -24,7 +24,7 @@ export type MainHttpClient = {
     url: string,
     init?: RequestInit
   ): Promise<Response>
-  /** Desktop only: fetch using an isolated partition with Orca's proxy + proxy-login policy applied. */
+  /** Desktop only: fetch using an isolated partition with Agent Loft's proxy + proxy-login policy applied. */
   fetchFromPartition?(
     partition: string,
     url: string,

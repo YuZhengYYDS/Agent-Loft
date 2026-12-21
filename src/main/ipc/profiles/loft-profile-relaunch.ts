@@ -31,7 +31,7 @@ async function showReopenLoftNotice(
   })
 }
 
-/** Pass reopenNotice only when the change committed; a failed relaunch then tells the user to reopen Orca. */
+/** Pass reopenNotice only when the change committed; a failed relaunch then tells the user to reopen Agent Loft. */
 export function scheduleProfileRelaunch(
   reason: ProfileRelaunchReason,
   sender: WebContents,
@@ -47,7 +47,7 @@ export function scheduleProfileRelaunch(
   try {
     relaunchApp(reason)
   } catch {
-    // The profile change cannot be undone, so Orca still quits; relaunchApp recorded the failure.
+    // The profile change cannot be undone, so Agent Loft still quits; relaunchApp recorded the failure.
     if (reopenNotice) {
       void showReopenLoftNotice(sender, reopenNotice)
         .catch(() => {})

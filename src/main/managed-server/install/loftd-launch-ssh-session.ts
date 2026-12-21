@@ -1,4 +1,4 @@
-/** macOS pins Local Network attribution at spawn: SSH-launched terminals can lose LAN access after sshd-session exits (#25934; Apple TN3179). Record the nearest session plus start time and matching slot PID; preserve earlier attribution while a live terminal daemon survives orcad restarts. */
+/** macOS pins Local Network attribution at spawn: SSH-launched terminals can lose LAN access after sshd-session exits (#25934; Apple TN3179). Record the nearest session plus start time and matching slot PID; preserve earlier attribution while a live terminal daemon survives loftd restarts. */
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import { ORCAD_PID_FILENAME } from './loftd-remote-host-support'
@@ -63,7 +63,7 @@ export function writeLoftdLaunchSshSessionCommand(
 ): string {
   const file = recordPath(host, userDataDir)
   return (
-    // First-deploy detach may run before orcad creates its data root.
+    // First-deploy detach may run before loftd creates its data root.
     `{ loftd_bg=$!; ( umask 077; mkdir -p ${quotePosixShell(userDataDir)} ); ` +
     `${liveDaemonShellFunction(host, userDataDir)} ` +
     'loftd_daemon_live; loftd_dl=$?; ' +

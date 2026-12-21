@@ -22,7 +22,7 @@ import {
 import { resolveEnvironmentFromStore } from './runtime-environment-store-operations'
 import { findCollidingEnvironmentName } from '../host-catalog/runtime-environment-name-collision'
 
-/** Registers a server Orca deployed over SSH, paired through its own loopback tunnel. */
+/** Registers a server Agent Loft deployed over SSH, paired through its own loopback tunnel. */
 export function addManagedLoftdEnvironment(
   userDataPath: string,
   args: {
@@ -88,7 +88,7 @@ export function addManagedLoftdEnvironment(
   return registered
 }
 
-/** Remove the persisted server and deployment sidecar only once orcad is proven exited. */
+/** Remove the persisted server and deployment sidecar only once loftd is proven exited. */
 export function removeManagedLoftdEnvironment(userDataPath: string, environmentId: string): void {
   const store = readPersistedEnvironmentStore(userDataPath)
   const persisted = resolveEnvironmentFromStore(store, environmentId)
@@ -99,7 +99,7 @@ export function removeManagedLoftdEnvironment(userDataPath: string, environmentI
   writeRuntimeEnvironmentSidecarEntry(userDataPath, remaining, persisted, null)
 }
 
-/** Keeps a managed server's pairing current after its orcad changed versions. */
+/** Keeps a managed server's pairing current after its loftd changed versions. */
 export function refreshManagedLoftdPairing(
   userDataPath: string,
   environmentId: string,

@@ -29,7 +29,7 @@ describe('loftdServeProcessSpec', () => {
   })
 
   // #54917: the standalone tarball's launcher exports BUN_BE_BUN=1 for the CLI; passing the empty
-  // entry or that variable through would run the compiled orcad as a plain Bun interpreter of ''.
+  // entry or that variable through would run the compiled loftd as a plain Bun interpreter of ''.
   it('spawns a standalone selection without an entry argument or BUN_BE_BUN', () => {
     const spec = loftdServeProcessSpec(standaloneSelection, { port: '0' }, '/profile', {
       BUN_BE_BUN: '1'

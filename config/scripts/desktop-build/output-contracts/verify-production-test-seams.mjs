@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Guard that verifies shipped production JS (out/main, out/preload, out/renderer, and the orcad
+// Guard that verifies shipped production JS (out/main, out/preload, out/renderer, and the loftd
 // server bundle) contains none of the test-only seam symbols from production-test-seam-symbols.mjs.
 
 import { execFileSync } from 'node:child_process'

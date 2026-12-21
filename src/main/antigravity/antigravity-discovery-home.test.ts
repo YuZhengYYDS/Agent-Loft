@@ -505,7 +505,7 @@ it('copies ~/.gemini/config/config.json into personal discovery homes only and d
     )
   ).toBe('signedOut')
 
-  // Orca-owned homes do not inherit config/config.json by default, but personal Orca-home discovery opts in.
+  // Loft-owned homes do not inherit config/config.json by default, but personal Loft-home discovery opts in.
   const orca = join(host.root, 'antigravity-agy-chat')
   mkdirSync(join(orca, 'config'), { recursive: true })
   writeFileSync(

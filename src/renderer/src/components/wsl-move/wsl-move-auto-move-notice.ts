@@ -1,5 +1,5 @@
 /**
- * What Orca's own moves (Stage 2) did while the user was away: what moved, that one stopped for
+ * What Agent Loft's own moves (Stage 2) did while the user was away: what moved, that one stopped for
  * good and needs them, or that the projects left can't move without them. The move reloads the
  * window when it commits and runs while nobody watches, so a passing toast would be missed: the
  * notice stays until dismissed, across reloads and restarts, because main keeps it on the record

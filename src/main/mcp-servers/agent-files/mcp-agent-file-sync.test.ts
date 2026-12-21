@@ -29,7 +29,7 @@ const afterRead = vi.hoisted(() => {
 const diskFull = vi.hoisted(() => ({ on: false }))
 /** A drive with no hard links (FAT/exFAT, SMB, \\wsl$). */
 const noHardLinks = vi.hoisted(() => ({ on: false }))
-/** The agent creates the file just as Orca's exclusive create fails with a non-EEXIST error. */
+/** The agent creates the file just as Agent Loft's exclusive create fails with a non-EEXIST error. */
 const createFailsAfterPeer = vi.hoisted(() => {
   const state: { path: string | null } = { path: null }
   return state
@@ -106,7 +106,7 @@ function instance(folder: string, homeDir: string, userDataPath: string): McpAge
   }
 }
 
-/** The keys of Orca's entries for `server` (named `<server>-<folder>-<hash>`). */
+/** The keys of Agent Loft's entries for `server` (named `<server>-<folder>-<hash>`). */
 const serverKeys = (file: { mcpServers: Record<string, unknown> }, server: string): string[] =>
   Object.keys(file.mcpServers).filter((name) => name.startsWith(`${server}-orca-`))
 
@@ -161,7 +161,7 @@ describe("Agent Loft's servers in agents' own MCP files", () => {
     await syncMcpAgentFiles(other)
     expect(serverKeys(parse(read(paths.cursor)), 'postgres')).toHaveLength(2)
 
-    // The user adds a setting of their own after Orca's entries.
+    // The user adds a setting of their own after Agent Loft's entries.
     const edited = read(paths.cursor).replace(
       '"theme": "dark"',
       '"theme": "light",\n  "editor": "vim"'
@@ -225,7 +225,7 @@ describe("Agent Loft's servers in agents' own MCP files", () => {
   })
 
   // agy leaves an empty file behind, which must read as no servers rather than as unparseable.
-  // Terminal agy ignores GEMINI_HOME; only an Orca-owned `--gemini-dir` chat home relocates the file.
+  // Terminal agy ignores GEMINI_HOME; only an Loft-owned `--gemini-dir` chat home relocates the file.
   it('fills Antigravity’s empty MCP file and removes it again on withdrawal', async () => {
     const { homeDir, folder } = await setUp()
     const path = join(homeDir, '.gemini', 'config', 'mcp_config.json')
@@ -357,7 +357,7 @@ describe("Agent Loft's servers in agents' own MCP files", () => {
     await setMcpAgentFileAllowed('droid', true, folder)
     await syncMcpAgentFiles(app)
     await setMcpAgentFileAllowed('droid', false, folder)
-    // The user's save, moved to the held name just before Orca quit.
+    // The user's save, moved to the held name just before Agent Loft quit.
     const save = '{ "mcpServers": { "mine": { "command": "my-mcp" } } }\n'
     writeFileSync(heldPath(paths.droid, app.userDataPath), save)
     rmSync(paths.droid)

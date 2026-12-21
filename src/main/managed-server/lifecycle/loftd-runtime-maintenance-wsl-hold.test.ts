@@ -86,7 +86,7 @@ function fakeHoldChild() {
 type TargetOverrides = { jumpHost?: string; proxyCommand?: string }
 
 function contextFor(host: string, overrides: TargetOverrides): LoftdRemoteContext {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: runManagedOrcadUpdate reads only these fields once its collaborators are mocked.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: runManagedLoftdUpdate reads only these fields once its collaborators are mocked.
   return {
     activationRecord: {},
     serverTarget: {},

@@ -715,7 +715,7 @@ describe('Claude background task follow-up routing (PR 1: shared provenance + Sl
     })
     expect(h.postedReplies()).toEqual([])
 
-    // Mirroring already off ("Only in Orca"): follow-up must stay in Orca despite historical mirrorPosts.
+    // Mirroring already off ("Only in Agent Loft"): follow-up must stay in Agent Loft despite historical mirrorPosts.
     await h.wake('wake-m-off', 'bg_m_off', 'toolu_m_off', 'Must stay in Agent Loft.', NOW + 6_000)
     expect(h.postedReplies()).toEqual([])
 

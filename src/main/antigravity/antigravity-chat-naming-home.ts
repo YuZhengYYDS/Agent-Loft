@@ -1,5 +1,5 @@
-// Chat naming on agy runs each time on a home of its own, never agy's ~/.gemini or Orca's chat home,
-// so its session lands in no history anyone reads; Orca removes the home once agy exits.
+// Chat naming on agy runs each time on a home of its own, never agy's ~/.gemini or Agent Loft's chat home,
+// so its session lands in no history anyone reads; Agent Loft removes the home once agy exits.
 
 import { stat } from 'node:fs/promises'
 import type { AcpLaunchSpec, AcpTextTaskHome } from '../acp/launch/acp-launch-contract'
@@ -25,7 +25,7 @@ import {
 import { antigravityUserHome } from './antigravity-chat-user-skills'
 import { antigravityCanonicalAppDataDir } from './antigravity-session-store'
 
-/** A naming run for a chat on agy's own home or one Orca owns, signed in as that chat is. */
+/** A naming run for a chat on agy's own home or one Agent Loft owns, signed in as that chat is. */
 export function antigravityChatNamingHome(
   loftHomeSpec: AcpLaunchSpec,
   chatHome: AgentSessionAccountHome,

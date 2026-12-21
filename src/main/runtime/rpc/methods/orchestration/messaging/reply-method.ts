@@ -258,7 +258,7 @@ function refuseFinishedSenderOnUnreachable<T>(
   }
 }
 
-// The answer turn awaited: a bare sender may have taken another Orca's Task meanwhile, wherever it routed.
+// The answer turn awaited: a bare sender may have taken another Agent Loft's Task meanwhile, wherever it routed.
 function refuseNewlyLegacyAttachedSender(
   runtime: LoftRuntimeService,
   db: OrchestrationDb,

@@ -50,7 +50,7 @@ export function createBotTurnContext(
     sessionId: string,
     message: AgentJournalMessageItem
   ) => Promise<string | null> = async () => null,
-  /** Each bot's MEMORY.md as Orca last recorded it, which Forget also updates. */
+  /** Each bot's MEMORY.md as Agent Loft last recorded it, which Forget also updates. */
   record: Pick<
     BotMemoryRecord,
     'started' | 'version' | 'changedBesides' | 'removedSince' | 'after' | 'noted' | 'history'
@@ -90,7 +90,7 @@ export function createBotTurnContext(
     }
     return given.get(sessionId) ?? entry
   }
-  /** Orca's Tools and Rules, under the bot's current name, go first, where they outrank memory. */
+  /** Agent Loft's Tools and Rules, under the bot's current name, go first, where they outrank memory. */
   const withLoftRules = (sessionId: string, entry: Given, held: Held, plan: TurnPlan | null) => {
     const known = { ...entry.loftRules, name: currentBotName(entry.botId) ?? entry.loftRules.name }
     return withBotRulesUpdate(known, held, plan, (loftRules) => update(sessionId, { loftRules }))

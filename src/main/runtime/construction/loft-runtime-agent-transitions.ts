@@ -163,7 +163,7 @@ export abstract class LoftRuntimeWithAgentTransitions extends LoftRuntimeWithTer
     this.externalConversations.current()?.messageAdmitted(message)
   }
 
-  /** Posts the owner's Orca-typed messages to their bot chats' Slack threads; null without a store. */
+  /** Posts the owner's Loft-typed messages to their bot chats' Slack threads; null without a store. */
   getSlackMirror(): SlackMirror | null {
     return this.externalConversations.slackMirror()
   }
@@ -177,11 +177,11 @@ export abstract class LoftRuntimeWithAgentTransitions extends LoftRuntimeWithTer
 
   declare protected readonly getPairedDeviceAccountFn: PairedDeviceAccountLookup
 
-  /** The Orca account a paired device says it is signed in to; null when it named none. */
+  /** The Agent Loft account a paired device says it is signed in to; null when it named none. */
   readonly pairedDeviceAccount: PairedDeviceAccountLookup = (...args) =>
     this.getPairedDeviceAccountFn(...args)
 
-  /** The desktop's link to the Orca Cloud connector; null in `orca serve` and in builds without cloud auth. */
+  /** The desktop's link to the Agent Loft Cloud connector; null in `orca serve` and in builds without cloud auth. */
   getConnectorCloud(): ConnectorCloud | null {
     return this.connectorCloud
   }

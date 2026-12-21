@@ -9,7 +9,7 @@ export type LoftdRelay = Pick<RelayHost, 'accountChanged' | 'signOutStarted'> & 
 }
 
 /**
- * orcad's relay, as its own Orca account and keys, so phones reach it without a direct path.
+ * loftd's relay, as its own Agent Loft account and keys, so phones reach it without a direct path.
  * Created before the account so its sign-in and sign-out hooks always find it.
  */
 export function createLoftdRelay(
@@ -30,7 +30,7 @@ export function createLoftdRelay(
         runtimeRpc: rpc,
         userDataPath: app.getPath('userData'),
         appVersion: app.getVersion(),
-        // orcad applies no persisted proxy.
+        // loftd applies no persisted proxy.
         whenNetworkReady: Promise.resolve(),
         isFenced: () => stopping,
         // No window shows it; the log is where an operator looks.

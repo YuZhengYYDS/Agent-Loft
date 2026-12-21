@@ -91,7 +91,7 @@ export const localBotHomeFilesystem: BotHomeFilesystem = {
 export type BotsRootPaths = ProfileStatePaths
 
 /** The hidden Bots project group's folder: `bots` under the active Agent Loft profile state root
- *  (desktop, shared dev, orcad's defaults, shared-home servers), `<userData>/bots` for any other
+ *  (desktop, shared dev, loftd's defaults, shared-home servers), `<userData>/bots` for any other
  *  data folder, so isolated runs never write into the real setup. */
 export function botsRootFolder(paths: BotsRootPaths = currentBotsRootPaths()): string {
   return join(profileStateRoot(paths), 'bots')
@@ -135,7 +135,7 @@ export const BOT_SHELL_QUOTING =
     ? "write an apostrophe as `''` in PowerShell or `'\\''` in Bash; cmd.exe has no single quotes, so use double quotes there"
     : "write an apostrophe as `'\\''`"
 
-/** Orca owns these and rewrites them whenever they differ. */
+/** Agent Loft owns these and rewrites them whenever they differ. */
 export function generatedBotHomeFiles(bot: Bot): BotHomeFile[] {
   const clearedLook = bot.avatarRevision ? null : undefined
   return [

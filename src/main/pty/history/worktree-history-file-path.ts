@@ -1,5 +1,5 @@
 import { LEGACY_REMOTE_DIR } from '../../../shared/legacy/orca-persisted-names'
-/** Drop inherited Orca history paths so nested apps cannot reuse the outer pane's worktree history. */
+/** Drop inherited Agent Loft history paths so nested apps cannot reuse the outer pane's worktree history. */
 
 /** Must match hashWorktreeId. */
 const WORKTREE_HASH = '[0-9a-f]{16}'

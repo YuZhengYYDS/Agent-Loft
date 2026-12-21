@@ -67,7 +67,7 @@ export class OldLoftChats {
   }
 
   hasNewEnabledParts(): boolean {
-    // The confirmation already owns the Orca backfill, including when its durable write notifies.
+    // The confirmation already owns the Agent Loft backfill, including when its durable write notifies.
     const previous = this.enablingLoftChatCleanup
       ? new Set([...this.enabledParts, 'loft-chats'])
       : this.enabledParts

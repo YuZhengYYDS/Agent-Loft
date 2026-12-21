@@ -6,10 +6,10 @@ import {
   LEGACY_BROWSER_EXTENSION_WORKER_SHIM_FILE
 } from '../../legacy/orca-persisted-names'
 /**
- * Wire contract between Orca's worker API shim and main's per-session protocol handler.
+ * Wire contract between Agent Loft's worker API shim and main's per-session protocol handler.
  *
  * Why no preload: a service-worker preload crashes the renderer during GC (electron#52310), so
- * Orca runs its shim inside the worker itself and talks to main over fetch. Each extension
+ * Agent Loft runs its shim inside the worker itself and talks to main over fetch. Each extension
  * session handles the scheme, which tells main the session. The request's initiator origin names
  * the extension, and the per-extension token, readable only from that extension's own files,
  * must match it, so a page that forges its initiator still lacks the token.
@@ -29,16 +29,16 @@ export function isBrowserExtensionApiUrl(url: string, path: 'call' | 'events'): 
   return BROWSER_EXTENSION_API_SCHEMES.some((scheme) => url === `${scheme}://api/${path}`)
 }
 
-// Files Orca writes into its own copy of an extension. Chromium reserves names starting with "_".
+// Files Agent Loft writes into its own copy of an extension. Chromium reserves names starting with "_".
 export const BROWSER_EXTENSION_WORKER_SHIM_FILE = LEGACY_BROWSER_EXTENSION_WORKER_SHIM_FILE
-/** A classic worker's own script, moved beside its declared path, which Orca's wrapper takes. */
+/** A classic worker's own script, moved beside its declared path, which Agent Loft's wrapper takes. */
 export const BROWSER_EXTENSION_ORIGINAL_WORKER_FILE = 'orca-original-worker.js'
 /** Older builds' worker wrapper, left in the folders they prepared; this build never loads it. */
 export const BROWSER_EXTENSION_LEGACY_WORKER_WRAPPER_FILE = LEGACY_EXTENSION_WORKER_WRAPPER_FILE
 export const BROWSER_EXTENSION_WORKER_TOKEN_FILE = LEGACY_EXTENSION_API_TOKEN_FILE
-/** Orca's content script, listed first in each of the extension's isolated-world content scripts. */
+/** Agent Loft's content script, listed first in each of the extension's isolated-world content scripts. */
 export const BROWSER_EXTENSION_CONTENT_SCRIPT_FILE = 'orca-content-script-api.js'
-/** The extension's own manifest, kept so a later shim or Orca update can rewrite from it. */
+/** The extension's own manifest, kept so a later shim or Agent Loft update can rewrite from it. */
 export const BROWSER_EXTENSION_ORIGINAL_MANIFEST_FILE = LEGACY_EXTENSION_ORIGINAL_MANIFEST_FILE
 
 /** Body of every POST; `request` is a BrowserExtensionInvokeRequest for calls, absent for events. */

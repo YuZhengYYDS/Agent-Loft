@@ -1,4 +1,4 @@
-// orcad's own browser engine shows its tabs to no desktop or phone, so agents reach it only by asking.
+// loftd's own browser engine shows its tabs to no desktop or phone, so agents reach it only by asking.
 import { BrowserError } from '../../browser/browser-error'
 import {
   DESKTOP_BROWSER_BRIDGE_UNAVAILABLE_CODE,

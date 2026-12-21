@@ -12,7 +12,7 @@ import { useLoftCloudSignedOut } from '../../bots/loft-cloud-signed-out'
 
 type WontFireProps = { automation: Pick<Automation, 'bot' | 'on' | 'dtstart'> }
 
-/** The host of the automation's bot, whose Orca Cloud says whether webhooks run. */
+/** The host of the automation's bot, whose Agent Loft Cloud says whether webhooks run. */
 function automationBotHost(
   automation: WontFireProps['automation'],
   bots: readonly Bot[]

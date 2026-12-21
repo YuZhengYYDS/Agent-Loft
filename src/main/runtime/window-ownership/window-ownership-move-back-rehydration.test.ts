@@ -315,7 +315,7 @@ describe('runtime partition ownership move-back rehydration barrier (item 769)',
           : workspaceIdentityOf(LOCAL_EXECUTION_HOST_ID, key),
       closeTerminalSurfaceFromRenderer: vi.fn(async () => {})
     }
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test double supplies only the OrcaRuntimeService fields read by registerSessionHandlers.
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test double supplies only the LoftRuntimeService fields read by registerSessionHandlers.
     registerSessionHandlers(store, runtime as unknown as LoftRuntimeService)
 
     // 1. Pop out the shared-bot folder workspace into a bot window.
@@ -546,7 +546,7 @@ describe('runtime partition ownership move-back rehydration barrier (item 769)',
       resolveWorkspaceIdentity: (key: string) => workspaceIdentityOf(SHARED_BOT_HOST, key),
       closeTerminalSurfaceFromRenderer: vi.fn(async () => {})
     }
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test double supplies only the OrcaRuntimeService fields read by registerSessionHandlers.
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test double supplies only the LoftRuntimeService fields read by registerSessionHandlers.
     registerSessionHandlers(store, runtime as unknown as LoftRuntimeService)
 
     barrier.noteOwnershipChanges([

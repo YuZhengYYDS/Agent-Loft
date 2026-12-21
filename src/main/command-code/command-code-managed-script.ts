@@ -21,7 +21,7 @@ export function buildCommandCodeManagedScript(
       '@echo off',
       ...buildWindowsHookSetlocalLines(),
       `if "%${AGENT_LOFT_AGENT_HOOKS_DISABLED_ENV}%"=="1" exit /b 0`,
-      // The pane may still carry a port and token from before Orca restarted.
+      // The pane may still carry a port and token from before Agent Loft restarted.
       WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
       'if "%AGENT_LOFT_AGENT_HOOK_TOKEN%"=="" if not "%AGENT_LOFT_AGENT_HOOK_PORT%"=="" call :sourceEndpointByPort',
       ...buildWindowsHookEnvironmentGuardLines(),

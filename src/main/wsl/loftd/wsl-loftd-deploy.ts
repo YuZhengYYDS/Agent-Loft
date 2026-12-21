@@ -90,7 +90,7 @@ async function launchOverTransport(
   // Set by the serving probe; readyLaunch reads the pid itself for any other version.
   let probed: { fullVersion: string; pid: number | null } | null = null
   const conn = withOwnBuildLaunchEnv(transport, () => ownBuildVersion)
-  // Acquire a holder before launch or WSL can idle-stop orcad's distro.
+  // Acquire a holder before launch or WSL can idle-stop loftd's distro.
   const holder = options.holder ?? createWslDistroHolder({ userDataPath: userDataPath() })
   // Read GUID alongside deploy; failure leaves the record without one.
   const distroId = (options.readRegistryId ?? readWslDistroRegistryIdShared)(name).catch(() => null)
@@ -111,7 +111,7 @@ async function launchOverTransport(
   if (recovery.outcome === 'recovered') {
     context = { ...context, activationRecord: await readLoftdActivationRecord(slot) }
   }
-  // Adopt unrecorded orcad before deploy/wake or its instance lock blocks launch.
+  // Adopt unrecorded loftd before deploy/wake or its instance lock blocks launch.
   const adoption = await adoptUnrecordedWslLoftd(
     slot,
     context.activationRecord,
@@ -250,7 +250,7 @@ async function launchOverTransport(
   if (deployed.outcome === 'already-active') {
     // A stopped distro ended the active slot with it; the one-fence deploy already woke it.
     await (woken ? null : wakeAlreadyActiveLoftd(slot))
-    // Why once more: on a distro still booting, the orcad the wake saw serving can exit before
+    // Why once more: on a distro still booting, the loftd the wake saw serving can exit before
     // the probe; that is a stopped slot to start, not a failed connect.
     readiness = await probe().catch(async (error: unknown) => {
       if (!(error instanceof LoftdActiveReadinessError) || error.verdict !== 'exited') {

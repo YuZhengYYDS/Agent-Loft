@@ -7,7 +7,7 @@ import {
 import { LOFT_SESSION_ADDRESS_PREFIX } from '../../shared/agent-session/identity/loft-session-address-prefix'
 
 // Copy Tab ID copies the workspace tab id (`loftTabId`), while `--terminal`/`--to` expect a
-// terminal handle and `agent show`/`read`/`send` expect an Orca session id.
+// terminal handle and `agent show`/`read`/`send` expect an Agent Loft session id.
 
 type InventoryTab =
   | {
@@ -87,7 +87,7 @@ export function chatSessionForTabId(value: string): string | null {
   return prefix ? id.slice(prefix.length) || null : null
 }
 
-/** Normalize a copied chat tab id for `agent show`/`read`/`send`; Orca session ids pass through. */
+/** Normalize a copied chat tab id for `agent show`/`read`/`send`; Agent Loft session ids pass through. */
 export function normalizeAgentReference(id: string): string {
   return chatSessionForTabId(id) ?? id
 }

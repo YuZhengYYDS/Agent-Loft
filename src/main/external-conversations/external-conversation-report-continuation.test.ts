@@ -610,7 +610,7 @@ describe('report turn continuation keeps its connector thread link', () => {
     })
     expect(r.postedThreadReplies().turnEndedEvents).toEqual([expectUsageLimitPausedEnd()])
 
-    // Unlink or relink during workers.check() on a usage-limit cut of a report turn keeps the status in Orca too.
+    // Unlink or relink during workers.check() on a usage-limit cut of a report turn keeps the status in Agent Loft too.
     r.setLinks([{ ...LINK }])
     const openerCutRace = r.admitMessage('msg-worker-done-cut-race', reportBody)
     expect(r.startTurn(openerCutRace, RESETS_AT + 5_500)).toBe(true)

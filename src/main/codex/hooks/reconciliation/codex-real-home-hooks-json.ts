@@ -56,7 +56,7 @@ export function readRealHomeHooksFileProblem(): string | null {
     : `Agent Loft cannot add its hook to ${hooksJsonPath}, so Agent Loft shows no status for ~/.codex`
 }
 
-// Reject shapes Codex skips so adding Orca hooks cannot clobber unsupported user data.
+// Reject shapes Codex skips so adding Agent Loft hooks cannot clobber unsupported user data.
 export function isAddableHooksFile(config: HooksConfig | null): config is HooksConfig {
   return (
     config !== null &&

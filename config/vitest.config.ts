@@ -25,7 +25,7 @@ const nodeRuntimeInclude = process.versions.bun
   ? getNodeRuntimeInclude({ filters: readRunFilters() })
   : []
 const balancedShards = process.env.AGENT_LOFT_BALANCE_UNIT_SHARDS === '1'
-// An Orca terminal publishes its WSL hosts gate to children; empty reads as unset, so tests resolve their own.
+// An Agent Loft terminal publishes its WSL hosts gate to children; empty reads as unset, so tests resolve their own.
 // Direct vitest runs must not reveal or focus windows, as `pnpm test` already ensures.
 const testEnv = {
   ...gitSigningOffEnv(),

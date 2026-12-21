@@ -195,7 +195,7 @@ export function createWslHostConnector(options: {
         options.intent || options.freshPairing || options.requireVerifiedIdentity
       )
       if (pending && !pending.intent && !ownConnect && (noBoot || !pending.noBoot)) {
-        // While the pending connect waits out an idle-stopped orcad's exit, `get` still names the
+        // While the pending connect waits out an idle-stopped loftd's exit, `get` still names the
         // fenced server and no bridge connect runs yet: share that connect's replacement.
         if (isWslHostIdleStopped(defaultWslLoftdEnvironmentId(distro))) {
           return pending.promise
@@ -205,7 +205,7 @@ export function createWslHostConnector(options: {
           ? manager.ensure(distro, options)
           : Promise.resolve(manager.get(distro) ?? manager.ensure(distro, options))
       }
-      // Start, a due automation and a wake all wait out an idle-stopped orcad's exit (#46567).
+      // Start, a due automation and a wake all wait out an idle-stopped loftd's exit (#46567).
       const connected = waitForIdleStoppedLoftdExit(defaultWslLoftdEnvironmentId(distro))
         .then(() => {
           // A connect in flight when the switch turned off must not arm a liveness watch after

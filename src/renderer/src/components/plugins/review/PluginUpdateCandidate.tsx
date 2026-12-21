@@ -26,7 +26,7 @@ export type UpdateCandidate = {
   entry: PluginListEntry
   preview: PluginMarketplaceHostInstallPreview | null
   error: boolean
-  /** Oldest Orca the update runs on, when this Orca is older. */
+  /** Oldest Agent Loft the update runs on, when this Agent Loft is older. */
   needsLoft: string | null
   /** Read with the preview, so a review's lines are complete before it can be approved. */
   installedManifest: PluginManifest | null
@@ -178,7 +178,7 @@ export function updateChanges(
       ? editorGrowthLines(installedManifest, preview.manifest, t)
       : [contributionGrowthLabel(point, t)]
   )
-  // Why named: "Commands" alone would hide that one takes over an Orca action.
+  // Why named: "Commands" alone would hide that one takes over an Agent Loft action.
   const replacements = growth?.contributions.includes('commands')
     ? preview.manifest.contributes.commands.flatMap((command) =>
         command.replaces &&

@@ -42,7 +42,7 @@ type LoftTestFixtures = {
   loftAppExtraEnv: Record<string, string>
   // Prepend test-local Chromium switches before the app entry so they reach Chromium without leaking to later specs.
   loftAppExtraArgs: string[]
-  // Keep PATH/token overrides fixture-owned so specs cannot alter the user’s shell or running Orca.
+  // Keep PATH/token overrides fixture-owned so specs cannot alter the user’s shell or running Agent Loft.
   launchEnv: NodeJS.ProcessEnv
 }
 

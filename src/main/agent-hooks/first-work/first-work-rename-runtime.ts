@@ -106,7 +106,7 @@ export function firstWorkRenameDeps(
     },
     canRenameLoftCreatedBranch: (worktreeId) => {
       const meta = localMeta(worktreeId)
-      // A creature-like name alone cannot prove Orca owns the branch.
+      // A creature-like name alone cannot prove Agent Loft owns the branch.
       return (
         !!meta?.loftCreationSource &&
         meta.preserveBranchOnDelete !== true &&

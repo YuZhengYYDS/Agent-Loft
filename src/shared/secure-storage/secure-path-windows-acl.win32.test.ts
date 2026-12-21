@@ -25,7 +25,7 @@ describeOnWindows('Windows secure paths against a real filesystem', () => {
   let addon: WindowsSecurity['addon']
   let sid: string
   let root: string
-  /** A relocated data root: `C:\orca-…` inherits BUILTIN\Users and Authenticated Users from C:\. */
+  /** A relocated data root: `C:\loft-…` inherits BUILTIN\Users and Authenticated Users from C:\. */
   let relocatedRoot: string
 
   const daclOf = (path: string) => addon.getDaclAces(path)

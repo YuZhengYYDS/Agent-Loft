@@ -38,7 +38,7 @@ afterEach(() => {
 })
 
 /** A bundle with no launcher artifact at all (`.version` only): since #54890 a standalone Bun
- * bundle's compiled `orcad` binary proves its identity, so only a bundle missing every launcher
+ * bundle's compiled `loftd` binary proves its identity, so only a bundle missing every launcher
  * candidate is unreadable. */
 function launcherlessBundleDir(): string {
   const dir = mkdtempSync(join(tmpdir(), 'loftd-launcherless-bundle-'))
@@ -78,7 +78,7 @@ function scriptHost(host: FakeLoftdHost): void {
 }
 
 // STA-21755: hashing the candidate used to run after the incumbent stop and throw on a
-// launcher-less bundle, stranding the host with no serving orcad until separate recovery.
+// launcher-less bundle, stranding the host with no serving loftd until separate recovery.
 describe('activating a bundle whose build identity is unreadable', () => {
   it('refuses before the incumbent is stopped', async () => {
     const host = servingHost()

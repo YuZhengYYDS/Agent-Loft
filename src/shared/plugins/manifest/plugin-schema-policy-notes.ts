@@ -50,7 +50,7 @@ export const PLUGIN_CATALOG_POLICY_NOTES: readonly string[] = [
   `- **What only lists is tolerant.** A catalog never decides what runs (installing re-checks the exact bytes), so Agent Loft keeps whatever it can read: unknown keys are ignored at every level, an entry it cannot read is skipped, an invalid display-only field is dropped, a list over its limit is trimmed, and a repeated \`id\` keeps the first entry. Validation in CI is where these become errors.`,
   `- **The file is \`${PLUGIN_CATALOG_FILENAME}\`.** Agent Loft 1.8.0 does not read the \`${LEGACY_PLUGIN_CATALOG_FILES.join('` or `')}\` of earlier releases and refuses a catalog that publishes only those.`,
   `- **The file name does not change again.** \`catalogVersion\` (now ${PLUGIN_CATALOG_VERSION}) rises only for a change older clients cannot ignore; an Agent Loft that sees a higher number refuses the catalog with "update Agent Loft to browse this catalog" rather than misreading it.`,
-  '- **Releases are a list, newest first.** Agent Loft offers the first release whose `minimumOrca` it meets, so keep the previous release listed when a new one raises `engines["agent-loft"]`; Agent Loft shows "Needs Agent Loft X" only when none fits.',
+  '- **Releases are a list, newest first.** Agent Loft offers the first release whose `minimumLoft` it meets (1.7.x catalogs using `minimumOrca` are still accepted on read), so keep the previous release listed when a new one raises `engines["agent-loft"]`; Agent Loft shows "Needs Agent Loft X" only when none fits.',
   '',
   '## Publisher names and trust',
   '',

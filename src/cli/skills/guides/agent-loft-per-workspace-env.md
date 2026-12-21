@@ -18,7 +18,7 @@ the remote machine's own binary.
 ## Autonomy envelope
 
 Without asking again you may read the repo and its `agent-loft.yaml`, detect provider CLIs and their
-login state, scaffold and edit files under `scripts/orca-vm/`, and run `AGENT_LOFT vm recipe doctor`
+login state, scaffold and edit files under `scripts/loft-vm/`, and run `AGENT_LOFT vm recipe doctor`
 without `--provision`. Get an explicit OK before each paid step: the base snapshot, the auth
 snapshot, and `--provision`. One OK covers the whole `--provision` fix-and-rerun loop. Stop for
 the interactive agent login, which you cannot drive; the user runs it and tells you when it is
@@ -47,7 +47,7 @@ Drive these with the user. The order is fixed: the auth snapshot (step 6) boots 
 snapshot (step 5), and `create` boots from the authenticated snapshot they produce. A
 **[CHECKPOINT]** label marks a step the autonomy envelope stops for.
 
-1. **Inspect the repo** for an existing `environmentRecipes` entry, `scripts/orca-vm/`, a state
+1. **Inspect the repo** for an existing `environmentRecipes` entry, `scripts/loft-vm/`, a state
    file, or setup notes. If a working recipe already exists, go straight to the doctor loop below
    instead of rebuilding.
 2. **Interview the user up front.** Gather these choices and confirm them back before scaffolding
@@ -114,7 +114,7 @@ Provisioning and building often takes 20 to 30 minutes.
   box's logs, terminal history, and orchestration database. Two VMs from one such snapshot emitted
   identical `deviceToken` and `pairedDeviceId`. Snapshot before the runtime has ever run, or delete
   the resolved user-data directory first:
-  `orca_user_data_path="${AGENT_LOFT_USER_DATA_PATH:-${XDG_CONFIG_HOME:-$HOME/.config}/orca}"`.
+  `loft_user_data_path="${AGENT_LOFT_USER_DATA_PATH:-${XDG_CONFIG_HOME:-$HOME/.config}/Agent Loft}"`.
   Resolve symlinks and inspect that path before deleting it: it must be an absolute directory
   dedicated to Agent Loft runtime data, never `/`, the home directory, or an ancestor of home. Refuse
   empty or relative paths. Remove only that verified directory, not an unchecked environment value.
@@ -174,14 +174,14 @@ shares one pairing identity.
 
 ## 6. State file
 
-A repo-local JSON file such as `scripts/orca-vm/<provider>-state.json` threads non-secret values
+A repo-local JSON file such as `scripts/loft-vm/<provider>-state.json` threads non-secret values
 between phases. Each script resolves a value as env var, then state, then a built-in fallback, and
 merges its outputs back. The base snapshot writes `snapshotId`; the auth snapshot overwrites it with
 the authenticated image; per-workspace `create` boots from `snapshotId`.
 
 ```json
 {
-  "baseName": "orca-base",
+  "baseName": "loft-base",
   "snapshotId": "snap_authenticated_image_id",
   "authSourceSnapshotId": "snap_base_image_id",
   "scope": "<provider-scope>",
@@ -195,7 +195,7 @@ the authenticated image; per-workspace `create` boots from `snapshotId`.
 
 ## 7. Script shapes
 
-Scaffold under `scripts/orca-vm/`. These are shapes; fill in the provider's real commands. **Every
+Scaffold under `scripts/loft-vm/`. These are shapes; fill in the provider's real commands. **Every
 script reserves stdout for its final JSON object and sends progress and errors to stderr.** A stray
 `echo` on stdout corrupts the result. Give each script a `json_value <key>` and `env_value <NAME>`
 reader (env, then state, then fallback).
@@ -246,7 +246,7 @@ set -euo pipefail
 set -euo pipefail
 # read authenticated snapshotId/scope/project/port/repo*/project_root (env→state→fallback)
 # fail clearly if snapshotId is missing (point back to the snapshot phases)
-# name = orca-${AGENT_LOFT_RECIPE_ID}-${AGENT_LOFT_VM_INSTANCE_ID} (sanitized, length-capped)
+# name = loft-${AGENT_LOFT_RECIPE_ID}-${AGENT_LOFT_VM_INSTANCE_ID} (sanitized, length-capped)
 # 1. boot from snapshotId with a published port; capture the public URL → pairing address
 #    (an externally reachable wss:// URL); trap: remove the environment on error
 # 2. remote exec: ensure repo at desired commit; rebuild only if commit changed (cache marker)
@@ -279,10 +279,10 @@ Define recipes in `agent-loft.yaml`:
 environmentRecipes:
   - id: cloud-sandbox
     name: Cloud Sandbox
-    create: ./scripts/orca-vm/cloud-sandbox-create.sh
-    suspend: ./scripts/orca-vm/cloud-sandbox-suspend.sh
-    resume: ./scripts/orca-vm/cloud-sandbox-resume.sh
-    destroy: ./scripts/orca-vm/cloud-sandbox-destroy.sh
+    create: ./scripts/loft-vm/cloud-sandbox-create.sh
+    suspend: ./scripts/loft-vm/cloud-sandbox-suspend.sh
+    resume: ./scripts/loft-vm/cloud-sandbox-resume.sh
+    destroy: ./scripts/loft-vm/cloud-sandbox-destroy.sh
 ```
 
 `create` is required, runs locally from the repo root, and prints exactly one JSON object on stdout.
@@ -326,7 +326,7 @@ The base result, which is what Agent Loft-server mode prints:
 ```json
 {
   "schemaVersion": 1,
-  "pairingCode": "orca-pairing-code-or-url",
+  "pairingCode": "loft-pairing-code-or-url",
   "projectRoot": "/absolute/path/to/repo/on/remote",
   "userData": { "provider": "example", "resourceId": "provider-resource-id" }
 }
@@ -404,10 +404,10 @@ rejects `--reference`, run `AGENT_LOFT skills get agent-loft-per-workspace-env -
 this guide plus every reference from the same CLI build, so read only the named one. If `--full` is
 rejected too, keep these rules, use the command's `--help`, and do not guess flags.
 
-| Action gate                                                                               | Bundled reference               |
-| ----------------------------------------------------------------------------------------- | ------------------------------- |
-| Writing the base-snapshot, auth, or create script for a snapshot-capable cloud provider   | `references/provider-vercel.md` |
+| Action gate                                                                                     | Bundled reference               |
+| ----------------------------------------------------------------------------------------------- | ------------------------------- |
+| Writing the base-snapshot, auth, or create script for a snapshot-capable cloud provider         | `references/provider-vercel.md` |
 | The recipe connects over SSH instead of starting `agent-loft serve`, including provisioned root | `references/ssh-host.md`        |
-| The environment is a local Docker container reached over SSH                              | `references/docker-ssh.md`      |
-| The user's desktop is Windows and you are scaffolding local-side scripts                  | `references/windows-scripts.md` |
-| A doctor, provision, clone, login, or snapshot step failed                                | `references/failure-modes.md`   |
+| The environment is a local Docker container reached over SSH                                    | `references/docker-ssh.md`      |
+| The user's desktop is Windows and you are scaffolding local-side scripts                        | `references/windows-scripts.md` |
+| A doctor, provision, clone, login, or snapshot step failed                                      | `references/failure-modes.md`   |

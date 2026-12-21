@@ -1,4 +1,4 @@
-// Settings › Orca Account with a server picked: the account that server runs as, and its sign-in.
+// Settings › Agent Loft Account with a server picked: the account that server runs as, and its sign-in.
 import { useTranslate } from '@/i18n/use-translate'
 import { useBotHostLoftAccount, useBotHostLoftAccountSettled } from '@/lib/bot-host-loft-account'
 import { useHostBots } from '@/lib/bot-catalog'

@@ -49,7 +49,7 @@ async function readPluginPublishedSessions(
       continue
     }
     const given = env[place.homeEnv]?.trim() || join(homedir(), ...place.defaultHome.split('/'))
-    // Hermes root homes run their active profile, where Orca published the session.
+    // Hermes root homes run their active profile, where Agent Loft published the session.
     const homes =
       place.homeEnv === 'HERMES_HOME'
         ? [...new Set([given, await resolveHermesActiveProfileHome(given)])]
@@ -175,7 +175,7 @@ function readNonEmptyString(value: unknown): string | null {
   return trimmed.length > 0 ? trimmed : null
 }
 
-/** Synced `orca mcp connect --agent antigravity` bridges stay inert inside `agy acp`, where Orca delivers host servers directly. */
+/** Synced `orca mcp connect --agent antigravity` bridges stay inert inside `agy acp`, where Agent Loft delivers host servers directly. */
 export function isInertAntigravityMcpConnect(
   commandPath: readonly string[],
   flags: ReadonlyMap<string, string | boolean>,
@@ -237,7 +237,7 @@ export async function adoptSessionToolCaller(
       (entry) => entry.record[AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN_ENV] === token
     )?.record
   }
-  // Load the session's CLI routing env before trading the token so the local client connects to this session's Orca.
+  // Load the session's CLI routing env before trading the token so the local client connects to this session's Agent Loft.
   applyPublishedSessionCliEnv(env, matched)
   // The token stays: a CLI that runs itself again (packaged re-entry) trades it again.
   // The shared process's own identity is whichever chat started it.

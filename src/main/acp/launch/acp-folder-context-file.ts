@@ -37,7 +37,7 @@ const BLOCK_START = `<!-- ${LEGACY_CONTEXT_BLOCK_NAME}:begin -->`
 const BLOCK_END = `<!-- ${LEGACY_CONTEXT_BLOCK_NAME}:end -->`
 const BLOCK_NAMES = `(?:${LOFT_CONTEXT_BLOCK_NAME}|${LEGACY_CONTEXT_BLOCK_NAME})`
 
-/** Orca's own file is replaced whole; a file the user wrote keeps their text and gets Orca's block. */
+/** Agent Loft's own file is replaced whole; a file the user wrote keeps their text and gets Agent Loft's block. */
 function withLoftText(existing: string | null, rawText: string, agentName: string): string {
   const text = rawText.replace(new RegExp(`<!--\\s*${BLOCK_NAMES}:(begin|end)\\s*-->`, 'g'), '')
   if (existing === null || isOwnFile(existing, agentName)) {
@@ -78,7 +78,7 @@ function loftBlockRanges(existing: string): { start: number; end: number }[] {
     .map(({ start, end }) => ({ start, end }))
 }
 
-/** Cuts one block with the line break after it and the one blank line Orca put before it. */
+/** Cuts one block with the line break after it and the one blank line Agent Loft put before it. */
 function cutBlock(existing: string, range: { start: number; end: number }): string {
   let start = range.start
   const end = range.end + (/^\r?\n/.exec(existing.slice(range.end))?.[0].length ?? 0)
@@ -90,7 +90,7 @@ function cutBlock(existing: string, range: { start: number; end: number }): stri
   return existing.slice(0, start) + existing.slice(end)
 }
 
-/** Writes Orca's text into `cwd`'s `path` whole, so the agent never reads a half-written file.
+/** Writes Agent Loft's text into `cwd`'s `path` whole, so the agent never reads a half-written file.
  *  A symlink on the way, or a file that cannot be read as UTF-8, stays untouched. The result is readable
  *  only by this host's user, a file the user wrote included, since it now carries the bot's
  *  instructions. An inheritable ACL the user set on the folder still applies on top of that. */
@@ -124,8 +124,8 @@ export async function writeFolderContextFile(
   )
 }
 
-/** Takes Orca's text back out of `cwd`'s `path`: deletes a file Orca wrote for `agentName`, or
- *  removes only Orca's block from a file the user wrote. A symlink, or a file that cannot be
+/** Takes Agent Loft's text back out of `cwd`'s `path`: deletes a file Agent Loft wrote for `agentName`, or
+ *  removes only Agent Loft's block from a file the user wrote. A symlink, or a file that cannot be
  *  read as UTF-8, stays. */
 export async function removeFolderContextFile(
   cwd: string,
@@ -143,8 +143,8 @@ export async function removeFolderContextFile(
   )
 }
 
-/** Orca's own file goes whole (null). From a file the user wrote only Orca's block goes, with the
- *  line break after it and the one blank line Orca put before it, so the user's bytes stay; with no
+/** Agent Loft's own file goes whole (null). From a file the user wrote only Agent Loft's block goes, with the
+ *  line break after it and the one blank line Agent Loft put before it, so the user's bytes stay; with no
  *  block there is nothing to do (undefined). */
 function withoutLoftText(existing: string, agentName: string): string | null | undefined {
   if (isOwnFile(existing, agentName)) {

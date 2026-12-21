@@ -43,7 +43,7 @@ export const RuntimeSshTunnelLinkSchema = lazyZodSchema(() =>
 
 export type RuntimeSshTunnelLink = z.infer<typeof RuntimeSshTunnelLinkSchema>
 
-/** A server Orca deployed and owns over SSH; unlike sshAccess, it grants lifecycle ownership. */
+/** A server Agent Loft deployed and owns over SSH; unlike sshAccess, it grants lifecycle ownership. */
 export const LoftdSshDeploymentLinkSchema = lazyZodSchema(() =>
   RuntimeSshTunnelLinkSchema.extend({
     // Absent on disk: the sidecar persists SSH links without it, so older builds read them unchanged.
@@ -52,7 +52,7 @@ export const LoftdSshDeploymentLinkSchema = lazyZodSchema(() =>
 )
 export type LoftdSshDeploymentLink = z.infer<typeof LoftdSshDeploymentLinkSchema>
 
-/** A server Orca deployed and owns; the WSL kind is persisted only in wsl-host-deployment-store. */
+/** A server Agent Loft deployed and owns; the WSL kind is persisted only in wsl-host-deployment-store. */
 export const LoftdDeploymentLinkSchema = lazyZodSchema(() =>
   z.union([LoftdSshDeploymentLinkSchema, LoftdWslDeploymentLinkSchema])
 )

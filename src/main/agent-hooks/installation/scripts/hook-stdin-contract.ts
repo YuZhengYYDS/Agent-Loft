@@ -165,9 +165,9 @@ export function buildPosixHookSpoolLines(
     'spool_hook_event() {',
     ...(spoolClaudeToolEvents ? [] : [skipToolEventLine]),
     '  [ -n "${AGENT_LOFT_AGENT_HOOK_ENDPOINT:-}" ] || return 0',
-    // Stale endpoint variables outside Orca must not accumulate unattributed spool records.
+    // Stale endpoint variables outside Agent Loft must not accumulate unattributed spool records.
     '  [ -n "${AGENT_LOFT_PANE_KEY:-}" ] || return 0',
-    // A stale variable must not create spool state for an absent Orca installation.
+    // A stale variable must not create spool state for an absent Agent Loft installation.
     '  [ -r "$AGENT_LOFT_AGENT_HOOK_ENDPOINT" ] || return 0',
     '  spool_base=${AGENT_LOFT_AGENT_HOOK_ENDPOINT%/*}',
     '  spool_dir="$spool_base/spool"',
@@ -221,7 +221,7 @@ const WINDOWS_HOOK_ENVIRONMENT_VARS = [
   'AGENT_LOFT_PANE_KEY'
 ] as const
 
-// Windows callers may leave stdin open outside Orca: guard first; POSIX must capture first to avoid EPIPE.
+// Windows callers may leave stdin open outside Agent Loft: guard first; POSIX must capture first to avoid EPIPE.
 export function buildWindowsHookEnvironmentGuardLines(): string[] {
   return WINDOWS_HOOK_ENVIRONMENT_VARS.map((name) => `if "%${name}%"=="" exit /b 0`)
 }
@@ -231,7 +231,7 @@ export const WINDOWS_GIT_BASH_HOOK_ENVIRONMENT_GUARD = `if ${WINDOWS_HOOK_ENVIRO
   (name) => `[ -z "\${${name}-}" ]`
 ).join(' || ')}; then exit 0; fi`
 
-/** Check Orca context before any PowerShell ReadToEnd to avoid hanging on abandoned stdin. */
+/** Check Agent Loft context before any PowerShell ReadToEnd to avoid hanging on abandoned stdin. */
 export const WINDOWS_POWERSHELL_HOOK_ENVIRONMENT_GUARD = `if (${WINDOWS_HOOK_ENVIRONMENT_VARS.map(
   (name) => `-not $env:${name}`
 ).join(' -or ')}) { exit 0 }`

@@ -217,7 +217,7 @@ export type StructuredAgentSessionHostDeps = {
   isProviderSwitchReleased?: () => boolean
   /** Execution-host path for a new floating session. */
   resolveWorkspacePath?: (workspaceId: string) => Promise<string>
-  /** Whether Orca no longer has the workspace a chat ran in; absent: never. */
+  /** Whether Agent Loft no longer has the workspace a chat ran in; absent: never. */
   isWorkspaceGone?: (workspaceId: string, hostId: ExecutionHostId) => boolean
   /** Whether picking another saved Antigravity account moves this usage-limited chat; absent: never. */
   canSwitchAntigravityAccount?: (record: AgentSessionRecord) => Promise<boolean>
@@ -323,14 +323,14 @@ export type StructuredAgentSessionHostDeps = {
     record: AgentSessionRecord,
     purpose?: 'read' | 'identity'
   ) => Promise<AccountHome | null>
-  /** The MCP servers a chat's agent launched with from Orca (a bot's own, the host list's), against
+  /** The MCP servers a chat's agent launched with from Agent Loft (a bot's own, the host list's), against
    *  what its next launch would get; a chat that got none never refreshes for tools. */
   launchTools?: {
-    /** Rereads the tools, so it also sees edits made outside Orca. */
+    /** Rereads the tools, so it also sees edits made outside Agent Loft. */
     changed: (sessionId: string) => Promise<boolean>
-    /** No I/O: whether Orca itself changed or signed in to the tools since launch. */
+    /** No I/O: whether Agent Loft itself changed or signed in to the tools since launch. */
     outdated: (sessionId: string) => boolean
-    /** The host-list servers the running chat got that Orca has since removed or changed. */
+    /** The host-list servers the running chat got that Agent Loft has since removed or changed. */
     hostChanges?: (sessionId: string) => Promise<ReadonlyMap<string, 'removed' | 'changed'>>
   }
   conversationNaming?: StructuredAgentSessionConversationNaming

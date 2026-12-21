@@ -9,7 +9,7 @@ const { PE_MACHINE, describePeMachine, readPeMachine } = createRequire(import.me
   '../../native-build/windows/windows-pe-machine.cjs'
 )
 
-// Required: without it every registry read in orcad fails (WSL install check, managed policy, PATH).
+// Required: without it every registry read in loftd fails (WSL install check, managed policy, PATH).
 export function stageLoftdWindowsRegistry(
   root,
   outputDir,

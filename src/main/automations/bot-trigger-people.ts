@@ -1,5 +1,5 @@
 // A rule's `from` and `exceptFrom` as each source's user ids. What a person or bot wrote (@name, a
-// name, or an id) is looked up among the people the bot's connector sees, through Orca Cloud.
+// name, or an id) is looked up among the people the bot's connector sees, through Agent Loft Cloud.
 import {
   isConnectorTrigger,
   type AutomationConnectorEventTrigger,
@@ -13,7 +13,7 @@ import {
 } from '../../shared/automation-github-triggers'
 
 type Person = { id: string; name: string }
-/** The people a source lists for the query; null when Orca Cloud can't say now. */
+/** The people a source lists for the query; null when Agent Loft Cloud can't say now. */
 export type TriggerPeopleSearch = (
   source: AutomationConnectorEventTrigger['source'],
   query: string
@@ -49,7 +49,7 @@ export const OWN_TRIGGERS_UNSUPPORTED =
   "This computer's cloud connector doesn't take from=me yet: leave it out, or try again after it updates."
 
 /**
- * A new rule that your own pull requests start is refused where Orca Cloud can't take it: an older
+ * A new rule that your own pull requests start is refused where Agent Loft Cloud can't take it: an older
  * cloud drops `fromOwner` and never sends them. One already saved stays, as the people filters do.
  */
 export function assertOwnTriggers(
@@ -71,7 +71,7 @@ export function assertOwnTriggers(
 export const GITHUB2_TRIGGERS_UNSUPPORTED =
   "This computer's cloud connector doesn't send that GitHub event (or label=) yet: wait on another event, or try again after it updates."
 
-/** A new rule this host's Orca Cloud can't send is refused (an older cloud keeps it and never fires
+/** A new rule this host's Agent Loft Cloud can't send is refused (an older cloud keeps it and never fires
  *  it); one already saved stays. */
 function refuseNewRules(
   takes: boolean,
@@ -104,7 +104,7 @@ export const EXCEPT_TRIGGERS_UNSUPPORTED =
 const needsExcept = (rule: AutomationEventTrigger) =>
   isConnectorTrigger(rule) && (rule.exceptFrom?.length ?? 0) > 0
 
-/** What this host's Orca Cloud takes: rules on your own pull requests (`triggers.own`), GitHub's
+/** What this host's Agent Loft Cloud takes: rules on your own pull requests (`triggers.own`), GitHub's
  *  newer events and label= (`triggers.github2`), finished workflow runs (`triggers.workflows`),
  *  finished CI (`triggers.ci_finished`), except= (`triggers.except`) and Linear's project=
  *  (`triggers.project`). */
@@ -117,7 +117,7 @@ export type CloudTriggers = {
   project: boolean
 }
 
-/** Before Orca Cloud says what it takes: no rule that needs it. */
+/** Before Agent Loft Cloud says what it takes: no rule that needs it. */
 export const NO_CLOUD_TRIGGERS: CloudTriggers = {
   own: false,
   github2: false,
@@ -127,7 +127,7 @@ export const NO_CLOUD_TRIGGERS: CloudTriggers = {
   project: false
 }
 
-/** The refusals above, for the rules this host's Orca Cloud takes as `takes` says. */
+/** The refusals above, for the rules this host's Agent Loft Cloud takes as `takes` says. */
 export function assertCloudTakesTriggers(
   takes: CloudTriggers,
   on: readonly AutomationEventTrigger[] | undefined,
@@ -147,7 +147,7 @@ export const TRIGGER_PEOPLE_UNSUPPORTED =
 /**
  * Each rule's `from` and `exceptFrom` as ids, with the names they were found by, keeping what was
  * saved; a name that matches no one person exactly is refused with who it could be. Null search:
- * Orca Cloud doesn't take these filters yet, so a new one is refused rather than saved for a cloud
+ * Agent Loft Cloud doesn't take these filters yet, so a new one is refused rather than saved for a cloud
  * that would ignore it.
  */
 export async function withTriggerPeople(

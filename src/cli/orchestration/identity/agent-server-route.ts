@@ -25,7 +25,7 @@ function serverSelector(
   return inherited ? { name: inherited, route: `AGENT_LOFT_ENVIRONMENT=${inherited}` } : undefined
 }
 
-/** Only an agent its own Orca verifies counts; a person's shell keeps --environment = run it there. */
+/** Only an agent its own Agent Loft verifies counts; a person's shell keeps --environment = run it there. */
 async function isLoftVerifiedAgent(): Promise<boolean> {
   if (!readInjectedAgentSessionId() && !process.env.AGENT_LOFT_AGENT_LAUNCH_TOKEN?.trim()) {
     return false
@@ -59,7 +59,7 @@ function withOn(rawArgs: readonly string[] | undefined, server: string): string 
   return renderOrchestrationArgv(kept) ?? ''
 }
 
-/** An agent's mail and workers live on its own Orca; pointing them at another server reaches nobody. */
+/** An agent's mail and workers live on its own Agent Loft; pointing them at another server reaches nobody. */
 export async function refuseAgentServerRoute(
   command: AgentServerRoutedCommand,
   ctx: HandlerContext
@@ -92,7 +92,7 @@ export async function refuseAgentServerRoute(
   )
 }
 
-/** An older Orca would drop --on and send the mail to an agent here, so it must carry mail between servers first. */
+/** An older Agent Loft would drop --on and send the mail to an agent here, so it must carry mail between servers first. */
 export async function requirePeerMailCarrier(ctx: HandlerContext): Promise<void> {
   const onClient = ctx.flags.has('on-client')
   if (!ctx.flags.has('on') && !onClient) {
@@ -105,7 +105,7 @@ export async function requirePeerMailCarrier(ctx: HandlerContext): Promise<void>
       'The Agent Loft running here is too old to carry mail to another server. Update or restart Agent Loft here, then send again. Nothing was sent.'
     )
   }
-  // An Orca without it would drop the unknown field and deliver the mail here instead.
+  // An Agent Loft without it would drop the unknown field and deliver the mail here instead.
   if (
     onClient &&
     !result.capabilities?.includes(ORCHESTRATION_CLIENT_AGENT_ASKS_RUNTIME_CAPABILITY)

@@ -3,7 +3,7 @@ import type { LoftUninstallPath } from '../../shared/uninstall/loft-uninstall-ty
 
 const CODEX_ACCOUNT_HOME = /^codex-accounts[\\/][^\\/]+[\\/]home[\\/](.+)$/u
 
-/** Paths inside Orca's data folder (a managed Codex account home) read as a label, not a long path. */
+/** Paths inside Agent Loft's data folder (a managed Codex account home) read as a label, not a long path. */
 export function describeLoftUninstallPath(
   path: string,
   roots: { homeDir: string; userDataPath: string }

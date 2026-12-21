@@ -280,7 +280,7 @@ export function createPluginFrameRequestHandler(
   }
 }
 
-/** `__orca/*`: only files Orca ships, never the plugin's own files under that name. */
+/** `__orca/*`: only files Agent Loft ships, never the plugin's own files under that name. */
 async function readLoftFile(
   dependencies: PluginFrameProtocolDependencies,
   plugin: ValidDiscoveredPlugin,

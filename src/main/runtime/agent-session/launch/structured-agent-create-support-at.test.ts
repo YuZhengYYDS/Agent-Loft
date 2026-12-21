@@ -71,7 +71,7 @@ describe('a chat that must run Agent Loft commands as itself', () => {
 
   it('refuses a Hermes chat whose gateway runs an older Agent Loft plugin it did not reload', async () => {
     // This test process stands in for a live gateway with no current plugin mark. Without a
-    // plugin.yaml Orca doesn't own the plugin, so it never reloads it.
+    // plugin.yaml Agent Loft doesn't own the plugin, so it never reloads it.
     await writeFile(join(home, 'gateway.pid'), JSON.stringify({ pid: process.pid }))
     await expect(supportFor('hermes', true).support).resolves.toEqual({
       supported: false,

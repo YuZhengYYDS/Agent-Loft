@@ -38,7 +38,7 @@ function request(lease?: BrowserHostLease, overrides: Record<string, unknown> = 
 }
 
 function runtime(cleanups = new Map<string, () => void>()): LoftRuntimeService {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the tunnel methods and lease registry read only these three accessors; OrcaRuntimeService is a class, so a structural double cannot satisfy it without the cast.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the tunnel methods and lease registry read only these three accessors; LoftRuntimeService is a class, so a structural double cannot satisfy it without the cast.
   return {
     getRuntimeId: () => 'runtime-a',
     getStartedAt: () => 1,

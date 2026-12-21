@@ -73,7 +73,7 @@ type WindowsProcessTreeAddon = {
 /** Raw addon flags; Memory stays off. CreationTime in this enum requests it but only supportedProcessDataFlags proves binary support. */
 const PROCESS_DATA_FLAG = { None: 0, Memory: 1, CommandLine: 2, CreationTime: 4 } as const
 
-/** Staged beside the orcad bundle by orcad-windows-process-tree.mjs. */
+/** Staged beside the loftd bundle by loftd-windows-process-tree.mjs. */
 const RELAY_ADDON_FILENAME = `./${ORCAD_WINDOWS_PROCESS_TREE_FILENAME}`
 
 /** The import whose absence tells the patched binary from the published prebuilt. */

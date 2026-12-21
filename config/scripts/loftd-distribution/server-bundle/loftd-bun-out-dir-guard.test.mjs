@@ -119,7 +119,7 @@ describe('assertSafeLoftdBunOutDir', () => {
     symlinkSync(realTmp, linkTmp)
     symlinkSync(realRoot, linkRoot)
 
-    // Neither `stage/` nor `stage/orcad-bun` exists yet under the symlinked tmp root.
+    // Neither `stage/` nor `stage/loftd-bun` exists yet under the symlinked tmp root.
     expect(() =>
       assertSafeLoftdBunOutDir(join(linkTmp, 'stage', 'nested', 'loftd-bun'), {
         root: realRoot,

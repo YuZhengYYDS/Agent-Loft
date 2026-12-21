@@ -1,7 +1,7 @@
 import type { AgentJournalLoftCardItem } from '../../shared/agent-journal-loft-card-items'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 
-/** Writes one of Orca's cards into a chat this host runs; never fails what it reports. */
+/** Writes one of Agent Loft's cards into a chat this host runs; never fails what it reports. */
 export async function appendLoftChatCard(
   sessionId: string,
   body: AgentJournalLoftCardItem,

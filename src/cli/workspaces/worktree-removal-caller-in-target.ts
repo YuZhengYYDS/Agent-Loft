@@ -83,7 +83,7 @@ export async function findCallerInRemovalTarget(
   target: RemovalTarget,
   env: NodeJS.ProcessEnv = process.env
 ): Promise<CallerInRemovalTarget | undefined> {
-  // Another environment or another Orca profile never owns this terminal or session.
+  // Another environment or another Agent Loft profile never owns this terminal or session.
   if (
     client.isRemote ||
     (client.userDataPath && isLaunchedByAnotherRuntime(env, client.userDataPath))

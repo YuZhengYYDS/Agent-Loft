@@ -28,7 +28,7 @@ export abstract class LoftRuntimeWithSyncWindowGraph extends LoftRuntimeWithIncr
   declare protected terminalGroupGridSizes?: RuntimeSyncWindowGraph['terminalGroupGridSizes']
   declare protected singleGroupWorkspaceGridSize?: RuntimeSyncWindowGraph['singleGroupWorkspaceGridSize']
 
-  /** A serve or orcad host: no owner window here ever answers a card. */
+  /** A serve or loftd host: no owner window here ever answers a card. */
   servesWithoutWindow = (): boolean => this.servesHeadlessGraph
 
   async syncWindowGraph(

@@ -174,7 +174,7 @@ it('retires Agent Loft binding from minified and BOM-prefixed keybindings withou
     )
   }
 
-  // Minified user block followed by Orca's appended block (last array element).
+  // Minified user block followed by Agent Loft's appended block (last array element).
   seedLegacy()
   writeFileSync(
     bindings,
@@ -189,7 +189,7 @@ it('retires Agent Loft binding from minified and BOM-prefixed keybindings withou
     bindings: [{ context: 'Chat', bindings: { 'ctrl+a': 'user:action' } }]
   })
 
-  // Same-chord reversed pair: Orca's block precedes a user block that binds the same chord.
+  // Same-chord reversed pair: Agent Loft's block precedes a user block that binds the same chord.
   seedLegacy()
   writeFileSync(
     bindings,

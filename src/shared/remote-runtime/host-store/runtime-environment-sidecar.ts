@@ -42,7 +42,7 @@ const SidecarEntrySchema = lazyZodSchema(() =>
     binding: SidecarBindingSchema,
     // The store state a two-file rebind is moving to; the entry stays current through a crash between them.
     pendingBinding: SidecarBindingSchema.optional(),
-    // A verified link’s runtime ID until stored; differing IDs mean restart because orcad mints one each start (#32957).
+    // A verified link’s runtime ID until stored; differing IDs mean restart because loftd mints one each start (#32957).
     runtimeId: z.string().min(1).optional(),
     sshAccess: SidecarSshAccessSchema.optional(),
     pendingSshAccessOperation: RuntimeSshAccessOperationSchema.optional(),

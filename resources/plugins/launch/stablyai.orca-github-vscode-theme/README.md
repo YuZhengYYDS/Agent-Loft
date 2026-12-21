@@ -1,4 +1,4 @@
-# GitHub Themes for Orca
+# GitHub Themes for Agent Loft
 
 - GitHub Light Default (light)
 - GitHub Light High Contrast (light)

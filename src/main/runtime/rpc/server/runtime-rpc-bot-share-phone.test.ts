@@ -1,5 +1,5 @@
 // A teammate's computer asks the shared agent's host for its phone's key through the real dispatcher:
-// the share allowlist admits it, the phone's key is a child of that computer's row, and Orca Cloud holds
+// the share allowlist admits it, the phone's key is a child of that computer's row, and Agent Loft Cloud holds
 // the phone's credential before the answer. A phone's own key can't ask, and ending it leaves the cloud.
 import { randomUUID } from 'node:crypto'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -388,7 +388,7 @@ describe('the phone credential outbox', () => {
     await outbox.remove(phoneB)
     outbox.stop()
 
-    // Read back after a restart, and drained once Orca Cloud takes them.
+    // Read back after a restart, and drained once Agent Loft Cloud takes them.
     const restarted = new BotSharePhoneCredentialOutbox(userDataPath, () => cloud)
     answers = true
     await restarted.drain()

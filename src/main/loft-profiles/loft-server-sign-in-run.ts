@@ -58,7 +58,7 @@ export type LoftServerSignInDeps = {
 }
 
 /** Runs one sign-in on the host: the PKCE secrets are made and kept here, and only the exchange
- * result leaves. Paste mode waits for a relayed code; approve mode polls Orca Cloud. */
+ * result leaves. Paste mode waits for a relayed code; approve mode polls Agent Loft Cloud. */
 export async function runServerSignIn(
   deps: LoftServerSignInDeps,
   provider: SignInProvider,
@@ -145,7 +145,7 @@ export async function runServerSignIn(
   return { account: publish() }
 }
 
-/** Starts an Orca Cloud sign-in request and waits for the person to approve it in a browser. */
+/** Starts an Agent Loft Cloud sign-in request and waits for the person to approve it in a browser. */
 async function awaitApproval(
   deps: LoftServerSignInDeps,
   config: LoftCloudAuthConfig,
@@ -160,7 +160,7 @@ async function awaitApproval(
     channel.signal,
     moveContext(deps)
   )
-  // Only show a link on the Orca Cloud this host signs in to.
+  // Only show a link on the Agent Loft Cloud this host signs in to.
   if (!isOnLoftCloudOrigin(request.verificationUrl, config.authorizeEndpoint)) {
     throw new Error('The cloud service sent a sign-in link for another site. Start again.')
   }
@@ -207,7 +207,7 @@ function moveContext(deps: LoftServerSignInDeps): ServerSignInMoveContext | unde
   }
 }
 
-// Orca Cloud's limits on these fields; the page names five bots at most.
+// Agent Loft Cloud's limits on these fields; the page names five bots at most.
 const MOVE_CONTEXT_MAX_OWNERS = 8
 const MOVE_CONTEXT_MAX_BOT_NAMES = 5
 

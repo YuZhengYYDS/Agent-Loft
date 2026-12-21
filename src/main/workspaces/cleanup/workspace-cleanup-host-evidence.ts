@@ -50,7 +50,7 @@ import {
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-/** Repos whose checkouts this process owns; a host served by its own orcad is that server's to clean. */
+/** Repos whose checkouts this process owns; a host served by its own loftd is that server's to clean. */
 export function listWorkspaceCleanupOwnedRepos(store: RuntimeStore): Map<string, Repo> {
   const repos = new Map<string, Repo>()
   for (const repo of runtimeVisibleRepos(store)) {

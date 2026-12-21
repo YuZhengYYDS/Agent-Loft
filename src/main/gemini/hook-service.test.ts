@@ -20,7 +20,7 @@ describe.skipIf(process.platform === 'win32')('remote Gemini hook install', () =
     let saved = false
     const racingSftp = localDiskSftp({
       onBeforeWrite: (path) => {
-        // The user's save lands right before Orca publishes its staged settings file.
+        // The user's save lands right before Agent Loft publishes its staged settings file.
         if (!saved && path.startsWith(join(home, '.gemini', '.'))) {
           saved = true
           writeFileSync(settingsPath, JSON.stringify({ theme: 'Dark', mcpServers: { a: {} } }))

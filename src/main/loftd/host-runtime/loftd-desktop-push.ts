@@ -5,7 +5,7 @@ import { resolvePushGatewayOrigin } from '../../runtime/push/push-gateway-origin
 import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import type { LoftRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
 
-/** Phones register push tokens with this host; the service stops when orcad quits. */
+/** Phones register push tokens with this host; the service stops when loftd quits. */
 export function startLoftdDesktopPushService(
   runtime: LoftRuntimeService,
   runtimeRpc: LoftRuntimeRpcServer

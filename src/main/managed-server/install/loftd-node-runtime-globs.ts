@@ -16,7 +16,7 @@ function globWords(entry: (root: string) => [string, string]): [string, string] 
   return [words.map(([own]) => own).join(' '), words.map(([, machine]) => machine).join(' ')]
 }
 
-/** POSIX shell glob words for orcad's pinned Node runtimes; machine homes may hold other architectures, so callers must self-test each match. */
+/** POSIX shell glob words for loftd's pinned Node runtimes; machine homes may hold other architectures, so callers must self-test each match. */
 export function loftdPosixNodeRuntimeGlobs(): [string, string] {
   const executable = `/${ORCAD_NODE_RUNTIME_POSIX_EXECUTABLE}`
   return globWords((root) => {
@@ -29,7 +29,7 @@ export function loftdPosixNodeRuntimeGlobs(): [string, string] {
   })
 }
 
-/** POSIX shell glob words for installed standalone Bun `orcad` slots (used by stdio bridge when no Node store is present). */
+/** POSIX shell glob words for installed standalone Bun `loftd` slots (used by stdio bridge when no Node store is present). */
 export function loftdPosixStandaloneBinaryGlobs(): [string, string] {
   const executable = `/${ORCAD_STANDALONE_POSIX_EXECUTABLE}`
   return globWords((root) => {

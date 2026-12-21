@@ -214,7 +214,7 @@ describe.skipIf(process.platform === 'win32')('POSIX Antigravity token-file cras
     await recoveredBackend.write(chosen, expected)
     expect(readFileSync(readHome.tokenPath, 'utf8')).toBe(chosen)
 
-    // 2) Orca-home Google chat launch login copy heals instead of returning 'pending'.
+    // 2) Loft-home Google chat launch login copy heals instead of returning 'pending'.
     const launchHome = cloneCrashedHome(snapshotDir)
     const chatHome = mkdtempSync(join(tmpdir(), 'agy-chat-home-'))
     dirs.push(chatHome)
@@ -416,7 +416,7 @@ describe.skipIf(process.platform === 'win32')('POSIX Antigravity token-file cras
     await readBackend.write(STANDALONE, null)
     expect((await readBackend.read())?.contents).toBe(STANDALONE)
 
-    // 2) copyAgyLoginIntoOrcaHome() clears any stale chat copy and never resurrects `expected`.
+    // 2) copyAgyLoginIntoLoftHome() clears any stale chat copy and never resurrects `expected`.
     const launchHome = cloneCrashedHome(postCommitSnapshot)
     const chatHome = mkdtempSync(join(tmpdir(), 'agy-post-commit-launch-chat-'))
     dirs.push(chatHome)
