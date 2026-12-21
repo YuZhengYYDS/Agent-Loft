@@ -21,8 +21,8 @@ export {
 const CJK_CHAR_RE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u
 const CJK_PUNCT_RE =
   /[\u3000-\u303F\uFF00-\uFFEF·•—–‘’“”《》〈〉「」『』【】（）〔〕：；！？，、。]/
-const PROSE_EDGE_RE = /[\s"'`([*>]/
-const PROSE_TAIL_RE = /[\s"'`)\]*<]/
+const PROSE_EDGE_RE = /[\s"'`([*>}|]/
+const PROSE_TAIL_RE = /[\s"'`)\]*<|]/
 
 /** True when `[s, e]` is a standalone prose word (handles Latin, CJK scripts/punctuation, and Markdown italics). */
 export function isProse(text, s, e) {
@@ -50,8 +50,14 @@ export function isProse(text, s, e) {
   if (/[.,;:!?]/.test(after)) {
     const nextAfter = text[end + 1] ?? ' '
     return (
-      /[\s"'`)\]]/.test(nextAfter) || CJK_CHAR_RE.test(nextAfter) || CJK_PUNCT_RE.test(nextAfter)
+      /[\s"'`)\]|]/.test(nextAfter) || CJK_CHAR_RE.test(nextAfter) || CJK_PUNCT_RE.test(nextAfter)
     )
+  }
+  if (after === '\\') {
+    const k = text[end + 1] === '\\' ? end + 2 : end + 1
+    if (/[.,;:!?]/.test(text[k] ?? '')) {
+      return /[\s"'`)\]|]/.test(text[k + 1] ?? ' ')
+    }
   }
   return PROSE_TAIL_RE.test(after) || CJK_CHAR_RE.test(after) || CJK_PUNCT_RE.test(after)
 }
@@ -289,10 +295,32 @@ const DUAL_NEW_NAME_RE = /(?:agent[-_ ]?loft|\bloftd?\b)/i
 
 /** Detects dual-compatibility regexes/alternations, plugin SDK regex guards, and standalone `orca` regex atoms. */
 export function dualCompatHoldFor(text, seg, s, e) {
+  const beforeCommentWindow = text.slice(Math.max(0, seg.start - 260), seg.start)
+  const legacyIdx = beforeCommentWindow.lastIndexOf('// legacy-read:')
+  if (legacyIdx !== -1) {
+    const afterComment = beforeCommentWindow.slice(legacyIdx)
+    const nl = afterComment.indexOf('\n')
+    if (nl !== -1) {
+      const between = afterComment.slice(nl + 1)
+      const newlines = (between.match(/\n/g) ?? []).length
+      if (newlines <= 1 && !/[;{}]/.test(between)) {
+        return {
+          category: 'dual-compat',
+          why: 'statement annotated with // legacy-read: compatibility comment'
+        }
+      }
+    }
+  }
   const body = text.slice(seg.start, seg.end)
   if (seg.ctx === 'regex') {
     if (/^\/\^orca\(\\\/\|\$\)\/[a-z]*$/.test(body)) {
       return { category: 'plugin-sdk', why: 'plugin SDK module specifier guard regex' }
+    }
+    if (body.startsWith('/\\bOrca\\b') || /\(\?=orca\b/.test(body)) {
+      return {
+        category: 'dual-compat',
+        why: 'brand-absence, brand-rewriter, or bare-CLI guard regex'
+      }
     }
     if (body.includes('|') && DUAL_NEW_NAME_RE.test(body)) {
       return {
@@ -309,7 +337,7 @@ export function dualCompatHoldFor(text, seg, s, e) {
       const before = text[s - 1] ?? ''
       const after = text[e] ?? ''
       const atomBefore =
-        /^[\^|(:/\]` ]$/.test(before) || text.slice(Math.max(0, s - 2), s) === '\\b'
+        /^[\^|(:/\]` )]$/.test(before) || text.slice(Math.max(0, s - 2), s) === '\\b'
       const atomAfter =
         /^[$|)/(\s]$/.test(after) || text.slice(e, Math.min(text.length, e + 2)) === '\\b'
       if (atomBefore && atomAfter) {
@@ -321,15 +349,28 @@ export function dualCompatHoldFor(text, seg, s, e) {
     }
     return null
   }
-  if (
-    (seg.ctx === 'string' || seg.ctx === 'template') &&
-    body.includes('|') &&
-    DUAL_NEW_NAME_RE.test(body) &&
-    /\([^)]*\|[^)]*\)/.test(body)
-  ) {
-    return {
-      category: 'dual-compat',
-      why: 'dual-compatibility alternation pattern matching both old and new names'
+  if (seg.ctx === 'string' || seg.ctx === 'template') {
+    if (/\(\?=orca\b/.test(body)) {
+      return { category: 'dual-compat', why: 'bare-CLI command guard regex source' }
+    }
+    if (body.includes('|') && DUAL_NEW_NAME_RE.test(body) && /\([^)]*\|[^)]*\)/.test(body)) {
+      return {
+        category: 'dual-compat',
+        why: 'dual-compatibility alternation pattern matching both old and new names'
+      }
+    }
+    if (body.includes('[Orca:')) {
+      const beforeSeg = text.slice(Math.max(0, seg.start - 80), seg.start)
+      if (
+        body.includes('[Agent Loft:') ||
+        /\bTOOK_OVER_TURN_PREFIX\s*,\s*['"`]?$/.test(beforeSeg) ||
+        /\[Agent Loft:[^\n]{0,60},\s*['"`]?$/.test(beforeSeg)
+      ) {
+        return {
+          category: 'dual-compat',
+          why: 'dual-compatibility legacy [Orca: ...] marker paired with Agent Loft'
+        }
+      }
     }
   }
   return null
@@ -434,6 +475,39 @@ export function missingRepoPathHoldFor(text, seg, s, e, ctx) {
     }
   }
   return null
+}
+
+/** True when `word` at `end` is an internal `orcaProfiles:<Method>` IPC channel (renamable in C4). */
+export function isOrcaProfilesIpcChannel(text, word, end) {
+  return word === 'orcaProfiles' && /^:[A-Za-z]\w*/.test(text.slice(end))
+}
+
+/** Detects ORCA_* / ORCAD_* environment variable tokens and prefixes owned by M10. */
+export function envHoldFor(word, envWord, isCode, isC5, isFrozen, ctx) {
+  const tok = isCode ? word : envWord
+  const upper = tok.text.toUpperCase()
+  const isUppercaseEnv = !isCode && /^ORCAD?_[A-Z0-9_]*$/.test(tok.text)
+  const isKnownEnv =
+    (upper.startsWith('ORCA_') || upper.startsWith('ORCAD_')) &&
+    (isCode || !isFrozen) &&
+    (ctx.envNames.has(upper) ||
+      upper === 'ORCA_' ||
+      upper === 'ORCAD_' ||
+      /^ORCA_MCP_STDIO_TARGET_\d+$/.test(upper))
+  if (!isUppercaseEnv && !isKnownEnv) {
+    return null
+  }
+  const target = upper.startsWith('ORCAD_')
+    ? `AGENT_LOFT_DAEMON_${upper.slice(6)}`
+    : `AGENT_LOFT_${upper.slice(5)}`
+  return {
+    start: tok.start,
+    end: tok.end,
+    target,
+    extra: isCode
+      ? { c4Hold: false }
+      : { why: 'ORCA_*/ORCAD_* env name or prefix owned by M10', c4Hold: !isC5 }
+  }
 }
 
 /** Evaluates all C4-specific hold rules for one non-code, non-C5 match `[s, e]`. */

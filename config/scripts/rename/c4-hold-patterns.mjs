@@ -13,16 +13,24 @@ export const C4_HELD_NOTES = {
   'native-packaging':
     'native binary, .node addon, helper app, installer, or orcad distribution artifact (native/ and config/nsis/ excluded)',
   'dual-compat': 'dual-compatibility matcher or alternation matching both old and new names',
-  'repo-path-missing': 'string naming a repo or asset path that does not exist after C2'
+  'repo-path-missing': 'string naming a repo or asset path that does not exist after C2',
+  'propagated-hold':
+    'token (or glob/prefix of a token) held elsewhere in the tree; propagated to keep all occurrences consistent'
 }
 
 // Confirmed C4 hold rules with explicit category and rationale for Phase 2 TSV reporting.
 export const C4_HOLD_RULES = [
   {
+    category: 'string-coupled-key',
+    why: 'package.json export condition key held by property-key in C4',
+    patterns: [/\borca-source\b/g]
+  },
+  {
     category: 'url-scheme',
     why: 'custom URL scheme or CSP entry held in C4',
     patterns: [
-      /(?<![A-Za-z0-9_-])orca-(?:preview|media|jira-image|plugin-image|connector-avatar|extension-api)(?:\.js\b|:\/\/|:(?!\/)|(?![A-Za-z0-9_-]))/g
+      /(?<![A-Za-z0-9_-])orca-(?:preview|media|jira-image|plugin-image|connector-avatar|extension-api)(?:\.js\b|:\/\/|:(?!\/)|(?![A-Za-z0-9_-]))/g,
+      /(?<![A-Za-z0-9_-])orca:\/\//g
     ]
   },
   {
@@ -42,16 +50,19 @@ export const C4_HOLD_RULES = [
       /(?<![A-Za-z0-9_-])orca\/(?:launch-note|relayContinuationRetired|relayItemCut)\b/g,
       /(?<![A-Za-z0-9_-])orca:child_status\b/g,
       /\b__(?:orcaReplayNudge|orcaCallerOrcaSessionId|orcaPeerCaller|orcaPluginFrameTransport|orcaDeclarativePost)\b/g,
-      /\binstallOrcaDeclarativeRuntime\b/g,
+      /(?:\borca\.)?\binstallOrcaDeclarativeRuntime\b/g,
+      /\borcadStdioBridge\b/g,
       /\borca\.(?:declarative\.[a-z]+|pluginSourceMap|testing\.stored|runtime\.installedBunAotPath)\b/g,
       /Symbol\(orca\./g,
       /\borca-design-tokens\b/g,
-      /\b__ORCA_(?:COMMAND|INTERPRETER|UPPER_COMMAND)__\b/g,
+      /\b__ORCA_[A-Z0-9_]+(?:__)?/g,
+      /\borca%3A/gi,
       /@orca-bots\b/g,
       /\bnode-sdk\/orca\b/g,
       /\borca-lark-ws\/\d+(?:\.\d+)*/g,
       /(?<![A-Za-z0-9_-])orca-mention\u200d?:/g,
       /\bdata-orca-mention\b/g,
+      /\bdataOrcaMention\b/g,
       /\bapplication\/x-orca-[a-z0-9-]+\b/g,
       /\borca-paste:(?!\/\/)/g,
       /\borca-paste-terminal-text\b/g
@@ -65,14 +76,21 @@ export const C4_HOLD_RULES = [
       /\brefs\/heads\/orca-env-doctor-push-probe\b/g,
       /\bOrca-Checkpoint-Lfs-Filters:/g,
       /\/etc\/orca\/[A-Za-z0-9_./-]*/g,
-      /HKLM\\\\?SOFTWARE\\\\?Policies\\\\?StablyAI\\\\?Orca\b/g,
+      /(?:HKLM\\\\?)?SOFTWARE\\\\?Policies\\\\?StablyAI\\\\?Orca\b/g,
       /\bOrca\.MobilePairing\b/g,
       /\bOrcaUserPathBroadcast\b/g,
       /~\/orca\/workspaces\b/g,
       /\/\.cache\/orca\b/g,
-      /\/opt\/[Oo]rca(?![A-Za-z0-9_-])/g,
+      /(?:^|\/)opt\/[Oo]rca(?![A-Za-z0-9_-])/g,
       /Application Support\/[Oo]rca(?![A-Za-z0-9_-])/g,
       /(?:\.config|\.local\/share)\}?\/[Oo]rca(?![A-Za-z0-9_-])/g,
+      /(?<=[A-Za-z0-9_.}$-][\\/]{1,2})[Oo]rca(?![A-Za-z0-9_-])/g,
+      /(?<![A-Za-z0-9_-])orca(?=[\\/]{1,2}[A-Za-z0-9_.$-])/g,
+      /(?<=[=&+]|%20)orca(?![A-Za-z0-9_-])/g,
+      /(?<![A-Za-z0-9_])-orca-(?![A-Za-z0-9_])/g,
+      /\borca:(?:msg-|turn-|send[: -]|send-|command-turn|compact-|old\b|x\b)/g,
+      /\borca-opencode-(?:status-tui|startup-prompt)\b/g,
+      /\borca-team(?:\.[a-z0-9-]+)?\b/g,
       /\blinux-orca-cli-shim\b/g,
       /\borca-(?:launcher\.cfg|local-build\.json|uninstalled|cache|dist-stamp\.json|updater)\b/g,
       /\borca-browser-(?:screenshots|session-cookies-probe)\b/g,
@@ -83,6 +101,7 @@ export const C4_HOLD_RULES = [
       /\borcad\.trace\.ndjson\b/g,
       /\borca_(?:pty|provider)_[a-z0-9_]*/g,
       /\borca-serve(?:\.service|-[a-z0-9-]*)\b/g,
+      /\borca-tc-/g,
       /\borca-(?:port-scan|ssh(?:-upgrade)?|typecheck-lease[a-z0-9-]*|checkout-identity|checkpoint-index(?:es|-)?|checkpoint-lfs-|restore-(?:attrs|ckpt-core-attrs|core-attrs|index)|rewind-backup-|runtime-watcher-[a-z0-9-]*)\b/g,
       /#orca-journal:/g,
       /\borca-paste-[A-Za-z0-9_.-]*/g,
@@ -101,7 +120,7 @@ export const C4_HOLD_RULES = [
       /(?<![A-Za-z0-9_-])orca-(?:emulator(?:-android)?|jira|linear|per-workspace-env|plugin-authoring|plugins|multipass-recipes|github-vscode-theme|vscode-default-themes)(?![A-Za-z0-9_-])/g,
       /\b(?:build:orcad(?::[a-z-]+|-[a-z-]+)?|smoke:orcad-terminal)\b/g,
       /\$\{ORCA_CLI_COMMAND:-orca\}/g,
-      /(?:\$\{0%\/*\}|\$dir|\$HOME\/\.orca\/cli\/bin|\$profile\/linux-orca-cli-shim)\/orca(?![A-Za-z0-9_-])/g,
+      /(?:\$\{0%\/\*\}|\$dir|\$bin|\$HOME\/\.orca\/cli\/bin|\$profile\/linux-orca-cli-shim)\/orca(?![A-Za-z0-9_-])/g,
       /\bprojects\/orca(?![\w-])/g
     ]
   },
@@ -114,8 +133,11 @@ export const C4_HOLD_RULES = [
       /\borca_[a-z0-9_]+\.node\b/g,
       /\bbuild\/orca-napi-[A-Za-z0-9_.-]*/g,
       /\bOrca Agents(?:\.app)?\b/g,
-      /\/MacOS\/Orca(?![A-Za-z0-9_-])/g,
+      /(?:^|\/)MacOS\/Orca(?![A-Za-z0-9_-])/g,
+      /\bOrca_wer\.dll\b/g,
+      /\bOrca(?: |%20)Setup\b/g,
       /\borca-installer-hooks\.nsh\b/g,
+      /\borcad-\d+\.\d+\.\d+(?:\+[0-9a-zA-Z.-]+)?/g,
       /\borcad(?:\.exe|\.js|-server\.js|-template(?:\.json|\/)?|-artifacts(?:\.ts)?|\/orcad-local-serve-selection-entry(?:\.js)?)\b/g,
       /\borca-(?:windows-setup(?:-[a-z0-9]+)?(?:\.(?:exe(?:\.blockmap)?|\$\{[^}]+\}))?|macos-[a-z0-9]+\.dmg(?:\.blockmap)?|linux(?:-[a-z0-9]+)?\.AppImage)\b/g
     ]
@@ -172,6 +194,7 @@ const C4_TSV_CATEGORIES = new Set([
   'native-packaging',
   'dual-compat',
   'repo-path-missing',
+  'propagated-hold',
   'plugin-sdk',
   'keep',
   'discriminant',

@@ -38,10 +38,11 @@ export function renameTokens(text) {
 export const KEEP_PATTERNS = [
   /\bORCA_COMPUTER_USE_(?:SCK_SCREENSHOTS|SELF_RESPONSIBLE)\b/g,
   /\bTrustedOrcaApplication\b/g,
-  /(?:https?:\\?\/\\?\/)?(?:github\.com\\?\/|raw\.githubusercontent\.com\\?\/)?stablyai\\?\/orca(?![\w-])[\w./#?=&%\\-]*/g,
+  /(?:https?:\\?\/\\?\/)?(?:github\.com\\?\/|raw\.githubusercontent\.com\\?\/)?[Ss]tably[Aa][Ii]\\?\/[Oo]rca(?![\w-])[\w./#?=&%\\-]*/g,
   /\bstablyai\.orca[\w.-]*/g,
   /\/usr\/bin\/orca\b/g,
   /\borca-ide\b/g,
+  /\borca-marketing-website\b/g,
   /GNOME(?:'s)? Orca|Orca screen ?reader|\bOrca\b(?= \(the GNOME)/g,
   /\bOrca[- ]v?\d+\.\d+[\w.-]*/g,
   /\bOrca(?: Helper(?: \([A-Za-z]+\))?)?\.(?:app|exe)\b/g,
@@ -180,6 +181,10 @@ export const EXCLUDED = [
   {
     prefix: 'config/patches/',
     why: 'third-party pnpm patches (mutating breaks pnpm-lock patch hashes)'
+  },
+  {
+    prefix: 'config/reliability-gates.jsonc',
+    why: 'verbatim historical reliability gate receipts'
   },
   {
     prefix: 'src/shared/i18n/loft-i18n-instance.ts',
