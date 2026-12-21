@@ -755,6 +755,12 @@ KEPT_RENDERER_TEXT = (
              whole=False,
              note="client-environment-info.ts:16 strips feedback footers, including pre-rebrand drafts kept "
                   "in localStorage orca.feedbackDraftAcrossUpdate"),
+    KeptText("legacy-parser", "client",
+             ("started by (?:Agent Loft|Orca), the multi-agent IDE you are running in",
+              "Get your task from (?:Agent Loft|Orca) by running"),
+             whole=False,
+             note="dispatch-brief-pointer.ts:88-90 recognizes worker brief pointers that 1.7.x already "
+                  "sent; 1.8.0 only writes the Agent Loft sentence"),
 )
 I18N_RULE_CONTEXT_RE = re.compile(r"=\s*(?:new\s+)?RegExp\(\s*$")
 
