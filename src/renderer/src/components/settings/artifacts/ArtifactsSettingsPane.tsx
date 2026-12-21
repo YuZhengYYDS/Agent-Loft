@@ -46,7 +46,7 @@ export function ArtifactsSettingsPane({
 }): React.JSX.Element {
   const t = useTranslate()
   const openArtifactsPage = appStoreActions.openArtifactsPage
-  const authStatus = useAppStoreKey('orcaProfileAuthStatus')
+  const authStatus = useAppStoreKey('loftProfileAuthStatus')
   const signedIn = authStatus?.state === 'connected'
   const isWebClient = isWebClientLocation()
   const localTeamBlocked = useLoftTeamFeatureBlocked(LOFT_CLOUD_TEAM_POLICY_FLAGS.artifactSharing)

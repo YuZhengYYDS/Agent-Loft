@@ -356,7 +356,7 @@ function LocalPairedServers(): React.JSX.Element | null {
 /** This computer's group: its connectors, Google and Composio key; its switch is at the top. */
 function LocalGroup({ computer }: { computer: BotSettingsComputer }): React.JSX.Element {
   const t = useTranslate()
-  const email = useAppStoreKey('orcaProfileAuthStatus', (s) => s?.cloud?.email ?? null)
+  const email = useAppStoreKey('loftProfileAuthStatus', (s) => s?.cloud?.email ?? null)
   return (
     <SettingsGroup icon={Laptop} title={computer.name} detail={email}>
       <ComputerBots computer={computer} />

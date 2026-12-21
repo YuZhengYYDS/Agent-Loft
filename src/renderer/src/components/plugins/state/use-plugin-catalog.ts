@@ -62,7 +62,7 @@ export function usePluginCatalog({
   const mountedRef = useRef(false)
   const requestRef = useRef(0)
   const [previewCache] = useState(createPluginPagePreviewCache)
-  const teamCapabilities = useAppStoreKey('orcaProfileAuthStatus', (orcaProfileAuthStatus) =>
+  const teamCapabilities = useAppStoreKey('loftProfileAuthStatus', (orcaProfileAuthStatus) =>
     getLoftCloudTeamCapabilities(orcaProfileAuthStatus)
   )
   const catalogPolicy = useMemo(() => {

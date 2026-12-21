@@ -1166,11 +1166,11 @@
         "restartingAdministrator": "Yeniden başlatılıyor…",
         "administratorSearchDescription": "Agent Loft'nın Windows izinlerini görüntüleyin veya yönetici onayıyla yeniden başlatın.",
         "10aafff216": "Oturumları Yönet'i aç",
-        "confirmOrcaAdministratorRestart": "Agent Loft yönetici olarak yeniden başlatılsın mı?",
+        "confirmLoftAdministratorRestart": "Agent Loft yönetici olarak yeniden başlatılsın mı?",
         "administratorRestartSummary": "Yerel terminaller ve ajanlar kapanır. Windows onayınızı ister.",
-        "orcaCouldNotRestart": "Agent Loft yeniden başlatılamadı.",
+        "loftCouldNotRestart": "Agent Loft yeniden başlatılamadı.",
         "manualAdministratorSteps": "Elle yapılacak adımlar",
-        "restartOrca": "Yeniden başlat"
+        "restartLoft": "Yeniden başlat"
       },
       "limit": {
         "label": "Aynı anda çalışabilecek terminal sayısı",
@@ -2020,7 +2020,7 @@
     },
     "notifications": {
       "perfNotices": {
-        "orcaChatHistory": {
+        "loftChatHistory": {
           "description": "Sohbet geçmişi çok yer kapladığında Agent Loft sohbetlerini çalışma alanlarıyla birlikte silmeyi önerir.",
           "label": "Çok yer kaplayan sohbet geçmişi"
         },
@@ -2121,7 +2121,7 @@
           "long_lines": "uzun satırlar",
           "auto_save": "otomatik kaydetme",
           "nest": "iç içe yerleştir",
-          "nonOrca": "Agent Loft dışı",
+          "nonLoft": "Agent Loft dışı",
           "force_push": "force push"
         }
       },
@@ -3304,7 +3304,7 @@
   "menu": {
     "checkForUpdates": "Güncellemeleri Kontrol Et...",
     "settings": "Ayarlar",
-    "exploreOrca": "Agent Loft'yı Keşfet",
+    "exploreLoft": "Agent Loft'yı Keşfet",
     "gettingStarted": "Agent Loft ile Başlarken",
     "reportCrash": "Çökme Bildir...",
     "file": "Dosya",
@@ -3353,7 +3353,7 @@
     "windowTitleFormat": "{{title}} — Agent Loft"
   },
   "tray": {
-    "openOrca": "Agent Loft'yı Aç",
+    "openLoft": "Agent Loft'yı Aç",
     "quit": "Çıkış",
     "minimizeNotice": {
       "body": "Agent Loft sistem tepsisinde çalışmaya devam ediyor"
@@ -3708,7 +3708,7 @@
         "jira": {
           "856083302c": "Jira bağlantısının yerini daha yeni bir istek aldı."
         },
-        "orca": {
+        "loft": {
           "profiles": {
             "612f7f6861": "Profil oluşturulamadı",
             "319d7cf39b": "Bulut profili oluşturuldu",
@@ -4353,8 +4353,8 @@
           "differentLauncher": "{{path}} farklı bir başlatıcıyı gösteriyor.",
           "launcherMissing": "Bu Agent Loft derlemesinde paketlenmiş CLI başlatıcısı eksik.",
           "noWslDistro": "Kullanılabilir WSL dağıtımı yok.",
-          "notOrcaLauncherScript": "{{path}} mevcut ancak bir Agent Loft başlatıcı betiği değil.",
-          "notOrcaSymlink": "{{path}} mevcut ancak bir Agent Loft sembolik bağlantısı değil.",
+          "notLoftLauncherScript": "{{path}} mevcut ancak bir Agent Loft başlatıcı betiği değil.",
+          "notLoftSymlink": "{{path}} mevcut ancak bir Agent Loft sembolik bağlantısı değil.",
           "olderLauncher": "{{path}} eski bir Agent Loft başlatıcısı içeriyor.",
           "platformUnsupported": "CLI kaydı bu platformda uygulanmamış.",
           "readlinkPermissionDenied": "Agent Loft’nın {{path}} öğesini denetleme izni yok. Yolun ve üst dizininin izinlerini kontrol edip yeniden deneyin.",
@@ -5272,8 +5272,8 @@
         "addHost": "Sunucu ekle",
         "addSshHost": "SSH sunucusu ekle",
         "addSshHostHint": "SSH ile bağlan",
-        "addRemoteOrcaServer": "Uzak Agent Loft Sunucusu Ekle",
-        "addRemoteOrcaServerHint": "Başka bilgisayardaki Agent Loft",
+        "addRemoteLoftServer": "Uzak Agent Loft Sunucusu Ekle",
+        "addRemoteLoftServerHint": "Başka bilgisayardaki Agent Loft",
         "hostConnectionFailed": "Bağlantı başarısız oldu",
         "connect": "Bağlan",
         "reconnect": "Yeniden bağlan",
@@ -6683,7 +6683,7 @@
             "switchTerminal": "Terminali değiştir",
             "openTaskTerminal": "Görev terminalini aç",
             "systemBrowser": "Sistem Tarayıcısı",
-            "orcaBrowser": "Agent Loft Tarayıcı",
+            "loftBrowser": "Agent Loft Tarayıcı",
             "terminalLinkSettings": "Terminal bağlantı ayarları",
             "copyLink": "Bağlantıyı kopyala",
             "copied": "Kopyalandı",
@@ -6915,16 +6915,16 @@
             "handleMacActions": "İşlemler için tıkla veya terminale geçmek için ⌘+tıkla",
             "handleOther": "Terminale geçmek için Ctrl+tıkla",
             "handleOtherActions": "İşlemler için tıkla veya terminale geçmek için Ctrl+tıkla",
-            "orcaFileMac": "Agent Loft’da açmak için ⌘+tıkla",
-            "orcaFileMacActions": "İşlemler için tıkla veya Agent Loft’da açmak için ⌘+tıkla",
-            "orcaFileOther": "Agent Loft’da açmak için Ctrl+tıkla",
-            "orcaFileOtherActions": "İşlemler için tıkla veya Agent Loft’da açmak için Ctrl+tıkla",
-            "urlInvertOrcaMac": "Açmak için ⌘+tıkla veya Agent Loft’da açmak için ⇧⌘+tıkla",
-            "urlInvertOrcaMacActions": "İşlemler için tıkla, açmak için ⌘+tıkla veya Agent Loft’da açmak için ⇧⌘+tıkla",
-            "urlInvertOrcaOther": "Açmak için Ctrl+tıkla veya Agent Loft’da açmak için Shift+Ctrl+tıkla",
-            "urlInvertOrcaOtherActions": "İşlemler için tıkla, açmak için Ctrl+tıkla veya Agent Loft’da açmak için Shift+Ctrl+tıkla",
-            "urlOrcaOnlyMac": "Agent Loft’da açmak için ⇧⌘+tıkla",
-            "urlOrcaOnlyOther": "Agent Loft’da açmak için Shift+Ctrl+tıkla",
+            "loftFileMac": "Agent Loft’da açmak için ⌘+tıkla",
+            "loftFileMacActions": "İşlemler için tıkla veya Agent Loft’da açmak için ⌘+tıkla",
+            "loftFileOther": "Agent Loft’da açmak için Ctrl+tıkla",
+            "loftFileOtherActions": "İşlemler için tıkla veya Agent Loft’da açmak için Ctrl+tıkla",
+            "urlInvertLoftMac": "Açmak için ⌘+tıkla veya Agent Loft’da açmak için ⇧⌘+tıkla",
+            "urlInvertLoftMacActions": "İşlemler için tıkla, açmak için ⌘+tıkla veya Agent Loft’da açmak için ⇧⌘+tıkla",
+            "urlInvertLoftOther": "Açmak için Ctrl+tıkla veya Agent Loft’da açmak için Shift+Ctrl+tıkla",
+            "urlInvertLoftOtherActions": "İşlemler için tıkla, açmak için Ctrl+tıkla veya Agent Loft’da açmak için Shift+Ctrl+tıkla",
+            "urlLoftOnlyMac": "Agent Loft’da açmak için ⇧⌘+tıkla",
+            "urlLoftOnlyOther": "Agent Loft’da açmak için Shift+Ctrl+tıkla",
             "urlSystemMac": "Açmak için ⌘+tıkla veya sistem tarayıcısı için ⇧⌘+tıkla",
             "urlSystemMacActions": "İşlemler için tıkla, açmak için ⌘+tıkla veya sistem tarayıcısı için ⇧⌘+tıkla",
             "urlSystemOnlyMac": "Sistem tarayıcısı için ⇧⌘+tıkla",
@@ -8273,7 +8273,7 @@
           "updateAction_one": "{{count}} beceriyi güncelle"
         },
         "SkillUpdateRow": {
-          "replaceWithOrca": "Agent Loft'nın kopyasıyla değiştir (yedek saklanır)"
+          "replaceWithLoft": "Agent Loft'nın kopyasıyla değiştir (yedek saklanır)"
         },
         "SkillFreshnessStatusPill": {
           "updateAvailable": "Güncelleme mevcut",
@@ -8653,7 +8653,7 @@
           "installAvailable": "Yüklenebilir",
           "otherBuild": "Agent Loft'nın başka bir sürümü tarafından yüklendi",
           "otherBuildKept": "Korundu: Agent Loft'nın başka bir sürümü tarafından yazıldı",
-          "differsFromOrca": "Bu kopya Agent Loft'nın kopyasından farklı",
+          "differsFromLoft": "Bu kopya Agent Loft'nın kopyasından farklı",
           "replaceMovesFolder": "Değiştirme işlemi, ek dosyalar dahil tüm klasörü {{folder}} konumuna taşır.",
           "replaceMovesFolderOnHost": "Değiştirme işlemi, ek dosyalar dahil tüm klasörü {{host}} üzerindeki {{folder}} konumuna taşır.",
           "replaceMovesLink": "Değiştirme işlemi bu bağlantıyı {{folder}} konumuna taşır.",
@@ -8889,7 +8889,7 @@
           "removeWithChildrenMixed_other": "Bu çalışma alanını ve {{count}} alt öğeyi Agent Loft'dan kaldırır. Git worktree'leri ve birleştirilmiş dallar diskten silinir; klasör çalışma alanları diskte kalır.",
           "removeWithChildrenGit_one": "Bu çalışma alanını ve {{count}} alt öğeyi diskten siler. Birleştirilmiş dallar da silinir.",
           "removeWithChildrenGit_other": "Bu çalışma alanını ve {{count}} alt öğeyi diskten siler. Birleştirilmiş dallar da silinir.",
-          "removeSingleFolderFromOrca": "Agent Loft'dan kaldırır. Diskteki klasör korunur.",
+          "removeSingleFolderFromLoft": "Agent Loft'dan kaldırır. Diskteki klasör korunur.",
           "deleteSingleWorktreeAndBranch": "Bu çalışma alanını diskten siler. Birleştirilmiş dallar da silinir."
         },
         "DeleteWorktreeDirtyChangeHint": {
@@ -8933,7 +8933,7 @@
           "8851b77327": "Bu yol yerel olarak kontrol edildi.",
           "sshConnectionUnavailable": "\"{{connection}}\" SSH bağlantısı bulunamadı veya bağlı değil"
         },
-        "OrcaYamlTrustDialog": {
+        "LoftYamlTrustDialog": {
           "f3e2b868fb": "Hook'ları çalıştır",
           "43b7bec4cd": "Çalıştırma",
           "setupChangedTitle": "{{repo}} için kurulum betiği değişti — yeni sürüm çalıştırılsın mı?",
@@ -9341,7 +9341,7 @@
           "c7fa72ead0": "Notları düzenle",
           "93cbea12c2": "Notlar",
           "dbe2d18972": "Daha fazla {{value0}} işlemi",
-          "openInOrcaBrowser": "Agent Loft tarayıcısında aç",
+          "openInLoftBrowser": "Agent Loft tarayıcısında aç",
           "2c67730e07": "Agent Loft'da aç",
           "807b13b9ec": "Sorunu düzenle",
           "moreIssueActions": "Daha fazla sorun işlemi",
@@ -9901,7 +9901,7 @@
           "port": "Port",
           "identityFile": "Kimlik dosyası",
           "identityFilePlaceholder": "~/.ssh/id_ed25519 (isteğe bağlı)",
-          "nameInOrca": "Agent Loft'daki adı",
+          "nameInLoft": "Agent Loft'daki adı",
           "serverNamePlaceholder": "Geliştirme sunucusu",
           "accessLink": "Erişim bağlantısı",
           "pairingCodePlaceholder": "agent-loft://pair?code=...",
@@ -9927,7 +9927,7 @@
           "sshConfigPickerEmptyHint": "Oraya bir Host girişi ekleyin veya geri dönüp ayrıntıları manuel olarak girin.",
           "sshConfigPickerNoMatchHint": "Başka bir filtre deneyin veya geri dönüp manuel olarak girin.",
           "sshConfigPickerMoreResults": "İlk {{value0}} eşleşme gösteriliyor. Daha fazlasını bulmak için filtrenizi daraltın.",
-          "sshConfigPickerInOrca": "Agent Loft'da",
+          "sshConfigPickerInLoft": "Agent Loft'da",
           "sshConfigPickerPreviouslyRemoved": "Agent Loft'dan kaldırıldı",
           "sshConfigPickerBack": "Geri",
           "fillFromSshConfig": "~/.ssh/config'den doldur…",
@@ -10143,7 +10143,7 @@
           "showError": "Bulunan worktree'ler gösterilemedi. Tekrar deneyin."
         },
         "repoHeaderProjectActions": {
-          "hideNonOrcaWorktrees": "Agent Loft dışında oluşturulan worktree'leri gizle",
+          "hideNonLoftWorktrees": "Agent Loft dışında oluşturulan worktree'leri gizle",
           "showHiddenWorktrees": "Gizli worktree'leri göster"
         },
         "useWorktreeCardLinkedDetails": {
@@ -10495,7 +10495,7 @@
           "retrySetup": "Yeniden dene",
           "installing": "Yükleniyor…",
           "hostUnavailable": "Agent Loft bu çalışma alanının makinesine henüz beceri yükleyemiyor.",
-          "replaceWithOrcaCopy": "Agent Loft sürümüyle değiştir",
+          "replaceWithLoftCopy": "Agent Loft sürümüyle değiştir",
           "copyCommandAria": "Komutu kopyala",
           "ed197f59a2": "Komutu kopyala",
           "failedToCopyCommand": "Komut kopyalanamadı.",
@@ -12013,7 +12013,7 @@
           "removing": "Kaldırılıyor…",
           "testing": "Test ediliyor…",
           "select": "{{label}} öğesini seç",
-          "orcaServer": "Agent Loft sunucusu",
+          "loftServer": "Agent Loft sunucusu",
           "moreActions": "{{label}} için diğer işlemler",
           "testConnection": "Bağlantıyı test et",
           "edit": "Düzenle…",
@@ -14627,13 +14627,13 @@
           "notificationPlayground": "Bildirim oyun alanı",
           "notificationPlaygroundDescription": "Toast düzenini, kurtarma eylemlerini ve uzun metin sarmalamasını kontrol etmek için yalnızca geliştirmede kullanılan tetikleyiciler.",
           "devOnly": "Yalnızca geliştirme",
-          "orcaCloud": "Bulut özellikleri (devre dışı)",
+          "loftCloud": "Bulut özellikleri (devre dışı)",
           "orcaCloudDescription": "Yerel Agent Loft içinde bulut hesabı özellikleri devre dışıdır.",
-          "orcaCloudStatus": "Durum",
-          "orcaCloudSignOut": "Çıkış yap",
-          "orcaCloudConnect": "Profili bağla",
-          "orcaCloudRefresh": "Durumu yenile",
-          "orcaCloudNotConfigured": "Yerel Agent Loft içinde bulut hesabı özellikleri devre dışıdır.",
+          "loftCloudStatus": "Durum",
+          "loftCloudSignOut": "Çıkış yap",
+          "loftCloudConnect": "Profili bağla",
+          "loftCloudRefresh": "Durumu yenile",
+          "loftCloudNotConfigured": "Yerel Agent Loft içinde bulut hesabı özellikleri devre dışıdır.",
           "deleteAnywayClicked": "Yine de Sil'e tıklandı"
         },
         "EphemeralVmRecipeRow": {
@@ -14741,7 +14741,7 @@
                 "tickets": "biletler",
                 "issues": "issue'lar",
                 "skill": "beceri",
-                "orcaLinear": "agent-loft-linear"
+                "loftLinear": "agent-loft-linear"
               }
             }
           }
@@ -14888,7 +14888,7 @@
           "olderThanClient": "Bu uygulamadan daha eski",
           "pinnedUpdateUnsupportedHelp": "Bu sunucu ekibinizin güncelleme politikasını uygulayamayacak kadar eski. Otomatik güncellemeleri etkinleştirmek için Agent Loft'yı sunucuda bir kez güncelleyin.",
           "updatesDisabledByPolicyHelp": "Ekibiniz Agent Loft güncellemelerini devre dışı bıraktı.",
-          "oldOrcadUpdateHelp": "Bu sunucu, makineler arası güncellemeleri desteklemeyen daha eski bir sürümde. Bir kez doğrudan sunucuda güncelleyin, ardından buradan güncelleyebilirsiniz."
+          "oldLoftdUpdateHelp": "Bu sunucu, makineler arası güncellemeleri desteklemeyen daha eski bir sürümde. Bir kez doğrudan sunucuda güncelleyin, ardından buradan güncelleyebilirsiniz."
         },
         "BrowserLinkRoutingSetting": {
           "description": "Agent Loft'nın her yerindeki http(s) bağlantılarını yerleşik tarayıcıda açın. Oturum açma sayfaları ve {{shortcut}} her zaman sistem tarayıcınızı kullanır.",
@@ -14898,9 +14898,9 @@
         },
         "BrowserLinkRoutingModifierSetting": {
           "titleSystem": "Web tarayıcınızda açmak için Shift tuşunu basılı tutun",
-          "titleOrca": "Agent Loft'da açmak için Shift tuşunu basılı tutun",
+          "titleLoft": "Agent Loft'da açmak için Shift tuşunu basılı tutun",
           "descriptionSystem": "Bağlantılar Agent Loft'da açılır, bu yüzden {{chord}}+tıklama bunun yerine bir tanesini sistem tarayıcınıza gönderir.",
-          "descriptionOrca": "Bağlantılar sistem tarayıcınızda açılır. Etkinleştirildiğinde {{chord}}+tıklama bunun yerine bir tanesini Agent Loft'nın yerleşik tarayıcısında açar."
+          "descriptionLoft": "Bağlantılar sistem tarayıcınızda açılır. Etkinleştirildiğinde {{chord}}+tıklama bunun yerine bir tanesini Agent Loft'nın yerleşik tarayıcısında açar."
         },
         "BrowserLinkRoutingBackgroundSetting": {
           "title": "Bağlantıları arka planda aç",
@@ -15305,7 +15305,7 @@
           "09f41ce46c": "Artifact'ler düğmesini göster",
           "7b2b114099": "Artifact'leri aç"
         },
-        "orcaAccount": {
+        "loftAccount": {
           "connected": "Bağlı",
           "reconnectRequired": "Oturumunuzun süresi doldu. Bulut özelliklerini kullanmak için tekrar oturum açın.",
           "unavailable": "Agent Loft oturum açma bu sürümde kullanılamıyor.",
@@ -15587,9 +15587,9 @@
             "confirmForget": "Bu masaüstünde unut",
             "keepLinked": "Bağlı tut",
             "forgetDescription": "Ana makinesine erişmeden bu sunucunun buradaki bağlantısını kaldırır. Ana makine geri gelirse sunucu orada hâlâ çalışıyor olabilir.",
-            "orcaVersion": "Bu ana makinedeki Agent Loft: {{version}}",
-            "stopOrcaDescription": "SSH sunucusundaki Agent Loft'yı durdurur ve bu listeden kaldırır.",
-            "updateOrcaOnHost": "Bu ana makinedeki Agent Loft'yı güncelle",
+            "loftVersion": "Bu ana makinedeki Agent Loft: {{version}}",
+            "stopLoftDescription": "SSH sunucusundaki Agent Loft'yı durdurur ve bu listeden kaldırır.",
+            "updateLoftOnHost": "Bu ana makinedeki Agent Loft'yı güncelle",
             "updateAnyway": "Yine de güncelle",
             "notNow": "Şimdi değil",
             "forceUpdate": "Bu sunucuda terminaller çalışıyor. Güncelleme boyunca çalışmaya devam ederler ve Agent Loft sunucusu yeniden başladığında bölmeleri yeniden bağlanır.",
@@ -15963,7 +15963,7 @@
           "confirm": "Geri getir"
         },
         "SshTargetList": {
-          "addedInOrca": "Agent Loft'da eklendi",
+          "addedInLoft": "Agent Loft'da eklendi",
           "fromConfig": "~/.ssh/config kaynaklı",
           "filteredCount": "{{total}} öğeden {{count}}",
           "selectManualGroup": "Agent Loft'da eklenen tüm SSH sunucularını seç",
@@ -16098,7 +16098,7 @@
           "attentionSharedNotCurrent": "Dikkat gerekiyor · Bu klasörün kullandığı paylaşılan kopya Agent Loft'ya ait değil",
           "resultUpdateSkippedPlaces": "{{result}} · {{places}} konumda güncelleme atlandı: {{reason}}",
           "resultUpdateSkippedAgent": "{{result}} · {{agent}} için güncelleme atlandı: {{reason}}",
-          "attentionDiffersFromOrca": "Dikkat gerekiyor · Bu kopya Agent Loft'nın kopyasından farklı",
+          "attentionDiffersFromLoft": "Dikkat gerekiyor · Bu kopya Agent Loft'nın kopyasından farklı",
           "replaceMovesCopyToBackup": "Değiştirme işlemi, ek dosyalar dahil mevcut kopyayı bir yedeğe taşır.",
           "replaceMovesCopyToFolder": "Değiştirme işlemi, ek dosyalar dahil mevcut kopyayı {{folder}} konumuna taşır.",
           "replaceMovesCopyToFolderOnHost": "Değiştirme işlemi, ek dosyalar dahil mevcut kopyayı {{host}} üzerindeki {{folder}} konumuna taşır."
@@ -16155,7 +16155,7 @@
           "close": "Kapat",
           "retry": "Tekrar dene",
           "updated": "Güncellendi",
-          "needsOrca": "Agent Loft {{value0}} veya üzeri gerekir",
+          "needsLoft": "Agent Loft {{value0}} veya üzeri gerekir",
           "current": "Zaten yüklü",
           "newShortcuts": "Klavye kısayolları",
           "newCommands": "Komutlar",
@@ -16245,8 +16245,8 @@
           "stoppedTitle": "Bir hatadan sonra durduruldu",
           "stoppedBody": "Sürekli çöktü. Yeniden denemek için yeniden başlatın.",
           "invalidTitle": "Agent Loft bu eklentiyi yükleyemiyor",
-          "needsOrcaTitle": "Agent Loft {{value0}} veya üzeri gerekir",
-          "needsOrcaBody": "Sizdeki sürüm: Agent Loft {{value0}}.",
+          "needsLoftTitle": "Agent Loft {{value0}} veya üzeri gerekir",
+          "needsLoftBody": "Sizdeki sürüm: Agent Loft {{value0}}.",
           "newerTitle": "Daha yeni bir sürüm var",
           "newerBody": "Siz buradayken katalog değişti.",
           "showNewer": "Yenisini göster",
@@ -16367,12 +16367,12 @@
           "viewError": "Hatayı görüntüle",
           "copyId": "Eklenti kimliğini kopyala",
           "checkUpdate": "Güncellemeyi denetle",
-          "bundledWithOrca": "Agent Loft ile birlikte gelir",
+          "bundledWithLoft": "Agent Loft ile birlikte gelir",
           "installName": "{{value0}} eklentisini yükle",
           "crashedOnce": "Bir kez çöktü",
           "updateLabel": "{{value0}} eklentisini {{value1}} sürümüne güncelle",
           "update": "{{value0}} sürümüne güncelle",
-          "needsOrca": "Agent Loft {{value0}} gerekli",
+          "needsLoft": "Agent Loft {{value0}} gerekli",
           "rollbackTo": "{{value0}} sürümüne geri al…",
           "copyContentHash": "İçerik karmasını kopyala",
           "reviewUpdate": "Güncellemeyi incele",
@@ -16735,7 +16735,7 @@
           "globalCustomArgs": "Genel özel argümanlar",
           "globalCustomPrompt": "Genel özel istem",
           "noArgs": "Argüman yok",
-          "orcaDefaultPrompt": "Agent Loft varsayılan istemi",
+          "loftDefaultPrompt": "Agent Loft varsayılan istemi",
           "repoCustomArgs": "Depo özel argümanları",
           "repoCustomPrompt": "Depo özel istemi",
           "usingGlobalSettings": "Genel ayarlar kullanılıyor"
@@ -19170,7 +19170,7 @@
                   "6d2b0a84e1": "Bu derlemede kullanılamıyor",
                   "notInstalled": "Yüklü değil",
                   "needsMacAccess": "macOS erişimi gerekiyor",
-                  "requiresOrcaDesktop": "Agent Loft Desktop gerekiyor"
+                  "requiresLoftDesktop": "Agent Loft Desktop gerekiyor"
                 }
               }
             }
@@ -20867,7 +20867,7 @@
             "zoomIn": "Yakınlaştır",
             "resetZoom": "Yakınlaştırmayı sıfırla",
             "appearance": "Görünüm",
-            "appearanceMatchOrca": "Agent Loft ile eşleştir",
+            "appearanceMatchLoft": "Agent Loft ile eşleştir",
             "appearanceLight": "Açık",
             "appearanceDark": "Koyu",
             "fitWidth": "Genişliğe sığdır",
@@ -21834,11 +21834,11 @@
           "preference": {
             "dialog": {
               "keep": {
-                "orca": {
+                "loft": {
                   "button": "Agent Loft'da kalsın"
                 }
               },
-              "orca": {
+              "loft": {
                 "button": "Agent Loft'da aç"
               },
               "system": {
@@ -21938,7 +21938,7 @@
           "copy": "Kopyala"
         }
       },
-      "orca": {
+      "loft": {
         "profiles": {
           "signout": {
             "confirm": {
@@ -22338,7 +22338,7 @@
         "c77189bc0c": "Filtreyi güncelle",
         "19af906d12": "Filtreyi kaydet"
       },
-      "OrcaSignInProgress": {
+      "LoftSignInProgress": {
         "waiting": "Tarayıcınızda oturum açmanız bekleniyor",
         "copyLink": "Oturum açma bağlantısını kopyala",
         "copied": "Oturum açma bağlantısı kopyalandı",
@@ -22815,8 +22815,8 @@
           "lightLook": "Açık görünüm",
           "lightLooks": "Açık görünümler",
           "next": "Daha fazla görünüm",
-          "orcaDark": "Studio Loft Koyu",
-          "orcaLight": "Studio Loft Açık",
+          "loftDark": "Studio Loft Koyu",
+          "loftLight": "Studio Loft Açık",
           "previous": "Önceki görünümler",
           "showsWhenDark": "Sisteminiz koyu olduğunda gösterilir",
           "showsWhenLight": "Sisteminiz açık olduğunda gösterilir",
@@ -23085,10 +23085,10 @@
         "diskFull": "Bu sohbeti çalıştıran bilgisayarın diski dolu.",
         "freeDiskSpace": "Bu diskte yer açın, ardından tekrar deneyin.",
         "savedInOtherFolder": "Bu konuşma başka bir klasöre kaydedildi.",
-        "savedByNewerOrca": "Sohbetler daha yeni bir Agent Loft sürümüyle kaydedildi.",
-        "updateOrcaToKeepUsing": "Kullanmaya devam etmek için Agent Loft'yı güncelleyin.",
-        "chatSavedByNewerOrca": "Bu sohbet daha yeni bir Agent Loft sürümüyle kaydedilmiş.",
-        "updateOrcaToOpenChat": "Açmak için Agent Loft'yı güncelleyin.",
+        "savedByNewerLoft": "Sohbetler daha yeni bir Agent Loft sürümüyle kaydedildi.",
+        "updateLoftToKeepUsing": "Kullanmaya devam etmek için Agent Loft'yı güncelleyin.",
+        "chatSavedByNewerLoft": "Bu sohbet daha yeni bir Agent Loft sürümüyle kaydedilmiş.",
+        "updateLoftToOpenChat": "Açmak için Agent Loft'yı güncelleyin.",
         "unsupported": "Bu işlem, sohbetin çalıştığı bilgisayarda daha yeni bir Agent Loft sürümü gerektiriyor. Oradaki Agent Loft'yı güncelleyip tekrar deneyin.",
         "notAvailable": "Bu özellik bu sohbette kullanılamıyor.",
         "cannotRunHere": "Agent Loft bu ajanı burada bir sohbette çalıştıramıyor.",
@@ -23201,12 +23201,12 @@
         "stoppedBeforeStart": "Elle durduruldu",
         "dismiss": "Kapat",
         "copyError": "Hatayı kopyala",
-        "orcaStopUpdate": "Bu yanıt hazırlanırken {{machine}} üzerindeki Agent Loft bir güncelleme için yeniden başlatıldı.",
-        "orcaStopQuit": "Bu yanıt hazırlanırken {{machine}} üzerindeki Agent Loft kapatıldı.",
-        "orcaStopCrash": "Bu yanıt hazırlanırken {{machine}} üzerindeki Agent Loft beklenmedik biçimde durdu.",
-        "orcaStopRemote": "Bu yanıt hazırlanırken {{machine}} üzerindeki Agent Loft durdu.",
-        "orcaStopCanContinue": "Bu konuşmada devam edebilirsiniz.",
-        "orcaStopUnnamedServer": "uzak sunucu",
+        "loftStopUpdate": "Bu yanıt hazırlanırken {{machine}} üzerindeki Agent Loft bir güncelleme için yeniden başlatıldı.",
+        "loftStopQuit": "Bu yanıt hazırlanırken {{machine}} üzerindeki Agent Loft kapatıldı.",
+        "loftStopCrash": "Bu yanıt hazırlanırken {{machine}} üzerindeki Agent Loft beklenmedik biçimde durdu.",
+        "loftStopRemote": "Bu yanıt hazırlanırken {{machine}} üzerindeki Agent Loft durdu.",
+        "loftStopCanContinue": "Bu konuşmada devam edebilirsiniz.",
+        "loftStopUnnamedServer": "uzak sunucu",
         "permissionDenied": "{{agent}} izin vermedi. Ayrıntıları görüntüleyin.",
         "safetyReviewApproved": "{{agent}} bu işleme onay verdi. Ayrıntıları görüntüleyin.",
         "safetyReview": "{{agent}} bir güvenlik incelemesi uyarısı bildirdi. Ayrıntıları görüntüleyin.",
@@ -23230,8 +23230,8 @@
         "modelFallback": "Claude model değiştirdi: {{from}} → {{to}}.",
         "antigravityOutdated": "Antigravity CLI sürümünüz 1.5.15'ten eski. Bu sohbet boşta kaldığında arka plandaki bir alt aracı durdurulabilir ve biten bir arka plan komutu bir sonraki mesajınıza kadar görünmeyebilir. \"agy update\" komutunu çalıştırın, ardından yeni bir sohbet başlatın.",
         "antigravityUpdated": "Antigravity CLI güncellendi. Yeni sürümü kullanmak için yeni bir sohbet başlatın.",
-        "orcaStopReboot": "Bu yanıt sürerken {{machine}} yeniden başlatıldı.",
-        "orcaStopRebootUnnamed": "Bu yanıt sürerken uzak sunucu yeniden başlatıldı.",
+        "loftStopReboot": "Bu yanıt sürerken {{machine}} yeniden başlatıldı.",
+        "loftStopRebootUnnamed": "Bu yanıt sürerken uzak sunucu yeniden başlatıldı.",
         "compactionTokens": "{{before}} → {{after}} token",
         "compactionTokensBefore": "{{before}} tokendan",
         "compactionTokensAfter": "şimdi {{after}} token",
@@ -23719,7 +23719,7 @@
         "reason": "Neden",
         "reasonSentAsMessage": "Mesaj olarak gönderilen gerekçe",
         "needsAccess": "Erişim gerekiyor:",
-        "needsNewerOrca": "Bu istek için Agent Loft'nın daha yeni bir sürümü gerekiyor.",
+        "needsNewerLoft": "Bu istek için Agent Loft'nın daha yeni bir sürümü gerekiyor.",
         "denyAndSend": "Reddet ve gönder",
         "sendAndKeepPlanning": "Gönder ve planlamaya devam et",
         "declineWords": "Veya {{agent}} ajanına bunun yerine ne yapacağını söyleyin…",
@@ -23968,7 +23968,7 @@
         "unverifiable": "{{value0}} kontrol edilemedi: {{value1}}",
         "unresolved": "{{value0}} bu çalışma alanında çözümlenemedi",
         "folderUnavailable": "Bu bilgisayar {{value0}} klasörünü açamıyor",
-        "orcaBrowserFailed": "{{value0}} Agent Loft Tarayıcısında açılamadı"
+        "loftBrowserFailed": "{{value0}} Agent Loft Tarayıcısında açılamadı"
       },
       "contextUsage": {
         "label": "Bağlam: {{used}} / {{window}} token kullanıldı (%{{percent}})",
@@ -23978,10 +23978,10 @@
         "deferredNote": "İhtiyaç olduğunda yüklenir. Kullanılan toplama dahil değildir."
       },
       "contextMenu": {
-        "copyOrcaSessionId": "Agent Loft Oturum Kimliğini Kopyala",
-        "orcaSessionIdCopied": "Agent Loft oturum kimliği kopyalandı",
-        "orcaSessionIdCopyFailed": "Agent Loft oturum kimliği kopyalanamıyor",
-        "orcaSessionIdTooltip": "Agent Loft'nın bu sohbet için kullandığı kimliktir; ajan CLI'sinin kendi oturum kimliğinden ayrıdır. Ajanlar Agent Loft üzerinden birbirlerine başvurmak için bunu kullanır.",
+        "copyLoftSessionId": "Agent Loft Oturum Kimliğini Kopyala",
+        "loftSessionIdCopied": "Agent Loft oturum kimliği kopyalandı",
+        "loftSessionIdCopyFailed": "Agent Loft oturum kimliği kopyalanamıyor",
+        "loftSessionIdTooltip": "Agent Loft'nın bu sohbet için kullandığı kimliktir; ajan CLI'sinin kendi oturum kimliğinden ayrıdır. Ajanlar Agent Loft üzerinden birbirlerine başvurmak için bunu kullanır.",
         "noSessionContext": "Sohbet bağlamı yok."
       },
       "dismissDeliveryNotice": "Kapat",
@@ -24329,7 +24329,7 @@
         "saveFile": "Dosyayı kaydet",
         "tooLargeToCopy": "Kopyalamak için çok büyük",
         "moreActions": "Diğer işlemler",
-        "openInOrcaBrowser": "Agent Loft Tarayıcıda aç",
+        "openInLoftBrowser": "Agent Loft Tarayıcıda aç",
         "openInSystemBrowser": "Sistem tarayıcısında aç",
         "openInEditor": "Düzenleyicide aç",
         "copyTooLarge": "Bu dosya kopyalanamayacak kadar büyük. Bunun yerine kaydedin.",
@@ -24954,8 +24954,8 @@
           "pending": "Bağlanıyor…",
           "tools_one": "{{count}} araç",
           "tools_other": "{{count}} araç",
-          "orcaRemoved": "Kaldırıldı: sonraki mesajda yeniden başlar",
-          "orcaChanged": "Değiştirildi: sonraki mesajda yeniden başlar"
+          "loftRemoved": "Kaldırıldı: sonraki mesajda yeniden başlar",
+          "loftChanged": "Değiştirildi: sonraki mesajda yeniden başlar"
         },
         "signIn": {
           "external": "Açılan sayfada tamamlayın",
@@ -25468,10 +25468,10 @@
         "copySessionIdSuccess": "Oturum Kimliği kopyalandı",
         "copySessionIdError": "Oturum kimliği kopyalanamadı",
         "copySessionIdUnavailable": "Kopyalanacak oturum kimliği yok",
-        "copyOrcaSessionId": "Agent Loft Oturum Kimliğini Kopyala",
-        "orcaSessionIdTooltip": "Agent Loft’nın bu ajana verdiği kimliktir. Ajanın CLI'sindeki oturum kimliğinden ayrıdır. Ajanlar Agent Loft üzerinden birbirlerine başvururken bu kimliği kullanır.",
-        "orcaSessionIdCopied": "Agent Loft oturum kimliği kopyalandı",
-        "orcaSessionIdCopyFailed": "Agent Loft oturum kimliği kopyalanamıyor"
+        "copyLoftSessionId": "Agent Loft Oturum Kimliğini Kopyala",
+        "loftSessionIdTooltip": "Agent Loft’nın bu ajana verdiği kimliktir. Ajanın CLI'sindeki oturum kimliğinden ayrıdır. Ajanlar Agent Loft üzerinden birbirlerine başvururken bu kimliği kullanır.",
+        "loftSessionIdCopied": "Agent Loft oturum kimliği kopyalandı",
+        "loftSessionIdCopyFailed": "Agent Loft oturum kimliği kopyalanamıyor"
       },
       "hostFile": {
         "updateHostForOutsideFiles": "Çalışma alanları dışındaki dosyaları açmak için {{value0}} üzerindeki Agent Loft'yı güncelleyin"
@@ -25848,18 +25848,18 @@
         "clearing": "Kaldırılıyor…"
       },
       "RepositoryHooksSection": {
-        "approveOrcaYaml": "Onayla",
-        "approveOrcaYamlAria": "agent-loft.yaml betiklerini onayla",
+        "approveLoftYaml": "Onayla",
+        "approveLoftYamlAria": "agent-loft.yaml betiklerini onayla",
         "keywordApproval": "onay",
         "keywordApprove": "onayla",
         "keywordRevoke": "geri al",
         "keywordTrust": "güven",
-        "orcaYamlApprovalDescription": "Paylaşılan repository betiklerinin onay istemeden çalışabilmesi için onaylayın.",
-        "orcaYamlApprovalTitle": "agent-loft.yaml betikleri",
-        "orcaYamlApproved": "Onaylandı",
-        "orcaYamlNeedsApproval": "Onay gerekli",
-        "revokeOrcaYamlApproval": "Onayı geri al",
-        "revokeOrcaYamlApprovalAria": "agent-loft.yaml betikleri için onayı geri al",
+        "loftYamlApprovalDescription": "Paylaşılan repository betiklerinin onay istemeden çalışabilmesi için onaylayın.",
+        "loftYamlApprovalTitle": "agent-loft.yaml betikleri",
+        "loftYamlApproved": "Onaylandı",
+        "loftYamlNeedsApproval": "Onay gerekli",
+        "revokeLoftYamlApproval": "Onayı geri al",
+        "revokeLoftYamlApprovalAria": "agent-loft.yaml betikleri için onayı geri al",
         "folderRunPolicyDescription": "Yeni bir çalışma alanı oluşturulduğunda uygulanacak varsayılan davranış.",
         "folderTitle": "Çalışma alanı kancaları",
         "folderDescription": "Çalışma alanı oluşturulurken veya kaldırılırken bu klasörde çalışan betikler. Tüm çalışma alanları aynı klasörü kullanır. Yerel betikler bu bilgisayarda saklanır; `agent-loft.yaml` içindeki betikler ekibinizle paylaşılır.",
@@ -26117,8 +26117,8 @@
       },
       "agents": {
         "deleteHistoryWithWorkspace": {
-          "orcaChatHistoryBadge": "Sohbet geçmişi: {{size}}",
-          "orcaChatHistoryTooltip": "Agent Loft'nın {{host}} üzerinde sohbet geçmişi için kullandığı alan. Hâlâ var olan çalışma alanlarının sohbetleri de buna dâhil.",
+          "loftChatHistoryBadge": "Sohbet geçmişi: {{size}}",
+          "loftChatHistoryTooltip": "Agent Loft'nın {{host}} üzerinde sohbet geçmişi için kullandığı alan. Hâlâ var olan çalışma alanlarının sohbetleri de buna dâhil.",
           "updateFailed": "{{host}} üzerindeki ayar güncellenemedi.",
           "recommended": "Önerilen",
           "unsupported": "Bu ayarı {{host}} üzerinde kullanmak için o bilgisayarda Agent Loft’yı güncelleyin.",
@@ -26133,14 +26133,14 @@
           "diskSpace": "disk alanı",
           "cleanup": "temizlik",
           "chatHistory": "sohbet geçmişini sil",
-          "orcaConfirmTitle": "Silinmiş çalışma alanlarına ait Agent Loft sohbetleri silinsin mi?",
-          "orcaConfirmDescription": "Agent Loft, bugün ve daha önce silinenler dâhil, artık var olmayan çalışma alanlarına ait kendi sohbetlerini silecek. Mevcut çalışma alanlarınızdaki sohbetler korunacak. Silinen sohbetler kurtarılamaz.",
+          "loftConfirmTitle": "Silinmiş çalışma alanlarına ait Agent Loft sohbetleri silinsin mi?",
+          "loftConfirmDescription": "Agent Loft, bugün ve daha önce silinenler dâhil, artık var olmayan çalışma alanlarına ait kendi sohbetlerini silecek. Mevcut çalışma alanlarınızdaki sohbetler korunacak. Silinen sohbetler kurtarılamaz.",
           "cliConfirmTitle": "Silinmiş çalışma alanlarına ait Claude Code ve Codex geçmişi silinsin mi?",
           "cliConfirmDescription": "Agent Loft, bugün ve daha önce silinenler dâhil, artık var olmayan çalışma alanlarına ait Claude Code ve Codex sohbetlerini silecek. Mevcut çalışma alanlarınızdaki sohbetler korunacak. Silinen sohbetler kurtarılamaz.",
           "cliTitle": "Çalışma alanı silindiğinde Claude Code ve Codex geçmişini de sil",
           "cliDescription": "Diskte yer açmak için silinen çalışma alanlarına ait Claude Code ve Codex dökümleri otomatik olarak silinir. Bunlar kurtarılamaz.",
-          "orcaTitle": "Çalışma alanı silindiğinde Agent Loft sohbetlerini de sil",
-          "orcaDescription": "Diskte yer açmak için silinen çalışma alanlarına ait Agent Loft sohbetleri otomatik olarak silinir. Bu sohbetler kurtarılamaz.",
+          "loftTitle": "Çalışma alanı silindiğinde Agent Loft sohbetlerini de sil",
+          "loftDescription": "Diskte yer açmak için silinen çalışma alanlarına ait Agent Loft sohbetleri otomatik olarak silinir. Bu sohbetler kurtarılamaz.",
           "legacyTitle": "Çalışma alanı silindiğinde ajan geçmişini de sil",
           "legacyDescription": "Diskte yer açmak için silinen çalışma alanlarına ait Agent Loft, Claude Code ve Codex sohbetleri otomatik olarak silinir. Bu sohbetler kurtarılamaz.",
           "legacyConfirmTitle": "Silinmiş çalışma alanlarına ait ajan geçmişi silinsin mi?",
@@ -26158,7 +26158,7 @@
           "retry": "Yeniden dene"
         }
       },
-      "orcaAccount": {
+      "loftAccount": {
         "server": {
           "sectionDescription": "Yerel Agent Loft içinde {{host}} üzerindeki bulut hesabı özellikleri devre dışıdır.",
           "unread": "Yerel Agent Loft içinde {{host}} üzerindeki bulut hesabı özellikleri devre dışıdır.",
@@ -26376,7 +26376,7 @@
       "stepDownload": "İndir",
       "stepUnpack": "Arşivden çıkar",
       "stepCheck": "Kontrol et",
-      "installedByOrca": "Agent Loft tarafından kuruldu · {{version}}",
+      "installedByLoft": "Agent Loft tarafından kuruldu · {{version}}",
       "updateTo": "{{version}} sürümüne güncelle"
     },
     "linearWorkspacePicker": {
@@ -26498,8 +26498,8 @@
       "routing": {
         "preference": {
           "dialog": {
-            "keepInOrcaTitle": "Terminal bağlantıları Agent Loft'da açılmaya devam etsin mi?",
-            "openInOrcaTitle": "Terminal bağlantıları Agent Loft'da açılsın mı?",
+            "keepInLoftTitle": "Terminal bağlantıları Agent Loft'da açılmaya devam etsin mi?",
+            "openInLoftTitle": "Terminal bağlantıları Agent Loft'da açılsın mı?",
             "shortcutSummary": "{{shortcut}}-tıklama sistem tarayıcınızı bir kez açar. Bunu Ayarlar'dan değiştirebilirsiniz."
           }
         }
@@ -26518,7 +26518,7 @@
         "copyId": "Kimliği kopyala"
       },
       "ForgetSshWorkspaceDialog": {
-        "removeFromOrcaTitle": "{{name}} Agent Loft'dan kaldırılsın mı?",
+        "removeFromLoftTitle": "{{name}} Agent Loft'dan kaldırılsın mı?",
         "ghostHostLine": "{{host}} artık kayıtlı bir ana makine değil. Dosyalar orada kalır.",
         "disconnectedHostLine": "{{host}} bağlı değil. Dosyalar ana makinede kalır.",
         "filesStayLine": "Dosyalar {{host}} üzerinde kalır.",
@@ -26817,7 +26817,7 @@
     },
     "eyebrowNew": "Yeni",
     "eyebrowTip": "İpucu",
-    "orcaCli": {
+    "loftCli": {
       "title": "Ajanların Agent Loft CLI ile Agent Loft'yı yönetmesini sağlayın",
       "description": "Ajanların alt worktree'leri koordine etmesini ve worktree'ler arasında iletişim kurmasını sağlayın.",
       "cta": "CLI ve Becerileri Yükle"
@@ -28898,7 +28898,7 @@
       "observedTime": "Son gözlem: {{time}}",
       "retry": "Yeniden dene",
       "loading": "Terminaller yükleniyor…",
-      "noLocalOrcaPtys": "Yerel Agent Loft PTY'si yok",
+      "noLocalLoftPtys": "Yerel Agent Loft PTY'si yok",
       "openNamed": "{{terminal}} terminalini aç",
       "endNamed": "{{terminal}} terminalini sonlandır",
       "endShort": "Sonlandır",
@@ -28940,7 +28940,7 @@
     "refresh": "Yenile",
     "killFailed": "Terminal sonlandırılamadı. Son gözlemlenen oturumlar korunur.",
     "owner": {
-      "orca": "Agent Loft",
+      "loft": "Agent Loft",
       "browser": "Tarayıcı",
       "agents": "Ajanlar",
       "otherTerminals": "Diğer terminaller",
@@ -30911,7 +30911,7 @@
         "noAgents": "Ajan yok",
         "noAgentsAvailable": "Kullanılabilir ajan yok",
         "pictureLoading": "Görsel yükleniyor…",
-        "updateOrca": "Agent Loft’yı güncelleyin"
+        "updateLoft": "Agent Loft’yı güncelleyin"
       },
       "agentClaude": "Claude Code",
       "hostUnreachable": "{{host}} adresine ulaşılamıyor",
@@ -32150,7 +32150,7 @@
       "computerFoot": "Bağlayıcıları, araçları ve dosyaları bu bilgisayarda bulunur.",
       "pairedServer": "Eşleştirilmiş sunucu · Bu botun sohbetlerini, araçlarını ve otomasyonlarını çalıştırır",
       "thisComputerDetail": "Bu bilgisayar",
-      "orcaAccount": "Bulut hesabı (devre dışı)",
+      "loftAccount": "Bulut hesabı (devre dışı)",
       "folder": "Klasör",
       "copyPath": "Yolu kopyala",
       "topicFiles": "Konu dosyaları",
@@ -32613,9 +32613,9 @@
       "importSetupFile": "Dosyayı içe aktar",
       "hostChoice": {
         "description": "{{bot}} botunun Gmail, Takvim ve Drive hesaplarınıza nasıl giriş yapacağını seçin.",
-        "orca": "Agent Loft’da barındırılıyor",
+        "loft": "Agent Loft’da barındırılıyor",
         "soon": "Yakında",
-        "orcaNote": "Google ile oturum açın.",
+        "loftNote": "Google ile oturum açın.",
         "self": "Kendi sunucunuzda",
         "selfNote": "Kendi Google uygulamanız.",
         "continue": "Devam et"
@@ -32694,7 +32694,7 @@
         "refusedOrgInternal": "Bu Google uygulaması yalnızca kendi şirketiyle sınırlıdır. O şirkete ait bir hesapla oturum açın.",
         "pasteWholeAddress": "Bu adres, Agent Loft’nın az önce bu bilgisayarda başlattığı Google oturum açma işlemine ait değil. Agent Loft’da yeniden başlatın. Tarayıcıdaki adresin tamamını yapıştırın.",
         "refusedOther": "Google oturum açma işlemini reddetti ({{reason}}).",
-        "notForThisOrca": "Bu oturum açma işlemi bu Agent Loft örneği için değil. Agent Loft’ya dönüp yeniden deneyin."
+        "notForThisLoft": "Bu oturum açma işlemi bu Agent Loft örneği için değil. Agent Loft’ya dönüp yeniden deneyin."
       }
     },
     "notices": {
@@ -33161,7 +33161,7 @@
       "wontStart": "Başlamaz",
       "finishInBrowser": "Tarayıcıda tamamla",
       "cantReach": "Ulaşılamıyor",
-      "signInOrca": "Claude ve Codex ile çalışır",
+      "signInLoft": "Claude ve Codex ile çalışır",
       "finishing": "Oturum açma tamamlanıyor…",
       "updateHost": "Uygulamalarda oturum açmak için {{host}} üzerindeki Agent Loft'yı güncelleyin",
       "updateServer": "Uygulamalarda oturum açmak için sunucudaki Agent Loft'yı güncelleyin",
@@ -33309,7 +33309,7 @@
         "body": "{{firstName}} artık {{agent}} ajanına erişemeyecek ve cihazlarının bağlantısı kesilecek. Bilgisayarınızdaki çalışma alanı terminalleriyle birlikte kapanacak ve bu kişi için oluşturulan otomasyonlar duraklatılacak. Sohbetleri kalacak.",
         "confirm": "Erişimi kaldır"
       },
-      "addPlaceholderOrca": "Bulut hesabı paylaşımı devre dışı",
+      "addPlaceholderLoft": "Bulut hesabı paylaşımı devre dışı",
       "namesAnd": " ve ",
       "namesAndOneOther": "{{first}}, {{second}} ve 1 kişi daha",
       "namesAndOthers": "{{first}}, {{second}} ve {{count}} kişi daha",
@@ -33361,10 +33361,10 @@
       "openIn": "Şurada aç…",
       "regularBrowser": "Bu bilgisayardaki normal tarayıcı",
       "regularSignIn": "Normal tarayıcınızda {{service}} oturumu açma.",
-      "localOrcaBrowser": "Bu bilgisayardaki Agent Loft tarayıcısı",
-      "localOrcaSignIn": "Bu bilgisayardaki Agent Loft'da {{service}} oturumu açma.",
-      "pairedOrcaBrowser": "{{host}} üzerindeki Agent Loft tarayıcısı",
-      "pairedOrcaSignIn": "{{host}} için Agent Loft'da {{service}} oturumu açma.",
+      "localLoftBrowser": "Bu bilgisayardaki Agent Loft tarayıcısı",
+      "localLoftSignIn": "Bu bilgisayardaki Agent Loft'da {{service}} oturumu açma.",
+      "pairedLoftBrowser": "{{host}} üzerindeki Agent Loft tarayıcısı",
+      "pairedLoftSignIn": "{{host}} için Agent Loft'da {{service}} oturumu açma.",
       "copyLink": "Bağlantıyı kopyala",
       "copyLinkDetail": "Başka bir tarayıcıda veya cihazda açın."
     },
@@ -34071,7 +34071,7 @@
     "retry": "Yeniden dene"
   },
   "perfNotices": {
-    "orcaChatHistory": {
+    "loftChatHistory": {
       "review": "Ayarı incele",
       "deleting": "Eski sohbetler siliniyor…",
       "changeSetting": "Ayarı değiştir",
@@ -34447,7 +34447,7 @@
       "resumeAll": "Tümünü sürdür",
       "retry": "Yeniden dene",
       "open": "Aç",
-      "orca": "Agent Loft",
+      "loft": "Agent Loft",
       "servers": "Sunucular",
       "skills": "Beceriler",
       "resumingProgress": "Sürdürülüyor {{done}}/{{total}}",
@@ -34535,7 +34535,7 @@
   },
   "files": {
     "changedFile": {
-      "openInOrcaBrowserToSide": "Agent Loft Tarayıcısında Yanda Aç",
+      "openInLoftBrowserToSide": "Agent Loft Tarayıcısında Yanda Aç",
       "openMarkdownPreviewToSide": "Markdown Önizlemesini Yanda Aç"
     },
     "fileMutationOwnership": {
@@ -34581,7 +34581,7 @@
       "cancel": "İptal"
     }
   },
-  "orcaProfiles": {
+  "loftProfiles": {
     "reopenNotice": {
       "okButton": "Tamam",
       "detail": "Tamamlamak için Agent Loft'yı yeniden açın.",
@@ -34621,21 +34621,21 @@
     "callback": {
       "couldNotSignIn": "Oturum açılamadı",
       "returnAndTryAgain": "Agent Loft’ya dönüp yeniden deneyin.",
-      "closeTabReturnOrca": "Bu sekmeyi kapatıp Agent Loft’ya dönebilirsiniz.",
+      "closeTabReturnLoft": "Bu sekmeyi kapatıp Agent Loft’ya dönebilirsiniz.",
       "nothingToFinish": "Burada tamamlanacak bir işlem yok. Agent Loft’ya dönün.",
-      "notForThisOrca": "Bu oturum açma işlemi bu Agent Loft örneği için değil. Agent Loft’ya dönüp yeniden deneyin.",
+      "notForThisLoft": "Bu oturum açma işlemi bu Agent Loft örneği için değil. Agent Loft’ya dönüp yeniden deneyin.",
       "stoppedWaiting": "Agent Loft bu oturum açma işlemini beklemeyi durdurdu. Yeniden oturum açmak için Agent Loft’ya dönün.",
       "alreadyReturned": "Bu oturum açma işlemi zaten tamamlanıp geri döndü. Agent Loft’ya dönün.",
       "htmlLang": "tr",
       "closeTabReturnApp": "Bu sekmeyi kapatıp uygulamaya dönebilirsiniz.",
-      "orcaCancelled": "Agent Loft oturum açma işlemi iptal edildi",
-      "orcaFailed": "Agent Loft oturum açma işlemini tamamlayamadı",
+      "loftCancelled": "Agent Loft oturum açma işlemi iptal edildi",
+      "loftFailed": "Agent Loft oturum açma işlemini tamamlayamadı",
       "tryAgainWithError": "Agent Loft’ya dönüp yeniden deneyin. ({{error}})",
-      "invalidOrcaResponse": "Geçersiz Agent Loft oturum açma yanıtı.",
-      "orcaCancelledMessage": "Agent Loft oturum açma işlemi iptal edildi.",
-      "orcaFailedTryAgain": "Agent Loft oturum açma işlemi başarısız oldu. Agent Loft’ya dönüp yeniden deneyin.",
-      "checkInOrca": "Oturum açma işleminin tamamlanıp tamamlanmadığını kontrol etmek için Agent Loft’ya dönün.",
-      "finishingInOrca": "Agent Loft’da tamamlanıyor"
+      "invalidLoftResponse": "Geçersiz Agent Loft oturum açma yanıtı.",
+      "loftCancelledMessage": "Agent Loft oturum açma işlemi iptal edildi.",
+      "loftFailedTryAgain": "Agent Loft oturum açma işlemi başarısız oldu. Agent Loft’ya dönüp yeniden deneyin.",
+      "checkInLoft": "Oturum açma işleminin tamamlanıp tamamlanmadığını kontrol etmek için Agent Loft’ya dönün.",
+      "finishingInLoft": "Agent Loft’da tamamlanıyor"
     }
   },
   "crashReporting": {
@@ -34675,7 +34675,7 @@
     "avail": "Agent Loft güncellemesi",
     "details": "Ayrıntılar",
     "dl": "İndiriliyor %{{p}}",
-    "orcaFail": "Agent Loft güncellenemedi",
+    "loftFail": "Agent Loft güncellenemedi",
     "prep": "Hazırlanıyor…",
     "ready": "Agent Loft hazır",
     "readyTitle": "Agent Loft v{{v}} hazır",

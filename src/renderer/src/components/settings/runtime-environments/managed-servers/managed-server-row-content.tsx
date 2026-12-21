@@ -66,7 +66,7 @@ export function ManagedServerDetailLines({
     <div className="space-y-0.5 text-xs text-muted-foreground">
       <p>
         {t(
-          'auto.components.settings.managedServers.row.orcaVersion',
+          'auto.components.settings.managedServers.row.loftVersion',
           'Agent Loft on this host: {{version}}',
           {
             version: managedServerVersionLabel(status, statusError, t)
@@ -223,7 +223,7 @@ export function ManagedServerConfirmations({
     return (
       <ConfirmStrip
         message={t(
-          'auto.components.settings.managedServers.row.stopOrcaDescription',
+          'auto.components.settings.managedServers.row.stopLoftDescription',
           'Stops Agent Loft on the SSH host and removes it from this list.'
         )}
         confirmLabel={t(
@@ -302,7 +302,7 @@ export function ManagedServerMenuItems({
       <DropdownMenuItem disabled={disabled} onSelect={() => void run('update')}>
         <ArrowUpCircle />
         {t(
-          'auto.components.settings.managedServers.row.updateOrcaOnHost',
+          'auto.components.settings.managedServers.row.updateLoftOnHost',
           'Update Agent Loft on this host'
         )}
       </DropdownMenuItem>

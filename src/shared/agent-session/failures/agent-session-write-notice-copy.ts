@@ -45,10 +45,10 @@ export const AGENT_SESSION_WRITE_NOTICE_COPY = {
   diskFull: 'The disk on the computer running this chat is full.',
   freeDiskSpace: 'Free up space on that disk, then try again.',
   savedInOtherFolder: 'This conversation was saved in another folder.',
-  savedByNewerOrca: 'Chats were saved by a newer Agent Loft.',
-  updateOrcaToKeepUsing: 'Update Agent Loft to keep using them.',
-  chatSavedByNewerOrca: 'This chat was saved by a newer Agent Loft.',
-  updateOrcaToOpenChat: 'Update Agent Loft to open it.',
+  savedByNewerLoft: 'Chats were saved by a newer Agent Loft.',
+  updateLoftToKeepUsing: 'Update Agent Loft to keep using them.',
+  chatSavedByNewerLoft: 'This chat was saved by a newer Agent Loft.',
+  updateLoftToOpenChat: 'Update Agent Loft to open it.',
   unsupported:
     'This needs a newer Agent Loft on the computer running this chat. Update Agent Loft there, then try again.',
   notAvailable: "This isn't available in this chat.",
@@ -131,6 +131,6 @@ export const AGENT_SESSION_HISTORY_UNREAD_CAUSES: ReadonlySet<AgentSessionWriteN
     'historyUnusable',
     'historyUnavailable',
     'historyUnreadable',
-    'savedByNewerOrca',
-    'chatSavedByNewerOrca'
+    'savedByNewerLoft',
+    'chatSavedByNewerLoft'
   ])

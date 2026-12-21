@@ -95,9 +95,9 @@ async function assertHydrationGuard(page: Page): Promise<void> {
 async function assertBoundaryRetryGuard(page: Page): Promise<void> {
   const before = await page.evaluate(() => window.api.onboarding.get())
   await expect
-    .poll(() => page.evaluate(() => Boolean(window.__store!.getState().activeOrcaProfileId)))
+    .poll(() => page.evaluate(() => Boolean(window.__store!.getState().activeLoftProfileId)))
     .toBe(true)
-  const profileId = await page.evaluate(() => window.__store!.getState().activeOrcaProfileId)
+  const profileId = await page.evaluate(() => window.__store!.getState().activeLoftProfileId)
   await expect
     .poll(() => page.evaluate(() => Boolean(window.__store!.getState().preflightStatus)))
     .toBe(true)
@@ -138,10 +138,10 @@ async function assertBoundaryRetryGuard(page: Page): Promise<void> {
   ).toHaveCount(0)
   expect(await page.evaluate(() => window.api.onboarding.get())).toEqual(before)
 
-  await page.evaluate(() => window.__store!.setState({ activeOrcaProfileId: 'other-test-profile' }))
+  await page.evaluate(() => window.__store!.setState({ activeLoftProfileId: 'other-test-profile' }))
   await expect(page.getByText('Pick where new agents open.', { exact: true })).toBeVisible()
   await page.evaluate(
-    (activeOrcaProfileId) => window.__store!.setState({ activeOrcaProfileId }),
+    (activeOrcaProfileId) => window.__store!.setState({ activeLoftProfileId: activeOrcaProfileId }),
     profileId
   )
   await expect(settingsError).toBeVisible()

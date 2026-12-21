@@ -45,18 +45,18 @@ export function ServerLoftAccountPane({
       : null
   const line = !canRead
     ? wslConnecting
-      ? t('components.settings.orcaAccount.server.wslConnecting', 'Connecting to {{host}}…', {
+      ? t('components.settings.loftAccount.server.wslConnecting', 'Connecting to {{host}}…', {
           host
         })
       : t(
-          'components.settings.orcaAccount.server.wslNotConnected',
+          'components.settings.loftAccount.server.wslNotConnected',
           'Cloud account features are disabled on {{host}} in local Agent Loft.',
           { host }
         )
     : !account
       ? settled
         ? t(
-            'components.settings.orcaAccount.server.unread',
+            'components.settings.loftAccount.server.unread',
             'Cloud account features are disabled on {{host}} in local Agent Loft.',
             { host }
           )
@@ -93,7 +93,7 @@ export function ServerLoftAccountPane({
         ) : canSignIn ? (
           <p className="basis-full text-xs text-muted-foreground">
             {t(
-              'components.settings.orcaAccount.server.signInThere',
+              'components.settings.loftAccount.server.signInThere',
               'Cloud account features are disabled on {{host}} in local Agent Loft.',
               { host }
             )}

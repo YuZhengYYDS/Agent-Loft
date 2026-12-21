@@ -92,11 +92,11 @@ export function LoftYamlApprovalRow({
   const clearLoftHookTrustForRepo = appStoreActions.clearLoftHookTrustForRepo
 
   const title = t(
-    'components.settings.RepositoryHooksSection.orcaYamlApprovalTitle',
+    'components.settings.RepositoryHooksSection.loftYamlApprovalTitle',
     'agent-loft.yaml scripts'
   )
   const description = t(
-    'components.settings.RepositoryHooksSection.orcaYamlApprovalDescription',
+    'components.settings.RepositoryHooksSection.loftYamlApprovalDescription',
     'Approve shared repository scripts to run without prompting.'
   )
 
@@ -156,12 +156,12 @@ export function LoftYamlApprovalRow({
             <h5 className="text-sm font-semibold">{title}</h5>
             {isApproved ? (
               <Badge variant="success">
-                {t('components.settings.RepositoryHooksSection.orcaYamlApproved', 'Approved')}
+                {t('components.settings.RepositoryHooksSection.loftYamlApproved', 'Approved')}
               </Badge>
             ) : (
               <Badge variant="warning">
                 {t(
-                  'components.settings.RepositoryHooksSection.orcaYamlNeedsApproval',
+                  'components.settings.RepositoryHooksSection.loftYamlNeedsApproval',
                   'Needs approval'
                 )}
               </Badge>
@@ -176,11 +176,11 @@ export function LoftYamlApprovalRow({
             size="xs"
             onClick={() => clearLoftHookTrustForRepo(repoId)}
             aria-label={t(
-              'components.settings.RepositoryHooksSection.revokeOrcaYamlApprovalAria',
+              'components.settings.RepositoryHooksSection.revokeLoftYamlApprovalAria',
               'Revoke approval of agent-loft.yaml scripts'
             )}
           >
-            {t('components.settings.RepositoryHooksSection.revokeOrcaYamlApproval', 'Revoke')}
+            {t('components.settings.RepositoryHooksSection.revokeLoftYamlApproval', 'Revoke')}
           </Button>
         ) : (
           <Button
@@ -190,11 +190,11 @@ export function LoftYamlApprovalRow({
             disabled={pending}
             onClick={handleApprove}
             aria-label={t(
-              'components.settings.RepositoryHooksSection.approveOrcaYamlAria',
+              'components.settings.RepositoryHooksSection.approveLoftYamlAria',
               'Approve agent-loft.yaml scripts'
             )}
           >
-            {t('components.settings.RepositoryHooksSection.approveOrcaYaml', 'Approve')}
+            {t('components.settings.RepositoryHooksSection.approveLoftYaml', 'Approve')}
           </Button>
         )}
       </div>

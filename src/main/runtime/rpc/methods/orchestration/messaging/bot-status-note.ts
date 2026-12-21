@@ -145,7 +145,7 @@ async function recordBotStatusNote(
   const store = runtime.botItems.store()
   const item = await statusItem(runtime, store, acting, mail.item)
   const text = `Status from ${acting.bot.name} for ${target.name}: ${mail.subject}${mail.body?.trim() ? `\n\n${mail.body}` : ''}`
-  await store.orcaComment(item.uid, text, 'bot-status')
+  await store.loftComment(item.uid, text, 'bot-status')
   const owner = runtime.bots.list().find((bot) => bot.id === item.ownerBotId)?.name ?? 'its bot'
   const n = item.number
   // The bot's own other chat is the reader there, not the bot by name.

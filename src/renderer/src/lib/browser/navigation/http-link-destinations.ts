@@ -101,7 +101,7 @@ export function httpLinkDestinationLabel(
   t: Translate = translate
 ): string {
   return destination === 'orca'
-    ? t('auto.components.terminal.pane.TerminalLinkActionPopover.orcaBrowser', 'Agent Loft Browser')
+    ? t('auto.components.terminal.pane.TerminalLinkActionPopover.loftBrowser', 'Agent Loft Browser')
     : t('auto.components.terminal.pane.TerminalLinkActionPopover.systemBrowser', 'System Browser')
 }
 

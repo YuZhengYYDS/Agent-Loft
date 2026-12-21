@@ -56,7 +56,7 @@ export function watchPageForLayoutCacheOracle(page: Page): PageOracleWatcher {
     assertClean: async () => {
       if (!page.isClosed()) {
         try {
-          const recorded = await page.evaluate(() => window.__orcaLayoutCacheOracleErrors ?? [])
+          const recorded = await page.evaluate(() => window.__loftLayoutCacheOracleErrors ?? [])
           for (const entry of recorded) {
             if (!errors.some((seen) => seen.includes(entry))) {
               errors.push(entry)

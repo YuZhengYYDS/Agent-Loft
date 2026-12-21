@@ -16,7 +16,7 @@ function signedOut(status: LoftProfileAuthStatus | null): boolean {
 /** `useOrcaCloudSignedOut` for code outside React. */
 export function readLoftCloudSignedOut(hostId: ExecutionHostId = LOCAL_EXECUTION_HOST_ID): boolean {
   return (
-    hostId === LOCAL_EXECUTION_HOST_ID && signedOut(useAppStore.getState().orcaProfileAuthStatus)
+    hostId === LOCAL_EXECUTION_HOST_ID && signedOut(useAppStore.getState().loftProfileAuthStatus)
   )
 }
 
@@ -26,7 +26,7 @@ export function readLoftCloudSignedOut(hostId: ExecutionHostId = LOCAL_EXECUTION
  */
 export function useLoftCloudSignedOut(hostId: ExecutionHostId = LOCAL_EXECUTION_HOST_ID): boolean {
   return useAppStoreKey(
-    'orcaProfileAuthStatus',
+    'loftProfileAuthStatus',
     (orcaProfileAuthStatus) =>
       hostId === LOCAL_EXECUTION_HOST_ID && signedOut(orcaProfileAuthStatus)
   )

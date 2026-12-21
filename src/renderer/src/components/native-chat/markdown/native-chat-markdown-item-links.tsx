@@ -19,7 +19,7 @@ import { parseWorkspaceKey } from '../../../../../shared/workspace/identity/work
 import { useNativeChatVisualOwner } from '../media/visuals/native-chat-visual-owner'
 
 // Hast property sanitize must let through to the span renderer.
-const ITEM_PROPERTY = 'dataOrcaBotItem'
+const ITEM_PROPERTY = 'dataLoftBotItem'
 
 type MarkdownNode = {
   type: string
@@ -105,9 +105,9 @@ export function createNativeChatItemLinkExtension(
   }
   function ItemLinkSpan({
     node: _node,
-    'data-orca-bot-item': item,
+    'data-loft-bot-item': item,
     ...props
-  }: SpanProps & { 'data-orca-bot-item'?: string }): React.JSX.Element {
+  }: SpanProps & { 'data-loft-bot-item'?: string }): React.JSX.Element {
     const number = item === undefined ? null : botItemReferenceNumber(`item:${item}`)
     return number === null ? (
       <Span {...props} />

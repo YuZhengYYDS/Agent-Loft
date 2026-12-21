@@ -162,7 +162,7 @@ async function click(name: string): Promise<void> {
 }
 const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 300))
 
-const base = { width: 760, store: { orcaProfileAuthStatus: LOFT_CONNECTED } }
+const base = { width: 760, store: { loftProfileAuthStatus: LOFT_CONNECTED } }
 const flow = (bot: Bot, link?: BotShareLink | null) => () => (
   <BotShareFlow bot={bot} link={link} onClose={() => {}} />
 )
@@ -267,7 +267,7 @@ export const offline = defineFixture({
 /** Signed out of Orca. */
 export const signedOut = defineFixture({
   ...base,
-  store: { orcaProfileAuthStatus: LOFT_SIGNED_OUT, orcaProfileSignInProgress: null },
+  store: { loftProfileAuthStatus: LOFT_SIGNED_OUT, loftProfileSignInProgress: null },
   setup: () => stub(),
   render: flow(builder)
 })

@@ -168,12 +168,12 @@ describe('App global keybindings behind ManagedSignInGate', () => {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test stub only supplies window.api.orcaProfiles.initialManagedDevice read by App.
     window.api = {
       ...originalApi,
-      orcaProfiles: {
-        ...originalApi?.orcaProfiles,
+      loftProfiles: {
+        ...originalApi?.loftProfiles,
         initialManagedDevice: true
       }
     } as typeof window.api
-    useAppStore.setState({ orcaProfileAuthStatus: null })
+    useAppStore.setState({ loftProfileAuthStatus: null })
   })
 
   afterEach(() => {
@@ -187,7 +187,7 @@ describe('App global keybindings behind ManagedSignInGate', () => {
 
     act(() => {
       useAppStore.setState({
-        orcaProfileAuthStatus: {
+        loftProfileAuthStatus: {
           activeProfileId: 'profile-1',
           persistence: 'encrypted',
           state: 'connected',
@@ -208,7 +208,7 @@ describe('App global keybindings behind ManagedSignInGate', () => {
 
     act(() => {
       useAppStore.setState({
-        orcaProfileAuthStatus: {
+        loftProfileAuthStatus: {
           activeProfileId: 'profile-1',
           persistence: 'none',
           state: 'local',

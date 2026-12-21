@@ -190,7 +190,7 @@ export function useBotCreateHost(
   const sshTargetLabels = useAppStoreKey('sshTargetLabels')
   const wslHostStatuses = useAppStoreKey('wslHostStatuses')
   const settings = useAppStoreKey('settings', (settings) => settings?.hostSettingOverrides)
-  const ownEmail = useAppStoreKey('orcaProfileAuthStatus', (orcaProfileAuthStatus) =>
+  const ownEmail = useAppStoreKey('loftProfileAuthStatus', (orcaProfileAuthStatus) =>
     orcaProfileAuthStatus?.state === 'connected' ? orcaProfileAuthStatus.cloud?.email : undefined
   )
   const onlyKey = only?.join('\n')

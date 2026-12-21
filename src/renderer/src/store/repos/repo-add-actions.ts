@@ -157,7 +157,7 @@ export function createRepoAddActions(
             }
           )
           // Why: the cross-profile advisory applies to SSH-added projects too; the presence lookup already keys on connection/host.
-          await warnIfProjectKnownInAnotherProfile(repo, get().activeOrcaProfileId)
+          await warnIfProjectKnownInAnotherProfile(repo, get().activeLoftProfileId)
           // Why after the set(): the project row carrying the runtime override only exists once the repo is in state.
           void warnIfProjectCrossesWslFilesystemBoundary(
             repo,

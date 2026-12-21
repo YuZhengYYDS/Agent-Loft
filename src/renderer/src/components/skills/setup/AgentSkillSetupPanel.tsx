@@ -144,7 +144,7 @@ function BundledAgentSkillSetupPanel({
               ? t('auto.components.settings.AgentSkillSetupPanel.installing', 'Installing...')
               : installedButton === 'replace'
                 ? t(
-                    'auto.components.settings.AgentSkillSetupPanel.replaceWithOrcaCopy',
+                    'auto.components.settings.AgentSkillSetupPanel.replaceWithLoftCopy',
                     'Replace with Agent Loft’s'
                   )
                 : action.kind === 'run' && action.changes

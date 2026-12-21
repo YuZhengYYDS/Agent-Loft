@@ -24,9 +24,9 @@ const HORIZONTAL_TAB = -2
 const VIRTUAL_SPACE = -1
 
 // Hast properties the placeholder carries through sanitize to the React component.
-const NONCE_PROPERTY = 'dataOrcaVisual'
-const FILE_PROPERTY = 'dataOrcaVisualFile'
-const TITLE_PROPERTY = 'dataOrcaVisualTitle'
+const NONCE_PROPERTY = 'dataLoftVisual'
+const FILE_PROPERTY = 'dataLoftVisualFile'
+const TITLE_PROPERTY = 'dataLoftVisualTitle'
 export const NATIVE_CHAT_VISUAL_PLACEHOLDER_PROPERTIES = [
   NONCE_PROPERTY,
   FILE_PROPERTY,

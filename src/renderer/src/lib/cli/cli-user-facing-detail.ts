@@ -109,13 +109,13 @@ const KNOWN_CLI_DETAILS: {
   },
   {
     test: /(.+) exists but is not an Agent Loft launcher script\.?$/,
-    key: 'auto.lib.cli.detail.notOrcaLauncherScript',
+    key: 'auto.lib.cli.detail.notLoftLauncherScript',
     fallback: '{{path}} exists but is not an Agent Loft launcher script.',
     vars: (match) => ({ path: match?.[1] ?? '' })
   },
   {
     test: /(.+) exists but is not an Agent Loft symlink\.?$/,
-    key: 'auto.lib.cli.detail.notOrcaSymlink',
+    key: 'auto.lib.cli.detail.notLoftSymlink',
     fallback: '{{path}} exists but is not an Agent Loft symlink.',
     vars: (match) => ({ path: match?.[1] ?? '' })
   },

@@ -86,7 +86,7 @@ export function useSettingsNavigationMetadata(
   const isWebClient = isWebClientLocation()
   const isLinearConnected = useLinearProviderConnected()
   const accountSelfDeleteAvailable = useAppStoreKey(
-    'orcaProfileAuthStatus',
+    'loftProfileAuthStatus',
     (orcaProfileAuthStatus) =>
       !isWebClient && isLoftAccountSelfDeleteAvailable(orcaProfileAuthStatus)
   )
@@ -110,10 +110,10 @@ export function useSettingsNavigationMetadata(
       runtimeEnvironments: fieldValue
     })
   )
-  const showUpdateDelay = useAppStoreFields(['settings', 'orcaProfileAuthStatus'], (state) =>
+  const showUpdateDelay = useAppStoreFields(['settings', 'loftProfileAuthStatus'], (state) =>
     isUpdateDelaySettingVisible(
       state.settings,
-      getLoftCloudTeamCapabilities(state.orcaProfileAuthStatus)?.teamPolicy
+      getLoftCloudTeamCapabilities(state.loftProfileAuthStatus)?.teamPolicy
     )
   )
   const showRemoteServerUpdates = useAppStoreKey(

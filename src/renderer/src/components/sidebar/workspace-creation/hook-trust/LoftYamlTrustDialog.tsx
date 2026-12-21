@@ -41,7 +41,7 @@ const LoftYamlTrustDialog = React.memo(function LoftYamlTrustDialog() {
   const repoName =
     typeof modalData.repoName === 'string'
       ? modalData.repoName
-      : t('auto.components.sidebar.OrcaYamlTrustDialog.thisRepository', 'this repository')
+      : t('auto.components.sidebar.LoftYamlTrustDialog.thisRepository', 'this repository')
   const scriptKind: ScriptKind =
     modalData.scriptKind === 'archive'
       ? 'archive'
@@ -154,7 +154,7 @@ const LoftYamlTrustDialog = React.memo(function LoftYamlTrustDialog() {
 
         <DialogFooter>
           <Button variant="ghost" onClick={() => resolveAndClose('skip')}>
-            {t('auto.components.sidebar.OrcaYamlTrustDialog.43b7bec4cd', "Don't run")}
+            {t('auto.components.sidebar.LoftYamlTrustDialog.43b7bec4cd', "Don't run")}
           </Button>
           {(!hideRunOnce || versionOnly) && (
             <Button
@@ -163,7 +163,7 @@ const LoftYamlTrustDialog = React.memo(function LoftYamlTrustDialog() {
               onClick={() => resolveAndClose('run')}
             >
               {versionOnly
-                ? t('auto.components.sidebar.OrcaYamlTrustDialog.f3e2b868fb', 'Run hooks')
+                ? t('auto.components.sidebar.LoftYamlTrustDialog.f3e2b868fb', 'Run hooks')
                 : t('worktree.setupTrust.runOnce', 'Run once')}
             </Button>
           )}

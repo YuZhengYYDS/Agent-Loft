@@ -65,13 +65,13 @@ export async function verifyPreloadSource(source) {
   const api = exposed.get('api')
   if (
     typeof api?.app?.getIdentity !== 'function' ||
-    typeof api?.orcaProfiles?.list !== 'function'
+    typeof api?.loftProfiles?.list !== 'function'
   ) {
     throw new Error('Sandbox preload did not publish executable app/profile APIs')
   }
   for (const [call, channel] of [
     [() => api.app.getIdentity(), 'app:getIdentity'],
-    [() => api.orcaProfiles.list(), 'loftProfiles:list']
+    [() => api.loftProfiles.list(), 'loftProfiles:list']
   ]) {
     const result = await call()
     if (result?.channel !== channel) {
