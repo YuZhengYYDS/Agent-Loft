@@ -613,6 +613,7 @@ export const LEGACY_PERSISTED_PROPERTY_KEYS: Readonly<Record<string, string>> = 
 export const LEGACY_WIRE_PROPERTY_KEYS: Readonly<Record<string, string>> = {
   loftSessionId: 'orcaSessionId',
   loftSessionIds: 'orcaSessionIds',
+  loftTabId: 'orcaTabId',
   loftStop: 'orcaStop',
   loftNotice: 'orcaNotice',
   loftOwned: 'orcaOwned',
