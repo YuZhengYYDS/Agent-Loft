@@ -74,11 +74,10 @@ def verify_cli(app, home):
     env.update(AGENT_LOFT_BACKGROUND_LAUNCH="1", AGENT_LOFT_DISABLE_BUN_AOT_RUNTIME="1")
     env.update({launcher_env_name(name): "1"
                 for name in ("AGENT_LOFT_BACKGROUND_LAUNCH", "AGENT_LOFT_DISABLE_BUN_AOT_RUNTIME")})
-    for name in ("agent-loft.exe", "orca.exe"):
-        launcher = app / "resources/bin" / name
-        output = sp.check_output([launcher, "--version"], cwd=home, env=env, timeout=30)
-        if output.strip() != PRODUCT_VERSION.encode():
-            raise ValueError(f"Unexpected {name} version: {output!r}")
+    launcher = app / "resources/bin/agent-loft.exe"
+    output = sp.check_output([launcher, "--version"], cwd=home, env=env, timeout=30)
+    if output.strip() != PRODUCT_VERSION.encode():
+        raise ValueError(f"Unexpected agent-loft.exe version: {output!r}")
 
 
 def archive_app(app, archive):
@@ -131,11 +130,10 @@ def bundle_windows(runtime, destination, archive=None):
         sp.run(["node", HERE / "package.cjs", resources, scratch / "asar"], check=True)
         sp.run(["node", HERE / "windows/brand-exe.cjs", app], check=True)
         require_x64(app / EXE)
-        # The orchestration protocol still uses the bare 'orca' resume command.
-        for name in ("agent-loft.exe", "orca.exe"):
-            shutil.copyfile(launcher, resources / "bin" / name)
-        # Upstream's cmd wrapper (it names "the native Orca CLI launcher"); orca.exe wins on PATH anyway.
-        (resources / "bin/orca.cmd").unlink()
+        shutil.copyfile(launcher, resources / "bin/agent-loft.exe")
+        # Upstream's cmd wrapper and native launcher carry the removed command name.
+        (resources / "bin/orca.cmd").unlink(missing_ok=True)
+        (resources / "bin/orca.exe").unlink(missing_ok=True)
         for path in (HERE / "LICENSE", HERE / "ORCA-LICENSE"):
             shutil.copyfile(path, resources / path.name)
         verify_desktop_payload(app)
