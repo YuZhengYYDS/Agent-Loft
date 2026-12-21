@@ -59,8 +59,7 @@ function systemSftpCandidates(sshPath: string | null, platform: NodeJS.Platform)
 }
 
 function findSystemSftp(): string | null {
-  const selectedOverride =
-    process.env.AGENT_LOFT_SYSTEM_SFTP_PATH ?? process.env.ORCA_SYSTEM_SFTP_PATH
+  const selectedOverride = process.env.AGENT_LOFT_SYSTEM_SFTP_PATH
   if (selectedOverride) {
     return selectedOverride
   }

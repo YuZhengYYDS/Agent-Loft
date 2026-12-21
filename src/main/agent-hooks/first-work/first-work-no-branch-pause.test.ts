@@ -167,7 +167,7 @@ const attemptEvents: BranchAutoRenameAttemptEvent[] = []
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(T0)
-  vi.stubEnv('ORCA_GIT_ADMISSION_DISABLED', '1')
+  vi.stubEnv('AGENT_LOFT_GIT_ADMISSION_DISABLED', '1')
   resetFirstWorkBranchRenameState()
   incarnation = 'incarnation-1'
   repoConnectionId = null

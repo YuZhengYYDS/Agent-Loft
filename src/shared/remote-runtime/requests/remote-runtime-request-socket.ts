@@ -5,7 +5,10 @@ import {
 } from '../control/remote-runtime-one-link'
 import type { PairedRuntimeConnection } from '../pairing/paired-runtime-connection'
 import type { RuntimeCapability } from '../protocol/protocol-version'
-import type { RemoteRuntimeClientHandshake } from '../remote-runtime-client-framing'
+import {
+  hostUsesLoftWireNames,
+  type RemoteRuntimeClientHandshake
+} from '../remote-runtime-client-framing'
 import type {
   RuntimeOrchestrationEnvelope,
   RuntimeRequestGuard,
@@ -63,6 +66,9 @@ export async function sendRemoteRuntimeRequestOnSocket<TResult>(
   // The method is chosen from the status reply, so a renamed one always asks for it.
   const statusCheck = validateStatus ?? (selection?.methodForStatus ? () => {} : undefined)
   const oneLink = latchedHostCheck ? null : remoteRuntimeOneLinkFor(connection)
+  // A relayed call is answered by the machine's own host, whose version its status does not tell.
+  const peerUsesLoftWireNames = (): boolean =>
+    !envelope?.executionHost && hostUsesLoftWireNames(connection.hostPublicKeyB64)
   if (oneLink) {
     signal?.throwIfAborted()
     return currentWireResponse(
@@ -78,7 +84,8 @@ export async function sendRemoteRuntimeRequestOnSocket<TResult>(
         prepareGuard,
         responseTimeoutMs
       }),
-      method
+      method,
+      peerUsesLoftWireNames()
     )
   }
   refuseRelayOnlyHostWithoutLink(connection)
@@ -98,6 +105,7 @@ export async function sendRemoteRuntimeRequestOnSocket<TResult>(
       prepareGuard,
       responseTimeoutMs
     ),
-    method
+    method,
+    peerUsesLoftWireNames()
   )
 }

@@ -109,8 +109,8 @@ describe('companion-setup-script', () => {
     })
     expect(combined).toContain('echo "anchor"')
     expect(combined).toContain(`cd '${webCheckout}'`)
-    expect(combined).toContain(`export ORCA_ROOT_PATH='/src/acme-web'`)
-    expect(combined).toContain(`export ORCA_WORKTREE_PATH='${webCheckout}'`)
+    expect(combined).toContain(`export AGENT_LOFT_ROOT_PATH='/src/acme-web'`)
+    expect(combined).toContain(`export AGENT_LOFT_WORKTREE_PATH='${webCheckout}'`)
     expect(combined).toContain('pnpm install')
   })
 

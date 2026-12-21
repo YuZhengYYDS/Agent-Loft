@@ -125,7 +125,11 @@ export function handleSharedControlSubscriptionResponse(
       subscription.remoteSubscriptionId = subscriptionId
     }
   }
-  let delivered = currentWireResponse(response)
+  let delivered = currentWireResponse(
+    response,
+    undefined,
+    subscription.peerUsesLoftWireNames?.() === true
+  )
   if (subscription.pendingReplayTag) {
     subscription.pendingReplayTag = false
     if (response.ok) {

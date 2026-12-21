@@ -38,8 +38,8 @@ import {
 } from '../connectivity/runtime-environment-manual-disconnect'
 import { traceTrackedRpcCall } from '../../../observability/slow-rpc-trace'
 import {
-  currentWireResponse,
-  runtimeEnvironmentWireMethod
+  runtimeEnvironmentWireMethod,
+  runtimeEnvironmentWireResponse
 } from './runtime-environment-wire-method'
 
 const DEFAULT_REMOTE_RUNTIME_TIMEOUT_MS = 15_000
@@ -94,7 +94,10 @@ export async function callPairedRuntimeEnvironment(
       signals: [options?.signal]
     },
     async () =>
-      currentWireResponse(
+      runtimeEnvironmentWireResponse(
+        userDataPath,
+        selector,
+        envelope,
         await callPairedRuntimeEnvironmentInner(
           userDataPath,
           selector,

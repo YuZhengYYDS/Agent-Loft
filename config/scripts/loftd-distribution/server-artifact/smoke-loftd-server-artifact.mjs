@@ -160,7 +160,7 @@ function run(command, profile, { timeout = 30_000 } = {}) {
   try {
     const env = { ...process.env, ORCA_USER_DATA_PATH: profile, ORCA_BACKGROUND_LAUNCH: '1' }
     delete env.ORCA_TERMINAL_HOST_BIN
-    delete env.ORCA_USE_RUST_PTY_HOST
+    delete env.AGENT_LOFT_USE_RUST_PTY_HOST
     const result = spawnSync(program, args, {
       cwd: projectRoot,
       encoding: 'utf8',

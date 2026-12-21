@@ -229,7 +229,7 @@ it
     })
     const [plainEp, legacy, current] = [ep(72), ep(73), ep(74)]
     const ledgerDir = join(dir, 'terminals')
-    const policy = () => new HostTerminalPolicy(null, { ORCA_DAEMON_MAX_HOST_TERMINALS: '2' })
+    const policy = () => new HostTerminalPolicy(null, { AGENT_LOFT_DAEMON_MAX_HOST_TERMINALS: '2' })
     const writePid = (p: string, launchNonce: string) =>
       writeFile(p, JSON.stringify({ pid: process.pid, launchNonce }))
     await writePid(legacy.pidPath, 'source')

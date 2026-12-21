@@ -72,7 +72,7 @@ function worktreeSetupWslenvEntries(env: Record<string, string | undefined>): st
       (name) => `${name}/${env[name]?.startsWith('/') ? 'u' : 'p'}`
     ),
     // Display names, never paths.
-    'ORCA_WORKSPACE_NAME/u',
+    'AGENT_LOFT_WORKSPACE_NAME/u',
     'CONDUCTOR_WORKSPACE_NAME/u'
   ]
 }

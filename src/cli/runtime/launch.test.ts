@@ -22,7 +22,7 @@ describe('launchOrcaApp', () => {
   })
 
   it('keeps the WSL bridge caller context out of the app and its terminals', () => {
-    vi.stubEnv('ORCA_OPEN_COMMAND', '')
+    vi.stubEnv('AGENT_LOFT_OPEN_COMMAND', '')
     vi.stubEnv('ORCA_APP_EXECUTABLE', '/opt/orca/orca')
     vi.stubEnv('ORCA_USER_DATA_PATH', '/tmp/orca-launch-test-profile')
     vi.stubEnv('ORCA_CLI_CWD', '/home/me/repo')

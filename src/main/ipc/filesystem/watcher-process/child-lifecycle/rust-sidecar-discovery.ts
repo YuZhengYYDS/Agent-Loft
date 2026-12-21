@@ -35,7 +35,7 @@ export function isRustSidecarEnabled(): boolean {
   if (isBunStandaloneRuntime()) {
     return true
   }
-  return (process.env.AGENT_LOFT_USE_RUST_WATCHER ?? process.env.ORCA_USE_RUST_WATCHER) !== '0'
+  return process.env.AGENT_LOFT_USE_RUST_WATCHER !== '0'
 }
 
 export function rustSidecarCandidates(
@@ -109,7 +109,7 @@ export function waitForRustSidecarBeforeLaunch<T>(
     !allowRustSidecar ||
     !isRustSidecarEnabled() ||
     rustSidecarDisabledAfterFailure ||
-    (process.env.AGENT_LOFT_SIDECAR_BIN ?? process.env.ORCA_SIDECAR_BIN) ||
+    process.env.AGENT_LOFT_SIDECAR_BIN ||
     rustSidecarProbeSettled
   ) {
     return null
@@ -147,7 +147,7 @@ export function awaitRustSidecarProbe(): Promise<string | null> {
   if (!isRustSidecarEnabled() || rustSidecarDisabledAfterFailure) {
     return Promise.resolve(null)
   }
-  const configuredOverride = process.env.AGENT_LOFT_SIDECAR_BIN ?? process.env.ORCA_SIDECAR_BIN
+  const configuredOverride = process.env.AGENT_LOFT_SIDECAR_BIN
   if (configuredOverride) {
     return Promise.resolve(configuredOverride)
   }
@@ -162,7 +162,7 @@ export function resolveRustSidecarPath(allowRustSidecar: boolean): string | null
   if (!allowRustSidecar || !isRustSidecarEnabled() || rustSidecarDisabledAfterFailure) {
     return null
   }
-  const selectedOverride = process.env.AGENT_LOFT_SIDECAR_BIN ?? process.env.ORCA_SIDECAR_BIN
+  const selectedOverride = process.env.AGENT_LOFT_SIDECAR_BIN
   if (selectedOverride) {
     return selectedOverride
   }

@@ -336,7 +336,7 @@ export function installDevParentSignalQuit(isDev: boolean): void {
 export function enableMainProcessGpuFeatures(): void {
   const gpuDisabled =
     app.commandLine.hasSwitch('disable-gpu') ||
-    (process.env.AGENT_LOFT_DISABLE_GPU ?? process.env.ORCA_DISABLE_GPU) === '1' ||
+    process.env.AGENT_LOFT_DISABLE_GPU === '1' ||
     (process.platform === 'linux' && Boolean(getMainE2EConfig().userDataDir))
   if (gpuDisabled) {
     // Software rendering avoids GPU-process startup failures on Ubuntu/Xvfb E2E and affected GPUs (#21336).

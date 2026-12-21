@@ -76,7 +76,7 @@ __orca_omp() {
   local __orca_use_extension=1
   __orca_omp_should_skip_extension "\${1:-}" && __orca_use_extension=0
   if ! __orca_omp_cwd_is_usable; then
-    local __orca_logical_cwd="\${PWD:-\${ORCA_WORKTREE_PATH:-\${ORCA_ROOT_PATH:-}}}"
+    local __orca_logical_cwd="\${PWD:-\${AGENT_LOFT_WORKTREE_PATH:-\${AGENT_LOFT_ROOT_PATH:-}}}"
     # Why: a restored shell can retain the deleted directory inode after its path is recreated.
     (
       if [[ -z "$__orca_logical_cwd" ]]; then

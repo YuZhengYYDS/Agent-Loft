@@ -99,7 +99,7 @@ function startSidecar() {
     env: {
       ...process.env,
       ELECTRON_RUN_AS_NODE: '1',
-      LOFT_COMPUTER_SIDECAR: '1',
+      AGENT_LOFT_COMPUTER_SIDECAR: '1',
       ORCA_COMPUTER_MACOS_HELPER_APP_PATH: helperAppPath
     }
   })

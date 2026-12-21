@@ -31,6 +31,7 @@ import {
   isManagedPiExtensionSource,
   LEGACY_PI_EXTENSION_FILES
 } from '../../../shared/agent-launch/plugins/pi/pi-managed-extension-names'
+import { LEGACY_AGENT_HOOK_ENV_PREFIX } from '../../../shared/legacy/orca-persisted-names'
 import { LOFT_AGENT_CONFIG_NAMES } from '../../../shared/loft-persisted-names'
 
 /** OpenCode and Pi load Orca's status code as plugin files, outside the hook registry. */
@@ -42,8 +43,8 @@ export type PluginHookRemoval = PluginHookFiles & { error: string | null }
 
 type Locations = { homeDir?: string; openCodeConfigDir?: string }
 
-// Every generated OpenCode plugin reads Orca's hook endpoint variables.
-const OPENCODE_MARKERS = ['AGENT_LOFT_AGENT_HOOK_', 'ORCA_AGENT_HOOK_']
+// Every generated OpenCode plugin reads the hook endpoint variables; 1.7.0's only the old prefix.
+const OPENCODE_MARKERS = ['AGENT_LOFT_AGENT_HOOK_', LEGACY_AGENT_HOOK_ENV_PREFIX]
 const OPENCODE_PLUGIN_FILES = [
   LOFT_OPENCODE_PLUGIN_FILE,
   LOFT_AGENT_CONFIG_NAMES.opencode2StatusPlugin,

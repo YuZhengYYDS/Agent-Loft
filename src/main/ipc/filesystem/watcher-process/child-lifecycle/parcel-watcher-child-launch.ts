@@ -135,8 +135,7 @@ export function launchWatcherChild(
   child.stdout?.on('error', () => undefined)
   child.stderr?.on('error', () => undefined)
 
-  const faultHarnessPidFile =
-    process.env.AGENT_LOFT_WATCHER_CHILD_PID_FILE ?? process.env.ORCA_WATCHER_CHILD_PID_FILE
+  const faultHarnessPidFile = process.env.AGENT_LOFT_WATCHER_CHILD_PID_FILE
   if (faultHarnessPidFile && child.pid) {
     try {
       // Exclusive creation keeps a leaked harness path from overwriting an existing file.

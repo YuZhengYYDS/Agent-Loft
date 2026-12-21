@@ -21,24 +21,24 @@ export type McpCommandLaunchInput = {
   env: Record<string, string>
 }
 
-// What Orca's launchers set or move aside to run this CLI under Electron; the server gets the
+// What Agent Loft's launchers set or move aside to run this CLI under Electron; the server gets the
 // environment the agent started it with instead.
 const LAUNCHER_ENV = new Set([
-  'ORCA_USER_DATA_PATH',
+  'AGENT_LOFT_USER_DATA_PATH',
   'ELECTRON_RUN_AS_NODE',
   'BUN_BE_BUN',
-  'ORCA_APP_EXECUTABLE',
-  'ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT',
-  'ORCA_NODE_OPTIONS',
-  'ORCA_NODE_REPL_EXTERNAL_MODULE',
-  'ORCA_CLI_HANDOFF',
-  'ORCA_CLI_ELECTRON_EXECUTABLE',
-  'ORCA_CLI_APP_ROOT',
-  'ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER',
-  'ORCA_MCP_STDIO_TARGET'
+  'AGENT_LOFT_APP_EXECUTABLE',
+  'AGENT_LOFT_APP_EXECUTABLE_NEEDS_APP_ROOT',
+  'AGENT_LOFT_NODE_OPTIONS',
+  'AGENT_LOFT_NODE_REPL_EXTERNAL_MODULE',
+  'AGENT_LOFT_CLI_HANDOFF',
+  'AGENT_LOFT_CLI_ELECTRON_EXECUTABLE',
+  'AGENT_LOFT_CLI_APP_ROOT',
+  'AGENT_LOFT_WINDOWS_PACKAGED_CLI_LAUNCHER',
+  'AGENT_LOFT_MCP_STDIO_TARGET'
 ])
 const LAUNCHER_ENV_LOWER = new Set([...LAUNCHER_ENV].map((name) => name.toLowerCase()))
-const STDIO_TARGET_CHUNK_PREFIX = 'ORCA_MCP_STDIO_TARGET_'
+const STDIO_TARGET_CHUNK_PREFIX = 'AGENT_LOFT_MCP_STDIO_TARGET_'
 const STDIO_TARGET_CHUNK_PREFIX_LOWER = STDIO_TARGET_CHUNK_PREFIX.toLowerCase()
 /** Bound stdout drain wait after child exit so descendants inheriting stdout cannot hold the wrapper. */
 const STDOUT_FLUSH_GRACE_MS = 250
@@ -104,17 +104,17 @@ export function prepareMcpCommandLaunch(
   const cleaned: NodeJS.ProcessEnv = {}
   for (const [key, value] of Object.entries(baseEnv)) {
     // Both spellings of a launcher variable stay out of the server's environment.
-    const legacyKey = key.replace(/^AGENT_LOFT_/i, 'ORCA_')
-    const normalized = platform === 'win32' ? legacyKey.toLowerCase() : legacyKey
+    const loftKey = key.replace(/^ORCA_/i, 'AGENT_LOFT_')
+    const normalized = platform === 'win32' ? loftKey.toLowerCase() : loftKey
     const isUserDataPath =
       platform === 'win32'
-        ? normalized === 'orca_user_data_path'
-        : legacyKey === 'ORCA_USER_DATA_PATH'
+        ? normalized === 'agent_loft_user_data_path'
+        : loftKey === 'AGENT_LOFT_USER_DATA_PATH'
     const isLauncher =
       platform === 'win32'
         ? LAUNCHER_ENV_LOWER.has(normalized) ||
           normalized.startsWith(STDIO_TARGET_CHUNK_PREFIX_LOWER)
-        : LAUNCHER_ENV.has(legacyKey) || legacyKey.startsWith(STDIO_TARGET_CHUNK_PREFIX)
+        : LAUNCHER_ENV.has(loftKey) || loftKey.startsWith(STDIO_TARGET_CHUNK_PREFIX)
     if (!isLauncher || (keepUserDataPath && isUserDataPath)) {
       cleaned[key] = value
     }

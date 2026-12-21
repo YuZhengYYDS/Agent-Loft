@@ -174,8 +174,7 @@ export async function runRelayDaemonEntry(argv = process.argv.slice(2)): Promise
 const isDirectExecution =
   !process.env.VITEST &&
   !(process.env.AGENT_LOFT_DAEMON_ENTRY_LOAD_CHECK ?? process.env.ORCA_DAEMON_ENTRY_LOAD_CHECK) &&
-  (process.env.AGENT_LOFT_RELAY_ENTRY_NO_AUTOSTART ?? process.env.ORCA_RELAY_ENTRY_NO_AUTOSTART) !==
-    '1'
+  process.env.AGENT_LOFT_RELAY_ENTRY_NO_AUTOSTART !== '1'
 if (isDirectExecution) {
   runRelayDaemonEntry().catch((error: unknown) => {
     if (error instanceof DaemonEndpointUnavailableError && error.reason === 'occupied') {

@@ -1815,7 +1815,7 @@
     "ko": "템플릿"
   },
   "auto.components.settings.RepositoryHooksSection.a3fc966677": {
-    "ko": "# 예: pnpm install cp \"$ORCA_ROOT_PATH/.env\" \"$ORCA_WORKTREE_PATH/.env\""
+    "ko": "# 예: pnpm install cp \"$AGENT_LOFT_ROOT_PATH/.env\" \"$AGENT_LOFT_WORKTREE_PATH/.env\""
   },
   "auto.components.settings.RepositoryHooksSection.b113344b6a": {
     "ko": "바꾸려면"

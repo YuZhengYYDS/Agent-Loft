@@ -46,10 +46,7 @@ export function installMainThreadHangWatchdog(options: {
     return null
   }
   // Debugger pauses are normal in development; enable only when packaged or explicitly forced.
-  if (
-    !app.isPackaged &&
-    (process.env.AGENT_LOFT_HANG_WATCHDOG_FORCE ?? process.env.ORCA_HANG_WATCHDOG_FORCE) !== '1'
-  ) {
+  if (!app.isPackaged && process.env.AGENT_LOFT_HANG_WATCHDOG_FORCE !== '1') {
     return null
   }
   const workerPath = resolveHangWatchdogWorkerPath(app.getAppPath(), app.isPackaged)
@@ -70,10 +67,7 @@ export function installMainThreadHangWatchdog(options: {
       process.env.AGENT_LOFT_HANG_WATCHDOG_TIMEOUT_MS ?? process.env.ORCA_HANG_WATCHDOG_TIMEOUT_MS,
       HANG_WATCHDOG_TIMEOUT_MS
     ),
-    stallMs: positiveTiming(
-      process.env.AGENT_LOFT_HANG_WATCHDOG_STALL_MS ?? process.env.ORCA_HANG_WATCHDOG_STALL_MS,
-      HANG_WATCHDOG_STALL_MS
-    ),
+    stallMs: positiveTiming(process.env.AGENT_LOFT_HANG_WATCHDOG_STALL_MS, HANG_WATCHDOG_STALL_MS),
     checkIntervalMs: positiveTiming(
       process.env.AGENT_LOFT_HANG_WATCHDOG_CHECK_INTERVAL_MS ??
         process.env.ORCA_HANG_WATCHDOG_CHECK_INTERVAL_MS,

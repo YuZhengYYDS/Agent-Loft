@@ -70,7 +70,7 @@ import {
 const STARTUP_ABORT_MS = 30_000
 
 export function launchLoftApp(): void {
-  const overrideCommand = process.env.AGENT_LOFT_OPEN_COMMAND ?? process.env.ORCA_OPEN_COMMAND
+  const overrideCommand = process.env.AGENT_LOFT_OPEN_COMMAND
   if (typeof overrideCommand === 'string' && overrideCommand.trim().length > 0) {
     spawnDetached(overrideCommand, [], { shell: true })
     return
