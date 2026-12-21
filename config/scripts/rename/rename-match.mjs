@@ -2,6 +2,7 @@
 import {
   ALLOWLIST_STAGE,
   C1_ONLY,
+  C5_KEEP_PATTERNS,
   KEEP_PATTERNS,
   PLUGIN_SDK_PATTERNS,
   SCHEMES,
@@ -203,6 +204,7 @@ export function analyzeFile(file, text, ctx) {
   const excluded = exclusionFor(file)
   const c1Only = C1_ONLY.some((p) => file.startsWith(p))
   const keep = rangesOf(text, KEEP_PATTERNS)
+  const c5Keep = rangesOf(text, C5_KEEP_PATTERNS)
   const sdk = rangesOf(text, PLUGIN_SDK_PATTERNS)
   // In code only the global and the manifest key are public; a local `orca` variable is renamed with its uses.
   const sdkCode = rangesOf(text, PLUGIN_SDK_PATTERNS.slice(0, 3))
@@ -343,7 +345,7 @@ export function analyzeFile(file, text, ctx) {
       const e = s + m[0].length
       const isC5 = seg.ctx === 'comment' || seg.ctx === 'doc'
       const isCode = seg.ctx === 'code'
-      if (overlaps(keep, s, e)) {
+      if (overlaps(keep, s, e) || (isC5 && overlaps(c5Keep, s, e))) {
         fixed(s, e, 'keep', null, { c4Hold: !isCode && !isC5 })
         continue
       }
