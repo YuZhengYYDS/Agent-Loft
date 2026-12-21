@@ -7,6 +7,7 @@ import {
   descendants
 } from '../../../../shared/process-observation/tables/process-tree-walk'
 import { coalescedReading } from './codex-shared-host-process-reading'
+import { PROVIDER_OWNER_EXECUTABLES } from '../../../../shared/native-binary-names'
 
 /** Bounds the /proc reads in flight, so one walk can't monopolize the fs thread pool. */
 const PROC_READ_BATCH = 128
@@ -87,9 +88,10 @@ function parseStat(stat: string): LinuxProcess {
   }
 }
 
-// Linux keeps 15 characters of a process name, so `orca-provider-exec` reads `orca-provider-e`.
+// Linux keeps 15 characters of a process name: `agent-loft-prov` (1.8.0 slots, macOS) or `orca-provider-e`.
+const LAUNCHER_NAMES = [...PROVIDER_OWNER_EXECUTABLES].map((name) => name.slice(0, 15))
 const isLauncherName = (name: string | undefined): boolean =>
-  (name ?? '').startsWith('orca-provider-e')
+  LAUNCHER_NAMES.some((launcher) => (name ?? '').startsWith(launcher))
 
 /** Own-user processes with their parent and name, from one `ps` child so Electron main parses one
  *  table instead of walking /proc; the walk is the fallback where ps can't run. */
