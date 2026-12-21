@@ -125,7 +125,11 @@ async function wakeAfterPrior(
 ): Promise<LoftdManagedGatedWake> {
   const before = await readLoftdActivationRecord(options)
   if (!before.active) {
-    return { outcome: 'not-activated' }
+    return (
+      (await recoverAbandonedCrossing(options, onStarting, mayLaunch)) ?? {
+        outcome: 'not-activated'
+      }
+    )
   }
   const liveness = await slotLiveness(options, loftdSlotDir(options, before.active))
   if (!loftdLivenessProvenExited(liveness)) {
@@ -169,6 +173,19 @@ async function wakeAfterPrior(
     interruptedWakes.delete(host)
   }
   return result
+}
+
+/** A move's new record stays empty until its commit, so only recovery can bring the 1.7.x server back. */
+async function recoverAbandonedCrossing(
+  options: LoftdSlotOptions,
+  onStarting: () => void,
+  mayLaunch: () => boolean
+): Promise<LoftdManagedGatedWake | null> {
+  const journal = await readLoftdActivationTransaction(options).catch(() => null)
+  if (journal?.operation !== 'activate' || !journal.crossing) {
+    return null
+  }
+  return mayLaunch() ? recoverAbandonedFence(options, onStarting) : { outcome: 'launch-refused' }
 }
 
 /** Recover abandoned journals under stale, previous-boot or proven-exited fences; busy runs retain ownership. */

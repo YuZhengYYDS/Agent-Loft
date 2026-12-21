@@ -47,6 +47,7 @@ import { withLoftdActivationLock } from './loftd-activation-lock'
 import { LoftdFenceLostError } from './loftd-activation-fence-scope'
 import { execLoftdRemote } from '../install/loftd-remote-runtime-control'
 import { recoverInterruptedLoftdActivation } from './loftd-activation-recovery'
+import { wakeStoppedManagedLoftd } from '../lifecycle/loftd-managed-wake'
 import { createLoftdActivationTransaction } from './loftd-activation-transaction-transitions'
 import { writeLoftdActivationTransaction } from './loftd-activation-transaction-store'
 import {
@@ -225,6 +226,18 @@ describeOnPosix('moving a 1.7.x install to the new root', () => {
     expect(existsSync(join(loftRoot(), LOFT_HOST_INSTALL_NAMES.activationTransactionDir))).toBe(
       false
     )
+  })
+
+  it('a wake on the empty new record recovers an abandoned move, as after an interrupted deploy', async () => {
+    await interruptedCrossing('incumbent-stopped')
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the wake reads only the target id.
+    const conn = { getTarget: () => ({ id: 'host' }) } as unknown as LoftdHostTransport
+    await wakeStoppedManagedLoftd({ ...options(), conn })
+    expect(await readLegacyLoftdInstall(legacyLoftdHostView(options(), home))).toEqual({
+      state: 'live',
+      record: oldRecord()
+    })
+    expect(existsSync(legacyLockDir())).toBe(false)
   })
 
   it('restores the 1.7.x root, not the new one, when recovery runs in the new layout', async () => {
