@@ -4,6 +4,7 @@ import type { RemoteRuntimeHandshakeState } from '../remote-runtime-client-hands
 import { RemoteRuntimeClientError } from '../remote-runtime-client-error'
 import { RuntimeRpcEnvelopeSchema, type RuntimeRpcResponse } from '../rpc/runtime-rpc-envelope'
 import { parseRemoteRuntimeReplyText } from './remote-runtime-request-frames'
+import { currentWireResponse } from '../protocol/loft-wire-names'
 import {
   openSealedFrame,
   readSealedFrame,
@@ -21,6 +22,8 @@ type SubscriptionFrameRouterOptions<TResult> = {
   onAuthenticated: () => void
   // Responses to requests the caller sent over this same socket; unmatched ids stay a hard failure.
   resolvePendingRequest?: (response: RuntimeRpcResponse<unknown>) => boolean
+  /** Whether the host advertised 1.8.0 wire names, so its events need no renaming. */
+  peerUsesLoftWireNames: () => boolean
   callbacks: {
     onResponse: (response: RuntimeRpcResponse<TResult>) => void
     onBinary?: (bytes: Uint8Array<ArrayBufferLike>) => void
@@ -136,7 +139,9 @@ export class RemoteRuntimeSubscriptionFrameRouter<TResult> {
     }
     const response = parsed.data as RuntimeRpcResponse<TResult>
     if (response.id === this.options.requestId) {
-      this.deliver(() => this.options.callbacks.onResponse(response))
+      // A 1.7.x host's events in 1.8.0 names, as shared-control subscriptions deliver them.
+      const current = currentWireResponse(response, undefined, this.options.peerUsesLoftWireNames())
+      this.deliver(() => this.options.callbacks.onResponse(current))
       return
     }
     if (this.options.resolvePendingRequest?.(response as RuntimeRpcResponse<unknown>)) {

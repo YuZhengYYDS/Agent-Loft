@@ -6,6 +6,10 @@ import {
 } from '../../legacy/orca-persisted-names'
 import { withCurrentWireKeys } from '../../loft-property-keys'
 import { LOFT_WIRE_NAMES_RUNTIME_CAPABILITY } from './loftd-runtime-capabilities'
+import {
+  currentJournalWireNames,
+  legacyJournalWireNames
+} from '../../agent-session/journal/agent-session-journal-wire-names'
 
 // 1.8.0 renamed these wire names. A receiver accepts both; a sender picks by what its peer advertises.
 
@@ -43,6 +47,19 @@ export function rpcMethodForPeer(
     return method
   }
   return LEGACY_WIRE_RPC_METHODS[method]
+}
+
+/** True when a 1.7.x peer would need `params` renamed: they name a 1.8.0 journal item. */
+export function hasLegacyWireParams(params: unknown): boolean {
+  return legacyJournalWireNames(params) !== params
+}
+
+/** `params` as a server advertising `capabilities` names them: a 1.7.x one knows `orca:` item ids. */
+export function rpcParamsForPeer<T>(
+  params: T,
+  capabilities: readonly string[] | null | undefined
+): T {
+  return peerUsesLoftWireNames(capabilities) ? params : legacyJournalWireNames(params)
 }
 
 /** The name a 1.7.x peer knows `capability` by; the name itself when 1.8.0 did not rename it. */
@@ -124,8 +141,9 @@ function currentWireCodes(value: unknown): unknown {
 
 /**
  * A reply from a 1.7.x peer in 1.8.0 names: an error reply's code and message, the keys 1.8.0 renamed
- * in any result, and the codes inside a renamed method's result (migration blockers). Returned as is
- * when `peerUsesLoftWireNames`: the peer's status advertised runtime.loft-wire-names.v1.
+ * in any result, its journal item ids and frame provider, and the codes inside a renamed method's
+ * result (migration blockers). Returned as is when `peerUsesLoftWireNames`: the peer's status
+ * advertised runtime.loft-wire-names.v1.
  */
 export function currentWireResponse<T extends { ok: boolean }>(
   response: T,
@@ -137,7 +155,7 @@ export function currentWireResponse<T extends { ok: boolean }>(
   }
   if (response.ok) {
     const { result } = response as unknown as { result?: unknown }
-    const keyed = withCurrentWireKeys(result)
+    const keyed = currentJournalWireNames(withCurrentWireKeys(result))
     const current =
       method !== undefined && hasLegacyWireMethod(currentWireName(method))
         ? currentWireCodes(keyed)
