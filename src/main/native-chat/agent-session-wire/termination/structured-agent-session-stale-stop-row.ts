@@ -28,7 +28,7 @@ export function staleStopRow(
   cutBy: (item: AgentJournalRenderItem) => StaleCut
 ): {
   kind: 'item'
-  identity: { provider: 'orca'; clientMessageId: string }
+  identity: { provider: 'loft'; clientMessageId: string }
   body: AgentJournalStatusItem
 } | null {
   const cuts = items.map(cutBy)
@@ -38,7 +38,7 @@ export function staleStopRow(
     return {
       kind: 'item',
       identity: {
-        provider: 'orca',
+        provider: 'loft',
         clientMessageId: `${STALE_SESSION_ROW_PREFIX}${input.sessionId}:death-${evidence.ownerFence ?? 'unowned'}-${evidence.observedAt}`
       },
       body: loftStopRowBody(input.failureTextContext, evidence.runtimeEnd)
@@ -54,7 +54,7 @@ export function staleStopRow(
     kind: 'item',
     // Stable owner identity lets later runtimes find the same notice.
     identity: {
-      provider: 'orca',
+      provider: 'loft',
       clientMessageId: `${STALE_SESSION_ROW_PREFIX}${input.sessionId}:replaced-${fence}`
     },
     body: loftStopRowBody(

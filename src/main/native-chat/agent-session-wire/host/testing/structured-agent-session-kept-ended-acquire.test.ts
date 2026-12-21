@@ -31,7 +31,7 @@ it('hands a send queued on an ended kept agent to a fresh agent once, after its 
   await result
   await eventually(() => expect(session()?.child?.phase).toBe('ready'))
   expect(session()?.child?.generation).toBe(KEPT_ENDED_GENERATION)
-  const replayed = { provider: 'orca' as const, clientMessageId: 'replayed-output' }
+  const replayed = { provider: 'loft' as const, clientMessageId: 'replayed-output' }
   rig.providerEvents().appendLifecycleBatch!(
     'replayed-output',
     [

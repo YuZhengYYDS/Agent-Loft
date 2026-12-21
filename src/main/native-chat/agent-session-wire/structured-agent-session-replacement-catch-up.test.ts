@@ -75,7 +75,7 @@ it('carries the earlier journal once for a replacement, including after it has b
     try {
       const scope = AGENT_JOURNAL_THREAD_SCOPE
       await journal.appendItem(
-        { provider: 'orca', clientMessageId: 'earlier' },
+        { provider: 'loft', clientMessageId: 'earlier' },
         message('Earlier saved message'),
         {
           fence: 1,
@@ -83,7 +83,7 @@ it('carries the earlier journal once for a replacement, including after it has b
         }
       )
       await journal.appendItem(
-        { provider: 'orca', clientMessageId: 'retry' },
+        { provider: 'loft', clientMessageId: 'retry' },
         message('Current user message'),
         {
           fence: 1,
@@ -91,7 +91,7 @@ it('carries the earlier journal once for a replacement, including after it has b
         }
       )
       await journal.appendItem(
-        { provider: 'orca', clientMessageId: 'after' },
+        { provider: 'loft', clientMessageId: 'after' },
         message('After replacement', 'assistant'),
         {
           fence: 2,
@@ -346,7 +346,7 @@ it('carries the earlier journal once for a replacement, including after it has b
         readWith: 'broken-after-restart'
       })
       // Earlier saved transcript remains intact despite the export failure.
-      expect(await journal.reads.itemBody('orca:earlier')).not.toBeNull()
+      expect(await journal.reads.itemBody('loft:earlier')).not.toBeNull()
 
       // Agent-sender turns (body.from) also carry replacement catch-up once and record the receipt.
       const agentTurnLink: AgentSessionProviderHandleLink = {
@@ -427,7 +427,7 @@ it('prepares replacement catch-up outside continueInput rebind serialization', a
     })
     try {
       await journal.appendItem(
-        { provider: 'orca', clientMessageId: 'earlier' },
+        { provider: 'loft', clientMessageId: 'earlier' },
         msg('Earlier turn'),
         { fence: 1, turnScope: AGENT_JOURNAL_THREAD_SCOPE }
       )
@@ -538,7 +538,7 @@ it('describes truncated snapshots as recent excerpts and non-truncated snapshots
     })
     try {
       await journal.appendItem(
-        { provider: 'orca', clientMessageId: 'msg-1' },
+        { provider: 'loft', clientMessageId: 'msg-1' },
         { kind: 'message', role: 'user', blocks: [{ type: 'text', text: 'Short history' }] },
         { fence: 1, turnScope: AGENT_JOURNAL_THREAD_SCOPE }
       )
@@ -723,7 +723,7 @@ it('hands a portable rewind its kept history once, and nothing when none was kep
     })
     try {
       const send = async (id: string, text: string) => {
-        await journal.appendItem({ provider: 'orca', clientMessageId: id }, user(text), {
+        await journal.appendItem({ provider: 'loft', clientMessageId: id }, user(text), {
           fence: 2,
           turnScope: AGENT_JOURNAL_THREAD_SCOPE
         })

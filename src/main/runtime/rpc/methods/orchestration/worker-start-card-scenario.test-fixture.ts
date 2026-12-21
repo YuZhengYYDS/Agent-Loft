@@ -126,7 +126,7 @@ export async function verifyWorkerStartCardScenario(input: {
   if (scenario === 'success') {
     for (let index = 0; index < 3; index++) {
       await journal.appendItem(
-        { provider: 'orca', clientMessageId: `pressure-${index}` },
+        { provider: 'loft', clientMessageId: `pressure-${index}` },
         {
           kind: 'message',
           role: 'assistant',
@@ -155,7 +155,7 @@ export async function verifyWorkerStartCardScenario(input: {
     expect(older.page.items.find(({ itemId }) => itemId === card.itemId)).toEqual(card)
   }
   await journal.appendTombstone(
-    { provider: 'orca', clientMessageId: `agent-start:${card.body.dispatchId}` },
+    { provider: 'loft', clientMessageId: `agent-start:${card.body.dispatchId}` },
     { fence: current.store.getConversation(COORD)!.currentFence }
   )
   if (scenario === 'success') {

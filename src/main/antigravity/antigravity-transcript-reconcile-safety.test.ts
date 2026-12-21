@@ -409,7 +409,7 @@ it('preserves later settled native turns despite assistant drift on a mid-histor
     turnIndex: 3
   })
   const imageUser = await live.appendItem(
-    { provider: 'orca', clientMessageId: 'msg-4' },
+    { provider: 'loft', clientMessageId: 'msg-4' },
     {
       kind: 'message',
       role: 'user',
@@ -559,7 +559,7 @@ it('tombstones a rewound user prompt admitted while a wakeup turn was open and p
   )
   // User prompt admitted while the wakeup turn was still open carries turnScope = wakeupTurn.itemId.
   const turn2User = await live.appendItem(
-    { provider: 'orca', clientMessageId: 'msg-2' },
+    { provider: 'loft', clientMessageId: 'msg-2' },
     { kind: 'message', role: 'user', blocks: [{ type: 'text', text: 'Old follow-up' }] },
     { fence: 1, turnScope: { kind: 'turn', turnItemId: wakeupTurn.itemId } }
   )

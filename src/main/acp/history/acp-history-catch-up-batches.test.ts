@@ -88,7 +88,7 @@ async function openHarness(options?: { withDividerForTurn?: string }) {
   const turnAddress = { namespace: PROVIDER_SESSION, key: providerKey('native-turn-1') }
   const nativeTurnIdentity = scheme.turn(turnAddress)
   const nativeTurnKey = agentJournalItemKey(nativeTurnIdentity)
-  const nativeUserIdentity = { provider: 'orca' as const, clientMessageId: 'native-user-1' }
+  const nativeUserIdentity = { provider: 'loft' as const, clientMessageId: 'native-user-1' }
   const nativeUserKey = agentJournalItemKey(nativeUserIdentity)
   const initialReplyIdentity = scheme.item({
     namespace: PROVIDER_SESSION,

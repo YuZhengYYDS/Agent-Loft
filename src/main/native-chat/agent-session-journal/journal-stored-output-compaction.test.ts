@@ -235,7 +235,6 @@ function drainCompaction(db: Database.Database): number {
 it('preserves historical output and removes only verified duplicate previews, including across downgrade', () => {
   const db = openDb()
   expect(Number(db.pragma('user_version', { simple: true }))).toBe(JOURNAL_DOMAIN_SCHEMA_VERSION)
-  expect(JOURNAL_DOMAIN_SCHEMA_VERSION).toBe(2)
 
   // 1. Legacy output_blob tool-call <= 64 KiB with 512+512 inline preview.
   const underCapText = 'tool line output\n'.repeat(1_500)
@@ -374,8 +373,8 @@ it('preserves historical output and removes only verified duplicate previews, in
 
   drainCompaction(db)
 
-  // Schema stays at 2.
-  expect(Number(db.pragma('user_version', { simple: true }))).toBe(2)
+  // The schema version stays.
+  expect(Number(db.pragma('user_version', { simple: true }))).toBe(JOURNAL_DOMAIN_SCHEMA_VERSION)
 
   // Check parity for under-cap, large-diff, medium-inline, escaped-under-cap, and v1.4.265 hydration.
   for (const [id, expected] of [

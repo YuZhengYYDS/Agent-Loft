@@ -100,7 +100,7 @@ export function structuredAgentStartJournal(
     }
     const { journal } = await conversation(sessionId)
     const identity = {
-      provider: 'orca' as const,
+      provider: 'loft' as const,
       clientMessageId: loftCardMessageId(entry)
     }
     const body = 'messageId' in entry ? entry.body : entry

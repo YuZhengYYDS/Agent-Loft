@@ -25,7 +25,7 @@ export function readAutomaticSwitchMove(
 ): AutomaticSwitchMove | null {
   const identity = itemId === undefined ? null : parseAgentJournalItemKey(itemId)
   if (
-    identity?.provider !== 'orca' ||
+    identity?.provider !== 'loft' ||
     !identity.clientMessageId.startsWith(AUTOMATIC_SWITCH_NOTE_PREFIX)
   ) {
     return null
@@ -48,7 +48,7 @@ export function automaticSwitchMovedTurnItemIds(
     }
     const identity = parseAgentJournalItemKey(item.itemId)
     if (
-      identity?.provider === 'orca' &&
+      identity?.provider === 'loft' &&
       identity.clientMessageId.startsWith(AUTOMATIC_SWITCH_NOTE_PREFIX)
     ) {
       moved.add(identity.clientMessageId.slice(AUTOMATIC_SWITCH_NOTE_PREFIX.length))
@@ -73,7 +73,7 @@ export function didLatestAutomaticSwitchMoveTo(
     }
     const identity = parseAgentJournalItemKey(item.itemId)
     if (
-      identity?.provider === 'orca' &&
+      identity?.provider === 'loft' &&
       identity.clientMessageId.startsWith(AUTOMATIC_SWITCH_NOTE_PREFIX)
     ) {
       return item.body.text === automaticSwitchMovedToSentence(label)

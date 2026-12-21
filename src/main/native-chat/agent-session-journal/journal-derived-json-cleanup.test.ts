@@ -732,7 +732,7 @@ describe('selective outline_source_json, compressed wire_blob, and resumable cle
     expect(pageAfter).toEqual(pageBefore)
   })
 
-  it('keeps user_version=2 and stays readable/writable by v1.4.265 open and fallback paths', () => {
+  it('keeps the schema version and stays readable/writable by v1.4.265 open and fallback paths', () => {
     const dir = mkdtempSync(join(tmpdir(), 'orca-derived-json-downgrade-'))
     cleanups.push(() => rmSync(dir, { recursive: true, force: true }))
     const filename = join(dir, 'agent-session-domain.db')
@@ -759,7 +759,6 @@ describe('selective outline_source_json, compressed wire_blob, and resumable cle
     expect(Number(reopened.pragma('user_version', { simple: true }))).toBe(
       JOURNAL_DOMAIN_SCHEMA_VERSION
     )
-    expect(JOURNAL_DOMAIN_SCHEMA_VERSION).toBe(2)
 
     // v1.4.265's exact outline query (`INDEXED BY journal_items_visible_position ... AND outline_source_json IS NOT NULL`).
     const v265OutlineSources = reopened

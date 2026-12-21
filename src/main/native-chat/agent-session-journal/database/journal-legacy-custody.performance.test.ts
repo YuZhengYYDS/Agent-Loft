@@ -169,7 +169,7 @@ it('closes the source on stop during an item read and takes a fresh anchor on re
     const sent = journal.holdSending()
     try {
       await journal.appendItem(
-        { provider: 'orca', clientMessageId: 'urgent' },
+        { provider: 'loft', clientMessageId: 'urgent' },
         { kind: 'message', role: 'user', blocks: [{ type: 'text', text: 'during the sweep' }] },
         { fence: 1, turnScope: { kind: 'thread' } }
       )

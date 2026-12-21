@@ -467,7 +467,7 @@ describe('Antigravity key and auth changes let busy chats finish', () => {
     expect(
       afterSwitch.ok &&
         afterSwitch.page.items.some(
-          (item) => item.body.kind === 'status' && item.body.providerFrame?.provider === 'orca'
+          (item) => item.body.kind === 'status' && item.body.providerFrame?.provider === 'loft'
         )
     ).toBe(false)
 

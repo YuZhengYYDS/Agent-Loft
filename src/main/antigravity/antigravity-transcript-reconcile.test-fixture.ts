@@ -210,7 +210,7 @@ export async function seedCompletedNativeTurn(
   }
 ) {
   const userItem = await journal.appendItem(
-    { provider: 'orca', clientMessageId: input.clientMessageId },
+    { provider: 'loft', clientMessageId: input.clientMessageId },
     typeof input.prompt === 'string'
       ? { kind: 'message', role: 'user', blocks: [{ type: 'text', text: input.prompt }] }
       : input.prompt,
@@ -273,7 +273,7 @@ export async function seedCancelledNativeTurn(
   input: { sessionId: string; clientMessageId: string; prompt: string; turnIndex: number }
 ) {
   const userItem = await journal.appendItem(
-    { provider: 'orca', clientMessageId: input.clientMessageId },
+    { provider: 'loft', clientMessageId: input.clientMessageId },
     { kind: 'message', role: 'user', blocks: [{ type: 'text', text: input.prompt }] },
     { fence: 1, turnScope: AGENT_JOURNAL_THREAD_SCOPE }
   )

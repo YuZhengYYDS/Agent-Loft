@@ -14,6 +14,7 @@ import type {
   NativeChatBotMessageCardFieldValues,
   NativeChatBotMessageCardFields
 } from './native-chat-bot-card-fields'
+import { isAgentSessionFrameProvider } from '../../agent-session/journal/agent-session-journal-names'
 
 type CardField = keyof NativeChatBotCardFieldValues
 type MessageCardField = keyof NativeChatBotMessageCardFieldValues
@@ -22,7 +23,11 @@ export type NativeChatBotCardBlock = NativeChatBotCardFields &
 
 function readCreateOffer(block: NativeChatBotCardBlock): BotCreateOfferRecord | undefined {
   const frame = block.providerFrame
-  if (frame?.provider !== 'orca' || frame.kind !== BOT_CREATE_OFFER_DESTINATION_FRAME_KIND) {
+  if (
+    !frame ||
+    !isAgentSessionFrameProvider(frame.provider) ||
+    frame.kind !== BOT_CREATE_OFFER_DESTINATION_FRAME_KIND
+  ) {
     return block.botCreateOffer
   }
   try {

@@ -31,7 +31,7 @@ async function reopenedTaskState(keptWriter: boolean): Promise<string | undefine
   }
   const first = await journals.open(options)
   await first.appendItem(
-    { provider: 'orca', clientMessageId: 'task-row' },
+    { provider: 'loft', clientMessageId: 'task-row' },
     {
       kind: 'message',
       role: 'assistant',

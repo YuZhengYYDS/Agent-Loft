@@ -69,11 +69,12 @@ time they are read: `adoptWorkspaceEntry`, `adoptLegacyFile` and `adoptCodexHome
 | `1.8.0/codex-home-files` | Bookkeeping in the profile's Codex runtime home and managed account homes |
 | `1.8.0/codex-hooks-backup` | `codex-real-home-hooks/hooks.json.pre-orca` → `hooks.json.pre-agent-loft` |
 | `1.8.0/databases` | `orchestration.db` session columns, indexes and addresses (schema v59); `bot-items.sqlite` item actor kind (step 9) |
+| `1.8.0/journal-item-ids` | `agent-session-domain.db` (schema 3): `orca:` item ids → `loft:` in id columns, at known JSON paths and in compressed client forms; Agent Loft's own frame provider `orca` → `loft`. Message text is never touched. Triggers are set aside while it runs, and the rows they derive are renamed with their items. A chat converted later from an older journal is renamed in its own transaction. |
 | `1.8.0/browser-partitions` | `persist:orca-<rest>` → `persist:loft-<rest>` in browser JSON metadata, then `Partitions/orca-*` and route cookie snapshots; plugin partitions are marked to be cleared |
 | `1.8.0/ephemeral-vm-values` | VM runtime files: `checkoutMode`/`recipeCheckoutMode` `orca-worktree` → `loft-worktree`, server `connectionMode` and connection `type` → `loft-server` |
 | `1.8.0/property-keys` | Keys 1.8.0 renamed (`LEGACY_PERSISTED_PROPERTY_KEYS`): the environment, sidecar and WSL deployment files (`orcadDeployment`, `orcadMigratedAt`), and `profile-state.db` documents (`sshTargets` `orcadFence`/`orcadProvisioning`, `orcadRetained`, …; the `orcadMigration*` domains are renamed). Split domains (`worktreeMeta`) are rewritten when the profile loads. |
 
-Both databases also migrate when they are opened, for a file this runner never saw (another
+Both databases, and the chat journal, also migrate when they are opened, for a file this runner never saw (another
 host's, a copy). `agent-identities.db` renames its column on open (its schema v2), and settings
 keys and values in `profile-state.db` are renamed when the profile loads, which saves them back.
 

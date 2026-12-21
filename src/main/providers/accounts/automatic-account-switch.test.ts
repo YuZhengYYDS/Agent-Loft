@@ -748,7 +748,7 @@ it.each(['personal', null])(
         const { journal } = await host.conversation(SESSION)
         const thread = record().providerHandleChain.at(-1)!.handle.nativeId
         const turnItemId = agentJournalItemKey({
-          provider: 'orca',
+          provider: 'loft',
           clientMessageId: 'usage-limited'
         })
         await appendUsageLimitedTurn(journal, {

@@ -58,7 +58,7 @@ it('resumes bounded legacy backfill across reopen and tracks writes before and a
       }
     })
     migrateJournalDomainSchema(db)
-    expect(db.pragma('user_version', { simple: true })).toBe(2)
+    expect(db.pragma('user_version', { simple: true })).toBe(3)
     expect(indexedCount()).toBe(0)
     expect(handoff()).toMatchObject({ context: { promptEligibilityPending: true } })
     expect(page().more).toBe(true)

@@ -21,22 +21,30 @@ import { sendRemoteRuntimeRequestOnOwnSocket } from './remote-runtime-request-ow
 import {
   currentWireResponse,
   hasLegacyWireMethod,
+  hasLegacyWireParams,
   rpcMethodForPeer,
+  rpcParamsForPeer,
   statusCapabilities
 } from '../protocol/loft-wire-names'
 
-// A renamed method waits for the host's status, which says whether it still serves the 1.7.x name.
+// A renamed method, or params naming a journal item, wait for the host's status, which says whether
+// it still serves the 1.7.x names.
 function withWireMethodSelection(
   method: string,
   params: unknown,
   selection: RuntimeRequestSelection | undefined
 ): RuntimeRequestSelection | undefined {
-  if (!hasLegacyWireMethod(method)) {
+  const renamedMethod = hasLegacyWireMethod(method)
+  if (!renamedMethod && !hasLegacyWireParams(params)) {
     return selection
   }
+  const paramsForStatus = selection ? selection.paramsForStatus : () => params
   return {
-    paramsForStatus: selection ? selection.paramsForStatus : () => params,
-    methodForStatus: (status) => rpcMethodForPeer(method, statusCapabilities(status)),
+    paramsForStatus: (status) =>
+      rpcParamsForPeer(paramsForStatus(status), statusCapabilities(status)),
+    ...(renamedMethod
+      ? { methodForStatus: (status) => rpcMethodForPeer(method, statusCapabilities(status)) }
+      : {}),
     ...(selection?.onDispatch ? { onDispatch: selection.onDispatch } : {})
   }
 }

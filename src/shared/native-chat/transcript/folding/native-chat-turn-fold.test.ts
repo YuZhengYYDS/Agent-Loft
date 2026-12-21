@@ -42,7 +42,7 @@ const replyBoundary: NativeChatBlock = {
   type: 'text',
   text: 'orca · reply-boundary',
   providerFrame: {
-    provider: 'orca',
+    provider: 'loft',
     kind: 'reply-boundary',
     payload: { head: '', byteLength: 0, digest: '', truncated: false }
   }

@@ -2,6 +2,7 @@ import type Database from '../../../sqlite/sync-database'
 import { isSqliteCorruption, isSqliteStorageFailure } from '../../../sqlite/sqlite-read-failure'
 import { isUnsettledQueuedMessage } from '../queued-messages/queued-message-table'
 import { prepareJournalDomainImport, type JournalDomainImportPage } from '../journal-domain-import'
+import { currentJournalItemId } from '../../../../shared/agent-session/journal/agent-session-journal-names'
 import {
   journalLegacyChatRevision,
   journalLegacyFailureKey,
@@ -132,7 +133,7 @@ function heldCards(db: Database.Database, id: string): Set<string> {
   )
 }
 
-/** A message the older Orca queued and never sent has no item, only its card. */
+/** A message the older Orca queued and never sent has no item, only its card. Its ids convert to 1.8.0 names. */
 function heldEveryItem(
   held: { items: Map<string, number>; cards: Set<string> },
   pages: Iterable<JournalDomainImportPage>
@@ -140,7 +141,9 @@ function heldEveryItem(
   for (const page of pages) {
     if (
       page.kind === 'items' &&
-      !page.rows.every(({ item }) => (held.items.get(item.itemId) ?? -1) >= item.revision)
+      !page.rows.every(
+        ({ item }) => (held.items.get(currentJournalItemId(item.itemId)) ?? -1) >= item.revision
+      )
     ) {
       return false
     }

@@ -36,7 +36,7 @@ import {
 /** The send id behind a person's message item; null for any other item. */
 function clientMessageIdOf(itemId: string): string | null {
   const identity = parseAgentJournalItemKey(itemId)
-  return identity?.provider === 'orca' && 'clientMessageId' in identity
+  return identity?.provider === 'loft' && 'clientMessageId' in identity
     ? identity.clientMessageId
     : null
 }

@@ -32,8 +32,8 @@ async function compactionInterrupted(interrupt: () => Promise<void>, result: obj
     clientMessageId: 'op-1',
     sentUuid: 'sent-1',
     turnId: TURN,
-    identity: { provider: 'orca', clientMessageId: 'op-1' },
-    resultIdentity: { provider: 'orca', clientMessageId: 'op-1-result' },
+    identity: { provider: 'loft', clientMessageId: 'op-1' },
+    resultIdentity: { provider: 'loft', clientMessageId: 'op-1-result' },
     running: {
       kind: 'turn',
       turnId: TURN,

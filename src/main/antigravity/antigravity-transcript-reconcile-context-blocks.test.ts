@@ -214,7 +214,7 @@ it('keeps native turns whose Orca context went to agy as separate blocks', async
   await harness.writeTranscript(transcript)
   const reopened = await harness.openAtRest()
   expect(reopened.journal.cursor()).toEqual(cursor)
-  expect(userItemIds(await harness.readItems(reopened.journal))).toEqual(['orca:op-1', 'orca:op-2'])
+  expect(userItemIds(await harness.readItems(reopened.journal))).toEqual(['loft:op-1', 'loft:op-2'])
 })
 
 const seedTurn = (
@@ -257,7 +257,7 @@ it('preserves pre-#60026 glued Orca context turns, strips prefixes on import, an
   ])
   const opened = await harness.openAtRest()
   expect(opened.journal.cursor()).toEqual(cursorBefore)
-  expect(userItemIds(await harness.readItems(opened.journal))).toEqual(['orca:op-1', 'orca:op-2'])
+  expect(userItemIds(await harness.readItems(opened.journal))).toEqual(['loft:op-1', 'loft:op-2'])
 
   // An actual edit after an Orca block rewinds only that turn and strips the prefix on import.
   const edited = [
@@ -343,7 +343,7 @@ it('normalizes pre-fix >16 KiB imported user rows in-place without rewinding nat
   const items = await harness.readItems(reopened.journal)
   expect(userItemIds(items)).toEqual([
     `legacy:antigravity:${TEST_PROVIDER_SESSION_ID}:step%3A0`,
-    'orca:op-2'
+    'loft:op-2'
   ])
   expect(items.find((i) => i.itemId.endsWith('step%3A0'))?.body).toEqual({
     kind: 'message',
@@ -421,7 +421,7 @@ it('keeps agent mail whose launch update went to agy under saved history', async
   )
   const reopened = await harness.openAtRest()
   expect(reopened.journal.cursor()).toEqual(cursor)
-  expect(userItemIds(await harness.readItems(reopened.journal))).toEqual(['orca:op-1', 'orca:op-2'])
+  expect(userItemIds(await harness.readItems(reopened.journal))).toEqual(['loft:op-1', 'loft:op-2'])
 })
 
 it('keeps agent mail apart from the provider handoff and launch update the handover sends', async () => {
@@ -515,8 +515,8 @@ it('keeps native turns with glued first-run or took-over openers and declines un
   const reopened1 = await firstRunHarness.openAtRest()
   expect(reopened1.journal.cursor()).toEqual(cursor1)
   expect(userItemIds(await firstRunHarness.readItems(reopened1.journal))).toEqual([
-    'orca:op-1',
-    'orca:op-2'
+    'loft:op-1',
+    'loft:op-2'
   ])
 
   // Case 1b: glued took-over opener on a single native turn (cannot be saved by later-turn alignment).
@@ -534,7 +534,7 @@ it('keeps native turns with glued first-run or took-over openers and declines un
   const reopenedTookOver = await tookOverHarness.openAtRest()
   expect(reopenedTookOver.journal.cursor()).toEqual(cursorTookOver)
   expect(userItemIds(await tookOverHarness.readItems(reopenedTookOver.journal))).toEqual([
-    'orca:op-1'
+    'loft:op-1'
   ])
 
   // Case 2: unparseable glued prefix on turn 0 while turn 1 still lines up -> decline rewind.
@@ -565,8 +565,8 @@ it('keeps native turns with glued first-run or took-over openers and declines un
   const reopened2 = await unconfirmedHarness.openAtRest()
   expect(reopened2.journal.cursor()).toEqual(cursor2)
   expect(userItemIds(await unconfirmedHarness.readItems(reopened2.journal))).toEqual([
-    'orca:op-1',
-    'orca:op-2'
+    'loft:op-1',
+    'loft:op-2'
   ])
 })
 
@@ -647,7 +647,7 @@ it('confirms real rewinds past attachment-only turns while still declining uncon
   const reopenedMiss = await missHarness.openAtRest()
   expect(reopenedMiss.journal.cursor()).toEqual(cursorMiss)
   expect(userItemIds(await missHarness.readItems(reopenedMiss.journal))).toEqual([
-    'orca:op-1',
-    'orca:op-2'
+    'loft:op-1',
+    'loft:op-2'
   ])
 })

@@ -9,8 +9,12 @@ import { ensureJournalPromptEligibility } from './journal-prompt-eligibility'
 import { ensureRewindCheckpointsTable } from '../../checkpoints/rewind-checkpoint-sqlite'
 import { ensureJournalQueueHoldColumns } from './journal-queue-hold-columns'
 import { ensureAgentSessionBackgroundTable } from '../../../runtime/agent-session/records/agent-session-background-meta'
+import {
+  JOURNAL_DOMAIN_SCHEMA_VERSION,
+  migrateJournalDomainLoftNames
+} from './journal-domain-loft-names-migration'
 
-export const JOURNAL_DOMAIN_SCHEMA_VERSION = 2
+export { JOURNAL_DOMAIN_SCHEMA_VERSION }
 
 /** The domain database starts at one frozen schema; shipped source formats import separately. */
 export function migrateJournalDomainSchema(db: Database.Database): void {
@@ -18,15 +22,13 @@ export function migrateJournalDomainSchema(db: Database.Database): void {
   if (stored > JOURNAL_DOMAIN_SCHEMA_VERSION) {
     throw new Error('journal domain schema is newer than this writer')
   }
-  if (stored < JOURNAL_DOMAIN_SCHEMA_VERSION) {
+  if (stored < 1) {
     runJournalTransaction(db, () => {
-      if (stored < 1) {
-        db.exec(JOURNAL_DOMAIN_SCHEMA_001)
-      } else if (stored === 1) {
-        db.exec('ALTER TABLE journal_items ADD COLUMN wire_version INTEGER')
-      }
+      db.exec(JOURNAL_DOMAIN_SCHEMA_001)
       db.pragma(`user_version = ${JOURNAL_DOMAIN_SCHEMA_VERSION}`)
     })
+  } else {
+    migrateJournalDomainLoftNames(db)
   }
   ensureJournalAdditiveColumns(db)
   ensureJournalQueueHoldColumns(db)

@@ -70,7 +70,7 @@ export async function recordStructuredAgentSessionShutdownCut(input: {
       input.generation
     )
     await input.journal.appendShutdownCut({
-      identity: { provider: 'orca', clientMessageId },
+      identity: { provider: 'loft', clientMessageId },
       body: loftStopRowBody(input.failureTextContext, input.trigger),
       fence: input.rowFence,
       turnItemId

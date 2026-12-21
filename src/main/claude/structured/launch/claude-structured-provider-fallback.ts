@@ -174,7 +174,7 @@ export function createClaudeProviderFrameFallback(
         beforeAppend?.()
         // Revise one row per retry run.
         const identity = {
-          provider: 'orca',
+          provider: 'loft',
           clientMessageId: `provider-retry:claude:${acquisitionId}:${retryRun(retrying)}`
         } as const
         const baseBody = claudeApiRetryRowBody(retrying)
@@ -196,7 +196,7 @@ export function createClaudeProviderFrameFallback(
         }
         beforeAppend?.()
         const identity = {
-          provider: 'orca',
+          provider: 'loft',
           clientMessageId: `provider-frame:claude:${acquisitionId}:${sequence}`
         } as const
         sink.appendItem(identity, body, stamp?.(identity, body) ?? { turnScope: turnScope() })
@@ -215,7 +215,7 @@ export function createClaudeProviderFrameFallback(
       }
       beforeAppend?.()
       const identity = {
-        provider: 'orca',
+        provider: 'loft',
         clientMessageId: `provider-frame:claude:${acquisitionId}:${sequence}`
       } as const
       const shown = (translatedBody: typeof translated.body): AgentJournalStatusItem =>

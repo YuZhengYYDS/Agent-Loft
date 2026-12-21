@@ -4,6 +4,7 @@
 // account says why.
 
 import type { NativeChatTextBlock } from '../../native-chat-types'
+import { isAgentSessionFrameProvider } from '../../../agent-session/journal/agent-session-journal-names'
 
 export const AGENT_ACCOUNT_SWITCH_FRAME_KIND = 'notice:account-switch'
 export const AGENT_ACCOUNT_SWITCH_COPY =
@@ -22,7 +23,11 @@ function label(value: unknown, max = MAX_ACCOUNT_LABEL_CHARS): string | null {
 export function readAgentAccountSwitchFrame(
   frame: NativeChatTextBlock['providerFrame']
 ): AgentAccountSwitchNotice | null {
-  if (frame?.provider !== 'orca' || frame.kind !== AGENT_ACCOUNT_SWITCH_FRAME_KIND) {
+  if (
+    !frame ||
+    !isAgentSessionFrameProvider(frame.provider) ||
+    frame.kind !== AGENT_ACCOUNT_SWITCH_FRAME_KIND
+  ) {
     return null
   }
   if (frame.payload.truncated) {

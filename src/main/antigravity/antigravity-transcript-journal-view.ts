@@ -196,7 +196,7 @@ export async function readAntigravityJournalView(input: {
                 input.providerSessionId,
                 namespacePrefix
               ),
-              ...(parsedId?.provider === 'orca'
+              ...(parsedId?.provider === 'loft'
                 ? { loftClientMessageId: parsedId.clientMessageId }
                 : {})
             })

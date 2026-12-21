@@ -2,6 +2,7 @@
 
 import type { AgentJournalItemIdentity } from './agent-session-journal-identity'
 import { LEGACY_JOURNAL_ITEM_PROVIDER } from '../../legacy/orca-persisted-names'
+import { JOURNAL_ITEM_PROVIDER } from './agent-session-journal-names'
 
 const KEY_DELIMITER = ':'
 const VERBATIM_BOUNDED_COMPONENT_TAG = '%FF'
@@ -108,8 +109,8 @@ export function agentJournalItemKey(identity: AgentJournalItemIdentity): string 
   if (identity.provider === 'claude') {
     return ['claude', encodePart(identity.sessionId), encodePart(identity.uuid)].join(KEY_DELIMITER)
   }
-  if (identity.provider === LEGACY_JOURNAL_ITEM_PROVIDER) {
-    return [LEGACY_JOURNAL_ITEM_PROVIDER, encodePart(identity.clientMessageId)].join(KEY_DELIMITER)
+  if (identity.provider === JOURNAL_ITEM_PROVIDER) {
+    return [JOURNAL_ITEM_PROVIDER, encodePart(identity.clientMessageId)].join(KEY_DELIMITER)
   }
   return [
     'legacy',
@@ -121,7 +122,7 @@ export function agentJournalItemKey(identity: AgentJournalItemIdentity): string 
 
 /** Key for the pre-dispatch submission placeholder, before any provider echo. */
 export function agentJournalSubmissionKey(clientMessageId: string): string {
-  return agentJournalItemKey({ provider: LEGACY_JOURNAL_ITEM_PROVIDER, clientMessageId })
+  return agentJournalItemKey({ provider: JOURNAL_ITEM_PROVIDER, clientMessageId })
 }
 
 /** Recover identity from a client-held key for revision upserts such as approval answers. Percent-encode components; tag raw values imitating bounded components in the encoded domain. */
@@ -155,8 +156,16 @@ export function parseAgentJournalItemKey(key: string): AgentJournalItemIdentity 
       preserveExactKey
     )
   }
-  if (provider === LEGACY_JOURNAL_ITEM_PROVIDER && rest.length === 1) {
+  if (provider === JOURNAL_ITEM_PROVIDER && rest.length === 1) {
     return parsedIdentity({ provider, clientMessageId: rest[0] as string }, key, preserveExactKey)
+  }
+  // A 1.7.x host's item: the same identity, still addressed by the key that host knows it by.
+  if (provider === LEGACY_JOURNAL_ITEM_PROVIDER && rest.length === 1) {
+    return parsedIdentity(
+      { provider: JOURNAL_ITEM_PROVIDER, clientMessageId: rest[0] as string },
+      key,
+      true
+    )
   }
   if (provider === 'legacy' && rest.length === 3) {
     return parsedIdentity(

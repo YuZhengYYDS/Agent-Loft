@@ -6,7 +6,10 @@ import {
   formatRemoteRuntimeCloseMessage,
   ignoreSettledRemoteRuntimeSocketError
 } from '../remote-runtime-client-handshake'
-import type { RemoteRuntimeClientHandshake } from '../remote-runtime-client-framing'
+import {
+  hostUsesLoftWireNames,
+  type RemoteRuntimeClientHandshake
+} from '../remote-runtime-client-framing'
 import { RemoteRuntimeClientError } from '../remote-runtime-client-error'
 import {
   remoteRuntimeConnectFailureMessage,
@@ -83,6 +86,7 @@ export function dialRemoteRuntimeSubscription<TResult>({
       fail: (error) => fail(error),
       onAuthenticated: () => succeed(),
       resolvePendingRequest: (response) => requestChannel.resolveResponse(response),
+      peerUsesLoftWireNames: () => hostUsesLoftWireNames(connection.hostPublicKeyB64),
       callbacks
     })
 

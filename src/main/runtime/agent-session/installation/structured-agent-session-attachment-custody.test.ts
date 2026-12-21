@@ -618,7 +618,7 @@ it('rechecks resumed marks after item retention while a migrated goal releases i
   })
   try {
     await Promise.race([listed.promise, sweep])
-    const identity = { provider: 'orca' as const, clientMessageId: 'thread-goal:failed-set' }
+    const identity = { provider: 'loft' as const, clientMessageId: 'thread-goal:failed-set' }
     const body = {
       kind: 'message' as const,
       role: 'user' as const,

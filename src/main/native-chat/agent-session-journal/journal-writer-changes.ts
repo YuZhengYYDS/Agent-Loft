@@ -64,7 +64,7 @@ export type JournalWriterCommit = {
 }
 
 const sentRequestItemPrefix = agentJournalItemKey({
-  provider: 'orca',
+  provider: 'loft',
   clientMessageId: `${SENT_SESSION_REQUEST_PRESENTATION}:`
 })
 
