@@ -14,6 +14,10 @@ import type * as FsPromises from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  LEGACY_CONTEXT_BLOCK_NAME,
+  LEGACY_CONTEXT_FILE_HEADER_PREFIX
+} from '../../../shared/legacy/orca-persisted-names'
 import { removeFolderContextFile, writeFolderContextFile } from './acp-folder-context-file'
 
 // Runs once right after the next read of the context file, as a user's editor saving meanwhile.
@@ -32,6 +36,9 @@ vi.mock('node:fs/promises', async (importOriginal) => {
   }
 })
 
+const OLD_BEGIN = `<!-- ${LEGACY_CONTEXT_BLOCK_NAME}:begin -->`
+const OLD_END = `<!-- ${LEGACY_CONTEXT_BLOCK_NAME}:end -->`
+const OLD_HEADER = LEGACY_CONTEXT_FILE_HEADER_PREFIX
 const HERMES_CONTEXT_FILE = '.hermes.md'
 const writeHermesContextFile = (cwd: string, text: string) =>
   writeFolderContextFile(cwd, HERMES_CONTEXT_FILE, 'Hermes', text)
@@ -72,11 +79,11 @@ describe('Hermes context file', () => {
     ['a user-written file', 'My own rules.\n'],
     [
       'a file Agent Loft wrote',
-      '<!-- Agent Loft writes this file for Hermes chats in this folder; edits are replaced. -->\n\nold\n'
+      `${OLD_HEADER}Hermes chats in this folder; edits are replaced. -->\n\nold\n`
     ],
     [
       'a file that already holds the text',
-      '<!-- Agent Loft writes this file for Hermes chats in this folder; edits are replaced. -->\n\nprivate text\n'
+      `${OLD_HEADER}Hermes chats in this folder; edits are replaced. -->\n\nprivate text\n`
     ]
   ])('makes %s that others could read private once it carries the text', async (_, content) => {
     const path = join(dir, HERMES_CONTEXT_FILE)
@@ -165,6 +172,62 @@ it("leaves a file that isn't UTF-8 as it is", async () => {
   await writeFile(path, bytes)
   await removeFolderContextFile(dir, 'GEMINI.md', 'Gemini')
   expect(await readFile(path)).toEqual(bytes)
+})
+
+it('replaces what 1.7.x wrote once, in place, and stays the same on a second run', async () => {
+  const path = join(dir, HERMES_CONTEXT_FILE)
+  await writeFile(path, `my notes\n\n${OLD_BEGIN}\nold bot text\n${OLD_END}\nmore notes\n`)
+  await writeHermesContextFile(dir, 'new bot text')
+  const once = await readFile(path, 'utf8')
+  expect(once).toBe(`my notes\n\n${OLD_BEGIN}\nnew bot text\n${OLD_END}\nmore notes\n`)
+  await writeHermesContextFile(dir, 'new bot text')
+  expect(await readFile(path, 'utf8')).toBe(once)
+
+  const whole = join(dir, 'GEMINI.md')
+  await writeFile(
+    whole,
+    `${OLD_HEADER}Hermes chats in this folder; edits are replaced. -->\n\nold\n`
+  )
+  await writeFolderContextFile(dir, 'GEMINI.md', 'Hermes', 'fresh')
+  expect(await readFile(whole, 'utf8')).toBe(
+    `${OLD_HEADER}Hermes chats in this folder; edits are replaced. -->\n\nfresh\n`
+  )
+  await removeFolderContextFile(dir, HERMES_CONTEXT_FILE, 'Hermes')
+  expect(await readFile(path, 'utf8')).toBe('my notes\n\nmore notes\n')
+})
+
+it('collapses loft-named pairs and the last pair, keeping earlier old-name pairs', async () => {
+  const path = join(dir, HERMES_CONTEXT_FILE)
+  const pair = (name: string, body: string) =>
+    `<!-- ${name}:begin -->\n${body}\n<!-- ${name}:end -->`
+  const mixed = [
+    'top',
+    '',
+    pair(LEGACY_CONTEXT_BLOCK_NAME, 'kept'),
+    'middle',
+    '',
+    pair('loft', 'one'),
+    '',
+    pair(LEGACY_CONTEXT_BLOCK_NAME, 'last'),
+    'bottom',
+    ''
+  ].join('\n')
+  await writeFile(path, mixed)
+  await writeHermesContextFile(dir, 'fresh')
+  const once = await readFile(path, 'utf8')
+  expect(once).toBe(
+    `top\n\n${OLD_BEGIN}\nkept\n${OLD_END}\nmiddle\n\n${OLD_BEGIN}\nfresh\n${OLD_END}\nbottom\n`
+  )
+  await writeHermesContextFile(dir, 'fresh')
+  expect(await readFile(path, 'utf8')).toBe(once)
+
+  await writeFile(path, mixed)
+  await removeFolderContextFile(dir, HERMES_CONTEXT_FILE, 'Hermes')
+  const removed = await readFile(path, 'utf8')
+  expect(removed).toContain('kept')
+  expect(removed).not.toContain('one')
+  expect(removed).not.toContain('last')
+  expect(removed).toContain('bottom')
 })
 
 it.each([

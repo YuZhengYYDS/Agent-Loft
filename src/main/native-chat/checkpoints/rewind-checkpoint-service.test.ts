@@ -1,3 +1,4 @@
+import { LEGACY_CHECKPOINT_REFS_PREFIX } from '../../../shared/legacy/orca-persisted-names'
 import { execFile } from 'node:child_process'
 import { chmod, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -565,6 +566,12 @@ describe('RewindCheckpointService', () => {
     const leftoverPreRef = `${checkpointScopeRefPrefix('sess-alias')}pre-rewind-crashed`
     const head = await git(repo, ['rev-parse', 'HEAD'])
     await git(repo, ['update-ref', leftoverPreRef, head])
+    // No row records this ref: only the sweep of the scope's refs can find it.
+    const loftLeftoverRef = leftoverPreRef.replace(
+      LEGACY_CHECKPOINT_REFS_PREFIX,
+      'refs/loft/checkpoints'
+    )
+    await git(repo, ['update-ref', loftLeftoverRef, head])
 
     // Register canonical provider_item_id alias via journal_submission_attempts
     db.prepare('INSERT INTO journal_chat_state(session_id,workspace_id,epoch) VALUES(?,?,?)').run(
@@ -626,6 +633,7 @@ describe('RewindCheckpointService', () => {
       await hasGitCheckpointRef({ cwd: repo }, turnCheckpointRef('sess-alias', 'orca:send:c1'))
     ).toBe(false)
     expect(await hasGitCheckpointRef({ cwd: repo }, leftoverPreRef)).toBe(false)
+    expect(await hasGitCheckpointRef({ cwd: repo }, loftLeftoverRef)).toBe(false)
     expect(
       readRewindCheckpointStorage(db, { kind: 'list-session', sessionId: 'sess-alias' })
     ).toEqual([])

@@ -2,9 +2,17 @@ import {
   classifyGitCommand,
   findGitSubcommandIndex
 } from '../../../shared/git/commands/git-command-classification'
+import { LEGACY_CHECKPOINT_REFS_PREFIX } from '../../../shared/legacy/orca-persisted-names'
+import { LOFT_CHECKPOINT_REFS_PREFIX } from '../../../shared/loft-persisted-names'
 import { beginGitRefMutation } from '../refs/git-ref-change-signal'
 
-const CHECKPOINT_REFS_PREFIX = 'refs/orca/checkpoints/'
+const CHECKPOINT_REFS_PREFIXES = [LOFT_CHECKPOINT_REFS_PREFIX, LEGACY_CHECKPOINT_REFS_PREFIX].map(
+  (prefix) => `${prefix}/`
+)
+
+function isCheckpointRef(ref: string): boolean {
+  return CHECKPOINT_REFS_PREFIXES.some((prefix) => ref.startsWith(prefix))
+}
 
 function isLoftCheckpointUpdateRef(flags: readonly string[], stdin: string | undefined): boolean {
   if (flags.includes('--stdin')) {
@@ -18,11 +26,11 @@ function isLoftCheckpointUpdateRef(flags: readonly string[], stdin: string | und
     }
     return records.every((record) => {
       const ref = record.split(' ')[1] ?? ''
-      return ref.startsWith(CHECKPOINT_REFS_PREFIX)
+      return isCheckpointRef(ref)
     })
   }
   const positional = flags.filter((flag) => !flag.startsWith('-'))
-  return positional.length > 0 && positional[0]!.startsWith(CHECKPOINT_REFS_PREFIX)
+  return positional.length > 0 && isCheckpointRef(positional[0]!)
 }
 
 export function trackGitRefMutation(args: readonly string[], stdin?: string): () => void {

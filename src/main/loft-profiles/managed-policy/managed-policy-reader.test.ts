@@ -1,3 +1,5 @@
+import { LEGACY_WINDOWS_MANAGED_POLICY_REG_KEY } from '../../../shared/legacy/orca-persisted-names'
+import type { LoftManagedPolicyLoadState } from '../../../shared/loft-profiles/loft-managed-policy'
 import { BUNDLE_ID } from '../../../shared/loft-build'
 import { chmod, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -9,6 +11,7 @@ import {
   parseWindowsRegQueryOutput
 } from './managed-policy-paths'
 import {
+  firstManagedPolicyFound,
   loadManagedPolicy,
   readLinuxManagedPolicyFromPath,
   readWindowsManagedPolicy,
@@ -156,29 +159,49 @@ describe('readWindowsManagedPolicy restricted child key and empty row handling',
   const fail = (): WindowsRegQueryResult => ({ code: 1, stdout: '', timedOut: false })
 
   it('returns none when HKLM\\SOFTWARE\\Policies has no StablyAI subkey', async () => {
-    const result = await readWindowsManagedPolicy(undefined, async (key) =>
-      key === 'HKLM\\SOFTWARE\\Policies'
-        ? ok('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\r\n')
-        : fail()
+    const result = await readWindowsManagedPolicy(
+      LEGACY_WINDOWS_MANAGED_POLICY_REG_KEY,
+      async (key) =>
+        key === 'HKLM\\SOFTWARE\\Policies'
+          ? ok('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\r\n')
+          : fail()
     )
     expect(result).toEqual({ status: 'none' })
   })
 
+  it('reads the current one-segment key: absent is none, present but unreadable fails closed', async () => {
+    const absent = await readWindowsManagedPolicy(undefined, async (key) =>
+      key === 'HKLM\\SOFTWARE\\Policies'
+        ? ok('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\r\n')
+        : fail()
+    )
+    expect(absent).toEqual({ status: 'none' })
+    const present = await readWindowsManagedPolicy(undefined, async (key) =>
+      key === 'HKLM\\SOFTWARE\\Policies'
+        ? ok('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\AgentLoft\r\n')
+        : fail()
+    )
+    expect(present.status).toBe('invalid')
+  })
+
   it('fails closed when StablyAI\\Orca subkey exists but querying it fails (restricted ACL)', async () => {
-    const result = await readWindowsManagedPolicy(undefined, async (key) => {
-      if (key === 'HKLM\\SOFTWARE\\Policies') {
-        return ok('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\r\n')
+    const result = await readWindowsManagedPolicy(
+      LEGACY_WINDOWS_MANAGED_POLICY_REG_KEY,
+      async (key) => {
+        if (key === 'HKLM\\SOFTWARE\\Policies') {
+          return ok('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\r\n')
+        }
+        if (key === 'HKLM\\SOFTWARE\\Policies\\StablyAI') {
+          return ok('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\\Orca\r\n')
+        }
+        return fail()
       }
-      if (key === 'HKLM\\SOFTWARE\\Policies\\StablyAI') {
-        return ok('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\\Orca\r\n')
-      }
-      return fail()
-    })
+    )
     expect(result.status).toBe('invalid')
   })
 
   it('fails closed when StablyAI\\Orca key exists with no values', async () => {
-    const result = await readWindowsManagedPolicy(undefined, async () =>
+    const result = await readWindowsManagedPolicy(LEGACY_WINDOWS_MANAGED_POLICY_REG_KEY, async () =>
       ok('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\\Orca\r\n')
     )
     expect(result.status).toBe('invalid')
@@ -196,13 +219,17 @@ describe('readWindowsManagedPolicy native fallback when reg.exe is blocked or sl
   })
 
   it('does not lock out an unmanaged host when reg.exe cannot be spawned', async () => {
-    const result = await readWindowsManagedPolicy(undefined, regExeBlocked, () => null)
+    const result = await readWindowsManagedPolicy(
+      LEGACY_WINDOWS_MANAGED_POLICY_REG_KEY,
+      regExeBlocked,
+      () => null
+    )
     expect(result).toEqual({ status: 'none' })
   })
 
   it('does not lock out an unmanaged host when reg.exe fails on every key including the Policies root', async () => {
     const result = await readWindowsManagedPolicy(
-      undefined,
+      LEGACY_WINDOWS_MANAGED_POLICY_REG_KEY,
       async () => ({ code: 1, stdout: '', timedOut: false }),
       () => null
     )
@@ -210,14 +237,18 @@ describe('readWindowsManagedPolicy native fallback when reg.exe is blocked or sl
   })
 
   it('still enforces a present policy through the native registry when reg.exe times out', async () => {
-    const result = await readWindowsManagedPolicy(undefined, regExeSlow, (path) => {
-      expect(path).toBe('SOFTWARE\\Policies\\StablyAI\\Orca')
-      return {
-        RequireSignIn: { name: 'RequireSignIn', type: 4, value: 1 },
-        AllowedOrgIds: { name: 'AllowedOrgIds', type: 7, value: ['org_acme'] },
-        SsoDomainHint: { name: 'SsoDomainHint', type: 1, value: 'acme.com' }
+    const result = await readWindowsManagedPolicy(
+      LEGACY_WINDOWS_MANAGED_POLICY_REG_KEY,
+      regExeSlow,
+      (path) => {
+        expect(path).toBe('SOFTWARE\\Policies\\StablyAI\\Orca')
+        return {
+          RequireSignIn: { name: 'RequireSignIn', type: 4, value: 1 },
+          AllowedOrgIds: { name: 'AllowedOrgIds', type: 7, value: ['org_acme'] },
+          SsoDomainHint: { name: 'SsoDomainHint', type: 1, value: 'acme.com' }
+        }
       }
-    })
+    )
     expect(result).toEqual({
       status: 'active',
       policy: {
@@ -231,9 +262,13 @@ describe('readWindowsManagedPolicy native fallback when reg.exe is blocked or sl
   })
 
   it('fails closed when a native policy value has an unsupported registry type', async () => {
-    const result = await readWindowsManagedPolicy(undefined, regExeBlocked, () => ({
-      RequireSignIn: { name: 'RequireSignIn', type: 3, value: [1] }
-    }))
+    const result = await readWindowsManagedPolicy(
+      LEGACY_WINDOWS_MANAGED_POLICY_REG_KEY,
+      regExeBlocked,
+      () => ({
+        RequireSignIn: { name: 'RequireSignIn', type: 3, value: [1] }
+      })
+    )
     expect(result.status).toBe('invalid')
   })
 
@@ -243,7 +278,7 @@ describe('readWindowsManagedPolicy native fallback when reg.exe is blocked or sl
       AllowedOrgIds: { name: 'AllowedOrgIds', type: 7, value: ['org_acme'] }
     }
     const truncatedPoliciesRoot = await readWindowsManagedPolicy(
-      undefined,
+      LEGACY_WINDOWS_MANAGED_POLICY_REG_KEY,
       async (key) =>
         key === 'HKLM\\SOFTWARE\\Policies'
           ? {
@@ -258,7 +293,7 @@ describe('readWindowsManagedPolicy native fallback when reg.exe is blocked or sl
     expect(truncatedPoliciesRoot.status).toBe('active')
 
     const truncatedVendorKey = await readWindowsManagedPolicy(
-      undefined,
+      LEGACY_WINDOWS_MANAGED_POLICY_REG_KEY,
       async (key) => {
         if (key === 'HKLM\\SOFTWARE\\Policies') {
           return {
@@ -282,7 +317,7 @@ describe('readWindowsManagedPolicy native fallback when reg.exe is blocked or sl
     expect(truncatedVendorKey.status).toBe('active')
 
     const truncatedPolicyKey = await readWindowsManagedPolicy(
-      undefined,
+      LEGACY_WINDOWS_MANAGED_POLICY_REG_KEY,
       async () => ({
         code: 0,
         stdout:
@@ -296,10 +331,35 @@ describe('readWindowsManagedPolicy native fallback when reg.exe is blocked or sl
   })
 
   it('fails closed when both reg.exe and the native registry are unavailable', async () => {
-    const result = await readWindowsManagedPolicy(undefined, regExeBlocked, () => {
-      throw new Error('addon missing')
-    })
+    const result = await readWindowsManagedPolicy(
+      LEGACY_WINDOWS_MANAGED_POLICY_REG_KEY,
+      regExeBlocked,
+      () => {
+        throw new Error('addon missing')
+      }
+    )
     expect(result.status).toBe('invalid')
+  })
+})
+
+describe('firstManagedPolicyFound', () => {
+  const none = async (): Promise<LoftManagedPolicyLoadState> => ({ status: 'none' })
+  const state = (status: 'active' | 'invalid') => async () =>
+    ({ status }) as LoftManagedPolicyLoadState
+
+  it('reads the old location only when the new one has nothing', async () => {
+    expect((await firstManagedPolicyFound([none, state('active')])).status).toBe('active')
+    expect(await firstManagedPolicyFound([none, none])).toEqual({ status: 'none' })
+  })
+
+  it('never reads past an unreadable policy', async () => {
+    let oldReads = 0
+    const old = async () => {
+      oldReads++
+      return state('active')()
+    }
+    expect((await firstManagedPolicyFound([state('invalid'), old])).status).toBe('invalid')
+    expect(oldReads).toBe(0)
   })
 })
 

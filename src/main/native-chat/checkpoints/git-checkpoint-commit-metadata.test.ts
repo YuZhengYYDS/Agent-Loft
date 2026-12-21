@@ -104,6 +104,17 @@ async function listTempRestoreFiles(gitDir: string): Promise<string[]> {
 }
 
 describe('git-checkpoint capture-time LFS filter metadata (STA-23556)', () => {
+  it('reads the loft subject and trailer too, but writes the ones 1.7.x reads', () => {
+    expect(
+      parseCheckpointLfsFilters(
+        'loft checkpoint ref=refs/x\n\nLoft-Checkpoint-Lfs-Filters: ["lfs"]'
+      )
+    ).toEqual(['lfs'])
+    expect(formatCheckpointCommitMessage('refs/orca/checkpoints/s/c', ['lfs'])).toBe(
+      'orca checkpoint ref=refs/orca/checkpoints/s/c\n\nOrca-Checkpoint-Lfs-Filters: ["lfs"]'
+    )
+  })
+
   it('formats, extracts, and strictly validates checkpoint LFS filter trailers', () => {
     const ref = 'refs/orca/checkpoints/s1/c1'
     expect(formatCheckpointCommitMessage(ref, [])).toBe(`orca checkpoint ref=${ref}`)
