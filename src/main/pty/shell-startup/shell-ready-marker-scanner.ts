@@ -1,4 +1,7 @@
-export const SHELL_READY_MARKER_PREFIX = '\x1b]777;orca-shell-ready'
+import { SHELL_READY_MARKER_PREFIXES } from '../../../shared/shell/osc-wire-markers'
+
+const isPrefixOfAnyMarker = (text: string): boolean =>
+  SHELL_READY_MARKER_PREFIXES.some((prefix) => prefix.startsWith(text))
 
 export type ShellReadyScanState = {
   matchPos: number
@@ -34,22 +37,8 @@ export function scanForShellReadyBoundary(
 
   for (let i = 0; i < data.length; i += 1) {
     const ch = data[i] as string
-    if (state.matchPos < SHELL_READY_MARKER_PREFIX.length) {
-      if (ch === SHELL_READY_MARKER_PREFIX[state.matchPos]) {
-        state.heldBytes += ch
-        state.matchPos += 1
-      } else {
-        output += state.heldBytes
-        state.heldBytes = ''
-        state.matchPos = 0
-        if (ch === SHELL_READY_MARKER_PREFIX[0]) {
-          state.heldBytes = ch
-          state.matchPos = 1
-        } else {
-          output += ch
-        }
-      }
-    } else if (ch === '\x07') {
+    const completePrefix = SHELL_READY_MARKER_PREFIXES.includes(state.heldBytes)
+    if (completePrefix && ch === '\x07') {
       const remaining = data.slice(i + 1)
       state.heldBytes = ''
       state.matchPos = 0
@@ -59,16 +48,20 @@ export function scanForShellReadyBoundary(
         postMarkerBytesObserved: remaining.length > 0,
         postMarkerOutputIndex: output.length
       }
+    }
+    if (!completePrefix && isPrefixOfAnyMarker(state.heldBytes + ch)) {
+      state.heldBytes += ch
+      state.matchPos = state.heldBytes.length
+      continue
+    }
+    output += state.heldBytes
+    state.heldBytes = ''
+    state.matchPos = 0
+    if (isPrefixOfAnyMarker(ch)) {
+      state.heldBytes = ch
+      state.matchPos = 1
     } else {
-      output += state.heldBytes
-      state.heldBytes = ''
-      state.matchPos = 0
-      if (ch === SHELL_READY_MARKER_PREFIX[0]) {
-        state.heldBytes = ch
-        state.matchPos = 1
-      } else {
-        output += ch
-      }
+      output += ch
     }
   }
 

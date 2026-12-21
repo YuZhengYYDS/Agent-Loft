@@ -1,7 +1,11 @@
+import { LEGACY_OSC_PLAN_REVIEW_NAME } from '../../../legacy/orca-persisted-names'
+import { OSC_7503 } from '../../../shell/osc-marker-names'
 import { AGENT_STATUS_INTERACTIVE_PROMPT_MAX_LENGTH } from '../../../agent-status/contracts/agent-status-types'
 
 // OMP’s overlay owns keyboard input; the extension intercepts this OSC and answers through ctx.resolvePlanReview first.
-export const OMP_PLAN_REVIEW_ANSWER_PREFIX = '\x1b]7503;orca-plan-review;'
+// The extension is a file in the user's agent config that an older build may have installed, so the
+// answer keeps the legacy name until 1.9.0; extensions this build writes read both.
+export const OMP_PLAN_REVIEW_ANSWER_PREFIX = `${OSC_7503}${LEGACY_OSC_PLAN_REVIEW_NAME}`
 
 /** OMP's own choice ids; `refine` needs feedback, so the card dismisses the overlay instead. */
 const OMP_PLAN_REVIEW_CHOICES: ReadonlySet<string> = new Set(['execute', 'compact', 'keep', 'save'])

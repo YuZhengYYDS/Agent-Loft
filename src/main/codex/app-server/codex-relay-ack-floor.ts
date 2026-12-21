@@ -2,7 +2,7 @@ import { leadingJsonEnvelope } from '../../../shared/json-stream/json-rpc-record
 import { jsonProperty } from '../../../shared/json-stream/json-value-property'
 import type { ProviderRelayAckFloor } from '../../provider-relay/relayed-provider-output'
 import {
-  CODEX_RELAY_ITEM_CUT,
+  CODEX_RELAY_ITEM_CUT_METHODS,
   CODEX_TEXT_ITEM_TYPES,
   codexRelayContinuedItemId
 } from './codex-relay-item-continuation'
@@ -104,7 +104,7 @@ export function createCodexRelayAckFloor(): ProviderRelayAckFloor {
         maxFields: 8
       })
       const method = properties.find((property) => property.key === 'method')?.value
-      if (method === CODEX_RELAY_ITEM_CUT) {
+      if (typeof method === 'string' && CODEX_RELAY_ITEM_CUT_METHODS.includes(method)) {
         // An earlier attach's cut item, still open here: named until it ends, as one cut here is.
         const item = itemKey(line)
         if (item && !open.has(item.key) && cut.size < MAX_OPEN_ITEMS) {

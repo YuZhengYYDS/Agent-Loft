@@ -75,7 +75,9 @@ const LIGHTWEIGHT_WORKER_CLOSURE_BUDGETS: Readonly<
   'worker-threads/worker-thread-entry-path': 64 * 1024,
   'worker-threads/worker-thread-spawn': 64 * 1024,
   'utility-worker-host-entry': 64 * 1024,
-  'worker-thread-child-process-entry': 128 * 1024,
+  // The frozen legacy-names module (~38 KB minified) lives in node-worker-daemon because the WSL
+  // marker modules the daemon shares with this worker read the pre-1.8.0 OSC names from it.
+  'worker-thread-child-process-entry': 168 * 1024,
   'workspace-space-scan-worker-entry': 264 * 1024,
   'worktree-stat-worker-entry': 256 * 1024,
   'port-scan-command-worker-entry': 256 * 1024,

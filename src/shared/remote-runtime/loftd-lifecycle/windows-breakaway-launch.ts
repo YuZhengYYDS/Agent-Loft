@@ -1,3 +1,5 @@
+import { LEGACY_LOFTD_ARGS_FLAG } from '../../legacy/orca-persisted-names'
+
 /** Share flags between main launch scripts and Windows relay/orcad one-shot modes that escape the SSH job; separators/report markers remain program-specific. */
 
 export const WINDOWS_BREAKAWAY_LAUNCH_FLAG = '--windows-breakaway-launch'
@@ -13,12 +15,15 @@ export const WINDOWS_BREAKAWAY_ENV_FLAG = '--env'
 export type WindowsBreakawayLaunchContract = {
   /** Everything after it is the program's own argv. Not `--`: Windows PowerShell may consume that. */
   argsFlag: string
+  /** Spellings a pre-1.8.0 caller may still send; the launcher accepts them next to `argsFlag`. */
+  legacyArgsFlags?: readonly string[]
   /** The launcher's one report line starts with this, followed by a JSON object. */
   reportMarker: string
 }
 
 export const LOFTD_WINDOWS_BREAKAWAY_CONTRACT: WindowsBreakawayLaunchContract = {
-  argsFlag: '--orcad-args',
+  argsFlag: '--loftd-args',
+  legacyArgsFlags: [LEGACY_LOFTD_ARGS_FLAG],
   reportMarker: 'AGENT_LOFT_LOFTD_LAUNCH'
 }
 

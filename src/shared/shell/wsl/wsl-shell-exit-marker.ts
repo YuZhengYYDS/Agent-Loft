@@ -1,14 +1,18 @@
+import { LEGACY_OSC_SHELL_EXIT_NAME } from '../../legacy/orca-persisted-names'
+import { SHELL_EXIT_MARKER_PREFIXES } from '../osc-wire-markers'
+
 /**
  * A WSL bridge pane's guest shell prints this OSC 777 with its status when the user's `exit` command
  * ends it. Nothing else prints it (Ctrl-D, a signal, `wsl --terminate`, `wsl --shutdown`), so only
  * that exit lets the host skip the distro-stop confirm window for the pane's exit.
  */
-export const WSL_SHELL_EXIT_MARKER_PREFIX = '\x1b]777;orca-shell-exit:'
+// The guest's own relay ships older bytes, so the printf keeps the legacy name until 1.9.0; scanners read both.
+export const WSL_SHELL_EXIT_MARKER_PREFIXES = SHELL_EXIT_MARKER_PREFIXES
 export const WSL_SHELL_EXIT_MARKER_TERMINATOR = '\x07'
 
 /** POSIX printf of the marker with the status in `$1`'s place; inert outside a WSL guest. */
 export function wslShellExitMarkerPrintf(statusExpression: string): string {
-  return `printf '\\033]777;orca-shell-exit:%s\\007' ${statusExpression}`
+  return `printf '\\033]777;${LEGACY_OSC_SHELL_EXIT_NAME}%s\\007' ${statusExpression}`
 }
 
 /**

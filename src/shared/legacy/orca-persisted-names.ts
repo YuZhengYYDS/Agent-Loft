@@ -637,6 +637,36 @@ export const LEGACY_WIRE_INTERNAL_CHILD_FLAG = '--orca-internal-child'
 /** Ready line of a WSL browser network relay a 1.7.x desktop deployed. */
 export const LEGACY_WIRE_BROWSER_NETWORK_RELAY_SENTINEL = 'ORCA-BROWSER-NETWORK-RELAY v2 READY\n'
 
+// --- Wire markers between processes of different builds (M11a) ------------------------------------
+// A 1.8.0 receiver accepts both spellings. A sender uses the old one only where the receiver can be
+// a 1.7.x build or upstream bytes (see each constant's note); remove with the aliases in 1.9.0.
+/** one-shot argv flags of a loftd binary a 1.7.x desktop, host script or packaging smoke test starts. */
+export const LEGACY_LOFTD_ARGS_FLAG = '--orcad-args'
+export const LEGACY_LOFTD_NATIVE_PREFLIGHT_FLAG = '--orcad-native-preflight'
+export const LEGACY_LOFTD_PROFILE_PREFLIGHT_FLAG = '--orcad-profile-state-preflight'
+export const LEGACY_LOFTD_STARTUP_PREFLIGHT_FLAG = '--orcad-startup-preflight'
+export const LEGACY_LOFTD_SMOKE_LOAD_CHECK_FLAG = '--orcad-smoke-load-check'
+export const LEGACY_LOFTD_STRUCTURED_PROVIDER_LOAD_CHECK_FLAG =
+  '--orcad-structured-provider-load-check'
+/** Lines an installed 1.7.x loftd slot's stdio bridge prints, and the old binary mirror keeps printing. */
+export const LEGACY_STDIO_BRIDGE_READY = 'ORCA-STDIO-BRIDGE READY'
+export const LEGACY_STDIO_BRIDGE_REFUSED = 'ORCA-STDIO-BRIDGE REFUSED'
+export const LEGACY_STDIO_BRIDGE_NO_NODE = 'ORCA-STDIO-BRIDGE NO_NODE'
+
+/** OSC `777;<name>` (and `7503;<name>`) markers a shell, a WSL guest or an agent extension of a 1.7.x build prints or reads. */
+export const LEGACY_OSC_SHELL_READY_NAME = 'orca-shell-ready'
+export const LEGACY_OSC_SHELL_START_NAME = 'orca-shell-start:'
+export const LEGACY_OSC_SHELL_EXIT_NAME = 'orca-shell-exit:'
+export const LEGACY_OSC_WSL_ROOT_NAME = 'orca-wsl-root:'
+export const LEGACY_OSC_PLAN_REVIEW_NAME = 'orca-plan-review;'
+
+/** Lines a 1.7.x desktop wrote into a Codex relay's buffer or a structured-session journal. */
+export const LEGACY_CODEX_RELAY_ITEM_CUT = 'orca/relayItemCut'
+export const LEGACY_CODEX_RELAY_CONTINUATION_RETIRED = 'orca/relayContinuationRetired'
+
+/** Prefix of the HTTP headers (`x-orca-agent-hook-token`, `…-meta`, `…-pane-key`, `x-orca-tool-hooks`, …) that hook scripts and agent plugins a 1.7.x build installed send to the hook listener. */
+export const LEGACY_AGENT_HOOK_HEADER_PREFIX = 'x-orca-'
+
 // --- Property keys 1.8.0 renamed (C3 code rename, M7) --------------------------------------------
 // Keyed by the 1.8.0 name. See src/main/legacy-migration/property-keys-step.ts and
 // src/shared/remote-runtime/protocol/loft-wire-names.ts.

@@ -152,7 +152,7 @@ it('reads on focus only while a stop awaits a start, never for a switched-off pa
   }
   expect(runningReads).toBe(before)
   const verify = vi.fn()
-  deferUntilWslDistroRunning('Alpine', 'wsl-orcad-liveness:alpine', verify)
+  deferUntilWslDistroRunning('Alpine', 'wsl-loftd-liveness:alpine', verify)
   running = ['Alpine']
   clock += WSL_STOPPED_DISTRO_RECHECK_MS
   app.focus()

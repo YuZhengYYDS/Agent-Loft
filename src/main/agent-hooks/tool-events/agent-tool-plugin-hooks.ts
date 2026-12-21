@@ -1,5 +1,9 @@
 import type { IncomingHttpHeaders, ServerResponse } from 'node:http'
 import type { AgentHookSource } from '../../../shared/agent-hook-listener/transport/agent-hook-relay'
+import {
+  hookHeaderPair,
+  readHookHeaderValue
+} from '../../../shared/agent-hook-listener/hook-header-names'
 import { PLUGIN_HOOK_SPECS } from '../../../shared/plugins/events/plugin-hook-payloads'
 import {
   notifyPluginHook,
@@ -9,8 +13,8 @@ import {
 } from '../../plugins/hooks/plugin-hook-dispatch'
 import { readAgentToolCall, type AgentToolCallOwner } from './agent-tool-call-reader'
 
-/** Sent by hook scripts that print Orca's answer as Claude Code's PreToolUse decision. */
-export const AGENT_TOOL_DECISION_HEADER = 'x-orca-hook-decision'
+/** Sent by hook scripts that print Agent Loft's answer as Claude Code's PreToolUse decision; read under both spellings. */
+export const AGENT_TOOL_DECISION_HEADER = 'hook-decision'
 export const CLAUDE_PRE_TOOL_USE_DECISION = 'claude-pre-tool-use-v1'
 // Why 6 s: the script waits 8 s at most, so Orca answers (or passes) before it gives up.
 const DECISION_BUDGET_MS = 6_000
@@ -49,7 +53,8 @@ export async function answerAgentToolPluginHooks(
     return null
   }
   const decides =
-    source === 'claude' && headers[AGENT_TOOL_DECISION_HEADER] === CLAUDE_PRE_TOOL_USE_DECISION
+    source === 'claude' &&
+    readHookHeaderValue(headers, AGENT_TOOL_DECISION_HEADER) === CLAUDE_PRE_TOOL_USE_DECISION
   if (!wantsBefore || !decides) {
     notifyPluginHook('agent.tool.before', call.payload)
     return null
@@ -84,8 +89,9 @@ export async function answerAgentToolPluginHooks(
   }
 }
 
-const TOOL_HOOKS_DISABLED_HEADERS = { 'x-orca-tool-hooks': '0' } as const
-const TOOL_HOOKS_ENABLED_HEADERS = { 'x-orca-tool-hooks': '1' } as const
+// Answered under both spellings: the plugin that asked may be an older build's, which reads only the legacy one.
+const TOOL_HOOKS_DISABLED_HEADERS = hookHeaderPair('tool-hooks', '0')
+const TOOL_HOOKS_ENABLED_HEADERS = hookHeaderPair('tool-hooks', '1')
 
 /**
  * Ends a hook post: 200 with the agent's decision when a plugin made one, else 204 as before.
@@ -111,7 +117,7 @@ export async function respondAfterAgentToolPluginHooks(
   const answer = await answerAgentToolPluginHooks(source, body, headers, owner)
   if (answer) {
     res.writeHead(200, {
-      'x-orca-tool-hooks': '1',
+      ...TOOL_HOOKS_ENABLED_HEADERS,
       'content-type': 'application/json'
     })
     res.end(answer)
