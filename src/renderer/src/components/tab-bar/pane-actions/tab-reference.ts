@@ -36,10 +36,10 @@ export function resolveBrowserTabReferencePageId(
   return tab.activePageId ?? tab.pageIds?.[0] ?? null
 }
 
-// Keep `orcaTabId: <id>` on line 1 for backwards compatibility, then add the tab kind and
+// `loftTabId: <id>` stays on line 1 (the CLI also reads the pre-1.8.0 label), then add the tab kind and
 // CLI-usable identifier so agents can act on the tab without guessing by title or URL.
 export function formatTabReference(reference: TabReference): string {
-  const lines = [`orcaTabId: ${reference.unifiedTabId}`, `tabKind: ${reference.kind}`]
+  const lines = [`loftTabId: ${reference.unifiedTabId}`, `tabKind: ${reference.kind}`]
   if (reference.kind === 'browser' && reference.browserPageId) {
     lines.push(`browserPageId: ${reference.browserPageId}`)
   }
@@ -47,7 +47,7 @@ export function formatTabReference(reference: TabReference): string {
     lines.push(`filePath: ${reference.filePath}`)
   }
   if (reference.kind === 'chat' && reference.loftSessionId) {
-    lines.push(`orcaSessionId: ${reference.loftSessionId}`)
+    lines.push(`loftSessionId: ${reference.loftSessionId}`)
   }
   if (
     reference.kind === 'terminal' &&

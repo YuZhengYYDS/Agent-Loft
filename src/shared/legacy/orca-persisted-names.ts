@@ -521,6 +521,7 @@ export const LEGACY_CLOUD_SESSION_HOST_KEY_FORMAT = 'orcad-host-key-v1'
 export const LEGACY_WORKTREE_CREATE_PREPARATION_LOCK_PREFIX = 'orca-create-preparation:v1:'
 // Clipboard text
 export const LEGACY_COPIED_TAB_REFERENCE_LABEL = 'orcaTabId'
+export const LEGACY_COPIED_SESSION_REFERENCE_LABEL = 'orcaSessionId'
 
 // --- Persisted and cross-version enum values -------------------------------------------------------
 // Host lifecycle records that clients older than the writing slot read (M2b, M7).
