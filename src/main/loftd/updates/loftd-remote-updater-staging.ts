@@ -6,7 +6,6 @@ import { ORCAD_NODE_RUNTIME_MARKER_FILENAME } from '../../../shared/remote-runti
 import type { LoftdTerminalCensus } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
 import {
   LOFTD_REMOTE_DIRNAME,
-  LOFTD_TARBALL_CORE_ARTIFACTS,
   loftdCandidateAwaitsCommit,
   loftdPendingActivationPath,
   parseLoftdPendingActivationIntent
@@ -31,6 +30,7 @@ import { computeRemoteInstallDir } from '../../managed-server/install/remote-ver
 import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
 import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import { downloadAndExtractLoftdRelease } from './loftd-release-archive'
+import { loftdTarballCoreArtifactsIn } from './loftd-staged-slots'
 import type { LinuxServerArch, LoftdReleaseTarget } from './loftd-release-source'
 import { probeLoftdRemoteStoreWritable } from './loftd-remote-updater-eligibility'
 import { assertLoftdTerminalRestartSafe } from './loftd-terminal-restart-safety'
@@ -255,7 +255,7 @@ export async function stageAndPreflightLoftdRelease(options: {
         bundledNodeExecutablePath: extracted.bundledNodeExecutablePath,
         expectedNodeSha256: extracted.nodeSha256,
         expectedNodeVersion: extracted.nodeVersion,
-        requiredArtifacts: LOFTD_TARBALL_CORE_ARTIFACTS,
+        requiredArtifacts: loftdTarballCoreArtifactsIn(extracted.loftdDir),
         skipExecutableChmod: true,
         signal
       },

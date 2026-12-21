@@ -1,8 +1,21 @@
-import { LOFTD_TARBALL_CORE_ARTIFACTS } from '../../../shared/remote-runtime/serve-supervisor/loftd-supervised-update-handoff'
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
+import { LOFTD_SERVER_ENTRY_FILENAME } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
+import { LEGACY_LOFTD_SLOT_ENTRY_NAMES } from '../../../shared/remote-runtime/loftd-distribution/loftd-slot-entry-names'
+import { loftdTarballCoreArtifactsFor } from '../../../shared/remote-runtime/serve-supervisor/loftd-supervised-update-handoff'
 import { createLocalLoftdHostTransport } from '../../managed-server/install/loftd-local-host-transport'
 import { ORCAD_INSTALL_MODEL } from '../../managed-server/install/remote-install-model'
 import { isRemoteInstallComplete } from '../../managed-server/install/remote-versioned-install'
 import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
+
+/** A local slot's core files; a release tarball built before 1.8.0 keeps the 1.7.x entry names. */
+export function loftdTarballCoreArtifactsIn(dir: string): readonly string[] {
+  return loftdTarballCoreArtifactsFor(
+    existsSync(join(dir, LOFTD_SERVER_ENTRY_FILENAME))
+      ? LOFTD_SERVER_ENTRY_FILENAME
+      : LEGACY_LOFTD_SLOT_ENTRY_NAMES.server
+  )
+}
 
 /** Whether a staged slot still holds every artifact; a host stop ends the probe's process group. */
 export function probeLoftdSlotComplete(
@@ -12,7 +25,10 @@ export function probeLoftdSlotComplete(
 ): Promise<boolean> {
   return isRemoteInstallComplete(
     createLocalLoftdHostTransport({ signal }),
-    { ...ORCAD_INSTALL_MODEL, requiredArtifacts: () => [...LOFTD_TARBALL_CORE_ARTIFACTS] },
+    {
+      ...ORCAD_INSTALL_MODEL,
+      requiredArtifacts: () => [...loftdTarballCoreArtifactsIn(remoteDir)]
+    },
     remoteDir,
     host,
     { signal }
