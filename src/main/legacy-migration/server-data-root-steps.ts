@@ -15,19 +15,16 @@ import { basename, dirname, join } from 'node:path'
 import {
   LEGACY_DAEMON_LOCK_FILE,
   LEGACY_DAEMON_STATE_MUTATION_LOCK_FILE,
-  LEGACY_DAEMON_STATE_SOCKET_FILE,
-  LEGACY_DOT_DIR,
-  LEGACY_MACHINE_DIR_PREFIX
+  LEGACY_DAEMON_STATE_SOCKET_FILE
 } from '../../shared/legacy/orca-persisted-names'
 import {
   LOFT_DOT_DIR,
   LOFT_HOST_INSTALL_NAMES,
-  LOFT_MACHINE_DIR_PATTERN,
-  LOFT_MACHINE_DIR_PREFIX,
   LOFT_MOVED_FROM_LEGACY_DIR
 } from '../../shared/loft-persisted-names'
 import { PRODUCT_VERSION } from '../../shared/loft-build'
 import { hostFolderMovedNotice } from './host-folder-moved-notice'
+import { legacyServerDataRoot } from './server-data-root-names'
 import {
   legacyInstallRecordState,
   legacyInstallRootFor,
@@ -39,7 +36,9 @@ import {
   findLiveDaemonInDataRoot,
   type LegacyHolderHooks
 } from './legacy-holders'
-import { moveLegacyPath } from './legacy-moves'
+import { liveProfileStateParticipant } from './legacy-profile-state-participant'
+import { moveLegacyDatabase, moveLegacyPath, type MoveLog } from './legacy-moves'
+import { acquireMigrationLock } from './migration-lock'
 import { MigrationBlockingError } from './migration-blocking-error'
 import {
   MIGRATION_RECORD_FILE,
@@ -61,20 +60,6 @@ const NOTICE_STAGE_SUFFIX = '.moved-notice'
 export type ServerDataRootContext = MigrationStepContext & {
   legacyRoot: string
   holders?: LegacyHolderHooks
-}
-
-/** The 1.7.x data root a 1.8.0 one replaces, or null when `dataRoot` is not a host server's default. */
-export function legacyServerDataRoot(dataRoot: string): string | null {
-  const name = basename(dataRoot)
-  if (name === LOFT_DOT_DIR) {
-    return join(dirname(dataRoot), LEGACY_DOT_DIR)
-  }
-  return LOFT_MACHINE_DIR_PATTERN.test(name)
-    ? join(
-        dirname(dataRoot),
-        LEGACY_MACHINE_DIR_PREFIX + name.slice(LOFT_MACHINE_DIR_PREFIX.length)
-      )
-    : null
 }
 
 function lstatOrNull(path: string): Stats | null {
@@ -127,8 +112,66 @@ function mergeCarriedMigrationRecord(root: string): void {
   }
   const target = join(root, MIGRATION_RECORD_FILE)
   const steps = { ...read(carried), ...read(target) }
-  writeFileSync(target, `${JSON.stringify({ version: 1, steps }, null, 2)}\n`, { mode: 0o600 })
+  const staged = `${target}.${process.pid}.tmp`
+  writeFileSync(staged, `${JSON.stringify({ version: 1, steps }, null, 2)}\n`, { mode: 0o600 })
+  renameSync(staged, target)
   rmSync(carried, { force: true })
+}
+
+/** The runner rewrites the record under this lock too, so carrying and the notice never race it. */
+function settleUnderMigrationLock(dataRoot: string, legacyRoot: string): void {
+  const lock = acquireMigrationLock(dataRoot)
+  if (!lock) {
+    // Another start holds the root; whichever finishes the move settles these.
+    return
+  }
+  try {
+    finishStagedNotice(legacyRoot)
+    mergeCarriedMigrationRecord(dataRoot)
+  } finally {
+    lock.release()
+  }
+}
+
+const SQLITE_COMPANION = /^(.*\.db)-(?:wal|shm|journal)$/u
+
+/**
+ * Move `fromDir`'s entries into `toDir`, merging folders. An entry both roots hold keeps its 1.7.x
+ * copy under `archiveDir`; a database always travels with its -wal/-shm/-journal files.
+ */
+function moveTree(fromDir: string, toDir: string, archiveDir: string, log: MoveLog): void {
+  const entries = readdirSync(fromDir)
+  for (const entry of entries) {
+    const from = join(fromDir, entry)
+    const to = join(toDir, entry)
+    const archived = join(archiveDir, entry)
+    const companionOf = SQLITE_COMPANION.exec(entry)?.[1]
+    if (companionOf && entries.includes(companionOf)) {
+      continue
+    }
+    const stats = lstatOrNull(from)
+    if (!stats) {
+      continue
+    }
+    if (isRealDirectory(from) && isRealDirectory(to)) {
+      moveTree(from, to, archived, log)
+      rmdirSync(from)
+      continue
+    }
+    if (entry.endsWith('.db') && stats.isFile()) {
+      if (moveLegacyDatabase(from, to, { log }) === 'kept-both') {
+        moveLegacyDatabase(from, archived, { log })
+        log(`kept the 1.7.x ${from} in ${archiveDir}`)
+      }
+      continue
+    }
+    // A journal whose database is not beside it must not meet a database of the same name.
+    const target = companionOf && lstatOrNull(join(toDir, companionOf)) ? archived : to
+    if (moveLegacyPath(from, target, { log }) === 'kept-both') {
+      moveLegacyPath(from, archived, { log })
+      log(`kept the 1.7.x ${from} in ${archiveDir}`)
+    }
+  }
 }
 
 function moveDataRoot(context: ServerDataRootContext): void {
@@ -137,18 +180,11 @@ function moveDataRoot(context: ServerDataRootContext): void {
     rmSync(join(legacyRoot, entry), { force: true })
   }
   const archive = join(root, LOFT_MOVED_FROM_LEGACY_DIR, String(Date.now()))
-  for (const entry of readdirSync(legacyRoot)) {
-    const from = join(legacyRoot, entry)
-    if (entry === MIGRATION_RECORD_FILE) {
-      renameSync(from, join(root, CARRIED_RECORD))
-      continue
-    }
-    if (moveLegacyPath(from, join(root, entry), { log: context.log }) === 'kept-both') {
-      // Both names held data: keep the 1.7.x copy beside it rather than in the folder being retired.
-      moveLegacyPath(from, join(archive, entry), { log: context.log })
-      context.log(`kept the 1.7.x ${entry} in ${archive}`)
-    }
+  if (lstatOrNull(join(legacyRoot, MIGRATION_RECORD_FILE))) {
+    renameSync(join(legacyRoot, MIGRATION_RECORD_FILE), join(root, CARRIED_RECORD))
   }
+  // Both names held data: the 1.7.x copy stays beside it rather than in the folder being retired.
+  moveTree(legacyRoot, root, archive, context.log)
   replaceFolderWithNotice(legacyRoot, root)
 }
 
@@ -166,6 +202,14 @@ export const SERVER_DATA_ROOT_STEP: MigrationStep<ServerDataRootContext> = {
       throw new MigrationBlockingError(
         `Agent Loft (pid ${holder.pid}, ${holder.role}) still uses ${context.legacyRoot}, so its data ` +
           `was not moved to ${context.root}.`
+      )
+    }
+    // On a shared home, other machines' 1.7.x servers keep their profile state here.
+    const participant = liveProfileStateParticipant(context.legacyRoot)
+    if (participant) {
+      throw new MigrationBlockingError(
+        `A server on another computer or process still uses ${context.legacyRoot}, so its data was ` +
+          `not moved to ${context.root}: ${participant}`
       )
     }
     try {
@@ -225,8 +269,13 @@ export function moveLegacyServerDataRoot(
     retireLegacyWslDotDir(dirname(dataRoot))
   }
   // A crash between removing the emptied folder and placing its notice leaves only the staged notice.
-  finishStagedNotice(legacyRoot)
-  mergeCarriedMigrationRecord(dataRoot)
+  settleUnderMigrationLock(dataRoot, legacyRoot)
+  if (lstatOrNull(legacyRoot)?.isSymbolicLink()) {
+    throw new Error(
+      `${legacyRoot} is a symbolic link, so its 1.7.x data was not moved to ${dataRoot}. Replace ` +
+        'the link with the folder it points to, then start again.'
+    )
+  }
   if (!isRealDirectory(legacyRoot)) {
     return
   }
@@ -238,8 +287,7 @@ export function moveLegacyServerDataRoot(
     context: { legacyRoot, holders },
     caller: 'loftd'
   })
-  finishStagedNotice(legacyRoot)
-  mergeCarriedMigrationRecord(dataRoot)
+  settleUnderMigrationLock(dataRoot, legacyRoot)
   if (outcome.blocking) {
     throw new Error(`${outcome.blocking.error.split('\n')[0]} Details: ${outcome.blocking.logPath}`)
   }

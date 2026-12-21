@@ -10,6 +10,7 @@ import { BROWSER_PARTITION_STEP } from './browser-partition-steps'
 import { EPHEMERAL_VM_VALUES_STEP } from './ephemeral-vm-values-step'
 import { PLUGIN_TREE_HASH_STEP } from './plugin-tree-hash-steps'
 import { PROPERTY_KEYS_STEP } from './property-keys-step'
+import { isLegacyServerDataRoot } from './server-data-root-names'
 
 /** Files first: the database and partition steps find everything under its 1.8.0 name. */
 const ALL_PROFILE_STEPS = [
@@ -41,7 +42,13 @@ export type StartupMigrationResult = {
 
 /** Run once per process, before anything opens a store, starts a daemon or reads profile files. */
 export function runStartupMigrations(options: StartupMigrationOptions): StartupMigrationResult {
-  const homeDir = options.homeDir === undefined ? homedir() : options.homeDir
+  const homeDir =
+    options.homeDir !== undefined
+      ? options.homeDir
+      : // A server verified on a 1.7.x root before a move must change nothing outside it.
+        options.caller === 'loftd' && isLegacyServerDataRoot(options.userDataPath)
+        ? null
+        : homedir()
   const home = homeDir
     ? runLegacyMigrations<HomeMigrationContext>({
         root: homeMigrationRoot(homeDir),

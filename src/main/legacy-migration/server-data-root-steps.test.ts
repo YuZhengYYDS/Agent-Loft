@@ -6,9 +6,10 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync
 } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { hostname, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
@@ -225,6 +226,58 @@ describe('moveLegacyServerDataRoot', () => {
       readFileSync(join(root, LOFT_MOVED_FROM_LEGACY_DIR, archived!, 'both.json'), 'utf8')
     ).toBe('old')
     expect(lstatSync(old).isFile()).toBe(true)
+  })
+
+  it('keeps a 1.7.x database and its journal together when both builds wrote one', () => {
+    const h = home()
+    const old = join(h, LEGACY_DOT_DIR)
+    const root = join(h, LOFT_DOT_DIR)
+    write(join(old, 'orchestration.db'), 'old db')
+    write(join(old, 'orchestration.db-wal'), 'old wal')
+    write(join(root, 'orchestration.db'), 'new db')
+
+    moveLegacyServerDataRoot(root, null, notLive)
+
+    expect(readFileSync(join(root, 'orchestration.db'), 'utf8')).toBe('new db')
+    // An old journal beside the new database would be replayed into it.
+    expect(existsSync(join(root, 'orchestration.db-wal'))).toBe(false)
+    const archive = join(root, LOFT_MOVED_FROM_LEGACY_DIR)
+    const [moved] = readdirSync(archive)
+    expect(readFileSync(join(archive, moved!, 'orchestration.db'), 'utf8')).toBe('old db')
+    expect(readFileSync(join(archive, moved!, 'orchestration.db-wal'), 'utf8')).toBe('old wal')
+  })
+
+  it('refuses while a server on another computer takes part in the old root', () => {
+    const h = home()
+    const old = join(h, LEGACY_DOT_DIR)
+    write(join(old, 'state.json'), 'state')
+    const token = '33333333-3333-4333-8333-333333333333'
+    write(
+      join(old, '.profile-state-access', 'participants', token, `${token}.owner`),
+      JSON.stringify({
+        token,
+        pid: 4242,
+        host: `not-${hostname()}`,
+        platform: process.platform,
+        pidNamespace: null
+      })
+    )
+    const root = join(h, LOFT_DOT_DIR)
+
+    expect(() => moveLegacyServerDataRoot(root, null, notLive)).toThrow(/another computer/u)
+    expect(readFileSync(join(old, 'state.json'), 'utf8')).toBe('state')
+  })
+
+  it('refuses an old root that is a symbolic link, and leaves the link', () => {
+    const h = home()
+    const target = join(h, 'elsewhere')
+    write(join(target, 'state.json'), 'state')
+    symlinkSync(target, join(h, LEGACY_DOT_DIR))
+    const root = join(h, LOFT_DOT_DIR)
+
+    expect(() => moveLegacyServerDataRoot(root, null, notLive)).toThrow(/symbolic link/u)
+    expect(lstatSync(join(h, LEGACY_DOT_DIR)).isSymbolicLink()).toBe(true)
+    expect(existsSync(join(root, 'state.json'))).toBe(false)
   })
 
   it('finishes a notice that was staged but not yet in place', () => {

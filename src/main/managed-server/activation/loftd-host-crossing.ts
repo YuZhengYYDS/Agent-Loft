@@ -29,6 +29,14 @@ export type LoftdActivationCrossing = {
   loftUserDataDir?: string
 }
 
+/** The 1.7.x root is where the candidate is verified and 1.7.x restored; both roots are absent in early journals. */
+export type LoftdHostCrossingJournal = {
+  legacyRemoteHome: string
+  legacyFenceToken: string
+  legacyUserDataDir?: string
+  loftUserDataDir?: string
+}
+
 export type LoftdLegacyInstallRead =
   | { state: 'absent' }
   | { state: 'live'; record: LoftdActivationRecord }
@@ -108,6 +116,18 @@ export async function settleLegacyLoftdInstall(
   }
   // Only this crossing's fence: release leaves any other owner's in place.
   await releaseLoftdActivationFence(legacy, legacyFenceToken)
+}
+
+export function crossingJournal(
+  crossing: LoftdActivationCrossing,
+  legacyUserDataDir: string
+): LoftdHostCrossingJournal {
+  return {
+    legacyRemoteHome: crossing.legacyRemoteHome,
+    legacyFenceToken: crossing.legacyFenceToken,
+    legacyUserDataDir,
+    ...(crossing.loftUserDataDir ? { loftUserDataDir: crossing.loftUserDataDir } : {})
+  }
 }
 
 /** Under both fences: another 1.8.0 desktop may have finished the move since this one looked. */

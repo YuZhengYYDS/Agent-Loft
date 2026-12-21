@@ -63,10 +63,13 @@ import {
   LEGACY_REMOTE_DIR,
   LEGACY_SERVER_LAUNCHER_FILE
 } from '../../../shared/legacy/orca-persisted-names'
-import { LEGACY_LOFTD_INSTALL_MODEL } from '../install/remote-install-model'
+import { LEGACY_LOFTD_INSTALL_MODEL, ORCAD_INSTALL_MODEL } from '../install/remote-install-model'
 import { computeRemoteInstallDir } from '../install/remote-versioned-install'
-import { LOFT_HOST_INSTALL_NAMES } from '../../../shared/loft-persisted-names'
+import { LOFT_DOT_DIR, LOFT_HOST_INSTALL_NAMES } from '../../../shared/loft-persisted-names'
 import { loftdSnapshotRoomRefusal } from '../host-state/loftd-snapshot-room'
+import { captureLoftdStateSnapshotCommand } from '../host-state/loftd-state-snapshot'
+import { loftdRemoteBaseDir } from '../install/loftd-remote-windows-node'
+import { loftdSnapshotPath } from './loftd-incumbent-recovery'
 import { RELAY_INSTALL_LOCK_NAME } from '../../../shared/remote-runtime/relay/relay-install-lock-name'
 import {
   loftdMachineHomeProbeCommand,
@@ -112,7 +115,9 @@ afterEach(() => {
 })
 
 /** What a crashed 1.8.0 crossing leaves: its journal in the new root, the old record retired, the old fence held. */
-async function interruptedCrossing(phase: 'incumbent-stopped' | 'candidate-ready'): Promise<void> {
+async function interruptedCrossing(
+  phase: 'incumbent-stopped' | 'snapshot-captured' | 'candidate-ready'
+): Promise<void> {
   mkdirSync(legacyLockDir(), { recursive: true })
   const oldSlot = computeRemoteInstallDir(LEGACY_LOFTD_INSTALL_MODEL, home, OLD)
   mkdirSync(oldSlot, { recursive: true })
@@ -126,14 +131,21 @@ async function interruptedCrossing(phase: 'incumbent-stopped' | 'candidate-ready
     recordBefore: oldRecord(),
     snapshotDirName: 'pre-0.2.0-1',
     now: new Date(1000),
-    crossing: { legacyRemoteHome: home, legacyFenceToken: LEGACY_FENCE_TOKEN }
+    crossing: {
+      legacyRemoteHome: home,
+      legacyFenceToken: LEGACY_FENCE_TOKEN,
+      legacyUserDataDir: join(home, LEGACY_DOT_DIR),
+      loftUserDataDir: join(home, LOFT_DOT_DIR)
+    }
   })
   const recordAfter = withActivatedVersion(emptyLoftdActivationRecord(), NEW, null, new Date(2000))
   await writeLoftdActivationTransaction(
     options(),
     phase === 'candidate-ready'
       ? { ...prepared, phase, recordAfter, snapshot: { dirName: 'pre-0.2.0-1', state: 'empty' } }
-      : { ...prepared, phase }
+      : phase === 'snapshot-captured'
+        ? { ...prepared, phase, snapshot: { ...prepared.snapshot, state: 'captured' } }
+        : { ...prepared, phase }
   )
 }
 
@@ -213,6 +225,37 @@ describeOnPosix('moving a 1.7.x install to the new root', () => {
     expect(existsSync(join(loftRoot(), LOFT_HOST_INSTALL_NAMES.activationTransactionDir))).toBe(
       false
     )
+  })
+
+  it('restores the 1.7.x root, not the new one, when recovery runs in the new layout', async () => {
+    // Recovery finds the journal in the new root, so its context names the new data root.
+    const loftOptions = { ...options(), userDataDir: join(home, LOFT_DOT_DIR) }
+    const legacyData = join(home, LEGACY_DOT_DIR)
+    writeFileSync(join(legacyData, 'orchestration.db'), '1.7.x rows')
+    await interruptedCrossing('snapshot-captured')
+    mkdirSync(computeRemoteInstallDir(ORCAD_INSTALL_MODEL, home, NEW), { recursive: true })
+    execFileSync('/bin/sh', [
+      '-c',
+      captureLoftdStateSnapshotCommand(
+        host,
+        legacyData,
+        loftdSnapshotPath(loftOptions, 'pre-0.2.0-1'),
+        loftdRemoteBaseDir(host, home),
+        undefined,
+        'data-root'
+      )
+    ])
+    writeFileSync(join(legacyData, 'orchestration.db'), '1.8.0 schema')
+    writeFileSync(join(legacyData, 'added-by-1.8.0'), '')
+
+    const result = await recoverInterruptedLoftdActivation(loftOptions)
+
+    expect(result).toMatchObject({ outcome: 'recovered', resolution: 'restored-incumbent' })
+    expect(readFileSync(join(legacyData, 'orchestration.db'), 'utf8')).toBe('1.7.x rows')
+    expect(existsSync(join(legacyData, 'added-by-1.8.0'))).toBe(false)
+    expect(await readLegacyLoftdInstall(legacyLoftdHostView(options(), home))).toMatchObject({
+      state: 'live'
+    })
   })
 
   it('finishes a committed move and keeps the old install retired, with no 1.7.x rollback', async () => {

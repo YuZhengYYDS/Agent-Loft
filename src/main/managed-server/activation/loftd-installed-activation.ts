@@ -51,6 +51,7 @@ import { loftdCandidateLaunchFailureCode } from '../../loftd/diagnostics/loftd-h
 import { errorMessage } from '../../../shared/errors/error-message'
 import {
   legacyLoftdHostView,
+  crossingJournal,
   locateCrossingActivationRecord,
   restoreLegacyLoftdRecord,
   retireLegacyLoftdRecord,
@@ -61,6 +62,7 @@ type Outcome = Extract<LoftdDeployResult, { outcome: 'installed-not-activated' }
 
 export const LOFTD_ACTIVATION_POLICY_REFUSED_CODE = 'loftd_activation_policy_refused'
 import { crossingPlanner, serveCrossedSlotFromLoftDataRoot } from './loftd-crossing-data-root'
+import { unmovableCrossingRefusal } from './loftd-crossing-move-check'
 
 const LOFTD_HOST_CROSSING_UNSETTLED_CODE = 'loftd_host_crossing_unsettled'
 
@@ -127,6 +129,10 @@ export async function activateInstalledLoftd(
   if (plan.action === 'defer') {
     return deferred(plan)
   }
+  const unmovable = crossing ? await unmovableCrossingRefusal(options, crossing) : null
+  if (unmovable) {
+    return notActivated(unmovable.code, unmovable.reason)
+  }
 
   // Proven not running and unstartable (#52171): it is never relaunched here, so its hash is not needed.
   let leaveStopped = census.incumbentStopped === true
@@ -177,14 +183,7 @@ export async function activateInstalledLoftd(
     recordBefore: record,
     snapshotDirName: loftdSnapshotDirName(fullVersion, startedAt.getTime()),
     now: startedAt,
-    ...(crossing
-      ? {
-          crossing: {
-            legacyRemoteHome: crossing.legacyRemoteHome,
-            legacyFenceToken: crossing.legacyFenceToken
-          }
-        }
-      : {})
+    ...(crossing ? { crossing: crossingJournal(crossing, options.userDataDir) } : {})
   })
   const beginMutating = (): void => {
     lock.retainOnError()

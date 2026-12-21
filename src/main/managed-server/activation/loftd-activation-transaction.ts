@@ -1,4 +1,5 @@
 // Journal before mutation and retain until the recorded slot is restored; recordAfter/core matching determines commit during recovery.
+import type { LoftdHostCrossingJournal } from './loftd-host-crossing'
 import { LOFT_HOST_INSTALL_NAMES } from '../../../shared/loft-persisted-names'
 import {
   parseLoftdActivationRecord,
@@ -86,7 +87,7 @@ export type LoftdActivateTransaction = {
   crossing?: LoftdHostCrossingJournal
 }
 
-export type LoftdHostCrossingJournal = { legacyRemoteHome: string; legacyFenceToken: string }
+export type { LoftdHostCrossingJournal }
 
 export type LoftdRollbackTransaction = {
   schemaVersion: typeof LOFTD_ACTIVATION_TRANSACTION_SCHEMA_VERSION
