@@ -1,5 +1,6 @@
 // Finds JS/TS/JSON property-position byte ranges so C4 and C5 never rewrite property keys or member accesses.
 import { segmentScript } from './js-segments.mjs'
+import { classifyBrace } from './property-positions-brace.mjs'
 
 const wordSet = (s) => new Set(s.split(' '))
 
@@ -13,13 +14,6 @@ const MEMBER_MODIFIERS = wordSet(
 const PARAM_PROP_MODIFIERS = wordSet('public private protected readonly')
 const BLOCK_KEYWORDS = wordSet(
   'if else for while do try catch finally switch function namespace module'
-)
-const OBJECT_BEFORE_PUNCT = wordSet('= ( [ , ? && || ?? & | !')
-const OBJECT_BEFORE_KEYWORDS = wordSet(
-  'return yield await throw default export typeof void as satisfies const let var in of'
-)
-const JSX_BEFORE_LT_KEYWORDS = wordSet(
-  'return yield await throw case default export else do typeof void new in of'
 )
 const TYPE_DECL_STOP_KEYWORDS = wordSet(
   'const let var function class interface export import return if for while switch try do throw'
@@ -142,133 +136,6 @@ function isPropertyScope(kind) {
     kind === 'type-literal' ||
     kind === 'class'
   )
-}
-
-function isSwitchCaseColon(tokens, i, parent) {
-  if (parent?.kind !== 'block' || parent.paren !== 0 || parent.bracket !== 0) {
-    return false
-  }
-  const before = tokens[i - 2]
-  if (before?.kind === 'ident' && before.value === 'default') {
-    return true
-  }
-  for (let k = i - 2; k >= 0 && k >= i - 16; k--) {
-    const t = tokens[k]
-    if (t.kind === 'punct' && (t.value === ';' || t.value === '{' || t.value === '}')) {
-      return false
-    }
-    if (t.kind === 'ident' && t.value === 'case') {
-      return true
-    }
-  }
-  return false
-}
-
-function isJsxAttrBrace(tokens, i) {
-  if (tokens[i - 1]?.kind !== 'punct' || tokens[i - 1].value !== '=') {
-    return false
-  }
-  if (tokens[i - 2]?.kind !== 'ident') {
-    return false
-  }
-  let k = i - 2
-  while (k >= 0) {
-    const t = tokens[k]
-    if (t.kind === 'ident' || t.kind === 'string') {
-      if (t.kind === 'ident' && TYPE_DECL_STOP_KEYWORDS.has(t.value)) {
-        return false
-      }
-      k--
-      continue
-    }
-    if (t.kind === 'punct') {
-      if (t.value === '=' || t.value === '-' || t.value === ':' || t.value === '.') {
-        k--
-        continue
-      }
-      if (t.value === '}') {
-        let depth = 1
-        k--
-        while (k >= 0 && depth > 0) {
-          if (tokens[k].kind === 'punct') {
-            if (tokens[k].value === '}') {
-              depth++
-            } else if (tokens[k].value === '{') {
-              depth--
-            }
-          }
-          k--
-        }
-        if (depth !== 0) {
-          return false
-        }
-        continue
-      }
-      if (t.value === '<') {
-        if (tokens[k + 1]?.kind !== 'ident') {
-          return false
-        }
-        const before = tokens[k - 1]
-        if (!before) {
-          return true
-        }
-        if (before.kind === 'punct') {
-          return before.value !== ')' && before.value !== ']'
-        }
-        return before.kind === 'ident' && JSX_BEFORE_LT_KEYWORDS.has(before.value)
-      }
-    }
-    return false
-  }
-  return false
-}
-
-function classifyBrace(tokens, i, stack, pendingDecl) {
-  if (pendingDecl) {
-    return pendingDecl
-  }
-  const parent = stack.at(-1)
-  const prev = tokens[i - 1]
-  if (!prev) {
-    return 'object'
-  }
-  if (prev.kind === 'ident') {
-    if (prev.value === 'const' || prev.value === 'let' || prev.value === 'var') {
-      return 'destructuring'
-    }
-    if (BLOCK_KEYWORDS.has(prev.value)) {
-      return 'block'
-    }
-    return OBJECT_BEFORE_KEYWORDS.has(prev.value) ? 'object' : 'block'
-  }
-  if (prev.kind === 'punct') {
-    if (prev.value === '{' && parent?.kind === 'jsx-expr') {
-      return 'object'
-    }
-    if (prev.value === '=' && parent?.kind !== 'class' && isJsxAttrBrace(tokens, i)) {
-      return 'jsx-expr'
-    }
-    if (prev.value === ':') {
-      if (isSwitchCaseColon(tokens, i, parent)) {
-        return 'block'
-      }
-      return parent?.kind === 'interface' || parent?.kind === 'type-literal'
-        ? 'type-literal'
-        : 'object'
-    }
-    if (prev.value === '=>') {
-      return parent?.kind === 'interface' || parent?.kind === 'type-literal'
-        ? 'type-literal'
-        : 'block'
-    }
-    if (prev.value === ')' || prev.value === '}') {
-      return 'block'
-    }
-    if (OBJECT_BEFORE_PUNCT.has(prev.value)) {
-      return 'object'
-    }
-  }
-  return 'block'
 }
 
 function collectTypeUtilityKeyRanges(tokens, push) {
@@ -499,7 +366,7 @@ export function findPropertyKeyEntries(text, isJson = false) {
       continue
     }
 
-    // Computed string property key `[ 'key' ]` at member start.
+    // Computed string property key `[ 'key' ]` or `[ 'key' as string ]` at member start.
     if (
       isPropertyScope(frame.kind) &&
       frame.paren === 0 &&
@@ -507,11 +374,18 @@ export function findPropertyKeyEntries(text, isJson = false) {
       frame.expectingKey &&
       tok.kind === 'punct' &&
       tok.value === '[' &&
-      next?.kind === 'string' &&
-      tokens[i + 2]?.kind === 'punct' &&
-      tokens[i + 2].value === ']'
+      next?.kind === 'string'
     ) {
-      const after = tokens[i + 3]
+      let c = i + 2
+      if (tokens[c]?.kind === 'ident' && tokens[c].value === 'as') {
+        while (
+          ++c < tokens.length &&
+          !(tokens[c].kind === 'punct' && '];{}'.includes(tokens[c].value))
+        ) {
+          /* skip type assertion */
+        }
+      }
+      const after = tokens[c]?.kind === 'punct' && tokens[c].value === ']' ? tokens[c + 1] : null
       if (
         after?.kind === 'punct' &&
         ([':', '?:', '!:', '(', '?', '<'].includes(after.value) ||
