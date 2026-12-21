@@ -161,7 +161,8 @@ describe.skipIf(process.platform === 'win32')('supervised server cutover', () =>
       active: CANDIDATE,
       previous: null,
       activeAppVersion: '1.4.301',
-      previousBase: { loftdVersion: '0.1.0+111111111111' }
+      // On disk under the 1.7.x key until 1.9.0, so a rollback to 1.7.x still reads the base.
+      previousBase: { orcadVersion: '0.1.0+111111111111' }
     })
     // The candidate is told to serve only once the record names it.
     await profile.reached('serving')
@@ -457,7 +458,7 @@ describe.skipIf(process.platform === 'win32')('supervised server cutover', () =>
       active: CANDIDATE,
       activeAppVersion: '1.4.306',
       previous: null,
-      previousBase: { loftdVersion: '0.1.0+111111111111', buildHash: expect.any(String) },
+      previousBase: { orcadVersion: '0.1.0+111111111111', buildHash: expect.any(String) },
       snapshot: { readableByVersion: null }
     })
     expect(after.previousAppVersion).toBeUndefined()
