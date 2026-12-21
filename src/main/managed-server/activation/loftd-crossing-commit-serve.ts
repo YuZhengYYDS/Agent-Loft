@@ -1,7 +1,10 @@
 // Kept apart from the crossing planner: recovery runs in the CLI, which must not pull in the deploy graph.
 import type { ServeReadiness } from '../../server/serve-readiness'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
-import { execLoftdRemote, type LoftdRemoteExecTarget } from '../install/loftd-remote-runtime-control'
+import {
+  execLoftdRemote,
+  type LoftdRemoteExecTarget
+} from '../install/loftd-remote-runtime-control'
 import {
   ensureLoftdSlotServing,
   stopLoftdSlot,

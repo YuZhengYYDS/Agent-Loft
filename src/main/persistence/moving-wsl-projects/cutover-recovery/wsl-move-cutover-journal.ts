@@ -1,4 +1,5 @@
 // Separate WSL journals prevent older builds from interpreting these records as SSH moves.
+import { PROFILE_FILE_NAMES } from '../../../../shared/loft-persisted-names'
 import {
   WSL_MOVE_CUTOVER_PHASES,
   isWslMoveCutoverFinished,
@@ -33,7 +34,7 @@ export function onWslMoveJournalChange(listener: (userDataPath: string) => void)
 }
 
 const journals = createMigrationJournalDirectory({
-  directoryName: 'orcad-migration-cutovers-wsl',
+  directoryName: PROFILE_FILE_NAMES.wslMoveCutovers,
   // Journals embed catalog/session manifests; blobs use a separate channel.
   maxFileBytes: 16 * 1024 * 1024,
   parse: parseVerifiedWslMoveCutover,

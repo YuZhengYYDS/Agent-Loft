@@ -1,4 +1,5 @@
 // Fsync staged appends, verify retried ranges, and commit digest-checked files by hard link.
+import { LOFTD_MIGRATION_STAGING_DIR } from '../../../../shared/loft-persisted-names'
 import { createHash } from 'node:crypto'
 import {
   closeSync,
@@ -18,7 +19,7 @@ import { join } from 'node:path'
 import type { LoftdMigrationManifest } from '../../../../shared/loftd-migration/loftd-migration-manifest'
 import { syncDirectoryDurablySync } from '../../../filesystem/durable-file-write'
 
-export const LOFTD_MIGRATION_STAGING_DIRECTORY = '.orcad-migration-staging'
+export const LOFTD_MIGRATION_STAGING_DIRECTORY = LOFTD_MIGRATION_STAGING_DIR
 
 /** Selects error codes such as loftd_migration_<channel>_offset_invalid. */
 export type LoftdMigrationStagingChannel = 'snapshot' | 'blob'
