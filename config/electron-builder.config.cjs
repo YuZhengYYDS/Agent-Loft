@@ -345,7 +345,7 @@ const LOFT_MAC_TEAM_ID = '6CX3WHS9HZ'
 /** @type {import('electron-builder').Configuration} */
 module.exports = {
   appId,
-  productName: 'Orca',
+  productName: 'Agent Loft',
   protocols: [{ name: 'Agent Loft', schemes: ['agent-loft', 'orca'] }],
   releaseInfo: createUpdateManifestReleaseInfo(),
   toolsets: { appimage: '1.0.3' },
