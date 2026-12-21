@@ -1,6 +1,14 @@
-import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
-import { hostname, tmpdir } from 'node:os'
+import { execFileSync, spawnSync } from 'node:child_process'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync
+} from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
@@ -14,6 +22,11 @@ import {
   LOFT_MACHINE_DIR_PREFIX
 } from '../../../shared/loft-persisted-names'
 import { crossingMoveCheckCommand, crossingMovePairs } from './loftd-crossing-move-check'
+import {
+  profileStateAccessPaths,
+  publishAccessOwner
+} from '../../persistence/profile-state/access/profile-state-access-owner'
+import { liveProfileStateParticipant } from '../../legacy-migration/legacy-profile-state-participant'
 
 const homes: string[] = []
 
@@ -23,14 +36,28 @@ afterEach(() => {
   }
 })
 
-function check(pairs: [string, string][]): string {
-  return execFileSync('/bin/sh', ['-c', crossingMoveCheckCommand(pairs)], {
-    encoding: 'utf8'
+// A host with only what the check needs on PATH: no `hostname`, as on minimal images.
+function minimalPath(h: string): string {
+  const bin = join(h, 'bin')
+  mkdirSync(bin)
+  for (const tool of ['cat', 'dirname', 'grep', 'ps', 'readlink', 'sed', 'stat', 'tr', 'uname']) {
+    const found = ['/bin', '/usr/bin'].map((dir) => join(dir, tool)).find(existsSync)
+    if (found) {
+      symlinkSync(found, join(bin, tool))
+    }
+  }
+  return bin
+}
+
+function check(pairs: [string, string][], incumbentDir: string | null = null, path?: string) {
+  return execFileSync('/bin/sh', ['-c', crossingMoveCheckCommand(pairs, incumbentDir)], {
+    encoding: 'utf8',
+    env: { ...process.env, ...(path ? { PATH: path } : {}) }
   }).trim()
 }
 
 describe.skipIf(process.platform === 'win32')('the check before a move off 1.7.x', () => {
-  it("passes plain folders and refuses a symbolic link or another computer's server before anything stops", () => {
+  it('refuses before anything stops whatever the startup step would refuse, and nothing more', () => {
     const h = mkdtempSync(join(tmpdir(), 'loft-move-check-'))
     homes.push(h)
     const pairs = crossingMovePairs({
@@ -50,28 +77,52 @@ describe.skipIf(process.platform === 'win32')('the check before a move off 1.7.x
     ])
     mkdirSync(join(h, `${LEGACY_MACHINE_DIR_PREFIX}abcdef12`, 'profiles'), { recursive: true })
     mkdirSync(join(h, LEGACY_REMOTE_DIR))
-    expect(check(pairs)).toBe('LOFT_MOVE_OK')
+    const shared = join(h, LEGACY_DOT_DIR)
+    const path = minimalPath(h)
+    expect(check(pairs, null, path)).toBe('LOFT_MOVE_OK')
 
-    // Another computer's machine-key 1.7.x server registers in the shared home's profile state.
-    const token = '33333333-3333-4333-8333-333333333333'
-    const owner = join(h, LEGACY_DOT_DIR, '.profile-state-access', 'participants', token)
-    mkdirSync(owner, { recursive: true })
-    writeFileSync(
-      join(owner, `${token}.owner`),
-      JSON.stringify({ token, pid: 7, host: 'machine-b' })
-    )
-    expect(check(pairs)).toBe(
-      `LOFT_MOVE_REFUSED a server on machine-b still uses ${join(h, LEGACY_DOT_DIR)}`
-    )
-    writeFileSync(
-      join(owner, `${token}.owner`),
-      JSON.stringify({ token, pid: 7, host: hostname() })
-    )
-    expect(check(pairs)).toBe('LOFT_MOVE_OK')
-    rmSync(join(h, LEGACY_DOT_DIR), { recursive: true })
+    // This process stands for the 1.7.x server: live, on this computer, registered as 1.7.x does.
+    const live = publishAccessOwner(profileStateAccessPaths(shared), false)
+    const entry = join(shared, '.profile-state-access', 'participants', live.token)
+    const ownerFile = join(entry, `${live.token}.owner`)
+    const record: Record<string, unknown> = JSON.parse(readFileSync(ownerFile, 'utf8'))
+    const slot = join(h, LEGACY_REMOTE_DIR, 'slot')
+    mkdirSync(slot)
+    const judged = (incumbentPid: number | null) => {
+      writeFileSync(join(slot, '.orcad-pid'), incumbentPid === null ? '' : String(incumbentPid))
+      const verdict = check(pairs, slot, path)
+      const startup = liveProfileStateParticipant(shared)
+      return { verdict, startupRefuses: startup !== null }
+    }
+
+    // A live owner the move does not stop: the startup step would refuse it.
+    expect(judged(null)).toEqual({
+      verdict: `LOFT_MOVE_REFUSED a process (pid ${process.pid}) on this computer still uses ${shared}`,
+      startupRefuses: true
+    })
+    // The server the move stops is let through.
+    expect(judged(process.pid).verdict).toBe('LOFT_MOVE_OK')
+
+    const rewrite = (fields: Record<string, unknown> | string) =>
+      writeFileSync(ownerFile, typeof fields === 'string' ? fields : JSON.stringify(fields))
+    const exited = spawnSync(process.execPath, ['-e', '0']).pid
+    rewrite({ ...record, host: 'machine-b' })
+    expect(judged(process.pid)).toEqual({
+      verdict: `LOFT_MOVE_REFUSED a server on machine-b still uses ${shared}`,
+      startupRefuses: true
+    })
+    rewrite('{"token":')
+    expect(judged(process.pid)).toEqual({
+      verdict: `LOFT_MOVE_REFUSED ${ownerFile} is malformed, so whether its server still runs cannot be told`,
+      startupRefuses: true
+    })
+    // An owner proven gone is no obstacle to either; the startup step clears it.
+    rewrite({ ...record, pid: exited })
+    expect(judged(null)).toEqual({ verdict: 'LOFT_MOVE_OK', startupRefuses: false })
+    rmSync(shared, { recursive: true })
 
     mkdirSync(join(h, 'elsewhere'))
-    symlinkSync(join(h, 'elsewhere'), join(h, LEGACY_DOT_DIR))
-    expect(check(pairs)).toBe(`LOFT_MOVE_REFUSED ${join(h, LEGACY_DOT_DIR)} is a symbolic link`)
+    symlinkSync(join(h, 'elsewhere'), shared)
+    expect(check(pairs)).toBe(`LOFT_MOVE_REFUSED ${shared} is a symbolic link`)
   })
 })

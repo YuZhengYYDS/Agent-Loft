@@ -129,7 +129,8 @@ export async function activateInstalledLoftd(
   if (plan.action === 'defer') {
     return deferred(plan)
   }
-  const unmovable = crossing ? await unmovableCrossingRefusal(options, crossing) : null
+  const incumbentDir = record.active && loftdSlotDir(legacy ?? options, record.active)
+  const unmovable = crossing && (await unmovableCrossingRefusal(options, crossing, incumbentDir))
   if (unmovable) {
     return notActivated(unmovable.code, unmovable.reason)
   }
