@@ -224,3 +224,7 @@ export const LOFT_LOFTD_LIFECYCLE_NAMES = {
   lockRole: 'loftd',
   profileStateReady: 'loft_profile_state_ready'
 } as const
+
+/** Where administrators deploy the managed policy (macOS uses the bundle id's Managed Preferences). */
+export const LOFT_WINDOWS_MANAGED_POLICY_REG_KEY = 'HKLM\\SOFTWARE\\Policies\\AgentLoft'
+export const LOFT_LINUX_MANAGED_POLICY_PATH = '/etc/agent-loft/managed-policy.json'

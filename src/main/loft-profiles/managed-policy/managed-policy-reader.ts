@@ -1,4 +1,9 @@
+import {
+  LEGACY_LINUX_MANAGED_POLICY_PATH,
+  LEGACY_WINDOWS_MANAGED_POLICY_REG_KEY
+} from '../../../shared/legacy/orca-persisted-names'
 import { lstat, readFile } from 'node:fs/promises'
+import { readLinuxManagedPolicyFromPath } from './managed-policy-linux-reader'
 import { userInfo } from 'node:os'
 import { runProcess } from '@agent-loft/process-host'
 import {
@@ -6,11 +11,9 @@ import {
   type LoftManagedPolicyLoadState
 } from '../../../shared/loft-profiles/loft-managed-policy'
 import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import { parseJsonWithoutByteOrderMark } from '../../../shared/text/byte-order-mark'
 import {
   getMacOsManagedPreferencesPaths,
   hasWindowsSubkey,
-  LINUX_MANAGED_POLICY_PATH,
   parseWindowsRegQueryOutput,
   WINDOWS_MANAGED_POLICY_REG_KEY,
   windowsNativeRegistryValuesToPolicyRecord
@@ -210,26 +213,23 @@ export async function readWindowsManagedPolicy(
       return parseRawManagedPolicy(parsed, 'windows-registry')
     }
     if (!result.timedOut && !result.outputTruncated) {
-      // Locale-independent absence check: verify HKLM\SOFTWARE\Policies is readable and neither
-      // StablyAI nor StablyAI\Orca exists as a subkey (restricted ACL on an existing key fails closed).
-      const policiesRoot = await queryKey('HKLM\\SOFTWARE\\Policies')
-      if (policiesRoot.code === 0 && !policiesRoot.timedOut && !policiesRoot.outputTruncated) {
-        if (!hasWindowsSubkey(policiesRoot.stdout, 'StablyAI', 'HKLM\\SOFTWARE\\Policies')) {
+      // Locale-independent absence check: walk the key path under HKLM\SOFTWARE\Policies and report
+      // none only when a segment is missing (restricted ACL on an existing key fails closed).
+      const segments = regKey.split('\\')
+      for (let depth = 3; depth < segments.length; depth++) {
+        const parentKey = segments.slice(0, depth).join('\\')
+        const parent = await queryKey(parentKey)
+        if (parent.code !== 0 || parent.timedOut || parent.outputTruncated) {
+          if (depth === 3 || parent.outputTruncated) {
+            break
+          }
+          return invalidWindowsPolicy('Windows managed policy key exists but could not be read.')
+        }
+        if (!hasWindowsSubkey(parent.stdout, segments[depth]!, parentKey)) {
           return { status: 'none' }
         }
-        const vendorKey = await queryKey('HKLM\\SOFTWARE\\Policies\\StablyAI')
-        if (!vendorKey.outputTruncated) {
-          if (vendorKey.code !== 0 || vendorKey.timedOut) {
-            return invalidWindowsPolicy(
-              'Windows StablyAI managed policy key exists but could not be read.'
-            )
-          }
-          if (!hasWindowsSubkey(vendorKey.stdout, 'Orca', 'HKLM\\SOFTWARE\\Policies\\StablyAI')) {
-            return { status: 'none' }
-          }
-          return invalidWindowsPolicy(
-            'Windows Agent Loft managed policy key exists but could not be read.'
-          )
+        if (depth === segments.length - 1) {
+          return invalidWindowsPolicy('Windows managed policy key exists but could not be read.')
         }
       }
       // The Policies root failed or output was truncated: fall back to the native registry API.
@@ -240,56 +240,7 @@ export async function readWindowsManagedPolicy(
   return readWindowsManagedPolicyFromNativeRegistry(regKey, readNativeKey)
 }
 
-export async function readLinuxManagedPolicyFromPath(
-  policyPath: string = LINUX_MANAGED_POLICY_PATH,
-  options: { requireRootOwner?: boolean } = {}
-): Promise<LoftManagedPolicyLoadState> {
-  const requireRootOwner = options.requireRootOwner ?? true
-  let stats
-  try {
-    stats = await lstat(policyPath)
-  } catch (error) {
-    if (isMissingFileError(error)) {
-      return { status: 'none' }
-    }
-    return {
-      status: 'invalid',
-      source: 'linux-etc',
-      error: 'Managed policy file could not be inspected.'
-    }
-  }
-  if (!stats.isFile() || stats.isSymbolicLink()) {
-    return {
-      status: 'invalid',
-      source: 'linux-etc',
-      error: 'Managed policy path must be a regular file, not a symlink.'
-    }
-  }
-  if (requireRootOwner && stats.uid !== 0) {
-    return {
-      status: 'invalid',
-      source: 'linux-etc',
-      error: 'Managed policy file must be owned by root.'
-    }
-  }
-  if ((stats.mode & 0o022) !== 0) {
-    return {
-      status: 'invalid',
-      source: 'linux-etc',
-      error: 'Managed policy file must not be group- or world-writable.'
-    }
-  }
-  try {
-    const contents = await readFile(policyPath, 'utf-8')
-    return parseRawManagedPolicy(parseJsonWithoutByteOrderMark(contents), 'linux-etc')
-  } catch {
-    return {
-      status: 'invalid',
-      source: 'linux-etc',
-      error: 'Managed policy file is not valid JSON.'
-    }
-  }
-}
+export { readLinuxManagedPolicyFromPath }
 
 function safeUsername(): string | undefined {
   try {
@@ -315,10 +266,16 @@ export async function loadManagedPolicy(options?: {
     return readMacOsManagedPolicy()
   }
   if (platform === 'win32') {
-    return readWindowsManagedPolicy()
+    const current = await readWindowsManagedPolicy()
+    return current.status === 'none'
+      ? readWindowsManagedPolicy(LEGACY_WINDOWS_MANAGED_POLICY_REG_KEY)
+      : current
   }
   if (platform === 'linux') {
-    return readLinuxManagedPolicyFromPath()
+    const current = await readLinuxManagedPolicyFromPath()
+    return current.status === 'none'
+      ? readLinuxManagedPolicyFromPath(LEGACY_LINUX_MANAGED_POLICY_PATH)
+      : current
   }
   return { status: 'none' }
 }

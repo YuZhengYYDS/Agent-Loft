@@ -772,3 +772,7 @@ export const LEGACY_CHECKPOINT_MESSAGE_PREFIX = 'orca checkpoint ref='
 export const LEGACY_CHECKPOINT_LFS_FILTERS_TRAILER = 'Orca-Checkpoint-Lfs-Filters: '
 /** Parent of the review-head tracking refs (`pull/…`, `merge-requests/…`) and the rebase scratch refs. */
 export const LEGACY_REVIEW_REFS_ROOT = 'refs/orca'
+
+// --- Managed policy (MDM) locations that administrators may still have deployed ---------------------
+export const LEGACY_WINDOWS_MANAGED_POLICY_REG_KEY = 'HKLM\\SOFTWARE\\Policies\\StablyAI\\Orca'
+export const LEGACY_LINUX_MANAGED_POLICY_PATH = '/etc/orca/managed-policy.json'
