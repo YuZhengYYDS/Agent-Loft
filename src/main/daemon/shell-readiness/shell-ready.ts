@@ -36,7 +36,10 @@ function getShellReadyWrapperBaseDir(): string {
   // Isolate content-addressed trees from older daemons that overwrite the legacy shell-ready directory.
   // Temp fallback serves old/test launchers; production supplies AGENT_LOFT_USER_DATA_PATH.
   // Only file sizes are checked, so do not use the shared-temp fallback in production.
-  return join(userDataPath || tmpdir(), userDataPath ? 'shell-wrappers' : 'agent-loft-shell-wrappers')
+  return join(
+    userDataPath || tmpdir(),
+    userDataPath ? 'shell-wrappers' : 'agent-loft-shell-wrappers'
+  )
 }
 
 // Cache the digest per base directory so changing AGENT_LOFT_USER_DATA_PATH selects a fresh root.
@@ -89,9 +92,7 @@ function ensureShellReadyWrappers(): boolean {
 
 export function resolvePtyShellPath(env: Record<string, string>): string {
   if (process.platform === 'win32') {
-    return (
-      (env.AGENT_LOFT_TERMINAL_WINDOWS_SHELL) || 'powershell.exe'
-    )
+    return env.AGENT_LOFT_TERMINAL_WINDOWS_SHELL || 'powershell.exe'
   }
   return env.SHELL || process.env.SHELL || '/bin/zsh'
 }

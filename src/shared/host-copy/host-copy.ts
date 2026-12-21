@@ -8,7 +8,8 @@ import { GOOGLE_HOST_COPY } from './google-host-copy'
  */
 export const HOST_COPY = {
   transcriptUnavailable: 'Transcript unavailable',
-  mcpServerRemoved: 'Agent Loft removed this server. Your next message restarts the chat without it.',
+  mcpServerRemoved:
+    'Agent Loft removed this server. Your next message restarts the chat without it.',
   claudeUnrenderableContent: 'Claude sent content Agent Loft cannot display yet',
   commandNotStarted: 'The command has not started yet.',
   piDialogTooLarge:

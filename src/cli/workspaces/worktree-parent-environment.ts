@@ -141,7 +141,9 @@ function unavailableError(error: unknown, environment: ParentEnvironment): unkno
     `${environment.name} didn't answer, so the parent couldn't be checked. Nothing was changed. (${error.message})`,
     {
       environment: environment.route,
-      nextSteps: [`agent-loft status --environment ${quoteCliCommandArgument(environment.route)} --json`]
+      nextSteps: [
+        `agent-loft status --environment ${quoteCliCommandArgument(environment.route)} --json`
+      ]
     }
   )
 }

@@ -93,8 +93,7 @@ export async function isRemovableLoftSessionFile(
     }
   }
   const fileUserData = record.AGENT_LOFT_USER_DATA_PATH
-  const rawToken =
-    record[AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN_ENV]
+  const rawToken = record[AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN_ENV]
   return (
     typeof fileUserData === 'string' &&
     fileUserData.trim().length > 0 &&

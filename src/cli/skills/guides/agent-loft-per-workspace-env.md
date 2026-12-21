@@ -114,7 +114,7 @@ Provisioning and building often takes 20 to 30 minutes.
   box's logs, terminal history, and orchestration database. Two VMs from one such snapshot emitted
   identical `deviceToken` and `pairedDeviceId`. Snapshot before the runtime has ever run, or delete
   the resolved user-data directory first:
-  `orca_user_data_path="${AGENT_LOFT_USER_DATA_PATH:-${XDG_CONFIG_HOME:-$HOME/.config}/loft}"`.
+  `loft_user_data_path="${AGENT_LOFT_USER_DATA_PATH:-${XDG_CONFIG_HOME:-$HOME/.config}/Agent Loft}"`.
   Resolve symlinks and inspect that path before deleting it: it must be an absolute directory
   dedicated to Agent Loft runtime data, never `/`, the home directory, or an ancestor of home. Refuse
   empty or relative paths. Remove only that verified directory, not an unchecked environment value.
@@ -404,10 +404,10 @@ rejects `--reference`, run `AGENT_LOFT skills get agent-loft-per-workspace-env -
 this guide plus every reference from the same CLI build, so read only the named one. If `--full` is
 rejected too, keep these rules, use the command's `--help`, and do not guess flags.
 
-| Action gate                                                                               | Bundled reference               |
-| ----------------------------------------------------------------------------------------- | ------------------------------- |
-| Writing the base-snapshot, auth, or create script for a snapshot-capable cloud provider   | `references/provider-vercel.md` |
+| Action gate                                                                                     | Bundled reference               |
+| ----------------------------------------------------------------------------------------------- | ------------------------------- |
+| Writing the base-snapshot, auth, or create script for a snapshot-capable cloud provider         | `references/provider-vercel.md` |
 | The recipe connects over SSH instead of starting `agent-loft serve`, including provisioned root | `references/ssh-host.md`        |
-| The environment is a local Docker container reached over SSH                              | `references/docker-ssh.md`      |
-| The user's desktop is Windows and you are scaffolding local-side scripts                  | `references/windows-scripts.md` |
-| A doctor, provision, clone, login, or snapshot step failed                                | `references/failure-modes.md`   |
+| The environment is a local Docker container reached over SSH                                    | `references/docker-ssh.md`      |
+| The user's desktop is Windows and you are scaffolding local-side scripts                        | `references/windows-scripts.md` |
+| A doctor, provision, clone, login, or snapshot step failed                                      | `references/failure-modes.md`   |

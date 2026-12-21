@@ -166,7 +166,7 @@ function assertZshLoginShell(): void {
   }
 }
 
-/** Bundles the stand-in once; `bin/loft` runs it. */
+/** Bundles the stand-in once; `bin/orca` runs it. */
 export async function prepareStandIn(): Promise<{ dir: string; dispose: () => Promise<void> }> {
   assertZshLoginShell()
   const dir = await mkdtemp(join(tmpdir(), 'agent-loft-bot-eval-cli-'))

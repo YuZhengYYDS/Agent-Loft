@@ -28,7 +28,7 @@ export type LinuxBareLoftDispatcherOptions = {
   homePath?: string
   /** Trusted caller override; production requires the complete AppImage runtime identity. */
   appImagePath?: string | null
-  /** Test seam — defaults to $XDG_CACHE_HOME/loft/appimage. */
+  /** Test seam — defaults to $XDG_CACHE_HOME/orca/appimage. */
   appImageCacheRootPath?: string
   /** Test seam — defaults to running the AppImage's own `--appimage-extract`. */
   appImageExtractRunner?: (appImagePath: string, cwd: string) => Promise<void>

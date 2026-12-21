@@ -108,9 +108,13 @@ export function McpServerAgentsGroup({
     const ok = await askFileConsent(
       () =>
         confirm({
-          title: t('settings.mcpServers.fileAgent.title', 'Let Agent Loft edit {{agent}}’s MCP file?', {
-            agent: label
-          }),
+          title: t(
+            'settings.mcpServers.fileAgent.title',
+            'Let Agent Loft edit {{agent}}’s MCP file?',
+            {
+              agent: label
+            }
+          ),
           description: t(
             'settings.mcpServers.fileAgent.line',
             'Agent Loft will keep your MCP servers in {{agent}}’s settings file ({{file}}). Your own entries stay as they are.',

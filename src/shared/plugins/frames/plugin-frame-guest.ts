@@ -96,7 +96,7 @@ export function parsePluginFrameUrl(url: string): PluginFrameUrlTarget | null {
       return null
     }
     // Why decoded checks: `%2F` or `%5C` must not smuggle a separator into one segment.
-    // Why trailing dots and spaces: Windows strips them, so `__loft.` or `app.js ` would name
+    // Why trailing dots and spaces: Windows strips them, so `__orca.` or `app.js ` would name
     // another file than the one checked.
     if (
       segment.length === 0 ||

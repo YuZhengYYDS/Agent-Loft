@@ -76,7 +76,7 @@ describe.skipIf(process.platform === 'win32')('after-install.sh permission harde
     })
     expect(mode(join(root, 'opt/orca/resources')) & 0o022).toBe(0)
     expect(mode(join(root, 'opt/orca/resources/loose-file')) & 0o022).toBe(0)
-    // Case-insensitive: on macOS dev machines the /opt/Loft candidate matches this opt/loft tree first.
+    // Case-insensitive: on macOS dev machines the /opt/Orca candidate matches this opt/orca tree first.
     expect(readlinkSync(join(root, 'usr/bin/orca-ide')).toLowerCase()).toBe(
       join(root, 'opt/orca/resources/bin/orca-ide').toLowerCase()
     )

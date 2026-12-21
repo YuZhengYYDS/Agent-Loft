@@ -14,14 +14,14 @@ protected files keeps working after its old executable is deleted.
 
 So a packaged macOS GUI app starts its daemon from a private copy that the updater never touches:
 
-- Each packaged macOS app ships a signed helper, `Contents/Helpers/Loft Agents.app` (about
+- Each packaged macOS app ships a signed helper, `Contents/Helpers/Orca Agents.app` (about
   124 MiB): the pinned Node from `src/shared/node-runtime/node-runtime-pin.ts` as its main executable, the
   daemon's `out/main` JS and that slice's node-pty.
   `config/scripts/macos/terminal-host-bundle/macos-terminal-host-bundle.cjs`
   builds and signs it in `afterPack`, boots it through one PTY round trip, and fails the build on any
   layout, Info.plist, OS floor, architecture or signature drift.
 - `macos-daemon-bundle.ts` keeps one copy per helper build, named by the helper's CDHash, at
-  `userData/daemon-host/macos/terminal-host-<cdhash>/app.noindex/Loft Agents.app`. The helper
+  `userData/daemon-host/macos/terminal-host-<cdhash>/app.noindex/Orca Agents.app`. The helper
   is read from the bundle the running main process executes from, never the whole app. A present
   copy is reused as is. Otherwise the helper is cloned (APFS clone, regular copy otherwise) into a
   `.staging-<pid>-*` sibling, verified once with

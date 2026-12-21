@@ -4,7 +4,7 @@ import {
 } from '../legacy/orca-persisted-names'
 
 // Electron session partitions since 1.8.0. Each 1.7.x `persist:orca-<rest>` partition became
-// `persist:loft-<rest>`: the startup migration moves `Partitions/loft-<rest>` to `Partitions/loft-<rest>`.
+// `persist:loft-<rest>`: the startup migration moves `Partitions/orca-<rest>` to `Partitions/loft-<rest>`.
 const PERSIST = 'persist:'
 export const LOFT_PARTITION_NAME_PREFIX = 'persist:loft-'
 export const BROWSER_PARTITION = `${LOFT_PARTITION_NAME_PREFIX}browser`

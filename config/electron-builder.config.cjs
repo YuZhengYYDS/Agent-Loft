@@ -1029,7 +1029,7 @@ module.exports = {
   linux: {
     // No document MIME types: registering a handler for a subtype no other app claims (like text/markdown on stock GNOME)
     // makes Agent Loft the double-click default because GLib picks the first registered handler before parent-type defaults (#33916).
-    // The loft:// scheme still registers via `protocols`.
+    // The orca:// scheme still registers via `protocols`.
     // Avoid GNOME Orca’s orca package and /usr/bin/orca names.
     executableName: 'orca-ide',
     // Keep the desktop filename aligned with Electron's Wayland app_id and X11 WM_CLASS (#29171).

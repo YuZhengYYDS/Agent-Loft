@@ -168,7 +168,7 @@ const FRAME_ONLY_ROLES: Record<string, string> = {
   '--font-mono': 'Monospace font stack for code'
 }
 
-/** The `--loft-*` CSS variables panel and editor frames get, with what each paints. */
+/** The `--orca-*` CSS variables panel and editor frames get, with what each paints. */
 export function pluginFrameThemeVariables(): { variable: string; token: string; paints: string }[] {
   return PANEL_DESIGN_TOKEN_ALLOWLIST.map((token) => ({
     variable: `--orca-${token.slice(2)}`,

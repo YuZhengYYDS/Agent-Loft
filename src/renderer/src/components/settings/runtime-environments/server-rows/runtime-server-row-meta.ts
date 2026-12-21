@@ -115,7 +115,10 @@ export function getRuntimeServerProblemLine(
     !isOldLoftdManualUpdate(remoteUpdate)
   ) {
     return {
-      text: t('auto.components.settings.serverList.manualUpdate', 'Update Agent Loft on the server host'),
+      text: t(
+        'auto.components.settings.serverList.manualUpdate',
+        'Update Agent Loft on the server host'
+      ),
       destructive: false
     }
   }

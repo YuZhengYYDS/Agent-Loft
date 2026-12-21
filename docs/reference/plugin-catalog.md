@@ -28,7 +28,7 @@ One installable plugin.
 | `ownerId` | integer | no | 1.4.246 | GitHub's numeric id of the repository owner, recorded the first time the plugin was listed. Names can be renamed or re-registered; this id cannot. Informational: Agent Loft does not read it yet, and older Agent Loft ignores it. Example: `1234567` |
 | `description` | string | no | 1.4.245 | Listing text shown in the catalog. |
 | `categories` | string[] | no | 1.4.245 | Lowercase slugs used to filter the catalog, each listed once. At most 16; extras are ignored. |
-| `releases` | [CatalogRelease](#catalogrelease)[] | yes | 1.4.245 | Installable releases, newest first. Agent Loft installs the first one whose `minimumOrca` it meets, so keep older releases listed when you raise `engines["agent-loft"]`. At most 32. |
+| `releases` | [CatalogRelease](#catalogrelease)[] | yes | 1.4.245 | Installable releases, newest first. Agent Loft installs the first one whose `minimumLoft` it meets (1.7.x catalogs using `minimumOrca` are still accepted on read), so keep older releases listed when you raise `engines["agent-loft"]`. At most 32. |
 
 ## CatalogGitSource
 
@@ -51,7 +51,7 @@ The exact release the catalog vouches for. Agent Loft refuses bytes that differ.
 | `commit` | string | yes | 1.4.245 | Full SHA-1 commit Agent Loft checks out for this release. |
 | `contentHash` | string | yes | 1.4.245 | SHA-256 of the plugin's installed files, as Agent Loft computes it at install. |
 | `execution` | `"data"` \| `"declarative"` \| `"sandboxed-ui"` \| `"trusted-worker"` | yes | 1.4.245 | The manifest's `execution` profile. Example: `"data"` |
-| `minimumOrca` | string | yes | 1.4.245 | The manifest's `engines["agent-loft"]` without `>=`. Older Agent Loft lists the plugin but will not install it. Example: `"1.4.245"` |
+| `minimumLoft` | string | yes | 1.4.245 | The manifest's `engines["agent-loft"]` without `>=` (1.7.x `minimumOrca` is still accepted on read). Older Agent Loft lists the plugin but will not install it. Example: `"1.4.245"` |
 | `types` | (`"interface-language"` \| `"app-theme"` \| `"terminal-theme"` \| `"icon-theme"` \| `"syntax"` \| `"instructions"` \| `"panel"` \| `"editor"` \| `"worker"`)[] | no | 1.4.245 | Optional; Agent Loft derives it from `contributes` and `execution`. When present, every kind of contribution the release carries, matching its manifest exactly. `instructions` needs the `declarative` profile or higher, `panel` and `editor` need `sandboxed-ui`, and `worker` needs `trusted-worker`. Example: `["syntax"]` |
 | `name` | string | no | 1.4.245 | The manifest's `name`, so Agent Loft can suggest the plugin before downloading it. Example: `"Gleam"` |
 | `license` | string | no | 1.4.245 | SPDX license expression. Example: `"MIT"` |
@@ -117,13 +117,13 @@ One thing the release adds to Agent Loft.
 - **What only lists is tolerant.** A catalog never decides what runs (installing re-checks the exact bytes), so Agent Loft keeps whatever it can read: unknown keys are ignored at every level, an entry it cannot read is skipped, an invalid display-only field is dropped, a list over its limit is trimmed, and a repeated `id` keeps the first entry. Validation in CI is where these become errors.
 - **The file is `agent-loft-catalog.json`.** Agent Loft 1.8.0 does not read the `orca-catalog.json` or `orca-marketplace.json` of earlier releases and refuses a catalog that publishes only those.
 - **The file name does not change again.** `catalogVersion` (now 2) rises only for a change older clients cannot ignore; an Agent Loft that sees a higher number refuses the catalog with "update Agent Loft to browse this catalog" rather than misreading it.
-- **Releases are a list, newest first.** Agent Loft offers the first release whose `minimumOrca` it meets, so keep the previous release listed when a new one raises `engines["agent-loft"]`; Agent Loft shows "Needs Agent Loft X" only when none fits.
+- **Releases are a list, newest first.** Agent Loft offers the first release whose `minimumLoft` it meets (1.7.x catalogs using `minimumOrca` are still accepted on read), so keep the previous release listed when a new one raises `engines["agent-loft"]`; Agent Loft shows "Needs Agent Loft X" only when none fits.
 
 ## Publisher names and trust
 
 - **Publisher is the repository owner.** Like a Go module path, a plugin's publisher is where it lives, never what its manifest says: the official and community catalogs set each entry's `id` to `<owner>.<manifest id>` from the GitHub user or organization that owns the repository (`acme` for `github.com/acme/gleam-syntax`), and Agent Loft installs under that `id`. A Git URL install uses the URL's owner and a folder uses `local`. The manifest's `publisher` is deprecated and ignored. Agent Loft does not check the owner for catalogs you add yourself; their `id` is what they say.
 - **Listed names are pinned to GitHub ids.** The community catalog records the numeric owner and repository ids when a plugin is first listed, pauses new versions after a rename or transfer until Stably confirms it, and refuses a repository that was deleted and recreated under the same name. Each listed version is permanent: a moved tag never replaces it.
-- **Reserved names install only from Agent Loft's official catalog.** The publishers `stablyai`, `official`, `anthropic`, `openai`, `github` and any starting `orca` (any case), and ids starting `loft-`, are refused from any other catalog, a Git URL or a local folder. A catalog that lists one is refused whole. `pnpm validate:plugin` rejects these publishers except `stablyai`.
+- **Reserved names install only from Agent Loft's official catalog.** The publishers `stablyai`, `official`, `anthropic`, `openai`, `github` and any starting `orca` (any case), and ids starting `orca-`, are refused from any other catalog, a Git URL or a local folder. A catalog that lists one is refused whole. `pnpm validate:plugin` rejects these publishers except `stablyai`.
 - **Trust comes from the catalog's address.** Agent Loft labels a plugin with where it came from: the Official mark for Agent Loft's catalog, otherwise the catalog's name and the owner in its Git URL (`github.com/acme`, `gitlab.com/acme/tools`), never the manifest's text. Development folders show `Dev · unverified`, Git URL installs `Unverified`.
 - **An install stays with its catalog.** Agent Loft records the catalog each plugin was installed from and updates it only from there. When another catalog lists the same id, the plugin page says so, and switching means removing the plugin and installing it again.
 
@@ -139,7 +139,7 @@ Agent Loft's plugin browser folds related `categories` slugs into one filter and
 Give each plugin its own directory and set `source.path` to it. Agent Loft downloads the pinned commit but installs only that directory, and `contentHash` covers only its files, so a commit that changes a sibling plugin leaves this plugin's hash, and its users, untouched. Moving a plugin to another directory counts as moving repositories: users review the update before it installs.
 
 ```json
-{ "id": "acme.gleam-syntax", "source": { "kind": "git", "url": "https://github.com/acme/loft-plugins.git", "ref": "main", "path": "plugins/gleam-syntax" } }
+{ "id": "acme.gleam-syntax", "source": { "kind": "git", "url": "https://github.com/acme/orca-plugins.git", "ref": "main", "path": "plugins/gleam-syntax" } }
 ```
 
 Run `pnpm validate:plugin plugins/gleam-syntax` in that repository to print the directory's `path` and its release entry. Listing images stay relative to the catalog repository.

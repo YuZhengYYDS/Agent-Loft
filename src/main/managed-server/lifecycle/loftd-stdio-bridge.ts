@@ -37,7 +37,9 @@ export async function resolveLoftdStdioBridge(
   }
   const host = await detectRemoteHostPlatform(conn)
   if (!host) {
-    throw new LoftdHostUnsupportedError('Agent Loft’s server doesn’t support this SSH host’s platform.')
+    throw new LoftdHostUnsupportedError(
+      'Agent Loft’s server doesn’t support this SSH host’s platform.'
+    )
   }
   if (!isWindowsRemoteHost(host)) {
     return { command: loftdPosixStdioBridgeCommand(port), mode: 'raw', wrapCommand: true }

@@ -377,7 +377,7 @@ if (graphErrors.length > 0) {
     )
     process.exitCode = 1
   }
-  // Load the shipped entry and check arguments through their defining owner; PTY lifecycle belongs to smoke:loftd-terminal.
+  // Load the shipped entry and check arguments through their defining owner; PTY lifecycle belongs to smoke:orcad-terminal.
   // Assert exit code because minified exception text includes unrelated bundle strings.
   const daemonSmoke = spawnSync(
     process.execPath,

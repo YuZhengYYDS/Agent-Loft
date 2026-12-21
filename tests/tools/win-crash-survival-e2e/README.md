@@ -70,7 +70,7 @@ a CLI usage error).
 ```powershell
 pnpm win-crash-survival-e2e --expect survival
 # or explicitly point at an installed exe:
-node tests/tools/win-crash-survival-e2e/run.mjs --expect survival --exe-path "C:\Users\<you>\AppData\Local\Programs\loft\Orca.exe"
+node tests/tools/win-crash-survival-e2e/run.mjs --expect survival --exe-path "C:\Users\<you>\AppData\Local\Programs\orca\Orca.exe"
 ```
 
 ### Flags
@@ -78,7 +78,7 @@ node tests/tools/win-crash-survival-e2e/run.mjs --expect survival --exe-path "C:
 | Flag                 | Meaning                                                                                        |
 | -------------------- | ---------------------------------------------------------------------------------------------- |
 | `--expect <profile>` | Assertion profile (required): `survival` or `orphaned` (see below)                             |
-| `--exe-path <path>`  | Installed `Orca.exe` to drive (default: per-user install under `%LOCALAPPDATA%\Programs\Loft`) |
+| `--exe-path <path>`  | Installed `Orca.exe` to drive (default: per-user install under `%LOCALAPPDATA%\Programs\Orca`) |
 | `--soak-seconds <n>` | Post-crash observation window before relaunch (default `8`)                                    |
 | `--keep-profile`     | Skip temp-profile cleanup (debugging)                                                          |
 

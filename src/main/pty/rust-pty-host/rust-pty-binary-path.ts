@@ -49,7 +49,7 @@ export function rustPtyHostCandidates(
 
   const normalizedExecDir = execDir.replaceAll('\\', '/')
   const normalizedModuleDir = layout.moduleDir.replaceAll('\\', '/')
-  // Never probe relative to /tmp (e.g. AppImage /tmp/.mount_*/loft -> /tmp/Resources/...).
+  // Never probe relative to /tmp (e.g. AppImage /tmp/.mount_*/orca -> /tmp/Resources/...).
   const macHelperBundleCandidates =
     process.platform === 'darwin' && normalizedExecDir.endsWith('/Contents/MacOS')
       ? [resolve(execDir, '../Resources/daemon/bin', binName)]

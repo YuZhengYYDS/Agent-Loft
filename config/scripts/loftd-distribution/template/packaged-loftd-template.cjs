@@ -110,7 +110,7 @@ function resealLoftdTemplateManifest(templateDir, signedPaths) {
     if (target?.files && Object.hasOwn(target.files, filename)) {
       const newDigest = digest()
       target.files[filename] = newDigest
-      // Signing mutates `loftd` / `loftd.exe` bytes, so refresh `.build-hash` to match the signed binary.
+      // Signing mutates `orcad` / `orcad.exe` bytes, so refresh `.build-hash` to match the signed binary.
       if (
         (filename === 'orcad' || filename === 'orcad.exe') &&
         Object.hasOwn(target.files, '.build-hash')

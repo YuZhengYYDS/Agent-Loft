@@ -1,9 +1,9 @@
 // Packaged-Windows D7: a terminal the installed desktop app opened (its daemon forked from the
-// relocated %LOCALAPPDATA%\Loft\daemon-host) survives `orca serve` taking the same profile on
+// relocated %LOCALAPPDATA%\Orca\daemon-host) survives `orca serve` taking the same profile on
 // loftd, and the desktop reattaches it afterwards. Also proves the desktop still writes its
 // settings once loftd has applied its data-root ACL. Windows-only; run on a disposable runner.
 //
-//   node tests/tools/win-update-e2e/serve-switch.mjs --installer dist/loft-windows-setup.exe \
+//   node tests/tools/win-update-e2e/serve-switch.mjs --installer dist/orca-windows-setup.exe \
 //     --template out/loftd-template
 
 import { execFileSync, spawn } from 'node:child_process'

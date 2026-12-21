@@ -39,7 +39,7 @@ to the repository owner; `validate:plugin` warns about it either way. An install
 1.4.246 keeps its key, approvals and data. A local or development folder that still declares
 `publisher` keeps using it until you remove it.
 
-When copying the Gleam example, also drop its `stablyai` publisher and `loft-` id prefix: both are
+When copying the Gleam example, also drop its `stablyai` publisher and `orca-` id prefix: both are
 reserved for Agent Loft's own plugins, as are owners named `official`, `anthropic`, `openai`, `github`
 or starting with `orca`.
 
@@ -52,7 +52,7 @@ asked to approve:
 - `sandboxed-ui`: panels and custom editors, in a sandboxed frame that talks to Agent Loft only
   through `window.loft` (see [Frames](#frames-windoworca)) and can call only the host methods
   whose surfaces list `panel` or `editor`.
-  Agent Loft's colors reach frame CSS as `--loft-background`, `--loft-foreground`, `--loft-primary`
+  Agent Loft's colors reach frame CSS as `--orca-background`, `--orca-foreground`, `--orca-primary`
   and the rest of its [frame variables](plugin-theme-tokens.md#frame-css-variables), so they never
   collide with a frame's own variables.
 - `trusted-worker`: `main` runs in a separate Node process and can call every host method its
@@ -427,7 +427,7 @@ hosts): a larger file shows "too large to open", and a larger edit is rejected w
 Past 16 MiB the tab notes that the file may take a moment. Agent Loft saves on its own save shortcut pressed
 inside the frame, never on a call alone.
 
-Theme changes do not reload the frame: the shell updates the `--loft-*` variables and the
+Theme changes do not reload the frame: the shell updates the `--orca-*` variables and the
 `light`/`dark` class on `<html>` in place and emits `theme`. Restyle from the variables, or
 listen with `loft.on('theme', …)`, to follow it.
 
@@ -715,7 +715,7 @@ invalid (`plugin_invalid`), and `3` approval is needed.
 2. Commit the new `version` in `agent-loft-plugin.json`, then tag that commit and push the tag:
    `git tag -a v1.2.0 -m v1.2.0 && git push origin v1.2.0`.
 3. Add the `loft-plugin` topic to the repository: `gh repo edit <owner>/<repo> --add-topic loft-plugin`.
-4. Check its listing at `https://loft.dev/plugins/<owner>/<repo>`.
+4. Check its listing at `https://orca.dev/plugins/<owner>/<repo>`.
 
 ## 5. Publish to a catalog
 

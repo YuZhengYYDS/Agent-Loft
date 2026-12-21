@@ -95,7 +95,8 @@ export async function saveOpenAiSpeechApiKey(apiKey: string): Promise<void> {
       return
     }
 
-    if (process.platform === 'darwin') throw new Error('secrets_unavailable: refusing plaintext storage')
+    if (process.platform === 'darwin')
+      throw new Error('secrets_unavailable: refusing plaintext storage')
     console.warn('[speech] secret encryption unavailable — storing OpenAI speech key in plaintext')
     await stageCredentialFile(getOpenAiKeyPath(), trimmed)
     cachedOpenAiSpeechApiKey = trimmed

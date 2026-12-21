@@ -45,7 +45,7 @@ export type RelocatedDaemonHost = {
 
 const HOST_SUBDIR = 'daemon-host'
 // Keep runtimes out of roaming storage; match the NSIS uninstall root in config/nsis/orca-installer-hooks.nsh.
-// %LOCALAPPDATA%\Loft belongs to an upstream Orca install; Windows builds already used this folder (patch 81).
+// %LOCALAPPDATA%\Orca belongs to an upstream Orca install; Windows builds already used this folder (patch 81).
 const LOCAL_HOST_ROOT_NAME = LOFT_WINDOWS_LOCAL_APP_DATA_FOLDER
 
 // Match getDaemonEntryPath() so relocation copies the same entry the install runtime would fork.

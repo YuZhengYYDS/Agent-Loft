@@ -71,7 +71,10 @@ export function automationWontFire<B extends ListedBot>(
           'automations.webhooksOffScheduled',
           'Cloud webhooks and event relays are disabled in local Agent Loft.'
         )
-      : translate('automations.webhooksOff', 'Cloud webhooks and event relays are disabled in local Agent Loft.')
+      : translate(
+          'automations.webhooksOff',
+          'Cloud webhooks and event relays are disabled in local Agent Loft.'
+        )
     return { bot, label, needsConnector: false }
   }
   const connectors = new Intl.ListFormat(getIntlLocale(), { type: 'disjunction' }).format(names)

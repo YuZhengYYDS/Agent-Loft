@@ -101,7 +101,7 @@
           }
         },
         "releases": {
-          "description": "Installable releases, newest first. Agent Loft installs the first one whose `minimumOrca` it meets, so keep older releases listed when you raise `engines[\"agent-loft\"]`. At most 32.",
+          "description": "Installable releases, newest first. Agent Loft installs the first one whose `minimumLoft` it meets (1.7.x catalogs using `minimumOrca` are still accepted on read), so keep older releases listed when you raise `engines[\"agent-loft\"]`. At most 32.",
           "x-orca-since": "1.4.245",
           "minItems": 1,
           "maxItems": 32,
@@ -204,10 +204,10 @@
             "data"
           ]
         },
-        "minimumOrca": {
+        "minimumLoft": {
           "type": "string",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
-          "description": "The manifest's `engines[\"agent-loft\"]` without `>=`. Older Agent Loft lists the plugin but will not install it.",
+          "description": "The manifest's `engines[\"agent-loft\"]` without `>=` (1.7.x `minimumOrca` is still accepted on read). Older Agent Loft lists the plugin but will not install it.",
           "x-orca-since": "1.4.245",
           "examples": [
             "1.4.245"
@@ -396,7 +396,7 @@
         "commit",
         "contentHash",
         "execution",
-        "minimumOrca"
+        "minimumLoft"
       ],
       "description": "The exact release the catalog vouches for. Agent Loft refuses bytes that differ."
     },

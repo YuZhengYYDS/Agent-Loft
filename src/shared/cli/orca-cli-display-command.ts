@@ -24,7 +24,8 @@ export function loftCliDisplayToolInput(
   toolName: string | null | undefined,
   input: string
 ): string {
-  return (input.includes(LOFT_CLI_SHELL_LAUNCHER) || input.includes(LEGACY_CLI_SHELL_LAUNCHER)) && isCommandToolName(toolName ?? '')
+  return (input.includes(LOFT_CLI_SHELL_LAUNCHER) || input.includes(LEGACY_CLI_SHELL_LAUNCHER)) &&
+    isCommandToolName(toolName ?? '')
     ? input.replace(LAUNCHER_AT_RUN_POSITION, plainLauncher)
     : input
 }

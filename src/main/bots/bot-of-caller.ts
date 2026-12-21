@@ -30,7 +30,8 @@ export function botOfCaller(
 }
 
 /** A token that names no bot now: its bot was deleted, or Agent Loft restarted since its run started. */
-export const BOT_TOKEN_ENDED = 'This bot run’s Agent Loft token has ended. Start a new chat with the bot.'
+export const BOT_TOKEN_ENDED =
+  'This bot run’s Agent Loft token has ended. Start a new chat with the bot.'
 
 export type BotTokenCaller = { kind: 'owner' } | { kind: 'bot'; bot: Bot } | { kind: 'ended' }
 

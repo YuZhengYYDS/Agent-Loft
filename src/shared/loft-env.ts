@@ -8,7 +8,7 @@ import {
   LEGACY_WINDOWS_PACKAGED_CLI_LAUNCHER_ENV
 } from './legacy/orca-persisted-names'
 
-// Until the collaborator rebuilds loft-agent-hook.exe and the CLI launcher (#49's Windows checklist).
+// Until the collaborator rebuilds orca-agent-hook.exe and the CLI launcher (#49's Windows checklist).
 const LEGACY_WINDOWS_BOTH_ENV_NAMES: Readonly<Record<string, string>> = {
   ...LEGACY_WINDOWS_HOOK_ENV_NAMES,
   ...LEGACY_WINDOWS_HELPER_ENV_NAMES,

@@ -114,7 +114,7 @@ export function AutomationBotTargetFields({
                     )
                   : t(
                       'automations.botTarget.resultsToThreadUnsupported',
-                      "Cloud webhooks and event relays are disabled in local Agent Loft."
+                      'Cloud webhooks and event relays are disabled in local Agent Loft.'
                     )}
             </SelectItem>
             {/* A channel post goes through the bot's Slack app, so it needs one. */}

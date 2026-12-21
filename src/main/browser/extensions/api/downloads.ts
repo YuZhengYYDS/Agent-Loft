@@ -216,7 +216,9 @@ async function download(
   const saveAs = options.saveAs === true
   // Why only without saveAs: the save dialog asks before replacing a file itself.
   if (!saveAs && options.conflictAction !== undefined && options.conflictAction !== 'uniquify') {
-    throw new BrowserExtensionApiError('Agent Loft saves downloads only with conflictAction "uniquify"')
+    throw new BrowserExtensionApiError(
+      'Agent Loft saves downloads only with conflictAction "uniquify"'
+    )
   }
   const filename = requestedFilename(options.filename)
   const url = resolveDownloadUrl(caller, options.url)

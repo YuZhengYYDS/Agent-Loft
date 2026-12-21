@@ -75,7 +75,10 @@ export function computerUseErrorRecoveryData(
         'Use a semantic alternative such as `set-value` or `click`, or install the missing desktop dependency if the error names one.'
       )
     case 'permission_denied':
-      if (message?.includes('computer-use agent peer') || message?.includes('computer-use agent token')) {
+      if (
+        message?.includes('computer-use agent peer') ||
+        message?.includes('computer-use agent token')
+      ) {
         return recoverWith(
           'Stop. Agent authentication failed. Check that the running app and sidecar belong to the same signed installation. Do not reset privacy grants.'
         )

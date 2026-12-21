@@ -22,7 +22,7 @@ export function resolveProviderExecPath(platform: NodeJS.Platform = process.plat
   return loftdSlotProviderExecPath(app.getAppPath())
 }
 
-/** A server slot: 1.8.0 names it agent-loft-provider-exec; a 1.7.x slot (takeover, rollback) keeps loft-. */
+/** A server slot: 1.8.0 names it agent-loft-provider-exec; a 1.7.x slot (takeover, rollback) keeps orca-. */
 export function loftdSlotProviderExecPath(slotDir: string): string {
   const paths = LOFTD_SLOT_BINARY_CANDIDATES.providerExec.map((name) =>
     join(slotDir, ...name.split('/'))

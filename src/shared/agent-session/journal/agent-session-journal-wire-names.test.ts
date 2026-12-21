@@ -6,7 +6,7 @@ import {
 } from '../../remote-runtime/protocol/loft-wire-names'
 import { LOFT_WIRE_NAMES_RUNTIME_CAPABILITY } from '../../remote-runtime/protocol/loftd-runtime-capabilities'
 
-// Hardcoded 1.7.x spellings: a 1.7.x host names Agent Loft's items `loft:<id>` and its frames `orca`.
+// Hardcoded 1.7.x spellings: a 1.7.x host names Agent Loft's items `orca:<id>` and its frames `orca`.
 const legacyPage = {
   items: [
     {

@@ -23,7 +23,7 @@ export function getInstalledBunAotRuntimePath(): string | null {
 }
 
 /**
- * Resolves the compiled multi-dispatch `loft-runtime` Bun AOT binary for Desktop helper processes
+ * Resolves the compiled multi-dispatch `orca-runtime` Bun AOT binary for Desktop helper processes
  * (`daemon-entry`, `daemon-relay-entry`, `session-scanner-service-entry`, `computer-sidecar`,
  * `backend-entry`). Respects `AGENT_LOFT_DISABLE_BUN_AOT_RUNTIME=1` as an instant kill-switch.
  */

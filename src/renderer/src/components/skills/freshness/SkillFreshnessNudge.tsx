@@ -119,7 +119,10 @@ export function SkillFreshnessNudge(): null {
         : translate(
             'auto.components.skills.SkillFreshnessNudge.title',
             '{{count}} installed Agent Loft skills are out of date',
-            { count: names.size, defaultValue_one: '{{count}} installed Agent Loft skill is out of date' }
+            {
+              count: names.size,
+              defaultValue_one: '{{count}} installed Agent Loft skill is out of date'
+            }
           ),
       {
         description: translate(

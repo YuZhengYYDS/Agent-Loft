@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Compile the shared Desktop multi-dispatch `loft-runtime` Bun AOT binary covering:
+// Compile the shared Desktop multi-dispatch `orca-runtime` Bun AOT binary covering:
 // - `orca` CLI (default mode + `--loft-internal-child cli`)
 // - `daemon-entry` & `daemon-relay-entry`
 // - `session-scanner-service-entry`

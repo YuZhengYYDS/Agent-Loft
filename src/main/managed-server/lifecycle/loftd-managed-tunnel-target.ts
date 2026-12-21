@@ -61,7 +61,10 @@ async function wakeStoppedManagedLoftdForTunnel(input: LoftdTunnelPortInput): Pr
     )
   } catch (error) {
     // Failed wake does not settle identity; reread and validate the resulting forward.
-    console.warn('[ssh] Could not start the managed Agent Loft server behind a foreign answer:', error)
+    console.warn(
+      '[ssh] Could not start the managed Agent Loft server behind a foreign answer:',
+      error
+    )
     return
   }
   // The crash-loop reason beats the foreign-port mismatch the reread would report.

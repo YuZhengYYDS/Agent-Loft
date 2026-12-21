@@ -35,7 +35,7 @@ Exit codes: `0` ok, `1` error, `2` `plugin_invalid`, `3` `approval_required` or 
 ## Make and load a plugin
 
 1. `plugin create` into a new folder. Leave out `--publisher`: Agent Loft names the publisher `local`
-   for a folder; an `loft-` id prefix is reserved. `components` is a TSX
+   for a folder; an `orca-` id prefix is reserved. `components` is a TSX
    panel with no build step; `.ts`/`.tsx` files load as written, importing only `agent-loft` and
    relative files. `plugin types <dir>` (also run by `plugin dev load`) writes the typings to
    `.agent-loft/types/`, which the plugin's `tsconfig.json` extends.

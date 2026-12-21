@@ -23,7 +23,7 @@ export function isNativeChatPastedImagePath(path: string): boolean {
   return PASTED_IMAGE_NAME.test(getRuntimePathBasename(path))
 }
 
-/** True for a long text paste Agent Loft saved as a file (`loft-paste-<ts>-<uuid>.txt`). */
+/** True for a long text paste Agent Loft saved as a file (`orca-paste-<ts>-<uuid>.txt`). */
 export function isNativeChatPastedTextPath(path: string): boolean {
   const base = path.split(/[\\/]/).findLast(Boolean) ?? path
   return /^orca-paste-.+\.txt$/i.test(base)

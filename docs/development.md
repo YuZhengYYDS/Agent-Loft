@@ -34,8 +34,8 @@ Re-run `pnpm -C mobile install --frozen-lockfile` whenever `mobile/pnpm-lock.yam
 
 `pnpm dev` in a linked Git worktree uses its own profile, renderer port (from 15200), and CDP port (from 9333), so worktrees run side by side. The main checkout uses the shared `orca-dev` profile. The chosen profile and ports are printed on an `AGENT_LOFT_DEV_INSTANCE` line and written to `out/dev-instance.json`.
 
-| Option                                                                  | Effect                                                     |
-| ----------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Option                                                                        | Effect                                                     |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | `pnpm dev --shared-profile` or `AGENT_LOFT_DEV_PROFILE=shared`                | Use the shared `orca-dev` profile                          |
 | `pnpm dev --worktree-profile` or `AGENT_LOFT_DEV_PROFILE=worktree`            | Use a per-worktree profile, including in the main checkout |
 | `AGENT_LOFT_DEV_USER_DATA_PATH=<dir>`                                         | Use an explicit profile directory                          |

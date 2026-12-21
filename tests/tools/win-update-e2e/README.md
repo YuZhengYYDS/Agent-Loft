@@ -43,7 +43,7 @@ Or directly: `node tests/tools/win-update-e2e/run.mjs --from ... --to ... --expe
 
 | Flag                                          | Meaning                                                     |
 | --------------------------------------------- | ----------------------------------------------------------- |
-| `--from <path>` / `--to <path>`               | Local `loft-windows-setup.exe` for base (N) / update (N+1)  |
+| `--from <path>` / `--to <path>`               | Local `orca-windows-setup.exe` for base (N) / update (N+1)  |
 | `--from-release <tag>` / `--to-release <tag>` | Download the setup asset from a GitHub release tag via `gh` |
 | `--expect cold-restore \| survival`           | Assertion profile (required)                                |
 | `--install-dir <path>`                        | Isolated-install mode (see below) — install into `<path>`   |
@@ -89,7 +89,7 @@ Uninstall behavior at teardown follows ownership:
 ## Isolated install mode
 
 On a clean CI/VM the harness installs into the default per-user location
-(`%LOCALAPPDATA%\Programs\Loft`). **Isolated mode** (`--install-dir <path>`)
+(`%LOCALAPPDATA%\Programs\Orca`). **Isolated mode** (`--install-dir <path>`)
 installs into a separate directory instead.
 
 **It does not protect a real install.** Before installing to `/D`, the oneClick
@@ -203,7 +203,7 @@ powershell -File tests/tools/win-update-e2e/window-enum.ps1
 | `cli-args.mjs`                 | Argument parsing / validation                                                 |
 | `preflight.mjs`                | win32/elevation checks, pre-existing-app refusal, baseline snapshot           |
 | `installer-steps.mjs`          | Silent install/update/uninstall, exe discovery, gh download                   |
-| `registry-shortcut-backup.mjs` | Isolated mode: snapshot/restore the shared HKCU keys + Agent Loft shortcuts         |
+| `registry-shortcut-backup.mjs` | Isolated mode: snapshot/restore the shared HKCU keys + Agent Loft shortcuts   |
 | `app-driver.mjs`               | Playwright Electron launch + terminal driving (production-safe DOM selectors) |
 | `interactivity-probes.mjs`     | Sentinel-file echo / heartbeat / Ctrl+C probes                                |
 | `daemon-processes.mjs`         | Daemon PID discovery (command-line marker + pid file), scoped                 |

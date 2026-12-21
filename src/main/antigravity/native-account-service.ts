@@ -195,7 +195,10 @@ export class AntigravityAccountService {
       )
     }
     return this.serialize(
-      () => (guard ? commit.runBriefKeychainSelection(this.logins, runCommit) : manualAccountAction(runCommit)),
+      () =>
+        guard
+          ? commit.runBriefKeychainSelection(this.logins, runCommit)
+          : manualAccountAction(runCommit),
       !guard || process.platform === 'darwin'
     )
   }

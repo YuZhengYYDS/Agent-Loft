@@ -35,7 +35,9 @@ export const publishHermesSessionToolEnv: PublishSharedToolProcessSessionEnv = a
   agentVersion
 }) => {
   if (!new RegExp(`^${HERMES_SESSION_ID_PATTERN}$`).test(providerSessionId)) {
-    throw new Error('Hermes named its session with characters Agent Loft does not write to a file name')
+    throw new Error(
+      'Hermes named its session with characters Agent Loft does not write to a file name'
+    )
   }
   const home = await chatProfileHome(env)
   // Without Agent Loft's plugin loaded in this profile nothing reads the file; its tools keep no identity.

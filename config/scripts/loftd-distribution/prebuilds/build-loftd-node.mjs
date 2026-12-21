@@ -50,7 +50,7 @@ async function placeRuntime(outputDir, target) {
   return destination
 }
 
-/** A missing host slot is built here, so `pnpm build:loftd` needs no separate prebuild step. */
+/** A missing host slot is built here, so `pnpm build:orcad` needs no separate prebuild step. */
 function ensurePrebuildSlot(target, isCurrent) {
   if (findSlotProblems(readManifest(ORCAD_PREBUILDS_DIR), ORCAD_PREBUILDS_DIR, [target]).length) {
     if (!isCurrent) {

@@ -71,12 +71,17 @@ export function useHelpMenuController(
       return
     }
     setIsRestartingLoft(true)
-    toast.info(t('auto.components.sidebar.SidebarSettingsHelpMenu.5161eef55d', 'Restarting Agent Loft…'))
+    toast.info(
+      t('auto.components.sidebar.SidebarSettingsHelpMenu.5161eef55d', 'Restarting Agent Loft…')
+    )
     void window.api.app.restart().catch((error) => {
       if (mountedRef.current) {
         setIsRestartingLoft(false)
         toast.error(
-          t('auto.components.sidebar.SidebarSettingsHelpMenu.4e8f5710d3', "Couldn't restart Agent Loft."),
+          t(
+            'auto.components.sidebar.SidebarSettingsHelpMenu.4e8f5710d3',
+            "Couldn't restart Agent Loft."
+          ),
           { description: readIpcErrorDetail(error) }
         )
       }

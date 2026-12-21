@@ -26,7 +26,7 @@ export type LoftInstallIdentityInput = {
 
 // Every channel (stable, RC, dev builds) ships this bundle id; see config/electron-builder.config.cjs.
 const UPSTREAM_ORCA_BUNDLE_ID = 'com.stablyai.orca'
-// Cask tokens from Casks/loft.rb and Casks/loft@rc.rb.
+// Cask tokens from Casks/orca.rb and Casks/orca@rc.rb.
 const LOFT_CASKS = ['orca', 'loft@rc']
 const CASKROOMS = ['/opt/homebrew/Caskroom', '/usr/local/Caskroom']
 const LINUX_PACKAGE_NAME = 'orca-ide'

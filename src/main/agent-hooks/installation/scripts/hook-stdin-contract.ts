@@ -194,7 +194,7 @@ export function buildPosixHookSpoolLines(
 }
 
 /** `.cmd` hook prologue until 1.9.0: a 1.7.x pane's name fills an unset AGENT_LOFT_* one, which the
- *  upstream loft-agent-hook.exe then reads under the old name. */
+ *  upstream orca-agent-hook.exe then reads under the old name. */
 export function buildWindowsHookSetlocalLines(): string[] {
   const names = Object.entries(LEGACY_WINDOWS_HOOK_ENV_NAMES)
   return [

@@ -47,7 +47,7 @@ export async function prepareLoftdCliLauncher(): Promise<void> {
   )
   await mkdir(binDir, { recursive: true })
   // Older clients type the Linux desktop `orca-ide claude-teams` into server terminals.
-  // Keep the host's canonical /loft path for older peers and Linux rename detection.
+  // Keep the host's canonical /orca path for older peers and Linux rename detection.
   const names =
     process.platform === 'linux' ? ['orca', 'orca-ide', 'agent-loft'] : ['orca', 'agent-loft']
   for (const name of names) {

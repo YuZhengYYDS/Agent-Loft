@@ -18,7 +18,7 @@ Every plugin frame on desktop is an Electron `<webview>`:
 - **Origin**: `agent-loft-plugin-frame://<key>/<path>`, a privileged scheme (`standard`, `secure`,
   `supportFetchAPI`, `stream`) handled on that partition's session. Paths resolve inside the plugin root with
   the same containment and content-integrity checks as `readPanelEntry`; anything else is 404.
-  `agent-loft-plugin-frame://<key>/__loft/*` is reserved for files Agent Loft ships.
+  `agent-loft-plugin-frame://<key>/__orca/*` is reserved for files Agent Loft ships.
 - **CSP** (response header on every HTML document):
   `default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline';
   img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' data: blob:;
@@ -44,7 +44,7 @@ Every plugin frame on desktop is an Electron `<webview>`:
     HID, serial, USB and Bluetooth choosers are cancelled.
   - `will-download` is cancelled; `setWindowOpenHandler` denies; navigation away from the plugin origin is
     cancelled.
-- **Admission**: `will-attach-webview` only admits an `loft-plugin-` partition whose `src` origin matches its
+- **Admission**: `will-attach-webview` only admits a `loft-plugin-` partition whose `src` origin matches its
   key, whose plugin is installed, enabled and consented, and whose session main has already configured
   (main configures it, proxy included, before `readPanelEntry` returns the guest URL). It force-sets the
   guest preload, `sandbox`, `contextIsolation`, `nodeIntegration: false`, `webSecurity`, no popups, and
@@ -61,7 +61,7 @@ Every plugin frame on desktop is an Electron `<webview>`:
   renderer uses `webview.send` and the `ipc-message` event. Envelope validation, budgets, sessions and
   capability gating are unchanged. A custom editor's declared `entry` gets the editor API; every other
   document gets the panel API.
-- **Theme**: main bakes the host's current `--loft-*` tokens and `light`/`dark` class into every document it
+- **Theme**: main bakes the host's current `--orca-*` tokens and `light`/`dark` class into every document it
   serves (the renderer sends its theme with each entry read), so the first paint and boot-time token reads
   match; `hello` and the `theme` event keep it current without a reload.
 - **Reloads**: the guest URL carries `rev=`: the installed content hash, or for a dev folder a per-run

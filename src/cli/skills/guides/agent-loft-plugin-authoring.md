@@ -100,7 +100,7 @@ fingerprint Agent Loft did not give you. New capabilities or changed commands pr
 ## Gotchas
 
 - `engines["agent-loft"]` must cover the newest `Since` you use (`references/manifest.md`); components,
-  build-less entries and leaving out `publisher` need `>=1.4.246`. Ids starting `loft-` are reserved.
+  build-less entries and leaving out `publisher` need `>=1.4.246`. Ids starting `orca-` are reserved.
 - `plugin validate` also checks each literal `loft.host.call('name')`: an unknown or proposed
   method fails (warns when the plugin feature-detects with `loft.host.has`); one newer than `engines["agent-loft"]` or
   wrong for the surface warns. The plugin directory runs it on the latest Agent Loft release.

@@ -108,5 +108,8 @@ export async function verifyWslLoftdIdentity(
     ? verifyLoftdPairingIdentity(pairedRuntimeConnectionFromOffer(offer), {
         runtimeId: readiness.runtimeId || null
       })
-    : { verdict: 'foreign', detail: 'The Agent Loft server in WSL published an invalid pairing offer.' }
+    : {
+        verdict: 'foreign',
+        detail: 'The Agent Loft server in WSL published an invalid pairing offer.'
+      }
 }

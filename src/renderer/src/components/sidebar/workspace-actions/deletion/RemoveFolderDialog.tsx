@@ -103,7 +103,8 @@ const RemoveFolderDialog = React.memo(function RemoveFolderDialog() {
           '{{count}} workspaces in this project will also be removed from Agent Loft.',
           {
             count: linkedWorkspaceCount,
-            defaultValue_one: '{{count}} workspace in this project will also be removed from Agent Loft.'
+            defaultValue_one:
+              '{{count}} workspace in this project will also be removed from Agent Loft.'
           }
         )
 

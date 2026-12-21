@@ -141,7 +141,9 @@ export function createPluginViewDesktop(deps: PluginViewDesktopDeps): PluginView
   const requireContents = (): WebContents => {
     const contents = deps.rendererContents()
     if (!contents || contents.isDestroyed()) {
-      throw new Error('Agent Loft has no open window to show the plugin in; open one, then try again.')
+      throw new Error(
+        'Agent Loft has no open window to show the plugin in; open one, then try again.'
+      )
     }
     return contents
   }

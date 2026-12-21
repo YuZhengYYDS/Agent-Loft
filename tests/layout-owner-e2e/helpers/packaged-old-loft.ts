@@ -190,7 +190,7 @@ export async function launchPackagedPairedClient(args: {
   }
 }
 
-/** The packaged build's bundled CLI entry, run the way its `bin/loft` launcher runs it. */
+/** The packaged build's bundled CLI entry, run the way its `bin/orca` launcher runs it. */
 function packagedCliEntry(executablePath: string): string {
   const resources =
     process.platform === 'darwin'

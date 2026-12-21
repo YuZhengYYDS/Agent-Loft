@@ -45,7 +45,7 @@ import { ensurePinnedNodeExecutable, preparePinnedNodeDir } from './pinned-node-
 
 const require = createRequire(import.meta.url)
 const ROOT = join(import.meta.dirname, '../../..', '..')
-// Why outside out/loftd: build:loftd wipes that directory and copies its target's slot from here.
+// Why outside out/orcad: build:orcad wipes that directory and copies its target's slot from here.
 export const ORCAD_PREBUILDS_DIR = join(ROOT, 'out', 'orcad-prebuilds')
 const PREBUILDS_DIR = ORCAD_PREBUILDS_DIR
 const WORK_DIR = join(ROOT, 'out', 'loftd-prebuild-work')

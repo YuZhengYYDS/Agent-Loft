@@ -8,7 +8,7 @@ import { runCommandSync } from './powershell-runner.mjs'
 
 const DAEMON_ENTRY_MARKERS = ['daemon-entry.js', 'orca-terminal-host']
 
-/** Default packaged userData root on Windows: %APPDATA%\Loft. */
+/** Default packaged userData root on Windows: %APPDATA%\Orca. */
 export function defaultUserDataDir() {
   const appData =
     process.env.APPDATA ?? path.join(process.env.USERPROFILE ?? '', 'AppData', 'Roaming')

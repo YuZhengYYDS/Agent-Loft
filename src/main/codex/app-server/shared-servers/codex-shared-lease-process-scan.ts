@@ -88,7 +88,7 @@ function parseStat(stat: string): LinuxProcess {
   }
 }
 
-// Linux keeps 15 characters of a process name: `agent-loft-prov` (1.8.0 slots, macOS) or `loft-provider-e`.
+// Linux keeps 15 characters of a process name: `agent-loft-prov` (1.8.0 slots, macOS) or `orca-provider-e`.
 const LAUNCHER_NAMES = [...PROVIDER_OWNER_EXECUTABLES].map((name) => name.slice(0, 15))
 const isLauncherName = (name: string | undefined): boolean =>
   LAUNCHER_NAMES.some((launcher) => (name ?? '').startsWith(launcher))

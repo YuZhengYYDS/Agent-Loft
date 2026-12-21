@@ -3,7 +3,7 @@
 // can be measured from the phone's vantage without building and instrumenting the mobile app.
 //
 //   pair:       node relay-phone-connect-bench.mjs pair [state.json] [--pairing-url-file=<path>]
-//               Reads the loft://pair link from stdin, or from a 0600 file, so the live invite
+//               Reads the orca://pair link from stdin, or from a 0600 file, so the live invite
 //               token never lands in shell history or the process argument list. Dials the invite,
 //               runs E2EE, pairing.provisionRelay + pairing.getEndpoints, and persists the resume
 //               credential bundle to state.json (mode 0600, never commit it).

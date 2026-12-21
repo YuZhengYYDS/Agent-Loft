@@ -55,7 +55,7 @@ export function writeEndpointFile(
       return false
     }
   }
-  // Until 1.9.0: status plugins loaded by 1.7.x and loft-agent-hook.exe parse only the old keys.
+  // Until 1.9.0: status plugins loaded by 1.7.x and orca-agent-hook.exe parse only the old keys.
   const legacyValues = valuesToWrite.flatMap(([key, value]): [string, string][] =>
     LEGACY_PANE_ENV_NAMES[key] ? [[LEGACY_PANE_ENV_NAMES[key], value]] : []
   )
