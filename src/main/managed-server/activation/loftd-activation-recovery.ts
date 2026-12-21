@@ -137,7 +137,7 @@ async function reconcileLoftdCrossing(
       return {
         outcome: 'refused',
         verdict: 'unverifiable',
-        code: 'orcad_recovery_host_crossing_lost',
+        code: 'loftd_recovery_host_crossing_lost',
         reason:
           'An interrupted move off the Agent Loft 1.7 install found its old record ' +
           `${old.state === 'absent' ? 'missing' : `unreadable (${old.reason})`}. The host remains fenced.`
