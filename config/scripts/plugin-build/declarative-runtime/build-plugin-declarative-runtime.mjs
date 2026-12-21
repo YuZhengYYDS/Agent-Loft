@@ -1,5 +1,5 @@
 // Bundle the files Agent Loft ships for components panels into resources/plugins/declarative/:
-// the guest `orca` module, the `agent-loft/testing` kit, and the Node hooks `agent-loft plugin test` runs with.
+// the guest `agent-loft` module, the `agent-loft/testing` kit, and the Node hooks `agent-loft plugin test` runs with.
 // `--check` fails when a checked-in file is stale instead of rewriting it.
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -14,9 +14,9 @@ export const DECLARATIVE_RUNTIME_OUTPUT = path.join(OUTPUT_DIR, 'agent-loft-runt
 
 /** The kit and the panel must share one runtime instance, so the kit imports the shipped file. */
 const runtimeAsSibling = {
-  name: 'orca-runtime-as-sibling',
+  name: 'loft-runtime-as-sibling',
   setup(builder) {
-    builder.onResolve({ filter: /runtime\/orca-module$/ }, () => ({
+    builder.onResolve({ filter: /runtime\/loft-module$/ }, () => ({
       path: './agent-loft-runtime.mjs',
       external: true
     }))

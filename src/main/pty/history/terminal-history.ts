@@ -3,7 +3,9 @@ import { mkdirSync, existsSync, readFileSync, statSync, writeFileSync } from 'no
 import { readFile, stat } from 'node:fs/promises'
 import {
   dropInheritedLoftFishHistory,
+  adoptLegacyFishHistoryFile,
   fishHistorySessionName,
+  legacyFishHistorySessionName,
   isSafeFishHistorySession,
   resolveFishHistoryDir
 } from './fish-history-session'
@@ -149,9 +151,11 @@ function parseHistoryMeta(dir: string, contents: string): HistoryDirMeta | null 
     }
     const record = raw as Record<string, unknown>
     // Do not let tampered metadata steer deletion to another session.
-    const expectedFishSession = fishHistorySessionName(basename(dir).split('.')[0])
+    const worktreeHash = basename(dir).split('.')[0]
     const fishSession =
-      isSafeFishHistorySession(record.fishSession) && record.fishSession === expectedFishSession
+      isSafeFishHistorySession(record.fishSession) &&
+      (record.fishSession === fishHistorySessionName(worktreeHash) ||
+        record.fishSession === legacyFishHistorySessionName(worktreeHash))
         ? record.fishSession
         : undefined
     const fishHistoryDir =
@@ -241,7 +245,11 @@ export function injectHistoryEnv(
     // Fish history lives outside histDir; metadata links it to this worktree.
     const session = fishHistorySessionName(worktreeHash)
     // The PTY's spawn environment determines fish's data directory.
-    writeMetaFile(histDir, worktreeId, { session, historyDir: resolveFishHistoryDir(spawnEnv) })
+    const fishDir = resolveFishHistoryDir(spawnEnv)
+    if (!wslDistro) {
+      adoptLegacyFishHistoryFile(worktreeHash, fishDir)
+    }
+    writeMetaFile(histDir, worktreeId, { session, historyDir: fishDir })
     spawnEnv.fish_history = session
     result.fishSession = session
     result.historyDir = histDir

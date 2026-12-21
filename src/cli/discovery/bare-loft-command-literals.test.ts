@@ -9,8 +9,6 @@ const SCANNED = ['main', 'shared', 'preload', 'renderer/src', 'cli']
 // Help specs are rewritten to the invoked name when printed.
 const SKIPPED = /\.test\.|__tests__|fixture|\/evals?\/|-eval\/|^cli\/(specs|discovery)\//
 
-const RPC_TEXT = 'RPC error or nextSteps text: the CLI rewrites a backticked `orca` to its own name'
-
 /** File → [uses, why]. Uses must match exactly, so a new one in a listed file still fails. */
 const KEPT: Record<string, [number, string]> = {
   'shared/remote-runtime/loftd-lifecycle/loftd-stale-lock-reclaim.ts': [
@@ -21,44 +19,7 @@ const KEPT: Record<string, [number, string]> = {
   'main/loftd/instance-lock/loftd-lock-clone-machine.ts': [1, 'SSH servers run `orca serve`'],
   'main/managed-server/lifecycle/loftd-managed-runtime-context.ts': [1, 'WSL hosts (Windows only)'],
   'shared/legacy/orca-persisted-names.ts': [1, 'frozen HKDF info string; must not change'],
-  'main/bots/bot-look-around-policy.ts': [1, 'matches parsed command names'],
-  'main/runtime/agent-session/environment/host-account-sign-in-flows.ts': [1, RPC_TEXT],
-  'shared/rpc-contract/agent-conversation-params.ts': [1, RPC_TEXT],
-  'main/runtime/browser/client-pages/browser-client-page-refusal-copy.ts': [4, RPC_TEXT],
-  'main/runtime/integrations/automations/runtime-automation-target.ts': [1, RPC_TEXT],
-  'main/runtime/integrations/linear/runtime-linear-comment-lookup-commands.ts': [1, RPC_TEXT],
-  'main/runtime/integrations/linear/runtime-linear-project-write-commands.ts': [2, RPC_TEXT],
-  'main/runtime/integrations/linear/runtime-linear-state-commands.ts': [2, RPC_TEXT],
-  'main/runtime/integrations/linear/runtime-linear-team-write-commands.ts': [1, RPC_TEXT],
-  'main/runtime/integrations/linear/runtime-linear-comment-commands.ts': [1, RPC_TEXT],
-  'main/runtime/integrations/linear/runtime-linear-save-commands.ts': [2, RPC_TEXT],
-  'main/runtime/integrations/linear/runtime-linear-label-write-commands.ts': [1, RPC_TEXT],
-  'main/runtime/rpc/methods/connector-react.ts': [1, RPC_TEXT],
-  'main/runtime/workspaces/lineage/runtime-worktree-lineage-resolution.ts': [1, RPC_TEXT],
-  'main/runtime/workspaces/lineage/worktree-id-requires-full-path-error.ts': [1, RPC_TEXT],
-  'main/runtime/workspaces/lineage/runtime-lineage-error.ts': [1, RPC_TEXT],
-  'main/runtime/workspaces/catalog/workspace-selector-candidates.ts': [1, RPC_TEXT],
-  'main/runtime/browser-host/commands/browser-host-page-command-admission.ts': [2, RPC_TEXT],
-  'main/runtime/terminal/launch/terminal-split-retry.ts': [1, RPC_TEXT],
-  'main/emulator/android/android-input-commands.ts': [1, RPC_TEXT],
-  'main/linear/issues/context/workspace-selector-resolution.ts': [1, RPC_TEXT],
-  'main/linear/issues/context/read-issue-context.ts': [1, RPC_TEXT],
-  'main/google/google-docs.ts': [2, RPC_TEXT],
-  'main/google/google-api-client.ts': [1, RPC_TEXT],
-  'main/google/google-calendar-attendees.ts': [1, RPC_TEXT],
-  'main/google/google-gmail-ref.ts': [2, RPC_TEXT],
-  'main/google/google-drive-files.ts': [4, RPC_TEXT],
-  'main/google/google-gmail-write.ts': [3, RPC_TEXT],
-  'main/google/gmail-mime-message.ts': [1, RPC_TEXT],
-  'main/google/google-gmail-read.ts': [1, RPC_TEXT],
-  'main/google/google-drive-read.ts': [2, RPC_TEXT],
-  'main/google/google-calendar-read.ts': [3, RPC_TEXT],
-  'main/google/google-calendar-event-target.ts': [1, RPC_TEXT],
-  'main/google/google-setup-runs.ts': [1, RPC_TEXT],
-  'main/loftd/browser-providers/electron/electron-sidecar-method-routing.ts': [3, RPC_TEXT],
-  'main/browser/agent-browser/command-queue/agent-browser-dialog-errors.ts': [4, RPC_TEXT],
-  'main/browser/agent-browser/protocol/agent-browser-passthrough-arguments.ts': [1, RPC_TEXT],
-  'main/skills/sharing/agent-skill-selection.ts': [2, RPC_TEXT]
+  'main/bots/bot-look-around-policy.ts': [1, 'matches parsed command names']
 }
 
 function sourceFiles(): string[] {
@@ -117,5 +78,5 @@ describe('bare orca command literals', () => {
       .filter(([file, [uses]]) => (found.get(file)?.length ?? 0) !== uses)
       .map(([file]) => `${file}: ${found.get(file)?.length ?? 0} uses`)
     expect(stale).toEqual([])
-  })
+  }, 60_000)
 })

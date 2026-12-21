@@ -106,7 +106,7 @@ export type PluginFrameEntry = {
 export function readPanelPongId(data: unknown): number | null {
   if (
     !isPluginJsonObject(data) ||
-    data.orca !== PLUGIN_PROTOCOL_VERSION ||
+    data.loft !== PLUGIN_PROTOCOL_VERSION ||
     data.kind !== 'evt' ||
     data.event !== FRAME_EVENTS.pong
   ) {

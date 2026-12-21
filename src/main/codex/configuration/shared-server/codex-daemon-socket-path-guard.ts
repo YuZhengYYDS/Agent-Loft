@@ -14,10 +14,15 @@ import {
   updateTomlLineScanState
 } from '../toml/config-toml-line-scan'
 import { parseTomlTableHeaderPath } from '../toml/config-toml-key-path'
+import { LEGACY_CODEX_DAEMON_OVERRIDE_MARKER } from '../../../../shared/legacy/orca-persisted-names'
 
 // Codex >=0.157 auto-starts a daemon; long managed homes exceed its socket's sun_path limit.
 const DAEMON_SOCKET_SEGMENTS = ['app-server-control', 'app-server-control.sock']
-export const CODEX_DAEMON_OVERRIDE_MARKER = '# orca: CODEX_HOME too long for the daemon socket'
+export const CODEX_DAEMON_OVERRIDE_MARKER =
+  '# agent-loft: CODEX_HOME too long for the daemon socket'
+const DAEMON_OVERRIDE_MARKERS = [CODEX_DAEMON_OVERRIDE_MARKER, LEGACY_CODEX_DAEMON_OVERRIDE_MARKER]
+const hasDaemonOverrideMarker = (config: string): boolean =>
+  DAEMON_OVERRIDE_MARKERS.some((marker) => config.includes(marker))
 const DAEMON_OVERRIDE_RAW = `false ${CODEX_DAEMON_OVERRIDE_MARKER}`
 
 export function codexDaemonSocketPath(homePath: string, platform = process.platform): string {
@@ -65,7 +70,7 @@ export function applyCodexDaemonOverride(
     new Map([['daemon_auto_start', DAEMON_OVERRIDE_RAW]])
   )
   if (
-    !guarded.includes(CODEX_DAEMON_OVERRIDE_MARKER) &&
+    !hasDaemonOverrideMarker(guarded) &&
     !/\bdaemon_auto_start\s*=\s*false\b/.test(guarded) &&
     !unguardableHomesWarned.has(homePath)
   ) {
@@ -79,14 +84,12 @@ export function applyCodexDaemonOverride(
 }
 
 export function isOnlyCodexDaemonOverride(config: string): boolean {
-  return (
-    config.includes(CODEX_DAEMON_OVERRIDE_MARKER) && stripCodexDaemonOverride(config).trim() === ''
-  )
+  return hasDaemonOverrideMarker(config) && stripCodexDaemonOverride(config).trim() === ''
 }
 
 /** Remove marked lines and emptied features tables so the override never reaches the real ~/.codex. */
 export function stripCodexDaemonOverride(config: string): string {
-  if (!config.includes(CODEX_DAEMON_OVERRIDE_MARKER)) {
+  if (!hasDaemonOverrideMarker(config)) {
     return config
   }
   const usesCrlf = config.includes('\r\n')
@@ -113,7 +116,7 @@ export function stripCodexDaemonOverride(config: string): string {
   for (const line of lines) {
     const structural = isTomlStructuralLine(scan)
     scan = updateTomlLineScanState(scan, line)
-    if (structural && line.trimEnd().endsWith(CODEX_DAEMON_OVERRIDE_MARKER)) {
+    if (structural && DAEMON_OVERRIDE_MARKERS.some((marker) => line.trimEnd().endsWith(marker))) {
       removedFromFeatures ||= featuresHeaderIndex !== -1
       continue
     }

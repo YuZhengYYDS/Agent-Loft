@@ -137,6 +137,9 @@ function withNextLast(fields: AgentViewFields): AgentViewFields {
 
 function resolveLoftCommandsInText(text: string): string {
   const executable = resolveOrchestrationCliExecutable()
+  if (executable === 'agent-loft') {
+    return text
+  }
   const rendered = renderCommand([executable])
   return text.replace(
     new RegExp(

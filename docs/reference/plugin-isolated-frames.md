@@ -61,7 +61,7 @@ Every plugin frame on desktop is an Electron `<webview>`:
   renderer uses `webview.send` and the `ipc-message` event. Envelope validation, budgets, sessions and
   capability gating are unchanged. A custom editor's declared `entry` gets the editor API; every other
   document gets the panel API.
-- **Theme**: main bakes the host's current `--orca-*` tokens and `light`/`dark` class into every document it
+- **Theme**: main bakes the host's current `--loft-*` tokens and `light`/`dark` class into every document it
   serves (the renderer sends its theme with each entry read), so the first paint and boot-time token reads
   match; `hello` and the `theme` event keep it current without a reload.
 - **Reloads**: the guest URL carries `rev=`: the installed content hash, or for a dev folder a per-run

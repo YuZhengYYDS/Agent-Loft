@@ -1,0 +1,44 @@
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import {
+  adoptLegacyFishHistoryFile,
+  fishHistorySessionName,
+  isSafeFishHistorySession,
+  sweepOrphanedFishHistoryFiles
+} from './fish-history-session'
+
+const HASH = 'abc123'
+
+describe('fish history sessions', () => {
+  it('names new sessions loft_ and still accepts the 1.7.x orca_ name', () => {
+    expect(fishHistorySessionName(HASH)).toBe('loft_abc123')
+    expect(isSafeFishHistorySession('loft_abc123')).toBe(true)
+    expect(isSafeFishHistorySession('orca_abc123')).toBe(true)
+    expect(isSafeFishHistorySession('loft_relay_abc123')).toBe(true)
+    expect(isSafeFishHistorySession('other_abc123')).toBe(false)
+  })
+
+  it('moves a 1.7.x history file under the new name once, keeping its lines', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'loft-fish-'))
+    writeFileSync(join(dir, 'orca_abc123_history'), '- cmd: ls\n')
+    adoptLegacyFishHistoryFile(HASH, dir)
+    expect(readdirSync(dir)).toEqual(['loft_abc123_history'])
+    expect(readFileSync(join(dir, 'loft_abc123_history'), 'utf8')).toBe('- cmd: ls\n')
+    writeFileSync(join(dir, 'orca_abc123_history'), '- cmd: other\n')
+    adoptLegacyFishHistoryFile(HASH, dir)
+    expect(readFileSync(join(dir, 'loft_abc123_history'), 'utf8')).toBe('- cmd: ls\n')
+  })
+
+  it('sweeps orphaned history of either name and keeps live ones', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'loft-fish-'))
+    mkdirSync(dir, { recursive: true })
+    for (const name of ['orca_aa_history', 'loft_bb_history', 'loft_cc_history', 'unrelated']) {
+      writeFileSync(join(dir, name), '')
+    }
+    const removed = await sweepOrphanedFishHistoryFiles(new Set(['cc']), [dir])
+    expect(removed).toBe(2)
+    expect(readdirSync(dir).sort()).toEqual(['loft_cc_history', 'unrelated'])
+  })
+})

@@ -17,12 +17,22 @@ export function nativeChatPasteNotSavedNotice(t: Translate = translate): string 
 }
 
 /** Captures each token, so text split around them has the tokens at odd indices. */
-export const NATIVE_CHAT_PASTED_TEXT_TOKEN = /(\[Pasted text\]\(orca-paste:[0-9a-f-]{36}\))/
+export const NATIVE_CHAT_PASTED_TEXT_TOKEN =
+  /(\[Pasted text\]\((?:agent-loft|orca)-paste:[0-9a-f-]{36}\))/
 
 export function nativeChatPastedTextToken(id: string): string {
-  return `[Pasted text](orca-paste:${id})`
+  return `[Pasted text](agent-loft-paste:${id})`
+}
+
+/** Drafts a 1.7.x build saved in localStorage carry the old scheme; both stay readable. */
+export function nativeChatPastedTextTokens(id: string): string[] {
+  return [nativeChatPastedTextToken(id), `[Pasted text](orca-paste:${id})`]
+}
+
+export function nativeChatTextHasPastedText(text: string, id: string): boolean {
+  return nativeChatPastedTextTokens(id).some((token) => text.includes(token))
 }
 
 export function nativeChatPastedTextId(token: string): string | null {
-  return /^\[Pasted text\]\(orca-paste:([0-9a-f-]{36})\)$/.exec(token)?.[1] ?? null
+  return /^\[Pasted text\]\((?:agent-loft|orca)-paste:([0-9a-f-]{36})\)$/.exec(token)?.[1] ?? null
 }

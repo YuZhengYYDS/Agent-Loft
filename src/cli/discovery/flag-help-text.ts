@@ -20,7 +20,7 @@ export const FLAG_HELP_TEXT: Record<string, string> = {
     '--direction <dir>      Direction: up|down|left|right for scroll, horizontal|vertical for split',
   'display-name': '--display-name <name>  Override the Agent Loft display name',
   environment:
-    "--environment <selector> Run against a saved paired Agent Loft server (id or name), a WSL host it relays (the `relayed-wsl:` selector `orca host list --include-wsl` prints), or `local` for this machine's own Agent Loft over AGENT_LOFT_ENVIRONMENT/AGENT_LOFT_PAIRING_CODE; terminal handles belong to the server that issued them",
+    "--environment <selector> Run against a saved paired Agent Loft server (id or name), a WSL host it relays (the `relayed-wsl:` selector `agent-loft host list --include-wsl` prints), or `local` for this machine's own Agent Loft over AGENT_LOFT_ENVIRONMENT/AGENT_LOFT_PAIRING_CODE; terminal handles belong to the server that issued them",
   'pairing-code':
     '--pairing-code <code>  Run against a remote Agent Loft server using a pairing code',
   'element-index': '--element-index <n>   Element index from get-app-state',
@@ -147,7 +147,7 @@ export const FLAG_HELP_TEXT: Record<string, string> = {
   expression: '--expression <js>     JavaScript expression to evaluate',
   amount: '--amount <pixels>      Scroll distance in pixels',
   index: '--index <n>            Tab index to switch to',
-  page: '--page <id>            Stable browser page id from `orca tab list --json`',
+  page: '--page <id>            Stable browser page id from `agent-loft tab list --json`',
   'expect-url':
     '--expect-url <url>     Fail before acting unless the page is at this exact absolute URL',
   profile: '--profile <id>        Browser profile id',

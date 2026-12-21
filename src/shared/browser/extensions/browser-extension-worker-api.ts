@@ -3,6 +3,8 @@ import {
   LEGACY_EXTENSION_ORIGINAL_MANIFEST_FILE,
   LEGACY_EXTENSION_WORKER_WRAPPER_FILE,
   LEGACY_BROWSER_EXTENSION_API_SCHEME,
+  LEGACY_BROWSER_EXTENSION_CONTENT_SCRIPT_FILE,
+  LEGACY_BROWSER_EXTENSION_ORIGINAL_WORKER_FILE,
   LEGACY_BROWSER_EXTENSION_WORKER_SHIM_FILE
 } from '../../legacy/orca-persisted-names'
 /**
@@ -30,14 +32,20 @@ export function isBrowserExtensionApiUrl(url: string, path: 'call' | 'events'): 
 }
 
 // Files Agent Loft writes into its own copy of an extension. Chromium reserves names starting with "_".
-export const BROWSER_EXTENSION_WORKER_SHIM_FILE = LEGACY_BROWSER_EXTENSION_WORKER_SHIM_FILE
+export const BROWSER_EXTENSION_WORKER_SHIM_FILE = 'agent-loft-extension-api.js'
 /** A classic worker's own script, moved beside its declared path, which Agent Loft's wrapper takes. */
-export const BROWSER_EXTENSION_ORIGINAL_WORKER_FILE = 'orca-original-worker.js'
+export const BROWSER_EXTENSION_ORIGINAL_WORKER_FILE = 'agent-loft-original-worker.js'
 /** Older builds' worker wrapper, left in the folders they prepared; this build never loads it. */
 export const BROWSER_EXTENSION_LEGACY_WORKER_WRAPPER_FILE = LEGACY_EXTENSION_WORKER_WRAPPER_FILE
 export const BROWSER_EXTENSION_WORKER_TOKEN_FILE = LEGACY_EXTENSION_API_TOKEN_FILE
 /** Agent Loft's content script, listed first in each of the extension's isolated-world content scripts. */
-export const BROWSER_EXTENSION_CONTENT_SCRIPT_FILE = 'orca-content-script-api.js'
+export const BROWSER_EXTENSION_CONTENT_SCRIPT_FILE = 'agent-loft-content-script-api.js'
+/** What a 1.7.x build wrote into an extension copy; the next prepare replaces and deletes them. */
+export const BROWSER_EXTENSION_LEGACY_WORKER_SHIM_FILE = LEGACY_BROWSER_EXTENSION_WORKER_SHIM_FILE
+export const BROWSER_EXTENSION_LEGACY_CONTENT_SCRIPT_FILE =
+  LEGACY_BROWSER_EXTENSION_CONTENT_SCRIPT_FILE
+export const BROWSER_EXTENSION_LEGACY_ORIGINAL_WORKER_FILE =
+  LEGACY_BROWSER_EXTENSION_ORIGINAL_WORKER_FILE
 /** The extension's own manifest, kept so a later shim or Agent Loft update can rewrite from it. */
 export const BROWSER_EXTENSION_ORIGINAL_MANIFEST_FILE = LEGACY_EXTENSION_ORIGINAL_MANIFEST_FILE
 

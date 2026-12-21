@@ -8,33 +8,36 @@ export const WORKSPACE_CLEANUP_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['workspace', 'cleanup', 'preview'],
     summary: 'Show what the cleanup rules would remove now, and why the rest stay',
-    usage: 'orca workspace cleanup preview [--json]',
+    usage: 'agent-loft workspace cleanup preview [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [
       HOST_NOTE,
       'Removes nothing. Text output hides workspaces no rule watches (main workspaces, folder projects, projects with cleanup off); --json prints every row the host returned.'
     ],
-    examples: ['orca workspace cleanup preview', 'orca workspace cleanup preview --json']
+    examples: [
+      'agent-loft workspace cleanup preview',
+      'agent-loft workspace cleanup preview --json'
+    ]
   },
   {
     path: ['workspace', 'cleanup', 'run'],
     destructive: true,
     summary: 'Run the cleanup rules now and print what was removed, kept and failed',
-    usage: 'orca workspace cleanup run [--json]',
+    usage: 'agent-loft workspace cleanup run [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [
       HOST_NOTE,
       'Each workspace is checked again right before it is removed, and nothing is forced. If a run is already going, this waits for it and prints its result.',
       'With no rule on, nothing is removed.'
     ],
-    examples: ['orca workspace cleanup run', 'orca workspace cleanup run --json']
+    examples: ['agent-loft workspace cleanup run', 'agent-loft workspace cleanup run --json']
   },
   {
     path: ['workspace', 'cleanup', 'report'],
     summary: 'Show the last cleanup runs and when the next one is due',
-    usage: 'orca workspace cleanup report [--json]',
+    usage: 'agent-loft workspace cleanup report [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [HOST_NOTE],
-    examples: ['orca workspace cleanup report', 'orca workspace cleanup report --json']
+    examples: ['agent-loft workspace cleanup report', 'agent-loft workspace cleanup report --json']
   }
 ]

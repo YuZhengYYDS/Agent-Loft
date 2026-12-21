@@ -118,7 +118,7 @@ export function mockEditorHost(
   const deliver = (message: Record<string, unknown>): void => {
     queueMicrotask(() => {
       if (!disposed) {
-        receive({ orca: PLUGIN_PROTOCOL_VERSION, ...message })
+        receive({ loft: PLUGIN_PROTOCOL_VERSION, ...message })
       }
     })
   }

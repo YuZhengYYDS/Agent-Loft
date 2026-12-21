@@ -7,7 +7,7 @@ export const ACCOUNT_COMMAND_SPECS: CommandSpec[] = [
     path: ['account', 'add'],
     summary: 'Add a managed agent account by signing in on this Agent Loft host',
     usage:
-      'orca account add [--agent claude|codex|opencode|devin] [--label <name>] [--integration <id>] [--method <id>] [--answer <key=value>]... [--json]',
+      'agent-loft account add [--agent claude|codex|opencode|devin] [--label <name>] [--integration <id>] [--method <id>] [--answer <key=value>]... [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'agent', 'label', 'integration', 'method', 'answer'],
     repeatableFlags: ['answer'],
     notes: [
@@ -22,36 +22,36 @@ export const ACCOUNT_COMMAND_SPECS: CommandSpec[] = [
       '--agent defaults to claude. Requires the Agent Loft runtime to be running on this machine.'
     ],
     examples: [
-      'orca account add',
-      'orca account add --agent codex',
-      'orca account add --agent opencode --integration github-copilot --method <id> --answer <key=value>'
+      'agent-loft account add',
+      'agent-loft account add --agent codex',
+      'agent-loft account add --agent opencode --integration github-copilot --method <id> --answer <key=value>'
     ]
   },
   {
     path: ['account', 'list'],
     summary: 'List managed agent accounts on this Agent Loft host',
-    usage: 'orca account list [--agent claude|codex|opencode|devin|antigravity] [--json]',
+    usage: 'agent-loft account list [--agent claude|codex|opencode|devin|antigravity] [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'agent'],
     notes: [
-      "Lists the accounts on this machine with the ids `orca account select` and `orca account rm` accept. `system` is the provider's own sign-in outside Agent Loft.",
+      "Lists the accounts on this machine with the ids `agent-loft account select` and `agent-loft account rm` accept. `system` is the provider's own sign-in outside Agent Loft.",
       '`--environment` / `--pairing-code` are rejected rather than ignored; run it on the host whose accounts you want to see.'
     ],
-    examples: ['orca account list', 'orca account list --agent claude']
+    examples: ['agent-loft account list', 'agent-loft account list --agent claude']
   },
   {
     path: ['account', 'select'],
     summary: 'Select the account new agent launches use on this Agent Loft host',
     usage:
-      'orca account select --agent claude|codex|opencode|devin|antigravity --account <id|email|label|system> [--json]',
+      'agent-loft account select --agent claude|codex|opencode|devin|antigravity --account <id|email|label|system> [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'agent', 'account'],
     notes: [
-      "--account takes an id, email or label from `orca account list`, or `system` for the provider's own sign-in. An email shared by several accounts is refused; pass the id.",
+      "--account takes an id, email or label from `agent-loft account list`, or `system` for the provider's own sign-in. An email shared by several accounts is refused; pass the id.",
       'The selection applies to agents launched on this host after it, like the status-bar account switcher. Antigravity has no `system` default.'
     ],
     examples: [
-      'orca account select --agent claude --account me@work.example',
-      'orca account select --agent codex --account system',
-      'orca account select --agent antigravity --account me@gmail.example'
+      'agent-loft account select --agent claude --account me@work.example',
+      'agent-loft account select --agent codex --account system',
+      'agent-loft account select --agent antigravity --account me@gmail.example'
     ]
   },
   {
@@ -60,7 +60,7 @@ export const ACCOUNT_COMMAND_SPECS: CommandSpec[] = [
     destructive: true,
     summary: 'Remove a managed agent account and its private data',
     usage:
-      'orca account rm --agent claude|codex|opencode|devin|antigravity --account <id|email|label> [--json]',
+      'agent-loft account rm --agent claude|codex|opencode|devin|antigravity --account <id|email|label> [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'agent', 'account'],
     notes: [
       'Deletes the credentials Agent Loft saved for that account (and, for OpenCode and Devin, the conversation data in its profile). Stop its running agents first. System credentials are never removed.',

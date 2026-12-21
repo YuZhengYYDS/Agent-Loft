@@ -32,7 +32,7 @@ declare module 'agent-loft/frame' {
   /** Payloads of `loft.on(event, handler)`: frame events, and workspace and agent events (each
    *  needs the read capability of its domain: `workspace:read` or `agent:read`). */
   export type FrameEvents = PluginEvents & {
-    /** The `--orca-*` variables and the `light`/`dark` class on `<html>` already changed. */
+    /** The `--loft-*` variables and the `light`/`dark` class on `<html>` already changed. */
     theme: FrameTheme
     /** Custom editors: a new document; `loft.document.onDidChange` is the usual way to listen. */
     'editor.document': EditorDocument

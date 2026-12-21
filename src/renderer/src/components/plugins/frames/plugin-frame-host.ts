@@ -16,6 +16,10 @@ import {
   type PluginRequest,
   type PluginResponse
 } from '../../../../../shared/plugins/frames/plugin-protocol'
+import {
+  OLD_PLUGIN_ENVELOPE_MESSAGE,
+  usesOldPluginEnvelope
+} from '../../../../../shared/plugins/manifest/plugin-sdk-names'
 import { PLUGIN_DECLARATIVE_MESSAGES } from '../../../../../shared/plugins/declarative/plugin-declarative-message-names'
 import {
   createPanelControlMessageBudget,
@@ -217,7 +221,17 @@ export function createPluginFrameEnvelopeHandler(
     if (!message) {
       const id = pluginRequestId(data)
       if (id !== null) {
-        post(pluginFailure(id, pluginError('invalid_request', 'malformed request envelope')))
+        post(
+          pluginFailure(
+            id,
+            pluginError(
+              'invalid_request',
+              usesOldPluginEnvelope(data)
+                ? OLD_PLUGIN_ENVELOPE_MESSAGE
+                : 'malformed request envelope'
+            )
+          )
+        )
       }
       return
     }

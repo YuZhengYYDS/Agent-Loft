@@ -2,10 +2,12 @@ import { lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync }
 import { join } from 'node:path'
 import { writeFileAtomically } from '../../../filesystem/atomic-file-publication'
 import { observe } from '../codex-path-observation'
+import { LEGACY_CODEX_GLOBAL_RULE_COPY_PREFIX } from '../../../../shared/legacy/orca-persisted-names'
 
 const RULES_DIR_NAME = 'rules'
 // Sorts before account files (byte order) so last-one-wins rules let account choices override globals.
-const GLOBAL_RULE_COPY_PREFIX = '_orca-global-'
+const GLOBAL_RULE_COPY_PREFIX = '_agent-loft-global-'
+const LEGACY_GLOBAL_RULE_COPY_PREFIX = LEGACY_CODEX_GLOBAL_RULE_COPY_PREFIX
 
 /** Codex reads every regular `.rules` file in the dir, sorted; symlinked files are skipped. */
 function readRuleFiles(dir: string): Map<string, string> | null {
@@ -54,9 +56,11 @@ export function syncSystemCodexRulesIntoManagedHome(
     }
     const existing = readRuleFiles(targetDir) ?? new Map<string, string>()
     for (const name of existing.keys()) {
+      // The 1.7.x copies are replaced by the current ones, so they never double up.
       if (
-        name.startsWith(GLOBAL_RULE_COPY_PREFIX) &&
-        !desired.has(name.slice(GLOBAL_RULE_COPY_PREFIX.length))
+        name.startsWith(LEGACY_GLOBAL_RULE_COPY_PREFIX) ||
+        (name.startsWith(GLOBAL_RULE_COPY_PREFIX) &&
+          !desired.has(name.slice(GLOBAL_RULE_COPY_PREFIX.length)))
       ) {
         rmSync(join(targetDir, name), { force: true })
       }

@@ -5,13 +5,20 @@ import {
   parseTomlSingleLineStringValue,
   updateTomlLineScanState
 } from './config-toml-line-scan'
+import { LEGACY_CODEX_SHARED_SQLITE_HOME_MARKER } from '../../../../shared/legacy/orca-persisted-names'
 
 // An account home's databases live with the shared history store; the line is Agent Loft's, per home.
-export const CODEX_SHARED_SQLITE_HOME_MARKER = '# orca: Codex history shared across accounts'
+export const CODEX_SHARED_SQLITE_HOME_MARKER = '# agent-loft: Codex history shared across accounts'
+const SQLITE_HOME_MARKERS = [
+  CODEX_SHARED_SQLITE_HOME_MARKER,
+  LEGACY_CODEX_SHARED_SQLITE_HOME_MARKER
+]
+const endsWithSqliteHomeMarker = (line: string): boolean =>
+  SQLITE_HOME_MARKERS.some((marker) => line.trimEnd().endsWith(marker))
 
 /** Remove Agent Loft's line so it never reaches the user's own ~/.codex config. */
 export function stripCodexSharedSqliteHome(config: string): string {
-  if (!config.includes(CODEX_SHARED_SQLITE_HOME_MARKER)) {
+  if (!SQLITE_HOME_MARKERS.some((marker) => config.includes(marker))) {
     return config
   }
   let scan = createTomlLineScanState()
@@ -19,7 +26,7 @@ export function stripCodexSharedSqliteHome(config: string): string {
   for (const line of config.split('\n')) {
     const structural = isTomlStructuralLine(scan)
     scan = updateTomlLineScanState(scan, line)
-    if (structural && line.trimEnd().endsWith(CODEX_SHARED_SQLITE_HOME_MARKER)) {
+    if (structural && endsWithSqliteHomeMarker(line)) {
       continue
     }
     kept.push(line)
@@ -31,8 +38,8 @@ export function stripCodexSharedSqliteHome(config: string): string {
 export function readCodexSharedSqliteHome(config: string): string | null {
   const line = findTopLevelSqliteHomeLine(config)
   if (line) {
-    const match = /^sqlite_home = (".*") # orca: /.exec(line.trimEnd())
-    if (match && line.trimEnd().endsWith(CODEX_SHARED_SQLITE_HOME_MARKER)) {
+    const match = /^sqlite_home = (".*") # (?:agent-loft|orca): /.exec(line.trimEnd())
+    if (match && endsWithSqliteHomeMarker(line)) {
       try {
         const value: unknown = JSON.parse(match[1])
         return typeof value === 'string' ? value : null

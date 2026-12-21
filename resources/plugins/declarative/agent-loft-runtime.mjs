@@ -2,7 +2,7 @@
 // src/shared/plugins/declarative/runtime/. Do not edit.
 
 // src/shared/plugins/frames/plugin-frame-source-map-prelude.ts
-var PLUGIN_SOURCE_MAP_HOOK = "orca.pluginSourceMap";
+var PLUGIN_SOURCE_MAP_HOOK = "loft.pluginSourceMap";
 function pluginSourceMapPrelude(mappings) {
   return `globalThis[Symbol.for(${JSON.stringify(PLUGIN_SOURCE_MAP_HOOK)})]?.(import.meta.url,${JSON.stringify(mappings)});`;
 }
@@ -74,7 +74,7 @@ function originalPluginPosition(url, line, column) {
 }
 
 // src/shared/plugins/declarative/runtime/declarative-atoms.ts
-var ATOM = /* @__PURE__ */ Symbol.for("orca.declarative.atom");
+var ATOM = /* @__PURE__ */ Symbol.for("loft.declarative.atom");
 var activeTracker = null;
 var ATOM_KEY = /^[A-Za-z0-9_.:-]{1,128}$/;
 var keyed = /* @__PURE__ */ new Map();
@@ -298,7 +298,7 @@ function hydrateAtoms(scope, values) {
 }
 
 // src/shared/plugins/declarative/runtime/declarative-error-location.ts
-var LOFT_RESERVED_PATH_PREFIX = "/__orca/";
+var LOFT_RESERVED_PATH_PREFIX = "/__loft/";
 var STACK_FRAME_URL = /([a-z][a-z0-9+.-]*:\/\/[^\s()]+):(\d+):(\d+)\)?\s*$/i;
 var LOCATED_MESSAGE = /^[^\n:]+\.[a-z]+:\d+:\d+: /i;
 function pageBase() {
@@ -579,9 +579,9 @@ function isReservedPluginDeclarativeEvent(name) {
 }
 
 // src/shared/plugins/declarative/runtime/declarative-elements.ts
-var LOFT_ELEMENT = /* @__PURE__ */ Symbol.for("orca.declarative.element");
-var Fragment = /* @__PURE__ */ Symbol.for("orca.declarative.fragment");
-function isOrcaElement(value) {
+var LOFT_ELEMENT = /* @__PURE__ */ Symbol.for("loft.declarative.element");
+var Fragment = /* @__PURE__ */ Symbol.for("loft.declarative.fragment");
+function isLoftElement(value) {
   return typeof value === "object" && value !== null && "$$typeof" in value && value.$$typeof === LOFT_ELEMENT;
 }
 function createElement(type, props, key) {
@@ -691,7 +691,7 @@ function hashId(text) {
   }
   return `c${(a >>> 0).toString(36)}${(b >>> 0).toString(36)}`;
 }
-function evaluateOrcaTree(component, editsSeen = /* @__PURE__ */ new Map()) {
+function evaluateLoftTree(component, editsSeen = /* @__PURE__ */ new Map()) {
   const callbacks = /* @__PURE__ */ new Map();
   function callbackId(path, prop) {
     const base = hashId(`${path}|${prop}`);
@@ -704,7 +704,7 @@ function evaluateOrcaTree(component, editsSeen = /* @__PURE__ */ new Map()) {
   function hostNode(type, props, key, parentPath, depth) {
     if (!/^[A-Z]/.test(type)) {
       throw new TypeError(
-        `<${sliceAtCodeUnitLimit(type, 64)}> is not an Orca component; panels never render DOM`
+        `<${sliceAtCodeUnitLimit(type, 64)}> is not an Agent Loft component; panels never render DOM`
       );
     }
     const path = `${parentPath}/${key}`;
@@ -750,7 +750,7 @@ function evaluateOrcaTree(component, editsSeen = /* @__PURE__ */ new Map()) {
       );
       return;
     }
-    if (!isOrcaElement(value)) {
+    if (!isLoftElement(value)) {
       throw new TypeError(`a ${describe(value)} is not a valid child; render a component or text`);
     }
     const { type, props } = value;
@@ -1103,7 +1103,7 @@ function createHydratedPersistence(options) {
 }
 
 // src/shared/plugins/declarative/runtime/declarative-renderer.ts
-function createOrcaDeclarativeRuntime(options) {
+function createLoftDeclarativeRuntime(options) {
   const { post } = options;
   const bridge = options.bridge ?? null;
   const schedule = options.schedule ?? defaultSchedule;
@@ -1180,7 +1180,7 @@ function createOrcaDeclarativeRuntime(options) {
     const mounted = component;
     let evaluation;
     try {
-      evaluation = trackAtomReads(reads, () => evaluateOrcaTree(mounted, editsSeen));
+      evaluation = trackAtomReads(reads, () => evaluateLoftTree(mounted, editsSeen));
     } catch (error) {
       resubscribe(/* @__PURE__ */ new Set([...subscriptions.keys(), ...reads]));
       report(error);
@@ -1358,12 +1358,12 @@ function hostError(code, message) {
   return Object.assign(new Error(message), { code, retryable: code === "timeout" });
 }
 function unavailable(what) {
-  return Promise.reject(hostError("unavailable", `${what} is not available in this Orca`));
+  return Promise.reject(hostError("unavailable", `${what} is not available in this Agent Loft`));
 }
 function isComponentTag(name) {
   return Object.hasOwn(PLUGIN_DECLARATIVE_COMPONENT_PROPS, name);
 }
-function createOrcaSdk(source) {
+function createLoftSdk(source) {
   const host2 = Object.freeze({
     call(method, params, options = {}) {
       const bridgeHost = source.bridge()?.host;
@@ -1405,7 +1405,7 @@ function createOrcaSdk(source) {
     }
   });
   const env2 = Object.freeze({
-    /** Orca's UI language (BCP-47); the guest's `navigator.language` follows the OS instead. */
+    /** Agent Loft's UI language (BCP-47); the guest's `navigator.language` follows the OS instead. */
     get locale() {
       return source.bridge()?.locale ?? "en";
     },
@@ -1436,7 +1436,7 @@ function createOrcaSdk(source) {
   const ui2 = Object.freeze({
     /** Grows with the component catalog. */
     catalog: PLUGIN_DECLARATIVE_CATALOG_VERSION,
-    /** Whether this Orca draws `component`, and accepts `prop` on it when given. */
+    /** Whether this Agent Loft draws `component`, and accepts `prop` on it when given. */
     has(component, prop) {
       if (!isComponentTag(component)) {
         return false;
@@ -1451,14 +1451,14 @@ function createOrcaSdk(source) {
 // src/shared/plugins/declarative/runtime/declarative-data-sdk.ts
 function unavailable2(what) {
   return Promise.reject(
-    Object.assign(new Error(`${what} is not available in this Orca`), {
+    Object.assign(new Error(`${what} is not available in this Agent Loft`), {
       code: "unavailable",
       retryable: false
     })
   );
 }
 var NOTHING = { dispose: () => void 0 };
-function createOrcaDataSdk(bridge) {
+function createLoftDataSdk(bridge) {
   const plugin2 = Object.freeze({
     request(name, input, options) {
       return bridge()?.plugin?.request(name, input, options) ?? unavailable2("plugin.request");
@@ -1490,13 +1490,13 @@ function createOrcaDataSdk(bridge) {
 // src/shared/plugins/declarative/runtime/loft-module.ts
 var runtime = null;
 var pendingMount = null;
-function isOrcaBridge(value) {
+function isLoftBridge(value) {
   return typeof value === "object" && value !== null && "on" in value && typeof value.on === "function";
 }
 function globalBridge() {
   const scope = globalThis;
   const candidate = "loft" in scope ? scope.loft : void 0;
-  return isOrcaBridge(candidate) ? candidate : null;
+  return isLoftBridge(candidate) ? candidate : null;
 }
 function documentColorScheme() {
   const root = typeof document === "undefined" ? null : document.documentElement;
@@ -1505,11 +1505,11 @@ function documentColorScheme() {
   }
   return root.classList.contains("light") ? "light" : "dark";
 }
-function installOrcaDeclarativeRuntime(options) {
+function installLoftDeclarativeRuntime(options) {
   runtime?.dispose();
   resetAtoms();
   installPluginSourceMapHook();
-  const installed = createOrcaDeclarativeRuntime({
+  const installed = createLoftDeclarativeRuntime({
     bridge: globalBridge(),
     colorScheme: documentColorScheme(),
     ...options
@@ -1532,12 +1532,12 @@ function mount(component) {
     pendingMount = component;
   }
 }
-var sdk = createOrcaSdk({
+var sdk = createLoftSdk({
   bridge: () => runtime?.bridge ?? globalBridge(),
   theme: () => runtime ? read(runtime.themeAtom) : { colorScheme: documentColorScheme() ?? "dark" }
 });
 var { host, api, env, shell, files, on, ui } = sdk;
-var { plugin, storage, settings, secrets } = createOrcaDataSdk(
+var { plugin, storage, settings, secrets } = createLoftDataSdk(
   () => runtime?.bridge ?? globalBridge()
 );
 var Stack = "Stack";
@@ -1627,7 +1627,7 @@ export {
   files,
   h,
   host,
-  installOrcaDeclarativeRuntime,
+  installLoftDeclarativeRuntime,
   jsx,
   jsx as jsxDEV,
   jsx as jsxs,

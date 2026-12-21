@@ -83,13 +83,17 @@ describe('extension load directories', () => {
     })
     const worker = join(directory, 'bg.js')
     expect(importedScripts(worker, '/bg.js')).toEqual([
-      '/orca-extension-api.js',
-      '/orca-original-worker.js'
+      '/agent-loft-extension-api.js',
+      '/agent-loft-original-worker.js'
     ])
     // Under an older build's wrapper (a downgrade), whose own shim already ran.
-    expect(importedScripts(worker, '/orca-background.js')).toEqual(['/orca-original-worker.js'])
-    expect(readFileSync(join(directory, 'orca-original-worker.js'), 'utf8')).toBe(WORKER)
-    expect(readFileSync(join(directory, 'orca-extension-api.js'), 'utf8')).toBe('/* shim v1 */')
+    expect(importedScripts(worker, '/orca-background.js')).toEqual([
+      '/agent-loft-original-worker.js'
+    ])
+    expect(readFileSync(join(directory, 'agent-loft-original-worker.js'), 'utf8')).toBe(WORKER)
+    expect(readFileSync(join(directory, 'agent-loft-extension-api.js'), 'utf8')).toBe(
+      '/* shim v1 */'
+    )
     expect(readJson(join(directory, 'orca-extension-api-token.json'))).toEqual({
       token: getBrowserExtensionWorkerToken(first.extensionId)
     })
@@ -102,9 +106,11 @@ describe('extension load directories', () => {
     const updated = await prepareBrowserExtensionDirectory({ source: 'webstore', path: directory })
     mocks.shim = '/* shim v1 */'
     expect(updated.workerSignature).not.toBe(first.workerSignature)
-    expect(readFileSync(join(directory, 'orca-extension-api.js'), 'utf8')).toBe('/* shim v2 */')
+    expect(readFileSync(join(directory, 'agent-loft-extension-api.js'), 'utf8')).toBe(
+      '/* shim v2 */'
+    )
     // Preparing in place again must never move the wrapper over the extension's own script.
-    expect(readFileSync(join(directory, 'orca-original-worker.js'), 'utf8')).toBe(WORKER)
+    expect(readFileSync(join(directory, 'agent-loft-original-worker.js'), 'utf8')).toBe(WORKER)
     expect(readFileSync(worker, 'utf8')).toBe(wrapper)
   })
 
@@ -131,10 +137,64 @@ describe('extension load directories', () => {
       background: { service_worker: 'js/bg.js' }
     })
     expect(importedScripts(join(directory, 'js', 'bg.js'), '/js/bg.js')).toEqual([
-      '/orca-extension-api.js',
-      '/js/orca-original-worker.js'
+      '/agent-loft-extension-api.js',
+      '/js/agent-loft-original-worker.js'
     ])
-    expect(readFileSync(join(directory, 'js', 'orca-original-worker.js'), 'utf8')).toBe(WORKER)
+    expect(readFileSync(join(directory, 'js', 'agent-loft-original-worker.js'), 'utf8')).toBe(
+      WORKER
+    )
+  })
+
+  it('refreshes a store folder a 1.7.x build prepared: new shim names, old files deleted', async () => {
+    const classic = join(mocks.userData, 'browser-extensions', 'store-17-classic', '1.0')
+    const module = join(mocks.userData, 'browser-extensions', 'store-17-module', '1.0')
+    for (const [directory, background] of [
+      [classic, { service_worker: 'bg.js' }],
+      [module, { service_worker: 'bg.js', type: 'module' }]
+    ] as const) {
+      const manifest = {
+        manifest_version: 3,
+        name: 'Old',
+        version: '1.0',
+        key: STORE_KEY,
+        background,
+        content_scripts: [{ matches: ['https://a.test/*'], js: ['page.js'] }]
+      }
+      mkdirSync(directory, { recursive: true })
+      writeFileSync(join(directory, 'orca-original-manifest.json'), JSON.stringify(manifest))
+      writeFileSync(join(directory, 'manifest.json'), JSON.stringify(manifest))
+      writeFileSync(join(directory, 'orca-extension-api.js'), '/* old shim */')
+      writeFileSync(join(directory, 'orca-content-script-api.js'), '/* old content */')
+    }
+    writeFileSync(join(classic, 'orca-original-worker.js'), WORKER)
+    writeFileSync(
+      join(classic, 'bg.js'),
+      "// Written by Agent Loft: its chrome.* additions, then this extension's own worker.\n" +
+        'importScripts("/orca-extension-api.js");\nimportScripts("/orca-original-worker.js");\n'
+    )
+    writeFileSync(join(module, 'bg.js'), `import "/orca-extension-api.js";${WORKER}`)
+
+    for (const directory of [classic, module]) {
+      await prepareBrowserExtensionDirectory({ source: 'webstore', path: directory })
+      expect(existsSync(join(directory, 'orca-extension-api.js'))).toBe(false)
+      expect(existsSync(join(directory, 'orca-content-script-api.js'))).toBe(false)
+      expect(readFileSync(join(directory, 'agent-loft-extension-api.js'), 'utf8')).toBe(
+        '/* shim v1 */'
+      )
+      expect(
+        (readJson(join(directory, 'manifest.json')) as { content_scripts: { js: string[] }[] })
+          .content_scripts[0].js
+      ).toEqual(['agent-loft-content-script-api.js', 'page.js'])
+    }
+    expect(importedScripts(join(classic, 'bg.js'), '/bg.js')).toEqual([
+      '/agent-loft-extension-api.js',
+      '/agent-loft-original-worker.js'
+    ])
+    expect(readFileSync(join(classic, 'agent-loft-original-worker.js'), 'utf8')).toBe(WORKER)
+    expect(existsSync(join(classic, 'orca-original-worker.js'))).toBe(false)
+    expect(readFileSync(join(module, 'bg.js'), 'utf8')).toBe(
+      `import "/agent-loft-extension-api.js";${WORKER}`
+    )
   })
 
   it('loads an unpacked folder from a stable Agent Loft copy and never touches the folder', async () => {
@@ -173,14 +233,14 @@ describe('extension load directories', () => {
     writeFileSync(join(source, 'bg.js'), 'self.started = "edited"')
     const cached = await prepareBrowserExtensionDirectory({ source: 'unpacked', path: source })
     expect(readFileSync(join(cached.directory, 'bg.js'), 'utf8')).toBe(
-      `import "/orca-extension-api.js";${WORKER}`
+      `import "/agent-loft-extension-api.js";${WORKER}`
     )
     const refreshed = await prepareBrowserExtensionDirectory(
       { source: 'unpacked', path: source },
       { refresh: true }
     )
     expect(readFileSync(join(refreshed.directory, 'bg.js'), 'utf8')).toBe(
-      'import "/orca-extension-api.js";self.started = "edited"'
+      'import "/agent-loft-extension-api.js";self.started = "edited"'
     )
     expect(refreshed.extensionId).toBe(first.extensionId)
     expect(refreshed.directory).toBe(first.directory)

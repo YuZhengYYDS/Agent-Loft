@@ -46,28 +46,28 @@ Host API 1.10 (`"pluginApi": 1`). Call `host.call(method, params, { signal })`; 
 
 HTML panels and custom editors get these CSS variables from Agent Loft's active theme and fonts, plus a `light` or `dark` class on `<html>`. A theme or font change updates them in place and emits `theme` (`loft.on('theme', ...)`); the frame is not reloaded. Style from them, not fixed colours.
 
-- `--orca-background`: App canvas
-- `--orca-foreground`: Body text
-- `--orca-card`: Cards and panels
-- `--orca-card-foreground`: Text on `--orca-card`
-- `--orca-popover`: Menus, popovers and dialogs
-- `--orca-popover-foreground`: Text on `--orca-popover`
-- `--orca-primary`: Primary buttons
-- `--orca-primary-foreground`: Text on `--orca-primary`
-- `--orca-secondary`: Secondary buttons
-- `--orca-secondary-foreground`: Text on `--orca-secondary`
-- `--orca-muted`: Quiet fills
-- `--orca-muted-foreground`: Secondary text
-- `--orca-accent`: Hover and selected fills
-- `--orca-accent-foreground`: Text on `--orca-accent`
-- `--orca-destructive`
-- `--orca-destructive-foreground`
-- `--orca-border`: Borders and separators
-- `--orca-input`: Input borders
-- `--orca-ring`: Focus rings
-- `--orca-radius`: Corner radius of cards and controls
-- `--orca-font-sans`: Interface font stack. Fonts Agent Loft loads itself (the default Geist, plugin fonts) are not in frames, so the next installed font in the stack is used
-- `--orca-font-mono`: Monospace font stack for code
+- `--loft-background`: App canvas
+- `--loft-foreground`: Body text
+- `--loft-card`: Cards and panels
+- `--loft-card-foreground`: Text on `--loft-card`
+- `--loft-popover`: Menus, popovers and dialogs
+- `--loft-popover-foreground`: Text on `--loft-popover`
+- `--loft-primary`: Primary buttons
+- `--loft-primary-foreground`: Text on `--loft-primary`
+- `--loft-secondary`: Secondary buttons
+- `--loft-secondary-foreground`: Text on `--loft-secondary`
+- `--loft-muted`: Quiet fills
+- `--loft-muted-foreground`: Secondary text
+- `--loft-accent`: Hover and selected fills
+- `--loft-accent-foreground`: Text on `--loft-accent`
+- `--loft-destructive`
+- `--loft-destructive-foreground`
+- `--loft-border`: Borders and separators
+- `--loft-input`: Input borders
+- `--loft-ring`: Focus rings
+- `--loft-radius`: Corner radius of cards and controls
+- `--loft-font-sans`: Interface font stack. Fonts Agent Loft loads itself (the default Geist, plugin fonts) are not in frames, so the next installed font in the stack is used
+- `--loft-font-mono`: Monospace font stack for code
 
 ## Methods
 

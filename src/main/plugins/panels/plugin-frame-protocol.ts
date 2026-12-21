@@ -64,7 +64,7 @@ export type PluginFrameProtocolDependencies = {
   now?: () => number
   /** The host's current theme, baked into each document so the first paint matches. */
   currentTheme?: () => PluginFrameTheme | null
-  /** Bytes of resources/plugins/declarative/agent-loft-runtime.mjs, the guest `orca` module. */
+  /** Bytes of resources/plugins/declarative/agent-loft-runtime.mjs, the guest `agent-loft` module. */
   readDeclarativeRuntime?: () => Promise<Uint8Array>
   /** Transpiles `.ts/.tsx/.mts/.jsx`; shared across sessions so its cache is too. */
   compileSourceModule?: PluginSourceModuleCompiler
@@ -117,7 +117,7 @@ type FrameAsset = {
 
 /**
  * Serves `agent-loft-plugin-frame://<key>/<path>` from the plugin root with the same containment and
- * content-integrity checks as panel entries. Anything else, including `__orca/`, is 404.
+ * content-integrity checks as panel entries. Anything else, including `__loft/`, is 404.
  */
 export function createPluginFrameRequestHandler(
   dependencies: PluginFrameProtocolDependencies,
@@ -280,7 +280,7 @@ export function createPluginFrameRequestHandler(
   }
 }
 
-/** `__orca/*`: only files Agent Loft ships, never the plugin's own files under that name. */
+/** `__loft/*`: only files Agent Loft ships, never the plugin's own files under that name. */
 async function readLoftFile(
   dependencies: PluginFrameProtocolDependencies,
   plugin: ValidDiscoveredPlugin,

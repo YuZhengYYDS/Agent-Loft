@@ -122,7 +122,7 @@ Both run the plugin's code on this machine, outside Agent Loft's sandbox: only o
 
 - `AGENT_LOFT plugin test [dir] --json` runs every `*.test.ts(x)` (also `.mts`, `.js(x)`, `.mjs`),
   skipping `node_modules`, `.agent-loft`, `.orca`, `dist` and dot-folders, with `node:test` or the plugin's own
-  vitest. Stdout is `{ ok, result: { runner, code, node: 'system' | 'orca', files } }`; the exit
+  vitest. Stdout is `{ ok, result: { runner, code, node: 'system' | 'agent-loft', files } }`; the exit
   code is the runner's (`plugin_tests_failed`).
 - `AGENT_LOFT plugin check [dir] --json` validates, then renders each components panel once against a
   stand-in host with the manifest's capabilities: what it threw (`file:line:col`), layouts Agent Loft

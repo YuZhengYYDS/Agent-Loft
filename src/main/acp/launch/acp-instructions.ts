@@ -271,10 +271,12 @@ export const deliverDshInstructions = givenEachStart(async ({ text, emptyFolder 
   const dir = await emptyFolder()
   const release = () => rm(dir, { recursive: true, force: true }).catch(() => undefined)
   try {
-    const pluginPath = join(dir, 'orca-instructions.mjs')
+    const pluginPath = join(dir, 'agent-loft-instructions.mjs')
     const patchPath = join(dir, LEGACY_INSTRUCTIONS_PATCH_FILE)
-    const plugin = `export const inject = ['systemPrompt']\nexport function apply(ctx) {\n  ctx.systemPrompt.section({ name: 'orca-instructions', order: 900, text: ${JSON.stringify(text)}, interpolate: false })\n}\n`
-    const patch = JSON.stringify([{ insert: [{ id: 'orca-instructions', name: pluginPath }] }])
+    const plugin = `export const inject = ['systemPrompt']\nexport function apply(ctx) {\n  ctx.systemPrompt.section({ name: 'agent-loft-instructions', order: 900, text: ${JSON.stringify(text)}, interpolate: false })\n}\n`
+    const patch = JSON.stringify([
+      { insert: [{ id: 'agent-loft-instructions', name: pluginPath }] }
+    ])
     await writeFile(pluginPath, plugin, { mode: 0o600 })
     await writeFile(patchPath, patch, { mode: 0o600 })
     return { args: ['--patch', patchPath], release }

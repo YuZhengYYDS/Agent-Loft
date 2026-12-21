@@ -159,9 +159,13 @@ export function transformWithPlainSlackMentions(
 }
 
 /** A mention in the drawn form: a link to this marker, which the chat draws as a mention. */
-export const SLACK_MENTION_HREF = 'orca-mention:'
-// The asker's own text never forms the marker: a zero-width joiner breaks it, in the drawn form only.
-const TYPED_MARKER = /orca-mention:/gi
+export const SLACK_MENTION_HREF = 'agent-loft-mention:'
+/** Transcripts a 1.7.x build saved hold the drawn form under this marker; the chat still draws it. */
+export const LEGACY_SLACK_MENTION_HREF = 'orca-mention:'
+export const isSlackMentionHref = (href: unknown): boolean =>
+  href === SLACK_MENTION_HREF || href === LEGACY_SLACK_MENTION_HREF
+// The asker's own text never forms either marker: a zero-width joiner breaks it, in the drawn form only.
+const TYPED_MARKER = /(agent-loft|orca)-mention:/gi
 
 /** A Slack message in two forms: `text` reads as Slack shows it (copy, titles, previews), with
  *  links as `text (url)`; `markdown` is what the chat draws, its mentions as `SLACK_MENTION_HREF`
@@ -183,7 +187,7 @@ export function slackMarkupShownText(text: string): { text: string; markdown: st
   )
   const markdown = segments.map((segment) =>
     segment.kind === 'text'
-      ? segment.text.replace(TYPED_MARKER, 'orca-mention\u200d:')
+      ? segment.text.replace(TYPED_MARKER, (_match, name: string) => `${name}-mention\u200d:`)
       : segment.kind === 'link'
         ? linkMarkdown(segment.url, segment.text)
         : segment.kind === 'mention'

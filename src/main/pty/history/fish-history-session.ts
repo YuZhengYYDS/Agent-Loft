@@ -1,15 +1,16 @@
-import { lstatSync, rmSync } from 'node:fs'
+import { existsSync, lstatSync, renameSync, rmSync } from 'node:fs'
 import { readdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { isAbsolute, join } from 'node:path'
+import { LEGACY_FISH_HISTORY_SESSION_PREFIX } from '../../../shared/legacy/orca-persisted-names'
 
 // Fish ignores HISTFILE; isolate with fish_history names in its own data directory.
 // Redirecting XDG_DATA_HOME would also move every other tool’s data.
-const SESSION_PREFIX = 'orca_'
+const SESSION_PREFIX = 'loft_'
 const RELAY_SESSION_PREFIX = 'loft_relay_'
-const SAFE_SESSION_NAME = /^orca_(?:relay_)?[0-9a-f]{1,64}$/
+const SAFE_SESSION_NAME = /^(?:loft|orca)_(?:relay_)?[0-9a-f]{1,64}$/
 /** Exclude relay names: desktop live-workspace sets do not describe remote clients’ history. */
-const LOFT_HISTORY_FILE = /^orca_([0-9a-f]{1,64})_history$/
+const LOFT_HISTORY_FILE = /^(?:loft|orca)_([0-9a-f]{1,64})_history$/
 
 export function isSafeFishHistorySession(session: unknown): session is string {
   return typeof session === 'string' && SAFE_SESSION_NAME.test(session)
@@ -24,6 +25,24 @@ export function dropInheritedLoftFishHistory(env: Record<string, string | undefi
 
 export function fishHistorySessionName(worktreeHash: string): string {
   return `${SESSION_PREFIX}${worktreeHash}`
+}
+
+/** The name a 1.7.x build gave the same worktree's history; stored metadata may still carry it. */
+export function legacyFishHistorySessionName(worktreeHash: string): string {
+  return `${LEGACY_FISH_HISTORY_SESSION_PREFIX}${worktreeHash}`
+}
+
+/** Keeps a worktree's fish history when its session name changes from the 1.7.x one. */
+export function adoptLegacyFishHistoryFile(worktreeHash: string, dir: string): void {
+  const legacy = join(dir, `${legacyFishHistorySessionName(worktreeHash)}_history`)
+  const current = join(dir, `${fishHistorySessionName(worktreeHash)}_history`)
+  try {
+    if (existsSync(legacy) && !existsSync(current) && lstatSync(legacy).isFile()) {
+      renameSync(legacy, current)
+    }
+  } catch {
+    // The old file stays; a fresh history starts under the new name.
+  }
 }
 
 /** Relay-owned counterpart, namespaced out of the desktop sweep's reach. */
