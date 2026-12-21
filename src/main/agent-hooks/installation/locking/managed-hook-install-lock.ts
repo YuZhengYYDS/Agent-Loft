@@ -1,3 +1,4 @@
+import { isSameManagedHookHost } from './managed-hook-host-match'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -82,7 +83,7 @@ async function acquireInstallLock(
       // Never steal unverifiable legacy locks; fail fast rather than delay best-effort installation.
       throw new Error('Managed-hook install lock has an unverifiable owner')
     }
-    if (state.kind === 'owned' && state.owner.hostIdentity !== hostIdentity) {
+    if (state.kind === 'owned' && !isSameManagedHookHost(state.owner.hostIdentity, hostIdentity)) {
       // Shared homes can span unrelated host PID namespaces.
       throw new Error('Managed-hook install lock belongs to another host')
     }

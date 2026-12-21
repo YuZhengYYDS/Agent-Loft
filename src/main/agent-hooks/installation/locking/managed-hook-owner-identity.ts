@@ -1,12 +1,13 @@
 import { execFile } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { link, lstat, mkdir, readFile, readlink, rename, unlink, writeFile } from 'node:fs/promises'
+import { link, lstat, mkdir, readFile, readlink, unlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import {
   windowsPowerShellPath,
   windowsSystem32Binary
 } from '@agent-loft/process-host/windows-system-binary'
+import { recordManagedHookHostTokens } from './managed-hook-host-match'
 import { LOFT_MANAGED_HOOKS_TMP_PREFIX } from '../../../../shared/loft-persisted-names'
 import { LEGACY_MANAGED_HOOKS_TMP_PREFIX } from '../../../../shared/legacy/orca-persisted-names'
 
@@ -96,17 +97,6 @@ async function mirrorHostTokenForLegacy(root: string, uid: number, token: string
   } catch {}
 }
 
-async function replaceHostToken(directory: string, token: string): Promise<void> {
-  const draftPath = join(directory, `host-id-draft-${randomUUID()}`)
-  await writeFile(draftPath, token, { encoding: 'utf8', flag: 'wx', mode: 0o600 })
-  try {
-    await rename(draftPath, join(directory, 'host-id'))
-  } catch (error) {
-    await unlink(draftPath).catch(() => {})
-    throw error
-  }
-}
-
 export async function readDurableHostToken(root = '/var/tmp'): Promise<string | undefined> {
   const uid = process.getuid?.()
   if ((process.platform !== 'linux' && process.platform !== 'darwin') || uid === undefined) {
@@ -129,14 +119,14 @@ export async function readDurableHostToken(root = '/var/tmp'): Promise<string | 
       )
       token = await readPublishedHostToken(tokenPath, uid)
     }
+    recordManagedHookHostTokens([token])
     if (token) {
       const legacy = await readPublishedHostToken(legacyPath, uid)
       if (legacy === undefined) {
         await mirrorHostTokenForLegacy(root, uid, token)
       } else if (legacy !== token) {
-        // A running 1.7.x process holds the old token, so the old one names the host.
-        await replaceHostToken(directory, legacy)
-        token = await readPublishedHostToken(tokenPath, uid)
+        // Never rewrite a published token: a running process keeps the one it read, so both name this host.
+        recordManagedHookHostTokens([legacy])
       }
     }
     return token

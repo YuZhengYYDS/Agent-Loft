@@ -739,7 +739,6 @@ export const LEGACY_ENV_PREFIX = 'ORCA_'
  * survived the daemon handover read them after the new name (new name -> old name).
  */
 export const LEGACY_PANE_ENV_NAMES: Readonly<Record<string, string>> = {
-  AGENT_LOFT_MACHINE_NAME: 'ORCA_MACHINE_NAME',
   AGENT_LOFT_AGENT_HOOK_PORT: 'ORCA_AGENT_HOOK_PORT',
   AGENT_LOFT_AGENT_HOOK_TOKEN: 'ORCA_AGENT_HOOK_TOKEN',
   AGENT_LOFT_AGENT_HOOK_ENV: 'ORCA_AGENT_HOOK_ENV',
@@ -823,6 +822,8 @@ export const LEGACY_LOFTD_SIDECAR_ENV_NAMES: readonly string[] = [
   'AGENT_LOFT_ORCAD_SIDECAR',
   'ORCA_ORCAD_SIDECAR'
 ]
+/** Names a host that shares a home with another or is a clone (1.7.1 told users to set it in their login env). */
+export const LEGACY_MACHINE_NAME_ENV = 'ORCA_MACHINE_NAME'
 /** Hides test windows; agents and scripts written for 1.7.x checkouts still set it. */
 export const LEGACY_BACKGROUND_LAUNCH_ENV = 'ORCA_BACKGROUND_LAUNCH'
 /** The Windows target recorded in WSL CLI launchers that 1.7.x installed (`# <name>_B64=` and `<name>=`). */

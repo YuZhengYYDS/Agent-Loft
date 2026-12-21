@@ -1,3 +1,4 @@
+import { isSameManagedHookHost } from './managed-hook-host-match'
 import { randomUUID } from 'node:crypto'
 import { link, lstat, readdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -193,7 +194,7 @@ async function cleanOwnerEntry(path: string, token: string, hostIdentity: string
     return
   }
   const owner = parseOwner(await readFile(path, 'utf8'), token)
-  if (!owner || owner.hostIdentity !== hostIdentity) {
+  if (!owner || !isSameManagedHookHost(owner.hostIdentity, hostIdentity)) {
     return
   }
   const currentIdentity = await readManagedHookProcessIdentity(owner.pid)
@@ -229,7 +230,7 @@ async function cleanLockEntry(
     return
   }
   const claim = parseClaim(await readFile(path, 'utf8'), claimMatch[1], claimMatch[2])
-  if (!claim || claim.hostIdentity !== hostIdentity) {
+  if (!claim || !isSameManagedHookHost(claim.hostIdentity, hostIdentity)) {
     return
   }
   try {
