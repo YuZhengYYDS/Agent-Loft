@@ -10,5 +10,5 @@ from today's builders cannot show that.
 - `<agent>-async`: the managed PermissionRequest entry was set to `"async": true` and `install()` ran again,
   which is how 1.7.1 produced the `export ORCA_HOOK_ASYNC=1; ` form.
 - Command strings are verbatim. The JSON hook tables are cut down to a few events to keep the files small.
-- `{{HOME}}` stands for the temporary home folder.
+- `{{HOME}}` stands for the temporary home folder. The base64 PowerShell payloads in `win.json` are not decoded, so they still contain the temporary path used when they were generated (`/tmp/h171/...`).
 - `generate-from-1.7.1.ts.txt` is the vitest file that produced them (copy it into the checkout as `gen.test.ts`).

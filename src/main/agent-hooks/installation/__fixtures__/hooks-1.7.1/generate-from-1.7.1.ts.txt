@@ -1,4 +1,4 @@
-import { mkdirSync, rmSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 import { setAppEnvironment } from './src/shared/app-lifecycle/app-environment'
@@ -48,7 +48,7 @@ describe('gen 1.7.1', () => {
   for (const [name, load] of Object.entries(SERVICES)) {
     if (only && !only.includes(name)) continue
     it(name, async () => {
-      const home = '/tmp/h171'; rmSync(home, { recursive: true, force: true }); mkdirSync(home, { recursive: true })
+      const home = mkdtempSync(join(tmpdir(), 'h171-'))
       vi.stubEnv('HOME', home)
       vi.stubEnv('USERPROFILE', home)
       for (const d of ['.claude', '.codex', '.gemini', '.cursor', '.factory', '.copilot', '.grok', '.qoder', '.qwen', '.codebuddy', '.openclaude'])
@@ -78,12 +78,6 @@ describe('gen 1.7.1', () => {
         writeFileSync(sp, JSON.stringify(j))
         const svc = await load()
         snap('-async', name === 'claude' ? await svc.install({ claudeVersion: '2.1.150' }) : await svc.install())
-      }
-      const files: Record<string, string> = {}
-      for (const f of walk(home)) {
-        if (statSync(f).size > 400_000) continue
-        const rel = relative(home, f)
-        files[rel] = readFileSync(f, 'utf8').split(home).join('{{HOME}}')
       }
       vi.unstubAllEnvs()
     })

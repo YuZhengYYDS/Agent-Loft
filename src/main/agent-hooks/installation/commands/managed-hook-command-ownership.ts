@@ -1,5 +1,6 @@
 import { WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME } from './windows-native-hook-executable'
 import { parseWindowsGuardedCmdHookCommand } from './windows-guarded-cmd-hook-command'
+import { LEGACY_WINDOWS_HOOK_ENV_NAMES } from '../../../../shared/legacy/orca-persisted-names'
 import { isLoftPosixCondition, unquoteSinglePosixToken } from './posix-condition-clauses'
 import {
   ASYNC_FLAGS,
@@ -17,12 +18,15 @@ import {
 // oxfmt-ignore
 import { HOOK_FORM_MARKER_PREFIX, HOOK_SCRIPT_DOT_DIR_PATTERN, RUNTIME_HOME_WINDOWS_BRANCH } from './hook-script-dot-dirs'
 
+const PANE_KEY_NAMES = `(?:AGENT_LOFT_PANE_KEY|${LEGACY_WINDOWS_HOOK_ENV_NAMES.AGENT_LOFT_PANE_KEY})`
 const SHELL_METACHAR_PATTERN = /[;&|<>\r\n`]|(?:\$\()/
 const DIRECT_POSIX_SHELL_PREFIX = /^(?:\/bin\/sh|sh|bash)[ \t]+/
 const SIMPLE_ENV_ASSIGNMENT =
   /^[A-Za-z_][A-Za-z0-9_]*=(?:'[^']*'(?:\\''[^']*')*|"[^"\r\n`$]*"|[^\s;&|<>\r\n`"'$]+)[ \t]+/
-const POWERSHELL_ENCODED_COMMAND =
-  /^(?:if\s+defined\s+(?:AGENT_LOFT|ORCA)_PANE_KEY\s+)?(?:"(?:[^"\r\n]*[\\/])?(?:powershell|pwsh)(?:\.exe)?"|'(?:[^'\r\n]*[\\/])?(?:powershell|pwsh)(?:\.exe)?'|[A-Za-z]:[\\/][^;&|<>\r\n"']*[\\/]System32[\\/]WindowsPowerShell[\\/]v1\.0[\\/]powershell\.exe|(?:[^\s;&|<>\r\n"']*[\\/])?(?:powershell|pwsh)(?:\.exe)?)(?:\s+-[A-Za-z]+(?:\s+[A-Za-z]+)?)*\s+-EncodedCommand\s+([A-Za-z0-9+/=]+)$/i
+const POWERSHELL_ENCODED_COMMAND = new RegExp(
+  String.raw`^(?:if\s+defined\s+${PANE_KEY_NAMES}\s+)?(?:"(?:[^"\r\n]*[\\/])?(?:powershell|pwsh)(?:\.exe)?"|'(?:[^'\r\n]*[\\/])?(?:powershell|pwsh)(?:\.exe)?'|[A-Za-z]:[\\/][^;&|<>\r\n"']*[\\/]System32[\\/]WindowsPowerShell[\\/]v1\.0[\\/]powershell\.exe|(?:[^\s;&|<>\r\n"']*[\\/])?(?:powershell|pwsh)(?:\.exe)?)(?:\s+-[A-Za-z]+(?:\s+[A-Za-z]+)?)*\s+-EncodedCommand\s+([A-Za-z0-9+/=]+)$`,
+  'i'
+)
 const POWERSHELL_PROGRESS_PREFIX = /^\$ProgressPreference\s*=\s*'SilentlyContinue';\s*/i
 const POWERSHELL_POLICY_PREFIX =
   /^(?:try\s*\{\s*Set-ExecutionPolicy\s+-Scope\s+Process\s+-ExecutionPolicy\s+Bypass\s+-Force\s+-ErrorAction\s+SilentlyContinue\s*\}\s*catch\s*\{\s*\};\s*|\$env:PSExecutionPolicyPreference\s*=\s*'Bypass';\s*)/i
@@ -43,7 +47,7 @@ const POSIX_WRAPPER_LEADING_PREFIXES = [
   new RegExp(`^(?:${ASYNC_FLAGS.map(escapeRegExp).join('|')})`),
   HOOK_FORM_MARKER_PREFIX,
   new RegExp(`^(?:${PARENT_CAPTURES.map(escapeRegExp).join('|')})`),
-  /^\[ -n "\$\{(?:AGENT_LOFT|ORCA)_PANE_KEY-[^"\r\n]*" \]\s*\|\|\s*exit 0;\s*/
+  new RegExp(String.raw`^\[ -n "\$\{${PANE_KEY_NAMES}-[^"\r\n]*" \]\s*\|\|\s*exit 0;\s*`)
 ]
 
 export const NATIVE_EXE_SUFFIX = new RegExp(

@@ -12,7 +12,7 @@ const DARWIN_PS_CAPTURE = [
   '    loft_agent_cmdline=${loft_agent_cmdline#"${loft_agent_cmdline%%[! ]*}"}',
   // Match the shell on argv[0] only: an agent's prompt in its args can quote this wrapper.
   '    case "${loft_agent_cmdline%% *}" in sh|*/sh|dash|*/dash|bash|*/bash|zsh|*/zsh)',
-  '      case "$loft_agent_cmdline" in *AGENT_LOFT_HOOK_AGENT_PID=*)',
+  `      case "$loft_agent_cmdline" in *AGENT_LOFT_HOOK_AGENT_PID=*|*${LEGACY_HOOK_AGENT_PID_ENV}=*)`,
   '        case "$loft_agent_ppid" in ""|0|1|*[!0-9]*) ;; *) loft_agent_pid=$loft_agent_ppid ;; esac ;; esac ;; esac',
   // Match the host probe's timezone when comparing local-time lstart strings.
   '    loft_agent_start=$(TZ=UTC0 LC_ALL=C exec /bin/ps -p "$loft_agent_pid" -o lstart= 2>/dev/null)',
@@ -66,7 +66,7 @@ export function buildHookProcessCapture(
     // agy runs hooks via `sh -c`; a shell that forks for it leaves $PPID on that short-lived wrapper.
     '    case "${loft_agent_stat%%) *}" in *" (sh"|*" (dash"|*" (bash"|*" (zsh")',
     '      while IFS= read -r loft_agent_line || [ -n "$loft_agent_line" ]; do loft_agent_cmdline="$loft_agent_cmdline$loft_agent_line "; loft_agent_line=; done 2>/dev/null < "/proc/$loft_agent_pid/cmdline"',
-    '      case "$loft_agent_cmdline" in *AGENT_LOFT_HOOK_AGENT_PID=*)',
+    `      case "$loft_agent_cmdline" in *AGENT_LOFT_HOOK_AGENT_PID=*|*${LEGACY_HOOK_AGENT_PID_ENV}=*)`,
     '        case "$loft_agent_ppid" in ""|0|1|*[!0-9]*) ;; *)',
     '          if [ -r "/proc/$loft_agent_ppid/stat" ]; then',
     '            loft_agent_pid=$loft_agent_ppid loft_agent_stat= loft_agent_line= loft_agent_start=',
