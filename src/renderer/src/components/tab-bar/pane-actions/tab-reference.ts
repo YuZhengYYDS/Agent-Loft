@@ -3,6 +3,10 @@ import type {
   BrowserWorkspace
 } from '../../../../../shared/browser/workspaces/browser-workspace-types'
 import type { RemoteBrowserPageHandle } from '@/store/slices/browser/browser-slice-contract'
+import {
+  LEGACY_COPIED_SESSION_REFERENCE_LABEL,
+  LEGACY_COPIED_TAB_REFERENCE_LABEL
+} from '../../../../../shared/legacy/orca-persisted-names'
 
 export type TabReferenceKind = 'terminal' | 'chat' | 'editor' | 'browser'
 
@@ -36,10 +40,13 @@ export function resolveBrowserTabReferencePageId(
   return tab.activePageId ?? tab.pageIds?.[0] ?? null
 }
 
-// `loftTabId: <id>` stays on line 1 (the CLI also reads the pre-1.8.0 label), then add the tab kind and
+// Line 1 keeps the pre-1.8.0 label until 1.9.0: a remote terminal's CLI may be 1.7.x and only reads that one. Then add the tab kind and
 // CLI-usable identifier so agents can act on the tab without guessing by title or URL.
 export function formatTabReference(reference: TabReference): string {
-  const lines = [`loftTabId: ${reference.unifiedTabId}`, `tabKind: ${reference.kind}`]
+  const lines = [
+    `${LEGACY_COPIED_TAB_REFERENCE_LABEL}: ${reference.unifiedTabId}`,
+    `tabKind: ${reference.kind}`
+  ]
   if (reference.kind === 'browser' && reference.browserPageId) {
     lines.push(`browserPageId: ${reference.browserPageId}`)
   }
@@ -47,7 +54,7 @@ export function formatTabReference(reference: TabReference): string {
     lines.push(`filePath: ${reference.filePath}`)
   }
   if (reference.kind === 'chat' && reference.loftSessionId) {
-    lines.push(`loftSessionId: ${reference.loftSessionId}`)
+    lines.push(`${LEGACY_COPIED_SESSION_REFERENCE_LABEL}: ${reference.loftSessionId}`)
   }
   if (
     reference.kind === 'terminal' &&

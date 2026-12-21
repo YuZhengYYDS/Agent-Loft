@@ -2,7 +2,8 @@ import {
   LEGACY_EXTENSION_API_TOKEN_FILE,
   LEGACY_EXTENSION_ORIGINAL_MANIFEST_FILE,
   LEGACY_EXTENSION_WORKER_WRAPPER_FILE,
-  LEGACY_BROWSER_EXTENSION_API_SCHEME
+  LEGACY_BROWSER_EXTENSION_API_SCHEME,
+  LEGACY_BROWSER_EXTENSION_WORKER_SHIM_FILE
 } from '../../legacy/orca-persisted-names'
 /**
  * Wire contract between Orca's worker API shim and main's per-session protocol handler.
@@ -18,7 +19,8 @@ export const BROWSER_EXTENSION_API_SCHEME = 'agent-loft-extension-api'
 /** Pre-1.8.0 shims in extension copies a 1.7.x build prepared still call this scheme. */
 export const BROWSER_EXTENSION_API_SCHEMES = [
   BROWSER_EXTENSION_API_SCHEME,
-  LEGACY_BROWSER_EXTENSION_API_SCHEME
+  LEGACY_BROWSER_EXTENSION_API_SCHEME,
+  LEGACY_BROWSER_EXTENSION_WORKER_SHIM_FILE
 ] as const
 export const BROWSER_EXTENSION_API_CALL_URL = `${BROWSER_EXTENSION_API_SCHEME}://api/call`
 /** Long-lived NDJSON response carrying the worker's events; one per running worker. */
@@ -29,7 +31,7 @@ export function isBrowserExtensionApiUrl(url: string, path: 'call' | 'events'): 
 }
 
 // Files Orca writes into its own copy of an extension. Chromium reserves names starting with "_".
-export const BROWSER_EXTENSION_WORKER_SHIM_FILE = 'orca-extension-api.js'
+export const BROWSER_EXTENSION_WORKER_SHIM_FILE = LEGACY_BROWSER_EXTENSION_WORKER_SHIM_FILE
 /** A classic worker's own script, moved beside its declared path, which Orca's wrapper takes. */
 export const BROWSER_EXTENSION_ORIGINAL_WORKER_FILE = 'orca-original-worker.js'
 /** Older builds' worker wrapper, left in the folders they prepared; this build never loads it. */

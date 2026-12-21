@@ -7,7 +7,7 @@ import {
   LEGACY_LOFTD_STARTUP_PREFLIGHT_FLAG
 } from '../../legacy/orca-persisted-names'
 
-// A loftd launched by this desktop is the same build, so it is sent the new flag; the entry point also accepts the old one.
+// Preflights run the bundle this desktop staged, so they send the new flag; launches may reach a 1.7.x server and keep the old one. The entry point accepts both.
 export const LOFTD_PROFILE_PREFLIGHT_FLAG = '--loftd-profile-state-preflight'
 export const LOFTD_STARTUP_PREFLIGHT_FLAG = '--loftd-startup-preflight'
 export const LOFTD_PROFILE_PREFLIGHT_FLAGS: readonly string[] = [

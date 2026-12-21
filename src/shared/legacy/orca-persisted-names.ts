@@ -642,6 +642,8 @@ export const LEGACY_WIRE_BROWSER_NETWORK_RELAY_SENTINEL = 'ORCA-BROWSER-NETWORK-
 // a 1.7.x build or upstream bytes (see each constant's note); remove with the aliases in 1.9.0.
 /** one-shot argv flags of a loftd binary a 1.7.x desktop, host script or packaging smoke test starts. */
 export const LEGACY_LOFTD_ARGS_FLAG = '--orcad-args'
+/** Launch report line a 1.7.x loftd launcher prints and a 1.7.x desktop reads. */
+export const LEGACY_LOFTD_LAUNCH_REPORT_MARKER = 'ORCA_ORCAD_LAUNCH'
 export const LEGACY_LOFTD_NATIVE_PREFLIGHT_FLAG = '--orcad-native-preflight'
 export const LEGACY_LOFTD_PROFILE_PREFLIGHT_FLAG = '--orcad-profile-state-preflight'
 export const LEGACY_LOFTD_STARTUP_PREFLIGHT_FLAG = '--orcad-startup-preflight'
@@ -803,3 +805,8 @@ export const LEGACY_SERVE_RUNTIME_ENV_NAMES: Readonly<Record<string, string>> = 
 export const LEGACY_BACKGROUND_LAUNCH_ENV = 'ORCA_BACKGROUND_LAUNCH'
 /** The Windows target recorded in WSL CLI launchers that 1.7.x installed (`# <name>_B64=` and `<name>=`). */
 export const LEGACY_WSL_LAUNCHER_TARGET_VAR = 'ORCA_WIN_LAUNCHER'
+
+/** Non-matching relay request method kept as the launch-note keep anchor so a relay a 1.7.x desktop left running keeps an equal keep spec. */
+export const LEGACY_CODEX_LAUNCH_NOTE_KEEP_ANCHOR = 'orca/launch-note'
+/** Bundled shim script name; the file is renamed with the native names in M11b. */
+export const LEGACY_BROWSER_EXTENSION_WORKER_SHIM_FILE = 'orca-extension-api.js'
