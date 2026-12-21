@@ -137,6 +137,9 @@ async function main() {
     assert.ok(original.length > 32)
     const reopened = await launch(env, false)
     assert.ok(reopened.equals(original), 'The protected key changed after restart')
+    // Offline hook commands load main-process modules the packaged CLI must find unpacked.
+    const hooks = JSON.parse(cli(env, 'agent', 'hooks', 'status', '--json'))
+    assert.ok(hooks.ok && hooks.result.appliedBy === 'offline')
     console.log('Windows x64 packaged CLI, desktop, pixel office and profile restart passed')
   } finally {
     fs.rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 400 })
