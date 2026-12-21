@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Packs one target's qualified template slot, its pinned Node and a launcher into the server-only
 // tarball `orca serve` runs from on hosts without the desktop app.
-//   node pack-orcad-server-artifact.mjs --template out/orcad-template --target linux-x64-glibc [--out-dir out/orca-server]
+//   node pack-orcad-server-artifact.mjs --template out/loftd-template --target linux-x64-glibc [--out-dir out/orca-server]
 import { createHash } from 'node:crypto'
 import {
   chmodSync,

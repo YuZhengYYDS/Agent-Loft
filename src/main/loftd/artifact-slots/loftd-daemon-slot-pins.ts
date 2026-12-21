@@ -27,23 +27,32 @@ const DAEMON_PID_FILE = /^daemon-v\d+\.pid$/u
 /** Null when live-daemon slot ownership cannot be established. */
 export function liveDaemonLoftdSlots(
   userDataPath: string,
-  cacheRoot: string,
+  cacheRoots: string | readonly string[],
   isAlive: (pid: number) => boolean = isProcessAlive,
   judge: LoftdSlotPeerJudge = defaultLoftdSlotPeerJudge()
 ): string[] | null {
-  const runtimeDir = join(userDataPath, 'daemon')
-  let names: string[]
-  try {
-    names = readdirSync(runtimeDir)
-  } catch (error) {
-    // Only ENOENT proves absence; other errors leave slot ownership unknown.
-    return hasErrorCode(error, 'ENOENT') ? [] : null
-  }
   const slots: string[] = []
-  for (const name of names.filter((candidate) => DAEMON_PID_FILE.test(candidate))) {
+  // A relay's daemon records sit one folder down, as in the legacy-holder scan.
+  const runtimeDirs = [join(userDataPath, 'daemon'), join(userDataPath, 'daemon', 'relay')]
+  const candidates: { dir: string; name: string }[] = []
+  for (const dir of runtimeDirs) {
+    try {
+      candidates.push(
+        ...readdirSync(dir)
+          .filter((name) => DAEMON_PID_FILE.test(name))
+          .map((name) => ({ dir, name }))
+      )
+    } catch (error) {
+      // Only ENOENT proves absence; other errors leave slot ownership unknown.
+      if (!hasErrorCode(error, 'ENOENT')) {
+        return null
+      }
+    }
+  }
+  for (const { dir, name } of candidates) {
     let record
     try {
-      record = parseDaemonPidFile(readFileSync(join(runtimeDir, name), 'utf8'))
+      record = parseDaemonPidFile(readFileSync(join(dir, name), 'utf8'))
     } catch {
       return null
     }
@@ -61,13 +70,23 @@ export function liveDaemonLoftdSlots(
       continue
     }
     for (const path of [record.entryPath, record.spawnerExecPath]) {
-      const slot = path ? slotContaining(cacheRoot, path) : null
+      const slot = path ? slotContainingAny([cacheRoots].flat(), path) : null
       if (slot) {
         slots.push(slot)
       }
     }
   }
   return slots
+}
+
+function slotContainingAny(cacheRoots: readonly string[], path: string): string | null {
+  for (const cacheRoot of cacheRoots) {
+    const slot = slotContaining(cacheRoot, path)
+    if (slot) {
+      return slot
+    }
+  }
+  return null
 }
 
 function slotContaining(cacheRoot: string, path: string): string | null {

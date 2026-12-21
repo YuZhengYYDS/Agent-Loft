@@ -478,7 +478,7 @@ describe('packaged template lookup', () => {
     const root = dirname(fixture.templateDir)
     const resourcesDir = join(root, 'Resources')
     mkdirSync(resourcesDir)
-    renameSync(fixture.templateDir, join(resourcesDir, 'orcad-template'))
+    renameSync(fixture.templateDir, join(resourcesDir, 'loftd-template'))
     const userData = join(root, 'userData')
     delete process.env.AGENT_LOFT_LOFTD_TEMPLATE_PATH
     Object.defineProperty(process, 'resourcesPath', {
@@ -499,19 +499,19 @@ describe('packaged template lookup', () => {
     return { resourcesDir, userData }
   }
 
-  it('materializes from Resources/orcad-template into userData with no explicit paths', async () => {
+  it('materializes from Resources/loftd-template into userData with no explicit paths', async () => {
     const { resourcesDir, userData } = installPackagedApp()
 
-    expect(getLoftdTemplateCandidates()[0]).toBe(join(resourcesDir, 'orcad-template'))
+    expect(getLoftdTemplateCandidates()[0]).toBe(join(resourcesDir, 'loftd-template'))
     const artifact = await materializeLoftdArtifact(TARGET)
-    expect(dirname(dirname(artifact))).toBe(join(userData, 'orcad-artifacts'))
+    expect(dirname(dirname(artifact))).toBe(join(userData, 'loftd-artifacts'))
     expect(readFileSync(join(artifact, 'loftd.js'), 'utf8')).toBe('loftd-entry')
   })
 
   it('materializes schemaVersion 5 deduplicated common files and darwin ripgrep from Resources/', async () => {
     const darwinTarget: NodeRuntimeTarget = 'darwin-arm64'
     const { resourcesDir } = installPackagedApp(darwinTarget)
-    const templateDir = join(resourcesDir, 'orcad-template')
+    const templateDir = join(resourcesDir, 'loftd-template')
     const manifestPath = join(templateDir, ORCAD_TEMPLATE_MANIFEST_FILENAME)
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
 
@@ -549,7 +549,7 @@ describe('packaged template lookup', () => {
 
   it('rejects packagedCommonPaths entries outside allowed Resources/ prefixes', async () => {
     const { resourcesDir } = installPackagedApp()
-    const manifestPath = join(resourcesDir, 'orcad-template', ORCAD_TEMPLATE_MANIFEST_FILENAME)
+    const manifestPath = join(resourcesDir, 'loftd-template', ORCAD_TEMPLATE_MANIFEST_FILENAME)
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
     manifest.schemaVersion = 5
     manifest.packagedCommonPaths = {

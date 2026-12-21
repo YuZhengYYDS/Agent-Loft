@@ -14,8 +14,8 @@ const {
 } = require('./src/main/loftd/artifact-slots/loftd-artifact-identity.ts')
 const { ORCAD_INSTALL_MODEL } = require('./src/main/managed-server/install/remote-install-model.ts')
 const [stage, home] = process.argv.slice(1)
-const templateDir = join(stage, 'orcad-template')
-const manifest = require(join(templateDir, 'orcad-template.json'))
+const templateDir = join(stage, 'loftd-template')
+const manifest = require(join(templateDir, 'loftd-template.json'))
 // Both the detail census and the ordinary status probe call ensure on a cold tunnel.
 async function verifyReadOnlyTunnels() {
   const { LoftdManagedTunnelManager } = require('./src/main/managed-server/lifecycle/loftd-managed-tunnel-manager.ts')
@@ -275,7 +275,7 @@ exit ${name === primary ? code : 0}
 }
 
 async function verify() {
-  const cacheRoot = join(home, 'orcad-artifacts')
+  const cacheRoot = join(home, 'loftd-artifacts')
   const targets = Object.keys(manifest.targets)
   const stale = structuredClone(manifest)
   stale.commonSha256['out/mobile-web/manifest.json'] = '0'.repeat(64)

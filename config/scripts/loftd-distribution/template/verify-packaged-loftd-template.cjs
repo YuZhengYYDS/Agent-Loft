@@ -43,21 +43,21 @@ function readManifest(templateDir) {
     return JSON.parse(readFileSync(path, 'utf8'))
   } catch (error) {
     throw new Error(
-      `[verify-packaged-orcad-template] invalid manifest at ${path}: ${error instanceof Error ? error.message : String(error)}`
+      `[verify-packaged-loftd-template] invalid manifest at ${path}: ${error instanceof Error ? error.message : String(error)}`
     )
   }
 }
 
 function requireRecord(value, label) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new Error(`[verify-packaged-orcad-template] ${label} must be an object`)
+    throw new Error(`[verify-packaged-loftd-template] ${label} must be an object`)
   }
   return value
 }
 
 function requireSha256(value, label) {
   if (typeof value !== 'string' || !SHA256_PATTERN.test(value)) {
-    throw new Error(`[verify-packaged-orcad-template] ${label} must be a SHA-256 digest`)
+    throw new Error(`[verify-packaged-loftd-template] ${label} must be a SHA-256 digest`)
   }
   return value
 }
@@ -67,10 +67,10 @@ function requireRegularFile(path, label) {
   try {
     metadata = lstatSync(path)
   } catch {
-    throw new Error(`[verify-packaged-orcad-template] missing ${label} at ${path}`)
+    throw new Error(`[verify-packaged-loftd-template] missing ${label} at ${path}`)
   }
   if (!metadata.isFile() || metadata.isSymbolicLink()) {
-    throw new Error(`[verify-packaged-orcad-template] ${label} is not a regular file at ${path}`)
+    throw new Error(`[verify-packaged-loftd-template] ${label} is not a regular file at ${path}`)
   }
 }
 
@@ -79,7 +79,7 @@ function verifyFile(path, expected, label) {
   const actual = sha256(path)
   if (actual !== expected) {
     throw new Error(
-      `[verify-packaged-orcad-template] ${label} checksum mismatch: expected ${expected}, got ${actual}`
+      `[verify-packaged-loftd-template] ${label} checksum mismatch: expected ${expected}, got ${actual}`
     )
   }
 }
@@ -92,7 +92,7 @@ function requireExactNames(actual, expected, label) {
     actualNames.some((name, index) => name !== expectedNames[index])
   ) {
     throw new Error(
-      `[verify-packaged-orcad-template] ${label} mismatch: expected=${expectedNames.join(',')} actual=${actualNames.join(',')}`
+      `[verify-packaged-loftd-template] ${label} mismatch: expected=${expectedNames.join(',')} actual=${actualNames.join(',')}`
     )
   }
 }
@@ -105,7 +105,7 @@ function listFiles(root) {
 
 function requireContent(path, expected, label) {
   if (readFileSync(path, 'utf8').trim() !== expected) {
-    throw new Error(`[verify-packaged-orcad-template] ${label} disagrees`)
+    throw new Error(`[verify-packaged-loftd-template] ${label} disagrees`)
   }
 }
 
@@ -113,7 +113,7 @@ function readPackagedCommonPaths(manifest) {
   const hasPackagedCommon = Object.hasOwn(manifest, 'packagedCommonPaths')
   if (hasPackagedCommon && manifest.schemaVersion !== 5 && manifest.schemaVersion !== 6) {
     throw new Error(
-      '[verify-packaged-orcad-template] packagedCommonPaths requires schemaVersion 5 or 6'
+      '[verify-packaged-loftd-template] packagedCommonPaths requires schemaVersion 5 or 6'
     )
   }
   return hasPackagedCommon ? requireRecord(manifest.packagedCommonPaths, 'packagedCommonPaths') : {}
@@ -126,12 +126,12 @@ function resolveLoftdTemplateCommonResourcePath(filename, packagedCommonPaths) {
   if (sharedRel !== undefined) {
     if (!isSafeLoftdPackagedCommonPath(sharedRel)) {
       throw new Error(
-        `[verify-packaged-orcad-template] invalid packagedCommonPaths target for ${filename}: ${String(sharedRel)}`
+        `[verify-packaged-loftd-template] invalid packagedCommonPaths target for ${filename}: ${String(sharedRel)}`
       )
     }
     return { resourceRelPath: sharedRel, isShared: true }
   }
-  return { resourceRelPath: `orcad-template/${filename}`, isShared: false }
+  return { resourceRelPath: `loftd-template/${filename}`, isShared: false }
 }
 
 function parseLoftdTemplateTargetManifest(target, value, schemaVersion) {
@@ -146,12 +146,12 @@ function parseLoftdTemplateTargetManifest(target, value, schemaVersion) {
   const hasBrowserSha256 = Object.hasOwn(targetManifest, 'browserSha256')
   if (hasBrowserName !== hasBrowserSha256) {
     throw new Error(
-      `[verify-packaged-orcad-template] ${target} browserName and browserSha256 must both be present`
+      `[verify-packaged-loftd-template] ${target} browserName and browserSha256 must both be present`
     )
   }
   const packagedBrowser = Object.hasOwn(targetManifest, 'packagedBrowser')
   if (packagedBrowser && (targetManifest.packagedBrowser !== true || !hasBrowserName)) {
-    throw new Error(`[verify-packaged-orcad-template] ${target} packagedBrowser is invalid`)
+    throw new Error(`[verify-packaged-loftd-template] ${target} packagedBrowser is invalid`)
   }
   let browserName = null
   if (hasBrowserName) {
@@ -161,10 +161,10 @@ function parseLoftdTemplateTargetManifest(target, value, schemaVersion) {
       !BROWSER_NAME_PATTERN.test(browserName) ||
       basename(browserName) !== browserName
     ) {
-      throw new Error(`[verify-packaged-orcad-template] ${target} browserName is invalid`)
+      throw new Error(`[verify-packaged-loftd-template] ${target} browserName is invalid`)
     }
   }
-  const targetPrefix = `orcad-template/${ORCAD_TEMPLATE_TARGETS_DIR}/${target}`
+  const targetPrefix = `loftd-template/${ORCAD_TEMPLATE_TARGETS_DIR}/${target}`
   return {
     targetManifest,
     files,
@@ -182,13 +182,13 @@ function parseLoftdTemplateTargetManifest(target, value, schemaVersion) {
   }
 }
 
-/** Returns every `resources/`-relative file path referenced by an `orcad-template.json` manifest. */
+/** Returns every `resources/`-relative file path referenced by an `loftd-template.json` manifest. */
 function listLoftdTemplateResourcePaths(manifest) {
   const record = requireRecord(manifest, 'manifest')
   const packagedCommonPaths = readPackagedCommonPaths(record)
   const commonSha256 = requireRecord(record.commonSha256, 'commonSha256')
   const manifestTargets = requireRecord(record.targets, 'targets')
-  const paths = new Set([`orcad-template/${ORCAD_TEMPLATE_MANIFEST_FILENAME}`])
+  const paths = new Set([`loftd-template/${ORCAD_TEMPLATE_MANIFEST_FILENAME}`])
   for (const filename of Object.keys(commonSha256)) {
     paths.add(resolveLoftdTemplateCommonResourcePath(filename, packagedCommonPaths).resourceRelPath)
   }
@@ -270,23 +270,23 @@ function verifyTarget(resourcesDir, templateDir, target, value, schemaVersion, s
 
 /** `targets` narrows the inventory for a CI-only partial template; packaging checks them all. */
 function verifyPackagedLoftdTemplate(resourcesDir, targets = ORCAD_TEMPLATE_TARGETS) {
-  const templateDir = join(resourcesDir, 'orcad-template')
+  const templateDir = join(resourcesDir, 'loftd-template')
   const manifest = requireRecord(readManifest(templateDir), 'manifest')
   if (![TEMPLATE_SCHEMA_VERSION, 4, 5, 6].includes(manifest.schemaVersion)) {
     throw new Error(
-      `[verify-packaged-orcad-template] manifest schemaVersion must be ${TEMPLATE_SCHEMA_VERSION}, 4, 5, or 6`
+      `[verify-packaged-loftd-template] manifest schemaVersion must be ${TEMPLATE_SCHEMA_VERSION}, 4, 5, or 6`
     )
   }
   const standalone = manifest.schemaVersion === 6 && manifest.runtime === 'standalone-bun'
   if (manifest.schemaVersion === 6) {
     if (manifest.runtime !== 'standalone-bun') {
       throw new Error(
-        '[verify-packaged-orcad-template] schemaVersion 6 requires runtime "standalone-bun"'
+        '[verify-packaged-loftd-template] schemaVersion 6 requires runtime "standalone-bun"'
       )
     }
   } else if (manifest.runtime !== undefined && manifest.runtime !== 'node') {
     throw new Error(
-      `[verify-packaged-orcad-template] schemaVersion ${String(manifest.schemaVersion)} does not support runtime ${String(manifest.runtime)}`
+      `[verify-packaged-loftd-template] schemaVersion ${String(manifest.schemaVersion)} does not support runtime ${String(manifest.runtime)}`
     )
   }
   const packagedCommonPaths = readPackagedCommonPaths(manifest)
@@ -298,7 +298,7 @@ function verifyPackagedLoftdTemplate(resourcesDir, targets = ORCAD_TEMPLATE_TARG
     )
     if (isShared && existsSync(join(templateDir, ...filename.split('/')))) {
       throw new Error(
-        `[verify-packaged-orcad-template] duplicate common file still on disk: ${filename}`
+        `[verify-packaged-loftd-template] duplicate common file still on disk: ${filename}`
       )
     }
     return join(resourcesDir, ...resourceRelPath.split('/'))
@@ -318,7 +318,7 @@ function verifyPackagedLoftdTemplate(resourcesDir, targets = ORCAD_TEMPLATE_TARG
   for (const filename of Object.keys(packagedCommonPaths)) {
     if (!commonSet.has(filename)) {
       throw new Error(
-        `[verify-packaged-orcad-template] packagedCommonPaths references unknown common file: ${filename}`
+        `[verify-packaged-loftd-template] packagedCommonPaths references unknown common file: ${filename}`
       )
     }
   }
@@ -355,7 +355,7 @@ function verifyPackagedLoftdTemplate(resourcesDir, targets = ORCAD_TEMPLATE_TARG
   if (Object.hasOwn(manifest, 'targetAliases')) {
     if (!standalone) {
       throw new Error(
-        '[verify-packaged-orcad-template] targetAliases requires schemaVersion 6 standalone-bun'
+        '[verify-packaged-loftd-template] targetAliases requires schemaVersion 6 standalone-bun'
       )
     }
     const aliases = requireRecord(manifest.targetAliases, 'targetAliases')
@@ -366,13 +366,13 @@ function verifyPackagedLoftdTemplate(resourcesDir, targets = ORCAD_TEMPLATE_TARG
         !Object.hasOwn(manifestTargets, canonical)
       ) {
         throw new Error(
-          `[verify-packaged-orcad-template] invalid targetAliases entry ${alias} -> ${String(canonical)}`
+          `[verify-packaged-loftd-template] invalid targetAliases entry ${alias} -> ${String(canonical)}`
         )
       }
       if (alias === 'linux-x64-glibc217') {
         if (canonical !== 'linux-x64-glibc') {
           throw new Error(
-            `[verify-packaged-orcad-template] linux-x64-glibc217 must alias linux-x64-glibc, got ${canonical}`
+            `[verify-packaged-loftd-template] linux-x64-glibc217 must alias linux-x64-glibc, got ${canonical}`
           )
         }
         if (process.platform === 'linux') {
@@ -385,7 +385,7 @@ function verifyPackagedLoftdTemplate(resourcesDir, targets = ORCAD_TEMPLATE_TARG
     }
   }
   console.log(
-    `[verify-packaged-orcad-template] OK — verified ${expectedTargets.length} ${standalone ? 'standalone Bun' : 'Node'} targets`
+    `[verify-packaged-loftd-template] OK — verified ${expectedTargets.length} ${standalone ? 'standalone Bun' : 'Node'} targets`
   )
 }
 

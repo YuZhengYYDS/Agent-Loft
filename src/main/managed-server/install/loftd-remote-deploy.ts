@@ -117,7 +117,7 @@ export async function deployLoftd(
       ? readLoftdBundleTarget(input.localLoftdDir)
       : await resolveLoftdRuntimeTarget(input))
   const runtimeCacheRoot =
-    input.runtimeCacheRoot ?? join(getAppEnvironment().getPath('userData'), 'orcad-artifacts')
+    input.runtimeCacheRoot ?? join(getAppEnvironment().getPath('userData'), 'loftd-artifacts')
   const options = {
     ...input,
     target,

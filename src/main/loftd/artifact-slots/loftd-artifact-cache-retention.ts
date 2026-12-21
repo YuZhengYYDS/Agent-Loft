@@ -1,11 +1,13 @@
 // Bound persistent artifact caches while retaining materialized, live-server and daemon slots.
 // Unknown machine/boot ownership must preserve slots too.
-import { readdir, rm, stat } from 'node:fs/promises'
-import { join } from 'node:path'
+import { existsSync } from 'node:fs'
+import { readdir, rename, rm, stat } from 'node:fs/promises'
+import { basename, dirname, join } from 'node:path'
 import { nodeRuntimeAsset } from '../../../shared/node-runtime/node-runtime-pin'
 import { LOFTD_LOCK_FILE_NAMES } from '../instance-lock/loftd-instance-lock'
 import { readLoftdInstanceLockRecord } from '../instance-lock/loftd-instance-lock-record'
 import { loftdPeerPidIsJudgeableHere } from '../instance-lock/loftd-lock-holder-locality'
+import { legacyLoftdArtifactCacheRoot, loftdArtifactCacheRoot } from './loftd-artifact-cache-roots'
 import { materializedLoftdArtifactVersions } from './loftd-artifact-materializer'
 import { loftdArtifactSlotVersion } from './loftd-artifact-slot-name'
 import { isProcessAlive } from '../../daemon/endpoint/identity/daemon-process-inspection'
@@ -63,33 +65,89 @@ export async function pruneLoftdArtifactCache(
         await rm(path, { recursive: true, force: true })
         removed.push(path)
       } catch (error) {
-        console.warn(`[orcad-artifacts] could not evict ${path}:`, error)
+        console.warn(`[loftd-artifacts] could not evict ${path}:`, error)
       }
     }
   }
   return removed
 }
 
-export function pruneDesktopLoftdArtifactCache(
+export async function pruneDesktopLoftdArtifactCache(
   userDataPath: string,
   alsoInUse: readonly string[] = []
 ): Promise<string[]> {
-  const cacheRoot = join(userDataPath, 'orcad-artifacts')
+  const cacheRoot = loftdArtifactCacheRoot(userDataPath)
+  const legacyRoot = legacyLoftdArtifactCacheRoot(userDataPath)
+  await removeLegacyCacheTrash(legacyRoot)
   const judge = defaultLoftdSlotPeerJudge()
-  const daemonSlots = liveDaemonLoftdSlots(userDataPath, cacheRoot, isProcessAlive, judge)
+  const daemonSlots = liveDaemonLoftdSlots(
+    userDataPath,
+    [cacheRoot, legacyRoot],
+    isProcessAlive,
+    judge
+  )
   if (!daemonSlots) {
     // An unreadable daemon record could name any slot; evicting nothing is the safe answer.
-    return Promise.resolve([])
+    return []
   }
   const live = liveLocalLoftdServeVersion(userDataPath, isProcessAlive, judge)
-  return pruneLoftdArtifactCache(cacheRoot, {
-    inUseVersions: new Set([
-      ...materializedLoftdArtifactVersions(),
-      ...(live ? [live] : []),
-      ...daemonSlots.flatMap((slot) => loftdArtifactSlotVersion(slot) ?? []),
-      ...alsoInUse
-    ])
-  })
+  const inUseVersions = new Set([
+    ...materializedLoftdArtifactVersions(),
+    ...(live ? [live] : []),
+    ...daemonSlots.flatMap((slot) => loftdArtifactSlotVersion(slot) ?? []),
+    ...alsoInUse
+  ])
+  const removed = await pruneLoftdArtifactCache(cacheRoot, { inUseVersions })
+  removed.push(
+    ...(await retireLegacyArtifactCache(
+      userDataPath,
+      legacyRoot,
+      live,
+      isProcessAlive,
+      judge,
+      inUseVersions
+    ))
+  )
+  return removed
+}
+
+/** A retired cache whose delete was cut short stays behind under a trash name; nothing reads it. */
+async function removeLegacyCacheTrash(legacyRoot: string): Promise<void> {
+  const parent = dirname(legacyRoot)
+  const prefix = `${basename(legacyRoot)}.trash-`
+  for (const name of await listNames(parent)) {
+    if (name.startsWith(prefix)) {
+      await rm(join(parent, name), { recursive: true, force: true }).catch(() => undefined)
+    }
+  }
+}
+
+/** 1.8.0 materializes into the new folder only; the 1.7.x one goes once no daemon or server runs from it. */
+async function retireLegacyArtifactCache(
+  userDataPath: string,
+  legacyRoot: string,
+  liveServeVersion: string | null,
+  isAlive: (pid: number) => boolean,
+  judge: LoftdSlotPeerJudge,
+  inUseVersions: ReadonlySet<string>
+): Promise<string[]> {
+  if (!existsSync(legacyRoot)) {
+    return []
+  }
+  const pinned = liveDaemonLoftdSlots(userDataPath, [legacyRoot], isAlive, judge)
+  if (!pinned || pinned.length > 0 || liveServeVersion !== null) {
+    return pruneLoftdArtifactCache(legacyRoot, { inUseVersions })
+  }
+  try {
+    // One rename retires the folder at once; the slow delete then runs on a name nothing reads.
+    const trash = `${legacyRoot}.trash-${process.pid}-${Date.now()}`
+    await rename(legacyRoot, trash)
+    await rm(trash, { recursive: true, force: true })
+    return [legacyRoot]
+  } catch (error) {
+    console.warn(`[loftd-artifacts] could not remove ${legacyRoot}:`, error)
+    return []
+  }
 }
 
 /** Keep slots used by local servers, including unverifiable ownership from other machines/boots. */

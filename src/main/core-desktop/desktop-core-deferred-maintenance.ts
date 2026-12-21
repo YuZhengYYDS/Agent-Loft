@@ -103,7 +103,7 @@ export function scheduleDeferredMaintenance(
     void import('../loftd/artifact-slots/loftd-artifact-cache-retention')
       .then(({ pruneDesktopLoftdArtifactCache }) => pruneDesktopLoftdArtifactCache(paths.userData))
       .catch((error) => {
-        console.warn('[orcad-artifacts] Failed to bound the slot cache:', error)
+        console.warn('[loftd-artifacts] Failed to bound the slot cache:', error)
       })
   })
   // The startup pass ran before browser sessions and any window existed, so `browser-cookies` paused.

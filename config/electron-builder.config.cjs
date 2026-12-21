@@ -1049,8 +1049,8 @@ module.exports = {
       ...createPlatformRustHelperResources('linux'),
       ...createPackagedRuntimeNodeModuleResources('linux'),
       {
-        from: 'native/wayland-clipboard/.build/${arch}/orca-wayland-clipboard',
-        to: 'bin/orca-wayland-clipboard'
+        from: 'native/wayland-clipboard/.build/${arch}/agent-loft-wayland-clipboard',
+        to: 'bin/agent-loft-wayland-clipboard'
       },
       {
         from: 'native/provider-exec/.build/linux-${arch}/orca-provider-exec',

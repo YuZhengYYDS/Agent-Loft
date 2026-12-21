@@ -182,6 +182,46 @@ describe('RewindCheckpointService', () => {
     expect(await git(repo, ['branch', '--show-current'])).toBe('main')
   })
 
+  it('restores a checkpoint whose ref and row sit under the loft prefix', async () => {
+    const repo = await createRepo()
+    const { storage } = createSqliteStorage()
+    const service = new RewindCheckpointService(storage, silentLogger)
+    await service.captureTurnBaseline({
+      sessionId: 'sess-old',
+      itemId: 'orca:send:m1',
+      cwd: repo,
+      wslDistro: null
+    })
+    await writeFile(path.join(repo, 'tracked.txt'), 'edited\n', 'utf8')
+    await service.captureTurnBaseline({
+      sessionId: 'sess-old',
+      itemId: 'orca:send:m2',
+      cwd: repo,
+      wslDistro: null
+    })
+    for (const row of await storage.read({ kind: 'list-session', sessionId: 'sess-old' })) {
+      const loftRef = row.checkpointRef.replace(
+        LEGACY_CHECKPOINT_REFS_PREFIX,
+        'refs/loft/checkpoints'
+      )
+      await git(repo, ['update-ref', loftRef, await git(repo, ['rev-parse', row.checkpointRef])])
+      await git(repo, ['update-ref', '-d', row.checkpointRef])
+      await storage.write({ kind: 'upsert', row: { ...row, checkpointRef: loftRef } })
+    }
+
+    const restored = await service.restoreForRewind({
+      sessionId: 'sess-old',
+      itemId: 'orca:send:m1',
+      operationId: 'op-old',
+      isWorkspaceBusy: notBusy
+    })
+    expect(restored.ok).toBe(true)
+    expect(await readFile(path.join(repo, 'tracked.txt'), 'utf8')).toBe('v1\n')
+
+    await service.deleteSessionCheckpoints('sess-old')
+    expect(await git(repo, ['for-each-ref', 'refs/orca', 'refs/loft'])).toBe('')
+  })
+
   it('preserves user staged index and LF/CRLF line endings under core.autocrlf=true, and cleans refs after worktree deletion', async () => {
     const repo = await createRepo()
     await git(repo, ['config', 'core.autocrlf', 'true'])

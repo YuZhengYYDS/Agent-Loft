@@ -826,6 +826,12 @@ export const LEGACY_CONTEXT_BLOCK_NAME = 'orca'
 /** First words of the line that marks a whole instructions file as Agent Loft's (`<prefix><agent> chats in this folder; edits are replaced. -->`). */
 export const LEGACY_CONTEXT_FILE_HEADER_PREFIX = '<!-- Orca writes this file for '
 
+// --- Local bundle names (1.8.0) ---------------------------------------------------------------------
+/** Cache of materialized server slots in the profile folder (`<folder>/<name>/<target>/<slot>`). */
+export const LEGACY_ARTIFACT_CACHE_DIR = 'orcad-artifacts'
+/** Folder (and `<name>.json` manifest) of the bundled server template in the pinned upstream runtime. */
+export const LEGACY_SERVER_TEMPLATE_DIR = 'orcad-template'
+
 /** Non-matching relay request method kept as the launch-note keep anchor so a relay a 1.7.x desktop left running keeps an equal keep spec. */
 export const LEGACY_CODEX_LAUNCH_NOTE_KEEP_ANCHOR = 'orca/launch-note'
 /** Bundled shim script name; the file is renamed with the native names in M11b. */

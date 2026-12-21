@@ -71,7 +71,7 @@ export async function materializeLoftdArtifact(
   options.signal?.throwIfAborted()
   const templateDir = options.templateDir ?? resolveLoftdTemplateDir()
   const cacheRoot =
-    options.cacheRoot ?? join(getAppEnvironment().getPath('userData'), 'orcad-artifacts')
+    options.cacheRoot ?? join(getAppEnvironment().getPath('userData'), 'loftd-artifacts')
   const trustVerificationRecord = options.trustVerificationRecord === true
   // SSH/local callers must not join fills that trust verification records.
   const key = `${templateDir}\0${cacheRoot}\0${target}\0${trustVerificationRecord}`
@@ -251,12 +251,12 @@ export function getLoftdTemplateCandidates(): string[] {
     candidates.push(configuredOverride)
   }
   if (process.resourcesPath) {
-    candidates.push(join(process.resourcesPath, 'orcad-template'))
+    candidates.push(join(process.resourcesPath, 'loftd-template'))
   }
   const appPath = getAppEnvironment().getAppPath()
   candidates.push(
-    join(appPath, 'out', 'orcad-template'),
-    join(appPath, 'resources', 'orcad-template')
+    join(appPath, 'out', 'loftd-template'),
+    join(appPath, 'resources', 'loftd-template')
   )
   return [...new Set(candidates)]
 }
