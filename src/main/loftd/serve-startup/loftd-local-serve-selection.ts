@@ -19,6 +19,8 @@ import {
   parseLoftdNativePreflightReport
 } from '../../../shared/remote-runtime/loftd-distribution/loftd-native-preflight-report'
 import {
+  LEGACY_SERVE_RUNTIME_DAEMON,
+  SERVE_RUNTIME_DAEMON,
   SERVE_RUNTIME_ELECTRON,
   SERVE_RUNTIME_ENV,
   type ServeRuntimeSelection
@@ -65,8 +67,14 @@ export async function selectServeRuntime(
   if (requested === SERVE_RUNTIME_ELECTRON) {
     return { kind: 'electron', reason: null }
   }
-  if (requested && requested !== 'orcad') {
-    return electron(`${SERVE_RUNTIME_ENV}=${requested} is neither orcad nor electron`)
+  if (
+    requested &&
+    requested !== SERVE_RUNTIME_DAEMON &&
+    requested !== LEGACY_SERVE_RUNTIME_DAEMON
+  ) {
+    return electron(
+      `${SERVE_RUNTIME_ENV}=${requested} is neither ${SERVE_RUNTIME_DAEMON} nor ${SERVE_RUNTIME_ELECTRON}`
+    )
   }
   // Default to Electron for SSH targets until orcad supports them; explicit orcad selection overrides.
   const sshReason = requested ? null : profileSshReason(input)
