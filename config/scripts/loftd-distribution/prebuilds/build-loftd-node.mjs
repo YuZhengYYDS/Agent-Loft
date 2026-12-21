@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds one orcad package for a server target and, for the build host's own target, places the
+// Builds one loftd package for a server target and, for the build host's own target, places the
 // pinned Node it references at `<out>/../runtimes/node-<sha256>/` (design D2).
 import { chmodSync, copyFileSync, existsSync, mkdirSync, rmSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'

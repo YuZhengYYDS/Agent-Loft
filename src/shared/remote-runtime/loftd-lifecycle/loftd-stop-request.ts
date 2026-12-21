@@ -1,5 +1,5 @@
 import { LOFT_LOFTD_LIFECYCLE_NAMES } from '../../loft-persisted-names'
-/** Stop files reach only the watching orcad; signals from stale PID records could stop an unrelated reused process. */
+/** Stop files reach only the watching loftd; signals from stale PID records could stop an unrelated reused process. */
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { openEnum } from '../../validation/zod-salvage'
@@ -23,7 +23,7 @@ export const LOFTD_COMPLETE_MANAGED_STOP_FLAG = '--complete-managed-stop'
 /** Names a staged request file instead of inline JSON; Windows hosts never put the JSON on argv. */
 export const LOFTD_MANAGED_STOP_REQUEST_FILE_FLAG = '--request-file'
 
-/** One orcad process: its PID, start time, and the instance lock record it published. */
+/** One loftd process: its PID, start time, and the instance lock record it published. */
 export const LoftdManagedStopInstanceSchema = lazyZodSchema(() =>
   z.object({
     pid: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
@@ -64,7 +64,7 @@ export function loftdManagedStopRequestKey(request: LoftdManagedStopRequest): st
   const { linuxStartTicks: _ticks, bootId: _bootId, ...bound } = instance
   return JSON.stringify({ ...rest, instance: bound })
 }
-/** What a stopping orcad must match before a managed request may stop it. */
+/** What a stopping loftd must match before a managed request may stop it. */
 export type LoftdManagedStopContext = Omit<
   LoftdManagedStopRequest,
   'schemaVersion' | 'transactionId' | 'admissionDeadline'
@@ -91,7 +91,7 @@ export const LoftdManagedStopCompletionSchema = lazyZodSchema(() =>
   })
 )
 
-/** What the stopping orcad observed about its daemon, written before it exits. */
+/** What the stopping loftd observed about its daemon, written before it exits. */
 export const LoftdDaemonRetirementRecordSchema = lazyZodSchema(() =>
   z.strictObject({
     schemaVersion: z.literal(1),
@@ -124,7 +124,7 @@ export const LOFTD_CANCEL_MANAGED_STOP_FLAG = '--cancel-managed-stop'
 /** Readiness `health.stopRequests`: this build consumes stop files and both commands above. */
 export const ORCAD_STOP_REQUESTS_CAPABILITY = 1
 
-/** Exclusive per-transaction creation ensures only orcad dispatch or client cancellation can win. */
+/** Exclusive per-transaction creation ensures only loftd dispatch or client cancellation can win. */
 export const LoftdManagedStopDecisionSchema = lazyZodSchema(() =>
   z.strictObject({
     schemaVersion: z.literal(1),
@@ -134,7 +134,7 @@ export const LoftdManagedStopDecisionSchema = lazyZodSchema(() =>
   })
 )
 
-/** `dispatched` means orcad already acted on the request; the caller must await its exit. */
+/** `dispatched` means loftd already acted on the request; the caller must await its exit. */
 export const LoftdManagedStopCancellationSchema = lazyZodSchema(() =>
   z.object({
     ...LoftdManagedStopRequestSchema.shape,

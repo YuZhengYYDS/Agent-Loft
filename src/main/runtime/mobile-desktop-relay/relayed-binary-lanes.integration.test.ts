@@ -31,7 +31,7 @@ import { LoftRuntimeRpcServer } from '../rpc/server/runtime-rpc'
 import type { MobileDesktopRelayHosts } from './mobile-desktop-relay-hosts'
 import { connectPhone, pair, TARGET } from './mobile-desktop-relay-phone.test-fixture'
 
-// The host is this desktop's own WSL orcad, so it mints the client's runtime child.
+// The host is this desktop's own WSL loftd, so it mints the client's runtime child.
 vi.mock('../rpc/server/pairing/wsl-loftd-runtime-children', () => ({
   hostsRuntimeChildren: () => true
 }))

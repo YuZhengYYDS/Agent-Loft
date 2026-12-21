@@ -128,7 +128,7 @@ async function execPreflightCommand(
   }
 }
 
-// Windows uses plain argv; orcad opens no window and needs no background-launch environment.
+// Windows uses plain argv; loftd opens no window and needs no background-launch environment.
 async function windowsLoftdProfilePreflightCommand(
   options: {
     conn: LoftdHostTransport

@@ -239,7 +239,7 @@ describe('companion window zoom chords', () => {
     expect(pressKey(full, 'Tab', 'Tab', { meta: false, control: true })).toBe(false)
     expect(full.webContents.send).toHaveBeenCalledTimes(settingsBound ? 6 : 5)
 
-    // Focus returns to the outer Orca renderer: main drops the before-input-event listener.
+    // Focus returns to the outer Agent Loft renderer: main drops the before-input-event listener.
     ipcMain.emit('ui:setSandboxedFrameFocused', { sender: full.webContents }, false)
     expect(full.webContents.listenerCount('before-input-event')).toBe(0)
     expect(pressKey(full, '=', 'Equal')).toBe(false)

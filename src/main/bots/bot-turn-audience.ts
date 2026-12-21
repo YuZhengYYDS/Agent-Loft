@@ -1,4 +1,4 @@
-// Whom a bot chat's turns are for, from Orca's acting-for record: the one place that decides what of
+// Whom a bot chat's turns are for, from Agent Loft's acting-for record: the one place that decides what of
 // the owner's a turn hears, and who it is told is asking.
 import { isLoftSessionId } from '../../shared/agent-session/identity/loft-session-address'
 import type { BotAgent } from '../../shared/bot-types'
@@ -15,7 +15,7 @@ export type BotTurnTeammate = { accountId: string; name: string }
 
 export type BotTurnAudience =
   | { kind: 'owner' }
-  /** People the owner shared the bot with, by Orca account, however they asked (in Orca, or from
+  /** People the owner shared the bot with, by Agent Loft account, however they asked (in Agent Loft, or from
    *  a Slack login linked to that account); one each, in account order. */
   | { kind: 'teammates'; people: readonly BotTurnTeammate[] }
   /** No teammate and not only the owner (a Slack or GitHub asker who isn't one, a look-around
@@ -73,7 +73,7 @@ function quotedNames(people: readonly BotTurnTeammate[], agent: BotAgent | undef
   return people.map(({ name }) => quotedFor(agent, inlineUntrusted(name, NAME_CHARS))).join(', ')
 }
 
-/** The teammate an asker is, by Orca account: in Orca, or through a Slack login linked to it (as
+/** The teammate an asker is, by Agent Loft account: in Agent Loft, or through a Slack login linked to it (as
  *  `shareOwnsChat` reads them); null for the owner or anyone else. */
 function teammateOf(asker: BotRequestAsker): BotTurnTeammate | null {
   if (asker.kind !== 'person' || asker.role === 'owner') {
@@ -84,7 +84,7 @@ function teammateOf(asker: BotRequestAsker): BotTurnTeammate | null {
   return accountId ? { accountId, name: asker.name ?? accountId } : null
 }
 
-/** From a chat's acting-for record, the same for every channel; undefined when Orca hasn't
+/** From a chat's acting-for record, the same for every channel; undefined when Agent Loft hasn't
  *  recorded one. A chat naming any teammate is theirs, never the owner's. */
 export function botTurnAudienceOf(
   actsFor: readonly BotRequestAsker[] | undefined

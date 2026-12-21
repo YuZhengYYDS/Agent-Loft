@@ -3,7 +3,7 @@ import type { WslLoftdHostTarget } from '../../wsl/loftd/wsl-loftd-host-target'
 import type { RemoteInstallTransport } from './remote-install-transport'
 import type { LoftdLaunchDetach } from './loftd-remote-launch'
 
-/** Host target for in-place local Linux orcad management without SSH or WSL. */
+/** Host target for in-place local Linux loftd management without SSH or WSL. */
 export type LocalLoftdHostTarget = {
   readonly kind: 'local'
   readonly id: string

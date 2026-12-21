@@ -1,4 +1,4 @@
-// `orca bot create --offer`: a bot proposes a new bot, and Orca puts a card in its chat. Nothing is
+// `orca bot create --offer`: a bot proposes a new bot, and Agent Loft puts a card in its chat. Nothing is
 // created until the owner presses Create bot on it.
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'

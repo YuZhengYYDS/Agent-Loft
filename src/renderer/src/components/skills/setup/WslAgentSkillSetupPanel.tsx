@@ -1,6 +1,6 @@
 import { SkillSetupCommand } from './SkillSetupCommand'
 import { SkillSetupRow } from './SkillSetupRow'
-// COMPAT(wsl-bridge): removed when WSL runs as an orcad host.
+// COMPAT(wsl-bridge): removed when WSL runs as an loftd host.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Loader2, RefreshCw, Terminal } from 'lucide-react'
 import { toast } from 'sonner'

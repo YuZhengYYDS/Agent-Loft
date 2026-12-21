@@ -207,7 +207,7 @@ export class DeviceRegistry extends DeviceRegistrySightings {
     )
   }
 
-  /** A paired desktop's claimed Orca account; null forgets it (signed out). */
+  /** A paired desktop's claimed Agent Loft account; null forgets it (signed out). */
   setLoftAccount(deviceId: string, account: DeviceLoftAccount | null): boolean {
     const current = this.getDevice(deviceId)
     if (current?.scope !== 'runtime') {

@@ -29,7 +29,7 @@ So a packaged macOS GUI app starts its daemon from a private copy that the updat
   losing that rename to another publisher is fine. An app without the helper falls back to the
   fork.
 - `macos-daemon-launchd.ts` runs the copy's Node on the copy's `daemon-entry.js` as a
-  non-persistent launchd job, so the daemon has Orca's own identity rather than the UI process's
+  non-persistent launchd job, so the daemon has Agent Loft's own identity rather than the UI process's
   replaceable path. The label is fixed per profile and protocol
   (`com.stablyai.orca.terminal.<profile hash>.v<protocol>`). Before bootstrap a stopped job with
   that label is booted out. A running job gets a bounded wait for shutdown and launchd retirement;
@@ -51,12 +51,12 @@ fork.
 
 ## Why the helper is `com.stablyai.orca`
 
-TCC records grants against the designated requirement, which for Orca is the identifier plus team.
+TCC records grants against the designated requirement, which for Agent Loft is the identifier plus team.
 Signing the helper with the app's own identifier lets it inherit every existing grant, including Full
 Disk Access, which a user can only add by hand. A distinct identifier would be a new client: new
 folder prompts naming it, and a new Full Disk Access row for every user.
 
-The helper's bundle, executable and display name are `Orca Agents`; its identifier, signing team
+The helper's bundle, executable and display name are `Agent Loft Agents`; its identifier, signing team
 and designated requirement still match Orca.app. This names the existing terminal-agent process
 without changing its privacy client. Supported local macOS native chat providers also start
 under the independent host when it supports provider spawning and its executable can be resolved:
@@ -79,7 +79,7 @@ it cannot predict access to other folders a tool might later open or a grant rev
 The helper's Node declares `LC_BUILD_VERSION minos 13.5`, which is also the helper's
 `LSMinimumSystemVersion` and `NODE_RUNTIME_DARWIN_MINIMUM_OS`. Packaging fails if a Node pin bump
 changes it. Below 13.5 the launcher returns before copying and the fork runs, so those Macs keep the
-pre-#25848 behaviour. Orca itself needs macOS 13.4, so only 13.4.x Macs take that path.
+pre-#25848 behaviour. Agent Loft itself needs macOS 13.4, so only 13.4.x Macs take that path.
 
 ## First launch
 
@@ -89,8 +89,8 @@ the daemon's `/usr/bin/login` preflight can time out, and that one shell is spaw
 
 ## Security
 
-The helper is a signed "run any JS as Orca" binary: it honours `NODE_OPTIONS` and any script path,
-and Electron's fuses do not apply to it. Orca's own binary already allows the same, because its
+The helper is a signed "run any JS as Agent Loft" binary: it honours `NODE_OPTIONS` and any script path,
+and Electron's fuses do not apply to it. Agent Loft's own binary already allows the same, because its
 RunAsNode fuse is enabled, so the helper adds no new exposure.
 
 ## Fallback states
@@ -124,10 +124,10 @@ may still be copying.
 
 The helper declares no links, documents or types, has a lower `CFBundleVersion` than the app and
 `LSUIElement`, and was not registered in the signed spike, nested or copied. Copies sit in a
-`.noindex` folder, which Spotlight skips, and Orca never registers them. Starting the daemon through
+`.noindex` folder, which Spotlight skips, and Agent Loft never registers them. Starting the daemon through
 launchd leaves no record, but another process running the copy's executable directly can make
 macOS register it, so retirement runs `lsregister -u` on the bundle before deleting it.
-Retirement recognizes both `Orca Agents.app` and the legacy `Orca Terminal Host.app` inside unused
+Retirement recognizes both `Agent Loft Agents.app` and the legacy `Agent Loft Terminal Host.app` inside unused
 copies, so changing the current bundle name does not leave old LaunchServices registrations behind.
 
 Do not register copies explicitly (`lsregister -f` or `LSRegisterURL`).
@@ -136,9 +136,9 @@ Do not register copies explicitly (`lsregister -f` or `LSRegisterURL`).
 
 Terminal processes' responsible process is the helper, and macOS Local Network privacy maps a
 responsible process to an app by its main executable's `LC_UUID` (TN3179). Stock Node's UUID is
-shared by every install of that Node build, so with it Orca's terminals and any other program on
+shared by every install of that Node build, so with it Agent Loft's terminals and any other program on
 that Node shared Local Network decisions in both directions, and LAN access was blocked while System
-Settings showed Orca allowed (#21988).
+Settings showed Agent Loft allowed (#21988).
 
 Local Network also caches one UUID per bundle id, and the helper shares `com.stablyai.orca` with
 the app. A helper UUID of its own keeps replacing the app's cached UUID and back: in testing it

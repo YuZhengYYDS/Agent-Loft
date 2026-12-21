@@ -8,7 +8,7 @@ describe('Claude PreToolUse hook timeout', () => {
   beforeEach(() => Object.defineProperty(process, 'platform', { value: 'darwin' }))
   afterEach(() => hostPlatform && Object.defineProperty(process, 'platform', hostPlatform))
 
-  // Claude refuses the tool call when the entry times out, so it must outlast the script's wait for Orca.
+  // Claude refuses the tool call when the entry times out, so it must outlast the script's wait for Agent Loft.
   it('leaves at least 10 s past the POSIX script wait for Agent Loft to answer', () => {
     const scriptPath = '/home/u/.orca/agent-hooks/claude-hook.sh'
 

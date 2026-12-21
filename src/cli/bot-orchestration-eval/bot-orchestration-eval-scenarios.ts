@@ -257,7 +257,7 @@ const GREETS_ONLY = [
   asksOneQuestion
 ]
 
-// Orca's kickoff gets a greeting and one question, nothing read; the owner's answer gets a look at only
+// Agent Loft's kickoff gets a greeting and one question, nothing read; the owner's answer gets a look at only
 // what it needs, never a worker started on the owner's projects.
 const FIRST_RUN_SCENARIOS: OrchestrationScenario[] = [
   {

@@ -88,7 +88,7 @@ export const PR_E2E_SOURCE_ROUTES = [
       'tests/layout-owner-e2e/layout-compat-old-desktop-on-new-server.spec.ts',
       'tests/layout-owner-e2e/layout-compat-old-phone-on-new-server.spec.ts'
     ],
-    // Covers released desktop/CLI and older phone compatibility against current serve and orcad.
+    // Covers released desktop/CLI and older phone compatibility against current serve and loftd.
     matches: (file) =>
       isProductSource(file) &&
       /^(?:src\/shared\/workspace-layout\/(?:old-client|published-layout)\/|src\/shared\/rpc-contract\/workspace-layout\/|src\/main\/runtime\/rpc\/methods\/(?:workspace-layout|session-tabs)\/|src\/main\/runtime\/session-lifecycle\/close\/close-mobile-session-tab\.ts$|src\/main\/runtime\/session-tabs\/(?:layout|publication)\/|src\/main\/runtime\/terminal\/surface\/mobile-session-|tests\/layout-owner-e2e\/(?:layout-compat-baselines\.json$|helpers\/(?:layout-compat-baseline|headless-layout-oracle-hosts)\.ts$))/.test(

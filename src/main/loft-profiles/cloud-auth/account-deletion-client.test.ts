@@ -52,7 +52,7 @@ describe('account-deletion-client', () => {
   })
 
   it('parses server team blockers without orgId, including nullable team names', async () => {
-    // Matches orca-cloud apps/auth/src/http/account-deletion-routes.ts preview schema.
+    // Matches loft-cloud apps/auth/src/http/account-deletion-routes.ts preview schema.
     const fetchMock = vi.fn<typeof fetch>(async () =>
       jsonResponse(200, {
         email: 'jane@example.com',

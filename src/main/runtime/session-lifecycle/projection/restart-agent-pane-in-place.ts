@@ -135,7 +135,7 @@ export abstract class LoftRuntimeWithRestartAgentPaneInPlace extends LoftRuntime
       ) {
         return refuse('busy')
       }
-      // A conversation started outside Orca holds no claim; it may have appeared during that await.
+      // A conversation started outside Agent Loft holds no claim; it may have appeared during that await.
       if (await liveElsewhere()) {
         return refuse('busy')
       }

@@ -44,7 +44,7 @@ export class LoftdWindowsLaunchRefusedError extends Error {
   }
 }
 
-/** The launcher reported that it could not start orcad. */
+/** The launcher reported that it could not start loftd. */
 export class LoftdWindowsLaunchFailedError extends Error {
   constructor(detail: string) {
     super(`orcad's Windows launcher did not start the candidate: ${detail}.`)

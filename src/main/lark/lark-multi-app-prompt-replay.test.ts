@@ -306,7 +306,7 @@ describe('Lark multi-app prompt replay', () => {
       expect(replyOps('om_grp_root_alpha_mask', 'Needs attention in Agent Loft.')).toHaveLength(1)
     )
 
-    // A second app connects while the Orca-raised group prompt is still pending.
+    // A second app connects while the Loft-raised group prompt is still pending.
     fake.setPending([
       pendingEntry(alphaGroup, 'pane:alpha-group', maskedPrompt),
       pendingEntry(betaDm, 'pane:beta-after-mask', betaPrompt)

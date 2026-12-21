@@ -3,7 +3,7 @@ import {
   LEGACY_LOFTD_LAUNCH_REPORT_MARKER
 } from '../../legacy/orca-persisted-names'
 
-/** Share flags between main launch scripts and Windows relay/orcad one-shot modes that escape the SSH job; separators/report markers remain program-specific. */
+/** Share flags between main launch scripts and Windows relay/loftd one-shot modes that escape the SSH job; separators/report markers remain program-specific. */
 
 export const WINDOWS_BREAKAWAY_LAUNCH_FLAG = '--windows-breakaway-launch'
 export const WINDOWS_BREAKAWAY_STDOUT_FLAG = '--stdout-file'
@@ -33,7 +33,7 @@ export const LOFTD_WINDOWS_BREAKAWAY_CONTRACT: WindowsBreakawayLaunchContract = 
   legacyReportMarker: LEGACY_LOFTD_LAUNCH_REPORT_MARKER
 }
 
-/** Unavailable means missing/old addon or denied breakaway; legacy relay scripts may fall back to WMI, while orcad refuses. */
+/** Unavailable means missing/old addon or denied breakaway; legacy relay scripts may fall back to WMI, while loftd refuses. */
 export const WINDOWS_BREAKAWAY_EXIT_CODES = {
   launched: 0,
   failed: 1,

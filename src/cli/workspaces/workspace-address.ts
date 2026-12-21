@@ -10,7 +10,7 @@ import type { RuntimeClient } from '../runtime/client'
 import { quoteCliCommandArgument } from '../arguments/shell-command-quote'
 import { resolveInvokedCliCommand } from '../orchestration/recovery/runtime-compatibility'
 
-/** Which Orca answered: `local`, a saved environment, or a one-off pairing-code connection (id null). */
+/** Which Agent Loft answered: `local`, a saved environment, or a one-off pairing-code connection (id null). */
 export type WorkspaceEnvironment = { id: string | null; name: string | null }
 
 /** A copyable route to one workspace; `environment` is the exact `--environment` value. */

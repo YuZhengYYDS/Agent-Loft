@@ -39,7 +39,7 @@ function portFor(connects: { count: number }, booted: Promise<void>) {
 describe('waking a WSL host Agent Loft stopped idle', () => {
   it('boots once for concurrent user calls, lets plain calls wait on it, refuses polls', async () => {
     noteWslHostIdleStop(ENVIRONMENT_ID)
-    // Liveness saw the old orcad exit, so the wake needn't wait for it.
+    // Liveness saw the old loftd exit, so the wake needn't wait for it.
     withWslHostIdleStop(DISTRO, null, { state: 'idle', terminals: 'unverifiable' })
     const connects = { count: 0 }
     const boot = Promise.withResolvers<void>()

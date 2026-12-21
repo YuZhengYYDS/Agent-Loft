@@ -15,7 +15,7 @@ export const LoftdTerminalCensusSchema = lazyZodSchema(() =>
     daemonProtocolVersion: z.number().int().positive().nullable(),
     /** Protocol of every daemon generation owning those sessions; absent on older hosts. */
     daemonProtocolVersions: z.array(z.number().int().positive()).optional(),
-    /** In-process fallback sessions end with orcad, unlike daemon sessions; absent on older hosts. */
+    /** In-process fallback sessions end with loftd, unlike daemon sessions; absent on older hosts. */
     inProcessSessions: CountSchema.optional(),
     /** Of liveSessions, kept chats with work still owned by a daemon. */
     liveRelays: CountSchema.optional(),
@@ -31,7 +31,7 @@ export type LoftdTerminalCensus = z.infer<typeof LoftdTerminalCensusSchema> & {
   answered?: true
   /** Client-side, never on the wire: the check that left an unanswered census uncounted. */
   unansweredBecause?: string
-  /** Client-side, never on the wire: the incumbent orcad is proven not running, so it runs no terminals itself. */
+  /** Client-side, never on the wire: the incumbent loftd is proven not running, so it runs no terminals itself. */
   incumbentStopped?: true
 }
 
@@ -71,7 +71,7 @@ export const LOFTD_UPDATE_ADMISSION_FENCE_MS = 60_000
 /** How long after its recount an update may still send the stop: the fence, less signal latency. */
 export const LOFTD_UPDATE_ADMISSION_STOP_BY_MS = LOFTD_UPDATE_ADMISSION_FENCE_MS - 15_000
 
-/** RPC a managed orcad answers with its census; clients call it only when advertised. */
+/** RPC a managed loftd answers with its census; clients call it only when advertised. */
 export const LOFTD_TERMINAL_CENSUS_METHOD = 'loftd.terminalCensus'
 
 export const LoftdTerminalCensusParamsSchema = lazyZodSchema(() =>

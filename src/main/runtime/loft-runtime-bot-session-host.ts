@@ -83,7 +83,7 @@ export abstract class LoftRuntimeWithBotSessionHost extends LoftRuntimeWithBots 
       // The read gate's group membership, so published command availability follows it.
       sessionMembershipCurrent: (sessionId: string) =>
         botGroupSessionMembershipCurrent(
-          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: this abstract base is only ever instantiated as OrcaRuntimeService, its sole concrete subclass.
+          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: this abstract base is only ever instantiated as LoftRuntimeService, its sole concrete subclass.
           this as unknown as LoftRuntimeService,
           sessionId
         )
@@ -99,7 +99,7 @@ export abstract class LoftRuntimeWithBotSessionHost extends LoftRuntimeWithBots 
     executionHostId: ExecutionHostId = LOCAL_EXECUTION_HOST_ID
   ): BotWorkspacePlace {
     return readHostBotWorkspacePlace(this.store, workspaceId, executionHostId, () =>
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: this abstract base is only ever instantiated as OrcaRuntimeService.
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: this abstract base is only ever instantiated as LoftRuntimeService.
       loadedBotGroupHomeFolderIds(this as unknown as LoftRuntimeService)
     )
   }

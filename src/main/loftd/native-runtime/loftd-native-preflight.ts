@@ -37,7 +37,7 @@ export function runLoftdNativePreflight(hooks: NativePreflightHooks = {}): boole
   return runLoftdNativePreflightVerdict(hooks) !== 'blocked'
 }
 
-/** As runOrcadNativePreflight, reporting the verdict: only an 'ok' may qualify the slot. */
+/** As runLoftdNativePreflight, reporting the verdict: only an 'ok' may qualify the slot. */
 export function runLoftdNativePreflightVerdict(
   hooks: NativePreflightHooks = {}
 ): NodePtyPreconditionVerdict['status'] {

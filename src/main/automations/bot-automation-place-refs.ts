@@ -1,5 +1,5 @@
 // A bot automation's places (each rule's in=, project= and subject, and where its results post) as refs, where
-// the host's Orca Cloud takes them; else as the ids and keys an older cloud matches by name.
+// the host's Agent Loft Cloud takes them; else as the ids and keys an older cloud matches by name.
 import {
   isConnectorTrigger,
   type AutomationConnectorEventTrigger,

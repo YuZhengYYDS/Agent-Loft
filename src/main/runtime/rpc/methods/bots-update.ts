@@ -54,7 +54,7 @@ export async function updateBot(params: BotUpdateParams, context: RpcContext) {
   ) {
     const refusal = 'Only your owner changes your Who can ask or permissions, in Agent Loft.'
     ownerOnly(context, refusal)
-    // A teammate's Orca may rename the shared agent, not change who reaches it or its permission.
+    // A teammate's Agent Loft may rename the shared agent, not change who reaches it or its permission.
     if (isTeammate) {
       throw new InvalidArgumentError(refusal)
     }

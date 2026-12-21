@@ -6,7 +6,7 @@ import {
 } from '../scripts/hook-stdin-contract'
 import { posixLoftEnvPresence } from '../../../../shared/loft-env-preamble'
 
-// Global hooks also fire outside Orca, where only the drain runs; the alias covers agents that scrub the key.
+// Global hooks also fire outside Agent Loft, where only the drain runs; the alias covers agents that scrub the key.
 // Default-form variables survive Grok prechecks.
 export const POSIX_LOFT_PANE_GUARD = `[ -n "${posixLoftEnvPresence(['AGENT_LOFT_PANE_KEY', AGENT_LOFT_SCRUB_SAFE_PANE_ENV])}" ]`
 
@@ -18,7 +18,7 @@ export function wrapPosixHookCommand(
   scriptPath: string,
   env: Record<string, string> = {},
   // Gate events treat silence as denial, so missing scripts may need fallback stdout.
-  // Hosts that ignore unread stdin may exit outside Orca before the drain spawns `cat`.
+  // Hosts that ignore unread stdin may exit outside Agent Loft before the drain spawns `cat`.
   options: { fallbackStdout?: string; stdinMayStayOpen?: boolean; exitOutsideLoft?: boolean } = {}
 ): string {
   // Keep arbitrary paths literal across shell metacharacters.

@@ -1,4 +1,4 @@
-/** Route eligible SSH hosts through their paired orcad connection to this desktop's browser bridge. */
+/** Route eligible SSH hosts through their paired loftd connection to this desktop's browser bridge. */
 import { createHash, randomUUID } from 'node:crypto'
 import path from 'node:path'
 import { app, webContents, type BrowserWindow } from 'electron'
@@ -89,7 +89,7 @@ export async function listDesktopBrowserBridgeCandidates(
     return []
   }
   const candidates: DesktopBrowserBridgeCandidate[] = []
-  // Why: a managed host's eligibility follows its orcad claim, not whether it is listed in SSH
+  // Why: a managed host's eligibility follows its loftd claim, not whether it is listed in SSH
   // settings; environment recipes connect runtime-owned targets that are claimed the same way.
   for (const target of getSshTargetRegistryStore()?.getLoftdRuntimeClaims().listTargets() ?? []) {
     if (!isRemoteCliControlAllowed(target) || isDesktopBrowserBridgeHostStopped(target.id)) {

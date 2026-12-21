@@ -29,7 +29,7 @@ export function nativeChatLoftStopRowText(
   options: { continueAvailable: boolean; remoteHost: boolean },
   say: NativeChatLoftStopSay = sayNativeChatLoftStopEnglish
 ): string {
-  // The unnamed server's words fit after "Orca on", not at a sentence's start.
+  // The unnamed server's words fit after "Agent Loft on", not at a sentence's start.
   const unnamedReboot = cause === 'reboot' && machine === say('unnamedServer')
   const stopped = unnamedReboot
     ? say('rebootUnnamed')

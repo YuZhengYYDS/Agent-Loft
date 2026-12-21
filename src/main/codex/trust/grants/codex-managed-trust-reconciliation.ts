@@ -58,7 +58,7 @@ function addLedgerRecognizedHashes(
   }
 }
 
-/** Read Codex's recorded hashes only for matching Orca hook signatures. */
+/** Read Codex's recorded hashes only for matching Agent Loft hook signatures. */
 export function readLedgerLoftHashes(
   runtimeHomePath: string,
   command: string,

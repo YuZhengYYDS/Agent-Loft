@@ -1,6 +1,6 @@
-// Whom a bot's running turn acts for, as its Slack actions tell Orca Cloud (item 167): another Orca bot
+// Whom a bot's running turn acts for, as its Slack actions tell Agent Loft Cloud (item 167): another Agent Loft bot
 // hears a post as that person, and a read by the owner's turn reads as the owner. Only the owner's own
-// turn says owner. A request Orca didn't verify as the chat itself (another session, or none it could
+// turn says owner. A request Agent Loft didn't verify as the chat itself (another session, or none it could
 // verify) says none, so its post counts as no one, not even the person its turn started for.
 import type { ConnectorTurnFor } from '../../shared/connectors/connector-cloud-contract'
 import { isLoftSessionId } from '../../shared/agent-session/identity/loft-session-address'
@@ -14,7 +14,7 @@ export const sameSession = (a: string, b: string): boolean =>
   (isLoftSessionId(a) ? canonicalLoftSessionId(a) : a) ===
   (isLoftSessionId(b) ? canonicalLoftSessionId(b) : b)
 
-/** Who asks: the host itself (a run's final result it delivers), or a request with the session Orca
+/** Who asks: the host itself (a run's final result it delivers), or a request with the session Agent Loft
  *  verified it came from; `undefined` when it verified none (a paired client, or no evidence). */
 export type BotTurnCaller = 'host' | { verifiedSessionId: string | undefined }
 

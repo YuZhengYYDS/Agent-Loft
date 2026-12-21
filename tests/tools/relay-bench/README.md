@@ -67,7 +67,7 @@ Start a relay-enabled dev app hidden, with remote debugging on:
 AGENT_LOFT_BACKGROUND_LAUNCH=1 \
 REMOTE_DEBUGGING_PORT=9222 \
 AGENT_LOFT_CLOUD_API_URL=https://login.onorca.dev \
-AGENT_LOFT_CLOUD_CLIENT_ID=orca-desktop \
+AGENT_LOFT_CLOUD_CLIENT_ID=loft-desktop \
 AGENT_LOFT_DEV_USER_DATA_PATH=/tmp/orca-relay-bench-profile \
 AGENT_LOFT_RELAY_REGION_OVERRIDE=us-central1 \
 pnpm run dev

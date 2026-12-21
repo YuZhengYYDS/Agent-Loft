@@ -4,7 +4,7 @@ import {
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
 
-/** The Orca account this window is signed in as; null signed out. */
+/** The Agent Loft account this window is signed in as; null signed out. */
 export function signedInLoftAccount(): string | null {
   return useAppStore.getState().loftProfileAuthStatus?.cloud?.userId ?? null
 }

@@ -25,7 +25,7 @@ export const COMPAT_SLOTS = Object.freeze({
   'linux-x64-glibc217': Object.freeze({ platform: 'linux', arch: 'x64', libc: 'glibc' })
 })
 
-// Map compat-built addons into orcad paths; a compat target must ship no native file from the base build.
+// Map compat-built addons into loftd paths; a compat target must ship no native file from the base build.
 export const COMPAT_SLOT_ADDONS = Object.freeze({
   'parcel-watcher/watcher.node': 'node_modules/@parcel/watcher/watcher.node'
 })

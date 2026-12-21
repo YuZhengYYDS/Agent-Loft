@@ -40,7 +40,7 @@ export const writtenOnce = defineFixture({
   )
 })
 
-/** After: when sign-in waits, Orca writes it again at the bottom; the older copy points down. */
+/** After: when sign-in waits, Agent Loft writes it again at the bottom; the older copy points down. */
 export const writtenAgain = defineFixture({
   width: 420,
   render: () => (

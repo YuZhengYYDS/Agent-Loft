@@ -112,7 +112,7 @@ AGENT_LOFT orchestration send --to <terminal handle or agent_loft_session_id:<ch
 
 An Agent Loft worktree is Agent Loft's tracked view of a repo checkout, its metadata, terminals, browser tabs, and UI state.
 
-Its id is a two-part address, `<repoId>::<worktreePath>`, such as `repo-123::/Users/me/orca/fix-login`. Copy the whole `id` field from `AGENT_LOFT worktree create --json` or `AGENT_LOFT worktree list --json`. `repo-123` alone names only the repo.
+Its id is a two-part address, `<repoId>::<worktreePath>`, such as `repo-123::/Users/me/loft/fix-login`. Copy the whole `id` field from `AGENT_LOFT worktree create --json` or `AGENT_LOFT worktree list --json`. `repo-123` alone names only the repo.
 
 For local creation, omit `--repo` and `--project` to stay in the caller's project. Use `--parent-worktree active` for a child of the current workspace. Project selection and parent selection are separate: a native folder parent supplies lineage, not a Git destination, so pass an explicit Git target when creating from a folder outside any managed checkout. Otherwise, pass `--repo` or `--project` only when deliberately creating in another project, or when Agent Loft asks you to disambiguate. Outside any Agent Loft-managed project, pass an explicit target. With a paired server, discover and use that server's exact target instead of the local cwd.
 
@@ -368,13 +368,13 @@ Search rules:
 
 This guide covers worktrees, terminals, and handoffs on its own. At a gate below, run `AGENT_LOFT skills get agent-loft-cli --reference references/<file>.md` and read only that document; `--references` lists the names. If the CLI rejects `--reference`, run `AGENT_LOFT skills get agent-loft-cli --full` once instead: it returns this guide plus every reference this CLI build serves on this host, so read only the named one. If `--full` is rejected too, the CLI predates bundled references: use `AGENT_LOFT <command> --help`, keep the rules above, and do not guess flags.
 
-| Action gate                                                                                                                  | Reference                        |
-| ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| Driving Agent Loft's embedded browser: navigation, snapshots, refs, tabs, concurrent pages, or `browser_*` recoveries        | `references/browser.md`          |
-| Creating, editing, running, or inspecting scheduled automations and reminders                                                | `references/automations.md`      |
-| Running as a bot: local GitHub/Linear/Google tools, MCP servers, items, automations, and taking over workspaces              | `references/bots.md`             |
-| Running as a bot that uses or sets up an app through Composio                                                                | `references/composio.md`         |
-| Running as a bot that is setting up Google for its owner: paths, step checks, misses, recovery                               | `references/google-setup.md`     |
-| Running as a bot made to take over a bot from another app (OpenClaw, Hermes, OpenBot, an export): what to read, the plan     | `references/bot-import.md`       |
-| Creating, loading, installing from a local folder, approving, or managing an Agent Loft plugin                               | `references/plugins.md`          |
-| Mobile emulator taps, gestures, typing, buttons, camera, or permissions                                                      | invoke the `agent-loft-emulator` skill |
+| Action gate                                                                                                              | Reference                              |
+| ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
+| Driving Agent Loft's embedded browser: navigation, snapshots, refs, tabs, concurrent pages, or `browser_*` recoveries    | `references/browser.md`                |
+| Creating, editing, running, or inspecting scheduled automations and reminders                                            | `references/automations.md`            |
+| Running as a bot: local GitHub/Linear/Google tools, MCP servers, items, automations, and taking over workspaces          | `references/bots.md`                   |
+| Running as a bot that uses or sets up an app through Composio                                                            | `references/composio.md`               |
+| Running as a bot that is setting up Google for its owner: paths, step checks, misses, recovery                           | `references/google-setup.md`           |
+| Running as a bot made to take over a bot from another app (OpenClaw, Hermes, OpenBot, an export): what to read, the plan | `references/bot-import.md`             |
+| Creating, loading, installing from a local folder, approving, or managing an Agent Loft plugin                           | `references/plugins.md`                |
+| Mobile emulator taps, gestures, typing, buttons, camera, or permissions                                                  | invoke the `agent-loft-emulator` skill |

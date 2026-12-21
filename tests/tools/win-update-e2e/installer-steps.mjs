@@ -176,7 +176,7 @@ export function getInstalledAppVersion(exePath) {
  * SAFETY: `installDir` is REQUIRED and must be the exact directory the harness
  * installed into this run — there is deliberately no scan-and-discover fallback,
  * because a `null` default once made this function locate and uninstall the
- * developer's REAL Orca. It additionally refuses to run against the default
+ * developer's REAL Agent Loft. It additionally refuses to run against the default
  * per-user install location unless `allowDefaultLocation` is explicitly set (only
  * the owns-the-install non-isolated teardown may do so).
  */

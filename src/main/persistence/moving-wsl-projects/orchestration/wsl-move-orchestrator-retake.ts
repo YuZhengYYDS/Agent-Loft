@@ -91,7 +91,7 @@ function withoutNotice(record: WslMoveOrchestratorRecord): WslMoveOrchestratorRe
   return rest
 }
 
-/** A pending notice of Orca's own move is shown once its journal shows the move committed. */
+/** A pending notice of Agent Loft's own move is shown once its journal shows the move committed. */
 export function withWslMoveAutoMoveNoticeConfirmed(
   record: WslMoveOrchestratorRecord,
   finishedMigrationId: string | undefined

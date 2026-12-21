@@ -18,7 +18,7 @@ export type ParityTerminal = {
   serializeAddon: SerializeAddon
 }
 
-/** Match renderer buffer state: scrollback/Kitty options, Unicode11 and Orca ZWJ. Font/cursor/render options do not affect cells. */
+/** Match renderer buffer state: scrollback/Kitty options, Unicode11 and Agent Loft ZWJ. Font/cursor/render options do not affect cells. */
 export function createRendererParityTerminal(dims: { cols: number; rows: number }): ParityTerminal {
   const terminal = new Terminal({
     cols: dims.cols,
@@ -181,7 +181,7 @@ export type ParityMainSnapshot = {
   pendingEscapeTailAnsi?: string
 }
 
-/** Mirror HeadlessEmulator snapshot composition and OrcaRuntime normal/alt separation; renderer fuzz cannot import main/daemon sources. */
+/** Mirror HeadlessEmulator snapshot composition and LoftRuntime normal/alt separation; renderer fuzz cannot import main/daemon sources. */
 export function buildParityMainBufferSnapshot(
   parity: ParityTerminal,
   seq: number,

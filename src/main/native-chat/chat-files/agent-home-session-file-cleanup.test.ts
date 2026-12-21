@@ -140,7 +140,7 @@ describe('agent-home session file cleanup ownership boundary', () => {
     const eightDaysAgo = new Date(nowMs - 8 * 86_400_000)
     const oneDayAgo = new Date(nowMs - 1 * 86_400_000)
 
-    // Removable dead Orca files
+    // Removable dead Agent Loft files
     const deadHermes = join(hermesSessions, 'sess-dead-1.json')
     const deadHermesTmp = join(hermesSessions, 'sess-dead-2.json.abcdef012345.tmp')
     const deadProfile = join(hermesProfileSessions, 'sess-profile-dead.json')
@@ -248,7 +248,7 @@ describe('agent-home session file cleanup ownership boundary', () => {
     expect(result.failed).toBe(0)
     expect(result.removed).toBe(7)
 
-    // Dead Orca files removed; empty Antigravity orca-sessions dir removed; Hermes dirs kept
+    // Dead Agent Loft files removed; empty Antigravity loft-sessions dir removed; Hermes dirs kept
     expect(existsSync(deadHermes)).toBe(false)
     expect(existsSync(deadHermesTmp)).toBe(false)
     expect(existsSync(deadProfile)).toBe(false)

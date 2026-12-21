@@ -8,7 +8,7 @@ import {
 } from '../../../codex/trust/project-trust/codex-project-trust-worker-client'
 
 /**
- * Drops the workspace trust entries Orca's preflight wrote for a removed
+ * Drops the workspace trust entries Agent Loft's preflight wrote for a removed
  * worktree's path (Codex `[projects."<path>"]`, Antigravity `trustedWorkspaces`).
  *
  * Why: worktree IDs are path-derived and can be recreated, so a stale entry would

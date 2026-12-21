@@ -6,7 +6,7 @@ import type { DispatchContextRow } from '../../db/orchestration-records'
 import type { WorkerTurnStopReportDeps } from './worker-turn-stop-report'
 import { BACKGROUND_WAKE_SENDER } from '../../../../../shared/orchestration/mailbox/background-wake-sender'
 
-/** How long Orca waits for a best-effort self-waking agent to start its own turn after a
+/** How long Agent Loft waits for a best-effort self-waking agent to start its own turn after a
  *  background exit before falling back to waking it through its Dispatch mailbox. */
 export const SELF_WAKE_FALLBACK_MS = 30_000
 
@@ -43,7 +43,7 @@ export function wakeChatWorkerAfterBackgroundExit(
     .digest('hex')
     .slice(0, 24)}`
   const to = `dispatch:${dispatch.id}`
-  // Mail already waiting (an `orca-bg-wake` WAKE, say) starts that turn by itself.
+  // Mail already waiting (an `loft-bg-wake` WAKE, say) starts that turn by itself.
   if (db.getMessageById(id) || db.hasUnreadMessages(to)) {
     return
   }

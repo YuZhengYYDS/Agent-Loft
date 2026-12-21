@@ -52,7 +52,7 @@ export function installWslLoftdAccountShim(store: Pick<Store, 'getSettings'>): v
       if (!runtimeHome || !getSelectedCodexAccountIdForTarget(store.getSettings(), target)) {
         return null
       }
-      // Do not install desktop relay hooks: WSL agent status belongs to that host's orcad.
+      // Do not install desktop relay hooks: WSL agent status belongs to that host's loftd.
       return runtimeHome.prepareForCodexLaunchAsync(target)
     },
     managedAccountSelected: (target) => {

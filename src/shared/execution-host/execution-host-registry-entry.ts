@@ -30,7 +30,7 @@ export type ExecutionHostRegistryEntry = {
   platform?: NodeJS.Platform | null
   remoteControlState?: RuntimeStatus['remoteControl']
   source?: RuntimeEnvironmentSource
-  /** See managed-orcad-execution-host: pairs an SSH host with its managed server. */
+  /** See managed-loftd-execution-host: pairs an SSH host with its managed server. */
   aliasHostIds?: readonly ExecutionHostId[]
   mergedIntoHostId?: ExecutionHostId
 }

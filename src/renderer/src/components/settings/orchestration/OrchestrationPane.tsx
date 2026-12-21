@@ -127,7 +127,7 @@ export function OrchestrationPane({
             onBeforeInstall={() => {
               useAppStore.getState().recordFeatureInteraction('agent-orchestration-setup')
             }}
-            // COMPAT(wsl-bridge): removed when WSL runs as an orcad host.
+            // COMPAT(wsl-bridge): removed when WSL runs as an loftd host.
             actionHint={
               activeSkillRuntime.agentRuntime?.runtime === 'wsl' && !orchestrationSkillDetected ? (
                 <button
@@ -158,7 +158,7 @@ export function OrchestrationPane({
         ) : null}
       </SettingsGroup>
 
-      {/* COMPAT(wsl-bridge): removed when WSL runs as an orcad host. */}
+      {/* COMPAT(wsl-bridge): removed when WSL runs as an loftd host. */}
       {activeSkillRuntime.agentRuntime?.runtime === 'wsl' ? (
         <OrchestrationSkillPromptDialog
           command={buildSkillCommandForRuntime(

@@ -55,13 +55,15 @@ export function formatPluginChromeShot(shot: PluginChromeShotSaved, requested?: 
   return [
     `Saved ${shot.path} (${shot.width}x${shot.height}, ${shot.theme} theme, Agent Loft's ${shot.region === 'window' ? 'window' : 'status bar'})`,
     ...(requested && !shot.themeApplied
-      ? [`  note: ${requested} was not applied (${shot.themeReason ?? 'Agent Loft could not paint it'}).`]
+      ? [
+          `  note: ${requested} was not applied (${shot.themeReason ?? 'Agent Loft could not paint it'}).`
+        ]
       : []),
     ...shot.errors.map((error) => `  error: ${error}`)
   ].join('\n')
 }
 
-/** Captures Orca's status bar or whole window on the host and writes the PNG here. */
+/** Captures Agent Loft's status bar or whole window on the host and writes the PNG here. */
 export async function runPluginChromeShot(
   ctx: HandlerContext,
   request: {

@@ -14,7 +14,7 @@ export function encodeMcpEnvPairs(env: Readonly<Record<string, string>>): string
 }
 
 /**
- * The guest wrapper, run as `bash -c <script> orca-mcp-env <launcher> <id> <agent> <workspace>
+ * The guest wrapper, run as `bash -c <script> loft-mcp-env <launcher> <id> <agent> <workspace>
  * <command> <args…>` (workspace empty for none, which the launch chose the server by). It has no single quote or newline, so every shell
  * and config format carries it as one literal string.
  */
@@ -34,7 +34,7 @@ export const MCP_ENV_WRAPPER_SCRIPT = [
   'exec "$@"'
 ].join('; ')
 
-/** The guest command that starts `server` with the env `orca mcp env` reads from this Orca. */
+/** The guest command that starts `server` with the env `orca mcp env` reads from this Agent Loft. */
 export function mcpEnvWrapperCommand(
   launch: { launcher: string; id: string; agent: string; workspaceId: string | null },
   server: { command: string; args: readonly string[] }

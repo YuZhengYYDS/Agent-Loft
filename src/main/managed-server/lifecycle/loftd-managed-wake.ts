@@ -1,4 +1,4 @@
-// Orcad exit does not prove terminal exit: the terminal daemon can outlive the server.
+// Loftd exit does not prove terminal exit: the terminal daemon can outlive the server.
 import { loftdHostLayoutNames } from '../install/loftd-host-layout'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import { readLoftdActivationRecord } from '../activation/loftd-activation-record-store'

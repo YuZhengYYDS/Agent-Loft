@@ -31,13 +31,13 @@ export type WslLoftdLivenessDependencies = {
     probedAfter?: number
     /** What asked. A routine heartbeat may take recent proof the distro runs instead of a fresh list. */
     trigger?: Trigger
-    /** A held watch proves orcad, so a stop since the last list would have fired it. */
+    /** A held watch proves loftd, so a stop since the last list would have fired it. */
     watchProving?: boolean
   }) => Promise<WslRunningDistrosRead>
   readIdentity: (distro: string, loftdPid: number | null) => Promise<WslGuestIdentity | null>
   openWatch: (connection: WslLoftdConnection) => Promise<WslLoftdWatch>
   collectCensus: (connection: WslLoftdConnection) => Promise<LoftdTerminalCensus>
-  /** The distro's orcad closed its sockets saying it stopped idle (#46567). */
+  /** The distro's loftd closed its sockets saying it stopped idle (#46567). */
   wasIdleStopped?: (distro: string) => boolean
   /** A WSL project or terminal the user can see is open on this distro. */
   hasUserVisibleWork: (distro: string) => boolean | Promise<boolean>

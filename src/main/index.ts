@@ -168,7 +168,7 @@ const handleMacAppActivation = createMacAppActivationHandler({
 process.env.AGENT_LOFT_TELEMETRY_DISABLED = '1'
 process.env.AGENT_LOFT_WINDOWS_BRIDGE_ONEHOP = '0'
 
-// Before anything spawns: no child may inherit Orca's std handles.
+// Before anything spawns: no child may inherit Agent Loft's std handles.
 clearWindowsStdHandleInheritance()
 installWindowsIsolatedSpawner()
 // A relaunch or installer inherits the parent's published WSL gate state; this process recomputes.

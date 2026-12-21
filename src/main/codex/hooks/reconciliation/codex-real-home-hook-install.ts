@@ -140,7 +140,7 @@ type ReconcilePassOutcome =
   | 'settled-incomplete'
   | 'pruned'
 
-// Settlement also covers homes that cannot accept Orca's entry.
+// Settlement also covers homes that cannot accept Agent Loft's entry.
 function reconcilePass(
   home: CodexHookHome,
   args: ReconcileArgs,
@@ -179,7 +179,7 @@ function reconcilePass(
     writeHooksJson(hooksWritePath, { ...config, hooks: nextHooks }, { preserveMode: true })
   }
   if (plan.kind === 'prune') {
-    // Move shifted user approvals before writing Orca approvals into their former slots.
+    // Move shifted user approvals before writing Agent Loft approvals into their former slots.
     mutateRealHomeHooksPreservingUserTrust({
       sourcePaths,
       tomlPath,
@@ -246,7 +246,7 @@ function reconcilePass(
   return 'settled-written'
 }
 
-// Preserve held and untouched slots; stale approvals must carry a known Orca hash.
+// Preserve held and untouched slots; stale approvals must carry a known Agent Loft hash.
 function findStaleLoftApprovals(
   trustStates: ReadonlyMap<string, CodexHookTrustState>,
   events: CodexManagedHookInstallMaterial['events'],
@@ -275,7 +275,7 @@ function findStaleLoftApprovals(
   })
 }
 
-/** Opt-out must move shifted user approvals when removing Orca entries. */
+/** Opt-out must move shifted user approvals when removing Agent Loft entries. */
 export async function removeRealHomeCodexHookForOptOut(
   codexHashes: readonly CodexHookHashes[],
   home: CodexHookHome = getRealHomeCodexHookHome()

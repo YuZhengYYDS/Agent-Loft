@@ -109,7 +109,7 @@ recipe_id="${recipe_id//./-}"  # Vercel names forbid dots.
 instance_id="${AGENT_LOFT_VM_INSTANCE_ID:-$(date +%s)}"
 max_recipe_id_length=$((128 - ${#instance_id} - 6))  # Preserve the unique instance suffix.
 [ "$max_recipe_id_length" -gt 0 ] || { echo "AGENT_LOFT_VM_INSTANCE_ID is too long for a Vercel sandbox name" >&2; exit 1; }
-name="orca-${recipe_id:0:max_recipe_id_length}-${instance_id}"
+name="loft-${recipe_id:0:max_recipe_id_length}-${instance_id}"
 
 # Arm cleanup BEFORE create so a failing create can't leak a half-built paid sandbox.
 cleanup_on_error() { [ "$?" -ne 0 ] && vercel sandbox remove "$name" ${vercel_args[@]+"${vercel_args[@]}"} >/dev/null 2>&1 || true; }
@@ -144,11 +144,11 @@ vercel sandbox exec "$name" ${vercel_args[@]+"${vercel_args[@]}"} --timeout 20m 
 # 3. (remote) start agent-loft serve in the background, writing recipe JSON to a file; poll until it parses
 recipe_json="$(vercel sandbox exec "$name" ${vercel_args[@]+"${vercel_args[@]}"} --timeout 60s \
   --env "AGENT_LOFT_PORT=$port" --env "AGENT_LOFT_PROJECT_ROOT=$project_root" --env "AGENT_LOFT_PAIRING_ADDRESS=$pairing_ws" \
-  -- bash -lc 'set -euo pipefail; cd "$AGENT_LOFT_PROJECT_ROOT"; rm -f /tmp/orca-recipe.json /tmp/orca-serve.log; \
+  -- bash -lc 'set -euo pipefail; cd "$AGENT_LOFT_PROJECT_ROOT"; rm -f /tmp/loft-recipe.json /tmp/orca-serve.log; \
     nohup pnpm exec orca-dev serve --port "$AGENT_LOFT_PORT" --project-root "$AGENT_LOFT_PROJECT_ROOT" \
-      --pairing-address "$AGENT_LOFT_PAIRING_ADDRESS" --recipe-json >/tmp/orca-recipe.json 2>/tmp/orca-serve.log </dev/null & \
+      --pairing-address "$AGENT_LOFT_PAIRING_ADDRESS" --recipe-json >/tmp/loft-recipe.json 2>/tmp/orca-serve.log </dev/null & \
     pid=$!; for _ in $(seq 1 80); do \
-      node -e "JSON.parse(require(\"node:fs\").readFileSync(\"/tmp/orca-recipe.json\",\"utf8\"))" >/dev/null 2>&1 && { cat /tmp/orca-recipe.json; exit 0; }; \
+      node -e "JSON.parse(require(\"node:fs\").readFileSync(\"/tmp/loft-recipe.json\",\"utf8\"))" >/dev/null 2>&1 && { cat /tmp/loft-recipe.json; exit 0; }; \
       kill -0 "$pid" 2>/dev/null || { cat /tmp/orca-serve.log >&2; exit 1; }; sleep 0.25; \
     done; cat /tmp/orca-serve.log >&2; echo "serve recipe JSON timed out" >&2; exit 1')"
 

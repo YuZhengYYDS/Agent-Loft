@@ -1,5 +1,5 @@
 /**
- * `evt` names in the frame envelope between a components panel's hidden guest and Orca, and the
+ * `evt` names in the frame envelope between a components panel's hidden guest and Agent Loft, and the
  * catalog the guest runtime can see. Zod-free so the guest runtime can bundle it. Every message
  * carries the guest's `document` id so nothing crosses a reload.
  */
@@ -186,7 +186,7 @@ export const PLUGIN_DECLARATIVE_COMPONENT_PROPS = {
 export type PluginDeclarativeComponentTag = keyof typeof PLUGIN_DECLARATIVE_COMPONENT_PROPS
 
 /**
- * Controls whose value Orca owns while the person edits, by the prop holding the value and the
+ * Controls whose value Agent Loft owns while the person edits, by the prop holding the value and the
  * callback reporting each edit; the runtime tags their renders with the edits they have seen.
  */
 export const PLUGIN_DECLARATIVE_VALUE_CONTROLS = {

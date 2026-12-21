@@ -1,4 +1,4 @@
-// Where the bot runs, read-only: its computer, the Orca account that computer runs as, and its folder.
+// Where the bot runs, read-only: its computer, the Agent Loft account that computer runs as, and its folder.
 import { Copy, Folder, Laptop, Server, UserRound } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'

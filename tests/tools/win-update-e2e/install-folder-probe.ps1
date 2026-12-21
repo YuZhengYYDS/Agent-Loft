@@ -1,4 +1,4 @@
-# Snapshot of an Orca install folder for the update scenarios. Prints one JSON object.
+# Snapshot of an Agent Loft install folder for the update scenarios. Prints one JSON object.
 param([Parameter(Mandatory = $true)][string]$InstallDir)
 
 $exe = Join-Path $InstallDir 'Orca.exe'

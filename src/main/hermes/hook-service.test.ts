@@ -228,7 +228,7 @@ describe('HermesHookService', () => {
       )
     ).toEqual(files)
 
-    // Hermes would refuse these, so Orca writes nothing for them.
+    // Hermes would refuse these, so Agent Loft writes nothing for them.
     for (const args of ['-p ghost', '-p missing', '-p "Bad Name"', '-p "']) {
       await installWith(args)
     }
@@ -335,7 +335,7 @@ describe('HermesHookService', () => {
       terminal: { client_env_passthrough: expect.arrayContaining(['AGENT_LOFT_AGENT_PANE']) }
     })
 
-    // A terminal section Orca cannot edit safely must not keep the plugin out.
+    // A terminal section Agent Loft cannot edit safely must not keep the plugin out.
     const anchored = join(root, 'profiles', 'anchored')
     const anchoredConfig = `plugins:\n  enabled: [${HERMES_PLUGIN_NAME}]\nterminal: &t\n  cwd: .\n`
     mkdirSync(anchored, { recursive: true })

@@ -4,7 +4,7 @@ import type { SourceControlWorktreeOperationState } from '../panel/use-worktree-
 import type { LoftRebaseMarker } from '../panel/worktree-operation-store'
 import { loftRebaseMarkerIsRetired, loftRebaseMarkerMatches } from './loft-rebase-marker'
 
-/** After Orca's own rebase, hide Pull/Sync/FF/Push while the branch still diverges from the same tip. */
+/** After Agent Loft's own rebase, hide Pull/Sync/FF/Push while the branch still diverges from the same tip. */
 export function useLoftRebaseMarker({
   branchName,
   operationStore,

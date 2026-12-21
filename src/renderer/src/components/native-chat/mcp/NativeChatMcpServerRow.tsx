@@ -63,7 +63,7 @@ export function NativeChatMcpServerRow({
   /** Where the agent runs: only an agent on this computer receives the browser's sign-in callback. */
   runtime: 'local' | 'remote'
   hostName?: string
-  /** Orca signs in to this server itself, in its own sign-in dialog. */
+  /** Agent Loft signs in to this server itself, in its own sign-in dialog. */
   signInWithLoft?: () => void
   /** This row's sign-in in progress. */
   signIn: AgentSessionMcpSignIn | null

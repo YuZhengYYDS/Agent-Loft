@@ -1,4 +1,4 @@
-// Stop waking a managed orcad that keeps dying; an explicit Connect re-arms automatic starts.
+// Stop waking a managed loftd that keeps dying; an explicit Connect re-arms automatic starts.
 import { LoftdUnexpectedExitSchema } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-unexpected-exit'
 import { RemoteRuntimeClientError } from '../../../shared/remote-runtime/remote-runtime-client-error'
 import type { LoftdHealth } from '../../loftd/diagnostics/loftd-health'
@@ -20,12 +20,12 @@ import { wakeStoppedManagedLoftd } from './loftd-managed-wake'
 export const MAX_FAILED_RUNS_PER_WINDOW = 3
 export const FAILED_RUN_WINDOW_MS = 10 * 60_000
 
-/** Counts starts that failed and runs the next orcad proved ended uncleanly; holds until reconnect. */
+/** Counts starts that failed and runs the next loftd proved ended uncleanly; holds until reconnect. */
 export class ManagedLoftdCrashLoopBrake {
   private readonly failures: ManagedLoftdEventWindow
   /** Engaged hosts, with the reason once read from the host. */
   private readonly engagedHosts = new Map<string, string | null>()
-  /** A failed start already counted; the next orcad's report of it must not count twice. */
+  /** A failed start already counted; the next loftd's report of it must not count twice. */
   private readonly countedFailedStarts = new Set<string>()
   // Wakes begun before an explicit reconnect must not undo its reset.
   private readonly resets = new Map<string, number>()
@@ -43,7 +43,7 @@ export class ManagedLoftdCrashLoopBrake {
     return this.resets.get(environmentId) ?? 0
   }
 
-  /** Older orcad builds omit the report, so they are never braked. */
+  /** Older loftd builds omit the report, so they are never braked. */
   noteStarted(environmentId: string, epoch: number, health: LoftdHealth | undefined): void {
     if (epoch !== this.resetEpoch(environmentId)) {
       return
@@ -162,7 +162,7 @@ type BrakedWake =
 
 const wakes = new Map<string, Promise<unknown>>()
 
-/** Every automatic wake of a managed orcad goes through here so the brake sees each start. */
+/** Every automatic wake of a managed loftd goes through here so the brake sees each start. */
 export function wakeManagedLoftdUnlessCrashLooping(
   environmentId: string,
   hostLabel: string,

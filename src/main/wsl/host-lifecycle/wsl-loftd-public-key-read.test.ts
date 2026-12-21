@@ -17,7 +17,7 @@ const LAYOUTS = {
   'single-line': JSON.stringify(keypair)
 }
 
-// Every snippet that reads an orcad key file must print the public key and nothing else (#49180).
+// Every snippet that reads an loftd key file must print the public key and nothing else (#49180).
 describe.skipIf(process.platform === 'win32')('reading an orcad key file in the distro', () => {
   const dirs: string[] = []
   afterEach(async () => await removeTempDirs(dirs.splice(0)))

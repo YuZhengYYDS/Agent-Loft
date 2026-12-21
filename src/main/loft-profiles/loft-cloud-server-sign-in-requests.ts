@@ -39,7 +39,7 @@ export type ServerSignInRequest = {
 
 export type ServerSignInPollResult =
   | { status: 'pending' | 'denied' | 'expired' }
-  /** `intervalSeconds` is the slower pace Orca Cloud asks for, when it says. */
+  /** `intervalSeconds` is the slower pace Agent Loft Cloud asks for, when it says. */
   | { status: 'slow_down'; intervalSeconds?: number }
   /** `redirectUri` is passed to the exchange verbatim; the host never builds it. */
   | { status: 'approved'; code: string; redirectUri: string }
@@ -65,7 +65,7 @@ export async function startServerSignInRequest(
     move ? { ...body, ...move } : body,
     signal
   )
-  // An older Orca Cloud refuses fields it doesn't know; its page then shows no move warning.
+  // An older Agent Loft Cloud refuses fields it doesn't know; its page then shows no move warning.
   if (status === 400 && move) {
     ;({ status, json } = await post(config, '/v1/server-sign-in/requests', body, signal))
   }
@@ -101,7 +101,7 @@ export async function pollServerSignInRequest(
 }
 
 /**
- * Tells Orca Cloud a request is over (cancelled here, or replaced by a newer one), so its page says
+ * Tells Agent Loft Cloud a request is over (cancelled here, or replaced by a newer one), so its page says
  * so. Best effort: an older cloud without the route, or no network, leaves the request to expire.
  */
 export async function closeServerSignInRequest(

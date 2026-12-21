@@ -75,7 +75,7 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
     ...buildPosixScrubSafeEnvRestoreLines(),
     ...buildPosixHookPayloadCapture(),
     ...buildPosixHookSpoolLines('dsh'),
-    // Refresh endpoint credentials for PTYs that outlive an Orca restart.
+    // Refresh endpoint credentials for PTYs that outlive an Agent Loft restart.
     'if [ -n "$AGENT_LOFT_AGENT_HOOK_ENDPOINT" ] && [ -r "$AGENT_LOFT_AGENT_HOOK_ENDPOINT" ]; then',
     '  . "$AGENT_LOFT_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
     'fi',
@@ -155,7 +155,7 @@ async function buildStatus(
   )
   const missing = DSH_HOOK_EVENTS.filter((event) => !present.has(event))
   if (missing.length === 0) {
-    // Orca's files alone do not activate the row: DSH must also load the package it names.
+    // Agent Loft's files alone do not activate the row: DSH must also load the package it names.
     const packagesDetail = await describeDshProfilesMissingHookPackages(getDshHome())
     return status(
       configPath,

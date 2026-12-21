@@ -1,7 +1,7 @@
 /**
- * Ownership for the [projects."<path>"] tables Orca's preflight trust writes:
+ * Ownership for the [projects."<path>"] tables Agent Loft's preflight trust writes:
  * a removed worktree's entry must die with the worktree, while a table that
- * existed at the path before Orca first wrote it stays the user's.
+ * existed at the path before Agent Loft first wrote it stays the user's.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {

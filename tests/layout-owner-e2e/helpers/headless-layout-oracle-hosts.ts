@@ -1,4 +1,4 @@
-// Keep profile and pairing port stable across Node-orcad/Electron-serve restarts so existing client streams reconnect.
+// Keep profile and pairing port stable across Node-loftd/Electron-serve restarts so existing client streams reconnect.
 
 import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, type AddressInfo } from 'node:net'
@@ -36,7 +36,7 @@ export type HeadlessOracleHost = {
 const LOFTD_SLOT = path.resolve('out/orcad')
 const PROFILE_REMOVAL = { recursive: true, force: true, maxRetries: 50, retryDelay: 100 }
 
-/** The pinned Node an unpackaged `out/orcad` runs on (its natives are built for it). */
+/** The pinned Node an unpackaged `out/loftd` runs on (its natives are built for it). */
 export function loftdNodeExecutable(): string | null {
   if (!existsSync(path.join(LOFTD_SLOT, LOFTD_LAUNCHER_FILENAME))) {
     return null
@@ -124,7 +124,7 @@ async function startLoftdHost(
     scratch,
     pairingUrl: serve.ready.pairingUrl,
     restart: async ({ cold, whileStopped } = {}) => {
-      // SIGTERM is orcad's graceful stop and leaves the PTY daemon running.
+      // SIGTERM is loftd's graceful stop and leaves the PTY daemon running.
       await serve?.stop()
       serve = null
       if (cold) {

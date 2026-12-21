@@ -15,7 +15,7 @@ import {
 import { noteWslDefaultDistroWoken } from './wsl-default-distro-woken'
 import { waitForWslDataDirMove } from '../../legacy-migration/wsl-data-dir-move-hold'
 
-// A user act for a default distro Orca couldn't name; its gated runs pass, nothing else's do.
+// A user act for a default distro Agent Loft couldn't name; its gated runs pass, nothing else's do.
 const UNRESOLVED_DEFAULT_DISTRO = '\u0000unresolved-default'
 const DEFAULT_DISTRO_LABEL = 'the default distro'
 

@@ -53,7 +53,7 @@ describe('managed agent copies in text tasks', () => {
     discoverySpawn.mockClear()
   })
 
-  // #53795: chats ran Orca's copy while naming spawned a bare `opencode2` that PATH lacks.
+  // #53795: chats ran Agent Loft's copy while naming spawned a bare `opencode2` that PATH lacks.
   it.each([
     ['opencode2', process.platform === 'win32' ? 'opencode.exe' : 'opencode'],
     ['claude', process.platform === 'win32' ? 'claude.exe' : 'claude']

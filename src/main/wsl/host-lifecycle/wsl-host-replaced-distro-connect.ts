@@ -83,7 +83,7 @@ export async function connectReplacedWslDistro(
       error instanceof WslHostAccountChangedError || error instanceof LoftdManagedIdentityError
     const found =
       mismatch && !record.linuxUser ? await findPairedWslAccount(userDataPath, record) : null
-    // As an Add would: a server another Orca reaches over SSH is never taken over as a WSL host.
+    // As an Add would: a server another Agent Loft reaches over SSH is never taken over as a WSL host.
     const sharing = found
       ? null
       : await wslHostSshManagedRefusal(record.distro, userDataPath, (distro) =>

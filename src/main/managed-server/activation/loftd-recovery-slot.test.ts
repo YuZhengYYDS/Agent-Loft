@@ -34,7 +34,7 @@ const host = vi.hoisted((): { exec: string[]; log: string } => ({ exec: [], log:
 vi.mock('../install/loftd-remote-runtime-control', async (importOriginal) => ({
   ...(await importOriginal<typeof RuntimeControl>()),
   execLoftdRemote: async () => host.exec.shift() ?? 'UNKNOWN',
-  // The launched orcad exits before readiness, as one refused the instance lock does.
+  // The launched loftd exits before readiness, as one refused the instance lock does.
   launchLoftdAndAwaitReadiness: async () => ({ state: 'pending' })
 }))
 vi.mock('../install/loftd-remote-log-tail', async (importOriginal) => {
@@ -59,7 +59,7 @@ const identity = { version: '0.1.0+a67f', remoteDir: '/home/u/.orca-remote/orcad
 
 let dataRoot = ''
 
-/** What orcad's failStartup writes to orcad.log when acquiring the data root's lock is refused. */
+/** What loftd's failStartup writes to orcad.log when acquiring the data root's lock is refused. */
 function refusedStartupFailure(): string {
   try {
     acquireLoftdInstanceLock(dataRoot)

@@ -182,7 +182,7 @@ export class RuntimeRpcMobileDevices extends RuntimeRpcRequestAdmission {
       }
       this.runtime.forgetClientNavigationState(deviceId)
       if (device.scope === 'runtime') {
-        // Asks this Orca's agents sent that computer under this pairing will not be answered.
+        // Asks this Agent Loft's agents sent that computer under this pairing will not be answered.
         settleRemovedPairedClient(this.runtime, device)
         forgetPairedDeviceBrowserTabs(this.runtime, deviceId)
       }
@@ -262,7 +262,7 @@ export class RuntimeRpcMobileDevices extends RuntimeRpcRequestAdmission {
     if (!registry || !parent || !mayMintDelegatedDevices(parent)) {
       throw new Error('delegated_device_parent_unavailable')
     }
-    // Runtime children only on a desktop's own WSL orcad; elsewhere they are dropped, never minted.
+    // Runtime children only on a desktop's own WSL loftd; elsewhere they are dropped, never minted.
     const wanted = hostsRuntimeChildren() ? phones : phones.filter((p) => p.scope !== 'runtime')
     const dropped = droppedDelegatedPhones(
       registry.listDevices(),

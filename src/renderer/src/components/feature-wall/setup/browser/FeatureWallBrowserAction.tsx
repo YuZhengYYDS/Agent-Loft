@@ -132,7 +132,7 @@ function BrowserSkillInstallForRuntime({
     try {
       const result = await runOnboardingFeatureSetup(BROWSER_ONLY_FEATURE_SETUP)
       recordFeatureInteraction('agent-browser-setup')
-      // COMPAT(wsl-bridge): removed when WSL runs as an orcad host.
+      // COMPAT(wsl-bridge): removed when WSL runs as an loftd host.
       if (legacyWsl) {
         const command = await copyWslCapabilitySkillCommand(
           result.skillNames,
@@ -196,7 +196,7 @@ function BrowserSkillInstallForRuntime({
     }
   }, [activeRuntime, busy, installAction, installSkills, legacyWsl, recordFeatureInteraction])
 
-  // COMPAT(wsl-bridge): removed when WSL runs as an orcad host.
+  // COMPAT(wsl-bridge): removed when WSL runs as an loftd host.
   if (wslSetup) {
     return (
       <FeatureSetupInlineTerminal

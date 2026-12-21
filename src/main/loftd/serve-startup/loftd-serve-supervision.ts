@@ -1,4 +1,4 @@
-// `orca serve --supervise` runs orcad under a service manager, which restarts it routinely.
+// `orca serve --supervise` runs loftd under a service manager, which restarts it routinely.
 import process from 'node:process'
 import { LOFT_SERVE_SUPERVISED_ENV } from '../../../shared/remote-runtime/serve-supervisor/serve-supervised-terminal-durability'
 
@@ -14,7 +14,7 @@ export class LoftdTerminalsNotDurableError extends Error {
   }
 }
 
-/** Read once and drop it, so nothing orcad starts inherits it. */
+/** Read once and drop it, so nothing loftd starts inherits it. */
 export function takeLoftdServeSupervision(env: NodeJS.ProcessEnv = process.env): boolean {
   const supervised = env[LOFT_SERVE_SUPERVISED_ENV] === '1'
   delete env.AGENT_LOFT_SERVE_SUPERVISED

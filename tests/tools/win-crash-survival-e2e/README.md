@@ -1,6 +1,6 @@
 # win-crash-survival-e2e — packaged crash-survival proof harness
 
-**Windows only.** Proves that a **crash of Orca's main process** does not orphan
+**Windows only.** Proves that a **crash of Agent Loft's main process** does not orphan
 open terminal PTYs — the regression behind
 [GitHub #7742](https://github.com/stablyai/orca/issues/7742) —
 with machine-checkable assertions against an **already-installed, packaged**
@@ -8,7 +8,7 @@ with machine-checkable assertions against an **already-installed, packaged**
 
 ## Why this exists
 
-On Windows, when Orca's main/renderer process crashed, open terminal PTYs were
+On Windows, when Agent Loft's main/renderer process crashed, open terminal PTYs were
 orphaned and PowerShell hard-crashed with a `0xE9` "No process is on the other
 end of the pipe" `FailFast`. Root cause: the terminal **daemon** (which hosts the
 ConPTYs) died together with the main process, severing the console pipe.
@@ -60,7 +60,7 @@ and adds only the crash step + its assertions.
    **tree** (re-discovered fresh via `findDaemonProcesses(userData)`, which the
    surviving shell is a descendant of) and remove the temp profile. It never kills
    a PID captured earlier in the run (a recycled PID could hit an innocent
-   process), never installs/uninstalls, and never touches any other Orca on the box.
+   process), never installs/uninstalls, and never touches any other Agent Loft on the box.
 
 Exit code is `0` when every non-informational assertion passes, else `1` (`2` for
 a CLI usage error).
@@ -103,7 +103,7 @@ node tests/tools/win-crash-survival-e2e/run.mjs --expect survival --exe-path "C:
 - The crash kills **only** the real Electron main of the instance this harness
   launched — resolved via `app.evaluate(() => process.pid)` (not the launcher stub
   `app.process()` returns) — `/F` with **no `/T`**. It never `taskkill`s by image
-  name or a scanned pid, so a developer's live Orca (a different `userData`, out of
+  name or a scanned pid, so a developer's live Agent Loft (a different `userData`, out of
   scope) is untouched.
 - **Teardown never kills a PID captured earlier in the run** (a recycled PID could
   hit an innocent process): daemon cleanup re-discovers this run's daemon fresh via

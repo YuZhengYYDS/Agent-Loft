@@ -115,7 +115,7 @@ it("sends the owner's answer to an item question a thread asked back to that thr
     }
 
     expect(answersThere('orca:items', asker)).toBe(true)
-    // Another chat reading it, item mail no thread asked, and anyone else's payload stay in Orca.
+    // Another chat reading it, item mail no thread asked, and anyone else's payload stay in Agent Loft.
     expect(answersThere('orca:items', asker, other)).toBe(false)
     expect(answersThere('orca:items', undefined)).toBe(false)
     expect(answersThere(other, asker)).toBe(false)

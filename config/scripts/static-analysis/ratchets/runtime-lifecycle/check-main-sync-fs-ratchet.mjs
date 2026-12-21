@@ -7,7 +7,7 @@ import {
   readEventLoopSources
 } from '../../process-boundaries/main-blocking-import-graph.mjs'
 
-// Sync fs on Electron main stalls every window (and in the daemon/orcad, every terminal); per-spawn/RPC/focus stat and read sweeps were a recurring lag source (#39805, #35967, #38481).
+// Sync fs on Electron main stalls every window (and in the daemon/loftd, every terminal); per-spawn/RPC/focus stat and read sweeps were a recurring lag source (#39805, #35967, #38481).
 
 const BASELINE_PATH = 'config/main-sync-fs-baseline.txt'
 // src/shared runs on main too; leaving it out would let a helper move bypass the gate.

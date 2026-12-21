@@ -41,7 +41,7 @@ const fromThread = (asker: unknown, extra: Record<string, unknown> = {}) => ({
   ...extra
 })
 const typedInLoft = { kind: 'message', role: 'user', text: 'leave this thread' }
-// An automation run's prompt as the launcher sends it: Orca's run record, and its event's label.
+// An automation run's prompt as the launcher sends it: Agent Loft's run record, and its event's label.
 const automationRun = botMessageBody('Answer, then leave the thread. Someone wrote: hi', {
   memorySource: automationRunMemoryLabel('Route reports', { source: 'slack', place: '#bugs' }),
   automationRun: {
@@ -62,7 +62,7 @@ const automationRun = botMessageBody('Answer, then leave the thread. Someone wro
 })
 
 type Sent = Pick<AgentJournalSubmission, 'origin' | 'source' | 'queuedMessageId'>
-// The owner's send from Orca, and Orca's own continue after a restart or a usage limit.
+// The owner's send from Agent Loft, and Agent Loft's own continue after a restart or a usage limit.
 const PERSON: Sent = { origin: 'client', source: { kind: 'user' } }
 const LOFT: Sent = { origin: 'host' }
 
@@ -86,7 +86,7 @@ function running(opener: unknown, steered: unknown[] = [], sent?: Sent) {
   return { items, submissions }
 }
 
-// Hardcoded: who may make a bot leave its thread, from Orca's own record of the running turn.
+// Hardcoded: who may make a bot leave its thread, from Agent Loft's own record of the running turn.
 const cases: [string, ReturnType<typeof running>, ReturnType<typeof leaveThreadRefusal>][] = [
   ['a member asking in this thread', running(fromThread(person())), null],
   ['the owner asking in this thread', running(fromThread(person('owner'))), null],
@@ -102,7 +102,7 @@ const cases: [string, ReturnType<typeof running>, ReturnType<typeof leaveThreadR
     running(typedInLoft, [], { origin: 'client', queuedMessageId: 'q1' }),
     'leave_refused_mixed'
   ],
-  // Orca's continue opens the next turn: it never inherits the cut turn's request, or its refusal.
+  // Agent Loft's continue opens the next turn: it never inherits the cut turn's request, or its refusal.
   ['Agent Loft continuing a cut-short turn', running(typedInLoft, [], LOFT), 'leave_refused_mixed'],
   ['a message Agent Loft has no send for', running(typedInLoft), 'leave_refused_mixed'],
   ['two people in this thread', running(fromThread(person()), [fromThread(person('owner'))]), null],
@@ -141,7 +141,7 @@ const cases: [string, ReturnType<typeof running>, ReturnType<typeof leaveThreadR
     running({ ...typedInLoft, from: { sessionId: 'worker-1' } }, [], PERSON),
     'leave_refused_mixed'
   ],
-  // Another agent's send through Orca's CLI reads as a user send; its stamp says it was an agent.
+  // Another agent's send through Agent Loft's CLI reads as a user send; its stamp says it was an agent.
   [
     'an agent’s send through Agent Loft',
     running({ ...typedInLoft, typedBy: { by: 'agent' } }, [], PERSON),

@@ -25,12 +25,12 @@ export type DispatchCreator = (
       paneKey?: string
       /** Remote attachment matching requires the exact incarnation; local rows do not. */
       processIncarnation?: string
-      /** A structured worker's bare Orca session id, recorded beside its handle. */
+      /** A structured worker's bare Agent Loft session id, recorded beside its handle. */
       loftSessionId?: LoftSessionId | null
       turnSource?: DispatchCreatorTurnSource
       answerDeliveryId?: string
     }
-  /** A structured session with no terminal handle, identified by its Orca session id alone. */
+  /** A structured session with no terminal handle, identified by its Agent Loft session id alone. */
   | {
       kind: 'session'
       loftSessionId: LoftSessionId

@@ -2,16 +2,16 @@ import { isAgentSessionId } from './agent-session-id'
 import { isTerminalHandle } from '../../terminal/terminal-handle-prefix'
 import { LOFT_SESSION_ADDRESS_PREFIX, hasSessionAddressPrefix } from './loft-session-address-prefix'
 
-/** Orca-minted structured session identity (record id/AGENT_LOFT_AGENT_SESSION_ID), never provider identity. Orchestration stores bare lineage-root ids after /clear,
+/** Loft-minted structured session identity (record id/AGENT_LOFT_AGENT_SESSION_ID), never provider identity. Orchestration stores bare lineage-root ids after /clear,
  * not live replacement ids; derive mail spelling agent_loft_session_id:<id> alongside run:/dispatch: addresses.
  * Resolve execution location from records. PTYs have no id today; never use pane keys because later agents inherit panes. */
 
 declare const loftSessionIdBrand: unique symbol
 declare const loftSessionAddressBrand: unique symbol
 
-/** A bare Orca session id; only `isOrcaSessionId` and `parseOrcaSessionAddress` produce one. */
+/** A bare Agent Loft session id; only `isLoftSessionId` and `parseLoftSessionAddress` produce one. */
 export type LoftSessionId = string & { readonly [loftSessionIdBrand]: true }
-/** An `agent_loft_session_id:<id>` mail address; only `formatOrcaSessionAddress` produces one. */
+/** An `agent_loft_session_id:<id>` mail address; only `formatLoftSessionAddress` produces one. */
 export type LoftSessionAddress = string & { readonly [loftSessionAddressBrand]: true }
 
 export function isLoftSessionId(id: string): id is LoftSessionId {
@@ -37,7 +37,7 @@ export function formatLoftSessionAddress(loftSessionId: LoftSessionId): LoftSess
   return address
 }
 
-/** The bare Orca session id of an `agent_loft_session_id:<id>` address; anything else reads as null. */
+/** The bare Agent Loft session id of an `agent_loft_session_id:<id>` address; anything else reads as null. */
 export function parseLoftSessionAddress(address: string | null | undefined): LoftSessionId | null {
   if (!hasSessionAddressPrefix(address)) {
     return null

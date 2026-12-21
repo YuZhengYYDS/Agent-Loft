@@ -242,7 +242,7 @@ describe('Agent Loft journal session scanner & search indexing', () => {
       })
     )
 
-    // Write a metadata-only Cursor ACP store.db alongside the Orca journal chat.
+    // Write a metadata-only Cursor ACP store.db alongside the Agent Loft journal chat.
     const cursorStoreDir = join(roots.cursorProjectsDir, 'acp-sessions', cursorAcpId)
     await mkdir(cursorStoreDir, { recursive: true })
     const cursorDb = new Database(join(cursorStoreDir, 'store.db'))

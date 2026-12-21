@@ -1,4 +1,4 @@
-/** Whether any process runs from an orcad slot: its server, or a terminal daemon a candidate spawned there, which outlives the candidate's stop. */
+/** Whether any process runs from an loftd slot: its server, or a terminal daemon a candidate spawned there, which outlives the candidate's stop. */
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { posixProcessArgsShellFunction } from '../../managed-server/install/loftd-remote-host-support'
 import { isLoftdInstallDirLive } from '../../managed-server/install/loftd-remote-gc'

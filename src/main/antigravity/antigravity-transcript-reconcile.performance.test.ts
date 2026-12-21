@@ -195,7 +195,7 @@ it('does not stamp duplicate continued-outside dividers across consecutive exter
   await harness.refreshAtRest(opened)
   expect(await countDividers()).toBe(1)
 
-  // A new Orca-authored turn followed by another external turn emits a fresh divider.
+  // A new Loft-authored turn followed by another external turn emits a fresh divider.
   await opened.journal.close()
   const live = await harness.openForWrite()
   await seedCompletedNativeTurn(live, {

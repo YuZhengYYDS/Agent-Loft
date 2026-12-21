@@ -10,7 +10,7 @@ afterEach(() => {
 })
 
 async function runRmAgainstKeptHost(kept: RuntimeWorktreeRemoveResult, json: boolean) {
-  // Run outside any Orca terminal or chat so the caller lookup makes no requests.
+  // Run outside any Agent Loft terminal or chat so the caller lookup makes no requests.
   vi.stubEnv('AGENT_LOFT_TERMINAL_HANDLE', '')
   vi.stubEnv('AGENT_LOFT_PANE_KEY', '')
   vi.stubEnv('AGENT_LOFT_AGENT_PANE', '')

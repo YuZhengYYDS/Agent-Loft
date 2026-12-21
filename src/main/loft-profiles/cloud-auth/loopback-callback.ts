@@ -101,7 +101,7 @@ type LoopbackCallbackOptions<T> = {
 /** How a held return's tab reads: `received` at once, `pending` if no outcome comes in `ms`. */
 export type LoopbackCallbackHold = {
   received: string
-  /** An outcome part (orcaCallbackOutcome), also shown when `signal` aborts after the return. */
+  /** An outcome part (loftCallbackOutcome), also shown when `signal` aborts after the return. */
   pending: string
   ms: number
 }

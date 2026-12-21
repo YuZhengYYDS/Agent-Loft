@@ -85,7 +85,7 @@ const RemoveFolderDialog = React.memo(function RemoveFolderDialog() {
     [detectedWorktreesByRepo, hostId, repoId, worktreesByRepo]
   )
 
-  // The main checkout is the project itself; every other row on this host leaves Orca with it (#17645).
+  // The main checkout is the project itself; every other row on this host leaves Agent Loft with it (#17645).
   const linkedWorkspaceCount = useMemo(
     () =>
       hostId
@@ -103,7 +103,8 @@ const RemoveFolderDialog = React.memo(function RemoveFolderDialog() {
           '{{count}} workspaces in this project will also be removed from Agent Loft.',
           {
             count: linkedWorkspaceCount,
-            defaultValue_one: '{{count}} workspace in this project will also be removed from Agent Loft.'
+            defaultValue_one:
+              '{{count}} workspace in this project will also be removed from Agent Loft.'
           }
         )
 

@@ -18,7 +18,7 @@ export type MailboxDeliveryHold =
       resuming?: boolean
       workspaceName?: string
     }
-  /** Orca pressed the worker's Stop key for `send --interrupt` and holds its typing until that turn ends. */
+  /** Agent Loft pressed the worker's Stop key for `send --interrupt` and holds its typing until that turn ends. */
   | { kind: 'stopping' }
   /** A terminal dialog only a person can answer. */
   | { kind: 'prompt' }
@@ -30,7 +30,7 @@ export type MailboxDeliveryHold =
   | { kind: 'restoring' }
   /** The worker's own status says it is blocked (for example on a permission it asked for). */
   | { kind: 'blocked'; reason: string }
-  /** A program Orca does not recognize is running; typed mail would reach it as input. */
+  /** A program Agent Loft does not recognize is running; typed mail would reach it as input. */
   | { kind: 'busy-program' }
   /** Something on the worker's screen refuses typed input (a menu, a picker, a dialog). */
   | { kind: 'overlay' }
@@ -49,10 +49,10 @@ export type MailboxDeliveryHold =
   /** The chat refuses new messages for now. */
   | { kind: 'refused'; reason: string }
   /** The chat's last turn failed; agent mail waits for its next turn. `usageLimit` is set when that
-   *  turn stopped at a usage limit, with Orca's automatic continue as the host publishes it. */
+   *  turn stopped at a usage limit, with Agent Loft's automatic continue as the host publishes it. */
   | { kind: 'failed-turn'; usageLimit?: UsageLimitHold }
 
-/** A usage-limited chat's automatic continue; `state: 'none'` when Orca has none to promise.
+/** A usage-limited chat's automatic continue; `state: 'none'` when Agent Loft has none to promise.
  *  `off` names why: the setting, a sleeping workspace (which continues once it wakes), or neither. */
 export type UsageLimitHold =
   | (Pick<AgentSessionUsageLimitContinue, 'state' | 'resetsAt' | 'continueAt'> & {

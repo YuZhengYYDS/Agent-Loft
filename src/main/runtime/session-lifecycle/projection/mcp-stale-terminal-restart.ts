@@ -248,7 +248,7 @@ export abstract class LoftRuntimeWithMcpStaleTerminals extends LoftRuntimeWithAn
   }
 
   /** mcpServers.sessions.stale: how many terminals still use an older list, how many idle ones
-   *  Orca can restart in place, and how many are currently busy. */
+   *  Agent Loft can restart in place, and how many are currently busy. */
   async countMcpStaleTerminals(): Promise<{ count: number; restartable: number; busy: number }> {
     const stale = await this.staleMcpTerminals()
     return {

@@ -221,7 +221,7 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
     app.exit(SINGLE_INSTANCE_ALREADY_RUNNING_EXIT_CODE)
     return false
   }
-  // Electron's lock fences desktops; the shared profile lock also fences orcad serve.
+  // Electron's lock fences desktops; the shared profile lock also fences loftd serve.
   if (!skip && !bypass && !acquireDesktopProfileLockOrExplain(app.getPath('userData'))) {
     return false
   }

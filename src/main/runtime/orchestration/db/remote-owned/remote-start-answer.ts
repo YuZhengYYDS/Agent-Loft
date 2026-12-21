@@ -11,7 +11,7 @@ import {
  *  server's unobserved-prompt correction may still change it. */
 export const ANSWERED_HERE = 3
 
-/** What a server's answer to a start says, for the Task this Orca placed there. */
+/** What a server's answer to a start says, for the Task this Agent Loft placed there. */
 export type RemoteStartAnswer = {
   taskId: string
   peerRunId?: string

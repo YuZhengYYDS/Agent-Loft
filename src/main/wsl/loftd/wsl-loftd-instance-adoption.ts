@@ -1,4 +1,4 @@
-/** Adopt serving unrecorded orcad under the activation fence only when lock, readiness and installed build identify the same process. Never kill it without census; launching another loses the instance lock. Normal update admission handles version changes. */
+/** Adopt serving unrecorded loftd under the activation fence only when lock, readiness and installed build identify the same process. Never kill it without census; launching another loses the instance lock. Normal update admission handles version changes. */
 import {
   parseLoftdInstanceLockRecord,
   type LoftdLockRecord
@@ -68,7 +68,7 @@ async function readLiveLockHolder(
     preRead
   )
   const lock = read.state === 'present' ? parseLoftdInstanceLockRecord(read.raw) : null
-  // Desktop-role or malformed locks identify no orcad to adopt.
+  // Desktop-role or malformed locks identify no loftd to adopt.
   if (!lock || lock.role === 'desktop') {
     return null
   }

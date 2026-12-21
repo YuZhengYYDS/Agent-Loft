@@ -31,7 +31,7 @@ export async function resolveTargetClientPage(
   return page
 }
 
-// orcad lacks a registry to describe non-default profiles to the desktop.
+// loftd lacks a registry to describe non-default profiles to the desktop.
 export function loftdBrowserProfileId(profileId: string | undefined): string {
   if (profileId !== undefined && profileId !== DEFAULT_BROWSER_PROFILE_ID) {
     throw new BrowserError(

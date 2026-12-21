@@ -200,7 +200,7 @@ export abstract class LoftRuntimeWithWindowOwnership extends LoftRuntimeWithClos
     )
   }
 
-  /** Read this runtime's own ownership table (N1; overrides OrcaRuntimeWithSidebarTemporal when active). */
+  /** Read this runtime's own ownership table (N1; overrides LoftRuntimeWithSidebarTemporal when active). */
   protected resolveWorkspaceOwner(ws: WorkspaceIdentity, tabId?: string | null): string {
     return this.windowOwnership.groups.ownerOfTab(ws, tabId)
   }

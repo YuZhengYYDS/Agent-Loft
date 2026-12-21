@@ -49,7 +49,7 @@ type PluginInstallConsentProps = {
   capabilities: readonly { kind: string; description: string }[] | null
   /** Shortcuts it binds; any that replace one of yours are named before consent. */
   shortcuts: readonly PluginPageShortcut[] | null
-  /** Commands that run in place of Orca's own actions. */
+  /** Commands that run in place of Agent Loft's own actions. */
   replacements?: readonly PluginPageReplacement[] | null
   /** Dotted file suffixes its custom editors open and edit. */
   editorFileTypes?: readonly string[] | null

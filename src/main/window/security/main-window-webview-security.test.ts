@@ -596,7 +596,7 @@ describe('main window webview WebRTC IP handling policy boundary', () => {
       expect(popup.getWebRTCIPHandlingPolicy()).toBe('default')
     })
 
-    // 1. OS proxy turns on while user is in another app, then returns to Orca window (browser-window-focus).
+    // 1. OS proxy turns on while user is in another app, then returns to Agent Loft window (browser-window-focus).
     localSession.resolveProxyMock.mockClear()
     localSession.resolveProxyMock.mockResolvedValue('PROXY os-proxy.example:8080')
     app.emit('browser-window-focus')

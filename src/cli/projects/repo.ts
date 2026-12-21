@@ -17,7 +17,7 @@ import { RuntimeClientError } from '../runtime/connection/types'
 import { attachCliErrorData } from '../workspaces/worktree-setup-decision-recovery'
 import { resolveHostFlagTarget } from '../hosts/execution-host-flag'
 
-/** `inherit` clears the pick; anything else must name a profile on the repo's Orca host. */
+/** `inherit` clears the pick; anything else must name a profile on the repo's Agent Loft host. */
 async function resolveBrowserProfileFlag(
   client: HandlerContext['client'],
   value: string

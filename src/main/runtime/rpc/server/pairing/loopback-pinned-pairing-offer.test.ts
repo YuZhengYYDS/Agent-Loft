@@ -1,4 +1,4 @@
-// A server pinned to loopback (SSH-managed orcad) must pair phones through Relay without ever widening its bind (STA-2370).
+// A server pinned to loopback (SSH-managed loftd) must pair phones through Relay without ever widening its bind (STA-2370).
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// Find the minimal copied run-as-node Orca host that serves real ConPTY without install-dir handles; see README.
+// Find the minimal copied run-as-node Agent Loft host that serves real ConPTY without install-dir handles; see README.
 
 export const TIERS = ['full', 'no-gpu', 'minimal']
 

@@ -5,7 +5,7 @@ import { writeFileAtomically } from '../../filesystem/atomic-file-publication'
 import { createAgentTrustOwnershipLedger } from './agent-trust-ownership-ledger'
 
 /**
- * Worker-only: removes the `trustedWorkspaces` entries Orca appended for `workspacePath`, keeping
+ * Worker-only: removes the `trustedWorkspaces` entries Agent Loft appended for `workspacePath`, keeping
  * any the user had or changed. Runs on the Codex project trust worker so its reads and Windows
  * rename retries stay off Electron main. Never throws.
  */

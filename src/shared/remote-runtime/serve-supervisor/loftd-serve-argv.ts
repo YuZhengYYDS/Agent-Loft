@@ -1,4 +1,4 @@
-/** Share the CLI’s exact Electron --serve-* and plain orcad argv with runtime tests; flags previously vanished at this boundary (#30120). */
+/** Share the CLI’s exact Electron --serve-* and plain loftd argv with runtime tests; flags previously vanished at this boundary (#30120). */
 export type ServeLoftAppArgs = {
   json?: boolean
   port?: string | null

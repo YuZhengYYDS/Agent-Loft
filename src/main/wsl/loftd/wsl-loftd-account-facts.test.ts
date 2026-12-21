@@ -16,7 +16,7 @@ import {
 } from './wsl-loftd-held-context'
 import { withWslHostLinuxUser } from './wsl-loftd-host-user'
 
-// A managed orcad's argv as `ps -eo uid=,args=` prints it; it listens on 6800 or the next free port.
+// A managed loftd's argv as `ps -eo uid=,args=` prints it; it listens on 6800 or the next free port.
 const ROOT_LOFTD =
   '    0 /root/.orca-remote/1.4.274/node /root/.orca-remote/1.4.274/orcad.js --json --bind 127.0.0.1 --port 6768'
 
@@ -31,7 +31,7 @@ describe.skipIf(process.platform === 'win32')('WSL account facts probe', () => {
   const dirs: string[] = []
   afterEach(async () => await removeTempDirs(dirs.splice(0)))
 
-  // The probe's own shell carries the orcad argv it scans for, under this account: never a peer.
+  // The probe's own shell carries the loftd argv it scans for, under this account: never a peer.
   it('names this account and no other server', () => {
     const facts = run(WSL_ACCOUNT_FACTS_COMMAND)
     expect(facts?.account?.uid).toBe(String(process.getuid?.()))
@@ -69,7 +69,7 @@ describe.skipIf(process.platform === 'win32')('WSL account facts probe', () => {
       '127.0.0.1'
     ]
     const processes: [string, string, string[]][] = [
-      // This account's own orcad is never a peer, and an argv without the entry never matches.
+      // This account's own loftd is never a peer, and an argv without the entry never matches.
       ['200', me, orcad('/home/me')],
       ['300', '1002', ['node', '/srv/app.js', '--json']],
       ['400', '0', orcad('/root')]
@@ -109,7 +109,7 @@ describe('WSL account facts parsing', () => {
   })
 })
 
-// #49180 repro: after the default user became qauser, Orca deployed a new server for it and then
+// #49180 repro: after the default user became qauser, Agent Loft deployed a new server for it and then
 // refused it as foreign. The check runs on the facts, before anything is deployed.
 describe('an unpinned host whose default account lacks the paired key', () => {
   const qauser = { account: { uid: '1001', name: 'qauser' }, ownKey: 'QQQQ' }
@@ -127,7 +127,7 @@ describe('an unpinned host whose default account lacks the paired key', () => {
 })
 
 // A pinned account's changed key is only a hint before deploy: the server may still prove the
-// paired key, so only the handshake's refusal seals (wsl-orcad-pairing-identity.test.ts).
+// paired key, so only the handshake's refusal seals (wsl-loftd-pairing-identity.test.ts).
 describe('a pinned host whose account now holds another key', () => {
   const qauser = { account: { uid: '1001', name: 'qauser' }, ownKey: 'QQQQ' }
   it('flags a readable mismatch of the pinned account without refusing the deploy', async () => {

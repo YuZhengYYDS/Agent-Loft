@@ -69,7 +69,7 @@ function setup(): {
   return { popup, main, page, dismiss }
 }
 
-/** The popup blurs and, as the window manager settles, `next` gets focus (or nothing of Orca's). */
+/** The popup blurs and, as the window manager settles, `next` gets focus (or nothing of Agent Loft's). */
 function moveFocus(popup: FakeWindow, next: FakeWindow | null): void {
   popup.focused = false
   popup.emit('blur')

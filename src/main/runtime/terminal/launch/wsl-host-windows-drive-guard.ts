@@ -15,13 +15,13 @@ export type WslHostWindowsDriveGuardDeps = {
 
 const defaultDeps: WslHostWindowsDriveGuardDeps = {
   isWslHost: () => isWslHostLoftdProcess(),
-  // Read per check (project adds only), so a drive mounted after orcad started is still caught.
+  // Read per check (project adds only), so a drive mounted after loftd started is still caught.
   readMounts: async () =>
     parseWindowsDriveMountInfo(await readFile('/proc/self/mountinfo', 'utf8').catch(() => '')),
   realpath: (path) => realpath(path)
 }
 
-/** WSL-host orcad only: refuse a project on a Windows drive mount, including through a symlink. SSH hosts never set the WSL-host marker. */
+/** WSL-host loftd only: refuse a project on a Windows drive mount, including through a symlink. SSH hosts never set the WSL-host marker. */
 export async function refuseWslHostWindowsDrivePath(
   path: string,
   deps: WslHostWindowsDriveGuardDeps = defaultDeps
@@ -32,7 +32,7 @@ export async function refuseWslHostWindowsDrivePath(
   }
 }
 
-/** WSL-host orcad only: the Windows path behind a drive-mounted `path` (null spelling when the mount does not say); null off a drive or off a WSL host. */
+/** WSL-host loftd only: the Windows path behind a drive-mounted `path` (null spelling when the mount does not say); null off a drive or off a WSL host. */
 export async function findWslHostWindowsDrivePath(
   path: string,
   deps: WslHostWindowsDriveGuardDeps = defaultDeps

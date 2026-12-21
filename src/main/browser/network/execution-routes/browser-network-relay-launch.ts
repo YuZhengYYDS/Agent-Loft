@@ -81,7 +81,7 @@ function relayDir(homeDir: string, version: string): string {
 
 /** launch.sh finds its own directory, so one script serves every host's relay home. */
 export function buildBrowserNetworkRelayLaunchScript(version: string): string {
-  // A host may have no system node; fall back to orcad's pinned Node or standalone Bun binary.
+  // A host may have no system node; fall back to loftd's pinned Node or standalone Bun binary.
   const [loftdRuntime, loftdMachineRuntimes] = loftdPosixNodeRuntimeGlobs()
   const [standaloneSlots, machineStandaloneSlots] = loftdPosixStandaloneBinaryGlobs()
   return [

@@ -1,4 +1,4 @@
-// @orca-isolated-worker -- Suite opens real SQLite journal workers in temporary state dirs.
+// @loft-isolated-worker -- Suite opens real SQLite journal workers in temporary state dirs.
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

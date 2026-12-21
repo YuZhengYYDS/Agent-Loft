@@ -1,4 +1,4 @@
-// @orca-isolated-worker -- vi.mock replaces the host records the service reads and writes.
+// @loft-isolated-worker -- vi.mock replaces the host records the service reads and writes.
 // With "WSL distros as hosts" off, only Connect makes a saved host's first connect this session;
 // a host that reached Ready reconnects, resumes and wakes as before.
 import { beforeEach, expect, it, vi } from 'vitest'
@@ -118,6 +118,6 @@ it('wakes an idle-stopped host that reached Ready this session when its workspac
   await connectedThisSession(created)
   noteWslHostIdleStop('wsl:ubuntu')
   await created.focusHost('wsl:ubuntu')
-  // The wake is the one connect that may boot: Orca stopped this distro itself.
+  // The wake is the one connect that may boot: Agent Loft stopped this distro itself.
   await vi.waitFor(() => expect(connect).toHaveBeenCalledWith('Ubuntu'))
 })

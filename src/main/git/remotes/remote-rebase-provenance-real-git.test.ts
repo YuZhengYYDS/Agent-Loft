@@ -135,7 +135,7 @@ describe('Agent Loft rebase provenance for hiding Pull afterwards', () => {
   it('gives no proof for a paused run this rebase did not create, even with the same endpoints', async () => {
     const { repoPath, git } = createPublishedFeatureBehindOrigin(true)
     git('fetch', '--quiet', 'origin')
-    // Another tool's run, already there, with exactly the onto and orig-head Orca would write.
+    // Another tool's run, already there, with exactly the onto and orig-head Agent Loft would write.
     const runDir = join(repoPath, '.git', 'rebase-merge')
     mkdirSync(runDir)
     writeFileSync(join(runDir, 'onto'), git('rev-parse', 'origin/main'))

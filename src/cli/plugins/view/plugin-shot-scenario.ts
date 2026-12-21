@@ -44,7 +44,7 @@ function refuse(code: string, message: string, nextSteps: string[] = []): Runtim
   return new RuntimeClientError(code, message, nextSteps.length > 0 ? { nextSteps } : undefined)
 }
 
-/** Why local only: the scenario runs the plugin's code here, then Orca on this machine draws it. */
+/** Why local only: the scenario runs the plugin's code here, then Agent Loft on this machine draws it. */
 function requireLocal(ctx: HandlerContext): void {
   if (process.env.AGENT_LOFT_CLI_CWD || ctx.client.isRemote) {
     throw refuse(
@@ -156,7 +156,7 @@ export function pluginScenarioFileStem(scenario: string): string {
 /**
  * `agent-loft plugin shot --scenario`: renders the panel in the named `.check.ts` scenario on this
  * machine (as `agent-loft plugin check` does, against a stand-in host and the plugin's worker mounted
- * here), then has Orca draw that tree apart from the plugin and capture it.
+ * here), then has Agent Loft draw that tree apart from the plugin and capture it.
  */
 export async function takePluginScenarioShot(
   ctx: HandlerContext,

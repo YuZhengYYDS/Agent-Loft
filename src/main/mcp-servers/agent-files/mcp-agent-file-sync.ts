@@ -1,7 +1,7 @@
 // Grok's, Cursor's and Droid's terminal CLIs read MCP servers only from their own file, so once the
-// user allows it per agent, Orca keeps one `orca mcp connect` entry per server there (on for that
+// user allows it per agent, Agent Loft keeps one `orca mcp connect` entry per server there (on for that
 // agent), and takes them back out when the server goes, is turned off for the agent, or the consent
-// is withdrawn. Entries another Orca or the user owns are never touched.
+// is withdrawn. Entries another Agent Loft or the user owns are never touched.
 import { mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname } from 'node:path'
@@ -112,7 +112,7 @@ async function syncAgentFile(
     markers: mcpAgentFileMarkers(deps.userDataPath),
     legacyMarkers: legacyMcpAgentFileMarkers(deps.userDataPath)
   }
-  // A file Orca wrote where GROK_HOME (or the others) used to point loses its entries too.
+  // A file Agent Loft wrote where GROK_HOME (or the others) used to point loses its entries too.
   const { files } = await deps.ledger.read()
   const retired = Object.entries(files)
     .filter(([path, record]) => record.agent === agent && path !== location.path)
@@ -140,7 +140,7 @@ async function syncFile(
   deps.log(`[mcp-servers] ${path} kept changing; it syncs again on the next change`)
 }
 
-/** Unrecorded files already proven to have no orphaned entries for this Orca this run. */
+/** Unrecorded files already proven to have no orphaned entries for this Agent Loft this run. */
 const checkedUnrecordedClean = new Set<string>()
 const MAX_CHECKED_CLEAN = 64
 
@@ -160,7 +160,7 @@ function editBase(
   if (current === null || !isBlankFileContent(current)) {
     return current
   }
-  // A crash can leave a file holding only NULs (#18766): Orca's last write keeps the user's text
+  // A crash can leave a file holding only NULs (#18766): Agent Loft's last write keeps the user's text
   // in its `before`; without one it is as if there were no file (empty text for TOML).
   if (current.includes('\0')) {
     return lastWritten ?? (edit.format === 'toml' ? '' : null)
@@ -217,8 +217,8 @@ async function syncFileOnce(
   const recognized = new Map(
     [...wanted].map(([name, entry]) => [name, mcpAgentFileValue(edit.agent, entry)] as const)
   )
-  // Untouched since Orca's last write, the file goes back to exactly what it was; edited since,
-  // only Orca's own entries come out and the user's edits stay.
+  // Untouched since Agent Loft's last write, the file goes back to exactly what it was; edited since,
+  // only Agent Loft's own entries come out and the user's edits stay.
   const before =
     record && base === record.written
       ? record.before
@@ -234,9 +234,9 @@ async function syncFileOnce(
           )
   const created = base === null || (record?.created ?? false)
   const taken = before === null ? new Set<string>() : mcpAgentFileServerNames(edit, before)
-  // A name the user (or another Orca) already uses stays theirs, and so does a server name the user
-  // keeps in the agent itself: that server runs from there, not twice. Another Orca's bridge entry
-  // under the bare name (an older build) doesn't count as the user's; a copy of this Orca's own entry
+  // A name the user (or another Agent Loft) already uses stays theirs, and so does a server name the user
+  // keeps in the agent itself: that server runs from there, not twice. Another Agent Loft's bridge entry
+  // under the bare name (an older build) doesn't count as the user's; a copy of this Agent Loft's own entry
   // the user renamed does.
   const loftNames =
     before === null ? new Set<string>() : otherOrcasServerNames(edit, before, deps.userDataPath)
@@ -257,7 +257,7 @@ async function syncFileOnce(
     )
     return true
   }
-  // A file Orca made goes once nothing of the user's is in it.
+  // A file Agent Loft made goes once nothing of the user's is in it.
   const next =
     added !== null && adding.size === 0 && created && isEmptyMcpAgentFile(edit, added)
       ? null
@@ -309,7 +309,7 @@ async function publish(
 export function startMcpAgentFileSync(): () => void {
   const folder = mcpHostListFolder()
   const userDataPath = getAppEnvironment().getPath('userData')
-  // Once: this run of Orca's launcher doesn't move.
+  // Once: this run of Agent Loft's launcher doesn't move.
   const launcher = thisAppLoftCliLauncher(userDataPath)
   const deps = (): McpAgentFileSyncDeps => ({
     folder,

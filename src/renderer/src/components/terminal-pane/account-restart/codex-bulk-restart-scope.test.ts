@@ -345,7 +345,7 @@ describe('codex bulk restart scope and confirmation gate invariants', () => {
       collectCodexBulkRestartGroup(state, ptyHostSystemDefault)?.candidates.map((c) => c.ptyId)
     ).toEqual([ptyHostSystemDefault])
 
-    // Local WSL Ubuntu spans worktree + folder, stays isolated from local WSL Debian AND from orcad remote WSL Ubuntu!
+    // Local WSL Ubuntu spans worktree + folder, stays isolated from local WSL Debian AND from loftd remote WSL Ubuntu!
     expect(
       collectCodexBulkRestartGroup(state, ptyWslUbuntuLocal1)?.candidates.map((c) => c.ptyId)
     ).toEqual([ptyWslUbuntuLocal1, ptyWslUbuntuLocal2])

@@ -27,7 +27,7 @@ afterEach(() => {
 type Host = { github?: unknown; ciFinished?: boolean }
 
 /** The `automation.create` params `orca automations watch-pr <argv>` sends a host whose bot has
- *  GitHub, on an Orca Cloud that sends github.ci_finished unless the host says otherwise. */
+ *  GitHub, on an Agent Loft Cloud that sends github.ci_finished unless the host says otherwise. */
 async function watchPr(argv: string[], host: Host = {}): Promise<Record<string, unknown>> {
   vi.useFakeTimers({ now: NOW, toFake: ['Date'] })
   const paths = COMMAND_SPECS.flatMap((spec) => specPaths(spec))

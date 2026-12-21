@@ -1,4 +1,4 @@
-// Orca's own move tells the user what moved until they dismiss it, whatever the distro does next.
+// Agent Loft's own move tells the user what moved until they dismiss it, whatever the distro does next.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WslMoveOrchestrator } from '../wsl-move-orchestrator'
 import { fakePorts, type Fake } from './wsl-move-orchestrator.test-support'

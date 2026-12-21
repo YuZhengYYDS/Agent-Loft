@@ -256,7 +256,7 @@ export const BOT_REPLY_HANDLERS: Record<string, CommandHandler> = {
     const reply = (pagesAsFiles: boolean) =>
       client.call<ConnectorReply>(
         'connector.reply',
-        // Minted once here, so Orca Cloud posts it once however often the host retries.
+        // Minted once here, so Agent Loft Cloud posts it once however often the host retries.
         {
           ...caller,
           replyId: randomUUID(),

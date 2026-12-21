@@ -2,7 +2,7 @@ import type { SSH_MANAGED_SERVER_PHASES } from '../../../shared/remote-runtime/s
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
-/** Users read "server" as someone else's machine; this says where Orca runs and what moves. */
+/** Users read "server" as someone else's machine; this says where Agent Loft runs and what moves. */
 export function sshHostServerReassurance(host: string, t: Translate = translate): string {
   return t(
     'auto.components.settings.sshHostServer.reassurance',
@@ -18,13 +18,21 @@ export function settingUpLabel(
 ): string {
   switch (phase) {
     case 'deploying':
-      return t('auto.components.settings.sshHostServer.deploying', 'Setting up Agent Loft on {{host}}…', {
-        host
-      })
+      return t(
+        'auto.components.settings.sshHostServer.deploying',
+        'Setting up Agent Loft on {{host}}…',
+        {
+          host
+        }
+      )
     case 'converting':
-      return t('auto.components.settings.sshHostServer.converting', 'Moving to Agent Loft on {{host}}…', {
-        host
-      })
+      return t(
+        'auto.components.settings.sshHostServer.converting',
+        'Moving to Agent Loft on {{host}}…',
+        {
+          host
+        }
+      )
     case 'connecting':
       return t(
         'auto.components.settings.sshHostServer.connecting',
@@ -32,12 +40,20 @@ export function settingUpLabel(
         { host }
       )
     case 'updating':
-      return t('auto.components.settings.sshHostServer.updating', 'Updating Agent Loft on {{host}}…', {
-        host
-      })
+      return t(
+        'auto.components.settings.sshHostServer.updating',
+        'Updating Agent Loft on {{host}}…',
+        {
+          host
+        }
+      )
     case 'starting':
-      return t('auto.components.settings.sshHostServer.starting', 'Starting Agent Loft on {{host}}…', {
-        host
-      })
+      return t(
+        'auto.components.settings.sshHostServer.starting',
+        'Starting Agent Loft on {{host}}…',
+        {
+          host
+        }
+      )
   }
 }

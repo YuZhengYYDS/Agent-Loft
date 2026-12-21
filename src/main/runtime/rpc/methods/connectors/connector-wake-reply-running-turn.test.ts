@@ -225,7 +225,7 @@ async function linkedBotChat(externalId: string, channel: string) {
       ).toEqual({ outcome: 'accepted' })
     )
   }
-  /** The owner types into the chat in Orca. */
+  /** The owner types into the chat in Agent Loft. */
   const typed = async (text: string) => {
     const { id, result } = current.send(text)
     await result

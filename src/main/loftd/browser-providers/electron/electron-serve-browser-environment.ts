@@ -1,4 +1,4 @@
-/** Strip orcad-owned user-data and browser overrides from the helper environment. */
+/** Strip loftd-owned user-data and browser overrides from the helper environment. */
 export function electronServeEnvironment(userDataPath: string): NodeJS.ProcessEnv {
   const environment = { ...process.env }
   for (const key of [

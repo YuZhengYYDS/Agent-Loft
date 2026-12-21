@@ -1,4 +1,4 @@
-// Whether a bot's Orca Cloud features wait on this window's Orca sign-in.
+// Whether a bot's Agent Loft Cloud features wait on this window's Agent Loft sign-in.
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useBotHostConnectorStatus } from '@/lib/bot-catalog'
@@ -13,7 +13,7 @@ function signedOut(status: LoftProfileAuthStatus | null): boolean {
   return status?.state === 'local' || status?.state === 'reconnect-required'
 }
 
-/** `useOrcaCloudSignedOut` for code outside React. */
+/** `useLoftCloudSignedOut` for code outside React. */
 export function readLoftCloudSignedOut(hostId: ExecutionHostId = LOCAL_EXECUTION_HOST_ID): boolean {
   return (
     hostId === LOCAL_EXECUTION_HOST_ID && signedOut(useAppStore.getState().loftProfileAuthStatus)
@@ -21,7 +21,7 @@ export function readLoftCloudSignedOut(hostId: ExecutionHostId = LOCAL_EXECUTION
 }
 
 /**
- * Whether Orca Cloud features of `hostId`'s bots wait on this window's sign-in. Only this computer's:
+ * Whether Agent Loft Cloud features of `hostId`'s bots wait on this window's sign-in. Only this computer's:
  * Sign in here signs in this desktop, never a paired server.
  */
 export function useLoftCloudSignedOut(hostId: ExecutionHostId = LOCAL_EXECUTION_HOST_ID): boolean {
@@ -33,7 +33,7 @@ export function useLoftCloudSignedOut(hostId: ExecutionHostId = LOCAL_EXECUTION_
 }
 
 /**
- * Whether this computer's bots wait on its Orca sign-in: signed out, or signed in with a sign-in Orca
+ * Whether this computer's bots wait on its Agent Loft sign-in: signed out, or signed in with a sign-in Agent Loft
  * Cloud refuses (its bots.list connector status), which only signing in again fixes.
  */
 export function useLoftCloudNeedsSignIn(): boolean {

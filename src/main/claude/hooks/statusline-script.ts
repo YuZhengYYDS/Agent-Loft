@@ -58,7 +58,7 @@ export function getManagedStatusLineScript(target: 'local' | 'posix' = 'local'):
       // Escaped quotes match the JSON key, avoiding false matches in paths.
       '"%SystemRoot%\\System32\\findstr.exe" /c:\\"rate_limits\\" "%AGENT_LOFT_STATUSLINE_PAYLOAD_FILE%" >nul 2>nul',
       `if errorlevel 1 goto :${STATUSLINE_CLEANUP_LABEL}`,
-      // Refresh stale endpoint coordinates after Orca restarts, falling back to PTY env.
+      // Refresh stale endpoint coordinates after Agent Loft restarts, falling back to PTY env.
       WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
       `if "%AGENT_LOFT_AGENT_HOOK_PORT%"=="" goto :${STATUSLINE_CLEANUP_LABEL}`,
       `if "%AGENT_LOFT_AGENT_HOOK_TOKEN%"=="" goto :${STATUSLINE_CLEANUP_LABEL}`,

@@ -233,7 +233,7 @@ PROMPT_COMMAND='printf "PROMPT_REMATCH:<%s>\\n" "\${BASH_REMATCH[1]-unset}"'
     ['daemon', getDaemonBashShellReadyRcfileContent],
     ['local PTY', getBashShellReadyRcfileContent]
   ])('starts each command once, after its prompt, under functrace (%s)', (_name, getRcfile) => {
-    // Why: functrace runs DEBUG in Orca's trap helpers and in prompt $(...) subshells.
+    // Why: functrace runs DEBUG in Agent Loft's trap helpers and in prompt $(...) subshells.
     const profile = ['set -T', "PS0='$(:)'", "PS1='$(:)AGENT_LOFT_PS1> '"].join('\n')
     const input = "trap ':' DEBUG\nfalse\nexit 0\n"
     const output = runInteractiveBash(profile, tempHome, input, getRcfile())
@@ -259,7 +259,7 @@ PROMPT_COMMAND='printf "PROMPT_REMATCH:<%s>\\n" "\${BASH_REMATCH[1]-unset}"'
     const profile = [
       // Why: recursion then fails fast with a nesting error instead of exhausting the stack.
       'FUNCNEST=100',
-      // Why: wait for Orca's preexec to exist; earlier, every rcfile command runs the system command-not-found handler.
+      // Why: wait for Agent Loft's preexec to exist; earlier, every rcfile command runs the system command-not-found handler.
       `trap 'declare -F __orca_osc133_preexec >/dev/null && trap '\\''__orca_osc133_preexec'\\'' DEBUG 2>/dev/null; printf "PRIVATE_TRAP\\n"' DEBUG`,
       'PROMPT_COMMAND=\'printf "HOOK_PRIVATE\\n"\''
     ].join('\n')
@@ -408,7 +408,7 @@ PROMPT_COMMAND='printf "PROMPT_REMATCH:<%s>\\n" "\${BASH_REMATCH[1]-unset}"'
     }
   )
 
-  // Why: under function tracing Orca's chained DEBUG trap would fire preexec during prompt hooks.
+  // Why: under function tracing Agent Loft's chained DEBUG trap would fire preexec during prompt hooks.
   itWithBash.each(['__bp_enable_subshells=1', 'set -o functrace', 'shopt -s extdebug'])(
     'leaves the bash-preexec install to the first prompt after `%s`',
     (tracing) => {

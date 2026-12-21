@@ -1,4 +1,4 @@
-/** Capture before Orca inserts its managed-script shell. */
+/** Capture before Agent Loft inserts its managed-script shell. */
 export const HOOK_PARENT_CAPTURE =
   'AGENT_LOFT_HOOK_AGENT_PID="${PPID:-}"; export AGENT_LOFT_HOOK_AGENT_PID; '
 
@@ -84,7 +84,7 @@ export function buildHookProcessCapture(
 }
 
 /** A tmux pane's own server, socket and pane id: a hook from inside tmux names a conversation its
- *  server, not the Orca pane, keeps alive; also a lookup hint for the host's attachment check. */
+ *  server, not the Agent Loft pane, keeps alive; also a lookup hint for the host's attachment check. */
 export function buildHookTmuxPaneCapture(): string[] {
   return [
     'loft_tmux_pane=',

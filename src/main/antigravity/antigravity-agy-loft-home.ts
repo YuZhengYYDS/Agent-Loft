@@ -1,4 +1,4 @@
-// Chats on any method but a Google account run agy in a home Orca owns (`--gemini-dir`), whose
+// Chats on any method but a Google account run agy in a home Agent Loft owns (`--gemini-dir`), whose
 // settings.json picks the method, so the person's own ~/.gemini login and settings stay untouched.
 
 import { basename, join } from 'node:path'
@@ -49,7 +49,7 @@ import {
   linkAntigravityUserSkills
 } from './antigravity-chat-user-skills'
 
-/** Under Orca's data folder: new chats on any method but a Google account run here. */
+/** Under Agent Loft's data folder: new chats on any method but a Google account run here. */
 export const ANTIGRAVITY_AGY_CHAT_HOME_FOLDER = 'antigravity-agy-chat'
 const VARIABLE = 'GEMINI_HOME'
 const LOFT_HOME_FOLDERS = [ANTIGRAVITY_AGY_CHAT_HOME_FOLDER, ANTIGRAVITY_CHAT_HOME_FOLDER]
@@ -58,7 +58,7 @@ export function antigravityAgyLoftAccountHome(stateDirectory: string): AgentSess
   return { variable: VARIABLE, path: join(stateDirectory, ANTIGRAVITY_AGY_CHAT_HOME_FOLDER) }
 }
 
-/** The Orca home `home` is: this one, or the one Orca's retired server kept its chats in, which
+/** The Agent Loft home `home` is: this one, or the one Agent Loft's retired server kept its chats in, which
  *  agy reads in place. */
 export function antigravityLoftHomeFolder(home: AgentSessionAccountHome): string | null {
   if (!isLegacyAgentSessionAccountHome(home) || home.variable !== VARIABLE) {
@@ -130,7 +130,7 @@ function failListingBoundary(purpose: 'chat' | 'listing', error: unknown): never
   throw error
 }
 
-/** An Orca home's binding: before every start or listing, settings.json for the saved method and
+/** An Agent Loft home's binding: before every start or listing, settings.json for the saved method and
  *  that method's credential. A key chat without a key is refused: agy would fall back to its own
  *  saved login. A Google method uses agy's login; gcloud's ADC is agy's to find. */
 function loftHomeAccount(folderName: string, role: 'chat' | 'naming' = 'chat'): AcpAccountBinding {
@@ -236,7 +236,7 @@ function loftHomeAccount(folderName: string, role: 'chat' | 'naming' = 'chat'): 
 
 export const antigravityAgyLoftAccount = loftHomeAccount(ANTIGRAVITY_AGY_CHAT_HOME_FOLDER)
 
-/** Chats Orca's retired server started; agy resumes them in place. */
+/** Chats Agent Loft's retired server started; agy resumes them in place. */
 export const antigravityLegacyLoftAccount = loftHomeAccount(ANTIGRAVITY_CHAT_HOME_FOLDER)
 
 /** A chat-naming run's own home, removed with everything agy kept there once agy exits: the chat's

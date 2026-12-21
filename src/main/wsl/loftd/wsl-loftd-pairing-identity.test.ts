@@ -51,7 +51,7 @@ async function refusal(ready: typeof launch): Promise<unknown> {
 }
 
 // QA repro: a pinned host whose user's key was reset came back as an unsealed `foreign` refusal, so
-// liveness retried for ~80 s and ended on the "another Orca may be using that port" text.
+// liveness retried for ~80 s and ended on the "another Agent Loft may be using that port" text.
 describe("a pinned WSL host's foreign answer after its key file changed", () => {
   it('is sealed with the WSL wording only when the key had already changed', async () => {
     const sealed = await refusal({ ...launch, pairedKeyChanged: true })

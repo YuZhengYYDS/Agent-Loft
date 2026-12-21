@@ -57,7 +57,7 @@ export type PluginWorkerRuntime = {
   handleMessage(raw: unknown): Promise<void>
   /** Awaits deactivate within PLUGIN_WORKER_SHUTDOWN_GRACE_MS, then exits; later calls are no-ops. */
   shutdown(): Promise<void>
-  /** Rejects every `orca.*` call still waiting for the parent, e.g. once the parent is gone. */
+  /** Rejects every `loft.*` call still waiting for the parent, e.g. once the parent is gone. */
   failPendingHostCalls(error: PluginError): void
 }
 
@@ -111,7 +111,7 @@ export function createPluginWorkerRuntime(
     const module: unknown = await importModule(entryUrl)
     const activate = readExport(module, 'default')
     if (typeof activate !== 'function') {
-      // Why name it: `export function activate` is the usual slip, and Orca never calls it.
+      // Why name it: `export function activate` is the usual slip, and Agent Loft never calls it.
       throw new Error(
         typeof readExport(module, 'activate') === 'function'
           ? `plugin entry ${input.mainEntry} exports activate by name, but Agent Loft calls the default export: write \`export default function activate(loft)\``

@@ -13,7 +13,7 @@ import { LEGACY_WSL_DISTRO_HOLDER_MARKER } from '../../../shared/legacy/orca-per
 /** `$0` of the holder's shell; the token that identifies our holder in a process command line. */
 export const WSL_DISTRO_HOLDER_MARKER = LEGACY_WSL_DISTRO_HOLDER_MARKER
 
-/** How often the holder looks for orcad's release request; also the floor on how soon it ends. */
+/** How often the holder looks for loftd's release request; also the floor on how soon it ends. */
 export const WSL_DISTRO_HOLDER_POLL_SECONDS = 15
 
 /**
@@ -32,8 +32,8 @@ const LOGIN_SHELL_NAMES = ['bash', 'zsh', 'sh', 'dash', 'ksh', 'mksh', 'ash', 'f
 export const WSL_DISTRO_HOLDER_BLOCKED_NAMES_MAX = 5
 
 // Why short sleeps: busybox `sleep` (Alpine) rejects `infinity`. Why `rm` without -f: it claims the
-// request atomically, so an orcad that starts and clears it first keeps the holder (and the distro).
-// `~/.orca` is the WSL host's data root (orcad-remote-context); without HOME the path never exists.
+// request atomically, so an loftd that starts and clears it first keeps the holder (and the distro).
+// `~/.orca` is the WSL host's data root (loftd-remote-context); without HOME the path never exists.
 export function buildWslDistroHolderScript(
   pollSeconds = WSL_DISTRO_HOLDER_POLL_SECONDS,
   procRoot = '/proc'
@@ -41,7 +41,7 @@ export function buildWslDistroHolderScript(
   const ignored = WSL_DISTRO_HOLDER_IGNORED_PROCESS_NAMES.map((name) => `'${name}'`).join('|')
   return [
     `f="$HOME/.orca/${ORCAD_WSL_HOLDER_RELEASE_FILENAME}"; b="$HOME/.orca/${ORCAD_WSL_HOLDER_BLOCKED_FILENAME}"; me=$(id -u)`,
-    // A new holder means a client wants the distro: an older orcad's request no longer stands.
+    // A new holder means a client wants the distro: an older loftd's request no longer stands.
     // Also any note half-written by a holder killed mid-write.
     'rm -f "$f" "$b" "$b".*',
     // Fails toward holding: any live process of this user outside the holder itself counts, so a
@@ -88,7 +88,7 @@ export function buildWslDistroHolderScript(
 }
 
 /** `wsl.exe` argv for a holder. WSL keeps a distro up while a Windows-side client or anything started
- * through one still runs (orcad, its terminals); the holder covers the gaps when nothing does. */
+ * through one still runs (loftd, its terminals); the holder covers the gaps when nothing does. */
 export function buildWslDistroHolderArgs(distro: string, user?: string): string[] {
   return buildWslExecArgs(
     distro,
@@ -118,9 +118,9 @@ export function isWslDistroHolderForUser(commandLine: string, user: string | und
 
 /** Spawns a holder for `distro`; the production `spawnHolder`. */
 export function spawnDetachedHolder(distro: string): WslDistroHolderChild {
-  // Detached and broken away from Orca's jobs where they allow it, so a holder outlives a crash of
-  // Orca even inside a kill-on-close job (an OpenSSH session's); taskkill /T still reaches it.
-  // Inheriting none of Orca's handles keeps a launcher's pipe or a DevTools socket from outliving Orca.
+  // Detached and broken away from Agent Loft's jobs where they allow it, so a holder outlives a crash of
+  // Agent Loft even inside a kill-on-close job (an OpenSSH session's); taskkill /T still reaches it.
+  // Inheriting none of Agent Loft's handles keeps a launcher's pipe or a DevTools socket from outliving Agent Loft.
   return spawnDetachedWithoutInheritance({
     program: resolveWslExecutablePath(),
     // As the host's pinned account: it watches that account's release file and processes.

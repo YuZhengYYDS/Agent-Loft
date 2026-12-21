@@ -99,7 +99,7 @@ export type StandaloneLoftdGcResult =
 export async function gcStandaloneLoftdSlots(options: {
   userDataPath: string
   host: RemoteHostPlatform
-  /** The serving build's root: a slot, or the base package's orcad directory. */
+  /** The serving build's root: a slot, or the base package's loftd directory. */
   installRoot: string
   /** Slots no record names yet, such as a staged candidate. */
   keepSlotDirs?: readonly string[]

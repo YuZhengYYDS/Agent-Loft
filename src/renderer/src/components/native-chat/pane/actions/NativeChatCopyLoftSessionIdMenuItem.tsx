@@ -32,7 +32,7 @@ async function copyLoftId(
   }
 }
 
-/** Copies an Orca id the host resolves at click, `agent_loft_session_id:<id>`; null resolves as a failure. */
+/** Copies an Agent Loft id the host resolves at click, `agent_loft_session_id:<id>`; null resolves as a failure. */
 export function CopyLoftIdMenuItem({
   resolveLoftSessionId,
   copy,
@@ -57,7 +57,7 @@ export function CopyLoftIdMenuItem({
   )
 }
 
-/** Copies the chat's Orca session ID from the host: `agent_loft_session_id:<root>`, which `/clear` keeps. */
+/** Copies the chat's Agent Loft session ID from the host: `agent_loft_session_id:<root>`, which `/clear` keeps. */
 export function NativeChatCopyLoftSessionIdMenuItem({
   resolveLoftSessionId
 }: {

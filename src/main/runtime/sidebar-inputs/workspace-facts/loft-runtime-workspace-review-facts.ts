@@ -4,7 +4,7 @@ import {
   type WorkspaceReviewFactsSnapshot
 } from '../../../../shared/sidebar-list/feed-facts/workspace-review-facts'
 
-/** Read host-persisted PR facts on demand; windows save cache updates within a second, while orcad uses its existing profile. */
+/** Read host-persisted PR facts on demand; windows save cache updates within a second, while loftd uses its existing profile. */
 export abstract class LoftRuntimeWithWorkspaceReviewFacts extends LoftRuntimeWithWorkspaceActivityFacts {
   async getWorkspaceReviewFacts(): Promise<WorkspaceReviewFactsSnapshot> {
     if (!this.store) {

@@ -128,7 +128,7 @@ function wrapLocalCommandProcess(child: ChildProcessWithoutNullStreams): RemoteC
   })
 }
 
-/** Local Linux OrcadHostTransport using @agent-loft/process-host sh -c and async node:fs/promises. */
+/** Local Linux LoftdHostTransport using @agent-loft/process-host sh -c and async node:fs/promises. */
 export function createLocalLoftdHostTransport(
   options: LocalLoftdHostTransportOptions = {}
 ): LoftdHostTransport {

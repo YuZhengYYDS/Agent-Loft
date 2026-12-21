@@ -32,7 +32,7 @@ import * as readerSpawn from '../../native-chat/agent-session-journal/journal-sq
 import { createDeferredStructuredAgentSessionEventSink } from '../../native-chat/agent-session-wire/journal-ingress/structured-agent-session-event-sink'
 import type { StructuredAgentRegistration } from '../../native-chat/agent-session-wire/providers/structured-agent-registry'
 
-// A Claude run kept by the terminal host while Orca was closed, then ended before Orca came back.
+// A Claude run kept by the terminal host while Agent Loft was closed, then ended before Agent Loft came back.
 // Its transcript decides the turn: finished there, it is not cut, offered or resumed.
 
 const PROVIDER = '7c0d3c55-1a2b-4c3d-8e9f-0a1b2c3d4e5f'
@@ -136,7 +136,7 @@ async function relaunchAfter(
   const journalDatabase = await openTestAgentSessionDatabase(join(root, 'state'))
   const { logger, entries } = recordingStructuredAgentSessionLogger()
 
-  // The live run, as Orca saved it before quitting.
+  // The live run, as Agent Loft saved it before quitting.
   const live = (
     await openStructuredAgentSessionConversationJournal({ journalDatabase, logger }, view, {
       acquisition: true

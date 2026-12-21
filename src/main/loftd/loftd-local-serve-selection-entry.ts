@@ -30,7 +30,7 @@ async function run(argv: readonly string[]): Promise<void> {
     ],
     bundledNodeRuntime: findAppImageNodeRuntime(process.resourcesPath)
   })
-  // orcad skips desktop startup, so bound the slot cache here too.
+  // loftd skips desktop startup, so bound the slot cache here too.
   await pruneDesktopLoftdArtifactCache(
     userDataPath,
     selection.kind === 'orcad' ? [selection.version] : []

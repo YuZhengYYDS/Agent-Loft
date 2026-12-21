@@ -150,7 +150,7 @@ export function classifyWorktreeOwnership(args: {
   }
 
   if (canClassifyAsExternal(args.worktree.path, args.knownLoftLayouts)) {
-    // An Orca-shaped path alone cannot prove creation; users can git worktree add there.
+    // An Loft-shaped path alone cannot prove creation; users can git worktree add there.
     return 'external'
   }
 

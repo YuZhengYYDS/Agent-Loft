@@ -1,6 +1,6 @@
 // The files a bot's connector verbs carry, moved here, straight between this machine and the source:
-// one it attaches goes from disk to the source's upload URL, and one it downloads comes from Orca
-// Cloud's stream to disk. Neither passes through the host as bytes, and Orca sets no size cap.
+// one it attaches goes from disk to the source's upload URL, and one it downloads comes from Agent Loft
+// Cloud's stream to disk. Neither passes through the host as bytes, and Agent Loft sets no size cap.
 import { randomUUID } from 'node:crypto'
 import { openAsBlob } from 'node:fs'
 import { open, stat, unlink, type FileHandle } from 'node:fs/promises'
@@ -131,7 +131,7 @@ async function openDownload(
   }
 }
 
-// Orca Cloud's own answers when it can't stream the file, as `{ error, message }`.
+// Agent Loft Cloud's own answers when it can't stream the file, as `{ error, message }`.
 const DownloadErrorSchema = (body: unknown): { error: string; message?: string } | null =>
   body && typeof body === 'object' && 'error' in body && typeof body.error === 'string'
     ? {
@@ -156,8 +156,8 @@ async function downloadRefusal(response: Response, name: string): Promise<Runtim
       )
 }
 
-/** A downloaded file, streamed from Orca Cloud to where the bot asked or beside it under its own
- *  name; never over a file, and never left half-written. Orca Cloud passes Slack's bytes through as
+/** A downloaded file, streamed from Agent Loft Cloud to where the bot asked or beside it under its own
+ *  name; never over a file, and never left half-written. Agent Loft Cloud passes Slack's bytes through as
  *  they come; when the stream breaks off (a long download outlives one request), the rest is asked
  *  for from where it stopped, for as long as each try brings more. */
 export async function saveDownload(

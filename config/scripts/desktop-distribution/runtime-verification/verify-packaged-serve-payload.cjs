@@ -17,7 +17,7 @@ function referencedAssets(html) {
   return [...assets]
 }
 
-// Plain Node orcad cannot read app.asar; unpack browser client and dependencies beside CLI app root or serve launches without web client (#30100).
+// Plain Node loftd cannot read app.asar; unpack browser client and dependencies beside CLI app root or serve launches without web client (#30100).
 function assertPackagedWebClient(resourcesDir) {
   const outDir = join(resourcesDir, 'app.asar.unpacked', 'out')
   if (!existsSync(join(outDir, 'cli'))) {

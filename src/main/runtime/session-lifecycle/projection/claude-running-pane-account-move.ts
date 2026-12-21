@@ -33,7 +33,7 @@ type ClaudePane = {
 type ClaudePaneRestart = ClaudePane & { session: AgentProviderSessionMetadata }
 
 /** The host moves its own running Claude terminals when its account switches: all of them on a host
- *  with no window (serve, orcad), and on a desktop the ones its window doesn't hold. */
+ *  with no window (serve, loftd), and on a desktop the ones its window doesn't hold. */
 export abstract class LoftRuntimeWithClaudeRunningPaneAccountMove extends LoftRuntimeWithRestartAgentPaneInPlace {
   private claudePanePlans: Promise<unknown> = Promise.resolve()
   private claudePaneRestarts: Promise<unknown> = Promise.resolve()

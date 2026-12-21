@@ -78,7 +78,7 @@ export function isDevCliInvocation(): boolean {
 }
 
 // Linux desktop installs the app CLI as `orca-ide` (GNOME's screen reader owns `orca`), while
-// Orca terminals advertise their shim via AGENT_LOFT_CLI_COMMAND, dev launchers are `orca-dev`, and
+// Agent Loft terminals advertise their shim via AGENT_LOFT_CLI_COMMAND, dev launchers are `orca-dev`, and
 // SSH/headless Node CLIs stay `orca`.
 export function resolveInvokedCliCommand(): string {
   if (process.platform === 'darwin') {

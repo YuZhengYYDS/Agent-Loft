@@ -39,12 +39,12 @@ export class BotWorktreeLineageController extends RuntimeWorktreeLineageControll
       ...deps,
       readBotWorkspacePlace: (id, host) =>
         readHostBotWorkspacePlace(deps.getStore(), id, host, () =>
-          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: forRuntime is called only on OrcaRuntimeService.
+          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: forRuntime is called only on LoftRuntimeService.
           loadedBotGroupHomeFolderIds(runtime as unknown as LoftRuntimeService)
         ),
       getSessionWorkspaceKey: (id) => readActingSessionWorkspaceKey(runtime, id, 'worktree.create'),
       groupHomeMemberBot: (key, sessionId) =>
-        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: forRuntime is called only on OrcaRuntimeService.
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: forRuntime is called only on LoftRuntimeService.
         groupHomeMemberBot(runtime as unknown as LoftRuntimeService, key, sessionId)
     })
   }

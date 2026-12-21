@@ -32,7 +32,7 @@ const SELF = { ...EVAL_BOT, agent: 'claude' as const }
 
 const AUTOMATION_DOCS = named(FIXTURES.AUTOMATION_DOCS)
 
-/** A new bot's first turn (Orca's kickoff), which only greets, then its owner saying what it is for, in a
+/** A new bot's first turn (Agent Loft's kickoff), which only greets, then its owner saying what it is for, in a
  *  world of these workspaces and bots. */
 function firstLook(
   id: string,

@@ -10,14 +10,14 @@ export type WslLivenessEvidence = {
   trigger: WslLivenessTrigger
   /**
    * A `wsl --list --running` read, never a fail-closed list. Fresh, except that a heartbeat may take
-   * a live watcher's output, or (while a held watch proves orcad) a settled list, from within the lease.
+   * a live watcher's output, or (while a held watch proves loftd) a settled list, from within the lease.
    */
   running: { status: 'confirmed'; running: boolean } | { status: 'unavailable' }
   /** Absent unless the distro was confirmed running; null when the guest could not answer. */
   identity?: { distroInstance: string; orcad: string | null } | null
   /** What the connection recorded when it last reached ready. */
   expected: { distroInstance: string | null; orcad: string | null }
-  /** A fresh bridge to orcad's port, opened only when process identity cannot decide. */
+  /** A fresh bridge to loftd's port, opened only when process identity cannot decide. */
   loftdPort?: 'ready' | 'refused' | 'unverifiable'
 }
 
@@ -26,7 +26,7 @@ export type WslLivenessVerdict =
   | { kind: 'distro-stopped'; corroborated: boolean }
   /** Running, but a new incarnation: every process of the old one is `exited`. */
   | { kind: 'distro-restarted' }
-  /** Distro running, orcad gone: relaunch, then let the census decide about terminals. */
+  /** Distro running, loftd gone: relaunch, then let the census decide about terminals. */
   | { kind: 'loftd-exited' }
   | { kind: 'live' }
   | { kind: 'unverifiable'; reason: WslLivenessUnverifiableReason }
@@ -81,7 +81,7 @@ export function classifyWslLoftdLiveness(evidence: WslLivenessEvidence): WslLive
     // Same pid and same start ticks in the same incarnation is the same process.
     return identity.orcad === expected.orcad ? { kind: 'live' } : { kind: 'loftd-exited' }
   }
-  // No process identity to compare (no pid file): orcad's own port has to answer.
+  // No process identity to compare (no pid file): loftd's own port has to answer.
   if (evidence.loftdPort === 'ready') {
     return { kind: 'live' }
   }

@@ -1,5 +1,5 @@
 import { LOFT_LOCAL_ONLY } from '../../../shared/loft-local-only'
-// The cloud relay on any host: the desktop app, Electron `orca serve` and orcad.
+// The cloud relay on any host: the desktop app, Electron `orca serve` and loftd.
 import { getLoftCloudAuthConfig } from '../../loft-profiles/cloud-auth/profile-cloud-auth-config'
 import { onTeamFeatureBlockChanged } from '../../loft-profiles/cloud-auth/active-team-capabilities'
 import { LOFT_CLOUD_TEAM_POLICY_FLAGS } from '../../../shared/loft-profiles/loft-cloud-team-policy'
@@ -11,7 +11,7 @@ import { createDesktopRelayServiceInstaller } from './desktop-relay-service-inst
 
 export type RelayHostOptions = {
   runtimeRpc: LoftRuntimeRpcServer
-  /** This host's own data folder, so the relay serves its own Orca account and keys. */
+  /** This host's own data folder, so the relay serves its own Agent Loft account and keys. */
   userDataPath: string
   appVersion: string
   // App-owned fetchers must not run ahead of the persisted proxy.

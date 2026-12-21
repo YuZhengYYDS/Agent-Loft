@@ -282,7 +282,7 @@ export function createHostPRCache(deps: {
   }
 }
 
-/** orcad only: served PR reads and on-demand backfill fill the cache no renderer writes here. */
+/** loftd only: served PR reads and on-demand backfill fill the cache no renderer writes here. */
 export function installHostPRCache(
   store: HostPRCacheStore,
   runtime: HostPRBackfillRuntime & { hostPRCache: HostPRCache | null }

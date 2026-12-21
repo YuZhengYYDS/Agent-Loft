@@ -20,7 +20,7 @@ export type ManagedServerActions = {
     selector: string,
     force: boolean,
     pastLiveTerminals?: LoftdManagedPastLiveTerminals,
-    /** With force, accepts that terminals orcad runs itself end when the census cannot count them. */
+    /** With force, accepts that terminals loftd runs itself end when the census cannot count them. */
     endInProcessTerminals?: boolean
   ) => Promise<LoftdManagedDeployResult>
   rollback: (selector: string) => Promise<LoftdManagedRollbackResult>

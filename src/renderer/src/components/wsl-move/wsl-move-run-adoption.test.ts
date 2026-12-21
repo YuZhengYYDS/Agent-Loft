@@ -1,4 +1,4 @@
-// Orca's own move runs while the user is away: its progress never opens the move dialog.
+// Agent Loft's own move runs while the user is away: its progress never opens the move dialog.
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('./wsl-move-slept-pane-bindings', () => ({ collectWslMoveSleptPaneBindings: () => [] }))

@@ -127,7 +127,7 @@ export const MANAGED_SERVER_HANDLERS: Record<string, CommandHandler> = {
   },
   'environment update': async (context) => {
     const force = context.flags.get('force') === true
-    // Like the desktop's confirm: force alone never ends terminals orcad runs itself when they cannot be counted.
+    // Like the desktop's confirm: force alone never ends terminals loftd runs itself when they cannot be counted.
     const endInProcessTerminals = force && context.flags.get('yes') === true
     const params = {
       ...selectorOf(context),

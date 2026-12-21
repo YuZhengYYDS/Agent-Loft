@@ -76,7 +76,7 @@ export function launchLoftApp(): void {
     return
   }
 
-  // Launch on the same profile whose metadata openOrca awaits.
+  // Launch on the same profile whose metadata openLoft awaits.
   const userDataPath = resolveLaunchUserDataPath()
   const overrideExecutable = process.env.AGENT_LOFT_APP_EXECUTABLE
   if (typeof overrideExecutable === 'string' && overrideExecutable.trim().length > 0) {
@@ -140,7 +140,7 @@ function spawnDetached(command: string, args: string[], options: SpawnOptions): 
     stdio: 'ignore',
     ...options
   })
-  // Handle asynchronous spawn errors; openOrca reports startup failure via its timeout.
+  // Handle asynchronous spawn errors; openLoft reports startup failure via its timeout.
   child.once('error', () => {})
   child.unref()
 }
@@ -150,7 +150,7 @@ export function serveLoftApp(args: ServeLoftAppArgs = {}): Promise<number> {
   reexecThisServeUnderInitReaper()
   noteServeSupervisorStart()
   const executable = resolveForegroundLoftExecutable()
-  // Runtime selection, orcad, and Electron must use the same profile.
+  // Runtime selection, loftd, and Electron must use the same profile.
   const userDataPath = resolveLaunchUserDataPath()
   if (args.supervise) {
     // Successful relocation replaces this process and never resolves.

@@ -70,7 +70,7 @@ export async function probeLoftdPort(
   return entry.watch?.proving() ? 'ready' : attach(connection)
 }
 
-/** What a liveness tick's running read needs to know about why it runs and what still proves orcad. */
+/** What a liveness tick's running read needs to know about why it runs and what still proves loftd. */
 export function livenessRunningTarget(
   entry: Supervised,
   trigger: Trigger
@@ -78,10 +78,10 @@ export function livenessRunningTarget(
   return { distro: entry.distro, trigger, watchProving: entry.watch?.proving() === true }
 }
 
-/** While no watch proves orcad (no desktop socket open), a full verify runs this often instead. */
+/** While no watch proves loftd (no desktop socket open), a full verify runs this often instead. */
 export const WSL_LOFTD_IDLE_VERIFY_MS = 30_000
 
-/** The next liveness tick: the heartbeat while a watch proves orcad, a sooner full verify while none does. */
+/** The next liveness tick: the heartbeat while a watch proves loftd, a sooner full verify while none does. */
 export function scheduleSupervisedHeartbeat(
   entry: Supervised,
   schedule: (delayMs: number, task: () => void) => WslLoftdTimer,

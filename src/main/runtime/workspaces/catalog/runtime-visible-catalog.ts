@@ -37,7 +37,7 @@ type CatalogSource = Pick<
   | 'getProjectHostSetups'
 >
 
-// Headless orcad has no SSH targets, so nothing of its own is ever a retained source.
+// Headless loftd has no SSH targets, so nothing of its own is ever a retained source.
 function catalogStore(store: CatalogSource) {
   return {
     getRepos: () => store.getRepos(),

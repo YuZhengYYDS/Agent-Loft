@@ -1,4 +1,4 @@
-// Pins the local connectors' failure and paused lines to orca-cloud's connector-copy.ts wording.
+// Pins the local connectors' failure and paused lines to loft-cloud's connector-copy.ts wording.
 import { expect, it } from 'vitest'
 import { botPausedSentence, connectorFailureSentence } from './connector-failure-copy'
 

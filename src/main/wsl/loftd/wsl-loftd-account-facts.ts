@@ -1,4 +1,4 @@
-/** The Linux account a WSL host runs as, its orcad key, and any other account's orcad in the distro (#49180). */
+/** The Linux account a WSL host runs as, its loftd key, and any other account's loftd in the distro (#49180). */
 import { LoftdHostUnsupportedError } from '../../loftd/diagnostics/loftd-host-unavailable'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import { createWslLoftdHostTransport } from './wsl-loftd-host-transport'
@@ -35,7 +35,7 @@ function procProcessesFunction(procRoot: string): string {
 
 const PROCESSES = '{ ps -eo uid=,args= 2>/dev/null || _loft_proc_processes; }'
 
-/** Account and key lines, then the first other account running a managed orcad here, if any. */
+/** Account and key lines, then the first other account running a managed loftd here, if any. */
 export function wslAccountFactsCommand(sources: Partial<FactsSources> = {}): string {
   return [
     procProcessesFunction(sources.procRoot ?? '/proc'),
@@ -56,9 +56,9 @@ export type WslLinuxAccount = { uid: string; name: string | null }
 
 export type WslAccountFacts = {
   account?: WslLinuxAccount
-  /** This account's orcad host key, or null when it has none yet. */
+  /** This account's loftd host key, or null when it has none yet. */
   ownKey?: string | null
-  /** Another account whose managed orcad also runs in this distro (on its own port). */
+  /** Another account whose managed loftd also runs in this distro (on its own port). */
   otherServerAccount?: WslLinuxAccount
 }
 
@@ -90,7 +90,7 @@ export function readWslAccountFacts(
 
 const warnedPeers = new Set<string>()
 
-/** Each account's orcad binds its own port, so they coexist; say once that two run here. */
+/** Each account's loftd binds its own port, so they coexist; say once that two run here. */
 export function noteWslOtherAccountServer(distro: string, other: WslLinuxAccount): void {
   const key = `${distro}\0${other.uid}`
   if (!warnedPeers.has(key)) {

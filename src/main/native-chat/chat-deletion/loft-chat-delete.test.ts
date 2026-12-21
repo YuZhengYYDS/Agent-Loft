@@ -58,7 +58,7 @@ it('drops a deleted chat from status readers subscribed, offline at the delete, 
   host.subscribeStatus({ id: 'phone', emit: (event) => offline.push(event) })()
   const kept = fold(offline)
   expect(kept.has(SESSION)).toBe(true)
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: deleteOrcaChat reads only these runtime members; its orchestration-db steps catch this throw.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: deleteLoftChat reads only these runtime members; its orchestration-db steps catch this throw.
   const runtime = {
     ensureStructuredAgentSessionHost: async () => {},
     bots: { list: () => [] },
@@ -108,7 +108,7 @@ it('drops Agent Loft queued follow-ups before stopping the provider when deletin
     return originalClose ? originalClose(...args) : true
   })
 
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: deleteOrcaChat reads only these runtime members; its orchestration-db steps catch this throw.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: deleteLoftChat reads only these runtime members; its orchestration-db steps catch this throw.
   const runtime = {
     ensureStructuredAgentSessionHost: async () => {},
     bots: { list: () => [] },

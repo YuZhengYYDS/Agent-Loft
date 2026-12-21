@@ -1,6 +1,6 @@
 /**
  * WSL reads an active slot's liveness, readiness and pid in one guest command; SSH keeps
- * `probeActiveOrcadReadiness`'s separate reads. The answers are judged exactly as those are.
+ * `probeActiveLoftdReadiness`'s separate reads. The answers are judged exactly as those are.
  */
 import type { LoftdHostTarget } from '../../managed-server/install/loftd-host-transport'
 import type { LoftdRemoteContext } from '../../managed-server/install/loftd-remote-context'
@@ -27,7 +27,7 @@ const WSL_HOST_LAUNCH = '__ORCA_WSL_HOST_LAUNCH__'
 const OTHER_LAUNCH = '__ORCA_OTHER_LAUNCH__'
 
 /**
- * How the serving orcad was started: by a WSL host (it carries the marker), some other way
+ * How the serving loftd was started: by a WSL host (it carries the marker), some other way
  * (usually an SSH host pointed at the distro, #43632), or unknown when its environment is unreadable.
  */
 export type WslLoftdLaunchMode = 'wsl-host' | 'other' | 'unknown'

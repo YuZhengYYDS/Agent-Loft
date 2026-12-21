@@ -75,7 +75,7 @@ export function collectLoftdMigrationSourceDormantState(
   catalog: LoftdMigrationCatalogPayload,
   storage?: TerminalScrollbackSnapshotStorage,
   destinationEnvironmentId?: string,
-  /** A WSL move's slept panes; see `projectOrcadMigrationSessionScrollback`. */
+  /** A WSL move's slept panes; see `projectLoftdMigrationSessionScrollback`. */
   daemonHistoryLeaf?: (tabId: string, leafId: string) => boolean
 ): LoftdMigrationSourceDormantInspection {
   const scope = createLoftdMigrationExportScope({ source, catalog, repos: state.repos })

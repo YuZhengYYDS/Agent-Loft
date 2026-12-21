@@ -2,7 +2,7 @@
 // Installs a server-only tarball the documented way, starts `orca serve --recipe-json`, then pairs a
 // second CLI profile with the printed code. Uses only node: builtins so the archive's own Node can run it
 // on an image that has nothing else.
-//   node smoke-orcad-server-artifact.mjs --archive out/orca-server/orca-server-linux-x64.tar.gz
+//   node smoke-loftd-server-artifact.mjs --archive out/orca-server/orca-server-linux-x64.tar.gz
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import {

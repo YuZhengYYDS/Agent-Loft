@@ -37,7 +37,7 @@ type AddRepoHostSelectorProps = {
   onAddWslHost?: () => void
   /** Serve-only: why "Add WSL distro" is missing from the add-host menu. */
   wslHostsPausedNote?: string
-  /** Opens Remote Orca servers → WSL distros as hosts, for a WSL host listed while that is off. */
+  /** Opens Remote Agent Loft servers → WSL distros as hosts, for a WSL host listed while that is off. */
   onOpenWslHostsSetting?: () => void
   onManageHosts?: () => void
 }

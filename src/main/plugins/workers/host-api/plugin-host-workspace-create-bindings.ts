@@ -142,7 +142,7 @@ export const PLUGIN_WORKSPACE_CREATE_HANDLERS = {
 } satisfies Record<string, BoundPluginHostMethod>
 
 /** Whether a worktree is the one a create named `name` makes: it shows that name, or its folder
- *  is that name, or that name with the `-N` Orca adds when the name is taken. */
+ *  is that name, or that name with the `-N` Agent Loft adds when the name is taken. */
 function madeFromName(
   worktree: { path: string; displayName?: string },
   name: string,

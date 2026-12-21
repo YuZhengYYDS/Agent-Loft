@@ -24,7 +24,7 @@ let root: string
 let objects: { small: string; large: string }
 const savedEnv = new Map<string, string | undefined>()
 
-/** Serves a local repository over `ssh://orca.test/catalog.git`; the variant picks the protocol. */
+/** Serves a local repository over `ssh://loft.test/catalog.git`; the variant picks the protocol. */
 function serveOverSsh(variant: 'ssh' | 'simple'): void {
   const node = process.execPath.replaceAll('\\', '/')
   process.env.GIT_SSH_COMMAND = `"${node}" "${SHIM.replaceAll('\\', '/')}"`

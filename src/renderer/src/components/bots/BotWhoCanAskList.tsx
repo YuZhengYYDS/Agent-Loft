@@ -224,7 +224,7 @@ export function BotWhoCanAskList({
       {requests.length > 0 ? (
         <AccessRequestRows requests={requests} onReview={review} onDecline={decline} />
       ) : null}
-      {/* Requests come through Orca Cloud: signed out, nobody's shows, so say why. */}
+      {/* Requests come through Agent Loft Cloud: signed out, nobody's shows, so say why. */}
       {requestsWaitOnSignIn ? (
         <LoftCloudSignInLine
           className="mb-3"

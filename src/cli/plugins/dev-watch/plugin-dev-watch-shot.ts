@@ -15,7 +15,7 @@ export type PluginDevWatchShot = {
   pendingRequests?: number
 }
 
-/** What `--shot` asks of the Orca host; the handler binds it to RPC. */
+/** What `--shot` asks of the Agent Loft host; the handler binds it to RPC. */
 export type PluginDevWatchShotHost = {
   /** `--shot-panel`, else the plugin's first panel; null when it has none. Throws on an unknown id. */
   panelOf(entry: PluginHostListEntry | null): string | null
@@ -25,7 +25,7 @@ export type PluginDevWatchShotHost = {
   take(pluginKey: string, panelId: string): Promise<PluginDevWatchShot | { notShown: string }>
 }
 
-/** Statuses whose panels Orca draws; an errored or invalid reload has nothing new to show. */
+/** Statuses whose panels Agent Loft draws; an errored or invalid reload has nothing new to show. */
 export const PLUGIN_DEV_WATCH_SHOOTABLE = new Set(['running', 'idle', 'restarting'])
 
 /** A host that cannot capture now never will this session: too old, or no desktop window. */

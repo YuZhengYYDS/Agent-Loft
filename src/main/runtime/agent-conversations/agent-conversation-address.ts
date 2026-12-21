@@ -25,14 +25,14 @@ import { isReverseLookupUnavailable } from '../../agent-hooks/identity/agent-ide
 export type ResolvedAgentConversation =
   | {
       kind: 'chat'
-      /** The conversation's /clear root, the ID Copy Orca Session ID copies. */
+      /** The conversation's /clear root, the ID Copy Agent Loft Session ID copies. */
       loftSessionId: LoftSessionId
       record: AgentSessionConversationView
       store: AgentSessionRecordReader
     }
   | { kind: 'terminal'; loftSessionId: LoftSessionId }
 
-/** One Orca session ID to the conversation it names on this host: chats first, from the chat
+/** One Agent Loft session ID to the conversation it names on this host: chats first, from the chat
  *  store alone, then this host's terminal agent ids. Resolution reads records only; it never
  *  needs, starts or wakes a running agent. */
 export async function resolveAgentConversation(
@@ -53,7 +53,7 @@ export async function resolveAgentConversation(
       .openAgentSessionRecordStore()
       .then(conversationRecordReader)
       .catch(() => null))
-  // A provider's own id is matched as typed; only Orca IDs are respelled.
+  // A provider's own id is matched as typed; only Agent Loft IDs are respelled.
   const asTyped = store ? lookupLoftAgentSession(store, text) : null
   if (asTyped?.kind === 'provider-id') {
     throw providerIdRefusal(text, [asTyped.loftSessionId], store)
@@ -79,7 +79,7 @@ export async function resolveAgentConversation(
       )
     }
   }
-  // A provider's own id (a bare UUID can also pass as an Orca ID) gets the ID to use instead.
+  // A provider's own id (a bare UUID can also pass as an Agent Loft ID) gets the ID to use instead.
   const linked = text ? await agentHookServer.terminalAgentIdsOfProviderSession(text) : []
   if (linked === undefined) {
     throw new AgentConversationRefusal(
@@ -109,7 +109,7 @@ export async function resolveAgentConversation(
       )
 }
 
-/** The Orca ID `text` spells: an `agent_loft_session_id:` address or a bare ID. Older IDs spell their
+/** The Agent Loft ID `text` spells: an `agent_loft_session_id:` address or a bare ID. Older IDs spell their
  *  UUID with underscores, so a hyphenated legacy `<agent>_<uuid>` is respelled to match. */
 function loftSessionIdOf(text: string): LoftSessionId | null {
   const bare = (hasSessionAddressPrefix(text) ? text.slice(text.indexOf(':') + 1) : text).replace(

@@ -9,7 +9,7 @@ import { prependLoftCliDirToChildPath } from '../cli/launchers/orca-cli-child-pa
 import { getManagedWslCliDir, getWslCliCommandName } from '../cli/wsl/wsl-managed-cli'
 import { WSL_MANAGED_CLI_PATH_RESTORE } from '../wsl/execution/wsl-managed-cli-path-restore'
 
-// A hook isn't a pane: an Orca started from an Orca terminal must not lend that pane's identity.
+// A hook isn't a pane: an Agent Loft started from an Agent Loft terminal must not lend that pane's identity.
 const INHERITED_PANE_IDENTITY_KEYS = removalKeys([
   'AGENT_LOFT_TERMINAL_HANDLE',
   'AGENT_LOFT_PANE_KEY',

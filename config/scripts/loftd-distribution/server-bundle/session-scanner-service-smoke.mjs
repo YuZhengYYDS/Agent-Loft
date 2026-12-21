@@ -51,7 +51,7 @@ child.send({ type: 'init', protocol: Number(protocol) })
 
 /**
  * Fork the built session scanner child and list a seeded Claude session through it.
- * @param outDir - orcad output directory holding the entry.
+ * @param outDir - loftd output directory holding the entry.
  * @param options.runtimePath - Node to run under; the build's own Node when omitted.
  */
 export function smokeSessionScannerService(outDir, { runtimePath, timeoutMs = 60_000 } = {}) {

@@ -38,7 +38,7 @@ export function countLoftUninstallProblems(plan: LoftUninstallPlan): number {
   ).length
 }
 
-/** Kept for a reason that can still clear (an agent that failed), not because another Orca build uses it. */
+/** Kept for a reason that can still clear (an agent that failed), not because another Agent Loft build uses it. */
 export function countLoftUninstallPendingKept(plan: LoftUninstallPlan): number {
   if (plan.otherLoftBuildName) {
     return 0

@@ -17,7 +17,7 @@ export const AUTOMATION_EVENT_SOURCE_NAMES: Record<AutomationRunEvent['source'],
   calendar: 'Google Calendar'
 }
 
-/** The Google account and Orca's ref for the mail or event, so the run reads it as the owner. */
+/** The Google account and Agent Loft's ref for the mail or event, so the run reads it as the owner. */
 function googleLines(event: AutomationRunEvent): string[] {
   const google = event.google
   if (!google) {
@@ -30,7 +30,7 @@ function googleLines(event: AutomationRunEvent): string[] {
   ]
 }
 
-// Orca's own facts about a webhook call; the call's body is quoted, never here.
+// Agent Loft's own facts about a webhook call; the call's body is quoted, never here.
 function webhookLines(call: AutomationRunWebhookCall): string[] {
   return [
     ...(call.sample ? ["This is a sample call from the hook's card, not from the sender."] : []),
@@ -89,7 +89,7 @@ export function automationEventAsker(
   return member ? 'member' : 'other'
 }
 
-// Orca's own words, outside the fence: who asked can't be claimed from inside it.
+// Agent Loft's own words, outside the fence: who asked can't be claimed from inside it.
 const ASKER_LINES: Record<AutomationEventAsker, string> = {
   owner: '[Agent Loft: this came from your owner.]',
   member: '[Agent Loft: this came from someone on your Who can ask.]',
@@ -98,7 +98,7 @@ const ASKER_LINES: Record<AutomationEventAsker, string> = {
 }
 
 /**
- * The owner's prompt, then the event. Only what Orca itself knows (source, kind, time, and a Slack
+ * The owner's prompt, then the event. Only what Agent Loft itself knows (source, kind, time, and a Slack
  * event's checked channel id and ts) is outside the fence; everything another person wrote or named
  * is quoted inside it, as information.
  */
@@ -142,7 +142,7 @@ export function automationRunPrompt(
   ].join('\n')
 }
 
-/** A wait's run at its deadline or 7-day expiry: no event came, and the bot is told so in Orca's words. */
+/** A wait's run at its deadline or 7-day expiry: no event came, and the bot is told so in Agent Loft's words. */
 export function automationDeadlinePrompt(
   prompt: string,
   by: number,

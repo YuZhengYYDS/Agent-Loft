@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Inject commands through PTY API and discover active ID with marker probes; probing sends Ctrl+C to candidate panes and interrupts their commands.
-// Run node config/scripts/terminal-e2e-helpers.mjs --port 9444 --command "echo hello", or import OrcaTerminal for CDP-driven checks.
+// Run node config/scripts/terminal-e2e-helpers.mjs --port 9444 --command "echo hello", or import LoftTerminal for CDP-driven checks.
 
 import { execFileSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
@@ -30,7 +30,7 @@ function evalInRenderer(port, js) {
 }
 
 export class LoftTerminal {
-  /** @param {number} cdpPort — the --remote-debugging-port used when launching Orca */
+  /** @param {number} cdpPort — the --remote-debugging-port used when launching Agent Loft */
   constructor(cdpPort) {
     this.port = cdpPort
   }
@@ -150,7 +150,7 @@ export class LoftTerminal {
   }
 
   /**
-   * Take a screenshot of the Orca window.
+   * Take a screenshot of the Agent Loft window.
    *
    * @param {string} path — output file path
    * @returns {string} the screenshot path
@@ -161,7 +161,7 @@ export class LoftTerminal {
   }
 
   /**
-   * Open a new terminal tab in Orca.
+   * Open a new terminal tab in Agent Loft.
    * @returns {void}
    */
   newTerminal() {

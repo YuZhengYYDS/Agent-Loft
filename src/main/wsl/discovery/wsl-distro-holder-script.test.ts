@@ -50,7 +50,7 @@ const blockedPath = (): string => join(home, '.orca', ORCAD_WSL_HOLDER_BLOCKED_F
 const readBlocked = (): string =>
   existsSync(blockedPath()) ? readFileSync(blockedPath(), 'utf8') : ''
 
-/** A holder past its start-up cleanup, then a release request from an orcad that has exited. */
+/** A holder past its start-up cleanup, then a release request from an loftd that has exited. */
 async function holderWithRequest(): Promise<{ exited: Promise<number | null> }> {
   const started = `${blockedPath()}.started`
   writeFileSync(started, '')

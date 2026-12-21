@@ -101,7 +101,7 @@ export function readConnectorWorkerCandidates(
   }
 }
 
-// What resolveOrcaSessionParty reads for a chat assignee; a chat is no worker, so both usually miss.
+// What resolveLoftSessionParty reads for a chat assignee; a chat is no worker, so both usually miss.
 function readChatParties(
   connection: OrchestrationDbConnection,
   candidates: readonly ConnectorWorkerCandidate[]

@@ -1,5 +1,5 @@
 // Linear-time block matchers (quoted fences, memory/topic diffs, continuation catch-up)
-// shared by the Antigravity Orca context prefix recognizer and stripper.
+// shared by the Antigravity Agent Loft context prefix recognizer and stripper.
 
 const MEMORY_FULL_HEADER =
   '[Your MEMORY.md changed outside this chat since you last saw it. Its current text follows.]'

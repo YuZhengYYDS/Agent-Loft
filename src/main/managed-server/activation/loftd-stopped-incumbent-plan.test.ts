@@ -14,7 +14,7 @@ const record = {
 }
 const facts = { protocolVersion: 63, previousProtocolVersions: [61] }
 
-// What the WSL incumbent reader reports once a failed wake left orcad proven dead (#52171).
+// What the WSL incumbent reader reports once a failed wake left loftd proven dead (#52171).
 const stopped: LoftdTerminalCensus = {
   ...UNVERIFIABLE_LOFTD_TERMINAL_CENSUS,
   inProcessSessions: 0,

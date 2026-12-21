@@ -9,7 +9,7 @@ type ActivationPolicyApp = {
 
 type PolicyEnv = Readonly<Record<string, string | undefined>>
 
-/** orcad's headless browser provider: a serve process on a throwaway profile that no user drives. */
+/** loftd's headless browser provider: a serve process on a throwaway profile that no user drives. */
 export function isLoftdSidecarLaunch(env: PolicyEnv = process.env): boolean {
   return env.AGENT_LOFT_LOFTD_SIDECAR === '1'
 }
@@ -124,7 +124,7 @@ function stopAwaitingAppActive(): void {
   electronApp.off('did-become-active', revealWindowsAwaitingAppActive)
 }
 
-/** The user is back in Orca. Origin-bar popups (plain BaseWindows) call this on focus, since only BrowserWindows raise `browser-window-focus`. */
+/** The user is back in Agent Loft. Origin-bar popups (plain BaseWindows) call this on focus, since only BrowserWindows raise `browser-window-focus`. */
 export function revealWindowsAwaitingAppActive(): void {
   if (windowsAwaitingAppActive.size === 0) {
     return
@@ -138,12 +138,12 @@ export function revealWindowsAwaitingAppActive(): void {
   windowsAwaitingAppActive.clear()
 }
 
-/** Shows a window an agent opened without activating Orca: now if Orca is in front, else once the user returns to it. */
+/** Shows a window an agent opened without activating Agent Loft: now if Agent Loft is in front, else once the user returns to it. */
 export function showWhenAppActive(window: BaseWindow, env: PolicyEnv = process.env): void {
   if (window.isDestroyed() || isWindowlessLaunch(env)) {
     return
   }
-  // Any Orca window counts, including origin-bar popups (plain BaseWindows).
+  // Any Agent Loft window counts, including origin-bar popups (plain BaseWindows).
   if (BaseWindow.getFocusedWindow()) {
     window.showInactive()
     return

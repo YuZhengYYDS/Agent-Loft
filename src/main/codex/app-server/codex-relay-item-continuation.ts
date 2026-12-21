@@ -21,7 +21,7 @@ const TEXT_DELTA_METHODS = new Set([
 ])
 const COMMAND_DELTA_METHOD = 'item/commandExecution/outputDelta'
 
-/** Orca's own line (never Codex's) for the ack floor: an earlier attach cut this item. */
+/** Agent Loft's own line (never Codex's) for the ack floor: an earlier attach cut this item. */
 export const CODEX_RELAY_ITEM_CUT = 'loft/relayItemCut'
 /** Buffers and journals a 1.7.x desktop wrote hold the old name; readers take both. */
 export const CODEX_RELAY_ITEM_CUT_METHODS: readonly string[] = [
@@ -77,7 +77,7 @@ function textItemLine(line: string): Message | null {
 
 const itemId = ({ params }: Message): string => String(params.itemId ?? params.item?.id)
 
-/** Orca's own line (never Codex's): the continuation row of an item that ended goes. */
+/** Agent Loft's own line (never Codex's): the continuation row of an item that ended goes. */
 export const CODEX_RELAY_CONTINUATION_RETIRED = 'loft/relayContinuationRetired'
 export const CODEX_RELAY_CONTINUATION_RETIRED_METHODS: readonly string[] = [
   CODEX_RELAY_CONTINUATION_RETIRED,

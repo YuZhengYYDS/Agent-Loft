@@ -50,7 +50,7 @@ export function discoverInstallRegistryState({ failClosed = false } = {}) {
   }
 }
 
-/** The two directories NSIS writes Orca shortcuts into: Start Menu + Desktop. */
+/** The two directories NSIS writes Agent Loft shortcuts into: Start Menu + Desktop. */
 export function shortcutDirs() {
   const appData =
     process.env.APPDATA ?? path.join(process.env.USERPROFILE ?? '', 'AppData', 'Roaming')
@@ -68,7 +68,7 @@ function resolveDesktopDir() {
   return path.join(process.env.USERPROFILE ?? '', 'Desktop')
 }
 
-/** Read-only: list Orca *.lnk shortcuts under the given dirs (recursive). */
+/** Read-only: list Agent Loft *.lnk shortcuts under the given dirs (recursive). */
 export function discoverLoftShortcuts(dirs = shortcutDirs()) {
   const found = []
   for (const dir of dirs) {

@@ -1,4 +1,4 @@
-// @orca-isolated-worker: a real worker and its closed owner belong to this test file.
+// @loft-isolated-worker: a real worker and its closed owner belong to this test file.
 import type * as WorkerSpawn from '../../../main/worker-threads/worker-thread-spawn'
 import type * as WorkerEntry from '../../../main/worker-threads/worker-thread-entry-path'
 import type { Worker } from 'node:worker_threads'

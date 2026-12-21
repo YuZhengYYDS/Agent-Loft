@@ -19,7 +19,7 @@ import {
 } from './credential-envelope-prefix'
 
 type EncryptedApiKeyFileStore = {
-  /** Envelope location and prefix used by orcad's plaintext migration. */
+  /** Envelope location and prefix used by loftd's plaintext migration. */
   envelopeFile: () => CredentialEnvelopeFile
   protection: () => Promise<SecretAtRestProtection | null>
   has: () => Promise<boolean>

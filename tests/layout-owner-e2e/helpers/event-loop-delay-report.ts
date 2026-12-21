@@ -1,4 +1,4 @@
-// Summarize main/orcad event-loop delay windows from the E2E profile’s diagnostic log.
+// Summarize main/loftd event-loop delay windows from the E2E profile’s diagnostic log.
 
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'

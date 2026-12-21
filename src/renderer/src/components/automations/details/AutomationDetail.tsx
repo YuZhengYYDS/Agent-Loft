@@ -52,7 +52,7 @@ type AutomationDetailProps = {
   onOpenRun: (run: AutomationRun) => void
   back: AutomationPageBack
   onShowAllRuns: () => void
-  /** Moves a row its host's Orca server now serves onto that server. */
+  /** Moves a row its host's Agent Loft server now serves onto that server. */
   onMigrate?: (automation: Automation) => void
   isMigrating?: boolean
 }

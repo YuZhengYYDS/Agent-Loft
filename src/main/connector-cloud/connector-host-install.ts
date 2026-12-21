@@ -1,4 +1,4 @@
-// Local connector hosts (iMessage, Telegram, Lark) installed on desktop, serve, and orcad hosts.
+// Local connector hosts (iMessage, Telegram, Lark) installed on desktop, serve, and loftd hosts.
 import { ConnectorGitHubInstallations } from './connector-github-installations'
 import type { ConnectorRuntimeKind } from './connector-machine'
 import { connectorAccount } from './connector-token-mint'

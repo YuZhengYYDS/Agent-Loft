@@ -89,7 +89,7 @@ export function pluginEngineFloor(
   return floor ? { version: floor.version, field: formatPluginSchemaPath(floor.path) } : null
 }
 
-/** Why enforced: an older Orca reports "requires Orca >=X" only when engines["agent-loft"] covers every
+/** Why enforced: an older Agent Loft reports "requires Agent Loft >=X" only when engines["agent-loft"] covers every
  *  field the plugin uses, so authors may not under-declare it. */
 export function validatePluginEngineFloor(
   schema: z.core.$ZodType,

@@ -1,6 +1,6 @@
 import { inCredentialFileOrder, credentialFileExists } from '../credentials/credential-file-io'
-// This host's Google client and each Google account signed in on it, in Orca's encrypted credential
-// files (an owner-only file where the OS keyring is missing, as for Linear). Never sent to Orca Cloud,
+// This host's Google client and each Google account signed in on it, in Agent Loft's encrypted credential
+// files (an owner-only file where the OS keyring is missing, as for Linear). Never sent to Agent Loft Cloud,
 // a paired phone or an SSH target.
 import { mkdir, readFile, readdir, unlink } from 'node:fs/promises'
 import { profileStateRoot } from '../bots/profile-state-root'

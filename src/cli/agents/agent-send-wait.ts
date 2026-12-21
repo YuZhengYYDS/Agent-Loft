@@ -81,7 +81,7 @@ function hostName(client: RuntimeClient): string {
   return client.environmentSelector ?? 'this computer'
 }
 
-/** A host that predates the verb, named so the user knows which Orca to update. */
+/** A host that predates the verb, named so the user knows which Agent Loft to update. */
 function agentMethodMissing(
   error: unknown,
   client: RuntimeClient,

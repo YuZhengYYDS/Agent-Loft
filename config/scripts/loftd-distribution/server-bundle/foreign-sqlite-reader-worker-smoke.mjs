@@ -5,7 +5,7 @@ import { runProcessSync } from '@agent-loft/process-host'
 import { describeProcessFailure } from '../../tool-invocation/process-failure-message.mjs'
 import { LOFTD_FOREIGN_SQLITE_READER_ENTRY } from '../../../../src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts'
 
-// Run reads in child under the runtime orcad ships, which may differ from build Node; trust exit status, not output.
+// Run reads in child under the runtime loftd ships, which may differ from build Node; trust exit status, not output.
 const PROBE = `
 const { Worker } = require('node:worker_threads')
 const { DatabaseSync } = process.getBuiltinModule('node:sqlite')
@@ -49,7 +49,7 @@ worker.postMessage(steps[0].request)
 
 /**
  * Load the built foreign SQLite reader entry and run real reads through it.
- * @param outDir - orcad output directory holding the entry.
+ * @param outDir - loftd output directory holding the entry.
  * @param options.runtimePath - Node to run under; the build's own Node when omitted.
  */
 export function smokeForeignSqliteReaderWorker(outDir, { runtimePath, timeoutMs = 30_000 } = {}) {

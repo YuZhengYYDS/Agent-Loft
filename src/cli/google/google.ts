@@ -1,4 +1,4 @@
-// `orca google …`: the Google client and accounts kept by the Orca on this computer, and which bots
+// `orca google …`: the Google client and accounts kept by the Agent Loft on this computer, and which bots
 // may use them. The host runs the sign-in; this command shows its link and relays a pasted address.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { createInterface } from 'node:readline'

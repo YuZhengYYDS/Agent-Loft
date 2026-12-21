@@ -61,7 +61,7 @@ function makeWindowlessHeadlessRig(workspaceSession?: Partial<WorkspaceSessionSt
     getRepo: () => undefined,
     getRepos: () => []
   }
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal profile store stub for headless OrcaRuntimeService.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal profile store stub for headless LoftRuntimeService.
   const runtime = new LoftRuntimeService(storeStub as never)
   Object.defineProperty(runtime, 'bots', {
     value: {

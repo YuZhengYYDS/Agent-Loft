@@ -51,7 +51,7 @@ export function preflightLoftdMigrationExport(
       updatedAt
     }))
   if (terminalLeases.length > 0) {
-    // A relay PTY cannot move to orcad; its work must finish first.
+    // A relay PTY cannot move to loftd; its work must finish first.
     blockers.push({
       code: 'loftd_migration_direct_ssh_terminal_leases',
       category: 'live-or-unverifiable',

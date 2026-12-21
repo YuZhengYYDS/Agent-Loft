@@ -35,7 +35,7 @@ export function pluginManifestCompatibilityError(raw: unknown, hostVersion: stri
   return null
 }
 
-/** Why before any download: a release for a newer Orca stays listed, but fetching bytes this
+/** Why before any download: a release for a newer Agent Loft stays listed, but fetching bytes this
  *  build will refuse only delays the real answer. */
 export function pluginCatalogReleaseCompatibilityError(
   release: PluginCatalogRelease,

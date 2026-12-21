@@ -17,7 +17,7 @@ export type KeptProviderRelayUnreachableReason =
   | 'held-by-other'
   | 'attach-failed'
 
-/** Chats whose run a newer Orca holds out of this build's reach; cleared with their run verdict. */
+/** Chats whose run a newer Agent Loft holds out of this build's reach; cleared with their run verdict. */
 const underNewerLoft = new Set<string>()
 
 export function noteKeptProviderRelayUnderNewerLoft(chatKey: string, held: boolean): void {

@@ -1,5 +1,5 @@
-// Asks and replies this Orca's agents send agents on a paired computer wait in the relay queue
-// (`to_worker` on this Orca's home conversation) until that computer pulls them; it acknowledges
+// Asks and replies this Agent Loft's agents send agents on a paired computer wait in the relay queue
+// (`to_worker` on this Agent Loft's home conversation) until that computer pulls them; it acknowledges
 // what it took. When the pairing they were sent under ends, their askers are told once.
 import type { LoftRuntimeService } from '../../../loft-runtime'
 import type { OrchestrationDb } from '../../db/orchestration-db'

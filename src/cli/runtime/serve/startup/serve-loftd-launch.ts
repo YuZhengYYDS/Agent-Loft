@@ -61,7 +61,7 @@ export async function resolveLocalServeRuntime(
   },
   run: typeof runProcess = runProcess
 ): Promise<ServeRuntimeSelection> {
-  // orcad has no updater; keep Electron for packaged macOS update handoffs unless orcad is asked for,
+  // loftd has no updater; keep Electron for packaged macOS update handoffs unless loftd is asked for,
   // e.g. over SSH with no desktop login, where Electron cannot start.
   const env = options.env ?? process.env
   const requested = env[SERVE_RUNTIME_ENV]
@@ -76,7 +76,7 @@ export async function resolveLocalServeRuntime(
         'packaged macOS serve stays on Electron so paired clients can still update it (agent-loft-daemon has no app updater)'
     }
   }
-  // A compiled Bun AOT `orcad` binary cannot run BUN_BE_BUN=1 selection scripts and IS the server runtime itself.
+  // A compiled Bun AOT `loftd` binary cannot run BUN_BE_BUN=1 selection scripts and IS the server runtime itself.
   if (isBunAotExecutable() && options.executable === process.execPath) {
     let version = ORCAD_VERSION
     try {
@@ -126,7 +126,7 @@ export type LoftdSupervisorOwnership = {
   candidateTransactionId?: string
 }
 
-/** A standalone selection has an empty `entry`: the compiled orcad runs its embedded server. */
+/** A standalone selection has an empty `entry`: the compiled loftd runs its embedded server. */
 export function loftdServeProcessSpec(
   selection: Extract<ServeRuntimeSelection, { kind: 'orcad' }>,
   args: ServeLoftAppArgs,
@@ -142,7 +142,7 @@ export function loftdServeProcessSpec(
     // The desktop's profile: its instance lock makes the two refuse each other.
     AGENT_LOFT_USER_DATA: userDataPath,
     AGENT_LOFT_VERSION: selection.version,
-    // Always set: a value inherited from an Orca terminal would name another install's copy.
+    // Always set: a value inherited from an Agent Loft terminal would name another install's copy.
     [SPEECH_RECOGNIZER_DIR_ENV]: speechRecognizerDir ?? '',
     [LOFT_SERVE_APPIMAGE_ENV]: appImagePath ?? '',
     // A service manager restarts this server, so it must not run terminals that die with it.
@@ -167,7 +167,7 @@ export function loftdServeProcessSpec(
       env[legacy] = env[name]
     }
   }
-  // Inherited BUN_BE_BUN would run compiled orcad as a plain interpreter; BUN_OPTIONS still runs in compiled binaries.
+  // Inherited BUN_BE_BUN would run compiled loftd as a plain interpreter; BUN_OPTIONS still runs in compiled binaries.
   deleteEnvKeys(env, ['BUN_BE_BUN', 'BUN_OPTIONS'])
   return {
     program: selection.runtime,
@@ -179,16 +179,16 @@ export function loftdServeProcessSpec(
   }
 }
 
-/** Electron serve binds every interface (`exposeNetworkByDefault`); orcad does it on request. */
+/** Electron serve binds every interface (`exposeNetworkByDefault`); loftd does it on request. */
 export function serveWithLoftd(
   selection: Extract<ServeRuntimeSelection, { kind: 'orcad' }>,
   args: ServeLoftAppArgs,
   userDataPath: string,
   /** The caller's environment without `ELECTRON_RUN_AS_NODE`. */
   baseEnv: NodeJS.ProcessEnv,
-  /** The app's browser client; the slot does not carry one, so orcad serves it from here. */
+  /** The app's browser client; the slot does not carry one, so loftd serves it from here. */
   webClientRoot?: string,
-  /** orcad’s slot has no speech recognizer; use the app’s copy. */
+  /** loftd’s slot has no speech recognizer; use the app’s copy. */
   speechRecognizerDir?: string,
   appImagePath?: string,
   /** Given by a supervisor that settles this server's cutovers: it owns the child over IPC and is shown the process. */
@@ -224,7 +224,7 @@ export function serveWithLoftd(
   })
 }
 
-/** Runs an already-selected orcad slot or resolves the local runtime, falling back to Electron. */
+/** Runs an already-selected loftd slot or resolves the local runtime, falling back to Electron. */
 export async function serveSelectedLoftdRuntime(options: {
   executable: string
   appRoot: string
@@ -244,7 +244,7 @@ export async function serveSelectedLoftdRuntime(options: {
         options.args.recipeJson !== true && getMacAppBundlePath(options.executable) !== null
     }))
   if (selection.kind === 'orcad') {
-    // Exit 3 waits for the profile owner; orcad’s exit 78 would count against the crash brake.
+    // Exit 3 waits for the profile owner; loftd’s exit 78 would count against the crash brake.
     const refusal = options.args.supervise
       ? await refuseIfProfileServed(options.args, options.userDataPath)
       : null
@@ -273,7 +273,7 @@ export async function serveSelectedLoftdRuntime(options: {
   return options.serveElectron()
 }
 
-/** Loads the supervised orcad update controller; returns null if its module cannot be imported. */
+/** Loads the supervised loftd update controller; returns null if its module cannot be imported. */
 export async function loadSupervisedLoftdUpdate(options: {
   appRoot: string
   userDataPath: string

@@ -142,7 +142,7 @@ function rig(pendingAtStart = false) {
       workLinks: async () => []
     }
   }
-  // No Orca Cloud connection: nothing says the cloud routes prompts by who raised them.
+  // No Agent Loft Cloud connection: nothing says the cloud routes prompts by who raised them.
   const seam = new ExternalConversationSeam({
     store,
     receipts: new DeliveryReceipts(() => db),

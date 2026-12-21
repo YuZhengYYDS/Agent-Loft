@@ -62,7 +62,7 @@ export async function createLoftdClientTab(
   if (hasEngine && !params?.worktree && isAgentDefaultCreate) {
     throw hiddenEngineTabRefusal(mismatch)
   }
-  // The engine keeps profiles orcad cannot describe to a desktop; streamable engines open them directly.
+  // The engine keeps profiles loftd cannot describe to a desktop; streamable engines open them directly.
   if (hasEngine && params?.profileId && params.profileId !== DEFAULT_BROWSER_PROFILE_ID) {
     return engineOr(`Browser profile ${params.profileId} exists only in this host's own browser.`)()
   }

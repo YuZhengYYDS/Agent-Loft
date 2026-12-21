@@ -43,10 +43,10 @@ export const HERMES_SESSION_ENV_NAMES: readonly string[] = [
   NATIVE_CHAT_SCRATCH_DIR_ENV
 ]
 
-/** Where, under the profile's home, Orca writes each chat's tool environment, named
+/** Where, under the profile's home, Agent Loft writes each chat's tool environment, named
  *  `<session id>.json`: outside the plugin, so removing the plugin never strips a running chat. */
 export const HERMES_SESSION_ENV_DIR = SHARED_TOOL_PROCESS_SESSION_FILES[0].dir
-/** The Hermes session ids Orca writes and the plugin reads as file names. */
+/** The Hermes session ids Agent Loft writes and the plugin reads as file names. */
 export const HERMES_SESSION_ID_PATTERN = SHARED_TOOL_PROCESS_SESSION_ID_PATTERN
 
 export function getPluginManifest(): string {

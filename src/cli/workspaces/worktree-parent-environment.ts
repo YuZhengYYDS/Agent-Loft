@@ -19,7 +19,7 @@ import { quoteCliCommandArgument } from '../arguments/shell-command-quote'
 import { describeClientEnvironment, environmentLabel } from './workspace-address'
 import { attachCliErrorData } from './worktree-setup-decision-recovery'
 
-/** The Orca a parent lives in: `local` or a saved environment's id. */
+/** The Agent Loft a parent lives in: `local` or a saved environment's id. */
 export type ParentEnvironment = { route: string; name: string }
 
 const LOCAL: ParentEnvironment = { route: LOCAL_ENVIRONMENT, name: LOCAL_ENVIRONMENT }
@@ -63,7 +63,7 @@ async function savedParentEnvironment(
 /**
  * Which environment `--parent-worktree` names, when that differs from the child's. Undefined keeps
  * same-environment parents. A caller-relative parent (active/current) is always on the caller's own
- * Orca, so against another environment it is implicitly `local`.
+ * Agent Loft, so against another environment it is implicitly `local`.
  */
 export async function resolveParentEnvironment(
   flags: Map<string, string | boolean>,
@@ -118,7 +118,7 @@ function parentEnvironmentClient(
   )
 }
 
-/** Refuses before any request: an older child Orca would apply the rest and drop the parent. */
+/** Refuses before any request: an older child Agent Loft would apply the rest and drop the parent. */
 async function assertChildSavesCrossStoreParents(client: RuntimeClient): Promise<void> {
   const status = (await client.call<RuntimeStatus>('status.get')).result
   if (supportsCrossStoreLineage(status.capabilities)) {
@@ -141,7 +141,9 @@ function unavailableError(error: unknown, environment: ParentEnvironment): unkno
     `${environment.name} didn't answer, so the parent couldn't be checked. Nothing was changed. (${error.message})`,
     {
       environment: environment.route,
-      nextSteps: [`agent-loft status --environment ${quoteCliCommandArgument(environment.route)} --json`]
+      nextSteps: [
+        `agent-loft status --environment ${quoteCliCommandArgument(environment.route)} --json`
+      ]
     }
   )
 }

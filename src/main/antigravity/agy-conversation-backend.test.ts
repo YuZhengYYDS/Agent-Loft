@@ -99,7 +99,7 @@ it('tracks MCP server name sets and triggers mcp-servers-changed when servers ar
     })
   ).toBe('mcp-servers-changed')
   expect(AGY_CONVERSATION_BACKEND.replacementReasonBeforeResume?.(undefined, {})).toBeUndefined()
-  // Adopted external history sessions have no Orca servers attached yet; adding current ones is additive.
+  // Adopted external history sessions have no Agent Loft servers attached yet; adding current ones is additive.
   expect(
     AGY_CONVERSATION_BACKEND.replacementReasonBeforeResume?.(undefined, {
       adopted: true,
@@ -229,7 +229,7 @@ it('hashes only Loft-delivered servers when loftMcpServerNames excludes forwarde
     })
   ).toBeUndefined()
 
-  // Recording with a forwarded own server alongside an Orca server hashes only Orca's.
+  // Recording with a forwarded own server alongside an Agent Loft server hashes only Agent Loft's.
   const recorded = AGY_CONVERSATION_BACKEND.record(
     {
       mcpServers: [loftServer, httpServer('figma')],
@@ -247,7 +247,7 @@ it('hashes only Loft-delivered servers when loftMcpServerNames excludes forwarde
     })
   ).toBeUndefined()
 
-  // Removing Orca's server still triggers replacement even if own servers remain.
+  // Removing Agent Loft's server still triggers replacement even if own servers remain.
   expect(
     AGY_CONVERSATION_BACKEND.replacementReasonBeforeResume?.(recorded, {
       mcpServers: [httpServer('figma')],

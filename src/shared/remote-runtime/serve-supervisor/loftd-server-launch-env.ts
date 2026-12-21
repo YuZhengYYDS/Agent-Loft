@@ -7,11 +7,11 @@ export const ORCAD_WSL_HOST_ENV = 'AGENT_LOFT_WSL_LOFTD_HOST'
 /** Desktop-provided registry ID; guests cannot read it themselves. */
 export const LOFTD_WSL_DISTRO_GUID_ENV = 'AGENT_LOFT_WSL_DISTRO_GUID'
 
-/** The AppImage file `orca serve` runs from: orcad's slot has no Electron, so its browser helper launches this. */
+/** The AppImage file `orca serve` runs from: loftd's slot has no Electron, so its browser helper launches this. */
 export const LOFT_SERVE_APPIMAGE_ENV = 'AGENT_LOFT_SERVE_APPIMAGE'
 
 /**
- * What a client puts in a server's launch env. A user's own `orcad` started from one of the
+ * What a client puts in a server's launch env. A user's own `loftd` started from one of the
  * server's shells is not that server, so every pane scrubs these.
  */
 export const LOFTD_SERVER_LAUNCH_ENV_KEYS = [
@@ -22,6 +22,6 @@ export const LOFTD_SERVER_LAUNCH_ENV_KEYS = [
   // Not a WSL host: no migration capabilities, no /mnt/c refusal, no account-push wait.
   ORCAD_WSL_HOST_ENV,
   LOFTD_WSL_DISTRO_GUID_ENV,
-  // A user's own orcad must look up its own installed app.
+  // A user's own loftd must look up its own installed app.
   LOFT_SERVE_APPIMAGE_ENV
 ] as const

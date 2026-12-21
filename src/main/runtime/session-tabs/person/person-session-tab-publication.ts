@@ -56,7 +56,7 @@ import type { LoftRuntimeWithScheduleMobileSessionTabsChanged as Publication } f
 type OwnList = { person: TeammateTabListKey; worktreeId: string }
 
 export abstract class LoftRuntimeWithPersonSessionTabs extends LoftRuntimeWithRuntimeId {
-  /** Set by the RPC server once it starts (`OrcaRuntimeWithBots`). */
+  /** Set by the RPC server once it starts (`LoftRuntimeWithBots`). */
   declare botShareDevices: BotShareDevices | null
 
   protected abstract createMobileSessionTabsDelivery(

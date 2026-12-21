@@ -55,7 +55,7 @@ const retry = (status: number, attempt = 3) => ({
   error: 'authentication_failed'
 })
 
-// The result Claude ends a turn with once Orca interrupts it.
+// The result Claude ends a turn with once Agent Loft interrupts it.
 const interrupted = {
   type: 'result',
   subtype: 'error_during_execution',

@@ -22,7 +22,7 @@ import {
 export type { Connect, HttpConnection, UpstreamTransport } from './mcp-http-bridge-protocol'
 
 /**
- * stdio to a Streamable HTTP server. When a send fails (Orca restarted, so its relay moved and its
+ * stdio to a Streamable HTTP server. When a send fails (Agent Loft restarted, so its relay moved and its
  * token changed, or the server dropped the session), it asks the host again, replays the agent's
  * handshake on a fresh session and sends the message once more.
  */

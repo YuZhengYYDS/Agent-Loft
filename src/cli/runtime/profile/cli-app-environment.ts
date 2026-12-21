@@ -10,7 +10,7 @@ import { readLoftCliVersion } from '../../cli-version'
 import { getDefaultUserDataPath } from './metadata'
 import { runCliStartupMigrations } from '../../../main/legacy-migration/startup-migrations'
 
-/** Main hook code resolves Orca's userData (Claude profile homes) through this port. */
+/** Main hook code resolves Agent Loft's userData (Claude profile homes) through this port. */
 export function ensureCliAppEnvironment(scriptPath = process.argv[1] ?? ''): void {
   if (hasAppEnvironment()) {
     return

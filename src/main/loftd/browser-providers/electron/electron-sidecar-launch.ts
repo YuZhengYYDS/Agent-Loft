@@ -21,7 +21,7 @@ export type LaunchedElectronSidecar = {
   capabilities: readonly string[]
 }
 
-/** Spawns the installed Orca Electron binary in headless `--serve` mode and waits for `browser.headless.v1`. */
+/** Spawns the installed Agent Loft Electron binary in headless `--serve` mode and waits for `browser.headless.v1`. */
 export async function launchElectronSidecarRuntime(options: {
   executablePath: string
   profile: ElectronSidecarProfile
@@ -59,7 +59,7 @@ export async function launchElectronSidecarRuntime(options: {
   })
   onSpawn(child)
   let spawnError: unknown = null
-  // Bundle swaps can race restart; report ENOENT as start failure without crashing orcad.
+  // Bundle swaps can race restart; report ENOENT as start failure without crashing loftd.
   child.on('error', (error) => {
     spawnError = error
   })

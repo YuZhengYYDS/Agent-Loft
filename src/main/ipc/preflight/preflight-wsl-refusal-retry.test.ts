@@ -88,7 +88,7 @@ const refuse = (distro: string, inUse?: () => ReadonlySet<string>) =>
 
 it('tells renderers a refusing distro runs once it is started outside Agent Loft, with no Agent Loft act', async () => {
   await refuse('loft-qa-f4')
-  // Started from another app: nothing in Orca touched it.
+  // Started from another app: nothing in Agent Loft touched it.
   running.distros = ['loft-qa-f4']
 
   await vi.advanceTimersByTimeAsync(WSL_DEFERRED_RECHECK_FIRST_MS)

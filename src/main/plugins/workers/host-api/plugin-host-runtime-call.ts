@@ -22,7 +22,7 @@ type Failure = [PluginErrorCode, string]
 const NO_LIVE_TERMINAL: Failure = ['action_failed', 'no live terminal has this id']
 const NO_WINDOW: Failure = ['unavailable', "Agent Loft's window is not available"]
 
-// Runtime refusals whose wording names Orca internals; a plugin gets a fixed message instead.
+// Runtime refusals whose wording names Agent Loft internals; a plugin gets a fixed message instead.
 const RUNTIME_FAILURES: ReadonlyMap<string, Failure> = new Map([
   ['selector_not_found', ['action_failed', 'no workspace has this id']],
   [
@@ -35,7 +35,10 @@ const RUNTIME_FAILURES: ReadonlyMap<string, Failure> = new Map([
   ['terminal_exited', NO_LIVE_TERMINAL],
   ['terminal_gone', NO_LIVE_TERMINAL],
   ['tab_not_found', NO_LIVE_TERMINAL],
-  ['terminal_tab_pinned', ['conflict', "the terminal's tab is pinned; unpin it in Agent Loft first"]],
+  [
+    'terminal_tab_pinned',
+    ['conflict', "the terminal's tab is pinned; unpin it in Agent Loft first"]
+  ],
   ['renderer_unavailable', NO_WINDOW],
   ['client_disconnected', ['unavailable', 'the host that owns this is not connected']],
   ['runtime_unavailable', ['unavailable', 'this Agent Loft host cannot run workspace actions now']],
@@ -76,7 +79,10 @@ export function pluginHostRenderer(services: PluginHostServices): PluginHostRend
 export function pluginHostRpc(services: PluginHostServices): PluginRuntimeRpc {
   const call = services.runtimeRpc
   if (!call) {
-    throw new PluginHostCallError('unavailable', 'this Agent Loft host cannot run workspace actions')
+    throw new PluginHostCallError(
+      'unavailable',
+      'this Agent Loft host cannot run workspace actions'
+    )
   }
   return (method, params, options) =>
     call(method, params, options).catch((error: unknown) => {

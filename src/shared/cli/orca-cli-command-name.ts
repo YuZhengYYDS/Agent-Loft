@@ -10,7 +10,7 @@ export function getLoftCliCommandNameForPlatform(platform: NodeJS.Platform): str
   return platform === 'darwin' ? 'agent-loft' : 'orca'
 }
 
-/** The GNOME-conflict `orca-ide` rename is desktop-only: SSH relays and headless Orca servers put plain `orca` on PATH. */
+/** The GNOME-conflict `orca-ide` rename is desktop-only: SSH relays and headless Agent Loft servers put plain `orca` on PATH. */
 export function skipsLinuxLoftCliRename(isRemote: boolean | undefined): boolean {
   if (isRemote) {
     return true

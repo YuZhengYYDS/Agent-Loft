@@ -169,7 +169,7 @@ export function canCleanupUnregisteredLoftWorktreeDirectory(args: {
     return true
   }
 
-  // Users can create ordinary Git worktrees under Orca's root; path shape alone does not prove ownership.
+  // Users can create ordinary Git worktrees under Agent Loft's root; path shape alone does not prove ownership.
   return false
 }
 

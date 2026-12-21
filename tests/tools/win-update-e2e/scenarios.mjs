@@ -193,7 +193,7 @@ function installFolderProcesses() {
   return Array.isArray(parsed) ? parsed : [parsed]
 }
 
-// One leftover that holds app.asar the way Orca itself does: the installed Orca.exe in Electron
+// One leftover that holds app.asar the way Agent Loft itself does: the installed Orca.exe in Electron
 // mode (it has loaded its main code from app.asar), reduced to that one main process. GPU and
 // network service run inside it so there are no children to restart; any other child is ended.
 let appLeftoverNote = null

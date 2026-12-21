@@ -216,7 +216,7 @@ describe('owner Home Chat follows saved bots.update({ agent }) in-place', () => 
       expect(env.bot().chatSessionId).toBe('owner-home')
       expect(env.agentChangedCalls).toHaveLength(1)
 
-      // Settle first turn, then verify ORCA:ITEMS mail after A -> B -> A round-trip follows back to claude.
+      // Settle first turn, then verify LOFT:ITEMS mail after A -> B -> A round-trip follows back to claude.
       await rig.settleAccepted(rig.dispatch.mock.calls[0]![0].clientMessageId, 'codex-1')
       await env.bots.update('bot-1', { agent: 'claude' })
       expect(env.bot().agent).toBe('claude')

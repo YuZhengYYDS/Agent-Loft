@@ -243,7 +243,7 @@ export function NativeChatNoticeRow({
       </Details.NativeChatDetailsDisclosure>
     )
   }
-  // Name Orca and its host as the stop cause; without host context, preserve the original words.
+  // Name Agent Loft and its host as the stop cause; without host context, preserve the original words.
   const { loftStop } = block
   const { hostLabel, remoteHost, continueAvailable, wslDistro } = loftStopView
   // A paired server with no name to show is still a remote server; its id is not a name.

@@ -509,7 +509,7 @@ describe('a step handed to the owner that they finished outside its card', () =>
   })
 
   it("puts the missed key's recovery at the bottom when the bot marks the owner's key step done", async () => {
-    // Guide me in my browser: the key step is the owner's, and this new app's key never reached Orca.
+    // Guide me in my browser: the key step is the owner's, and this new app's key never reached Agent Loft.
     saveStuckRun(
       {
         publish: { status: 'done', by: 'user', at: 3 },

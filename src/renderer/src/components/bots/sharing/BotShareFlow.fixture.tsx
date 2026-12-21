@@ -258,13 +258,13 @@ export const linkMoved = defineFixture({
     await settle()
   }
 })
-/** (d) Orca Cloud unreachable. */
+/** (d) Agent Loft Cloud unreachable. */
 export const offline = defineFixture({
   ...base,
   setup: () => stub({ status: async () => refused('fetch failed') }),
   render: flow(builder)
 })
-/** Signed out of Orca. */
+/** Signed out of Agent Loft. */
 export const signedOut = defineFixture({
   ...base,
   store: { loftProfileAuthStatus: LOFT_SIGNED_OUT, loftProfileSignInProgress: null },

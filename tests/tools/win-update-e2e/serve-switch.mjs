@@ -1,7 +1,7 @@
 // Packaged-Windows D7: a terminal the installed desktop app opened (its daemon forked from the
 // relocated %LOCALAPPDATA%\Orca\daemon-host) survives `orca serve` taking the same profile on
-// orcad, and the desktop reattaches it afterwards. Also proves the desktop still writes its
-// settings once orcad has applied its data-root ACL. Windows-only; run on a disposable runner.
+// loftd, and the desktop reattaches it afterwards. Also proves the desktop still writes its
+// settings once loftd has applied its data-root ACL. Windows-only; run on a disposable runner.
 //
 //   node tests/tools/win-update-e2e/serve-switch.mjs --installer dist/orca-windows-setup.exe \
 //     --template out/loftd-template
@@ -62,7 +62,7 @@ async function startLoftServe(exePath, userDataDir) {
     exePath,
     [cli, 'serve', '--json', '--port', '0', '--pairing-address', '127.0.0.1'],
     {
-      // orcad is opt-in on Windows until Electron serve can adopt a daemon orcad forked.
+      // loftd is opt-in on Windows until Electron serve can adopt a daemon loftd forked.
       env: {
         ...process.env,
         ELECTRON_RUN_AS_NODE: '1',
@@ -76,7 +76,7 @@ async function startLoftServe(exePath, userDataDir) {
   let stderr = ''
   child.stderr.on('data', (chunk) => (stderr += chunk))
   const readiness = await new Promise((resolve, reject) => {
-    // A first run fetches and verifies the pinned Node before orcad starts.
+    // A first run fetches and verifies the pinned Node before loftd starts.
     const timer = setTimeout(() => reject(new Error(`orca serve not ready: ${stderr}`)), 300_000)
     child.stdout.on('data', (chunk) => {
       stdout += chunk
@@ -94,13 +94,13 @@ async function startLoftServe(exePath, userDataDir) {
   return { child, readiness, stderr: () => stderr }
 }
 
-/** Windows cannot forward a stop: end the CLI, then orcad (the lock holder), never the daemon. */
+/** Windows cannot forward a stop: end the CLI, then loftd (the lock holder), never the daemon. */
 function stopLoftServe(serve, userDataDir) {
   killPid(serve.child.pid)
   try {
     killPid(JSON.parse(readFileSync(path.join(userDataDir, 'orcad.lock'), 'utf8')).pid)
   } catch {
-    /* orcad already released the profile */
+    /* loftd already released the profile */
   }
 }
 
@@ -171,7 +171,7 @@ async function run(ctx) {
   const loftdDaemonPid =
     daemon?.state === 'live' && typeof daemon.pid === 'number' ? daemon.pid : null
   ctx.loftdDaemonPid = loftdDaemonPid
-  // With same-protocol live handover enabled, orcad may either adopt desktop's relocated daemon or hand it over seamlessly.
+  // With same-protocol live handover enabled, loftd may either adopt desktop's relocated daemon or hand it over seamlessly.
   const adoptedOk = loftdDaemonPid !== null && loftdDaemonPid > 0
   check(
     'orcad adopted or handed over the relocated daemon',

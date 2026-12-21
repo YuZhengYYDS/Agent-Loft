@@ -1,4 +1,4 @@
-// #69749: a wake waits only what is left of the old orcad's shutdown window, measured from the
+// #69749: a wake waits only what is left of the old loftd's shutdown window, measured from the
 // first idle-stop close, not a fresh window per wake.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {

@@ -59,7 +59,7 @@ export type LoftdLaunchSpec = {
   activationRoot: string
 }
 
-/** Older orcad versions ignore these launch variables. */
+/** Older loftd versions ignore these launch variables. */
 export function loftdManagedLaunchEnv(
   spec: LoftdLaunchSpec,
   env: NodeJS.ProcessEnv = process.env

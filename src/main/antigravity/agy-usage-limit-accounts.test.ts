@@ -188,7 +188,7 @@ it('preserves a persisted direct-login hold across an Agent Loft restart and rel
   const persistedId = antigravityBillingAccountId(auth, '', true)
   expect(persistedId).toBe('auth:oauth-personal:boot:boot-1:1')
 
-  // Simulate Orca restart with a fresh boot nonce and revision reset to 0.
+  // Simulate Agent Loft restart with a fresh boot nonce and revision reset to 0.
   resetAgyDirectLoginRevisionForTesting('boot-2')
   const holds = new UsageLimitAccountHolds()
   const host = makeHost(
@@ -298,7 +298,7 @@ it('watches agy login changes only while Antigravity is blocked on agy direct lo
   notifyAntigravityChatAuthChanged()
   expect(release).toHaveBeenCalledTimes(1)
 
-  // Switching back to Google re-attaches; selecting an Orca saved account tears it down again.
+  // Switching back to Google re-attaches; selecting an Agent Loft saved account tears it down again.
   auth = { method: 'oauth-personal' }
   notifyAntigravityChatAuthChanged()
   expect(followLoginChanges).toHaveBeenCalledTimes(2)

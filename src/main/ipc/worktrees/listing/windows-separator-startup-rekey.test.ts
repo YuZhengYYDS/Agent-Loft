@@ -147,7 +147,7 @@ it('lets an automation pinned to the old id resolve the re-keyed worktree', () =
   )
 })
 
-// A runtime or orcad store is not the authority over this profile, so startup never writes to it.
+// A runtime or loftd store is not the authority over this profile, so startup never writes to it.
 it('re-keys only for the authoritative desktop store on Windows', async () => {
   const store = await upgradedStore()
 

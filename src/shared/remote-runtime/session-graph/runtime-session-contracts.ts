@@ -138,7 +138,7 @@ export type CliStatusResult = {
   graph: {
     state: RuntimeGraphStatus | 'not_running' | 'starting'
   }
-  /** This process's Orca session ID when it runs as an Orca session; see `CliStatusCaller`. */
+  /** This process's Agent Loft session ID when it runs as an Agent Loft session; see `CliStatusCaller`. */
   caller?: CliStatusCaller
 }
 

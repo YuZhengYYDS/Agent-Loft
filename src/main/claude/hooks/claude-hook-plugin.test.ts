@@ -16,7 +16,7 @@ import { wrapWindowsDirectCmdHookCommand } from '../../agent-hooks/installation/
 import { getRemoteManagedEventCommand, getWindowsManagedLifecycleHook } from './hook-settings'
 import { publishClaudeHookPlugin } from './claude-hook-plugin'
 
-// The pane's claude shell function greps settings.json text with this pattern so it never loads Orca's hooks twice.
+// The pane's claude shell function greps settings.json text with this pattern so it never loads Agent Loft's hooks twice.
 const detects = (command: string): boolean =>
   new RegExp(CLAUDE_MANAGED_HOOK_COMMAND_PATTERN).test(
     JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: 'command', command }] }] } }, null, 2)

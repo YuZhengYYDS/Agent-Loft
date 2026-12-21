@@ -1,5 +1,5 @@
 # References to functions that make a synchronous fs, child_process or SQLite call, or call such a
-# function, per file, in event-loop code (Electron main, orcad, daemon, preload; worker-only modules excluded).
+# function, per file, in event-loop code (Electron main, loftd, daemon, preload; worker-only modules excluded).
 # This is a RATCHET: counts may only go DOWN.
 # Prune: node config/scripts/static-analysis/ratchets/runtime-lifecycle/check-main-blocking-helper-ratchet.mjs --prune
 1 src/main/acp/conversation-copy/acp-conversation-copies.ts
@@ -276,7 +276,7 @@
 1 src/main/codex/configuration/shared-server/codex-shared-server-fix.ts
 3 src/main/codex/configuration/shared-server/codex-shared-server-pane.ts
 2 src/main/codex/configuration/shared-server/codex-shared-server-probe.ts
-8 src/main/codex/configuration/toml/config-toml-atomic-write.ts # compare-before-publish re-read of config.toml so a save made after Orca read it is never overwritten (moved here from the worker-only trust transaction); +1 resolvesIntoWslShare only with refuseWslTarget (promotion write-back), realpath.native only for a Windows drive-letter target (#45247)
+8 src/main/codex/configuration/toml/config-toml-atomic-write.ts # compare-before-publish re-read of config.toml so a save made after Agent Loft read it is never overwritten (moved here from the worker-only trust transaction); +1 resolvesIntoWslShare only with refuseWslTarget (promotion write-back), realpath.native only for a Windows drive-letter target (#45247)
 7 src/main/codex/history/backfill/codex-session-backfill-marker.ts
 1 src/main/codex/history/backfill/codex-session-backfill-paths.ts # moved managed-home creation from codex-session-backfill.ts for launch and resume only
 3 src/main/codex/history/backfill/codex-session-backfill.ts
@@ -678,13 +678,13 @@
 3 src/main/managed-server/activation/loftd-exited-own-lock.ts
 5 src/main/managed-server/activation/loftd-held-fence-tokens.ts
 1 src/main/managed-server/activation/loftd-installed-activation.ts
-1 src/main/managed-server/activation/loftd-unchanged-state-rollback.ts # one-shot supervisor boot rollback takes the activation fence through withOrcadActivationLock
+1 src/main/managed-server/activation/loftd-unchanged-state-rollback.ts # one-shot supervisor boot rollback takes the activation fence through withLoftdActivationLock
 1 src/main/managed-server/install/loftd-local-build-hash.ts
 1 src/main/managed-server/install/loftd-remote-decommission.ts
 6 src/main/managed-server/install/loftd-remote-deploy.ts
 4 src/main/managed-server/install/loftd-remote-install.ts
 1 src/main/managed-server/install/loftd-remote-rollback.ts
-1 src/main/managed-server/lifecycle/loftd-idle-restart-stop.ts # moved from orcad-managed-launch-session.ts with the idle-restart stop (withOrcadActivationLock), now shared with the WSL host relaunch
+1 src/main/managed-server/lifecycle/loftd-idle-restart-stop.ts # moved from loftd-managed-launch-session.ts with the idle-restart stop (withLoftdActivationLock), now shared with the WSL host relaunch
 4 src/main/managed-server/lifecycle/loftd-managed-auto-update.ts
 1 src/main/managed-server/lifecycle/loftd-managed-runtime-context.ts
 1 src/main/managed-server/lifecycle/loftd-managed-stale-lock-reclaim.ts
@@ -696,8 +696,8 @@
 3 src/main/managed-server/lifecycle/loftd-runtime-maintenance.ts
 1 src/main/managed-server/lifecycle/loftd-runtime-status.ts
 1 src/main/managed-server/migration/cutover/loftd-unreachable-setup-release.ts
-2 src/main/managed-server/loftd-serve-update-runtime.ts # plain-Node CLI supervisor entrypoint only: re-exports withOrcadActivationLock and the profile maintenance admission a supervisor holds while it restores a snapshot
-3 src/main/mcp-servers/mcp-host-list-launch.ts # mcpServersForLaunch moved from mcp-host-list.ts: reads the host list per chat launch and per orca mcp connect; +2 the saved-values digests, read at launch and after Orca writes the list
+2 src/main/managed-server/loftd-serve-update-runtime.ts # plain-Node CLI supervisor entrypoint only: re-exports withLoftdActivationLock and the profile maintenance admission a supervisor holds while it restores a snapshot
+3 src/main/mcp-servers/mcp-host-list-launch.ts # mcpServersForLaunch moved from mcp-host-list.ts: reads the host list per chat launch and per orca mcp connect; +2 the saved-values digests, read at launch and after Agent Loft writes the list
 1 src/main/mcp-servers/mcp-host-list-sign-in.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does; +1 commitBotToolOAuth: Sign in replaces a saved entry that doesn't open on this computer, once per press
 8 src/main/mcp-servers/mcp-host-list.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does
 1 src/main/mcp-servers/mcp-shared-process-servers.ts # a shared server's relay request reads the host list as a launch does; only its one-time inline-header migration is synchronous
@@ -705,7 +705,7 @@
 2 src/main/mcp-servers/session-mcp-launch.ts # per chat launch and turn: the bot launch read of its tools file and its revision check (moved from bot-structured-session-wiring.ts)
 1 src/main/mcp-servers/terminal/terminal-mcp-cli-support.ts # runWslProcess for a WSL CLI's --help/--version probe, once per CLI and distro per 10 minutes
 1 src/main/mcp-servers/terminal/terminal-mcp-launch.ts # the stale-terminal count reads the host list once per count (after an MCP edit or a host start), in place of one read per terminal
-1 src/main/mcp-servers/terminal/terminal-mcp-servers.ts # wslGuestOrcaLauncher: the managed WSL CLI launcher, resolved once per data folder per run
+1 src/main/mcp-servers/terminal/terminal-mcp-servers.ts # wslGuestLoftLauncher: the managed WSL CLI launcher, resolved once per data folder per run
 3 src/main/mcp-servers/terminal/terminal-mcp-wsl-servers.ts # resolves the managed WSL CLI launcher (getManagedWslCliDir) once per data folder per run; settleWslAutomountRoot reads a distro mount root once per distro start (cached after)
 1 src/main/media/local-preview-grant-file.ts
 1 src/main/media/media-preview-protocol.ts
@@ -815,7 +815,7 @@
 1 src/main/loftd/browser-providers/loftd-browser-startup.ts
 7 src/main/loftd/credentials/loftd-plaintext-credential-migration.ts
 7 src/main/loftd/credentials/loftd-secret-key-record.ts
-13 src/main/loftd/credentials/loftd-secret-key-resolution.ts # one-shot orcad startup: adopts the pre-machine-id key record once
+13 src/main/loftd/credentials/loftd-secret-key-resolution.ts # one-shot loftd startup: adopts the pre-machine-id key record once
 2 src/main/loftd/credentials/loftd-secret-store-startup.ts
 3 src/main/loftd/credentials/loftd-secret-store.ts
 3 src/main/loftd/daemon/loftd-daemon-supervision.ts
@@ -854,7 +854,7 @@
 3 src/main/loftd/migration/loftd-migration-wsl-destination.ts
 2 src/main/loftd/native-runtime/node-pty-prebuilt-slot.ts
 2 src/main/loftd/native-runtime/node-pty-precondition.ts
-4 src/main/loftd/native-runtime/loftd-native-preflight.ts # +1 one-shot: evaluateOrcadNativePreflightReport is the `--orcad-native-preflight` probe process's node-pty fallback, moved here from main.ts
+4 src/main/loftd/native-runtime/loftd-native-preflight.ts # +1 one-shot: evaluateLoftdNativePreflightReport is the `--orcad-native-preflight` probe process's node-pty fallback, moved here from main.ts
 9 src/main/loftd/native-runtime/loftd-runtime-native-preflight.ts
 1 src/main/loftd/loftd-connector.ts
 2 src/main/loftd/profile-state/loftd-host-identity-reset.ts
@@ -866,7 +866,7 @@
 6 src/main/loftd/serve-startup/loftd-cli-launcher.ts
 3 src/main/loftd/serve-startup/loftd-command-startup.ts
 2 src/main/loftd/serve-startup/loftd-ws-port-policy.ts
-4 src/main/loftd/updates/loftd-remote-updater-staging.ts # user-started update staging and its collector only, never startup or a poll: charged for installOrcadBundle (held-fence token file) and the per-generation daemon probes
+4 src/main/loftd/updates/loftd-remote-updater-staging.ts # user-started update staging and its collector only, never startup or a poll: charged for installLoftdBundle (held-fence token file) and the per-generation daemon probes
 1 src/main/loftd/updates/loftd-terminal-restart-safety.ts # user-started update install only, never startup or a poll: the per-generation daemon probe before the server stops
 1 src/main/persistence/atomic-snapshot-writer.ts # quit-time writeSync: renameFileWithWindowsRetry replaces bare renameSync (main-sync-fs 6 -> 5)
 7 src/main/persistence/loading-store/profile-loading/loaded-state-parsing.ts

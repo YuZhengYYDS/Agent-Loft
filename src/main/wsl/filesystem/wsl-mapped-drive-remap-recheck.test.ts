@@ -149,7 +149,7 @@ describe('a drive saved as a running distro share', () => {
     await classifiedAsUbuntu(['L'], { persistent: true })
     await readStorm(2, ['L'])
     expect(runProcess).not.toHaveBeenCalled()
-    // Outside Orca: `net use L: /delete`, `net use L: \\wsl.localhost\Debian /persistent:yes`.
+    // Outside Agent Loft: `net use L: /delete`, `net use L: \\wsl.localhost\Debian /persistent:yes`.
     persistent.set('L', DEBIAN)
     classifierSays(`L||${DEBIAN}`)
     // Past the second a read of the old value serves.
@@ -164,7 +164,7 @@ describe('a drive saved as a running distro share', () => {
     const lastKnown = await import('./wsl-mapped-drive-last-known')
     vi.setSystemTime(START + MINUTE)
     expect(lastKnown.isWslBackedPath('L:\\repo')).toBe(true)
-    // Outside Orca: `net use L: /delete`, then `subst L: C:\work`.
+    // Outside Agent Loft: `net use L: /delete`, then `subst L: C:\work`.
     persistent.delete('L')
     classifierSays('L|Fixed|')
     vi.setSystemTime(START + MINUTE + 1_000)
@@ -178,7 +178,7 @@ describe('a drive saved as a running distro share', () => {
     await classifiedAsUbuntu(['L'], { persistent: true })
     vi.setSystemTime(START + MINUTE)
     expect(await refusedRead('L:\\src\\app')).toEqual({ distro: undefined, read: true })
-    // Outside Orca: `net use L: /delete`, `net use L: \\wsl.localhost\Debian /persistent:no`.
+    // Outside Agent Loft: `net use L: /delete`, `net use L: \\wsl.localhost\Debian /persistent:no`.
     persistent.delete('L')
     classifierSays(`L||${DEBIAN}`)
     vi.setSystemTime(START + MINUTE + 1_000)
@@ -233,7 +233,7 @@ describe('a drive saved as a running distro share', () => {
     const lastKnown = await import('./wsl-mapped-drive-last-known')
     vi.setSystemTime(START + MINUTE)
     lastKnown.isWslBackedPath('L:\\repo')
-    // Outside Orca: `net use L: /delete`, then `subst L: C:\work`; PowerShell fails the first time.
+    // Outside Agent Loft: `net use L: /delete`, then `subst L: C:\work`; PowerShell fails the first time.
     persistent.delete('L')
     runProcess.mockResolvedValue({ code: 1, timedOut: false, stdout: '' })
     vi.setSystemTime(START + MINUTE + 1_000)
@@ -315,7 +315,7 @@ describe('a drive saved as a running distro share', () => {
 
   it('catches a session-only remap to a stopped distro after a minute, never stalling a read', async () => {
     await classifiedAsUbuntu(['L'])
-    // Outside Orca: `net use L: \\wsl.localhost\Debian /persistent:no`; no registry key.
+    // Outside Agent Loft: `net use L: \\wsl.localhost\Debian /persistent:no`; no registry key.
     vi.setSystemTime(START + MINUTE - 1)
     expect(await refusedRead('L:\\src\\app')).toEqual({ distro: undefined, read: true })
     expect(runProcess).not.toHaveBeenCalled()
@@ -339,7 +339,7 @@ describe('a drive saved as a running distro share', () => {
 
   it('stops counting as WSL-backed after a remap to a local folder, while a distro is stopped', async () => {
     await classifiedAsUbuntu(['L'])
-    // Outside Orca: `net use L: /delete`, then `subst L: C:\work`.
+    // Outside Agent Loft: `net use L: /delete`, then `subst L: C:\work`.
     classifierSays('L|Fixed|')
     vi.setSystemTime(START + MINUTE)
     const lastKnown = await import('./wsl-mapped-drive-last-known')

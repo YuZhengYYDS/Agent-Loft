@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, unlinkSync } from 'node:fs'
 import type { SFTPWrapper } from 'ssh2'
 
-// Muse allowlists hook environment variables; persist Orca coordinates to preserve attribution.
+// Muse allowlists hook environment variables; persist Agent Loft coordinates to preserve attribution.
 import type {
   AgentHookInstallState,
   AgentHookInstallStatus

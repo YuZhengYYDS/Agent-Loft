@@ -13,7 +13,7 @@ import type { rig } from './teammate-tabs.test-support'
 
 export type Rig = Awaited<ReturnType<typeof rig>>
 
-/** Pages as a headless host serves them (orcad's client-page commands, no engine of its own). Set
+/** Pages as a headless host serves them (loftd's client-page commands, no engine of its own). Set
  *  before the runtime starts, which reads it once. */
 export function servePagesHeadless() {
   const refuse = (): never => {

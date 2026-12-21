@@ -819,7 +819,7 @@ describe('worker-start --retry-of workspace inheritance', () => {
       worktreeId: WORKER_WORKSPACE
     })
 
-    // Calls the real OrcaRuntimeService.prototype.resolveOrchestrationWorkerServer (not a spy);
+    // Calls the real LoftRuntimeService.prototype.resolveOrchestrationWorkerServer (not a spy);
     // a detached call loses `this`, swallows the TypeError, and falls back to 'old-server-name'.
     await expect(
       withRetryWorkerLaunchDefaults(runtime, db, task.id, {

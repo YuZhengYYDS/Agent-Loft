@@ -43,7 +43,7 @@ export function botSettingsServerDetail(
   const host = computer.name
   const machine = relayed?.pairedName
   if (relayedWslHostAwaitsWake(computer, relayed, machineConnected)) {
-    // Orca on its machine stopped it idle: a person's Wake or opening its work wakes it, nothing
+    // Agent Loft on its machine stopped it idle: a person's Wake or opening its work wakes it, nothing
     // automatic does.
     return t(
       'settings.bots.group.relayedWslIdle',
@@ -67,9 +67,13 @@ export function botSettingsServerDetail(
           'Update Agent Loft in this WSL host on {{machine}} to manage its bots here',
           { machine }
         )
-      : t('settings.bots.group.updateNeeded', 'Update Agent Loft on {{host}} to manage its bots here', {
-          host
-        })
+      : t(
+          'settings.bots.group.updateNeeded',
+          'Update Agent Loft on {{host}} to manage its bots here',
+          {
+            host
+          }
+        )
   }
   return null
 }

@@ -75,7 +75,7 @@ export function inetAtonIPv4(host: string): string | null {
   return [24, 16, 8, 0].map((shift) => Math.floor(packed / 2 ** shift) % 256).join('.')
 }
 
-// Unspecified addresses (and 0.0.0.0/8 on Linux) dial the host itself, so they count as self for Orca's own listeners.
+// Unspecified addresses (and 0.0.0.0/8 on Linux) dial the host itself, so they count as self for Agent Loft's own listeners.
 const SELF_RULES: readonly BlockRule[] = [
   ['127.0.0.0', 8, 'ipv4'],
   ['::ffff:127.0.0.0', 104, 'ipv6'],
@@ -142,7 +142,7 @@ function ownAddressList(interfaces: NodeJS.Dict<NetworkInterfaceInfo[]>): BlockL
 
 const loftListenerPorts = new Map<number, number>()
 
-/** Marks a host port as an Orca control/proxy listener that paired browser tunnels must not reach. */
+/** Marks a host port as an Agent Loft control/proxy listener that paired browser tunnels must not reach. */
 export function reserveBrowserTunnelLoftListenerPort(port: number): () => void {
   loftListenerPorts.set(port, (loftListenerPorts.get(port) ?? 0) + 1)
   let released = false

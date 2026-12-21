@@ -13,7 +13,7 @@ import { renameCheckedOutBranch } from './first-work-rename-recheck'
 import { reportingVerdictBuilders } from './first-work-rename-verdicts'
 import { taskFolderManifestPath } from '../../runtime/workspaces/task-folder/task-folder-names'
 
-/** Task Folder Git companions Orca created on the anchor's generated branch. */
+/** Task Folder Git companions Agent Loft created on the anchor's generated branch. */
 export function companionsOnBranch(
   taskFolder: FirstWorkTaskFolder | undefined,
   branch: string

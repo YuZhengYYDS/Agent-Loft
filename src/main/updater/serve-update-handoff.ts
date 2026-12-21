@@ -45,7 +45,7 @@ export function hasServeUpdateSupervisor(): boolean {
   )
 }
 
-// electron-updater runs a just-installed AppImage once with this flag; that run must not launch Orca.
+// electron-updater runs a just-installed AppImage once with this flag; that run must not launch Agent Loft.
 export function exitIfAppImagePostInstall(): boolean {
   if (process.platform === 'linux' && process.env.APPIMAGE_EXIT_AFTER_INSTALL === 'true') {
     app.exit(0)

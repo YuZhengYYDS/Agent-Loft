@@ -1,5 +1,5 @@
 /**
- * Distros that can't host Orca's server, each refused with the step that fixes it. There is no
+ * Distros that can't host Agent Loft's server, each refused with the step that fixes it. There is no
  * fallback once the WSL bridge is gone, so a refusal must say what to run, not only what failed.
  */
 import { LoftdHostUnsupportedError } from '../../loftd/diagnostics/loftd-host-unavailable'
@@ -8,7 +8,7 @@ import { RemoteNodeRuntimeSelfTestError } from '../../managed-server/install/lof
 import { wslHostAddRefusalText } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
 import { isWslDistroNotFoundText } from '../../../shared/terminal/pty/lifecycle/wsl-distro-not-found-output'
 
-/** Keeps OrcadHostUnsupportedError's name, so callers that classify by name still see it. */
+/** Keeps LoftdHostUnsupportedError's name, so callers that classify by name still see it. */
 export class WslDistroVersion1Error extends LoftdHostUnsupportedError {
   constructor(readonly distro: string) {
     super(wslHostAddRefusalText('wsl1', { distro }).text)

@@ -146,11 +146,11 @@ export class ExternalChromiumBrowserSession {
     signal?.throwIfAborted()
     const profilePath = await this.profilePath()
     signal?.throwIfAborted()
-    // A relocated snap profile sits outside orcad's private data root; it holds browser state and captures.
+    // A relocated snap profile sits outside loftd's private data root; it holds browser state and captures.
     await mkdir(profilePath, { recursive: true, mode: 0o700 })
     await chmod(profilePath, 0o700)
     signal?.throwIfAborted()
-    // Stable sessions survive orcad restarts without --cdp binding; reuse them to preserve live tabs.
+    // Stable sessions survive loftd restarts without --cdp binding; reuse them to preserve live tabs.
     const reusable = await this.readActiveTabId(signal)
     signal?.throwIfAborted()
     if (reusable) {
@@ -241,7 +241,7 @@ export class ExternalChromiumBrowserSession {
     options: {
       timeoutMs?: number
       signal?: AbortSignal
-      /** Raw CLI tokens: global options apply, so only for Orca-authored or passthrough lines. */
+      /** Raw CLI tokens: global options apply, so only for Loft-authored or passthrough lines. */
       cliArgv?: boolean
     } = {}
   ): Promise<unknown> {

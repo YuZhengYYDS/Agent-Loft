@@ -8,7 +8,7 @@ import type { LoftCloudSession, LoftCloudSessionReadResult } from './profile-clo
 import type { LoftCloudOrgSummary } from '../../../shared/loft-profiles/loft-profiles'
 import { LEGACY_CLOUD_SESSION_HOST_KEY_FORMAT } from '../../../shared/legacy/orca-persisted-names'
 
-// orcad's host-key seal gets its own tag so a data folder shared with a desktop fails clearly, not as a decrypt error.
+// loftd's host-key seal gets its own tag so a data folder shared with a desktop fails clearly, not as a decrypt error.
 type SealedSessionFormat = 'electron-safe-storage-v1' | typeof LEGACY_CLOUD_SESSION_HOST_KEY_FORMAT
 
 export function sealedSessionFormat(secrets: SecretStore): SealedSessionFormat {

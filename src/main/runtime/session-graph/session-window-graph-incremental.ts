@@ -1,4 +1,4 @@
-// Incremental window-graph install and shared post-install finalization for OrcaRuntimeWithSyncWindowGraph.
+// Incremental window-graph install and shared post-install finalization for LoftRuntimeWithSyncWindowGraph.
 
 import { LoftRuntimeWithSleptLeafHandles } from './slept-leaf-handles'
 import {

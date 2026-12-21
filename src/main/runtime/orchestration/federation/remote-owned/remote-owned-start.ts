@@ -104,7 +104,7 @@ export async function forwardedChatLineage(
     : {}
 }
 
-/** The caller's options a server's start takes; this Orca's own fields, and a lineage claim the
+/** The caller's options a server's start takes; this Agent Loft's own fields, and a lineage claim the
  *  caller made itself, stay here. */
 export function serverStartOptions(params: WorkerStartInput) {
   const {
@@ -128,7 +128,7 @@ function adoptedTaskId(key: string): string {
 }
 
 /**
- * worker-start --on a server that owns its workers: the Task stays in this Orca's graph, and the
+ * worker-start --on a server that owns its workers: the Task stays in this Agent Loft's graph, and the
  * server starts an ordinary worker for it as the Run's coordinator. Synchronous, launch then
  * record: the Task is reserved for the server first, and becomes its attempt once it answers.
  */
@@ -287,7 +287,7 @@ export async function startRemoteOwnedWorker(
     answer && typeof answer === 'object'
       ? {
           ...answer,
-          // This Orca's Run and Task; the server's own Run for them is named apart.
+          // This Agent Loft's Run and Task; the server's own Run for them is named apart.
           taskId,
           runId: run.id,
           runCreated: bindRun().created,

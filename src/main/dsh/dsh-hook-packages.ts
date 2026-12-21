@@ -17,7 +17,7 @@ const MAX_DSH_PROFILES = 64
 const MAX_DSH_PROFILE_DIR_ENTRIES = 256
 const MAX_DSH_MANIFEST_BYTES = 256 * 1024
 
-/** The package Orca's patch row names; DSH imports it from each profile. */
+/** The package Agent Loft's patch row names; DSH imports it from each profile. */
 export const DSH_HOOK_EXECUTOR_PACKAGE = '@deepseek-ai/dsh-hooks-claude-code'
 
 /** The DSH engine ships every executor peer except the hook protocol, so profiles must carry both. */

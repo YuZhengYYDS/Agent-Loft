@@ -43,7 +43,7 @@ describe('stopLoftdStructuredAgentSessions', () => {
     await vi.waitFor(() => expect(order).toContain('detachesSettled:start'))
     expect(order).toEqual(['trigger:quit', 'beginQuit', 'stopRuntime', 'detachesSettled:start'])
 
-    // Even when runtime shutdown fails, detaches still drain before stopOrcadDaemon disconnects.
+    // Even when runtime shutdown fails, detaches still drain before stopLoftdDaemon disconnects.
     shutdownDeferred.reject(new Error('journal flush failed'))
     await Promise.resolve()
     expect(order).not.toContain('detachesSettled:done')

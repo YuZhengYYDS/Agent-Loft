@@ -81,7 +81,7 @@ function isLoftOwnedCli(status: CliInstallStatus | null): status is CliInstallSt
   return status !== null && (status.state === 'installed' || status.state === 'stale')
 }
 
-/** Read-only: lists what Orca added outside its own folders. */
+/** Read-only: lists what Agent Loft added outside its own folders. */
 export async function buildLoftUninstallPlan(host: LoftUninstallHost): Promise<LoftUninstallPlan> {
   const registryAgents: LoftUninstallAgentEntry[] = (await getManagedAgentHookStatuses())
     .filter((status) => status.managedHooksPresent)

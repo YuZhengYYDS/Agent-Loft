@@ -44,7 +44,7 @@ function isVersionScopedDir(dir: string, userData: string): boolean {
   )
 }
 
-/** PATH for a persisted service: entries tied to one Orca version or AppImage launch are gone by its next start. */
+/** PATH for a persisted service: entries tied to one Agent Loft version or AppImage launch are gone by its next start. */
 export function resolveServicePath(env: NodeJS.ProcessEnv): string {
   const userData = resolveLaunchUserDataPath(env)
   const durable = (env.PATH ?? '')

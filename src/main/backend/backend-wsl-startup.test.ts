@@ -104,7 +104,7 @@ describe("the desktop backend core's WSL startup", () => {
       'progress:wsl-move-startup',
       'move-startup'
     ])
-    // An orcad core is not the desktop's: it runs none of them, as on main.
+    // An loftd core is not the desktop's: it runs none of them, as on main.
     steps.length = 0
     setDesktopCoreWslStartup(undefined)
     await createLoftdProfileStateStartup('/user-data')

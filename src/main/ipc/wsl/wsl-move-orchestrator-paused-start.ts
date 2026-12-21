@@ -1,6 +1,6 @@
 /**
- * Runs Orca's move and notes whether it went on to sleep the user's terminals: only such a move
- * spends one of Orca's attempts (a host or gate that refused before anything slept backs off
+ * Runs Agent Loft's move and notes whether it went on to sleep the user's terminals: only such a move
+ * spends one of Agent Loft's attempts (a host or gate that refused before anything slept backs off
  * apart). The mark is the sleep call itself, so a refusal after it (an automation that started
  * since the gate, a fence that failed) counts, and one before it (the gate, panes that changed)
  * does not.

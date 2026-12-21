@@ -55,7 +55,7 @@ function HostOption({
   )
 }
 
-/** Before Google setup starts in chat: Orca hosted is on its way, so for now the owner makes their own app. */
+/** Before Google setup starts in chat: Agent Loft hosted is on its way, so for now the owner makes their own app. */
 export function GoogleHostChoiceDialog({
   bot,
   open,

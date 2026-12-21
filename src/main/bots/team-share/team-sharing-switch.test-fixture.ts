@@ -1,4 +1,4 @@
-// Sharing on for each test in the calling file, as Orca Cloud says it for an account that has it.
+// Sharing on for each test in the calling file, as Agent Loft Cloud says it for an account that has it.
 import { afterEach, beforeEach } from 'vitest'
 
 const SWITCH = 'AGENT_LOFT_TEST_TEAM_SHARING'

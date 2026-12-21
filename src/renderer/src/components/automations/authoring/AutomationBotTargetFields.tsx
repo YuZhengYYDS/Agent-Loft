@@ -27,7 +27,7 @@ type AutomationBotTargetFieldsProps = {
   bot: Pick<Bot, 'name' | 'slack' | 'linear'> | null
   /** Only Slack, GitHub or Linear events start it, so each run has a thread to answer in. */
   hasEventThread: boolean
-  /** This computer's Orca Cloud binds an event's run to its thread. */
+  /** This computer's Agent Loft Cloud binds an event's run to its thread. */
   threadReplies: boolean
   /** Shown after Runs in, which decides whether a run can pick its own agent. */
   agentField?: React.ReactNode
@@ -114,7 +114,7 @@ export function AutomationBotTargetFields({
                     )
                   : t(
                       'automations.botTarget.resultsToThreadUnsupported',
-                      "Cloud webhooks and event relays are disabled in local Agent Loft."
+                      'Cloud webhooks and event relays are disabled in local Agent Loft.'
                     )}
             </SelectItem>
             {/* A channel post goes through the bot's Slack app, so it needs one. */}
@@ -126,7 +126,7 @@ export function AutomationBotTargetFields({
                     'A channel (connect Slack first)'
                   )}
             </SelectItem>
-            {/* A comment goes through Orca's Linear app, so the bot must be on Linear. */}
+            {/* A comment goes through Agent Loft's Linear app, so the bot must be on Linear. */}
             <SelectItem value="linear" disabled={!bot?.linear && choice !== 'linear'}>
               {bot?.linear
                 ? t('automations.botTarget.resultsToLinear', 'A Linear issue')

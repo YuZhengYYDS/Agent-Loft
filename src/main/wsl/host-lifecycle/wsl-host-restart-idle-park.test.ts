@@ -1,4 +1,4 @@
-// @orca-isolated-worker -- vi.mock replaces the host records the service reads and writes.
+// @loft-isolated-worker -- vi.mock replaces the host records the service reads and writes.
 // A stopped host whose distro restarts with nothing visible ends idle, as after an idle stop: not parked.
 import { expect, it, vi } from 'vitest'
 import type { WslHostDeploymentRecord } from '../../../shared/remote-runtime/host-store/wsl-host-deployment-store'
@@ -39,7 +39,7 @@ it('lets a call reconnect a host that went idle after its stopped distro restart
   created.attach({
     get: () => null,
     isSettling: () => false,
-    // The distro runs again; orcad is not up yet.
+    // The distro runs again; loftd is not up yet.
     reachability: async () => 'unreachable',
     connect
   } as unknown as WslHostConnector)

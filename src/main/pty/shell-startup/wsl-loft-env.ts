@@ -132,7 +132,7 @@ export function addLoftWslInteropEnv(env: Record<string, string>): void {
     ...(env.AGENT_LOFT_CLAUDE_AGENT_VIEW_PLUGIN_DIR?.startsWith('/')
       ? ['AGENT_LOFT_CLAUDE_AGENT_VIEW_PLUGIN_DIR/u', 'AGENT_LOFT_CLAUDE_CONFIG_DIR/u']
       : []),
-    // Forward only Orca's clipboard marker; a host SSH session must not leak into bare guest shells.
+    // Forward only Agent Loft's clipboard marker; a host SSH session must not leak into bare guest shells.
     ...(env.SSH_CONNECTION === CODEX_REMOTE_VIEWER_SSH_CONNECTION ? ['SSH_CONNECTION/u'] : []),
     `${PI_CLIPBOARD_OSC52_ENV}/u`,
     `${REMOTE_VIEWER_CLIPBOARD_ENV}/u`,

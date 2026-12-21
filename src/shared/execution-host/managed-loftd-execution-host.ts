@@ -24,7 +24,7 @@ export type MergedExecutionHost = {
   mergedIntoHostId?: ExecutionHostId
 }
 
-/** The SSH target this environment is the managed Orca server for; null for any other server. */
+/** The SSH target this environment is the managed Agent Loft server for; null for any other server. */
 export function getManagedLoftdSshTargetId(
   environment: ManagedLoftdEnvironmentSummary
 ): string | null {

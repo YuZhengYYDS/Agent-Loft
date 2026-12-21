@@ -37,7 +37,7 @@ export type WslHostConnector = {
   /** Liveness is deciding whether the distro stopped; its running list may be stale. */
   isSettling(distro: string): boolean
   disconnect(distro: string): Promise<void>
-  /** Ends the host's terminals, orcad and its terminal daemon; never boots a stopped distro. */
+  /** Ends the host's terminals, loftd and its terminal daemon; never boots a stopped distro. */
   stopServer(distro: string, environmentId: string): Promise<WslHostServerStop>
   /** The current name by GUID (a rename) or name; false when gone, null when unreadable. Never boots. */
   resolveDistroName(distro: string, distroId?: string): Promise<string | false | null>
@@ -50,7 +50,7 @@ export type WslHostConnector = {
 export type WslHostServiceDependencies = {
   userDataPath: () => string
   isEnabled: () => boolean
-  /** Whether this build ships the orcad template a WSL host deploys from. */
+  /** Whether this build ships the loftd template a WSL host deploys from. */
   hasServerFiles: () => boolean
   publish: (status: WslHostStatus) => void
   /** Every connection change, for an Add dialog whose distro has no host status yet. */

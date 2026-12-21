@@ -20,10 +20,10 @@ import { sendLoftdSidecarRequest } from '../loftd-sidecar-runtime-client'
 const STOP_TIMEOUT_MS = 5_000
 const ORPHAN_PROBE_TIMEOUT_MS = 2_000
 const PROFILE_PREFIX = 'orcad-browser-'
-// Lives in orcad's private data root, so only this instance can name a profile for removal.
+// Lives in loftd's private data root, so only this instance can name a profile for removal.
 const PROFILE_RECORD_FILE = 'browser-sidecar-profile.json'
 const ProfileRecord = lazyZodSchema(() => z.object({ profilePath: z.string() }))
-// In orcad's private data root, so the engine keeps its logins across restarts like a desktop profile.
+// In loftd's private data root, so the engine keeps its logins across restarts like a desktop profile.
 const PERSISTENT_PROFILE_DIRECTORY = 'browser-sidecar-profile'
 // Linux's largest pid plus the 4-character runtime suffix: the longest socket name a sidecar binds.
 const LONGEST_SIDECAR_SOCKET_NAME = 'o-4194304-xxxx.sock'
@@ -85,7 +85,7 @@ export async function stopElectronSidecar(pid: number): Promise<void> {
   }
 }
 
-/** The profile the next sidecar runs on, once no sidecar a crashed orcad left behind still holds it. */
+/** The profile the next sidecar runs on, once no sidecar a crashed loftd left behind still holds it. */
 export async function prepareElectronSidecarProfile(
   loftdUserDataPath: string
 ): Promise<ElectronSidecarProfile> {
@@ -204,7 +204,7 @@ export async function stopAnsweringElectronSidecar(metadata: RuntimeMetadata): P
   return answered
 }
 
-/** Remove the profile, and any sidecar still on it, that a crashed or killed orcad left behind. */
+/** Remove the profile, and any sidecar still on it, that a crashed or killed loftd left behind. */
 async function removeLeftoverElectronSidecarProfile(loftdUserDataPath: string): Promise<void> {
   const profilePath = await readRecordedProfile(loftdUserDataPath)
   const stats = profilePath ? await lstat(profilePath).catch(() => null) : null

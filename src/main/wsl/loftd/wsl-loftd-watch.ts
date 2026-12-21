@@ -1,4 +1,4 @@
-/** Hold an unwritten bridge as liveness watch/port probe: orcad closes it on socket loss or distro stop. Measured exits arrive ~69ms/~40ms respectively; exit codes still require independent liveness evidence. */
+/** Hold an unwritten bridge as liveness watch/port probe: loftd closes it on socket loss or distro stop. Measured exits arrive ~69ms/~40ms respectively; exit codes still require independent liveness evidence. */
 import type { LoftdHostTransport } from '../../managed-server/install/loftd-host-transport'
 import {
   openLoftdStdioBridgeChannel,
@@ -16,7 +16,7 @@ export type WslLoftdWatch = {
   /** Called once, with the bridge's exit code, when a `ready` watch ends on its own. */
   onExit(listener: (code: number | null) => void): void
   close(): void
-  /** Whether it currently proves orcad answers on its port (false while it holds no open path). */
+  /** Whether it currently proves loftd answers on its port (false while it holds no open path). */
   proving(): boolean
   /** Called each time it stops proving without an exit, so the next check can come sooner. */
   onIdle?(listener: () => void): void

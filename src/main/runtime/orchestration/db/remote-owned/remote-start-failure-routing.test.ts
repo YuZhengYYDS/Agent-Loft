@@ -125,10 +125,10 @@ function openTerminal(db: OrchestrationDb, dispatchId: string, bound: boolean): 
   }
 }
 
-/** Where the worker's terminal runs, relative to the Orca that starts it. */
+/** Where the worker's terminal runs, relative to the Agent Loft that starts it. */
 type Host = 'this-computer' | 'ssh'
 
-/** The real report each failure's edge sends, on whichever Orca runs the worker: a start that fails
+/** The real report each failure's edge sends, on whichever Agent Loft runs the worker: a start that fails
  *  outright has no terminal; a never-ready one in a terminal binds it before reporting; a blocked one
  *  reports from its still-unbound terminal. */
 function fail(db: OrchestrationDb, dispatchId: string, failure: Failure, host: Host): void {
@@ -185,7 +185,7 @@ function failLocally(creator: DispatchCreator, failure: Failure, host: Host = 't
   return answersThread(db, run.id)
 }
 
-/** This Orca's Run placed on a paired server, and that server, with the real start records and queue. */
+/** This Agent Loft's Run placed on a paired server, and that server, with the real start records and queue. */
 function pairedRun(coordinator?: DispatchCreator) {
   const home = newDb()
   const server = newDb()
@@ -220,7 +220,7 @@ function pairedRun(coordinator?: DispatchCreator) {
         startOptions: {}
       }).dispatch.id
     },
-    /** The server's answer to this Orca's start under `requestKey` names the Dispatch it began. */
+    /** The server's answer to this Agent Loft's start under `requestKey` names the Dispatch it began. */
     receive(dispatchId: string, requestKey = KEY) {
       recordRemoteStart(home, {
         conversationId: link.conversation_id,
@@ -233,7 +233,7 @@ function pairedRun(coordinator?: DispatchCreator) {
     fail(dispatchId: string, failure: Failure, host: Host = 'this-computer') {
       fail(server, dispatchId, failure, host)
     },
-    /** Orca's never-ready report as a server without the start-outcome id writes it. */
+    /** Agent Loft's never-ready report as a server without the start-outcome id writes it. */
     olderServerNeverReady(dispatchId: string) {
       server.insertMessage({
         id: presenceReportId(dispatchId, 1),
@@ -248,7 +248,7 @@ function pairedRun(coordinator?: DispatchCreator) {
         senderDispatchId: dispatchId
       })
     },
-    /** A running worker's own mail there, dressed as Orca's never-ready report. */
+    /** A running worker's own mail there, dressed as Agent Loft's never-ready report. */
     forgeNeverReady(dispatchId: string) {
       openTerminal(server, dispatchId, true)
       server.insertMessage({
@@ -284,7 +284,7 @@ function pairedRun(coordinator?: DispatchCreator) {
         })
       }
     },
-    /** Who this Orca's record of the attempt says started it. */
+    /** Who this Agent Loft's record of the attempt says started it. */
     creatorOf(dispatchId: string) {
       const record = getRemoteDispatch(home, dispatchId)
       return [record?.creator_handle, record?.creator_turn_source]
@@ -408,7 +408,7 @@ describe('the asker a paired-server attempt reports for', () => {
   it('proves no one when another asker retries a start marked never sent', () => {
     const run = pairedRun()
     run.reserve(LOFT_TURN)
-    // A send this Orca marked never sent may still have reached the server (an overlapping call).
+    // A send this Agent Loft marked never sent may still have reached the server (an overlapping call).
     run.neverSent()
     run.reserve(THREAD_TURN)
     const dispatchId = run.start()

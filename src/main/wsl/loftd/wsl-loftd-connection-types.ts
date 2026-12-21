@@ -11,22 +11,22 @@ import type { WslLoftdHostTarget } from './wsl-loftd-host-target'
 import type { WslLoftdPairingRecovery } from './wsl-loftd-pairing-identity'
 import type { WslLoftdStdioBridgeOptions } from './wsl-loftd-stdio-bridge'
 
-/** One open bridge to a distro's orcad, as the connection manager publishes it. */
+/** One open bridge to a distro's loftd, as the connection manager publishes it. */
 export type WslLoftdConnection = {
   distro: string
   environmentId: string
   /** The loopback port on this machine the pairing offer points at. */
   localPort: number
-  /** orcad's port inside the distro. */
+  /** loftd's port inside the distro. */
   remotePort: number
   fullVersion: string
-  /** orcad's pid inside the distro, from its pid file; null when unreadable. */
+  /** loftd's pid inside the distro, from its pid file; null when unreadable. */
   pid: number | null
-  /** The Linux account orcad runs as; null when the launch couldn't read it. */
+  /** The Linux account loftd runs as; null when the launch couldn't read it. */
   linuxUser: string | null
   /** The distro's default account when it differs from `linuxUser`. */
   defaultLinuxUser: string | null
-  /** orcad's pairing code, with its endpoint rewritten to `ws://127.0.0.1:<localPort>`. */
+  /** loftd's pairing code, with its endpoint rewritten to `ws://127.0.0.1:<localPort>`. */
   pairingOffer: string
   /** An app update the incumbent `fullVersion` is waiting to take (live terminals). */
   deferredUpdate: WslHostDeferredUpdate | null

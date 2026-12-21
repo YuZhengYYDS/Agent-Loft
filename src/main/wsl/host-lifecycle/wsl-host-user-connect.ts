@@ -101,7 +101,7 @@ async function stopServerForRestart(
   if (!stop.stopped) {
     throw new Error(stop.reason)
   }
-  // Another Orca still uses it: this desktop only let go, and the same server would come back.
+  // Another Agent Loft still uses it: this desktop only let go, and the same server would come back.
   if (stop.keptForOtherDesktops?.length) {
     throw new Error(
       `Another Agent Loft uses this server (${stop.keptForOtherDesktops.join(', ')}), so it kept ` +

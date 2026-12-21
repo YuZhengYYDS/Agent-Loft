@@ -68,7 +68,7 @@ export function installKiroStandaloneHooks(command: string): AgentHookInstallSta
   removeManagedHooksFrom(getLegacyKiroStandaloneHooksFilePath())
   const configPath = getKiroStandaloneHooksFilePath()
   const { raw, config } = readHooksJsonWithRaw(configPath)
-  // A file someone else wrote at Orca's name keeps its hooks.
+  // A file someone else wrote at Agent Loft's name keeps its hooks.
   if (config && (raw === null || getKiroStandaloneHooksFileConflict(config) === null)) {
     writeHooksJson(configPath, buildKiroStandaloneHooksFile(command))
   }

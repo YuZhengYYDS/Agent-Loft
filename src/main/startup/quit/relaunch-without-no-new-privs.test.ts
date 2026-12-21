@@ -111,7 +111,7 @@ describe.skipIf(process.platform !== 'linux')('Linux', () => {
     installed = join(scratch, 'opt', 'Orca', 'orca-ide')
     output = join(scratch, 'relaunched')
     thisProcessPidFile = join(scratch, 'this-process.pid')
-    // Stands in for orca-provider-exec exec'd in place in this Orca process: the helper runs as the
+    // Stands in for orca-provider-exec exec'd in place in this Agent Loft process: the helper runs as the
     // child of a stand-in process whose own parent never reaps it, so it stays a zombie once killed.
     mkdirSync(join(scratch, 'bin'))
     fdClosingExec = join(scratch, 'bin', 'orca-provider-exec')

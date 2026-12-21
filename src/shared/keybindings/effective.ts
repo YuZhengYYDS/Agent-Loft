@@ -289,7 +289,7 @@ export function keybindingIsActiveInContext(
   if (options.context !== 'terminal') {
     return true
   }
-  // Why: Orca-first keeps app shortcuts inside terminals; terminal-first is the escape hatch for shells and TUIs.
+  // Why: Loft-first keeps app shortcuts inside terminals; terminal-first is the escape hatch for shells and TUIs.
   if (
     normalizeTerminalShortcutPolicy(options.terminalShortcutPolicy) === LOFT_SHORTCUT_POLICY_FIRST
   ) {

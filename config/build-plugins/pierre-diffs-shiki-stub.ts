@@ -57,7 +57,7 @@ function stripQueryAndHash(id: string): string {
   return id.split('?', 1)[0].split('#', 1)[0]
 }
 
-// Workaround until @pierre/diffs makes Shiki optional (https://github.com/pierrecomputer/pierre/issues/1253): Orca pins preferredHighlighter: 'highlights', so stub its unused Shiki backend out of renderer/worker bundles.
+// Workaround until @pierre/diffs makes Shiki optional (https://github.com/pierrecomputer/pierre/issues/1253): Agent Loft pins preferredHighlighter: 'highlights', so stub its unused Shiki backend out of renderer/worker bundles.
 export function createPierreDiffsShikiStubPlugin(): Plugin {
   return {
     name: 'loft-pierre-diffs-shiki-stub',

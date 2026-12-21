@@ -26,11 +26,11 @@ export const PARENT_AGENT_SESSION_STAMP_ENV_KEYS = [
   'CODEX_PERMISSION_PROFILE',
   'CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS',
   'CODEX_PLUGIN_METRICS_OUTPUT',
-  // Registered Core needs Codex Desktop's package identity, which no Orca-launched process has (#39272).
+  // Registered Core needs Codex Desktop's package identity, which no Loft-launched process has (#39272).
   'CODEX_WINDOWS_REGISTERED_CORE'
 ] as const
 
-// Host-owned integration tokens read by Orca itself; child agents, chats, and terminals should not inherit them.
+// Host-owned integration tokens read by Agent Loft itself; child agents, chats, and terminals should not inherit them.
 export const LOFT_HOST_CREDENTIAL_ENV_KEYS = withLegacyEnvSpelling([
   'AGENT_LOFT_AZURE_DEVOPS_TOKEN',
   'AGENT_LOFT_AZURE_DEVOPS_PAT',
@@ -84,7 +84,7 @@ export function stripInheritedAgentSessionEnv(
   stripAutoAppliedWindowsCompatLayers(env, platform)
 }
 
-/** Orca's own environment as an independent child's base, without the agent session that launched Orca. */
+/** Agent Loft's own environment as an independent child's base, without the agent session that launched Agent Loft. */
 export function processEnvWithoutAgentSession(
   platform: NodeJS.Platform = process.platform
 ): NodeJS.ProcessEnv {

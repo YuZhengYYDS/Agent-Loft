@@ -10,7 +10,7 @@ import {
 import { RuntimeEmulatorAttach } from './runtime-emulator-attach'
 import { setRuntimeDesktopSurface } from '../construction/runtime-desktop-surface'
 
-/** The simctl/serve-sim boundary: which simulators are booted, and what Orca did to them. */
+/** The simctl/serve-sim boundary: which simulators are booted, and what Agent Loft did to them. */
 const sim = vi.hoisted(() => ({
   booted: new Set<string>(),
   /** A boot reads Booted before simctl's poll lets the booting attach go on. */

@@ -1,5 +1,5 @@
 // Telegram is on by default, signed in or not. Set AGENT_LOFT_TELEGRAM_CONNECTOR=0 (or false) locally,
-// or let Orca Cloud send bots.telegramConnector=false for a signed-in account to turn it off.
+// or let Agent Loft Cloud send bots.telegramConnector=false for a signed-in account to turn it off.
 import { LOFT_CLOUD_TELEGRAM_CONNECTOR_FLAG } from '../../shared/loft-profiles/loft-cloud-capabilities'
 import {
   isActiveCloudFlagOff,

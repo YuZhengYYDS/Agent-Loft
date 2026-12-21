@@ -18,22 +18,22 @@ import {
   withServerSignInSteps
 } from './bots/host-loft-sign-in'
 
-// An older host's bots omit the connectors it doesn't have. webhooks: whether the Orca Cloud of the
+// An older host's bots omit the connectors it doesn't have. webhooks: whether the Agent Loft Cloud of the
 // bot's host takes webhooks; a webhook needs no account, so the cloud alone decides.
-// cloudSignedOut: the bot's host isn't signed in to Orca Cloud (orcaCloudNeedsSignIn), so nothing
-// reaches it through Orca Cloud.
+// cloudSignedOut: the bot's host isn't signed in to Agent Loft Cloud (loftCloudNeedsSignIn), so nothing
+// reaches it through Agent Loft Cloud.
 export type BotConnectors = Pick<Bot, 'name'> &
   Partial<Pick<Bot, 'slack' | 'github' | 'linear' | 'google'>> & {
     webhooks?: boolean
     cloudSignedOut?: boolean
-    /** Its host is a headless Orca server by this name, whose signed-out copy names it; null on a
-     *  computer with Orca's window; absent from an older host, which didn't say. */
+    /** Its host is a headless Agent Loft server by this name, whose signed-out copy names it; null on a
+     *  computer with Agent Loft's window; absent from an older host, which didn't say. */
     signInServer?: string | null
-    /** Its host's Orca Cloud sends GitHub's newer events and label= (`triggers.github2`). */
+    /** Its host's Agent Loft Cloud sends GitHub's newer events and label= (`triggers.github2`). */
     githubEvents2?: boolean
-    /** Its host's Orca Cloud sends github.workflow_finished (`triggers.workflows`). */
+    /** Its host's Agent Loft Cloud sends github.workflow_finished (`triggers.workflows`). */
     githubWorkflows?: boolean
-    /** Its host's Orca Cloud sends github.ci_finished (`triggers.ci_finished`). */
+    /** Its host's Agent Loft Cloud sends github.ci_finished (`triggers.ci_finished`). */
     githubCiFinished?: boolean
   }
 
@@ -84,7 +84,7 @@ function connectorNames(
     : (names[0] ?? '')
 }
 
-/** The rules whose events come through Orca Cloud: Slack, GitHub, Linear and webhooks. */
+/** The rules whose events come through Agent Loft Cloud: Slack, GitHub, Linear and webhooks. */
 export function cloudEventRules<Rule extends EventRule>(triggers: readonly Rule[]): Rule[] {
   return triggers.filter(({ source }) => isConnectorSource(source) || source === 'webhook')
 }
@@ -114,7 +114,7 @@ function signedOutRefusal(bot: BotConnectors, rules: readonly EventRule[]): stri
   )
 }
 
-/** `trigger-options`' line for a bot whose host isn't signed in to Orca Cloud. */
+/** `trigger-options`' line for a bot whose host isn't signed in to Agent Loft Cloud. */
 export function signedOutTriggerOptionsNote(bot: BotConnectors): string {
   return withServerSignInSteps(
     [

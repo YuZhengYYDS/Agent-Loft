@@ -219,7 +219,7 @@ export function parseLoftdSnapshotPresence(output: string): LoftdSnapshotPresenc
   return value === 'ABSENT' ? 'absent' : 'unverifiable'
 }
 
-/** Caller must stop orcad first; stage/extract before replacing only snapshot members, leaving daemon state untouched. */
+/** Caller must stop loftd first; stage/extract before replacing only snapshot members, leaving daemon state untouched. */
 export function restoreLoftdStateSnapshotCommand(
   host: RemoteHostPlatform,
   userDataDir: string,

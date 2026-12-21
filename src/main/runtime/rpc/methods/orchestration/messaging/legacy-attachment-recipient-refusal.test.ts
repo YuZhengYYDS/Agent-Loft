@@ -1,4 +1,4 @@
-// A terminal working another Orca's Task reads only that Task's mail, so mail addressed to its
+// A terminal working another Agent Loft's Task reads only that Task's mail, so mail addressed to its
 // handle on this server is refused before any row is written, never stored where nothing reads it.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { RpcContext } from '../../../core'

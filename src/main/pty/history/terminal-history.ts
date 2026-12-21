@@ -205,7 +205,7 @@ export function injectHistoryEnv(
   cwd: string,
   options: { wslDistro?: string | null } = {}
 ): HistoryInjectionResult {
-  // Nested Orca launches inherit this value; clear it before any early return to prevent history leaks.
+  // Nested Agent Loft launches inherit this value; clear it before any early return to prevent history leaks.
   delete spawnEnv.AGENT_LOFT_HISTFILE
   dropInheritedLoftFishHistory(spawnEnv)
   dropInheritedLoftHistFile(spawnEnv)
@@ -223,7 +223,7 @@ export function injectHistoryEnv(
     return result
   }
 
-  // Preserve caller-provided history settings after dropping inherited Orca values.
+  // Preserve caller-provided history settings after dropping inherited Agent Loft values.
   if (shell === 'fish' ? spawnEnv.fish_history : spawnEnv.HISTFILE) {
     return result
   }
@@ -267,7 +267,7 @@ export function injectWslFishHistoryEnv(
   worktreeId: string,
   wslDistro: string
 ): string | null {
-  // Drop inherited Orca sessions even when the caller did not run injectHistoryEnv first.
+  // Drop inherited Agent Loft sessions even when the caller did not run injectHistoryEnv first.
   dropInheritedLoftFishHistory(spawnEnv)
   if (spawnEnv.fish_history) {
     return null

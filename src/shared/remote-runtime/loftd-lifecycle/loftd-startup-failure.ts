@@ -1,4 +1,4 @@
-/** orcad prints this before a startup error, so clients can read its verdict from orcad.log. */
+/** loftd prints this before a startup error, so clients can read its verdict from orcad.log. */
 export const LOFTD_STARTUP_FAILURE_PREFIX = 'orcad: failed to start:'
 
 // Bounded so a hostile log tail cannot backtrack quadratically.
@@ -10,7 +10,7 @@ export type HeldDataRootOwner = {
   startedAt: string | null
 }
 
-/** The pid and acquiredAt timestamp orcad named when the log's last startup failure refused a held data root. */
+/** The pid and acquiredAt timestamp loftd named when the log's last startup failure refused a held data root. */
 export function heldDataRootOwnerFromLoftdLog(log: string): HeldDataRootOwner | null {
   const last = log.lastIndexOf(LOFTD_STARTUP_FAILURE_PREFIX)
   if (last === -1) {

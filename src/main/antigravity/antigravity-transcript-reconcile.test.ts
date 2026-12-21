@@ -74,7 +74,7 @@ it('reconciles a rewound cancelled turn and post-rewind turns while preserving e
   const sessionId = 'session-57551-rewind-continue'
   const harness = await setupHarness(sessionId)
 
-  // Step 1-2: Native Orca chat had a completed turn with a tool call, then a cancelled prompt.
+  // Step 1-2: Native Agent Loft chat had a completed turn with a tool call, then a cancelled prompt.
   const live = await harness.openForWrite()
   const turn1 = await seedCompletedNativeTurn(live, {
     sessionId,
@@ -497,7 +497,7 @@ it('skips reconciliation while a pending Agent Loft submission exists and protec
     'assistant:External reply'
   ])
 
-  // With a pending Orca submission in the journal, external transcript changes must not mutate it.
+  // With a pending Agent Loft submission in the journal, external transcript changes must not mutate it.
   await reopened.journal.appendSubmission({
     clientMessageId: 'msg-pending',
     fence: 1,

@@ -1,4 +1,4 @@
-// E9: `orca status` on a relayed WSL host may wake a host Orca stopped idle at most once per
+// E9: `orca status` on a relayed WSL host may wake a host Agent Loft stopped idle at most once per
 // interval. The desktop's own grant syncs for that CLI (on open, and again when it disconnects)
 // are bookkeeping, not a person's call: they must not reset that allowance, or every status probe
 // wakes the host again (QA: woken at 9 and 7 minute intervals by `orca status` alone).
@@ -81,7 +81,7 @@ function windowsDesktop() {
   const gate = new WslHostPhoneGate({
     statuses: () => [],
     records: () => [{ environmentId: ENVIRONMENT_ID, distro: 'Ubuntu' }],
-    // Its bridge serves while the host runs (its orcad's close on idle stop takes it down).
+    // Its bridge serves while the host runs (its loftd's close on idle stop takes it down).
     connector: {
       get: () => (isWslHostIdleStopped(ENVIRONMENT_ID) ? null : bridge),
       reachability: async () => 'available'
@@ -213,7 +213,7 @@ describe('`orca status` on a relayed WSL host Agent Loft stopped idle', () => {
     // The CLI was synced in when its link opened, and out again when it disconnected.
     expect(desktop.syncs).toEqual([1, 0])
 
-    // Five idle minutes later orcad stops the host again; the next probe comes at 22:41.
+    // Five idle minutes later loftd stops the host again; the next probe comes at 22:41.
     noteWslHostIdleStop(ENVIRONMENT_ID)
     vi.setSystemTime(new Date('2026-12-12T22:41:00Z'))
     const refused = await desktop.loftStatus('cli-2')

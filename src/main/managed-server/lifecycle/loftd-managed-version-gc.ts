@@ -83,7 +83,7 @@ export async function pruneSupersededLoftdCandidates(
   })
 }
 
-/** Readiness of the orcad serving `version`, which names its live terminal daemon's build. */
+/** Readiness of the loftd serving `version`, which names its live terminal daemon's build. */
 export async function probeLoftdSlotReadiness(
   slot: LoftdSlotOptions,
   version: string

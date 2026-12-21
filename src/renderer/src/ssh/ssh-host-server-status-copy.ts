@@ -126,7 +126,7 @@ function sourceChangedLine(t: Translate = translate): SshHostServerStatusLine {
   }
 }
 
-/** `reason` is main's OrcadHostUnavailableReason; an unknown one is shown only as a detail. */
+/** `reason` is main's LoftdHostUnavailableReason; an unknown one is shown only as a detail. */
 function unavailableLine(
   reason: string | undefined,
   t: Translate = translate

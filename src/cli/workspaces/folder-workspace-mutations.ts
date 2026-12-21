@@ -139,7 +139,7 @@ async function setFolderWorkspace(
   return showFolderWorkspace(client, folderId)
 }
 
-/** `worktree rm` on a folder workspace: Orca forgets it; the folder stays on disk. False for any other selector. */
+/** `worktree rm` on a folder workspace: Agent Loft forgets it; the folder stays on disk. False for any other selector. */
 export async function removeIfFolderWorkspace(
   client: RuntimeClient,
   flags: Flags,

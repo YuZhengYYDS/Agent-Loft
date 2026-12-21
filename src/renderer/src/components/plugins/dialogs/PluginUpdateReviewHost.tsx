@@ -157,7 +157,7 @@ export function PluginUpdateReviewHost(): React.JSX.Element | null {
         entries={loaded.entries}
         loftVersion={loaded.loftVersion}
         onClose={closePluginUpdateReviewDialog}
-        // Why nothing to reload: main's install events refresh what the rest of Orca shows.
+        // Why nothing to reload: main's install events refresh what the rest of Agent Loft shows.
         onUpdated={async () => undefined}
       />
     </Suspense>

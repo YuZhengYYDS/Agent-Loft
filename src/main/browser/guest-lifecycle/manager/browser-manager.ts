@@ -18,7 +18,7 @@ export class BrowserManager extends BrowserManagerEventForwarding {
   ): boolean {
     const renderer = this.resolveRendererForBrowserTab(browserTabId)
     const open: OpenLinkInTab | null = renderer
-      ? // The renderer owns Orca's tab model; forward the validated URL for materialization.
+      ? // The renderer owns Agent Loft's tab model; forward the validated URL for materialization.
         (url, activateTab) => {
           this.pageInputCredit.consume(browserTabId)
           renderer.send('browser:open-link-in-orca-tab', {
@@ -41,7 +41,7 @@ export class BrowserManager extends BrowserManagerEventForwarding {
     return true
   }
 
-  /** Headless serve pages have no renderer tab model; the runtime opens tabs in their workspace. A page with no workspace (orcad's Electron browser) has no tab list to open into. */
+  /** Headless serve pages have no renderer tab model; the runtime opens tabs in their workspace. A page with no workspace (loftd's Electron browser) has no tab list to open into. */
   private resolveOffscreenTabOpener(browserTabId: string): OpenLinkInTab | null {
     const opener = this.offscreenTabOpener
     const webContentsId = this.webContentsIdByTabId.get(browserTabId)

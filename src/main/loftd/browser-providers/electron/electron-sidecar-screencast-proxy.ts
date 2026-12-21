@@ -45,7 +45,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-/** Proxies browser.screencast from orcad to the installed Electron sidecar over a dedicated local stream socket. */
+/** Proxies browser.screencast from loftd to the installed Electron sidecar over a dedicated local stream socket. */
 export async function proxyElectronSidecarScreencast(input: {
   metadata: RuntimeMetadata
   targetPage: ElectronSidecarPage
@@ -57,7 +57,7 @@ export async function proxyElectronSidecarScreencast(input: {
 }): Promise<BrowserScreencastStartResult> {
   const { metadata, targetPage, tabs, params, stream, onReadyTab } = input
 
-  // Strip fields owned by orcad (driverEvents) or needing unproxied sidecar RPCs/WS binary control.
+  // Strip fields owned by loftd (driverEvents) or needing unproxied sidecar RPCs/WS binary control.
   const {
     worktree: _worktree,
     binaryControl: _binaryControl,

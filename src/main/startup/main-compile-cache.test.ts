@@ -370,7 +370,7 @@ describe('pruneStaleMacMainCompileCaches', () => {
     })
     expect(existsSync(join(cacheRoot, '1.4.288', 'cafebabe'))).toBe(true)
 
-    // Refuses to follow a symlinked cache root pointing outside Orca's cache folder.
+    // Refuses to follow a symlinked cache root pointing outside Agent Loft's cache folder.
     if (process.platform !== 'win32') {
       const symlinkHome = join(root, 'symlink-home')
       const symlinkAppDir = join(symlinkHome, 'Library', 'Caches', 'com.stablyai.orca')

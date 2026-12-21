@@ -5,7 +5,7 @@ import { CURRENT_LOFTD_DAEMON_PROTOCOL } from '../activation/loftd-daemon-protoc
 import { planLoftdUpdate } from '../activation/loftd-update-plan'
 import { managedLoftdUpdateForce } from './loftd-managed-update-decision'
 
-// What a released orcad answers when its daemon never started: no session or in-process count.
+// What a released loftd answers when its daemon never started: no session or in-process count.
 const OLDER_SERVER_UNCOUNTED: LoftdTerminalCensus = {
   liveSessions: null,
   startedSinceActivation: null,
@@ -19,7 +19,7 @@ function planWith(force: ReturnType<typeof managedLoftdUpdateForce>) {
     candidateVersion: 'v2',
     census: OLDER_SERVER_UNCOUNTED,
     candidateDaemonProtocol: CURRENT_LOFTD_DAEMON_PROTOCOL,
-    // The candidate proved no daemon alive: the only terminals left run inside orcad.
+    // The candidate proved no daemon alive: the only terminals left run inside loftd.
     hostDaemonProtocols: [],
     force
   })

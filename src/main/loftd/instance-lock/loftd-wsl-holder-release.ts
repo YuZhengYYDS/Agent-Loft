@@ -1,6 +1,6 @@
 /**
- * Lets a WSL distro stop once its orcad idle-stops with nothing left to keep (R40). The desktop's
- * holder keeps the distro up; it reads this request and ends after orcad's pid exits.
+ * Lets a WSL distro stop once its loftd idle-stops with nothing left to keep (R40). The desktop's
+ * holder keeps the distro up; it reads this request and ends after loftd's pid exits.
  */
 import { rmSync } from 'node:fs'
 import { join } from 'node:path'
@@ -15,7 +15,7 @@ export function loftdWslHolderReleasePath(userDataPath: string): string {
 
 /**
  * Only a WSL-host launch has a holder, and only a daemon that proved itself empty and left shows
- * no terminal would die with the distro. Why the launch marker: a setsid'd orcad may lack WSL_DISTRO_NAME.
+ * no terminal would die with the distro. Why the launch marker: a setsid'd loftd may lack WSL_DISTRO_NAME.
  */
 export function idleStopMayReleaseWslHolder(
   env: NodeJS.ProcessEnv,
@@ -29,7 +29,7 @@ export function requestLoftdWslHolderRelease(userDataPath: string, pid = process
 }
 
 /**
- * A starting orcad may be given work, so any earlier request no longer stands. WSL-host launches
+ * A starting loftd may be given work, so any earlier request no longer stands. WSL-host launches
  * only; never throws, so a locked or unwritable data root cannot fail a start or a stop.
  */
 export function withdrawLoftdWslHolderRelease(

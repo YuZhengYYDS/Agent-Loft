@@ -1,4 +1,4 @@
-/** Before first activation, rule out hand-started orcad/headless owners of the data root. Live, unreadable or unexpected PID records defer to avoid concurrent owners. */
+/** Before first activation, rule out hand-started loftd/headless owners of the data root. Live, unreadable or unexpected PID records defer to avoid concurrent owners. */
 import {
   LEGACY_LOFTD_LOCK_FILE_NAME,
   ORCAD_LOCK_FILE_NAME

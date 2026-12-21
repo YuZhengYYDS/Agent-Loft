@@ -118,7 +118,7 @@ export const InboxParams = lazyZodSchema(() =>
     limit: OptionalFiniteNumber,
     // Filter inbox by handle to agree with check --all.
     terminal: OptionalString,
-    // Only this Run's mail; a paired Orca's inbox is always narrowed to its Run.
+    // Only this Run's mail; a paired Agent Loft's inbox is always narrowed to its Run.
     run: OptionalString
   })
 )
@@ -162,7 +162,7 @@ export const DispatchParams = lazyZodSchema(() =>
   })
 )
 
-/** An Orca agent session id; the answer is its conversation's Orca session ID. */
+/** An Agent Loft agent session id; the answer is its conversation's Agent Loft session ID. */
 export const SessionAddressParams = lazyZodSchema(() =>
   z.object({
     sessionId: requiredString('Missing sessionId')
