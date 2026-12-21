@@ -232,3 +232,7 @@ export const LOFT_LINUX_MANAGED_POLICY_PATH = '/etc/agent-loft/managed-policy.js
 export const LOFT_JOURNAL_SESSION_MARKER = '#loft-journal:'
 export const LOFT_PASTE_FILE_PREFIX = 'loft-paste-'
 export const LOFT_SSH_TRANSCRIPT_PATH_PREFIX = 'loft-ssh-transcript:'
+
+export const LOFT_CONTEXT_BLOCK_NAME = 'loft'
+export const LOFT_CLINE_RULE_FILE = 'agent-loft.md'
+export const LOFT_CURSOR_RULE_PREFIX = 'agent-loft-standing-instructions'

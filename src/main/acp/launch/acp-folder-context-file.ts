@@ -12,6 +12,11 @@ import {
   writeFile
 } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
+import {
+  LEGACY_CONTEXT_BLOCK_NAME,
+  LEGACY_CONTEXT_FILE_HEADER_PREFIX
+} from '../../../shared/legacy/orca-persisted-names'
+import { LOFT_CONTEXT_BLOCK_NAME } from '../../../shared/loft-persisted-names'
 import { isHardLinkUnsupported } from '../../filesystem/hard-link-unsupported-error'
 import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 import { errnoCodeOrUnknown } from '../../../shared/errors/errno-code'
@@ -20,13 +25,22 @@ import { realFolderUnderRoot } from '../../filesystem/real-folder-under-root'
 const header = (agentName: string) =>
   `<!-- Agent Loft writes this file for ${agentName} chats in this folder; edits are replaced. -->`
 
-const BLOCK_START = '<!-- orca:begin -->'
-const BLOCK_END = '<!-- orca:end -->'
+// 1.7.x marked the files it wrote whole with the old product name; they are still ours.
+const isOwnFile = (existing: string, agentName: string): boolean =>
+  existing.startsWith(header(agentName)) ||
+  existing.startsWith(
+    `${LEGACY_CONTEXT_FILE_HEADER_PREFIX}${agentName} chats in this folder; edits are replaced. -->`
+  )
+
+const BLOCK_START = `<!-- ${LOFT_CONTEXT_BLOCK_NAME}:begin -->`
+const BLOCK_END = `<!-- ${LOFT_CONTEXT_BLOCK_NAME}:end -->`
+// 1.7.x fenced its block with the old name; a file still holding one gets it replaced, not doubled.
+const BLOCK_NAMES = `(?:${LOFT_CONTEXT_BLOCK_NAME}|${LEGACY_CONTEXT_BLOCK_NAME})`
 
 /** Orca's own file is replaced whole; a file the user wrote keeps their text and gets Orca's block. */
 function withLoftText(existing: string | null, rawText: string, agentName: string): string {
-  const text = rawText.replace(/<!--\s*orca:(begin|end)\s*-->/g, '')
-  if (existing === null || existing.startsWith(header(agentName))) {
+  const text = rawText.replace(new RegExp(`<!--\\s*${BLOCK_NAMES}:(begin|end)\\s*-->`, 'g'), '')
+  if (existing === null || isOwnFile(existing, agentName)) {
     return `${header(agentName)}\n\n${text}\n`
   }
   const block = `${BLOCK_START}\n${text}\n${BLOCK_END}`
@@ -40,7 +54,9 @@ function withLoftText(existing: string | null, rawText: string, agentName: strin
 function loftBlockRange(existing: string): { start: number; end: number } | null {
   // Only markers alone on their lines count, so text that quotes them is left alone; the last
   // pair wins, so a stray one the user wrote earlier cannot swallow their text.
-  const marks = [...existing.matchAll(/^<!-- orca:(begin|end) -->\r?$/gm)]
+  const marks = [
+    ...existing.matchAll(new RegExp(`^<!-- ${BLOCK_NAMES}:(begin|end) -->\\r?$`, 'gm'))
+  ]
   // Take the last begin that is followed by an end with no other begin between them.
   const start = marks.findLast((mark, i) => mark[1] === 'begin' && marks[i + 1]?.[1] === 'end')
   const end = start && marks[marks.indexOf(start) + 1]
@@ -104,7 +120,7 @@ export async function removeFolderContextFile(
  *  line break after it and the one blank line Orca put before it, so the user's bytes stay; with no
  *  block there is nothing to do (undefined). */
 function withoutLoftText(existing: string, agentName: string): string | null | undefined {
-  if (existing.startsWith(header(agentName))) {
+  if (isOwnFile(existing, agentName)) {
     return null
   }
   const range = loftBlockRange(existing)
