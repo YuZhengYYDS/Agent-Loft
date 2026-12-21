@@ -150,18 +150,15 @@ export function runWindowsSigningPreflight({
       }
     }
     if (shipsLoftdTemplate) {
-      const hasNew = existsSync(
+      const hasScript = existsSync(
         fromPosix(
           workspaceDir,
           'config/scripts/loftd-distribution/template/packaged-loftd-template.cjs'
         )
       )
-      const hasLegacy = existsSync(
-        fromPosix(workspaceDir, 'config/scripts/packaged-loftd-template.cjs')
-      )
-      if (!hasNew && !hasLegacy) {
+      if (!hasScript) {
         errors.push(
-          'Missing packaged-loftd-template.cjs reseal script while ships_orcad_template=true'
+          'Missing packaged-loftd-template.cjs reseal script while ships_loftd_template=true'
         )
       }
     }
@@ -300,7 +297,9 @@ if (isCliInvocation) {
   }
   const workspaceDir = resolve(getArg('--workspace') ?? process.cwd())
   const cacheDir = getArg('--cache-dir') ? resolve(getArg('--cache-dir')) : undefined
-  const shipsLoftdTemplate = getArg('--ships-loftd-template') === 'true'
+  // A caller still passing the 1.7.x flag keeps the template check on.
+  const shipsLoftdTemplate =
+    (getArg('--ships-loftd-template') ?? getArg('--ships-orcad-template')) === 'true'
   const archLayouts = resolveArchLayouts(getArg('--arches'))
 
   const result = runWindowsSigningPreflight({

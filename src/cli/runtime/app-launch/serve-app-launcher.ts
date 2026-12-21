@@ -1,3 +1,4 @@
+import { LEGACY_ARTIFACT_CACHE_DIR } from '../../../shared/legacy/orca-persisted-names'
 import { delimiter, dirname, isAbsolute, join, relative } from 'node:path'
 import { RuntimeClientError } from '../connection/types'
 import { resolveLaunchUserDataPath } from '../profile/launch-user-data-path'
@@ -38,6 +39,7 @@ function isVersionScopedDir(dir: string, userData: string): boolean {
     inside === '' ||
     (!inside.startsWith('..') && !isAbsolute(inside)) ||
     dir.includes('loftd-artifacts') ||
+    dir.includes(LEGACY_ARTIFACT_CACHE_DIR) ||
     appImageEphemeralRootOf(dir) !== null
   )
 }

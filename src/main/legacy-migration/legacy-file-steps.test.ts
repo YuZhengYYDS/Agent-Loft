@@ -95,11 +95,14 @@ describe('1.8.0/profile-files', () => {
       'agent-loft-github-cache.db',
       'agent-loft-github-cache.db-wal',
       'agent-loft-muse-usage.json',
-      'loftd-artifacts',
       'loftd-migration-blobs',
+      'orcad-artifacts',
       'profiles'
     ])
-    expect(read(join(root, 'loftd-artifacts', 'linux-x64', 'slot-1', 'loftd.js'))).toBe('slot')
+    // A 1.7.x terminal daemon may run from this cache; the retention sweep retires it.
+    expect(read(join(root, LEGACY_ARTIFACT_CACHE_DIR, 'linux-x64', 'slot-1', 'loftd.js'))).toBe(
+      'slot'
+    )
     expect(read(join(root, 'loftd-migration-blobs', '.loftd-migration-staging', 'm1', 'b'))).toBe(
       'blob'
     )

@@ -1,6 +1,7 @@
 """Prepare extra Agent Loft resources on the disposable, pre-signing stage."""
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -317,15 +318,27 @@ def _stage_visuals(resources: Path, core: Path, manifest: dict) -> None:
         hashes[prefix + name] = _digest(template / _VISUALS / name)
 
 
+def _frozen_name(core: Path, name: str) -> str:
+    frozen = (core / "src/shared/legacy/orca-persisted-names.ts").read_text(encoding="utf-8")
+    match = re.search(rf"^export const {name} = '([^']+)'", frozen, re.M)
+    if not match:
+        raise ValueError(f"No frozen name for {name}")
+    return match.group(1)
+
+
 def prepare_loft_server_template(resources: Path, core: Path) -> None:
     """Run on the desktop stage after excluding mobile files, before package.cjs."""
     resources, core = resources.resolve(), core.resolve()
     template = resources / "loftd-template"
-    # The pinned runtime ships the template under the upstream name.
-    pinned = resources / "orcad-template"
-    if pinned.is_dir() and not template.exists():
+    # The pinned runtime ships the template under the frozen upstream name; a re-run starts over from it.
+    old = _frozen_name(core, "LEGACY_SERVER_TEMPLATE_DIR")
+    pinned = resources / old
+    if pinned.is_dir():
+        if template.exists():
+            shutil.rmtree(template)
         pinned.rename(template)
-        (template / "orcad-template.json").rename(template / "loftd-template.json")
+    if (template / f"{old}.json").exists() and not (template / "loftd-template.json").exists():
+        (template / f"{old}.json").rename(template / "loftd-template.json")
     index = template / "loftd-template.json"
     manifest = json.loads(index.read_bytes())
     hashes = manifest["commonSha256"]

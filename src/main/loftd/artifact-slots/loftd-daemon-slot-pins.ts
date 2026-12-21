@@ -27,7 +27,7 @@ const DAEMON_PID_FILE = /^daemon-v\d+\.pid$/u
 /** Null when live-daemon slot ownership cannot be established. */
 export function liveDaemonLoftdSlots(
   userDataPath: string,
-  cacheRoot: string,
+  cacheRoots: string | readonly string[],
   isAlive: (pid: number) => boolean = isProcessAlive,
   judge: LoftdSlotPeerJudge = defaultLoftdSlotPeerJudge()
 ): string[] | null {
@@ -61,13 +61,23 @@ export function liveDaemonLoftdSlots(
       continue
     }
     for (const path of [record.entryPath, record.spawnerExecPath]) {
-      const slot = path ? slotContaining(cacheRoot, path) : null
+      const slot = path ? slotContainingAny([cacheRoots].flat(), path) : null
       if (slot) {
         slots.push(slot)
       }
     }
   }
   return slots
+}
+
+function slotContainingAny(cacheRoots: readonly string[], path: string): string | null {
+  for (const cacheRoot of cacheRoots) {
+    const slot = slotContaining(cacheRoot, path)
+    if (slot) {
+      return slot
+    }
+  }
+  return null
 }
 
 function slotContaining(cacheRoot: string, path: string): string | null {

@@ -786,3 +786,5 @@ export const LEGACY_CONTEXT_FILE_HEADER_PREFIX = '<!-- Orca writes this file for
 // --- Local bundle names (1.8.0) ---------------------------------------------------------------------
 /** Cache of materialized server slots in the profile folder (`<folder>/<name>/<target>/<slot>`). */
 export const LEGACY_ARTIFACT_CACHE_DIR = 'orcad-artifacts'
+/** Folder (and `<name>.json` manifest) of the bundled server template in the pinned upstream runtime. */
+export const LEGACY_SERVER_TEMPLATE_DIR = 'orcad-template'
