@@ -53,7 +53,7 @@ Every plugin frame on desktop is an Electron `<webview>`:
   shell (`api`, `host.call/has`, `on`, `shell`, `files`, `document.get/onDidChange/applyEdit`), so the two
   cannot diverge. The guest preload only hands that script a one-shot transport (deleted before plugin code
   runs; offered only to `text/html` top documents, so an SVG or XML page Agent Loft does not wrap never gets one)
-  that caps bytes and rate in the isolated world and relays the `{orca:1, kind, …}` envelopes with
+  that caps bytes and rate in the isolated world and relays the `{loft:1, kind, …}` envelopes with
   `ipcRenderer.sendToHost('agent-loft-plugin-frame', msg, userActivation)` / `ipcRenderer.on('agent-loft-plugin-frame')`;
   `userActivation` is read in the isolated world, so page script cannot forge it. Why not
   `contextBridge.exposeInMainWorld('loft', …)`: it drops `error.code`/`retryable` on rejected calls and

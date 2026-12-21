@@ -63,7 +63,7 @@ export function requireManagedLoftdTargetStore() {
 }
 
 export const WSL_HOST_SERVER_ACTION_MESSAGE =
-  'Agent Loft runs this server in a WSL distro for you. To stop it, remove the WSL host in Agent Loft; to remove the host without contacting its distro, run `orca environment forget --environment <name> --yes`.'
+  'Agent Loft runs this server in a WSL distro for you. To stop it, remove the WSL host in Agent Loft; to remove the host without contacting its distro, run `agent-loft environment forget --environment <name> --yes`.'
 
 export async function requireManagedLoftdEnvironment(
   userDataPath: string,
@@ -76,7 +76,7 @@ export async function requireManagedLoftdEnvironment(
     throw new Error(WSL_HOST_SERVER_ACTION_MESSAGE)
   }
   if (!deployment || environment.connectionDependency !== 'ssh-tunnel') {
-    throw new Error('This server is not managed through an orcad SSH deployment.')
+    throw new Error('This server is not managed through an SSH deployment.')
   }
   return { environment, deployment }
 }

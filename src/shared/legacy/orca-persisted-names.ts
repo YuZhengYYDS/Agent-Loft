@@ -884,3 +884,13 @@ export const LEGACY_LINUX_CLI_SHIM_DIR = 'linux-orca-cli-shim'
 export const LEGACY_BROWSER_EXTENSION_CONTENT_SCRIPT_FILE = 'orca-content-script-api.js'
 /** A classic worker's own script, moved aside by a 1.7.x build's wrapper. */
 export const LEGACY_BROWSER_EXTENSION_ORIGINAL_WORKER_FILE = 'orca-original-worker.js'
+
+/** First bytes of the classic worker wrapper a 1.7.x build wrote over an extension's declared worker. */
+export const LEGACY_BROWSER_EXTENSION_WORKER_WRAPPER_HEADER = '// Written by Orca:'
+
+/** Scheme of the pasted-text token a 1.7.x build saved in chat drafts. */
+export const LEGACY_PASTED_TEXT_SCHEME = 'orca-paste'
+/** Marker a 1.7.x build saved in Slack mention links and transcripts. */
+export const LEGACY_SLACK_MENTION_HREF = 'orca-mention:'
+/** Owner name a 1.7.x build put in its `# <owner>: ...` comments in Codex config.toml. */
+export const LEGACY_CODEX_CONFIG_MARKER_OWNER = 'orca'

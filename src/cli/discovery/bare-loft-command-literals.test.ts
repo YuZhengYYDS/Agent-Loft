@@ -11,13 +11,6 @@ const SKIPPED = /\.test\.|__tests__|fixture|\/evals?\/|-eval\/|^cli\/(specs|disc
 
 /** File → [uses, why]. Uses must match exactly, so a new one in a listed file still fails. */
 const KEPT: Record<string, [number, string]> = {
-  'shared/remote-runtime/loftd-lifecycle/loftd-stale-lock-reclaim.ts': [
-    1,
-    'names the server process on SSH hosts'
-  ],
-  'main/loftd/serve-startup/loftd-local-serve-selection.ts': [1, 'log prefix'],
-  'main/loftd/instance-lock/loftd-lock-clone-machine.ts': [1, 'SSH servers run `orca serve`'],
-  'main/managed-server/lifecycle/loftd-managed-runtime-context.ts': [1, 'WSL hosts (Windows only)'],
   'shared/legacy/orca-persisted-names.ts': [1, 'frozen HKDF info string; must not change'],
   'main/bots/bot-look-around-policy.ts': [1, 'matches parsed command names']
 }

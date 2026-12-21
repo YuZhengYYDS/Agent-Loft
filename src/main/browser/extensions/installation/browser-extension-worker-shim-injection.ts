@@ -6,6 +6,7 @@ import {
   BROWSER_EXTENSION_ORIGINAL_WORKER_FILE,
   BROWSER_EXTENSION_WORKER_SHIM_FILE
 } from '../../../../shared/browser/extensions/browser-extension-worker-api'
+import { LEGACY_BROWSER_EXTENSION_WORKER_WRAPPER_HEADER } from '../../../../shared/legacy/orca-persisted-names'
 import { referencesParentDirectory } from './browser-extension-manifest'
 
 type Manifest = Record<string, unknown>
@@ -133,7 +134,9 @@ export function buildBrowserExtensionWorkerShimInjection(
 
 /** Whether a worker file is Agent Loft's classic wrapper rather than the extension's own script. */
 export function isBrowserExtensionWorkerWrapper(source: Buffer): boolean {
-  return source.subarray(0, WRAPPER_HEADER.length).toString('latin1') === WRAPPER_HEADER
+  return [WRAPPER_HEADER, LEGACY_BROWSER_EXTENSION_WORKER_WRAPPER_HEADER].some(
+    (header) => source.subarray(0, header.length).toString('latin1') === header
+  )
 }
 
 /**

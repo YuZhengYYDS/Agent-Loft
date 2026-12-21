@@ -5,7 +5,10 @@ import {
   parseTomlSingleLineStringValue,
   updateTomlLineScanState
 } from './config-toml-line-scan'
-import { LEGACY_CODEX_SHARED_SQLITE_HOME_MARKER } from '../../../../shared/legacy/orca-persisted-names'
+import {
+  LEGACY_CODEX_CONFIG_MARKER_OWNER,
+  LEGACY_CODEX_SHARED_SQLITE_HOME_MARKER
+} from '../../../../shared/legacy/orca-persisted-names'
 
 // An account home's databases live with the shared history store; the line is Agent Loft's, per home.
 export const CODEX_SHARED_SQLITE_HOME_MARKER = '# agent-loft: Codex history shared across accounts'
@@ -34,11 +37,15 @@ export function stripCodexSharedSqliteHome(config: string): string {
   return kept.join('\n')
 }
 
+const SQLITE_HOME_LINE = new RegExp(
+  `^sqlite_home = (".*") # (?:agent-loft|${LEGACY_CODEX_CONFIG_MARKER_OWNER}): `
+)
+
 /** The store path in Agent Loft's own line, or null when the config has none. */
 export function readCodexSharedSqliteHome(config: string): string | null {
   const line = findTopLevelSqliteHomeLine(config)
   if (line) {
-    const match = /^sqlite_home = (".*") # (?:agent-loft|orca): /.exec(line.trimEnd())
+    const match = SQLITE_HOME_LINE.exec(line.trimEnd())
     if (match && endsWithSqliteHomeMarker(line)) {
       try {
         const value: unknown = JSON.parse(match[1])

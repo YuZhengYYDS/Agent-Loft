@@ -51,6 +51,12 @@ function writeExtension(directory: string, manifest: Record<string, unknown>): v
 const readJson = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'))
 
 /** The scripts a classic worker file loads when Chromium runs it as the worker at `pathname`. */
+// Verbatim from the v1.7.1 tag's wrapperSource.
+const V171_WRAPPER =
+  "// Written by Orca: its chrome.* additions, then this extension's own worker.\n" +
+  'if (!/\\/orca-background\\.js$/.test(location.pathname)) importScripts("/orca-extension-api.js");\n' +
+  'importScripts("/orca-original-worker.js");\n'
+
 function importedScripts(path: string, pathname: string): string[] {
   const loaded: string[] = []
   runInNewContext(readFileSync(path, 'utf8'), {
@@ -167,11 +173,7 @@ describe('extension load directories', () => {
       writeFileSync(join(directory, 'orca-content-script-api.js'), '/* old content */')
     }
     writeFileSync(join(classic, 'orca-original-worker.js'), WORKER)
-    writeFileSync(
-      join(classic, 'bg.js'),
-      "// Written by Agent Loft: its chrome.* additions, then this extension's own worker.\n" +
-        'importScripts("/orca-extension-api.js");\nimportScripts("/orca-original-worker.js");\n'
-    )
+    writeFileSync(join(classic, 'bg.js'), V171_WRAPPER)
     writeFileSync(join(module, 'bg.js'), `import "/orca-extension-api.js";${WORKER}`)
 
     for (const directory of [classic, module]) {
@@ -195,6 +197,51 @@ describe('extension load directories', () => {
     expect(readFileSync(join(module, 'bg.js'), 'utf8')).toBe(
       `import "/agent-loft-extension-api.js";${WORKER}`
     )
+  })
+
+  it('repairs a folder an earlier 1.8.0 build damaged by moving the 1.7.1 wrapper over the original', async () => {
+    const directory = join(mocks.userData, 'browser-extensions', 'store-damaged', '1.0')
+    const manifest = {
+      manifest_version: 3,
+      name: 'Old',
+      version: '1.0',
+      key: STORE_KEY,
+      background: { service_worker: 'bg.js' }
+    }
+    mkdirSync(directory, { recursive: true })
+    writeFileSync(join(directory, 'orca-original-manifest.json'), JSON.stringify(manifest))
+    writeFileSync(join(directory, 'manifest.json'), JSON.stringify(manifest))
+    writeFileSync(join(directory, 'orca-original-worker.js'), WORKER)
+    writeFileSync(join(directory, 'agent-loft-original-worker.js'), V171_WRAPPER)
+    writeFileSync(
+      join(directory, 'bg.js'),
+      "// Written by Agent Loft: its chrome.* additions, then this extension's own worker.\n" +
+        'importScripts("/agent-loft-extension-api.js");\nimportScripts("/agent-loft-original-worker.js");\n'
+    )
+
+    await prepareBrowserExtensionDirectory({ source: 'webstore', path: directory })
+    expect(readFileSync(join(directory, 'agent-loft-original-worker.js'), 'utf8')).toBe(WORKER)
+    expect(existsSync(join(directory, 'orca-original-worker.js'))).toBe(false)
+  })
+
+  it('says so when the extension worker was overwritten and cannot be found', async () => {
+    const directory = join(mocks.userData, 'browser-extensions', 'store-lost', '1.0')
+    const manifest = {
+      manifest_version: 3,
+      name: 'Old',
+      version: '1.0',
+      key: STORE_KEY,
+      background: { service_worker: 'bg.js' }
+    }
+    mkdirSync(directory, { recursive: true })
+    writeFileSync(join(directory, 'orca-original-manifest.json'), JSON.stringify(manifest))
+    writeFileSync(join(directory, 'manifest.json'), JSON.stringify(manifest))
+    writeFileSync(join(directory, 'agent-loft-original-worker.js'), V171_WRAPPER)
+    writeFileSync(join(directory, 'bg.js'), V171_WRAPPER)
+
+    await expect(
+      prepareBrowserExtensionDirectory({ source: 'webstore', path: directory })
+    ).rejects.toThrow('reinstall the extension')
   })
 
   it('loads an unpacked folder from a stable Agent Loft copy and never touches the folder', async () => {

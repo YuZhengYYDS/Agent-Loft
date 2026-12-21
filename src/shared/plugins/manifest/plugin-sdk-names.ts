@@ -45,6 +45,14 @@ export function usesOldPluginEnvelope(data: unknown): boolean {
   )
 }
 
+/** The reply an old frame can read: the same message under its own envelope key. */
+export function inOldPluginEnvelope<T extends { loft: number }>(
+  message: T
+): Record<string, unknown> {
+  const { loft, ...rest } = message
+  return { [LEGACY_PLUGIN_SDK_NAME]: loft, ...rest }
+}
+
 export const isPluginModuleSpecifier = (specifier: string): boolean =>
   specifier === PLUGIN_MODULE || specifier.startsWith(`${PLUGIN_MODULE}/`)
 

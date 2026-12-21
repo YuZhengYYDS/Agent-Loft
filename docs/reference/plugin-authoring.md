@@ -50,7 +50,7 @@ asked to approve:
 - `declarative`: commands that run Agent Loft actions, shortcuts, VM recipes. Reviewed before they
   are enabled.
 - `sandboxed-ui`: panels and custom editors, in a sandboxed frame that talks to Agent Loft only
-  through `window.loft` (see [Frames](#frames-windoworca)) and can call only the host methods
+  through `window.loft` (see [Frames](#frames-windowloft)) and can call only the host methods
   whose surfaces list `panel` or `editor`.
   Agent Loft's colors reach frame CSS as `--loft-background`, `--loft-foreground`, `--loft-primary`
   and the rest of its [frame variables](plugin-theme-tokens.md#frame-css-variables), so they never

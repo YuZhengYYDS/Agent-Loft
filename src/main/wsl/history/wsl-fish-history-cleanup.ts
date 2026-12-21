@@ -1,5 +1,6 @@
 import { runWslProcess } from '../execution/wsl-runner'
 import {
+  fishHistorySessionCounterpart,
   fishHistorySessionName,
   isSafeFishHistorySession,
   legacyFishHistorySessionName
@@ -17,7 +18,7 @@ function fishCleanupScript(session: string): string {
   return [
     'set -l data_home $XDG_DATA_HOME',
     'string match -qr "^/" -- $data_home; or set data_home "$HOME/.local/share"',
-    `command rm -f -- "$data_home/fish/${session}_history"`
+    `command rm -f -- "$data_home/fish/${session}_history" "$data_home/fish/${fishHistorySessionCounterpart(session)}_history"`
   ].join('; ')
 }
 
@@ -84,13 +85,20 @@ export async function flushWslFishHistoryCleanups(): Promise<void> {
   }
 }
 
-/** Mirrors the host-side adoption inside the distro; mv -n never overwrites a history that already exists. */
+/** Mirrors the host-side adoption inside the distro; an existing new file only ever gains the old entries. */
 export function wslFishHistoryAdoptionScript(worktreeHash: string): string {
   const legacy = `${legacyFishHistorySessionName(worktreeHash)}_history`
   const current = `${fishHistorySessionName(worktreeHash)}_history`
   return [
     'case "$XDG_DATA_HOME" in /*) ;; *) XDG_DATA_HOME="$HOME/.local/share" ;; esac',
-    `if [ -f "$XDG_DATA_HOME/fish/${legacy}" ] && [ ! -e "$XDG_DATA_HOME/fish/${current}" ]; then mv -n -- "$XDG_DATA_HOME/fish/${legacy}" "$XDG_DATA_HOME/fish/${current}"; fi`
+    `old="$XDG_DATA_HOME/fish/${legacy}"; new="$XDG_DATA_HOME/fish/${current}"`,
+    'if [ -f "$old" ]; then',
+    '  if [ ! -e "$new" ]; then mv -n -- "$old" "$new"',
+    '  else',
+    '    if [ -s "$new" ] && [ -n "$(tail -c1 "$new")" ]; then echo >> "$new"; fi',
+    '    cat -- "$old" >> "$new" && rm -f -- "$old"',
+    '  fi',
+    'fi'
   ].join('\n')
 }
 

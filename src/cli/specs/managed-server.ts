@@ -59,9 +59,9 @@ export const MANAGED_SERVER_COMMAND_SPECS: CommandSpec[] = [
     usage: 'agent-loft environment stop --environment <selector> --yes [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'environment', 'yes'],
     notes: [
-      'Stops orcad on the SSH host and, once the host proves it exited, removes the server from this machine and disconnects the host. Its terminals end. Connecting the host again sets up a new server. Requires --yes.',
-      'If the host cannot prove orcad exited, the server stays linked and the refusal says why; nothing is removed on a guess. For a host that is gone for good, use `agent-loft environment forget`.',
-      'If this server is the default host for new projects, choose another one first. `agent-loft environment cancel-stop` withdraws a stop orcad has not acted on yet.',
+      'Stops the Agent Loft server on the SSH host and, once the host proves it exited, removes the server from this machine and disconnects the host. Its terminals end. Connecting the host again sets up a new server. Requires --yes.',
+      'If the host cannot prove the server exited, the server stays linked and the refusal says why; nothing is removed on a guess. For a host that is gone for good, use `agent-loft environment forget`.',
+      'If this server is the default host for new projects, choose another one first. `agent-loft environment cancel-stop` withdraws a stop the server has not acted on yet.',
       SELECTOR_NOTE,
       DESKTOP_NOTE
     ],
@@ -76,7 +76,7 @@ export const MANAGED_SERVER_COMMAND_SPECS: CommandSpec[] = [
     notes: [
       'Removes the server from this machine without contacting its host, so the SSH host can then be removed. Use it when the host was deleted or can never be reached again. Requires --yes.',
       'For a WSL host, removes the host from this machine without contacting its distro, for example when Agent Loft can no longer reach its server there.',
-      'Nothing on the host is stopped: if it comes back, orcad may still be running there.',
+      'Nothing on the host is stopped: if it comes back, the server may still be running there.',
       'The SSH host is left disconnected, since no Agent Loft server serves it any more. Connecting it again (Connect in Agent Loft) sets its server up again, relinking one still running there.',
       SELECTOR_NOTE,
       DESKTOP_NOTE
@@ -85,7 +85,7 @@ export const MANAGED_SERVER_COMMAND_SPECS: CommandSpec[] = [
   },
   {
     path: ['environment', 'cancel-stop'],
-    summary: 'Withdraw a managed Agent Loft server stop that orcad has not acted on yet',
+    summary: 'Withdraw a managed Agent Loft server stop that the server has not acted on yet',
     usage: 'agent-loft environment cancel-stop --environment <selector> [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'environment'],
     notes: [SELECTOR_NOTE, DESKTOP_NOTE]

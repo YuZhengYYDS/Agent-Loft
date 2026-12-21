@@ -17,9 +17,9 @@ declare module 'agent-loft' {
   /** Catalog tags are JSX-only: write `<Stack>`, never call `Stack()`. */
   export type LoftComponent<P> = (props: P) => LoftNode
   /** Read with `read()`; reading while rendering re-renders when it changes. */
-  export type ReadonlyAtom<T> = { readonly __orcaAtom: T }
+  export type ReadonlyAtom<T> = { readonly __loftAtom: T }
   /** Changed with `set()` or `update()`. */
-  export type Atom<T> = ReadonlyAtom<T> & { readonly __orcaWritable: true }
+  export type Atom<T> = ReadonlyAtom<T> & { readonly __loftWritable: true }
   export type Disposable = { dispose(): void }
   export type Theme = { colorScheme: 'light' | 'dark' }
   export type JsonValue =

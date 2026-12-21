@@ -138,7 +138,8 @@ async function adoptLegacyMovedWorker(
   injection: Extract<BrowserExtensionWorkerShimInjection, { type: 'classic' }>
 ): Promise<void> {
   const moved = requireInside(directory, injection.movedWorkerPath)
-  if (await stat(moved).catch(() => null)) {
+  const movedSource = await readFile(moved).catch(() => null)
+  if (movedSource && !isBrowserExtensionWorkerWrapper(movedSource)) {
     return
   }
   const legacy = requireInside(
@@ -146,10 +147,14 @@ async function adoptLegacyMovedWorker(
     posix.join(posix.dirname(injection.workerPath), BROWSER_EXTENSION_LEGACY_ORIGINAL_WORKER_FILE)
   )
   const legacySource = await readFile(legacy).catch(() => null)
-  if (legacySource) {
+  if (legacySource && !isBrowserExtensionWorkerWrapper(legacySource)) {
     await writeAtomically(moved, legacySource)
     await rm(legacy, { force: true }).catch(() => undefined)
+    return
   }
+  throw new Error(
+    `The extension's own background worker (${injection.movedWorkerPath}) was overwritten and cannot be recovered; reinstall the extension.`
+  )
 }
 
 /** Deletes the shim files a 1.7.x build wrote once their replacements are in place. */

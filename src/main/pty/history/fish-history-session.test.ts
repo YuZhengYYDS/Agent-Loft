@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   adoptLegacyFishHistoryFile,
+  deleteFishHistoryFile,
   fishHistorySessionName,
   isSafeFishHistorySession,
   sweepOrphanedFishHistoryFiles
@@ -20,7 +21,7 @@ describe('fish history sessions', () => {
     expect(isSafeFishHistorySession('other_abc123')).toBe(false)
   })
 
-  it('moves a 1.7.x history file under the new name once, keeping its lines', () => {
+  it('moves a 1.7.x history file under the new name, and appends later entries of a surviving 1.7.x pane', () => {
     const dir = mkdtempSync(join(tmpdir(), 'loft-fish-'))
     writeFileSync(join(dir, 'orca_abc123_history'), '- cmd: ls\n')
     adoptLegacyFishHistoryFile(HASH, dir)
@@ -28,7 +29,17 @@ describe('fish history sessions', () => {
     expect(readFileSync(join(dir, 'loft_abc123_history'), 'utf8')).toBe('- cmd: ls\n')
     writeFileSync(join(dir, 'orca_abc123_history'), '- cmd: other\n')
     adoptLegacyFishHistoryFile(HASH, dir)
-    expect(readFileSync(join(dir, 'loft_abc123_history'), 'utf8')).toBe('- cmd: ls\n')
+    expect(readFileSync(join(dir, 'loft_abc123_history'), 'utf8')).toBe('- cmd: ls\n- cmd: other\n')
+    expect(readdirSync(dir)).toEqual(['loft_abc123_history'])
+  })
+
+  it('deletes the history under both names', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'loft-fish-'))
+    for (const name of ['orca_abc123_history', 'loft_abc123_history', 'loft_other_history']) {
+      writeFileSync(join(dir, name), '')
+    }
+    expect(deleteFishHistoryFile('loft_abc123', [dir])).toBe(true)
+    expect(readdirSync(dir)).toEqual(['loft_other_history'])
   })
 
   it('sweeps orphaned history of either name and keeps live ones', async () => {

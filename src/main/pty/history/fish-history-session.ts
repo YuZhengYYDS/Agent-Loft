@@ -1,4 +1,4 @@
-import { existsSync, lstatSync, renameSync, rmSync } from 'node:fs'
+import { appendFileSync, existsSync, lstatSync, readFileSync, renameSync, rmSync } from 'node:fs'
 import { readdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { isAbsolute, join } from 'node:path'
@@ -8,9 +8,10 @@ import { LEGACY_FISH_HISTORY_SESSION_PREFIX } from '../../../shared/legacy/orca-
 // Redirecting XDG_DATA_HOME would also move every other tool’s data.
 const SESSION_PREFIX = 'loft_'
 const RELAY_SESSION_PREFIX = 'loft_relay_'
-const SAFE_SESSION_NAME = /^(?:loft|orca)_(?:relay_)?[0-9a-f]{1,64}$/
+const LEGACY_PREFIX_NAME = LEGACY_FISH_HISTORY_SESSION_PREFIX.slice(0, -1)
+const SAFE_SESSION_NAME = new RegExp(`^(?:loft|${LEGACY_PREFIX_NAME})_(?:relay_)?[0-9a-f]{1,64}$`)
 /** Exclude relay names: desktop live-workspace sets do not describe remote clients’ history. */
-const LOFT_HISTORY_FILE = /^(?:loft|orca)_([0-9a-f]{1,64})_history$/
+const LOFT_HISTORY_FILE = new RegExp(`^(?:loft|${LEGACY_PREFIX_NAME})_([0-9a-f]{1,64})_history$`)
 
 export function isSafeFishHistorySession(session: unknown): session is string {
   return typeof session === 'string' && SAFE_SESSION_NAME.test(session)
@@ -32,17 +33,35 @@ export function legacyFishHistorySessionName(worktreeHash: string): string {
   return `${LEGACY_FISH_HISTORY_SESSION_PREFIX}${worktreeHash}`
 }
 
-/** Keeps a worktree's fish history when its session name changes from the 1.7.x one. */
+/** Folds a 1.7.x history file into the new one; a surviving 1.7.x pane can recreate it, so every launch checks. */
 export function adoptLegacyFishHistoryFile(worktreeHash: string, dir: string): void {
   const legacy = join(dir, `${legacyFishHistorySessionName(worktreeHash)}_history`)
   const current = join(dir, `${fishHistorySessionName(worktreeHash)}_history`)
   try {
-    if (existsSync(legacy) && !existsSync(current) && lstatSync(legacy).isFile()) {
-      renameSync(legacy, current)
+    if (!existsSync(legacy) || !lstatSync(legacy).isFile()) {
+      return
     }
+    if (!existsSync(current)) {
+      renameSync(legacy, current)
+      return
+    }
+    const entries = readFileSync(legacy, 'utf8')
+    const tail = readFileSync(current, 'utf8').slice(-1)
+    appendFileSync(current, `${tail === '\n' || tail === '' ? '' : '\n'}${entries}`)
+    rmSync(legacy)
   } catch {
-    // The old file stays; a fresh history starts under the new name.
+    // The old file stays; fresh history starts under the new name.
   }
+}
+
+/** The same worktree's session under the other build's prefix, so removal cleans both. */
+export function fishHistorySessionCounterpart(session: string): string | null {
+  if (!isSafeFishHistorySession(session)) {
+    return null
+  }
+  return session.startsWith('loft_')
+    ? `${LEGACY_FISH_HISTORY_SESSION_PREFIX}${session.slice('loft_'.length)}`
+    : `loft_${session.slice(LEGACY_FISH_HISTORY_SESSION_PREFIX.length)}`
 }
 
 /** Relay-owned counterpart, namespaced out of the desktop sweep's reach. */
@@ -77,7 +96,11 @@ export function deleteFishHistoryFile(session: string, dirs: Iterable<string>): 
   }
   let removed = false
   for (const dir of new Set(dirs)) {
-    removed = removeHistoryFile(join(dir, `${session}_history`)) || removed
+    for (const name of [session, fishHistorySessionCounterpart(session)]) {
+      if (name) {
+        removed = removeHistoryFile(join(dir, `${name}_history`)) || removed
+      }
+    }
   }
   return removed
 }

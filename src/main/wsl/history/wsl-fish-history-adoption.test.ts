@@ -16,7 +16,7 @@ function runInGuest(home: string, xdg: string | undefined): void {
 }
 
 describe('WSL fish history adoption', () => {
-  it('moves a 1.7.x history file to the new name and never overwrites an existing one', () => {
+  it('moves a 1.7.x history file to the new name and only appends to an existing one', () => {
     const home = mkdtempSync(join(tmpdir(), 'loft-wsl-fish-'))
     const fishDir = join(home, '.local', 'share', 'fish')
     mkdirSync(fishDir, { recursive: true })
@@ -27,8 +27,10 @@ describe('WSL fish history adoption', () => {
 
     writeFileSync(join(fishDir, 'orca_abc123_history'), '- cmd: other\n')
     runInGuest(home, undefined)
-    expect(readFileSync(join(fishDir, 'loft_abc123_history'), 'utf8')).toBe('- cmd: ls\n')
-    expect(readdirSync(fishDir).sort()).toEqual(['loft_abc123_history', 'orca_abc123_history'])
+    expect(readFileSync(join(fishDir, 'loft_abc123_history'), 'utf8')).toBe(
+      '- cmd: ls\n- cmd: other\n'
+    )
+    expect(readdirSync(fishDir)).toEqual(['loft_abc123_history'])
   })
 
   it('honours an absolute XDG_DATA_HOME', () => {
