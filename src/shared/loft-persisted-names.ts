@@ -41,7 +41,8 @@ export const PROFILE_FILE_NAMES = {
   loftdMigrationBlobs: 'loftd-migration-blobs',
   loftdMigrationCutovers: 'loftd-migration-cutovers',
   wslMoveCutovers: 'loftd-migration-cutovers-wsl',
-  wslMoveOwedAborts: 'loftd-migration-wsl-owed-aborts'
+  wslMoveOwedAborts: 'loftd-migration-wsl-owed-aborts',
+  loftdArtifacts: 'loftd-artifacts'
 } as const
 
 /** Inside `PROFILE_FILE_NAMES.loftdMigrationBlobs`: blobs received for a move not yet installed. */

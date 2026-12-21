@@ -63,7 +63,7 @@ export async function pruneLoftdArtifactCache(
         await rm(path, { recursive: true, force: true })
         removed.push(path)
       } catch (error) {
-        console.warn(`[orcad-artifacts] could not evict ${path}:`, error)
+        console.warn(`[loftd-artifacts] could not evict ${path}:`, error)
       }
     }
   }
@@ -74,7 +74,7 @@ export function pruneDesktopLoftdArtifactCache(
   userDataPath: string,
   alsoInUse: readonly string[] = []
 ): Promise<string[]> {
-  const cacheRoot = join(userDataPath, 'orcad-artifacts')
+  const cacheRoot = join(userDataPath, 'loftd-artifacts')
   const judge = defaultLoftdSlotPeerJudge()
   const daemonSlots = liveDaemonLoftdSlots(userDataPath, cacheRoot, isProcessAlive, judge)
   if (!daemonSlots) {

@@ -18,7 +18,7 @@ class VisualResourcesTest(unittest.TestCase):
         self.resources = root / "Contents/Resources"
         self.core = root / "core"
         self.source = self.core / "resources/native-chat-visuals"
-        self.template = self.resources / "orcad-template"
+        self.template = self.resources / "loftd-template"
         self.files = {
             ".claude-plugin/plugin.json": b'{"name":"agent-loft-native-chat"}',
             "skills/agent-loft-chat-visuals/SKILL.md":

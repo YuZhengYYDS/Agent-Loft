@@ -51,8 +51,8 @@ import { verifyNativeBinaryFormat } from '../../native-build/native-binary-forma
 import glibcVerification from '../../native-build/linux/verify-linux-glibc-floor.cjs'
 
 const root = resolve(import.meta.dirname, '../../../..')
-const outputDir = join(root, 'out', 'orcad-template')
-const buildDir = join(root, 'out', '.orcad-template-build')
+const outputDir = join(root, 'out', 'loftd-template')
+const buildDir = join(root, 'out', '.loftd-template-build')
 
 function copy(source, destination, executable = false) {
   mkdirSync(dirname(destination), { recursive: true })
@@ -192,7 +192,7 @@ function stageCompatTarget(compat, basePackageDir) {
   ])
   if (problems.length > 0) {
     process.stdout.write(
-      `[build-orcad-template] skipping compat target ${compat}: ${problems.join('; ')}\n`
+      `[build-loftd-template] skipping compat target ${compat}: ${problems.join('; ')}\n`
     )
     return null
   }
@@ -318,11 +318,11 @@ async function main() {
       } catch (error) {
         if (compatPrebuildsPresent) {
           throw new Error(
-            `[build-orcad-template] linux-x64-glibc standalone Bun slot failed glibc 2.17 floor despite compat prebuilds: ${error instanceof Error ? error.message : String(error)}`
+            `[build-loftd-template] linux-x64-glibc standalone Bun slot failed glibc 2.17 floor despite compat prebuilds: ${error instanceof Error ? error.message : String(error)}`
           )
         }
         process.stdout.write(
-          `[build-orcad-template] omitting linux-x64-glibc217 alias (base slot requires newer glibc): ${error instanceof Error ? error.message : String(error)}\n`
+          `[build-loftd-template] omitting linux-x64-glibc217 alias (base slot requires newer glibc): ${error instanceof Error ? error.message : String(error)}\n`
         )
       }
       if (meetsGlibc217) {
@@ -352,7 +352,7 @@ async function main() {
     writeFileSync(join(outputDir, marker.fileName), marker.text)
   }
   rmSync(buildDir, { recursive: true, force: true })
-  process.stdout.write(`[build-orcad-template] ok — ${Object.keys(targets).length} targets\n`)
+  process.stdout.write(`[build-loftd-template] ok — ${Object.keys(targets).length} targets\n`)
 }
 
 if (process.argv[1]?.endsWith('build-loftd-template.mjs')) {

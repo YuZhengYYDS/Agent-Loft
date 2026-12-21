@@ -41,7 +41,8 @@ import {
   LEGACY_WSL_HOST_WAKE_FILE,
   LEGACY_WSL_HOSTS_KEPT_FOR_PEERS_FILE,
   LEGACY_WSL_MOVE_CUTOVERS_DIR,
-  LEGACY_WSL_MOVE_OWED_ABORTS_DIR
+  LEGACY_WSL_MOVE_OWED_ABORTS_DIR,
+  LEGACY_ARTIFACT_CACHE_DIR
 } from '../../shared/legacy/orca-persisted-names'
 import { findLiveLegacyHolder, type LegacyHolderHooks } from './legacy-holders'
 import {
@@ -106,7 +107,8 @@ export const RENAMED_IN_1_8_0: readonly (readonly [string, ProfileFileName])[] =
   [LEGACY_LOFTD_MIGRATION_BLOBS_DIR, PROFILE_FILE_NAMES.loftdMigrationBlobs],
   [LEGACY_LOFTD_MIGRATION_CUTOVERS_DIR, PROFILE_FILE_NAMES.loftdMigrationCutovers],
   [LEGACY_WSL_MOVE_CUTOVERS_DIR, PROFILE_FILE_NAMES.wslMoveCutovers],
-  [LEGACY_WSL_MOVE_OWED_ABORTS_DIR, PROFILE_FILE_NAMES.wslMoveOwedAborts]
+  [LEGACY_WSL_MOVE_OWED_ABORTS_DIR, PROFILE_FILE_NAMES.wslMoveOwedAborts],
+  [LEGACY_ARTIFACT_CACHE_DIR, PROFILE_FILE_NAMES.loftdArtifacts]
 ]
 
 /** Moved inside a folder above once that folder has its new name. */

@@ -782,3 +782,7 @@ export const LEGACY_LINUX_MANAGED_POLICY_PATH = '/etc/orca/managed-policy.json'
 export const LEGACY_CONTEXT_BLOCK_NAME = 'orca'
 /** First words of the line that marks a whole instructions file as Agent Loft's (`<prefix><agent> chats in this folder; edits are replaced. -->`). */
 export const LEGACY_CONTEXT_FILE_HEADER_PREFIX = '<!-- Orca writes this file for '
+
+// --- Local bundle names (1.8.0) ---------------------------------------------------------------------
+/** Cache of materialized server slots in the profile folder (`<folder>/<name>/<target>/<slot>`). */
+export const LEGACY_ARTIFACT_CACHE_DIR = 'orcad-artifacts'

@@ -28,7 +28,7 @@ export async function prepareWindowsLoftdHost(options: {
     archivePath: () =>
       materializeNodeRuntimeArchive(
         options.serverTarget,
-        join(getAppEnvironment().getPath('userData'), 'orcad-artifacts'),
+        join(getAppEnvironment().getPath('userData'), 'loftd-artifacts'),
         { signal: options.signal }
       ),
     signal: options.signal

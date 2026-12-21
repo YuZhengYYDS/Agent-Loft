@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
+  LEGACY_ARTIFACT_CACHE_DIR,
   LEGACY_DAEMON_HELD_FENCE_TOKENS_FILE,
   LEGACY_DATA_FILE,
   LEGACY_DOT_DIR,
@@ -83,6 +84,7 @@ describe('1.8.0/profile-files', () => {
     )
     write(join(root, LEGACY_GITHUB_CACHE_DB_FILE), SQLITE)
     write(join(root, `${LEGACY_GITHUB_CACHE_DB_FILE}-wal`), 'wal')
+    write(join(root, LEGACY_ARTIFACT_CACHE_DIR, 'linux-x64', 'slot-1', 'loftd.js'), 'slot')
 
     runProfileSteps(root)
     const after = readdirSync(root).sort()
@@ -93,9 +95,11 @@ describe('1.8.0/profile-files', () => {
       'agent-loft-github-cache.db',
       'agent-loft-github-cache.db-wal',
       'agent-loft-muse-usage.json',
+      'loftd-artifacts',
       'loftd-migration-blobs',
       'profiles'
     ])
+    expect(read(join(root, 'loftd-artifacts', 'linux-x64', 'slot-1', 'loftd.js'))).toBe('slot')
     expect(read(join(root, 'loftd-migration-blobs', '.loftd-migration-staging', 'm1', 'b'))).toBe(
       'blob'
     )

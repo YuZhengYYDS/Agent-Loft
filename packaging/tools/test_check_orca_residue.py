@@ -114,14 +114,14 @@ class ClassifierTest(unittest.TestCase):
             self.assertNotEqual(bucket(text)[1].split(":")[0], "removed-compat", text)
 
     def test_native_helpers(self):
-        for name in ["orca-sidecar", "orca-terminal-host", "orca_history_swipe.node", "orcad-template"]:
+        for name in ["orca-sidecar", "orca-terminal-host", "orca_history_swipe.node"]:
             self.assertEqual(bucket(name, "filename"), ("intended", "kept-native:native-helper"), name)
 
     def test_old_native_file_names_in_the_bundle_are_must_fix(self):
         with tempfile.TemporaryDirectory() as tmp:
             app = Path(tmp) / "Agent Loft.app"
             for rel in ("Contents/MacOS/orca-provider-exec", "Contents/Resources/bin/orca-sidecar",
-                        "Contents/Resources/orca_history_swipe.node", "Contents/Resources/orcad-template/x",
+                        "Contents/Resources/orca_history_swipe.node",
                         "Contents/MacOS/agent-loft-provider-exec"):
                 (app / rel).parent.mkdir(parents=True, exist_ok=True)
                 (app / rel).write_bytes(b"\0")
@@ -131,7 +131,6 @@ class ClassifierTest(unittest.TestCase):
         self.assertEqual(found["Contents/MacOS/orca-provider-exec"], ("must-fix", "native-file-name"))
         self.assertEqual(found["Contents/Resources/bin/orca-sidecar"], ("must-fix", "native-file-name"))
         self.assertEqual(found["Contents/Resources/orca_history_swipe.node"], ("must-fix", "native-file-name"))
-        self.assertEqual(found["Contents/Resources/orcad-template"], ("intended", "kept-native:native-helper"))
         self.assertNotIn("Contents/MacOS/agent-loft-provider-exec", found)
 
     def test_mixed_text_is_not_hidden_by_allowlist(self):
@@ -192,7 +191,7 @@ class ClassifierTest(unittest.TestCase):
             "skill-doc",
         )
         self.assertEqual(
-            c.place_for("Contents/Resources/orcad-template/native-chat-visuals/skills/orca-chat-visuals/SKILL.md"),
+            c.place_for("Contents/Resources/loftd-template/native-chat-visuals/skills/orca-chat-visuals/SKILL.md"),
             "skill-doc",
         )
         self.assertEqual(
@@ -200,7 +199,7 @@ class ClassifierTest(unittest.TestCase):
             "skill-doc",
         )
         self.assertEqual(
-            c.place_for("Contents/Resources/orcad-template/native-chat-visuals/skills/agent-loft-chat-visuals/SKILL.md"),
+            c.place_for("Contents/Resources/loftd-template/native-chat-visuals/skills/agent-loft-chat-visuals/SKILL.md"),
             "skill-doc",
         )
         self.assertEqual(
@@ -375,7 +374,7 @@ class TriageRuleTest(unittest.TestCase):
             app = Path(tmp) / "Agent Loft.app"
             for base in (
                 app / "Contents/Resources/native-chat-visuals",
-                app / "Contents/Resources/orcad-template/native-chat-visuals",
+                app / "Contents/Resources/loftd-template/native-chat-visuals",
             ):
                 (base / ".claude-plugin").mkdir(parents=True)
                 (base / ".claude-plugin/plugin.json").write_text(
@@ -410,7 +409,7 @@ class TriageRuleTest(unittest.TestCase):
 
             for prefix in (
                 "Contents/Resources/native-chat-visuals",
-                "Contents/Resources/orcad-template/native-chat-visuals",
+                "Contents/Resources/loftd-template/native-chat-visuals",
             ):
                 self.assertIn(("skill-doc-text", f"{prefix}/.claude-plugin/plugin.json#description"), must_fix)
                 self.assertIn(("skill-doc-text", f"{prefix}/skills/orca-chat-visuals/SKILL.md:6"), must_fix)
@@ -622,8 +621,8 @@ class MinifiedJsLexerAndErrorClassifierTest(unittest.TestCase):
             (unpacked_dir / "unpacked.js").write_text('throw new S("Unpacked Orca failure");', encoding="utf-8")
             # Extra unpacked file not in header
             (unpacked_dir / "extra.js").write_text('throw Error("Extra unpacked Orca failure");', encoding="utf-8")
-            # Remote orcad-template server & worker files
-            tpl = res / "orcad-template"
+            # Remote loftd-template server & worker files
+            tpl = res / "loftd-template"
             (tpl / "out/cli").mkdir(parents=True)
             (tpl / "loftd-server.js").write_text('throw new j("Server Orca failure");', encoding="utf-8")
             (tpl / "out/cli/index.js").write_text('throw Error("Template CLI Orca failure");', encoding="utf-8")
@@ -634,8 +633,8 @@ class MinifiedJsLexerAndErrorClassifierTest(unittest.TestCase):
             self.assertIn(("app.asar/out/main/packed.js", "Packed Orca failure"), mf)
             self.assertIn(("app.asar/out/main/unpacked.js", "Unpacked Orca failure"), mf)
             self.assertIn(("app.asar.unpacked/out/main/extra.js", "Extra unpacked Orca failure"), mf)
-            self.assertIn(("Contents/Resources/orcad-template/loftd-server.js", "Server Orca failure"), mf)
-            self.assertIn(("Contents/Resources/orcad-template/out/cli/index.js", "Template CLI Orca failure"), mf)
+            self.assertIn(("Contents/Resources/loftd-template/loftd-server.js", "Server Orca failure"), mf)
+            self.assertIn(("Contents/Resources/loftd-template/out/cli/index.js", "Template CLI Orca failure"), mf)
 
 
 class AsarTest(unittest.TestCase):

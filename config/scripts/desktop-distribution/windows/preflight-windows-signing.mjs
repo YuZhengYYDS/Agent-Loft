@@ -157,11 +157,11 @@ export function runWindowsSigningPreflight({
         )
       )
       const hasLegacy = existsSync(
-        fromPosix(workspaceDir, 'config/scripts/packaged-orcad-template.cjs')
+        fromPosix(workspaceDir, 'config/scripts/packaged-loftd-template.cjs')
       )
       if (!hasNew && !hasLegacy) {
         errors.push(
-          'Missing packaged-orcad-template.cjs reseal script while ships_orcad_template=true'
+          'Missing packaged-loftd-template.cjs reseal script while ships_orcad_template=true'
         )
       }
     }
@@ -192,10 +192,10 @@ export function runWindowsSigningPreflight({
     }
 
     if (shipsLoftdTemplate) {
-      const templateDir = fromPosix(absUnpackedDir, 'resources/orcad-template')
+      const templateDir = fromPosix(absUnpackedDir, 'resources/loftd-template')
       if (!existsSync(templateDir)) {
         errors.push(
-          `[${arch}] Missing unpacked orcad-template directory: ${unpackedDir}/resources/orcad-template`
+          `[${arch}] Missing unpacked loftd-template directory: ${unpackedDir}/resources/loftd-template`
         )
       }
     }
@@ -300,7 +300,7 @@ if (isCliInvocation) {
   }
   const workspaceDir = resolve(getArg('--workspace') ?? process.cwd())
   const cacheDir = getArg('--cache-dir') ? resolve(getArg('--cache-dir')) : undefined
-  const shipsLoftdTemplate = getArg('--ships-orcad-template') === 'true'
+  const shipsLoftdTemplate = getArg('--ships-loftd-template') === 'true'
   const archLayouts = resolveArchLayouts(getArg('--arches'))
 
   const result = runWindowsSigningPreflight({

@@ -506,7 +506,7 @@ describe('windows-inner-signing-batch', () => {
     const x64Files = {
       'Orca.exe': makeSyntheticUnsignedPe('x64-loft'),
       'resources/ripgrep/win32-arm64/rg.exe': makeSyntheticUnsignedPe('x64-bundled-arm64-rg'),
-      'resources/orcad-template/targets/win32-arm64/bin/orca.exe': makeSyntheticUnsignedPe(
+      'resources/loftd-template/targets/win32-arm64/bin/orca.exe': makeSyntheticUnsignedPe(
         'x64-bundled-arm64-loftd-cli'
       ),
       'resources/node_modules/node-pty/build/Release/conpty_console_list.node':
@@ -521,7 +521,7 @@ describe('windows-inner-signing-batch', () => {
       [
         'Orca.exe',
         'resources\\ripgrep\\win32-arm64\\rg.exe',
-        'resources\\orcad-template\\targets\\win32-arm64\\bin\\orca.exe',
+        'resources\\loftd-template\\targets\\win32-arm64\\bin\\orca.exe',
         'resources\\node_modules\\node-pty\\build\\Release\\conpty_console_list.node'
       ].join('\n')
     )
@@ -544,7 +544,7 @@ describe('windows-inner-signing-batch', () => {
           outputDir,
           'x64',
           'resources',
-          'orcad-template',
+          'loftd-template',
           'targets',
           'win32-arm64',
           'bin',
