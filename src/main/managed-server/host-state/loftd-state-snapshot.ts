@@ -113,13 +113,13 @@ export function serializedStateMutationCommand(
     // Superseded holders must refuse before acquiring the mutation lock.
     ...(owned ? [posixLoftdFenceGuard(owned)] : []),
     // Own the workload process group so teardown can account for every spawned mutation process.
-    'orca_state_group() { if command -v setsid >/dev/null 2>&1; then AGENT_LOFT_STATE_MUTATION_GROUP=1 setsid "$@";',
+    'loft_state_group() { if command -v setsid >/dev/null 2>&1; then AGENT_LOFT_STATE_MUTATION_GROUP=1 setsid "$@";',
     `elif command -v perl >/dev/null 2>&1; then AGENT_LOFT_STATE_MUTATION_GROUP=1 perl -e ${quotePosixShell('setpgrp(0, 0); exec { $ARGV[0] } @ARGV or exit 127')} "$@";`,
     'else "$@"; fi; };',
     // Run timeout inside the group so KILL reaches tar/rm; use word lists once and retain old BusyBox -t support.
-    `orca_deadline=; if timeout 1 true 2>/dev/null; then orca_deadline="timeout -s KILL ${ORCAD_STATE_MUTATION_DEADLINE_SECONDS}";`,
-    `elif timeout -t 1 true 2>/dev/null; then orca_deadline="timeout -t ${ORCAD_STATE_MUTATION_DEADLINE_SECONDS} -s KILL"; fi;`,
-    `orca_state_group $orca_deadline ${run};`,
+    `loft_deadline=; if timeout 1 true 2>/dev/null; then loft_deadline="timeout -s KILL ${ORCAD_STATE_MUTATION_DEADLINE_SECONDS}";`,
+    `elif timeout -t 1 true 2>/dev/null; then loft_deadline="timeout -t ${ORCAD_STATE_MUTATION_DEADLINE_SECONDS} -s KILL"; fi;`,
+    `loft_state_group $loft_deadline ${run};`,
     `status=$?; ${owned ? `[ "$status" -eq ${ORCAD_FENCE_LOST_EXIT} ] && exit ${ORCAD_FENCE_LOST_EXIT}; ` : ''}if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then echo ${ORCAD_STATE_MUTATION_DEADLINE}; fi`
   ].join(' ')
 }

@@ -158,13 +158,13 @@ describe('wsl login shell command helpers', () => {
 describe('in-guest wrapper root resolution', () => {
   it('resolves the published root ahead of the legacy path under a real shell', () => {
     const script = buildWslInteractiveLoginShellCommand()
-    const prologue = script.split('_orca_wsl_shell_name=')[0] as string
+    const prologue = script.split('_loft_wsl_shell_name=')[0] as string
     const probe = [
       'AGENT_LOFT_SHELL_READY_ROOT=/mnt/c/ud/shell-wrappers/deadbeefdeadbeef/shell-ready',
       'AGENT_LOFT_USER_DATA_PATH=/mnt/c/ud',
       'export AGENT_LOFT_SHELL_READY_ROOT AGENT_LOFT_USER_DATA_PATH',
       prologue,
-      'printf "%s" "$_orca_shell_ready_root"'
+      'printf "%s" "$_loft_shell_ready_root"'
     ].join('\n')
     const result = spawnSync('sh', ['-c', probe], { encoding: 'utf8' })
     expect(result.status).toBe(0)

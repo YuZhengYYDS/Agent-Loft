@@ -68,8 +68,8 @@ export function getManagedScript(
     'esac',
     // Events without stdin still need a status post.
     ...buildPosixHookPayloadCapture('empty-object', POSIX_HOOK_BOUNDED_STDIN),
-    'orca_hook_tool_event=',
-    'case "${AGENT_LOFT_ANTIGRAVITY_EVENT:-}" in PreToolUse|PostToolUse|PostToolUseFailure|PostToolBatch) orca_hook_tool_event=1 ;; esac',
+    'loft_hook_tool_event=',
+    'case "${AGENT_LOFT_ANTIGRAVITY_EVENT:-}" in PreToolUse|PostToolUse|PostToolUseFailure|PostToolBatch) loft_hook_tool_event=1 ;; esac',
     ...buildPosixHookMetadataCacheLines(),
     ...buildHookProcessCapture({ reuseOnToolEvents: true, createCacheFile: true }),
     ...buildPosixHookSpoolLines('antigravity', 'AGENT_LOFT_ANTIGRAVITY_EVENT'),
@@ -91,8 +91,8 @@ export function getManagedScript(
         'env=${AGENT_LOFT_AGENT_HOOK_ENV}',
         'version=${AGENT_LOFT_AGENT_HOOK_VERSION}',
         'hook_event_name=${AGENT_LOFT_ANTIGRAVITY_EVENT}',
-        'agentProcess=${orca_agent_process}',
-        'tmuxPane=${orca_tmux_pane}'
+        'agentProcess=${loft_agent_process}',
+        'tmuxPane=${loft_tmux_pane}'
       ],
       suffix: ' >/dev/null 2>&1 || spool_hook_event'
     }),

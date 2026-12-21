@@ -26,7 +26,7 @@ describe('Claude hook process capture cache', () => {
             ...buildPosixClaudeDecisionModeLines(),
             ...buildPosixHookMetadataCacheLines(),
             ...buildHookProcessCapture({ reuseOnToolEvents: true }),
-            'printf "%s" "$orca_agent_process"',
+            'printf "%s" "$loft_agent_process"',
             'printf "%s" "${LC_ALL-unset}" >&2'
           ].join('\n'),
           { mode: 0o700 }
@@ -117,11 +117,11 @@ describe('Claude hook process capture cache', () => {
           createScriptPath,
           [
             '#!/bin/sh',
-            'orca_hook_tool_event=',
-            'case "${AGENT_LOFT_ANTIGRAVITY_EVENT:-}" in PreToolUse|PostToolUse) orca_hook_tool_event=1 ;; esac',
+            'loft_hook_tool_event=',
+            'case "${AGENT_LOFT_ANTIGRAVITY_EVENT:-}" in PreToolUse|PostToolUse) loft_hook_tool_event=1 ;; esac',
             ...buildPosixHookMetadataCacheLines(),
             ...buildHookProcessCapture({ reuseOnToolEvents: true, createCacheFile: true }),
-            'printf "%s" "$orca_agent_process"'
+            'printf "%s" "$loft_agent_process"'
           ].join('\n'),
           { mode: 0o700 }
         )

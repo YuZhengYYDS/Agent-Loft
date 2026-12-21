@@ -137,15 +137,15 @@ function unixShimScript(): string {
   return [
     '#!/usr/bin/env sh',
     'set -eu',
-    'orca_bin=${AGENT_LOFT_AGENT_TEAMS_SHIM_BIN:-}',
-    'case $orca_bin in',
+    'loft_bin=${AGENT_LOFT_AGENT_TEAMS_SHIM_BIN:-}',
+    'case $loft_bin in',
     '  /*|[A-Za-z]:[\\\\/]*) ;;',
     '  *)',
     '    echo "agent-loft agent-teams tmux shim: AGENT_LOFT_AGENT_TEAMS_SHIM_BIN must be an absolute path" >&2',
     '    exit 127',
     '    ;;',
     'esac',
-    'exec "$orca_bin" agent-teams-tmux "$@"',
+    'exec "$loft_bin" agent-teams-tmux "$@"',
     ''
   ].join('\n')
 }

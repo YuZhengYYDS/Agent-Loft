@@ -21,11 +21,11 @@ const LAUNCH_WINDOW_BYTES = 64 * 1024
  *  `procRoot` is a test seam. */
 export function wslGuestRootMarkerCommand(procRoot = '/proc'): string {
   return (
-    '{ _orca_root_start() { _orca_start=${20-}; }; _orca_start=; ' +
-    `IFS= read -r _orca_boot < ${procRoot}/sys/kernel/random/boot_id && ` +
-    `IFS= read -r _orca_stat < ${procRoot}/$$/stat && _orca_root_start \${_orca_stat##*") "} && ` +
-    '[ -n "$_orca_start" ] && ' +
-    `printf '\\033]777;${LEGACY_OSC_WSL_ROOT_NAME}%s:%s:%s\\007' "$$" "$_orca_boot" "$_orca_start"; true; } 2>/dev/null`
+    '{ _loft_root_start() { _loft_start=${20-}; }; _loft_start=; ' +
+    `IFS= read -r _loft_boot < ${procRoot}/sys/kernel/random/boot_id && ` +
+    `IFS= read -r _loft_stat < ${procRoot}/$$/stat && _loft_root_start \${_loft_stat##*") "} && ` +
+    '[ -n "$_loft_start" ] && ' +
+    `printf '\\033]777;${LEGACY_OSC_WSL_ROOT_NAME}%s:%s:%s\\007' "$$" "$_loft_boot" "$_loft_start"; true; } 2>/dev/null`
   )
 }
 

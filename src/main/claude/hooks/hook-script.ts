@@ -115,7 +115,7 @@ export function getManagedScript(
     ...(decides
       ? wrapPosixClaudeDecisionPost(
           buildPosixAgentHookPostCommand(source, {
-            decisionHeaderVar: 'orca_hook_decides',
+            decisionHeaderVar: 'loft_hook_decides',
             cachedMetadata: true
           })
         )
