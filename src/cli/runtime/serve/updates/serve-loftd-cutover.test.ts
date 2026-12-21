@@ -78,8 +78,8 @@ async function createCutoverProfile(
       `orca ${options.baseAppVersion}\norcad 0.1.0+111111111111\nnode 22.14.0\ntarget linux-x64-glibc\n`
     )
   }
-  await writeFile(join(profile.candidateDir, 'orcad-server.js'), FAKE_SERVER)
-  await writeFile(join(profile.candidateDir, 'orcad.js'), FAKE_LAUNCHER)
+  await writeFile(join(profile.candidateDir, 'loftd-server.js'), FAKE_SERVER)
+  await writeFile(join(profile.candidateDir, 'loftd.js'), FAKE_LAUNCHER)
   if (options.fromBase) {
     await profile.writeRecord({ active: null, previous: null, activatedAt: null, snapshot: null })
   }
@@ -209,7 +209,7 @@ describe.skipIf(process.platform === 'win32')('supervised server cutover', () =>
     const profile = await createCutoverProfile()
     const before = await profile.record()
     // A replaced server entry that still runs and would report the requested build.
-    await writeFile(join(profile.candidateDir, 'orcad-server.js'), `${FAKE_SERVER}\n// replaced\n`)
+    await writeFile(join(profile.candidateDir, 'loftd-server.js'), `${FAKE_SERVER}\n// replaced\n`)
 
     expect(await profile.cutover('healthy')).toMatchObject({ kind: 'rolled-back' })
 

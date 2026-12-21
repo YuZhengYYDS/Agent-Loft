@@ -1,7 +1,11 @@
 import { createHash } from 'node:crypto'
 import { readFileSync, realpathSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
-import { LOFTD_LAUNCHER_FILENAME, LOFTD_SERVER_ENTRY_FILENAME } from './loftd-artifacts'
+import {
+  isLoftdLauncherFilename,
+  isLoftdServerEntryFilename,
+  loftdLauncherBesideServerEntry
+} from './loftd-slot-entry-names'
 import {
   ORCAD_STANDALONE_POSIX_EXECUTABLE,
   LOFTD_STANDALONE_WINDOWS_EXECUTABLE
@@ -15,14 +19,13 @@ const BUILD_HASH_RE = /^[0-9a-f]{16}$/
 /** The launcher embeds its server digest, keeping the hash older clients calculate. */
 export function hashLoftdLauncher(entryPath: string): string {
   const dir = dirname(entryPath)
-  const candidates =
-    basename(entryPath) === LOFTD_LAUNCHER_FILENAME
-      ? [
-          join(dir, ORCAD_STANDALONE_POSIX_EXECUTABLE),
-          join(dir, LOFTD_STANDALONE_WINDOWS_EXECUTABLE),
-          entryPath
-        ]
-      : [entryPath]
+  const candidates = isLoftdLauncherFilename(basename(entryPath))
+    ? [
+        join(dir, ORCAD_STANDALONE_POSIX_EXECUTABLE),
+        join(dir, LOFTD_STANDALONE_WINDOWS_EXECUTABLE),
+        entryPath
+      ]
+    : [entryPath]
   let entry: string | undefined
   let lastError: unknown
   for (const candidate of candidates) {
@@ -40,10 +43,9 @@ export function hashLoftdLauncher(entryPath: string): string {
   const isStandalone =
     entryName === ORCAD_STANDALONE_POSIX_EXECUTABLE ||
     entryName === LOFTD_STANDALONE_WINDOWS_EXECUTABLE
-  const launcher =
-    entryName === LOFTD_SERVER_ENTRY_FILENAME
-      ? join(dirname(entry), LOFTD_LAUNCHER_FILENAME)
-      : entry
+  const launcher = isLoftdServerEntryFilename(entryName)
+    ? join(dirname(entry), loftdLauncherBesideServerEntry(entryName))
+    : entry
   const hashFile = join(dirname(entry), LOFTD_BUILD_HASH_FILENAME)
   const filesToRead = isStandalone ? [hashFile, launcher] : [launcher]
   for (const file of filesToRead) {

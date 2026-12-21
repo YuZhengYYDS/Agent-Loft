@@ -299,7 +299,7 @@ async function verify() {
     }
   }
   process.env.AGENT_LOFT_USER_DATA = home
-  process.argv[1] = join(templateDir, 'orcad.js')
+  process.argv[1] = join(templateDir, 'loftd.js')
   const {
     prepareLoftdCliLauncher,
     getLoftdCliLauncherPath

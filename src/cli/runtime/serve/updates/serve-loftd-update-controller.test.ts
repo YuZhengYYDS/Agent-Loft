@@ -53,8 +53,8 @@ async function superviseProfile(
 ) {
   const profile = await createCandidateProfile()
   const { userDataPath, appRoot } = profile
-  await writeFile(join(profile.candidateDir, 'orcad-server.js'), FAKE_SERVER)
-  await writeFile(join(profile.candidateDir, 'orcad.js'), FAKE_LAUNCHER)
+  await writeFile(join(profile.candidateDir, 'loftd-server.js'), FAKE_SERVER)
+  await writeFile(join(profile.candidateDir, 'loftd.js'), FAKE_LAUNCHER)
   const script = join(userDataPath, 'generation.js')
   await writeFile(script, GENERATION)
   const served: string[] = []

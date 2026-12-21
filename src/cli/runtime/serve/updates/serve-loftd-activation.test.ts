@@ -123,7 +123,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
 
   it('refuses to start anything when a slot file is missing and state changed since the snapshot', async () => {
     const profile = await createProfile()
-    await rm(join(profile.activeDir, 'orcad-server.js'))
+    await rm(join(profile.activeDir, 'loftd-server.js'))
     await writeFile(join(profile.userDataPath, PROFILE_MEMBER), '{"state":"written-by-update"}\n')
     const recordBefore = await readFile(profile.recordPath, 'utf8')
     const boot = await profile.select()
@@ -188,7 +188,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
 
   it('does not roll back to a base tarball that can no longer run', async () => {
     const baseHash = createHash('sha256').update('// base launcher\n').digest('hex').slice(0, 16)
-    for (const lost of ['orcad/orcad-server.js', 'orcad/daemon-entry.js', 'runtimes', 'dir']) {
+    for (const lost of ['orcad/loftd-server.js', 'orcad/daemon-entry.js', 'runtimes', 'dir']) {
       const profile = await createProfile()
       await rm(join(profile.activeDir, 'daemon-entry.js'))
       await profile.writeRecord({
@@ -196,7 +196,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
         previousBase: { loftdVersion: '0.1.0+111111111111', buildHash: baseHash }
       })
       // Launcher and VERSION still match the recorded identity.
-      const path = join(profile.appRoot, lost === 'dir' ? 'orcad/orcad-server.js' : lost)
+      const path = join(profile.appRoot, lost === 'dir' ? 'orcad/loftd-server.js' : lost)
       await rm(path, { recursive: true })
       if (lost === 'dir') {
         await mkdir(path)
@@ -252,7 +252,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
 
   it('does not roll back while another process owns the profile', async () => {
     const profile = await createProfile()
-    await rm(join(profile.activeDir, 'orcad-server.js'))
+    await rm(join(profile.activeDir, 'loftd-server.js'))
     await writeFile(
       join(profile.userDataPath, 'agent-loft-daemon.lock'),
       JSON.stringify({ pid: process.pid })
@@ -268,7 +268,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
 
   it('retries a rollback whose record write was interrupted', async () => {
     const profile = await createProfile()
-    await rm(join(profile.activeDir, 'orcad-server.js'))
+    await rm(join(profile.activeDir, 'loftd-server.js'))
     const recordBefore = await readFile(profile.recordPath, 'utf8')
     let compared = false
     const interrupted = recordingTransport([], (command) => {

@@ -8,7 +8,7 @@ import {
 import type { ServeRuntimeSelection } from '../../../../shared/remote-runtime/serve-supervisor/loftd-local-serve-selection'
 import {
   LOFTD_STANDALONE_TARBALL_CORE_ARTIFACTS,
-  LOFTD_TARBALL_CORE_ARTIFACTS,
+  loftdTarballCoreArtifactsFor,
   parseLoftdServerTarballManifest,
   type LoftdServerTarballManifest
 } from '../../../../shared/remote-runtime/serve-supervisor/loftd-supervised-update-handoff'
@@ -97,7 +97,7 @@ async function resolveSlot(
   }
   const required = resolved.isStandalone
     ? LOFTD_STANDALONE_TARBALL_CORE_ARTIFACTS
-    : LOFTD_TARBALL_CORE_ARTIFACTS
+    : loftdTarballCoreArtifactsFor(resolved.entry)
   const complete = await isRemoteInstallComplete(
     options.conn,
     { ...ORCAD_INSTALL_MODEL, requiredArtifacts: () => [...required] },
@@ -215,7 +215,9 @@ async function rollBackUnusableSlot(
       const baseArtifacts =
         base.runtime === 'standalone-bun'
           ? LOFTD_STANDALONE_TARBALL_CORE_ARTIFACTS
-          : LOFTD_TARBALL_CORE_ARTIFACTS
+          : loftdTarballCoreArtifactsFor(
+              (await resolveLoftdSlotRuntime(options, baseDir))?.entry ?? ''
+            )
       const present = await Promise.all([
         ...baseArtifacts.map((artifact) => isFile(join(baseDir, artifact))),
         resolveLoftdSlotRuntime(options, baseDir).then((runtime) => runtime !== null)

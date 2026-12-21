@@ -2,10 +2,8 @@ import { randomUUID } from 'node:crypto'
 import { chmod, mkdir, readFile, readdir, rename, rm } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import {
-  ORCAD_CLI_ENTRY_FILENAME,
-  LOFTD_WINDOWS_CLI_LAUNCHER_FILENAME
-} from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
+import { ORCAD_CLI_ENTRY_FILENAME } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
+import { LOFTD_SLOT_BINARY_CANDIDATES } from '../../../shared/remote-runtime/loftd-distribution/loftd-slot-entry-names'
 import { nodeFileContentsEqual } from '../../../shared/file-content/node-file-content-equality'
 import { buildUnixCliLauncher } from '../../cli/launchers/cli-dev-launcher'
 import { writeFileAtomically } from '../../filesystem/atomic-file-publication'
@@ -85,8 +83,10 @@ async function prepareWindowsLauncher(
   userDataPath: string,
   binDir: string
 ): Promise<string | null> {
-  const source = join(installRoot, ...LOFTD_WINDOWS_CLI_LAUNCHER_FILENAME.split('/'))
-  if (!existsSync(source)) {
+  const source = LOFTD_SLOT_BINARY_CANDIDATES.windowsCliLauncher
+    .map((name) => join(installRoot, ...name.split('/')))
+    .find((path) => existsSync(path))
+  if (!source) {
     return null
   }
   const path = join(binDir, 'orca.exe')

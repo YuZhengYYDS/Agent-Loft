@@ -66,6 +66,7 @@ export const LEGACY_TERMINAL_HOST_BINARY = 'orca-terminal-host'
 export const LEGACY_PROVIDER_EXEC_BINARY = 'orca-provider-exec'
 export const LEGACY_LOCAL_BUILD_FILE = 'orca-local-build.json'
 export const LEGACY_SERVER_CHECKSUMS_FILE = 'orca-server-sha256sums.txt'
+export const LEGACY_WINDOWS_CLI_LAUNCHER_FILE = 'bin/orca.exe'
 // Under `~/.orca-remote`, shared with 1.7.x desktops installing on the same host.
 export const LEGACY_STATE_SNAPSHOTS_DIR = 'orcad-state-snapshots'
 export const LEGACY_MACHINE_CLAIM_ARBITER_DIR = 'orcad-machine.arbiter'

@@ -18,6 +18,7 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
+import { LOFTD_TERMINAL_HOST_FILENAME } from '../../../../src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts'
 
 const argv = process.argv.slice(2)
 const archiveArg = argv[argv.indexOf('--archive') + 1]
@@ -51,7 +52,7 @@ try {
     : ''
   const expectsTerminalHost =
     /^linux-.*-glibc$/.test(serverTarget) || existsSync(join(install, 'orcad', '.build-hash'))
-  const terminalHost = join(install, 'orcad', 'bin', 'orca-terminal-host')
+  const terminalHost = join(install, 'orcad', ...LOFTD_TERMINAL_HOST_FILENAME.split('/'))
   if (expectsTerminalHost) {
     const hostVersion = spawnSync(terminalHost, ['--version'], {
       encoding: 'utf8',

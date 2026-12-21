@@ -11,6 +11,7 @@ import {
   type WorkerEntryLayout
 } from '../../worker-threads/worker-thread-entry-path'
 import { LEGACY_TERMINAL_HOST_BINARY } from '../../../shared/legacy/orca-persisted-names'
+import { LOFTD_TERMINAL_HOST_FILENAME } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
 
 function exeSuffix(): string {
   return process.platform === 'win32' ? '.exe' : ''
@@ -81,7 +82,13 @@ export function rustPtyHostCandidates(
     ...macHelperBundleCandidates,
     ...appImageGenCandidates,
     ...moduleRelativeCandidates,
-    ...(scriptDir ? [join(scriptDir, 'bin', binName), join(scriptDir, binName)] : []),
+    ...(scriptDir
+      ? [
+          join(scriptDir, ...LOFTD_TERMINAL_HOST_FILENAME.split('/')) + exeSuffix(),
+          join(scriptDir, 'bin', binName),
+          join(scriptDir, binName)
+        ]
+      : []),
     join(execDir, 'bin', binName),
     join(execDir, binName),
     ...devCandidates

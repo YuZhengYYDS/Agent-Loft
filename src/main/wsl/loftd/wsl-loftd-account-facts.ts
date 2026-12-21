@@ -6,13 +6,15 @@ import { pinnedWslHostLinuxUser } from './wsl-loftd-host-user'
 import { loftdPublicKeyCommand } from '../host-lifecycle/wsl-host-ssh-loftd-conflict'
 import type { WslLoftdHostTarget } from './wsl-loftd-host-target'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
-import { LEGACY_SERVER_LAUNCHER_FILE } from '../../../shared/legacy/orca-persisted-names'
+import { LOFTD_LAUNCHER_FILENAMES } from '../../../shared/remote-runtime/loftd-distribution/loftd-slot-entry-names'
 
 const USER_MARKER = '__ORCA_WSL_USER__ '
 const KEY_MARKER = '__ORCA_WSL_KEY__ '
 const PEER_MARKER = '__ORCA_WSL_PEER__ '
-// Every managed orcad's argv names its entry this way; the probe's own argv runs as this account.
-const LOFTD_ARGV = `/${LEGACY_SERVER_LAUNCHER_FILE} --json --bind `
+// Every managed server's argv names its entry this way (orcad.js in a 1.7.x slot); the probe's own argv runs as this account.
+const LOFTD_ARGV_PATTERN = LOFTD_LAUNCHER_FILENAMES.map(
+  (launcher) => `*${quotePosixShell(`/${launcher} --json --bind `)}*`
+).join(' | ')
 
 /** Test seams: where the probe reads the process list, and the /proc it falls back to. */
 type FactsSources = { processes: string; procRoot: string }
@@ -42,7 +44,7 @@ export function wslAccountFactsCommand(sources: Partial<FactsSources> = {}): str
     // Builtins only: minimal distros ship no awk (#65477).
     `_orca_peer=$(${sources.processes ?? PROCESSES} | while read -r _orca_uid _orca_args; do`,
     `[ "$_orca_uid" != "$_orca_me" ] || continue;`,
-    `case "$_orca_uid $_orca_args" in (*${quotePosixShell(LOFTD_ARGV)}*) printf %s "$_orca_uid"; break;; esac; done);`,
+    `case "$_orca_uid $_orca_args" in (${LOFTD_ARGV_PATTERN}) printf %s "$_orca_uid"; break;; esac; done);`,
     `printf '${PEER_MARKER}%s %s\\n' "$_orca_peer" "$([ -n "$_orca_peer" ] && getent passwd "$_orca_peer" | cut -d: -f1)"`
   ].join(' ')
 }

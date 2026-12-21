@@ -1,14 +1,13 @@
 // A content-addressed Node script avoids cmd/PowerShell quoting and EDR-scored encoded execution; base64 replies survive console code pages.
 import { createHash } from 'node:crypto'
 import {
-  LOFTD_LAUNCHER_FILENAME,
-  LOFTD_SERVER_ENTRY_FILENAME,
   ORCAD_NODE_RUNTIME_DIR_PREFIX,
   ORCAD_NODE_RUNTIME_MARKER_FILENAME,
   LOFTD_NODE_RUNTIME_WINDOWS_EXECUTABLE,
   ORCAD_RUNTIMES_DIRNAME,
   ORCAD_WINDOWS_PROCESS_TREE_FILENAME
 } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
+import * as slotNames from '../../../shared/remote-runtime/loftd-distribution/loftd-slot-entry-names'
 import { LOFTD_BUILD_HASH_FILENAME } from '../../../shared/remote-runtime/loftd-distribution/loftd-build-identity'
 import { LOFTD_STANDALONE_WINDOWS_EXECUTABLE } from '../../../shared/remote-runtime/loftd-distribution/loftd-standalone-executable'
 import {
@@ -192,7 +191,7 @@ const ops = {
 
   'build-hash'(file) {
     let targetFile = file
-    if (path.basename(file) === ${text(LOFTD_LAUNCHER_FILENAME)}) {
+    if (${JSON.stringify(slotNames.LOFTD_LAUNCHER_FILENAMES)}.includes(path.basename(file))) {
       const standalone = path.join(path.dirname(file), ${text(LOFTD_STANDALONE_WINDOWS_EXECUTABLE)})
       if (fs.existsSync(standalone)) {
         try {
@@ -200,6 +199,8 @@ const ops = {
           if (/^[0-9a-f]{16}$/.test(pre)) return answer(${text(`${ORCAD_BUILD_HASH_MARKER} `)} + pre + '\\n')
         } catch {}
         targetFile = standalone
+      } else if (!fs.existsSync(file)) {
+        targetFile = path.join(path.dirname(file), ${text(slotNames.LOFTD_LAUNCHER_FILENAMES.at(-1))})
       }
     }
     const hash = crypto.createHash('sha256')
@@ -288,8 +289,9 @@ const ops = {
       if (!/^[0-9a-f]{64}$/.test(sha)) process.exit(${ORCAD_WINDOWS_RUNTIME_MISSING_EXIT})
       runtime = path.join(path.dirname(slotDir), ${text(ORCAD_RUNTIMES_DIRNAME)}, ${text(ORCAD_NODE_RUNTIME_DIR_PREFIX)} + sha, ${text(LOFTD_NODE_RUNTIME_WINDOWS_EXECUTABLE)})
       try { if (!fs.statSync(runtime).isFile()) process.exit(${ORCAD_WINDOWS_RUNTIME_MISSING_EXIT}) } catch { process.exit(${ORCAD_WINDOWS_RUNTIME_MISSING_EXIT}) }
-      const server = path.join(slotDir, ${text(LOFTD_SERVER_ENTRY_FILENAME)})
-      entry = fs.existsSync(server) ? server : path.join(slotDir, ${text(LOFTD_LAUNCHER_FILENAME)})
+      // 1.8.0's entries first, then a 1.7.x slot's; the 1.7.x launcher is the fallback.
+      const entries = [...${JSON.stringify(slotNames.LOFTD_SERVER_ENTRY_FILENAMES)}, ...${JSON.stringify(slotNames.LOFTD_LAUNCHER_FILENAMES)}].map((name) => path.join(slotDir, name))
+      entry = entries.find((candidate) => fs.existsSync(candidate)) ?? entries[entries.length - 1]
     }
     if (mode === 'clear-stop-request') {
       try { fs.unlinkSync(path.join(slotDir, ${text(LOFTD_STOP_REQUEST_FILENAME)})) } catch (error) { if (error.code !== 'ENOENT') process.exit(1) }

@@ -1,11 +1,13 @@
 import { access, constants, readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
-  LOFTD_LAUNCHER_FILENAME,
   ORCAD_NODE_RUNTIME_MARKER_FILENAME,
-  LOFTD_SERVER_ENTRY_FILENAME,
   loftdNodeRuntimeRelativePath
 } from '../../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
+import {
+  LEGACY_LOFTD_SLOT_ENTRY_NAMES,
+  LOFTD_SLOT_ENTRY_NAMES
+} from '../../../../shared/remote-runtime/loftd-distribution/loftd-slot-entry-names'
 import { ORCAD_STANDALONE_POSIX_EXECUTABLE } from '../../../../shared/remote-runtime/loftd-distribution/loftd-standalone-executable'
 import type { RemoteHostPlatform } from '../../../../main/ssh/remote-host/ssh-remote-platform'
 
@@ -66,11 +68,15 @@ export async function resolveLoftdSlotRuntime(
   if (!pinned) {
     return null
   }
+  // A 1.7.x slot (a rollback target) keeps its entry names.
+  const names = (await isFile(join(dir, LOFTD_SLOT_ENTRY_NAMES.server)))
+    ? LOFTD_SLOT_ENTRY_NAMES
+    : LEGACY_LOFTD_SLOT_ENTRY_NAMES
   return {
     isStandalone: false,
     runtime: pinned.runtime,
-    entry: join(dir, LOFTD_SERVER_ENTRY_FILENAME),
-    launcherEntry: join(dir, LOFTD_LAUNCHER_FILENAME),
+    entry: join(dir, names.server),
+    launcherEntry: join(dir, names.launcher),
     nodeSha256: pinned.nodeSha256
   }
 }

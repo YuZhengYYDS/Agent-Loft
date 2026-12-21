@@ -726,7 +726,7 @@ KEPT_RENDERER_TEXT = (
              ("Orca couldn't create the branch. Check this repository in a terminal, then try again.",),
              context=r"(?:===|!==)\s*$",
              note="git-graph-commit-action-copy.ts:15 compares the error of create-branch.ts:31 and of the "
-                  "prebuilt orcad-server.js, then shows translated Agent Loft copy"),
+                  "prebuilt loftd-server.js, then shows translated Agent Loft copy"),
     KeptText("i18n-runtime-rule", "client", ("Orca", "ORCA"),
              context=r"\.defaultValue;typeof [\w$]+==`string`&&\([\w$]+\.includes\("
                      r"(?:`Orca`\)\|\|[\w$]+\.includes\()?$",

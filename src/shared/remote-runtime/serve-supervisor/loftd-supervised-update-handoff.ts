@@ -9,15 +9,16 @@ import {
   LEGACY_WIRE_SERVE_SUPERVISOR_MESSAGE
 } from '../../legacy/orca-persisted-names'
 import { LOFT_HOST_INSTALL_NAMES } from '../../loft-persisted-names'
+import {
+  LOFTD_LAUNCHER_FILENAME,
+  LOFTD_SERVER_ENTRY_FILENAME
+} from '../loftd-distribution/loftd-artifacts'
 
 export const LOFTD_REMOTE_DIRNAME = LOFT_HOST_INSTALL_NAMES.remoteDir
 export const LOFTD_PENDING_ACTIVATION_FILENAME = LOFT_HOST_INSTALL_NAMES.pendingActivation
 export const LOFTD_UPDATE_NOTICE_FILENAME = LOFT_HOST_INSTALL_NAMES.updateNotice
 
-/** Version-stable slot files; a newer tarball's full manifest is unknown to an older supervisor. */
-export const LOFTD_TARBALL_CORE_ARTIFACTS: readonly string[] = [
-  LEGACY_SERVER_LAUNCHER_FILE,
-  LEGACY_SERVER_ENTRY_FILE,
+const TARBALL_SHARED_CORE_ARTIFACTS = [
   'out/cli/index.js',
   'out/package.json',
   'daemon-entry.js',
@@ -25,7 +26,28 @@ export const LOFTD_TARBALL_CORE_ARTIFACTS: readonly string[] = [
   '.runtime-node'
 ]
 
-/** Version-stable slot files for standalone Bun server tarballs (zero pinned Node). */
+/** Version-stable slot files; a newer tarball's full manifest is unknown to an older supervisor. */
+export const LOFTD_TARBALL_CORE_ARTIFACTS: readonly string[] = [
+  LOFTD_LAUNCHER_FILENAME,
+  LOFTD_SERVER_ENTRY_FILENAME,
+  ...TARBALL_SHARED_CORE_ARTIFACTS
+]
+
+/** A 1.7.x slot's: a rollback base or the slot it replaces still has them. */
+export const LEGACY_LOFTD_TARBALL_CORE_ARTIFACTS: readonly string[] = [
+  LEGACY_SERVER_LAUNCHER_FILE,
+  LEGACY_SERVER_ENTRY_FILE,
+  ...TARBALL_SHARED_CORE_ARTIFACTS
+]
+
+/** The core files of the slot whose server entry is `serverEntry`. */
+export function loftdTarballCoreArtifactsFor(serverEntry: string): readonly string[] {
+  return serverEntry.split(/[\\/]/).pop() === LEGACY_SERVER_ENTRY_FILE
+    ? LEGACY_LOFTD_TARBALL_CORE_ARTIFACTS
+    : LOFTD_TARBALL_CORE_ARTIFACTS
+}
+
+/** Version-stable slot files for standalone Bun server tarballs (zero pinned Node); only older builds made them. */
 export const LOFTD_STANDALONE_TARBALL_CORE_ARTIFACTS: readonly string[] = [
   'orcad',
   `bin/${LEGACY_TERMINAL_HOST_BINARY}`,

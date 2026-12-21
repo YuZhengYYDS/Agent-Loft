@@ -9,22 +9,23 @@ export const ORCAD_WINDOWS_PROCESS_TREE_FILENAME = 'windows-process-tree.node'
 export const LOFTD_WINDOWS_SECURITY_FILENAME = 'windows-security.node'
 /** native/windows-registry: the raw binding, since a slot ships no node_modules/@orca package. */
 export const ORCAD_WINDOWS_REGISTRY_FILENAME = 'windows-registry.node'
-// Slot file names below are frozen in shared/legacy/orca-persisted-names.ts (LEGACY_SERVER_*, LEGACY_*_BINARY);
-// written inline because Node build scripts load this file without a module resolver.
+// 1.8.0 slot file names. A 1.7.x slot keeps its own (shared/legacy/orca-persisted-names.ts, LEGACY_SERVER_*,
+// LEGACY_*_BINARY); loftd-slot-entry-names.ts reads either. Inline: Node build scripts load this file without a resolver.
 /** native/windows-cli-launcher: cmd.exe and .ps1 shims cannot carry every argv intact. */
-export const LOFTD_WINDOWS_CLI_LAUNCHER_FILENAME = 'bin/orca.exe'
+export const LOFTD_WINDOWS_CLI_LAUNCHER_FILENAME = 'bin/agent-loft.exe'
 /** native/provider-exec: POSIX provider CLIs launch through it; there is no fallback launcher. */
-export const LOFTD_PROVIDER_EXEC_FILENAME = 'bin/orca-provider-exec'
-/** Its path in a POSIX prebuild slot, compiled by the slot's own toolchain at its libc floor. */
+export const LOFTD_PROVIDER_EXEC_FILENAME = 'bin/agent-loft-provider-exec'
+/** Its path in a POSIX prebuild, compiled by the slot's own toolchain at its libc floor; build input only. */
 export const LOFTD_PROVIDER_EXEC_SLOT_FILE = 'provider-exec/orca-provider-exec'
-export const LOFTD_TERMINAL_HOST_FILENAME = 'bin/orca-terminal-host'
+export const LOFTD_TERMINAL_HOST_FILENAME = 'bin/agent-loft-terminal-host'
+/** Build input only, like LOFTD_PROVIDER_EXEC_SLOT_FILE. */
 export const LOFTD_TERMINAL_HOST_SLOT_FILE = 'terminal-host/orca-terminal-host'
 export const loftdTargetShipsTerminalHost = (target: string): boolean =>
   target.startsWith('linux-') && target.endsWith('-glibc')
 
 /** Files every install path must mark executable; SFTP and plain copies drop the mode. */
 export const isLoftdExecutableArtifact = (filename: string): boolean =>
-  /(?:^|\/)(?:orcad|rg|spawn-helper|orca-provider-exec|journal-file-lock|orca-terminal-host|orca-sidecar)$/.test(
+  /(?:^|\/)(?:orcad|rg|spawn-helper|(?:orca|agent-loft)-(?:provider-exec|terminal-host|sidecar)|journal-file-lock)$/.test(
     filename
   )
 
@@ -116,8 +117,8 @@ export const LOFTD_EMOJI_SHORTCODE_DATASET =
   'node_modules/emojibase-data/en/shortcodes/emojibase.json'
 
 export const ORCAD_VERSION = '0.1.0'
-export const LOFTD_LAUNCHER_FILENAME = 'orcad.js'
-export const LOFTD_SERVER_ENTRY_FILENAME = 'orcad-server.js'
+export const LOFTD_LAUNCHER_FILENAME = 'loftd.js'
+export const LOFTD_SERVER_ENTRY_FILENAME = 'loftd-server.js'
 
 // Equals FOREIGN_SQLITE_READER_ENTRY_FILENAME; that module is not loadable under type stripping.
 export const LOFTD_FOREIGN_SQLITE_READER_ENTRY = 'foreign-sqlite-reader-entry.js'
