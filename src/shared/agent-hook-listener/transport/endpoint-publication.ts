@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto'
 import { chmodSync, mkdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
+import { LEGACY_PANE_ENV_NAMES } from '../../legacy/orca-persisted-names'
+
 import { sweepStaleAgentHookEndpointTemps } from './agent-hook-endpoint-temp-cleanup'
 
 export const AGENT_HOOK_CURL_CONFIG_FILE_NAME = 'endpoint.curl'
@@ -33,16 +35,16 @@ export function writeEndpointFile(
 ): boolean {
   const prefix = process.platform === 'win32' ? 'set ' : ''
   const valuesToWrite: [string, string][] = [
-    ['ORCA_AGENT_HOOK_PORT', String(fields.port)],
-    ['ORCA_AGENT_HOOK_TOKEN', fields.token],
-    ['ORCA_AGENT_HOOK_ENV', fields.env],
-    ['ORCA_AGENT_HOOK_VERSION', fields.version]
+    ['AGENT_LOFT_AGENT_HOOK_PORT', String(fields.port)],
+    ['AGENT_LOFT_AGENT_HOOK_TOKEN', fields.token],
+    ['AGENT_LOFT_AGENT_HOOK_ENV', fields.env],
+    ['AGENT_LOFT_AGENT_HOOK_VERSION', fields.version]
   ]
   if (fields.transport) {
-    valuesToWrite.push(['ORCA_AGENT_HOOK_TRANSPORT', fields.transport])
+    valuesToWrite.push(['AGENT_LOFT_AGENT_HOOK_TRANSPORT', fields.transport])
   }
   if (fields.openCodeTui) {
-    valuesToWrite.push(['ORCA_AGENT_HOOK_OPENCODE_TUI', '1'])
+    valuesToWrite.push(['AGENT_LOFT_AGENT_HOOK_OPENCODE_TUI', '1'])
   }
   for (const [key, value] of valuesToWrite) {
     if (!isShellSafeEndpointValue(value)) {
@@ -53,7 +55,13 @@ export function writeEndpointFile(
       return false
     }
   }
-  const lines = valuesToWrite.map(([key, value]) => `${prefix}${key}=${value}`)
+  // Until 1.9.0: status plugins loaded by 1.7.x and orca-agent-hook.exe parse only the old keys.
+  const legacyValues = valuesToWrite.flatMap(([key, value]): [string, string][] =>
+    LEGACY_PANE_ENV_NAMES[key] ? [[LEGACY_PANE_ENV_NAMES[key], value]] : []
+  )
+  const lines = [...valuesToWrite, ...legacyValues].map(
+    ([key, value]) => `${prefix}${key}=${value}`
+  )
   const curlConfigPath = join(endpointDir, AGENT_HOOK_CURL_CONFIG_FILE_NAME)
   try {
     // Keep the endpoint directory owner-only to hide this install from other local users.
@@ -87,7 +95,9 @@ export function writeEndpointFile(
           const out = [...lines]
           if (process.platform === 'win32' && curlConfigPublished) {
             // Expand relative to endpoint.cmd so paths with spaces or % signs stay literal in cmd.exe.
-            out.push(`set "ORCA_AGENT_HOOK_CURL_CONFIG=%~dp0${AGENT_HOOK_CURL_CONFIG_FILE_NAME}"`)
+            out.push(
+              `set "AGENT_LOFT_AGENT_HOOK_CURL_CONFIG=%~dp0${AGENT_HOOK_CURL_CONFIG_FILE_NAME}"`
+            )
           }
           out.push('')
           return out.join(separator)
