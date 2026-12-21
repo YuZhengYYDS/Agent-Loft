@@ -74,8 +74,14 @@ export function LinkRoutingPreferenceDialogSurface({
           </Button>
           <Button size="sm" autoFocus onClick={() => settle(true)}>
             {openLinksInAppDefault
-              ? t('auto.components.link.routing.preference.dialog.keep.loft.button', 'Keep Agent Loft')
-              : t('auto.components.link.routing.preference.dialog.loft.button', 'Open in Agent Loft')}
+              ? t(
+                  'auto.components.link.routing.preference.dialog.keep.loft.button',
+                  'Keep Agent Loft'
+                )
+              : t(
+                  'auto.components.link.routing.preference.dialog.loft.button',
+                  'Open in Agent Loft'
+                )}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -126,7 +126,10 @@ export function WorktreeCardTaskActions({
       {url && onOpenIssueInBrowser ? (
         <DropdownMenuItem onClick={() => onOpenIssueInBrowser(url)}>
           <Globe className="size-3.5" />
-          {t('auto.components.sidebar.WorktreeCardMeta.openInLoftBrowser', 'Open in Agent Loft browser')}
+          {t(
+            'auto.components.sidebar.WorktreeCardMeta.openInLoftBrowser',
+            'Open in Agent Loft browser'
+          )}
         </DropdownMenuItem>
       ) : null}
       {onEdit ? (

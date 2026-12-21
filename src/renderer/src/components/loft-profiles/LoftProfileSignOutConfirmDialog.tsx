@@ -53,12 +53,15 @@ export function LoftProfileSignOutConfirmDialog({
       >
         <DialogHeader>
           <DialogTitle>
-            {t('auto.components.loft.profiles.signout.confirm.title', 'Cloud account features are disabled in local Agent Loft.')}
+            {t(
+              'auto.components.loft.profiles.signout.confirm.title',
+              'Cloud account features are disabled in local Agent Loft.'
+            )}
           </DialogTitle>
           <DialogDescription>
             {t(
               'auto.components.loft.profiles.signout.confirm.description',
-              "Cloud account features are disabled in local Agent Loft."
+              'Cloud account features are disabled in local Agent Loft.'
             )}
           </DialogDescription>
         </DialogHeader>

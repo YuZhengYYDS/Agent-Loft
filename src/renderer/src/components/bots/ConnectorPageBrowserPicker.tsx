@@ -190,7 +190,9 @@ export function ConnectorPageBrowserPicker({
       Icon: Monitor
     },
     paired: {
-      label: t('bots.connectorBrowser.pairedLoftBrowser', 'Agent Loft browser on {{host}}', { host }),
+      label: t('bots.connectorBrowser.pairedLoftBrowser', 'Agent Loft browser on {{host}}', {
+        host
+      }),
       description: t(
         'bots.connectorBrowser.pairedLoftSignIn',
         '{{service}} sign-in in Agent Loft for {{host}}.',

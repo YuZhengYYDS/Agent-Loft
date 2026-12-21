@@ -56,7 +56,10 @@ const createAuthStatusReader: StateCreator<
   let pending: Promise<LoftProfileAuthStatus | null> | null = null
 
   return (reason = 'refresh') => {
-    const { loftProfileAuthStatus: orcaProfileAuthStatus, loftProfileAuthStatusError: orcaProfileAuthStatusError } = get()
+    const {
+      loftProfileAuthStatus: orcaProfileAuthStatus,
+      loftProfileAuthStatusError: orcaProfileAuthStatusError
+    } = get()
     if (reason === 'initial' && (orcaProfileAuthStatus || orcaProfileAuthStatusError)) {
       return Promise.resolve(orcaProfileAuthStatus)
     }

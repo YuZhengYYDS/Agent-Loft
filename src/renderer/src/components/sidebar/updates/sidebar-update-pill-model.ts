@@ -88,7 +88,9 @@ export function deriveSidebarUpdatePillView(st: PillState, o: PillOpts = {}) {
     phase = 'offer'
     if (appKind === 'ready' || appKind === 'ready-man') {
       label = t('sidebarPill.ready', 'Agent Loft ready')
-      title = appVer ? t('sidebarPill.readyTitle', 'Agent Loft v{{v}} ready', { v: appVer }) : undefined
+      title = appVer
+        ? t('sidebarPill.readyTitle', 'Agent Loft v{{v}} ready', { v: appVer })
+        : undefined
       ak = appKind === 'ready' ? 'restart' : null
     } else {
       label =

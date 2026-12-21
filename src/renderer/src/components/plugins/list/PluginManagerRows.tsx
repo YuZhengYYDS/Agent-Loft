@@ -240,7 +240,10 @@ export function installedPluginControls(
         ) : plugin.bundled ? (
           <DropdownMenuItem disabled>
             <Trash2 />
-            {t('auto.components.settings.PluginManagerRows.bundledWithLoft', 'Bundled with Agent Loft')}
+            {t(
+              'auto.components.settings.PluginManagerRows.bundledWithLoft',
+              'Bundled with Agent Loft'
+            )}
           </DropdownMenuItem>
         ) : null}
       </MoreButton>
