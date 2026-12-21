@@ -126,7 +126,7 @@ describe('guest grab overlay DOM navigation and additive multi-select', () => {
       trustedEvent(new MouseEvent('click', { clientX: 10, clientY: 10, shiftKey: true, detail: 1 }))
     )
     const firstPick = await firstPickPromise
-    expect(firstPick).toMatchObject({ ok: true, value: { __orcaAdditive: true } })
+    expect(firstPick).toMatchObject({ ok: true, value: { __loftAdditive: true } })
     expect(document.querySelector('#__loft-grab-host')).not.toBeNull()
 
     // Second Shift+click on a different element immediately works without re-arming.
@@ -168,7 +168,7 @@ describe('guest grab overlay DOM navigation and additive multi-select', () => {
     })
     expect(thirdPick).toMatchObject({
       ok: true,
-      value: { __orcaAdditive: true, payload: { target: { textSnippet: 'Third' } } }
+      value: { __loftAdditive: true, payload: { target: { textSnippet: 'Third' } } }
     })
 
     await expect(executeGrabScript(guest, '', { clean: true })).resolves.toBe(true)

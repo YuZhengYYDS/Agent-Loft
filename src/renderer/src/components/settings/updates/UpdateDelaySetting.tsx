@@ -52,7 +52,7 @@ export function UpdateDelaySetting({
     normalizeUpdateDelayDays(settings?.updateDelayDays)
   )
   const teamDelayDays = useAppStoreKey(
-    'orcaProfileAuthStatus',
+    'loftProfileAuthStatus',
     (orcaProfileAuthStatus) =>
       getLoftCloudTeamCapabilities(orcaProfileAuthStatus)?.teamPolicy?.updateDelayDays
   )

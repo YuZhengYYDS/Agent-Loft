@@ -12,6 +12,7 @@ import { mcpServerSetKey, type McpServerIdentity } from '../../mcp-servers/mcp-s
 import { settleRelayedReplay } from '../../provider-relay/relayed-provider-replay-settle'
 import { createCodexRelayAckFloor } from './codex-relay-ack-floor'
 import { CODEX_RELAY_ITEM_CONTINUATION } from './codex-relay-item-continuation'
+import { LEGACY_CODEX_LAUNCH_NOTE_KEEP_ANCHOR } from '../../../shared/legacy/orca-persisted-names'
 import type { CodexAppServerConnection } from './codex-app-server-connection-types'
 import type { RelayedProviderChild } from '../../provider-relay/relayed-provider-child'
 import { CODEX_COMMAND_APPROVAL_METHOD } from '../structured/prompts/codex-prompt-registry'
@@ -19,7 +20,7 @@ import { CODEX_COMMAND_APPROVAL_METHOD } from '../structured/prompts/codex-promp
 /** The launch-note word for the key of the MCP servers the app-server launched with. */
 const TOOLS_NOTE = 'tools='
 /** Non-matching request method so adopted pre-fix daemons retain a note-only keep spec. */
-const LAUNCH_NOTE_KEEP_ANCHOR = 'orca/launch-note'
+const LAUNCH_NOTE_KEEP_ANCHOR = LEGACY_CODEX_LAUNCH_NOTE_KEEP_ANCHOR
 
 /** Recorded with each Codex relay; this build reattaches it. */
 export const CODEX_RELAY_AGENT = 'codex-app-server'

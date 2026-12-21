@@ -112,7 +112,7 @@ export function getDeleteWorktreeDialogCopy(
           )
         : args.isFolderWorkspaceDelete
           ? t(
-              'auto.components.sidebar.DeleteWorktreeDialog.removeSingleFolderFromOrca',
+              'auto.components.sidebar.DeleteWorktreeDialog.removeSingleFolderFromLoft',
               'Removes it from Agent Loft. The folder on disk is kept.'
             )
           : t(

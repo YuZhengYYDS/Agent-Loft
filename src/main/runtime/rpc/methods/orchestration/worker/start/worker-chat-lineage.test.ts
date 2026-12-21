@@ -178,8 +178,8 @@ describe('a chat-lineage start that took a terminal', () => {
     const changed: string[] = []
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the note calls only these store methods.
     const remote = {
-      orcaComment: async (...args: Parameters<BotItemsStore['orcaComment']>) =>
-        store.orcaComment(...args),
+      loftComment: async (...args: Parameters<BotItemsStore['loftComment']>) =>
+        store.loftComment(...args),
       get: async (uid: string) => store.get(uid)
     } as unknown as ReturnType<
       Parameters<typeof noteTerminalFallbackOnItem>[0]['botItems']['store']

@@ -18,7 +18,7 @@ export function useMobilePairingConnectionMode(): [
     (settings) => settings?.mobilePairingConnectionMode
   )
   const signedIn = useAppStoreKey(
-    'orcaProfileAuthStatus',
+    'loftProfileAuthStatus',
     (orcaProfileAuthStatus) => orcaProfileAuthStatus?.state === 'connected'
   )
   const relayBlocked = useLoftTeamFeatureBlocked(LOFT_CLOUD_TEAM_POLICY_FLAGS.mobileRelay)

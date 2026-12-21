@@ -162,7 +162,7 @@ export function RepositoryHooksSection({
         {unreadOrcaYaml ? (
           <p className="py-2 text-xs text-muted-foreground">
             {t(
-              'components.settings.RepositoryHooksSection.unreadOrcaYamlNotice',
+              'components.settings.RepositoryHooksSection.unreadLoftYamlNotice',
               'orca.yaml is no longer read. Run git mv orca.yaml agent-loft.yaml.'
             )}
           </p>

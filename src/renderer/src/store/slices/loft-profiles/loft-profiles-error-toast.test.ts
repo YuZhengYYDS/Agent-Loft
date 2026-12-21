@@ -7,7 +7,7 @@ vi.mock('sonner', () => ({ toast: { error: toastError, success: vi.fn() } }))
 import { useAppStore } from '@/store/index'
 
 function stubProfiles(orcaProfiles: Record<string, unknown>): void {
-  vi.stubGlobal('api', { orcaProfiles })
+  vi.stubGlobal('api', { loftProfiles: orcaProfiles })
 }
 
 describe('Agent Loft profile IPC failure toasts', () => {

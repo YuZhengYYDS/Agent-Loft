@@ -82,8 +82,8 @@ function tellBot(answering: ReturnType<typeof useNativeChatOffer>): void {
 
 // This computer's sign-in as far as its link goes: who, and whether signed in. A change starts the
 // link's count again, so nothing acts on a read from before it.
-function localSignInKey(state: { orcaProfileAuthStatus: LoftProfileAuthStatus | null }): string {
-  const status = state.orcaProfileAuthStatus
+function localSignInKey(state: { loftProfileAuthStatus: LoftProfileAuthStatus | null }): string {
+  const status = state.loftProfileAuthStatus
   return `${status?.state ?? ''}|${status?.cloud?.userId ?? ''}`
 }
 

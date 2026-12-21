@@ -50,7 +50,7 @@ export function showFileLinkUnresolvedToast(pathText: string): void {
 export function showFileLoftBrowserOpenFailureToast(filePath: string): void {
   toast.error(
     translate(
-      'components.native-chat.fileLinks.orcaBrowserFailed',
+      'components.native-chat.fileLinks.loftBrowserFailed',
       "Couldn't open {{value0}} in the Agent Loft Browser",
       { value0: filePath.split(/[\\/]/).pop() || filePath }
     )

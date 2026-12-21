@@ -49,7 +49,7 @@ export const getGeneralWorkspaceSearchDescriptors = createLocalizedCatalog(() =>
         'auto.components.settings.general.search.externalKeyword',
         'external'
       ),
-      ...translateSearchKeyword('settings.general.search.keywords.nonOrca', 'non-Agent Loft'),
+      ...translateSearchKeyword('settings.general.search.keywords.nonLoft', 'non-Agent Loft'),
       ...translateSearchKeyword('auto.components.settings.general.search.visibility', 'visibility'),
       ...translateSearchKeyword('auto.components.settings.general.search.sidebar', 'sidebar'),
       ...translateSearchKeyword('auto.components.settings.agents.search.87fffe6c20', 'show'),

@@ -27,7 +27,7 @@ export function browserChatMarks(initial: Partial<PersistedUIState>) {
     })
   }
   vi.stubGlobal('window', {
-    __ORCA_WEB_CLIENT__: true,
+    __LOFT_WEB_CLIENT__: true,
     api: { ui: { set: vi.fn().mockResolvedValue(undefined) } },
     localStorage
   })

@@ -28,15 +28,15 @@ export function renderLoftAccountSettingsSection(
   return model.showDesktopOnlySettings ? (
     <SettingsSection
       id="loft-account"
-      title={t('auto.components.settings.orcaAccount.title', 'Cloud account (disabled)')}
+      title={t('auto.components.settings.loftAccount.title', 'Cloud account (disabled)')}
       description={
         serverName === null
           ? t(
-              'auto.components.settings.orcaAccount.description',
+              'auto.components.settings.loftAccount.description',
               'Cloud account features are disabled in local Agent Loft.'
             )
           : t(
-              'components.settings.orcaAccount.server.sectionDescription',
+              'components.settings.loftAccount.server.sectionDescription',
               'Cloud account features are disabled on {{host}} in local Agent Loft.',
               { host: serverName }
             )

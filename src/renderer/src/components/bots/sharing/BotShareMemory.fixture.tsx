@@ -135,7 +135,7 @@ async function openPartial(): Promise<void> {
 
 const base = {
   width: 760,
-  store: { orcaProfileAuthStatus: LOFT_CONNECTED },
+  store: { loftProfileAuthStatus: LOFT_CONNECTED },
   setup: stub(true),
   render: () => <BotShareFlow bot={bot} link={null} onClose={() => {}} />
 }

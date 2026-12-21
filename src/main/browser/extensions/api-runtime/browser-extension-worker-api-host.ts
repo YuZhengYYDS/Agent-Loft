@@ -4,8 +4,7 @@ import {
   parseChromeExtensionUrl
 } from '../../../../shared/browser/extensions/browser-extension-url'
 import {
-  BROWSER_EXTENSION_API_CALL_URL,
-  BROWSER_EXTENSION_API_EVENTS_URL,
+  isBrowserExtensionApiUrl,
   decodeBrowserExtensionWireJson,
   encodeBrowserExtensionWireJson
 } from '../../../../shared/browser/extensions/browser-extension-worker-api'
@@ -25,7 +24,7 @@ import { getBrowserExtensionContextSignal } from './browser-extension-context-li
 import { handleBrowserExtensionApiRequest } from './browser-extension-api-request'
 
 /**
- * Serves the worker shim's fetch calls on each extension session's `orca-extension-api:` handler.
+ * Serves the worker shim's fetch calls on each extension session's `agent-loft-extension-api:` handler.
  * The handler's session is the caller's session. Any page in the session can reach the scheme, so
  * Electron's browser-set initiator origin must name an extension loaded there, and the token,
  * readable only from that extension's own files, must match it.
@@ -190,10 +189,10 @@ async function handleExtensionWorkerRequest(
   const headers = { 'access-control-allow-origin': origin, 'cache-control': 'no-store' }
   const context = ensureWorkerContext(state, extension.id, `${origin}/`)
   const url = request.url.replace(/\/$/, '')
-  if (url === BROWSER_EXTENSION_API_EVENTS_URL) {
+  if (isBrowserExtensionApiUrl(url, 'events')) {
     return openEventStream(context, headers)
   }
-  if (url !== BROWSER_EXTENSION_API_CALL_URL) {
+  if (!isBrowserExtensionApiUrl(url, 'call')) {
     return refuse(404)
   }
   const caller: BrowserExtensionCaller = {

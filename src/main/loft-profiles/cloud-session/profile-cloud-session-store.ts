@@ -220,7 +220,7 @@ export function readLoftCloudSession(
         status: 'unreadable',
         persistence: 'none',
         error: translate(
-          'orcaProfiles.session.errors.readFailed',
+          'loftProfiles.session.errors.readFailed',
           'Cannot read the saved Agent Loft account session: the read failed.'
         )
       }
@@ -229,7 +229,7 @@ export function readLoftCloudSession(
       status: 'decrypt-failed',
       persistence: 'none',
       error: translate(
-        'orcaProfiles.session.errors.decryptFailed',
+        'loftProfiles.session.errors.decryptFailed',
         'Could not decrypt saved Agent Loft account session.'
       )
     }

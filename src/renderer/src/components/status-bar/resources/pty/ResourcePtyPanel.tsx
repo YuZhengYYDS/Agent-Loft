@@ -326,7 +326,7 @@ export function ResourcePtyPanel({
         )}
         {inventory.observedAt !== null && sessions.length === 0 && (
           <p className="p-3 text-xs text-muted-foreground">
-            {t('resourceManager.pty.noLocalOrcaPtys', 'No local Agent Loft PTYs')}
+            {t('resourceManager.pty.noLocalLoftPtys', 'No local Agent Loft PTYs')}
           </p>
         )}
         <ResourcePtyList

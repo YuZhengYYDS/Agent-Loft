@@ -105,7 +105,7 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
   }
 
   const featureTourItem: Electron.MenuItemConstructorOptions = {
-    label: translateMain('menu.exploreOrca', 'Explore Agent Loft'),
+    label: translateMain('menu.exploreLoft', 'Explore Agent Loft'),
     click: (_menuItem, window) => onOpenFeatureTour(window)
   }
 

@@ -1,4 +1,5 @@
 import { defaultSchema, type Options as SanitizeSchema } from 'rehype-sanitize'
+import { JIRA_IMAGE_SCHEMES } from '../jira/jira-attachment-image'
 import { GITHUB_CALLOUT_SANITIZE_ATTRIBUTE } from '../github/markdown/github-callouts'
 
 export const commentMarkdownSanitizeSchema: SanitizeSchema = {
@@ -33,7 +34,7 @@ export const commentMarkdownSanitizeSchema: SanitizeSchema = {
     ...defaultSchema.protocols,
     // Allow file links through sanitize for native chat; other surfaces still strip them in URL transformation.
     href: [...(defaultSchema.protocols?.href ?? []), 'file'],
-    src: [...(defaultSchema.protocols?.src ?? []), 'data', 'blob', 'orca-jira-image']
+    src: [...(defaultSchema.protocols?.src ?? []), 'data', 'blob', ...JIRA_IMAGE_SCHEMES]
   }
 }
 

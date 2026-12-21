@@ -4,20 +4,37 @@ import {
   loftdPosixNodeRuntimeGlobs,
   loftdPosixStandaloneBinaryGlobs
 } from '../install/loftd-node-runtime-globs'
+import {
+  LEGACY_STDIO_BRIDGE_NO_NODE,
+  LEGACY_STDIO_BRIDGE_READY,
+  LEGACY_STDIO_BRIDGE_REFUSED
+} from '../../../shared/legacy/orca-persisted-names'
 import { LOFT_INTERNAL_CHILD_SENT_FLAG } from '../../../shared/runtime/loftd-internal-child'
 
 export type LoftdStdioBridgeMode = 'raw' | 'base64'
 
-export const ORCAD_STDIO_BRIDGE_READY = 'ORCA-STDIO-BRIDGE READY'
+// The script text below travels with the desktop, so it prints the new lines. An installed slot's
+// own binary may be older than its reader, so the mirror in loftd-internal-remote-probes.ts keeps
+// the legacy lines until 1.9.0; the decoder reads both.
+export const LOFTD_STDIO_BRIDGE_READY = 'LOFT-STDIO-BRIDGE READY'
 // Refused server ports do not mean the bridge runtime is missing.
-export const ORCAD_STDIO_BRIDGE_REFUSED = 'ORCA-STDIO-BRIDGE REFUSED'
-export const LOFTD_STDIO_BRIDGE_NO_NODE = 'ORCA-STDIO-BRIDGE NO_NODE'
+export const LOFTD_STDIO_BRIDGE_REFUSED = 'LOFT-STDIO-BRIDGE REFUSED'
+export const LOFTD_STDIO_BRIDGE_NO_NODE = 'LOFT-STDIO-BRIDGE NO_NODE'
+export const LOFTD_STDIO_BRIDGE_READY_LINES = [LOFTD_STDIO_BRIDGE_READY, LEGACY_STDIO_BRIDGE_READY]
+export const LOFTD_STDIO_BRIDGE_REFUSED_PREFIXES = [
+  LOFTD_STDIO_BRIDGE_REFUSED,
+  LEGACY_STDIO_BRIDGE_REFUSED
+]
+export const LOFTD_STDIO_BRIDGE_NO_NODE_LINES = [
+  LOFTD_STDIO_BRIDGE_NO_NODE,
+  LEGACY_STDIO_BRIDGE_NO_NODE
+]
 const HALF_CLOSE_GRACE_MS = 30_000
 
 const text = JSON.stringify
 
 // POSIX inline execution and the Windows host script must share the same bridge function.
-export const ORCAD_STDIO_BRIDGE_FUNCTION = `function orcadStdioBridge(port, mode) {
+export const LOFTD_STDIO_BRIDGE_FUNCTION = `function loftdStdioBridge(port, mode) {
   const net = require('net')
   const out = process.stdout
   const exit = () => out.write('', () => process.exit(0))
@@ -25,12 +42,12 @@ export const ORCAD_STDIO_BRIDGE_FUNCTION = `function orcadStdioBridge(port, mode
   let connected = false
   const socket = net.connect({ host: '127.0.0.1', port, noDelay: true })
   socket.on('error', (error) => {
-    if (!connected) out.write(${text(`${ORCAD_STDIO_BRIDGE_REFUSED} `)} + String(error.code || 'ERROR') + '\\n', () => process.exit(0))
+    if (!connected) out.write(${text(`${LOFTD_STDIO_BRIDGE_REFUSED} `)} + String(error.code || 'ERROR') + '\\n', () => process.exit(0))
   })
   socket.on('close', () => { if (connected) exit() })
   socket.on('connect', () => {
     connected = true
-    out.write(${text(`${ORCAD_STDIO_BRIDGE_READY}\n`)})
+    out.write(${text(`${LOFTD_STDIO_BRIDGE_READY}\n`)})
     const input = process.stdin
     input.on('end', () => {
       socket.end()
@@ -65,7 +82,7 @@ export const ORCAD_STDIO_BRIDGE_FUNCTION = `function orcadStdioBridge(port, mode
 
 /** Shared machine homes may contain other architectures' runtimes; self-test before exec. */
 export function loftdPosixStdioBridgeCommand(port: number): string {
-  const script = `${ORCAD_STDIO_BRIDGE_FUNCTION}\norcadStdioBridge(Number(process.argv[1]), 'raw')`
+  const script = `${LOFTD_STDIO_BRIDGE_FUNCTION}\nloftdStdioBridge(Number(process.argv[1]), 'raw')`
   const [runtimeStore, machineRuntimeStores] = loftdPosixNodeRuntimeGlobs()
   const [standaloneSlots, machineStandaloneSlots] = loftdPosixStandaloneBinaryGlobs()
   return [
@@ -105,7 +122,7 @@ export function loftdBashStdioBridgeCommand(port: number): string {
     `{ exec 3<>/dev/tcp/127.0.0.1/${String(port)}; } 2>/dev/null; then`,
     // Background jobs read /dev/null unless stdin is redirected explicitly.
     'exec 4<&0;',
-    `echo ${quotePosixShell(ORCAD_STDIO_BRIDGE_READY)};`,
+    `echo ${quotePosixShell(LOFTD_STDIO_BRIDGE_READY)};`,
     '"$relay_cat" <&3 & r=$!;',
     '"$relay_cat" <&4 >&3 & w=$!;',
     'exec 4<&-;',

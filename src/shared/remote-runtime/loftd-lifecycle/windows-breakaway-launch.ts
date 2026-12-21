@@ -1,3 +1,8 @@
+import {
+  LEGACY_LOFTD_ARGS_FLAG,
+  LEGACY_LOFTD_LAUNCH_REPORT_MARKER
+} from '../../legacy/orca-persisted-names'
+
 /** Share flags between main launch scripts and Windows relay/orcad one-shot modes that escape the SSH job; separators/report markers remain program-specific. */
 
 export const WINDOWS_BREAKAWAY_LAUNCH_FLAG = '--windows-breakaway-launch'
@@ -13,13 +18,19 @@ export const WINDOWS_BREAKAWAY_ENV_FLAG = '--env'
 export type WindowsBreakawayLaunchContract = {
   /** Everything after it is the program's own argv. Not `--`: Windows PowerShell may consume that. */
   argsFlag: string
+  /** Spellings a pre-1.8.0 caller may still send; the launcher accepts them next to `argsFlag`. */
+  legacyArgsFlags?: readonly string[]
   /** The launcher's one report line starts with this, followed by a JSON object. */
   reportMarker: string
+  /** Report marker of a 1.7.x peer; the launcher prints a line for it too and the parser reads it. */
+  legacyReportMarker?: string
 }
 
 export const LOFTD_WINDOWS_BREAKAWAY_CONTRACT: WindowsBreakawayLaunchContract = {
-  argsFlag: '--orcad-args',
-  reportMarker: 'AGENT_LOFT_LOFTD_LAUNCH'
+  argsFlag: '--loftd-args',
+  legacyArgsFlags: [LEGACY_LOFTD_ARGS_FLAG],
+  reportMarker: 'AGENT_LOFT_LOFTD_LAUNCH',
+  legacyReportMarker: LEGACY_LOFTD_LAUNCH_REPORT_MARKER
 }
 
 /** Unavailable means missing/old addon or denied breakaway; legacy relay scripts may fall back to WMI, while orcad refuses. */
@@ -40,12 +51,14 @@ export function parseWindowsBreakawayLaunchReport(
   contract: WindowsBreakawayLaunchContract,
   output: string
 ): WindowsBreakawayLaunchReport | null {
-  const last = output.split(/\r?\n/u).findLast((line) => line.startsWith(contract.reportMarker))
-  if (!last) {
+  const markers = [contract.reportMarker, contract.legacyReportMarker ?? contract.reportMarker]
+  const last = output.split(/\r?\n/u).findLast((line) => markers.some((m) => line.startsWith(m)))
+  const marker = markers.find((m) => last?.startsWith(m))
+  if (!last || !marker) {
     return null
   }
   try {
-    const parsed: unknown = JSON.parse(last.slice(contract.reportMarker.length).trim())
+    const parsed: unknown = JSON.parse(last.slice(marker.length).trim())
     if (!parsed || typeof parsed !== 'object' || !('method' in parsed)) {
       return null
     }
@@ -84,5 +97,9 @@ export function formatWindowsBreakawayLaunchReport(
   contract: WindowsBreakawayLaunchContract,
   report: WindowsBreakawayLaunchReport
 ): string {
-  return `${contract.reportMarker} ${JSON.stringify(report)}`
+  const json = JSON.stringify(report)
+  return [contract.reportMarker, contract.legacyReportMarker]
+    .filter((marker) => marker !== undefined)
+    .map((marker) => `${marker} ${json}`)
+    .join('\n')
 }

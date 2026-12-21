@@ -1,3 +1,7 @@
+import {
+  LEGACY_CODEX_RELAY_CONTINUATION_RETIRED,
+  LEGACY_CODEX_RELAY_ITEM_CUT
+} from '../../../shared/legacy/orca-persisted-names'
 import { leadingJsonEnvelope } from '../../../shared/json-stream/json-rpc-record-prefix'
 import type { ProviderRelayItemContinuation } from '../../provider-relay/relayed-provider-continuation'
 
@@ -18,7 +22,12 @@ const TEXT_DELTA_METHODS = new Set([
 const COMMAND_DELTA_METHOD = 'item/commandExecution/outputDelta'
 
 /** Orca's own line (never Codex's) for the ack floor: an earlier attach cut this item. */
-export const CODEX_RELAY_ITEM_CUT = 'orca/relayItemCut'
+export const CODEX_RELAY_ITEM_CUT = 'loft/relayItemCut'
+/** Buffers and journals a 1.7.x desktop wrote hold the old name; readers take both. */
+export const CODEX_RELAY_ITEM_CUT_METHODS: readonly string[] = [
+  CODEX_RELAY_ITEM_CUT,
+  LEGACY_CODEX_RELAY_ITEM_CUT
+]
 
 type Params = { threadId?: unknown; itemId?: unknown; item?: { id?: unknown; type?: unknown } }
 type Message = { method: string; params: Params }
@@ -69,7 +78,11 @@ function textItemLine(line: string): Message | null {
 const itemId = ({ params }: Message): string => String(params.itemId ?? params.item?.id)
 
 /** Orca's own line (never Codex's): the continuation row of an item that ended goes. */
-export const CODEX_RELAY_CONTINUATION_RETIRED = 'orca/relayContinuationRetired'
+export const CODEX_RELAY_CONTINUATION_RETIRED = 'loft/relayContinuationRetired'
+export const CODEX_RELAY_CONTINUATION_RETIRED_METHODS: readonly string[] = [
+  CODEX_RELAY_CONTINUATION_RETIRED,
+  LEGACY_CODEX_RELAY_CONTINUATION_RETIRED
+]
 const continuationId = (tag: string, id: string): string => `${tag}:${id}`
 
 /** The item a continuation row continues (`relay:<relay>:<seq>:<item id>`), or null for any other id. */

@@ -23,7 +23,7 @@ export function changedFileOpenLabel(
 ): string {
   if (target === 'loft-browser') {
     return placement === 'side'
-      ? t('files.changedFile.openInOrcaBrowserToSide', 'Open in Agent Loft Browser to the Side')
+      ? t('files.changedFile.openInLoftBrowserToSide', 'Open in Agent Loft Browser to the Side')
       : t('auto.components.right.sidebar.FileExplorerRow.dd112c81d2', 'Open in Agent Loft Browser')
   }
   if (target === 'markdown-preview') {

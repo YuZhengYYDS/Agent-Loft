@@ -46,14 +46,14 @@ export function AppRailAccountMenuContent({
 }: AppRailAccountMenuContentProps): React.JSX.Element {
   const t = useTranslate()
   const canSignIn = useAppStoreKey(
-    'orcaProfileAuthStatus',
+    'loftProfileAuthStatus',
     (orcaProfileAuthStatus) => orcaProfileAuthStatus?.configured === true
   )
   const reconnect = useAppStoreKey(
-    'orcaProfileAuthStatus',
+    'loftProfileAuthStatus',
     (orcaProfileAuthStatus) => orcaProfileAuthStatus?.state === 'reconnect-required'
   )
-  const signingIn = useAppStoreKey('orcaProfileSignInProgress', (orcaProfileSignInProgress) =>
+  const signingIn = useAppStoreKey('loftProfileSignInProgress', (orcaProfileSignInProgress) =>
     Boolean(orcaProfileSignInProgress)
   )
   const settingsShortcut = useOptionalShortcutLabel('app.settings')
@@ -111,9 +111,9 @@ export function AppRailAccountMenuContent({
             <LogIn className="size-3.5" />
           )}
           {signingIn
-            ? t('auto.components.OrcaSignInProgress.signingIn', 'Signing in…')
+            ? t('auto.components.LoftSignInProgress.signingIn', 'Signing in…')
             : reconnect
-              ? t('auto.components.settings.orcaAccount.signInAgain', 'Sign in again')
+              ? t('auto.components.settings.loftAccount.signInAgain', 'Sign in again')
               : t('appRail.signIn', 'Sign in')}
         </DropdownMenuItem>
       ) : null}
@@ -134,7 +134,7 @@ export function AppRailAccountMenuContent({
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={onRequestSignOut}>
             <LogOut className="size-3.5" />
-            {t('auto.components.settings.orcaAccount.signOut', 'Sign out')}
+            {t('auto.components.settings.loftAccount.signOut', 'Sign out')}
           </DropdownMenuItem>
         </>
       ) : null}

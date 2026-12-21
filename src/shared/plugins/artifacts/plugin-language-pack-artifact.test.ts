@@ -35,7 +35,7 @@ const PERMISSION_PILL_KEYS = [
 
 describe('plugin language-pack artifacts', () => {
   it.each([
-    'auto.components.OrcaSignInProgress.signingIn',
+    'auto.components.LoftSignInProgress.signingIn',
     'loft.google.personalAppDomain',
     'loft.pairing.directRoute',
     'auto.components.settings.MobilePane.870e1b5ca5'

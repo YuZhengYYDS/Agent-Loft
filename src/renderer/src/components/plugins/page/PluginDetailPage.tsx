@@ -238,14 +238,14 @@ export function PluginDetailPage({
       <Alert
         tone="warning"
         title={t(
-          'auto.components.settings.PluginDetailPage.needsOrcaTitle',
+          'auto.components.settings.PluginDetailPage.needsLoftTitle',
           'Needs Agent Loft {{value0}} or later',
           {
             value0: entry.minimumLoft ?? ''
           }
         )}
         body={t(
-          'auto.components.settings.PluginDetailPage.needsOrcaBody',
+          'auto.components.settings.PluginDetailPage.needsLoftBody',
           'You have Agent Loft {{value0}}.',
           {
             value0: loftVersion ?? ''

@@ -120,9 +120,9 @@ export function stub(options: StubOptions): void {
   resetComposioClientForTest()
   resetBotToolSignInsForTest()
   if (options.host) {
-    Reflect.set(window, '__ORCA_WEB_CLIENT__', true)
+    Reflect.set(window, '__LOFT_WEB_CLIENT__', true)
   } else {
-    Reflect.deleteProperty(window, '__ORCA_WEB_CLIENT__')
+    Reflect.deleteProperty(window, '__LOFT_WEB_CLIENT__')
   }
   const keys = options.keys ?? ['ok']
   let statusReads = 0

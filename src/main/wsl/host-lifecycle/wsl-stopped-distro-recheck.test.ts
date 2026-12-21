@@ -72,7 +72,7 @@ it('keeps a stopped distro down and drains its deferral once started elsewhere',
   let clock = 0
   const recheck = createWslStoppedDistroRecheck(() => clock)
   const verify = vi.fn()
-  deferUntilWslDistroRunning(DISTRO, 'wsl-orcad-liveness:recheck', verify)
+  deferUntilWslDistroRunning(DISTRO, 'wsl-loftd-liveness:recheck', verify)
   await recheck(true)
   expect(verify).not.toHaveBeenCalled()
   running = [DISTRO]

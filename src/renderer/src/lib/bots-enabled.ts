@@ -7,10 +7,10 @@ import {
 } from '../../../shared/loft-profiles/loft-cloud-team-policy'
 
 export function selectBotsEnabled(
-  state: Pick<AppState, 'settings' | 'orcaProfileAuthStatus'>
+  state: Pick<AppState, 'settings' | 'loftProfileAuthStatus'>
 ): boolean {
   return (
     state.settings?.botsEnabled !== false &&
-    !isLoftCloudTeamFeatureBlocked(state.orcaProfileAuthStatus, LOFT_CLOUD_TEAM_POLICY_FLAGS.bots)
+    !isLoftCloudTeamFeatureBlocked(state.loftProfileAuthStatus, LOFT_CLOUD_TEAM_POLICY_FLAGS.bots)
   )
 }

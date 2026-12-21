@@ -41,11 +41,11 @@ export function getRepositoryGitHooksSearchParts(
   return {
     loftYamlApproval: {
       title: t(
-        'components.settings.RepositoryHooksSection.orcaYamlApprovalTitle',
+        'components.settings.RepositoryHooksSection.loftYamlApprovalTitle',
         'agent-loft.yaml scripts'
       ),
       description: t(
-        'components.settings.RepositoryHooksSection.orcaYamlApprovalDescription',
+        'components.settings.RepositoryHooksSection.loftYamlApprovalDescription',
         'Approve shared repository scripts to run without prompting.'
       ),
       keywords: [

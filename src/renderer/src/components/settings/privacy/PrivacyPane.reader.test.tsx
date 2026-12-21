@@ -69,7 +69,7 @@ it.each(['do_not_track', 'ci'])('release desktop preserves %s', async (reason) =
 
 it.each(['development', 'web'])('keeps pending consent interactive in %s', async (host) => {
   vi.stubEnv('DEV', host === 'development')
-  vi.stubGlobal('__ORCA_WEB_CLIENT__', host === 'web')
+  vi.stubGlobal('__LOFT_WEB_CLIENT__', host === 'web')
   vi.stubGlobal('api', { telemetryGetConsentState: async () => ({ effective: 'pending_banner' }) })
   const { toggle, container, findByText } = mountWithSavedOptIn()
   await findByText(/Anonymous feature usage/)

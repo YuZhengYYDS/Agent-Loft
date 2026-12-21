@@ -9,7 +9,7 @@ import { peekConfirmedRunningWslDistrosObservation } from '../discovery/wsl-runn
 export const WSL_STOPPED_DISTRO_RECHECK_MS = 5_000
 
 // Work a running answer resumes: liveness's stop of a connected host and a launch connect.
-const RESUMABLE_DEFERRALS = ['wsl-orcad-liveness:', 'wsl-host-launch:']
+const RESUMABLE_DEFERRALS = ['wsl-loftd-liveness:', 'wsl-host-launch:']
 // A renderer's refused read (explorer, Git status, preflight), live or past its poll lifetime.
 const READ_WAIT_DEFERRALS = ['renderer-reask:']
 /** Focus lists for read waits at most this often (STA-25141), yet a return still recovers promptly. */

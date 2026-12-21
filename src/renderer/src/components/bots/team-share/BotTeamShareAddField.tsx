@@ -105,7 +105,7 @@ export function TeamShareAddField({
           spellCheck={false}
           placeholder={
             staged.length === 0
-              ? t('bots.teamShare.addPlaceholderOrca', 'Cloud account sharing is disabled')
+              ? t('bots.teamShare.addPlaceholderLoft', 'Cloud account sharing is disabled')
               : undefined
           }
           value={query}

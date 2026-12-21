@@ -248,7 +248,7 @@ ${GRAB_GUEST_SELECTION_TRACKING_SCRIPT}
         var el = currentEl;
         if (!el) {
           grab.cleanup();
-          resolve({ __orcaCancelled: true });
+          resolve({ __loftCancelled: true });
           return;
         }
         var isContext = e.type === 'contextmenu';
@@ -260,7 +260,7 @@ ${GRAB_GUEST_SELECTION_TRACKING_SCRIPT}
         grab.cancelAwait = null;
         host.removeAttribute('data-loft-grab-awaiting');
         if (removeOverlay !== false) grab.cleanup();
-        resolve({ __orcaCancelled: true, __orcaPreserveOverlay: removeOverlay === false });
+        resolve({ __loftCancelled: true, __loftPreserveOverlay: removeOverlay === false });
       };
       // Observable readiness for automation; not an authority for anything.
       host.setAttribute('data-loft-grab-awaiting', String(++awaitCount));

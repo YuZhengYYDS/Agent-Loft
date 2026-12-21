@@ -30,7 +30,7 @@ export function BotItemWaitCard({
 }): React.JSX.Element {
   const t = useTranslate()
   const viewerAccountId = useAppStoreKey(
-    'orcaProfileAuthStatus',
+    'loftProfileAuthStatus',
     (orcaProfileAuthStatus) => orcaProfileAuthStatus?.cloud?.userId
   )
   const title = t('bots.items.activity.waitingOn', 'Waiting on')

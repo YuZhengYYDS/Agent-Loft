@@ -34,7 +34,7 @@ export type OpenApprovalPageResult = { ok: true } | { ok: false; error: string |
 /** Only Orca Cloud's own page may open in this computer's default browser for a remote host. */
 export function validateBotHostApprovalUrl(
   url: string,
-  configuredSignInOrigin: string | null | undefined = useAppStore.getState().orcaProfileAuthStatus
+  configuredSignInOrigin: string | null | undefined = useAppStore.getState().loftProfileAuthStatus
     ?.signInOrigin
 ): OpenApprovalPageResult {
   if (!isLoftCloudSignInPage(url, configuredSignInOrigin)) {
@@ -50,13 +50,13 @@ export function validateBotHostApprovalUrl(
 }
 
 async function loadConfiguredSignInOrigin(): Promise<string | undefined> {
-  const loaded = useAppStore.getState().orcaProfileAuthStatus
+  const loaded = useAppStore.getState().loftProfileAuthStatus
   if (loaded) {
     return loaded.signInOrigin
   }
-  const authStatus = await window.api?.orcaProfiles?.authStatus?.().catch(() => null)
+  const authStatus = await window.api?.loftProfiles?.authStatus?.().catch(() => null)
   if (authStatus) {
-    useAppStore.setState({ orcaProfileAuthStatus: authStatus, orcaProfileAuthStatusError: null })
+    useAppStore.setState({ loftProfileAuthStatus: authStatus, loftProfileAuthStatusError: null })
     return authStatus.signInOrigin
   }
   return undefined

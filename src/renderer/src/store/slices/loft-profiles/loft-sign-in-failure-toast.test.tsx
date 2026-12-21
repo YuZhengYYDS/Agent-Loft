@@ -22,8 +22,8 @@ beforeEach(() => {
   vi.useFakeTimers()
   render(<Toaster closeButton />)
   connectCurrent.mockReset().mockResolvedValue(failed)
-  vi.stubGlobal('api', { orcaProfiles: { connectCurrent } })
-  useAppStore.setState({ orcaProfileAuthStatus: null })
+  vi.stubGlobal('api', { loftProfiles: { connectCurrent } })
+  useAppStore.setState({ loftProfileAuthStatus: null })
 })
 
 afterEach(() => {
@@ -97,7 +97,7 @@ it('clears the refusal when the account connects by another route', async () => 
   expect(screen.getByText(REFUSAL)).toBeTruthy()
 
   act(() => {
-    useAppStore.setState({ orcaProfileAuthStatus: { ...signedOut, state: 'connected' } })
+    useAppStore.setState({ loftProfileAuthStatus: { ...signedOut, state: 'connected' } })
   })
   settle()
 

@@ -64,8 +64,8 @@ function consumeStagedCookieImport(stagedPath: string): void {
 export function applyPendingBrowserCookieImports({
   resolveMetadataPath,
   defaultPartition,
-  activeOrcaProfileId
-}: PendingCookieImportTarget & { activeOrcaProfileId: string }): void {
+  activeLoftProfileId: activeOrcaProfileId
+}: PendingCookieImportTarget & { activeLoftProfileId: string }): void {
   try {
     const meta = loadBrowserSessionMeta(resolveMetadataPath, defaultPartition)
     const pendingEntries = Object.entries(meta.pendingCookieImports)
