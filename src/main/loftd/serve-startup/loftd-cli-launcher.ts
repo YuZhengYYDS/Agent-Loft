@@ -2,7 +2,10 @@ import { randomUUID } from 'node:crypto'
 import { chmod, mkdir, readFile, readdir, rename, rm } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { LOFT_CLI_COMMAND_NAME } from '../../../shared/cli/orca-cli-command-name'
+import {
+  LOFT_CLI_COMMAND_NAME,
+  LOFT_CLI_LAUNCHER_DIR_NAME
+} from '../../../shared/cli/orca-cli-command-name'
 import {
   LEGACY_CLI_COMMAND,
   LEGACY_IDE_CLI_COMMAND
@@ -39,9 +42,16 @@ export async function prepareLoftdCliLauncher(): Promise<void> {
     return
   }
   const userDataPath = resolveUserDataPath()
-  const binDir = join(userDataPath, 'cli', 'bin')
+  const binDir = join(userDataPath, 'cli', LOFT_CLI_LAUNCHER_DIR_NAME)
+  const legacyBinDir = join(userDataPath, 'cli', 'bin')
   if (process.platform === 'win32') {
-    launcherPath = await prepareWindowsLauncher(installRoot, entry, userDataPath, binDir)
+    launcherPath = await prepareWindowsLauncher(
+      installRoot,
+      entry,
+      userDataPath,
+      binDir,
+      legacyBinDir
+    )
     return
   }
   const script = buildUnixCliLauncher(
@@ -51,16 +61,25 @@ export async function prepareLoftdCliLauncher(): Promise<void> {
     aotRuntime ? 'bun-aot' : isBunCompiledExecutable() ? 'bun-compiled' : 'node'
   )
   await mkdir(binDir, { recursive: true })
+  await publishUnixLauncher(join(binDir, LOFT_CLI_COMMAND_NAME), script)
   // remove in 1.9.0: panes that outlive a 1.7.x daemon handover still run these old names.
-  for (const name of [LOFT_CLI_COMMAND_NAME, LEGACY_CLI_COMMAND, LEGACY_IDE_CLI_COMMAND]) {
-    const path = join(binDir, name)
-    const current = await readFile(path, 'utf8').catch(() => null)
-    if (current !== script) {
-      writeFileAtomically(path, script, { mode: 0o700 })
+  if (existsSync(legacyBinDir)) {
+    for (const name of [LOFT_CLI_COMMAND_NAME, LEGACY_CLI_COMMAND, LEGACY_IDE_CLI_COMMAND]) {
+      const path = join(legacyBinDir, name)
+      if (existsSync(path)) {
+        await publishUnixLauncher(path, script)
+      }
     }
-    await chmod(path, 0o700)
   }
   launcherPath = join(binDir, LOFT_CLI_COMMAND_NAME)
+}
+
+async function publishUnixLauncher(path: string, script: string): Promise<void> {
+  const current = await readFile(path, 'utf8').catch(() => null)
+  if (current !== script) {
+    writeFileAtomically(path, script, { mode: 0o700 })
+  }
+  await chmod(path, 0o700)
 }
 
 export function buildWindowsCliLauncherConfig(
@@ -83,7 +102,8 @@ async function prepareWindowsLauncher(
   installRoot: string,
   entry: string,
   userDataPath: string,
-  binDir: string
+  binDir: string,
+  legacyBinDir: string
 ): Promise<string | null> {
   const source = LOFTD_SLOT_BINARY_CANDIDATES.windowsCliLauncher
     .map((name) => join(installRoot, ...name.split('/')))
@@ -95,29 +115,46 @@ async function prepareWindowsLauncher(
   await mkdir(binDir, { recursive: true })
   await removeRetiredLaunchers(binDir)
   const binary = await readFile(source)
-  // remove in 1.9.0: panes that outlive a 1.7.x daemon handover still run the old name.
-  for (const target of [path, join(binDir, `${LEGACY_CLI_COMMAND}.exe`)]) {
-    if (!(await nodeFileContentsEqual(target, binary).catch(() => false))) {
-      try {
-        writeFileAtomically(target, binary)
-      } catch {
-        // Windows locks running images against overwrite but allows retirement by rename.
-        await rename(target, `${target}.${randomUUID()}${RETIRED_LAUNCHER_SUFFIX}`)
-        writeFileAtomically(target, binary)
-      }
-    }
-  }
-  const configPath = join(binDir, LOFTD_WINDOWS_CLI_LAUNCHER_CONFIG_FILENAME)
   const config = buildWindowsCliLauncherConfig(
     process.execPath,
     entry,
     userDataPath,
     isBunAotExecutable() ? 'bun-aot' : isBunCompiledExecutable() ? 'bun-compiled' : 'node'
   )
+  await publishWindowsLauncher(path, binary)
+  await publishWindowsLauncherConfig(binDir, config)
+  // remove in 1.9.0: panes that outlive a 1.7.x daemon handover still run the old names.
+  if (existsSync(legacyBinDir)) {
+    await removeRetiredLaunchers(legacyBinDir)
+    for (const name of [LOFT_CLI_COMMAND_NAME, LEGACY_CLI_COMMAND]) {
+      const target = join(legacyBinDir, `${name}.exe`)
+      if (existsSync(target)) {
+        await publishWindowsLauncher(target, binary)
+      }
+    }
+    await publishWindowsLauncherConfig(legacyBinDir, config)
+  }
+  return path
+}
+
+async function publishWindowsLauncher(target: string, binary: Buffer): Promise<void> {
+  if (await nodeFileContentsEqual(target, binary).catch(() => false)) {
+    return
+  }
+  try {
+    writeFileAtomically(target, binary)
+  } catch {
+    // Windows locks running images against overwrite but allows retirement by rename.
+    await rename(target, `${target}.${randomUUID()}${RETIRED_LAUNCHER_SUFFIX}`)
+    writeFileAtomically(target, binary)
+  }
+}
+
+async function publishWindowsLauncherConfig(binDir: string, config: string): Promise<void> {
+  const configPath = join(binDir, LOFTD_WINDOWS_CLI_LAUNCHER_CONFIG_FILENAME)
   if ((await readFile(configPath, 'utf8').catch(() => null)) !== config) {
     writeFileAtomically(configPath, config)
   }
-  return path
 }
 
 async function removeRetiredLaunchers(binDir: string): Promise<void> {

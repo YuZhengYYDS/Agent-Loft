@@ -74,7 +74,15 @@ describe('shell command fields', () => {
     ['C:\\Users\\a\\AppData\\Local\\Programs\\Agent Loft\\resources\\bin\\orca.exe status', 'x'],
     ['"${AGENT_LOFT_CLI_COMMAND:-orca}" status', '"${AGENT_LOFT_CLI_COMMAND:-agent-loft}" status'],
     ['/Applications/Agent Loft.app/Contents/Resources/bin/orca status', 'agent-loft status'],
-    ['$HOME/.orca/cli/bin/orca-ide status', 'agent-loft status']
+    ['$HOME/.orca/cli/bin/orca-ide status', 'agent-loft status'],
+    ['/usr/local/bin/orca status', 'agent-loft status'],
+    ['~/.local/bin/orca-ide claude-teams', 'agent-loft claude-teams'],
+    ['$HOME/.local/bin/orca status', 'agent-loft status'],
+    ['/opt/Orca/resources/bin/orca-ide status', 'agent-loft status'],
+    ['bash -c "orca status"', 'bash -c "agent-loft status"'],
+    ["sh -lc 'cd x && orca status'", "sh -lc 'cd x && agent-loft status'"],
+    ['ls | xargs orca status', 'ls | xargs agent-loft status'],
+    ['xargs -n 1 orca-ide status', 'xargs -n 1 agent-loft status']
   ])('renames %s', (input, expected) => {
     if (expected === 'x') {
       return

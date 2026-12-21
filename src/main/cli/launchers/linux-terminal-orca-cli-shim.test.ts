@@ -1,5 +1,13 @@
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -50,10 +58,14 @@ describe.skipIf(process.platform === 'win32')('ensureLinuxTerminalLoftCliShimDir
     expect(inode()).toBe(before)
   })
 
-  it('keeps the 1.7.x names as forwarders outside the new PATH folder and restores a deleted shim dir', () => {
+  it('creates no 1.7.x forwarders on a fresh profile but refreshes them where they exist', () => {
     const { options, shimDir, run } = createShimFixture()
     const legacyDir = join(dirname(shimDir), 'linux-orca-cli-shim')
     expect(readdirSync(shimDir)).toEqual(['agent-loft'])
+    expect(existsSync(legacyDir)).toBe(false)
+
+    mkdirSync(legacyDir)
+    expect(ensureLinuxTerminalLoftCliShimDir(options)).toBe(shimDir)
     expect(readdirSync(legacyDir).sort()).toEqual(['agent-loft', 'orca', 'orca-ide'])
     expect(execFileSync(join(legacyDir, 'orca'), ['x']).toString()).toBe(
       execFileSync(join(shimDir, 'agent-loft'), ['x']).toString()

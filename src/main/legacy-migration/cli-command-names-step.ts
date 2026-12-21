@@ -28,13 +28,13 @@ const OLD_NAMES = [LEGACY_IDE_CLI_COMMAND, LEGACY_CLI_COMMAND].join('|')
 const SUBCOMMANDS = CLI_COMMAND_NAMES.join('|')
 // A path that names one of Agent Loft's own old launchers, never an upstream Orca install.
 const OWN_PATH_SEGMENT =
-  /(^|[\\/])(Agent Loft[^\\/]*|\.agent-loft|agent-loft|\.orca)([\\/]|$)|[\\/]orca[\\/](cli|appimage)/i
+  /(^|[\\/])(Agent Loft[^\\/]*|\.agent-loft|agent-loft|\.orca)([\\/]|$)|[\\/]orca[\\/](cli|appimage)|[\\/]opt[\\/]Orca[\\/]|(^|[\\/])\.local[\\/]bin[\\/]$|^[\\/]usr[\\/]local[\\/]bin[\\/]$/i
 // Words that take a command as their argument or lead into one.
-const WRAPPERS = String.raw`(?:sudo(?:[ \t]+-\S+)*|nohup|exec|env|command|time|nice(?:[ \t]+-n[ \t]*\d+)?|timeout(?:[ \t]+-\S+)*[ \t]+\d+\S*|then|do|else|!)`
+const WRAPPERS = String.raw`(?:sudo(?:[ \t]+-\S+)*|nohup|exec|env|command|time|nice(?:[ \t]+-n[ \t]*\d+)?|xargs(?:[ \t]+-[A-Za-z]\S*(?:[ \t]+(?:\d+|\{\}))?)*|timeout(?:[ \t]+-\S+)*[ \t]+\d+\S*|then|do|else|!)`
 const ENV_ASSIGNMENT = String.raw`[A-Za-z_][A-Za-z0-9_]*=(?:"[^"]*"|'[^']*'|\S*)`
-// A command position: line start (with a list dash), a shell separator, a quote or `$(`.
+// A command position: line start (with a list dash), a shell separator, `$(` or `sh -c`.
 const SHELL_COMMAND = new RegExp(
-  String.raw`(^[ \t]*(?:[-*][ \t]+)?|[;&|({\`\n]|\$\()([ \t]*(?:(?:${ENV_ASSIGNMENT}|${WRAPPERS})[ \t]+)*)(["']?)((?:[A-Za-z]:)?(?:[^"'\`;&|()\n]*[\\/])?)(?:${OLD_NAMES})(?:\.exe|\.cmd)?(["']?)(?=[ \t]|$|[;&|)\`])`,
+  String.raw`(^[ \t]*(?:[-*][ \t]+)?|[;&|({\`\n]|\$\(|\b(?:ba|z|da)?sh[ \t]+-[a-z]*c[ \t]+)([ \t]*(?:(?:${ENV_ASSIGNMENT}|${WRAPPERS})[ \t]+)*)(["']?)((?:[A-Za-z]:)?(?:[^"'\`;&|()\n]*[\\/])?)(?:${OLD_NAMES})(?:\.exe|\.cmd)?(["']?)(?=[ \t]|$|[;&|)\`])`,
   'gm'
 )
 

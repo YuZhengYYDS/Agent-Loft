@@ -145,7 +145,7 @@ async function verifyManagedDispatch() {
     assert.match(pointer(), /`agent-loft orchestration brief --dispatch ctx_7a1e3c9b4d2f`/)
     assert.equal(target().managedTerminal, undefined)
     for (const root of [userDataDir, win32.join(login, '.orca')]) {
-      const active = win32.join(root, 'cli', 'bin', 'agent-loft.exe')
+      const active = win32.join(root, 'cli', 'launcher', 'agent-loft.exe')
       setAppEnvironment(createNodeServiceEnvironment({
         ...host, getPath: name => name === 'home' ? login : root, getCliLauncherPath: () => active
       }).environment)
@@ -191,16 +191,20 @@ async function verifyManagedDispatch() {
     const old = pointer()
     assert.match(old, /GetFileSystemEntries.*orca\.exe.*-band 1024/)
     assert.equal(getLoftDispatchBriefPointerDispatchId(old), id)
-    const primary = win32.join(userDataDir, 'cli', 'bin', 'agent-loft.exe')
+    // A pane that named the 1.7.x agent-loft.exe in cli\bin keeps working.
+    setAppEnvironment({ ...host, getCliLauncherPath: () => win32.join(userDataDir, 'cli', 'bin', 'agent-loft.exe') })
+    assert.equal(getLoftDispatchBriefPointerDispatchId(pointer()), id)
+    const primary = win32.join(userDataDir, 'cli', 'launcher', 'agent-loft.exe')
     setAppEnvironment({ ...host, getCliLauncherPath: () => primary })
+    assert.ok(pointer().includes("'cli','launcher'"))
     assert.ok(!pointer().includes('orca.exe'))
     assert.equal(getLoftDispatchBriefPointerDispatchId(pointer()), id)
     for (const dir of [login + '/.other', login + '/x/../.orca', '/outside']) {
       setAppEnvironment({ ...host, getPath: k => k === 'home' ? login : dir,
-        getCliLauncherPath: () => dir + '/cli/bin/agent-loft.exe' })
+        getCliLauncherPath: () => dir + '/cli/launcher/agent-loft.exe' })
       assert.throws(pointer, /Missing managed Windows CLI/)
     }
-    for (const path of ['C:/outside/agent-loft.exe', userDataDir + '/cli/bin/../bin/agent-loft.exe', null]) {
+    for (const path of ['C:/outside/agent-loft.exe', userDataDir + '/cli/launcher/../launcher/agent-loft.exe', null]) {
       setAppEnvironment({ ...host, getCliLauncherPath: () => path })
       assert.throws(pointer, /Missing managed Windows CLI/)
     }
@@ -245,10 +249,13 @@ function verifyRemoteCli(home, primary) {
   ]
   // Servers before 1.7.1 export ORCA_*; later ones export AGENT_LOFT_*. Each ignores the other set.
   for (const [prefix, stray] of [['ORCA_', 'AGENT_LOFT_'], ['AGENT_LOFT_', 'ORCA_']])
+  for (const folder of ['bin', 'launcher'])
   for (const [names, expected, code, invalid] of cases) {
+    // The 1.8.0 folder holds only agent-loft; orca lives in the 1.7.x folder.
+    if (folder === 'launcher' && (names.includes('orca'))) continue
     const root = fs.mkdtempSync(join(home, "server ' $HOME; "))
     const data = join(root, names.length === 2 ? '.orca-abcdef01' : '.orca')
-    const bin = join(data, 'cli', 'bin')
+    const bin = join(data, 'cli', folder)
     fs.mkdirSync(bin, { recursive: true })
     const log = join(root, 'calls')
     for (const name of names) {
@@ -322,13 +329,21 @@ async function verify() {
   await verifyManagedDispatch()
   verifyRemoteCli(home, primary)
   await prepareLoftdCliLauncher()
-  assert.equal(getLoftdCliLauncherPath(), join(home, 'cli/bin', primary))
+  assert.equal(getLoftdCliLauncherPath(), join(home, 'cli/launcher', primary))
+  // A fresh profile gets no orca on the PATH folder and no 1.7.x folder at all.
+  assert.deepEqual(fs.readdirSync(join(home, 'cli/launcher')), [primary])
+  assert.equal(fs.existsSync(join(home, 'cli/bin')), false)
   const version = require('node:child_process').execFileSync(
-    join(home, 'cli/bin', primary),
+    join(home, 'cli/launcher', primary),
     ['--version'],
     { encoding: 'utf8' }
   )
   assert.equal(version.trim(), PRODUCT_VERSION)
+  // An upgraded host keeps its 1.7.x forwarders, refreshed, for panes that outlive the handover.
+  fs.mkdirSync(join(home, 'cli/bin'))
+  fs.writeFileSync(join(home, 'cli/bin/orca'), 'stale')
+  await prepareLoftdCliLauncher()
+  assert.deepEqual(fs.readdirSync(join(home, 'cli/bin')), ['orca'])
   assert.equal(
     require('node:child_process').execFileSync(join(home, 'cli/bin/orca'), ['--version'], { encoding: 'utf8' }).trim(),
     PRODUCT_VERSION

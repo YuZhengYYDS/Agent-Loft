@@ -12,10 +12,11 @@ describe('dispatch brief pointer', () => {
     }
   })
 
-  it('finds the dispatch in the PowerShell pointers of both launcher prefixes', () => {
-    const run = (tail: string) =>
-      `In PowerShell run \`$ErrorActionPreference='Stop';$p=$HOME;$d='.agent-loft','.orca'|?{$p+'\\'+$_ -eq $env:AGENT_LOFT_USER_DATA_PATH.Replace('/','\\')};foreach($n in $d,'cli','bin','agent-loft.exe'){${tail}$p=Join-Path $p $n;if(!$n -or (Get-Item -Force -LiteralPath $p).Attributes -band 1024){throw 1}};& $p orchestration brief --dispatch ${ID}\`, then follow it.`
+  it('finds the dispatch in the PowerShell pointers of every launcher prefix', () => {
+    const run = (tail: string, folder = 'bin') =>
+      `In PowerShell run \`$ErrorActionPreference='Stop';$p=$HOME;$d='.agent-loft','.orca'|?{$p+'\\'+$_ -eq $env:AGENT_LOFT_USER_DATA_PATH.Replace('/','\\')};foreach($n in $d,'cli','${folder}','agent-loft.exe'){${tail}$p=Join-Path $p $n;if(!$n -or (Get-Item -Force -LiteralPath $p).Attributes -band 1024){throw 1}};& $p orchestration brief --dispatch ${ID}\`, then follow it.`
     expect(getLoftDispatchBriefPointerDispatchId(run(''))).toBe(ID)
+    expect(getLoftDispatchBriefPointerDispatchId(run('', 'launcher'))).toBe(ID)
     expect(
       getLoftDispatchBriefPointerDispatchId(
         run(

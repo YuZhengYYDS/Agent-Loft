@@ -82,13 +82,33 @@ describe('1.8.0/cli-command-links', () => {
     expect(readdirSync(bin)).toEqual(['orca-ide'])
   })
 
-  it('matches the AppImage launcher cache', () => {
+  it('creates the AppImage stable launcher before it removes the old link', () => {
     const { homeDir, bin, run } = fixture()
-    symlinkSync(
-      join(homeDir, '.cache', 'orca', 'appimage', 'abc', 'orca-ide'),
-      join(bin, 'orca-ide')
-    )
-    run()
-    expect(readdirSync(bin)).toEqual([])
+    const cache = join(homeDir, '.cache', 'orca', 'appimage')
+    symlinkSync(join(cache, 'abc', 'orca-ide'), join(bin, 'orca-ide'))
+    expect(run().status).toBe('done')
+    expect(readdirSync(bin)).toEqual(['agent-loft'])
+    expect(readlinkSync(join(bin, 'agent-loft'))).toBe(join(cache, 'launcher', 'agent-loft'))
+    expect(lstatSync(join(cache, 'launcher', 'agent-loft')).isFile()).toBe(true)
+  })
+
+  it('keeps an old link whose app is still there and retries when no launcher can be found', () => {
+    const { homeDir, bin, run } = fixture()
+    const appBin = join(homeDir, 'opt', 'Agent Loft', 'bin')
+    mkdirSync(appBin, { recursive: true })
+    writeFileSync(join(appBin, 'orca-ide'), '')
+    symlinkSync(join(appBin, 'orca-ide'), join(bin, 'orca-ide'))
+    expect(run().status).toBe('deferred')
+    expect(readdirSync(bin)).toEqual(['orca-ide'])
+  })
+
+  it('treats the deb and rpm install root as ours', () => {
+    const { homeDir, bin, run } = fixture()
+    const target = join(homeDir, 'opt', 'Orca', 'resources', 'bin', 'orca-ide')
+    mkdirSync(join(target, '..'), { recursive: true })
+    writeFileSync(join(target, '..', 'agent-loft'), '')
+    symlinkSync(target, join(bin, 'orca-ide'))
+    expect(run().status).toBe('done')
+    expect(readdirSync(bin)).toEqual(['agent-loft'])
   })
 })

@@ -5,6 +5,7 @@ import {
   LEGACY_DOT_DIR,
   LEGACY_IDE_CLI_COMMAND
 } from '../../legacy/orca-persisted-names'
+import { LOFT_CLI_LAUNCHER_DIR_NAME } from '../../cli/orca-cli-command-name'
 import { LOFT_DOT_DIR } from '../../loft-persisted-names'
 
 // A Windows server's data root: the 1.8.0 name, or the 1.7.x one until its first 1.8.0 start.
@@ -19,10 +20,15 @@ export const managedWindowsCliSetup = [
   String.raw`$active=$env:AGENT_LOFT_CLI_COMMAND.Replace('/','\')`,
   String.raw`if ($root -notmatch '^[A-Za-z]:\\' -or -not (@(${psDataRootNames}) | Where-Object {$root.Equals((Join-Path $HOME $_),[StringComparison]::OrdinalIgnoreCase)})) {throw 'Unexpected server directory'}`,
   "$cliDir=Join-Path $root 'cli'",
-  "$bin=Join-Path $cliDir 'bin'",
+  `$bin=Join-Path $cliDir '${LOFT_CLI_LAUNCHER_DIR_NAME}'`,
   "$loftCli=Join-Path $bin 'agent-loft.exe'",
-  "$old=Join-Path $bin 'orca.exe'",
-  "if (-not $active.Equals($old,[StringComparison]::OrdinalIgnoreCase) -and -not $active.Equals($loftCli,[StringComparison]::OrdinalIgnoreCase)) {throw 'Unexpected launcher'}",
+  // remove in 1.9.0: a 1.7.x pane names the old cli\bin folder.
+  "$oldBin=Join-Path $cliDir 'bin'",
+  "$old=Join-Path $oldBin 'orca.exe'",
+  "$oldLoft=Join-Path $oldBin 'agent-loft.exe'",
+  "if (-not ($active.Equals($loftCli,[StringComparison]::OrdinalIgnoreCase) -or $active.Equals($old,[StringComparison]::OrdinalIgnoreCase) -or $active.Equals($oldLoft,[StringComparison]::OrdinalIgnoreCase))) {throw 'Unexpected launcher'}",
+  '$bin=Split-Path -Parent $active',
+  "$loftCli=Join-Path $bin 'agent-loft.exe'",
   "foreach ($p in $root,$cliDir,$bin) {if ((Get-Item -LiteralPath $p -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {throw 'Unexpected link'}}",
   "if (-not [IO.Directory]::GetFileSystemEntries($bin,'agent-loft.exe').Length) {$loftCli=$active}",
   '$entry=Get-Item -LiteralPath $loftCli -Force',
@@ -32,11 +38,13 @@ export const managedWindowsCliSetup = [
 // Keep argv delivery below the typed-line budget. Derive every segment from PowerShell's
 // home and constants, never from a client string. 1024 is FileAttributes.ReparsePoint.
 // $d is whichever data-root constant names the server's root; with none, !$n throws.
-const privateBin = String.raw`$ErrorActionPreference='Stop';$p=$HOME;$d=${psDataRootNames}|?{$p+'\'+$_ -eq $env:AGENT_LOFT_USER_DATA_PATH.Replace('/','\')};foreach($n in $d,'cli','bin','agent-loft.exe'){`
+const privateBinFor = (folder: string): string =>
+  String.raw`$ErrorActionPreference='Stop';$p=$HOME;$d=${psDataRootNames}|?{$p+'\'+$_ -eq $env:AGENT_LOFT_USER_DATA_PATH.Replace('/','\')};foreach($n in $d,'cli','${folder}','agent-loft.exe'){`
 const runPrivate = String.raw`$p=Join-Path $p $n;if(!$n -or (Get-Item -Force -LiteralPath $p).Attributes -band 1024){throw 1}};& $p`
-const primaryPrefix = `${privateBin}${runPrivate}`
-// remove in 1.9.0: a 1.7.x pane's launcher is orca.exe until its pane closes.
-const managedPrefix = `${privateBin}if($n -eq 'agent-loft.exe' -and -not [IO.Directory]::GetFileSystemEntries($p,$n).Length){$n='orca.exe'};${runPrivate}`
+const primaryPrefix = `${privateBinFor(LOFT_CLI_LAUNCHER_DIR_NAME)}${runPrivate}`
+// remove in 1.9.0: pointers written by 1.7.x name cli\bin, and a pane's launcher is orca.exe until it closes.
+const legacyPrimaryPrefix = `${privateBinFor('bin')}${runPrivate}`
+const managedPrefix = `${privateBinFor('bin')}if($n -eq 'agent-loft.exe' -and -not [IO.Directory]::GetFileSystemEntries($p,$n).Length){$n='orca.exe'};${runPrivate}`
 
 function windowsBriefLauncher(cli: string): string {
   const host = hasAppEnvironment() ? getAppEnvironment() : null
@@ -54,11 +62,18 @@ function windowsBriefLauncher(cli: string): string {
     !/^[a-z]:\//u.test(root) ||
     root.split('/').some((part) => part === '..' || part === '.') ||
     !DATA_ROOT_NAMES.some((name) => root === `${normalize(host.getPath('home'))}/${name}`) ||
-    ![`${root}/cli/bin/orca.exe`, `${root}/cli/bin/agent-loft.exe`].includes(active)
+    ![
+      `${root}/cli/${LOFT_CLI_LAUNCHER_DIR_NAME}/agent-loft.exe`,
+      `${root}/cli/bin/orca.exe`,
+      `${root}/cli/bin/agent-loft.exe`
+    ].includes(active)
   ) {
     throw new Error('Missing managed Windows CLI')
   }
-  return active.endsWith('/orca.exe') ? managedPrefix : primaryPrefix
+  if (active.endsWith('/orca.exe')) {
+    return managedPrefix
+  }
+  return active.includes('/cli/bin/') ? legacyPrimaryPrefix : primaryPrefix
 }
 
 // Bounded scan covers the single-line pointer plus an optional same-line sandbox hint and pasted_content wrappers.
@@ -89,7 +104,7 @@ export function buildWindowsDispatchBriefPointer(
 /** Extract the Dispatch ID from a brief-pointer prompt, or null for other prompts. */
 export function getLoftDispatchBriefPointerDispatchId(prompt: string): string | null {
   const input = prompt.slice(0, BRIEF_POINTER_SCAN_LIMIT)
-  for (const prefix of [managedPrefix, primaryPrefix]) {
+  for (const prefix of [managedPrefix, legacyPrimaryPrefix, primaryPrefix]) {
     const marker = `In PowerShell run \`${prefix}`
     if (input.includes(marker)) {
       return (

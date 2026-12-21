@@ -20,13 +20,12 @@ import {
 import { buildBareLoftCliScript } from './linux-bare-loft-dispatcher'
 import {
   LEGACY_CLI_COMMAND,
-  LEGACY_IDE_CLI_COMMAND
+  LEGACY_IDE_CLI_COMMAND,
+  LEGACY_LINUX_CLI_SHIM_DIR
 } from '../../../shared/legacy/orca-persisted-names'
 import { quotePosixShellDoubleQuotedApostrophe } from '../../../shared/shell/launch/shell-argument-quoting'
 
 const SHIM_DIR_NAME = 'linux-agent-loft-cli-shim'
-// remove in 1.9.0: 1.7.x panes that survive a daemon handover still name files in this folder.
-const LEGACY_SHIM_DIR_NAME = 'linux-orca-cli-shim'
 
 export type LinuxTerminalLoftCliShimOptions = {
   userDataPath: string
@@ -184,9 +183,12 @@ function ensureShimForScript(userDataPath: string, script: string): string | nul
   try {
     publishShim(join(shimDir, LINUX_CLI_COMMAND_NAME), script)
     // Off the PATH of new terminals, so the old names resolve only through a 1.7.x pane's pinned path.
-    const legacyDir = join(userDataPath, LEGACY_SHIM_DIR_NAME)
-    for (const name of [LINUX_CLI_COMMAND_NAME, ...LEGACY_SHIM_NAMES]) {
-      publishShim(join(legacyDir, name), script)
+    // remove in 1.9.0: refreshed only where a 1.7.x profile left it, never created.
+    const legacyDir = join(userDataPath, LEGACY_LINUX_CLI_SHIM_DIR)
+    if (existsSync(legacyDir)) {
+      for (const name of [LINUX_CLI_COMMAND_NAME, ...LEGACY_SHIM_NAMES]) {
+        publishShim(join(legacyDir, name), script)
+      }
     }
   } catch {
     return null

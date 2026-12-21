@@ -15,14 +15,20 @@ import {
 } from './wsl-host-server-stop'
 import { defaultWslLoftdEnvironmentId } from '../loftd/wsl-loftd-deploy'
 import { createWslLoftdHostTransport } from '../loftd/wsl-loftd-host-transport'
+import {
+  LOFT_CLI_COMMAND_NAME,
+  LOFT_CLI_LAUNCHER_DIR_NAME
+} from '../../../shared/cli/orca-cli-command-name'
+import { LEGACY_CLI_COMMAND, LEGACY_DOT_DIR } from '../../../shared/legacy/orca-persisted-names'
+import { LOFT_DOT_DIR } from '../../../shared/loft-persisted-names'
 import type { WslLoftdHostTarget } from '../loftd/wsl-loftd-host-target'
 
 /** Per distro; the uninstaller waits on the whole preflight. The guest steps below are a fixed
  * handful of wsl.exe calls whatever the terminal count, leaving most of this for decommission. */
 export const WSL_HOST_UNINSTALL_STOP_TIMEOUT_MS = 30_000
 
-/** loftd writes this launcher into its data root; older slots without a CLI have none. */
-const GUEST_CLI = '"$HOME/.orca/cli/bin/orca"'
+/** loftd writes this launcher into its data root; a 1.7.x guest not yet restarted keeps the old one. */
+const GUEST_CLI_RESOLVE = `cli="$HOME/${LOFT_DOT_DIR}/cli/${LOFT_CLI_LAUNCHER_DIR_NAME}/${LOFT_CLI_COMMAND_NAME}"; [ -x "$cli" ] || cli="$HOME/${LEGACY_DOT_DIR}/cli/bin/${LEGACY_CLI_COMMAND}";`
 
 const TerminalListSchema = lazyZodSchema(() =>
   z.object({
@@ -48,7 +54,7 @@ function parseCliJson(stdout: string): unknown {
 
 // Each guest CLI call is bounded so one that hangs can't spend the whole budget.
 function guestPrelude(callSeconds: number): string {
-  return `cli=${GUEST_CLI}; t=; command -v timeout >/dev/null 2>&1 && t='timeout ${callSeconds}';`
+  return `${GUEST_CLI_RESOLVE} t=; command -v timeout >/dev/null 2>&1 && t='timeout ${callSeconds}';`
 }
 // The census waits at most this long overall, plus one bounded call: about 12 s of the 30.
 const CENSUS_DEADLINE_SECONDS = 8
@@ -115,7 +121,7 @@ export async function stopWslHostServerFromGuest(
   const transport = createWslLoftdHostTransport({ target, commandLoops: false, signal })
   const run = (command: string): Promise<string> => execCommand(transport, command, { signal })
   const cli = async (args: string): Promise<unknown> =>
-    parseCliJson(await run(`${GUEST_CLI} ${args} --json`))
+    parseCliJson(await run(`${GUEST_CLI_RESOLVE} "$cli" ${args} --json`))
   try {
     return await stopWslHostServer({
       // Peers can't be asked without a paired connection; uninstall ends this host for everyone.

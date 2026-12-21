@@ -863,3 +863,5 @@ export const LEGACY_SERVER_TEMPLATE_DIR = 'orcad-template'
 export const LEGACY_CODEX_LAUNCH_NOTE_KEEP_ANCHOR = 'orca/launch-note'
 /** Bundled shim script name; the file is renamed with the native names in M11b. */
 export const LEGACY_BROWSER_EXTENSION_WORKER_SHIM_FILE = 'orca-extension-api.js'
+/** Folder 1.7.x Linux terminals pinned launcher files in; kept for panes that survive a handover. */
+export const LEGACY_LINUX_CLI_SHIM_DIR = 'linux-orca-cli-shim'
