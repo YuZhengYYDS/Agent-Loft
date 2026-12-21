@@ -7,6 +7,7 @@ import {
 } from '../../../../shared/agent-accounts/claude/claude-profile-routing'
 import { WSL_CLAUDE_PROFILE_HELPER_FILENAME } from '../../../../shared/remote-runtime/loftd-distribution/remote-bundle-artifacts'
 import { parseWslUncPath, toWindowsWslPath } from '../../../../shared/file-access/wsl-paths'
+import { waitForWslDataDirMove } from '../../../legacy-migration/wsl-data-dir-move-hold'
 import { getWslHomeAsync, listRunningWslDistrosAsync } from '../../../wsl/discovery/distro-catalog'
 import { runWslProcess, type WslSpec } from '../../../wsl/execution/wsl-runner'
 import { runWslGuestNodeHelper } from '../../../wsl/execution/wsl-guest-node-helper'
@@ -23,7 +24,11 @@ import {
   readClaudeFolderLoginAsync,
   type ClaudeFolderLogin
 } from '../../sign-in/claude-account-folder'
-import { wslClaudeProfile, wslClaudeProfilePointer } from './claude-profile-wsl-paths'
+import {
+  savedWslClaudeDataDir,
+  wslClaudeProfile,
+  wslClaudeProfilePointer
+} from './claude-profile-wsl-paths'
 import type { ClaudeRuntimeAuthPreparation } from '../../runtime-auth/runtime-auth-types'
 import {
   findClaudeAccount,
@@ -75,6 +80,8 @@ export class ClaudeWslProfileRouter {
   }
 
   private async resolve(distro: string) {
+    // A pointer published during a 1.8.0/wsl-data-dir pass could name the folder it moves.
+    await waitForWslDataDirMove(distro)
     const home = parseWslUncPath((await getWslHomeAsync(distro)) ?? '')?.linuxPath
     if (!home?.startsWith('/')) {
       throw new Error(`Could not read the home folder of WSL distro ${distro}.`)
@@ -102,7 +109,12 @@ export class ClaudeWslProfileRouter {
       runtime: 'wsl',
       wslDistro: distro
     })
-    return id ? wslClaudeProfile(home, distro, id).profile : null
+    return id ? this.profileOf(home, distro, id) : null
+  }
+
+  private profileOf(home: string, distro: string, accountId: string): ClaudeProfileDescriptor {
+    const saved = findClaudeAccount(this.args.getSettings(), accountId)
+    return wslClaudeProfile(home, distro, accountId, savedWslClaudeDataDir(saved)).profile
   }
 
   private pointerIn(home: string): string {
@@ -172,7 +184,7 @@ export class ClaudeWslProfileRouter {
     accountId: string
   ): Promise<ClaudeRuntimeAuthPreparation> {
     const { home } = await this.resolve(distro)
-    const { profile } = wslClaudeProfile(home, distro, accountId)
+    const profile = this.profileOf(home, distro, accountId)
     return this.preparationFor(distro, home, await this.routed(distro, home, profile), accountId)
   }
 
@@ -184,7 +196,7 @@ export class ClaudeWslProfileRouter {
 
   async prepareAccount(distro: string, accountId: string): Promise<string> {
     const { home } = await this.resolve(distro)
-    const { profile } = wslClaudeProfile(home, distro, accountId)
+    const profile = this.profileOf(home, distro, accountId)
     await this.setUp(distro, home, accountId).catch((error: unknown) => {
       console.warn('[claude-profile] WSL account setup failed:', error)
       throw new Error(CLAUDE_PROFILE_SETUP_FAILED_MESSAGE)
@@ -196,7 +208,7 @@ export class ClaudeWslProfileRouter {
   async removeAccount(distro: string, accountId: string): Promise<void> {
     await this.setups.get(accountId)?.catch(() => {})
     const { home } = await this.resolve(distro)
-    const folder = posix.dirname(wslClaudeProfile(home, distro, accountId).profile.home)
+    const folder = posix.dirname(this.profileOf(home, distro, accountId).home)
     await runGuest(distro, { script: 'rm -rf -- "$1"', args: [folder], loginPath: 'none' })
   }
 

@@ -1,3 +1,4 @@
+import { PROFILE_FILE_NAMES } from '../../../shared/loft-persisted-names'
 import { randomUUID } from 'node:crypto'
 import type { WorkspaceSessionPartitionId } from '../../../shared/workspace-session/teammate-homes-session-partition'
 import { removeStaleDurableWriteTempFiles } from '../../filesystem/durable-file-write'
@@ -228,7 +229,10 @@ export class StoreRuntimeState {
       snapshotRoot: profileSnapshotRoot,
       fallbackSnapshotRoot: legacySnapshotRoot === profileSnapshotRoot ? null : legacySnapshotRoot
     }
-    this.loftdMigrationBlobRoot = join(dirname(this.dataFile), 'orcad-migration-blobs')
+    this.loftdMigrationBlobRoot = join(
+      dirname(this.dataFile),
+      PROFILE_FILE_NAMES.loftdMigrationBlobs
+    )
     this.loftdTerminalRestoreHints = new LoftdTerminalRestoreHintStore(this.loftdMigrationBlobRoot)
   }
 }

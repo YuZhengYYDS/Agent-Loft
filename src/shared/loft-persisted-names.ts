@@ -36,8 +36,16 @@ export const PROFILE_FILE_NAMES = {
   wslHostDeployments: 'agent-loft-wsl-host-deployments.json',
   wslHostWake: 'agent-loft-wsl-host-wake.json',
   wslHostsKeptForPeers: 'agent-loft-wsl-hosts-kept-for-peers.json',
-  requiredUpdate: 'required-agent-loft-update.json'
+  requiredUpdate: 'required-agent-loft-update.json',
+  heldFenceTokens: 'loftd-held-fence-tokens.json',
+  loftdMigrationBlobs: 'loftd-migration-blobs',
+  loftdMigrationCutovers: 'loftd-migration-cutovers',
+  wslMoveCutovers: 'loftd-migration-cutovers-wsl',
+  wslMoveOwedAborts: 'loftd-migration-wsl-owed-aborts'
 } as const
+
+/** Inside `PROFILE_FILE_NAMES.loftdMigrationBlobs`: blobs received for a move not yet installed. */
+export const LOFTD_MIGRATION_STAGING_DIR = '.loftd-migration-staging'
 
 export type ProfileFileName = (typeof PROFILE_FILE_NAMES)[keyof typeof PROFILE_FILE_NAMES]
 
@@ -52,6 +60,10 @@ export const LOFT_MACHINE_DIR_PATTERN = /^\.agent-loft-[a-f0-9]{8}$/u
 export const LOFT_WSL_DOT_DIR = '.agent-loft-wsl'
 export const LOFT_WSL_HOOK_RELAY_DIR = `${LOFT_WSL_DOT_DIR}/hook-relay`
 export const LOFT_WSL_BROWSER_NETWORK_RELAY_DIR = `${LOFT_WSL_DOT_DIR}/browser-network`
+
+/** Agent Loft's data in a WSL guest home: Codex and Claude account homes, the CLI bridge. */
+export const LOFT_WSL_DATA_DIR = '.local/share/agent-loft'
+export const LOFT_WSL_CODEX_ACCOUNTS_MARKER = `/${LOFT_WSL_DATA_DIR}/codex-accounts/`
 
 /** Where a host keeps what it could not merge from a 1.7.x folder, inside the folder that replaced it. */
 export const LOFT_MOVED_FROM_LEGACY_DIR = 'moved-from-1.7'
@@ -171,6 +183,8 @@ export const LOFT_DAEMON_NAMES = {
   daemonScopeUnitPrefix: 'loftd-daemon-',
   terminalHostScopeUnitPrefix: 'loftd-terminal-host-',
   terminalSlicePrefix: 'loftd_ptys_',
+  terminalPtyScopeUnitPrefix: 'loftd_pty_',
+  providerScopeUnitPrefix: 'loftd_provider_',
   shortLedgerDirPrefix: '/tmp/.loftd-',
   hostTerminalLedgerDir: 'loftd-host-terminals'
 } as const

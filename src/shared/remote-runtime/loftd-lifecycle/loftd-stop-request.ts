@@ -8,7 +8,8 @@ import {
   LEGACY_LOFTD_STOP_COMPLETED_KIND,
   LEGACY_LOFTD_STOP_COMPLETION_KIND,
   LEGACY_LOFTD_STOP_DECISION_KIND,
-  LEGACY_LOFTD_STOP_RETIREMENT_KIND
+  LEGACY_LOFTD_STOP_RETIREMENT_KIND,
+  LEGACY_DAEMON_STOP_RECEIPTS_DIR
 } from '../../legacy/orca-persisted-names'
 
 /** Plain request in the slot directory: the same graceful stop as SIGTERM. */
@@ -16,7 +17,8 @@ export const LOFTD_STOP_REQUEST_FILENAME = '.orcad-stop-request'
 /** Prefix of an instance-bound request in the data root; older listeners never match it. */
 export const ORCAD_MANAGED_STOP_REQUEST_PREFIX = '.orcad-managed-stop-request'
 export const LOFTD_MANAGED_STOP_REQUEST_MAX_BYTES = 32 * 1024
-export const LOFTD_STOP_RECEIPTS_DIRNAME = 'orcad-stop-receipts'
+// A stopped server and its stopper claim the decision here by link(2), across 1.7.x and 1.8.0.
+export const LOFTD_STOP_RECEIPTS_DIRNAME = LEGACY_DAEMON_STOP_RECEIPTS_DIR
 export const LOFTD_COMPLETE_MANAGED_STOP_FLAG = '--complete-managed-stop'
 /** Names a staged request file instead of inline JSON; Windows hosts never put the JSON on argv. */
 export const LOFTD_MANAGED_STOP_REQUEST_FILE_FLAG = '--request-file'

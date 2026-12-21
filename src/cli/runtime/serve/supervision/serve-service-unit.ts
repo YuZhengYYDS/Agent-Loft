@@ -1,7 +1,10 @@
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { SERVE_LAUNCHD_LABEL_PREFIX } from '../../../../shared/remote-runtime/serve-supervisor/serve-bundle-coordination'
-import { LEGACY_PRODUCT_NAME } from '../../../../shared/legacy/orca-persisted-names'
+import {
+  LEGACY_PRODUCT_NAME,
+  LEGACY_SERVE_SYSTEMD_UNIT_PREFIX
+} from '../../../../shared/legacy/orca-persisted-names'
 
 export type ServeServiceManager = 'launchd' | 'systemd'
 
@@ -83,7 +86,9 @@ export function renderServeService(input: ServeServiceInput): ServeServiceSpec {
       content: renderLaunchAgent(name, argv, env, logPath)
     }
   }
-  const name = suffix ? `orca-serve-${suffix}.service` : 'orca-serve.service'
+  // Kept: renaming would orphan a unit the user already registered (as with the launchd label).
+  const unit = LEGACY_SERVE_SYSTEMD_UNIT_PREFIX
+  const name = suffix ? `${unit}-${suffix}.service` : `${unit}.service`
   return {
     manager,
     name,

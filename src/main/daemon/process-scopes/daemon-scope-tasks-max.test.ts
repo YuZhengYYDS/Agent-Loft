@@ -79,7 +79,7 @@ describe('Linux durable daemon scope TasksMax invariants', () => {
       'org.freedesktop.systemd1.Manager',
       'StartTransientUnit',
       'ssa(sv)a(sa(sv))',
-      'orca-daemon-nonce-1.scope',
+      'loftd-daemon-nonce-1.scope',
       'fail',
       '2',
       'PIDs',

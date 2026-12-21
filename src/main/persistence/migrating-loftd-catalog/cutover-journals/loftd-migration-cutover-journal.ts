@@ -1,4 +1,5 @@
 /** Persist journals in owner-only profile sidecars: older profile schemas drop unknown fields but retain fences, so an in-profile journal could vanish on downgrade. Unreadable journals fail closed. */
+import { PROFILE_FILE_NAMES } from '../../../../shared/loft-persisted-names'
 import {
   MAX_LOFTD_MIGRATION_SOURCE_CUTOVERS,
   isRetainedLoftdMigrationSourceCutover,
@@ -27,7 +28,7 @@ export function setLoftdMigrationJournalChangeListener(
 }
 
 const journals = createMigrationJournalDirectory({
-  directoryName: 'orcad-migration-cutovers',
+  directoryName: PROFILE_FILE_NAMES.loftdMigrationCutovers,
   // A manifest carries catalog rows and dormant session state, never scrollback bytes.
   maxFileBytes: 16 * 1024 * 1024,
   parse: parseLoftdMigrationSourceCutover,

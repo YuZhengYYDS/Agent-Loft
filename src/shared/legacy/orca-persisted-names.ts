@@ -51,6 +51,14 @@ export const LEGACY_DAEMON_ACTIVE_FILE = 'orcad-active.json'
 export const LEGACY_DAEMON_MACHINE_FILE = 'orcad-machine.json'
 export const LEGACY_DAEMON_IDLE_STOP_FILE = 'orcad-idle-stop.json'
 export const LEGACY_DAEMON_HELD_FENCE_TOKENS_FILE = 'orcad-held-fence-tokens.json'
+// `<server data root>/orcad-stop-receipts/`: what a stopped 1.7.x server wrote back.
+export const LEGACY_DAEMON_STOP_RECEIPTS_DIR = 'orcad-stop-receipts'
+// Desktop userData folders for moves from the SSH relay and between WSL projects.
+export const LEGACY_LOFTD_MIGRATION_BLOBS_DIR = 'orcad-migration-blobs'
+export const LEGACY_LOFTD_MIGRATION_STAGING_DIR = '.orcad-migration-staging'
+export const LEGACY_LOFTD_MIGRATION_CUTOVERS_DIR = 'orcad-migration-cutovers'
+export const LEGACY_WSL_MOVE_CUTOVERS_DIR = 'orcad-migration-cutovers-wsl'
+export const LEGACY_WSL_MOVE_OWED_ABORTS_DIR = 'orcad-migration-wsl-owed-aborts'
 export const LEGACY_DAEMON_PENDING_ACTIVATION_FILE = 'orcad-pending-activation.json'
 export const LEGACY_DAEMON_UPDATE_NOTICE_FILE = 'orcad-update-notice.json'
 export const LEGACY_DAEMON_PROCESS_FILE = '.orcad-process.json'
@@ -58,6 +66,8 @@ export const LEGACY_DAEMON_PROCESS_FILE = '.orcad-process.json'
 export const LEGACY_SECRET_STORE_FILE_PREFIX = 'orcad-secret-store-'
 export const LEGACY_DAEMON_LOG_FILE = 'orcad.log'
 export const LEGACY_SERVE_LOG_FILE = 'orca-serve.log'
+// systemd user unit `<prefix>[-<profile>].service` that `serve service install` registered.
+export const LEGACY_SERVE_SYSTEMD_UNIT_PREFIX = 'orca-serve'
 // Files inside a deployed server slot and its release assets; 1.7.x desktops launch and verify these.
 export const LEGACY_SERVER_LAUNCHER_FILE = 'orcad.js'
 export const LEGACY_SERVER_ENTRY_FILE = 'orcad-server.js'
@@ -120,10 +130,12 @@ export const LEGACY_RUNTIME_RPC_PIPE_PREFIX = '\\\\.\\pipe\\orca-'
 export const LEGACY_RELAY_PIPE_PREFIX = '\\\\.\\pipe\\orca-relay-'
 export const LEGACY_AGENT_PIPE_PREFIX = '\\\\.\\pipe\\orca-agent-'
 export const LEGACY_CGROUP_SCOPE_PREFIX = 'app-orca-'
-// Shared with daemons and profiles of a 1.7.x app that may still run; 1.8.0 keeps writing these.
+// Shared with daemons and profiles of a 1.7.x app that may still run; daemons of protocol 74 keep them.
 export const LEGACY_DAEMON_SCOPE_UNIT_PREFIX = 'orca-daemon-'
 export const LEGACY_TERMINAL_HOST_SCOPE_UNIT_PREFIX = 'orca-terminal-host-'
 export const LEGACY_TERMINAL_SLICE_PREFIX = 'orca_ptys_'
+export const LEGACY_TERMINAL_PTY_SCOPE_UNIT_PREFIX = 'orca_pty_'
+export const LEGACY_PROVIDER_SCOPE_UNIT_PREFIX = 'orca_provider_'
 export const LEGACY_SHORT_DAEMON_SOCKET_DIR_PREFIX = '/tmp/.orca-daemon-'
 export const LEGACY_HOST_TERMINAL_LEDGER_DIR = 'orca-daemon-host-terminals'
 // macOS port-scan lock folder `/private/var/tmp/orca-port-scan-<uid>`, shared by 1.7.x and 1.8.x apps.

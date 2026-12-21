@@ -15,6 +15,7 @@ import {
   pushToWslLoftdHostWithRetry,
   WSL_HOST_PUSH_RETRY_DELAYS_MS
 } from './wsl-loftd-host-push-retry'
+import { waitForWslDataDirMove } from '../../legacy-migration/wsl-data-dir-move-hold'
 
 export type WslLoftdHostAccountPush = {
   environmentId: string
@@ -41,6 +42,7 @@ export async function prepareWslLoftdHostLaunchEnv(
   distro: string,
   dependencies: WslLoftdAccountEnvDependencies
 ): Promise<HostAccountLaunchEnv> {
+  await waitForWslDataDirMove(distro)
   return {
     wslDistro: distro,
     claude: await prepareWslLoftdAccountEnv(distro, 'claude', dependencies),

@@ -1,7 +1,9 @@
 import {
   LEGACY_CGROUP_SCOPE_PREFIX,
   LEGACY_DAEMON_SCOPE_UNIT_PREFIX,
-  LEGACY_TERMINAL_HOST_SCOPE_UNIT_PREFIX
+  LEGACY_PROVIDER_SCOPE_UNIT_PREFIX,
+  LEGACY_TERMINAL_HOST_SCOPE_UNIT_PREFIX,
+  LEGACY_TERMINAL_PTY_SCOPE_UNIT_PREFIX
 } from '../../../shared/legacy/orca-persisted-names'
 import { LOFT_DAEMON_NAMES } from '../../../shared/loft-persisted-names'
 import { daemonUsesLoftNames } from '../protocol/daemon-name-generation'
@@ -48,4 +50,17 @@ export function isDaemonScopeUnit(unit: string): boolean {
   return (
     (hasDaemonScopeUnitPrefix(unit) && unit.endsWith('.scope')) || isLegacyDaemonScopeUnit(unit)
   )
+}
+
+const LOFT_LAUNCH_ID_PREFIX = LOFT_DAEMON_NAMES.daemonScopeUnitPrefix.replace(/[^A-Za-z0-9]/g, '_')
+
+/** A terminal's or provider's scope in its daemon's slice, named in the daemon unit's generation. */
+export function terminalChildScopeUnitPrefix(launchId: string, child: 'pty' | 'provider'): string {
+  const loft = launchId.startsWith(LOFT_LAUNCH_ID_PREFIX)
+  if (child === 'pty') {
+    return loft
+      ? LOFT_DAEMON_NAMES.terminalPtyScopeUnitPrefix
+      : LEGACY_TERMINAL_PTY_SCOPE_UNIT_PREFIX
+  }
+  return loft ? LOFT_DAEMON_NAMES.providerScopeUnitPrefix : LEGACY_PROVIDER_SCOPE_UNIT_PREFIX
 }

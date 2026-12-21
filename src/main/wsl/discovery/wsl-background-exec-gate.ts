@@ -13,6 +13,7 @@ import {
   type WslDefaultDistro
 } from './wsl-default-distro'
 import { noteWslDefaultDistroWoken } from './wsl-default-distro-woken'
+import { waitForWslDataDirMove } from '../../legacy-migration/wsl-data-dir-move-hold'
 
 // A user act for a default distro Orca couldn't name; its gated runs pass, nothing else's do.
 const UNRESOLVED_DEFAULT_DISTRO = '\u0000unresolved-default'
@@ -67,9 +68,14 @@ export function runAsWslLaunchUserAct<T>(
   launch: { isWsl: boolean; passiveRestore: boolean; distro: string | null | undefined },
   act: () => Promise<T>
 ): Promise<T> {
-  return launch.isWsl && !launch.passiveRestore
-    ? runAsWslExecUserAct(launch.distro ?? null, act)
-    : act()
+  if (!launch.isWsl) {
+    return act()
+  }
+  if (!launch.passiveRestore) {
+    return runAsWslExecUserAct(launch.distro ?? null, act)
+  }
+  // A restore is no user act, but it still must not start on the paths a pass is moving.
+  return waitForWslDataDirMove(launch.distro?.trim() || null).then(act)
 }
 
 /** Runs `act` as a user act on `distro` (null: the default), so its `wsl.exe` runs may start it. */
@@ -78,6 +84,8 @@ export async function runAsWslExecUserAct<T>(
   act: () => Promise<T>
 ): Promise<T> {
   const target = await resolveWslExecDistro(distro)
+  // A launch waits out a 1.8.0/wsl-data-dir pass, so it never starts on the paths it is moving.
+  await waitForWslDataDirMove(typeof target === 'string' ? target : null)
   const run = (): Promise<T> =>
     target === UNRESOLVED_WSL_DEFAULT
       ? // A held "stopped" for the default's own name must end once the act may have started it.

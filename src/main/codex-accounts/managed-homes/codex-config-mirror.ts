@@ -22,9 +22,7 @@ import type { CodexManagedAccount } from '../../../shared/agent-accounts/managed
 import { wasWslDistroLastSeenRunningSettled } from '../../wsl/discovery/wsl-background-distro-gate'
 import { WSL_UNC_RUNNING_LEASE_MS } from '../../wsl/filesystem/wsl-unc-access-gate'
 import { syncWslCodexConfigInDistro } from '../../codex/configuration/settings/wsl-codex-config-sync'
-import { LEGACY_WSL_CODEX_ACCOUNTS_MARKER } from '../../../shared/legacy/orca-persisted-names'
-
-const WSL_MANAGED_ROOT_MARKER = LEGACY_WSL_CODEX_ACCOUNTS_MARKER
+import { wslCodexAccountsMarkerIndex } from '../../legacy-migration/wsl-data-dir-names'
 
 export type CanonicalCodexConfig = {
   contents: string
@@ -253,9 +251,9 @@ export class CodexConfigMirror {
   }
 }
 
-/** The guest user's ~/.codex for a managed home under its ~/.local/share/orca/codex-accounts. */
+/** The guest user's ~/.codex for a managed home under its Agent Loft codex-accounts folder. */
 function wslSystemCodexHome(linuxManagedHome: string): string | null {
-  const markerIndex = linuxManagedHome.indexOf(WSL_MANAGED_ROOT_MARKER)
+  const markerIndex = wslCodexAccountsMarkerIndex(linuxManagedHome)
   return markerIndex === -1 ? null : `${linuxManagedHome.slice(0, markerIndex)}/.codex`
 }
 

@@ -5,9 +5,9 @@ import {
   LEGACY_WINDOWS_HELPER_ENV_NAMES,
   LEGACY_WSL_BRIDGE_SCRIPT_FILE,
   LEGACY_WSL_CLI_LOCK_FILE,
-  LEGACY_WSL_DATA_DIR,
   LEGACY_WSL_LAUNCHER_TARGET_VAR
 } from '../../../shared/legacy/orca-persisted-names'
+import { LOFT_WSL_DATA_DIR } from '../../../shared/loft-persisted-names'
 
 const MANAGED_MARKER = '# Orca managed WSL CLI launcher'
 const BRIDGE_MANAGED_MARKER = '# Orca managed WSL CLI PowerShell bridge'
@@ -44,7 +44,7 @@ fi`
 }
 
 const WSL_INTEROP_RECOVERY = wslInteropRecoveryScript()
-const WSL_DATA_DIR_NAME = posix.basename(LEGACY_WSL_DATA_DIR)
+const WSL_DATA_DIR_NAME = posix.basename(LOFT_WSL_DATA_DIR)
 
 export function buildWslLauncher(
   windowsLauncherPath: string,
@@ -236,8 +236,8 @@ function bridgeLines(lines: readonly string[]): string {
 }
 
 export function getBridgePathFromCommandPath(commandPath: string): string {
-  // Current and legacy command names share one bridge under ~/.local/share/orca.
-  return `${commandPath.replace(/\/\.local\/bin\/(?:orca|orca-ide)$/, `/${LEGACY_WSL_DATA_DIR}`)}/${LEGACY_WSL_BRIDGE_SCRIPT_FILE}`
+  // Current and legacy command names share one bridge under ~/.local/share/agent-loft.
+  return `${commandPath.replace(/\/\.local\/bin\/(?:orca|orca-ide)$/, `/${LOFT_WSL_DATA_DIR}`)}/${LEGACY_WSL_BRIDGE_SCRIPT_FILE}`
 }
 
 export function buildSafeReplaceGuard(path: string, managedMarker: string): string {

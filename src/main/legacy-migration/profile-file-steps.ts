@@ -5,6 +5,10 @@ import {
   LEGACY_CODEX_HOOKS_BACKUP_FILE,
   LEGACY_CODEX_USAGE_FILE,
   LEGACY_COMPOSIO_SETUP_HOMES_FILE,
+  LEGACY_DAEMON_HELD_FENCE_TOKENS_FILE,
+  LEGACY_LOFTD_MIGRATION_BLOBS_DIR,
+  LEGACY_LOFTD_MIGRATION_CUTOVERS_DIR,
+  LEGACY_LOFTD_MIGRATION_STAGING_DIR,
   LEGACY_DEVICES_FILE,
   LEGACY_E2EE_KEYPAIR_FILE,
   LEGACY_ENVIRONMENT_SIDECAR_FILE,
@@ -35,7 +39,9 @@ import {
   LEGACY_WORKTREE_REMOVALS_FILE,
   LEGACY_WSL_HOST_DEPLOYMENTS_FILE,
   LEGACY_WSL_HOST_WAKE_FILE,
-  LEGACY_WSL_HOSTS_KEPT_FOR_PEERS_FILE
+  LEGACY_WSL_HOSTS_KEPT_FOR_PEERS_FILE,
+  LEGACY_WSL_MOVE_CUTOVERS_DIR,
+  LEGACY_WSL_MOVE_OWED_ABORTS_DIR
 } from '../../shared/legacy/orca-persisted-names'
 import { findLiveLegacyHolder, type LegacyHolderHooks } from './legacy-holders'
 import {
@@ -48,6 +54,7 @@ import type { MigrationStep, MigrationStepContext, MigrationStepResult } from '.
 import { moveCodexHomeBookkeeping, profileCodexHomes } from './codex-home-steps'
 import {
   LOFT_AGENT_CONFIG_NAMES,
+  LOFTD_MIGRATION_STAGING_DIR,
   PROFILE_FILE_NAMES,
   type ProfileFileName
 } from '../../shared/loft-persisted-names'
@@ -94,7 +101,20 @@ export const RENAMED_IN_1_8_0: readonly (readonly [string, ProfileFileName])[] =
   [LEGACY_WSL_HOST_DEPLOYMENTS_FILE, PROFILE_FILE_NAMES.wslHostDeployments],
   [LEGACY_WSL_HOST_WAKE_FILE, PROFILE_FILE_NAMES.wslHostWake],
   [LEGACY_WSL_HOSTS_KEPT_FOR_PEERS_FILE, PROFILE_FILE_NAMES.wslHostsKeptForPeers],
-  [LEGACY_REQUIRED_UPDATE_FILE, PROFILE_FILE_NAMES.requiredUpdate]
+  [LEGACY_REQUIRED_UPDATE_FILE, PROFILE_FILE_NAMES.requiredUpdate],
+  [LEGACY_DAEMON_HELD_FENCE_TOKENS_FILE, PROFILE_FILE_NAMES.heldFenceTokens],
+  [LEGACY_LOFTD_MIGRATION_BLOBS_DIR, PROFILE_FILE_NAMES.loftdMigrationBlobs],
+  [LEGACY_LOFTD_MIGRATION_CUTOVERS_DIR, PROFILE_FILE_NAMES.loftdMigrationCutovers],
+  [LEGACY_WSL_MOVE_CUTOVERS_DIR, PROFILE_FILE_NAMES.wslMoveCutovers],
+  [LEGACY_WSL_MOVE_OWED_ABORTS_DIR, PROFILE_FILE_NAMES.wslMoveOwedAborts]
+]
+
+/** Moved inside a folder above once that folder has its new name. */
+const NESTED_RENAMED_IN_1_8_0: readonly (readonly [string, string])[] = [
+  [
+    join(PROFILE_FILE_NAMES.loftdMigrationBlobs, LEGACY_LOFTD_MIGRATION_STAGING_DIR),
+    join(PROFILE_FILE_NAMES.loftdMigrationBlobs, LOFTD_MIGRATION_STAGING_DIR)
+  ]
 ]
 
 /** 1.7.1 wrote this beside the copies; nothing reads it after 1.8.0. */
@@ -149,7 +169,9 @@ function moveProfileFiles(context: ProfileMigrationContext): MigrationStepResult
   for (const dir of profileDataFolders(context.root)) {
     const moves = [
       ...COPIED_BY_1_7_1.map((pair) => [...pair, 'drop-old-if-new-valid'] as const),
-      ...RENAMED_IN_1_8_0.map((pair) => [...pair, 'keep-unless-identical'] as const)
+      ...[...RENAMED_IN_1_8_0, ...NESTED_RENAMED_IN_1_8_0].map(
+        (pair) => [...pair, 'keep-unless-identical'] as const
+      )
     ]
     for (const [legacy, current, whenBothPresent] of moves) {
       try {

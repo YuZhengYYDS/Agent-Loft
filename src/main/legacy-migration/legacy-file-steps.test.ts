@@ -12,10 +12,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
+  LEGACY_DAEMON_HELD_FENCE_TOKENS_FILE,
   LEGACY_DATA_FILE,
   LEGACY_DOT_DIR,
   LEGACY_GITHUB_CACHE_DB_FILE,
   LEGACY_HISTORY_CLEANUP_STAMP_FILE,
+  LEGACY_LOFTD_MIGRATION_BLOBS_DIR,
+  LEGACY_LOFTD_MIGRATION_STAGING_DIR,
   LEGACY_MUSE_USAGE_FILE,
   LEGACY_PROFILE_MERGE_SUFFIX,
   LEGACY_SKILL_DIGESTS_FOLDER,
@@ -73,6 +76,11 @@ describe('1.8.0/profile-files', () => {
     const root = tempRoot()
     write(join(root, LEGACY_MUSE_USAGE_FILE), '{"muse":1}')
     write(join(root, 'profiles', 'work', LEGACY_STATS_FILE), '{"stats":2}')
+    write(join(root, 'profiles', 'work', LEGACY_DAEMON_HELD_FENCE_TOKENS_FILE), '[]')
+    write(
+      join(root, LEGACY_LOFTD_MIGRATION_BLOBS_DIR, LEGACY_LOFTD_MIGRATION_STAGING_DIR, 'm1', 'b'),
+      'blob'
+    )
     write(join(root, LEGACY_GITHUB_CACHE_DB_FILE), SQLITE)
     write(join(root, `${LEGACY_GITHUB_CACHE_DB_FILE}-wal`), 'wal')
 
@@ -85,10 +93,17 @@ describe('1.8.0/profile-files', () => {
       'agent-loft-github-cache.db',
       'agent-loft-github-cache.db-wal',
       'agent-loft-muse-usage.json',
+      'loftd-migration-blobs',
       'profiles'
     ])
+    expect(read(join(root, 'loftd-migration-blobs', '.loftd-migration-staging', 'm1', 'b'))).toBe(
+      'blob'
+    )
     expect(read(join(root, 'agent-loft-muse-usage.json'))).toBe('{"muse":1}')
-    expect(readdirSync(join(root, 'profiles', 'work'))).toEqual(['agent-loft-stats.json'])
+    expect(readdirSync(join(root, 'profiles', 'work')).sort()).toEqual([
+      'agent-loft-stats.json',
+      'loftd-held-fence-tokens.json'
+    ])
   })
 
   it('drops a 1.7.1 copy only when the new copy parses; never drops a differing old file', () => {

@@ -4,6 +4,7 @@
  * keeps its claims on those projects for the stage's 7-day lifetime and refuses every retry. The
  * reset leaves this record; the next move into the distro aborts that stage by identity first.
  */
+import { PROFILE_FILE_NAMES } from '../../../../shared/loft-persisted-names'
 import type { LoftdMigrationCatalogReferenceAbortResult } from '../../../../shared/loftd-migration/loftd-migration-manifest'
 import { isRecord } from '../../../../shared/loftd-migration/loftd-migration-manifest-fields'
 import type { WslMoveCutover } from '../../../../shared/wsl-move/wsl-move-cutover'
@@ -18,7 +19,7 @@ export type WslMoveOwedHostAbort = {
 
 const owed = createMigrationJournalDirectory<WslMoveOwedHostAbort>({
   // Its own directory: builds without it never read it, and their stage simply expires.
-  directoryName: 'orcad-migration-wsl-owed-aborts',
+  directoryName: PROFILE_FILE_NAMES.wslMoveOwedAborts,
   maxFileBytes: 4096,
   parse: parseOwedAbort,
   unreadable: (detail) => new Error(`wsl_move_owed_aborts_unreadable: ${detail}`)
