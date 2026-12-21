@@ -10,12 +10,14 @@ import type * as RecoverySlotModule from './loftd-recovery-slot'
 let home = ''
 const launch = vi.fn<() => Promise<unknown>>()
 const serve = vi.fn<() => Promise<unknown>>()
+const commands: string[] = []
 
 vi.mock('../../ssh/remote-exec/remote-exec-command', async (importOriginal) => {
   const actual = await importOriginal<typeof ExecCommandModule>()
   return {
     ...actual,
     execCommand: async (_conn: unknown, command: string) => {
+      commands.push(String(command))
       try {
         return execFileSync('/bin/sh', ['-c', String(command)], { encoding: 'utf8' })
       } catch (error) {
@@ -46,7 +48,10 @@ import { serveCommittedLoftdVersion } from './loftd-crossing-commit-serve'
 import { wakeStoppedManagedLoftd } from '../lifecycle/loftd-managed-wake'
 import { emptyLoftdActivationRecord, withActivatedVersion } from './loftd-activation-record'
 import { writeLoftdActivationRecord } from './loftd-activation-record-store'
-import { prunePendingCrossingSnapshots } from './loftd-crossing-snapshot-prune'
+import {
+  markCrossingSnapshotForPrune,
+  prunePendingCrossingSnapshots
+} from './loftd-crossing-snapshot-prune'
 import { loftdSnapshotPath } from './loftd-incumbent-recovery'
 
 const describeOnPosix = process.platform === 'win32' ? describe.skip : describe
@@ -155,5 +160,15 @@ describeOnPosix("a committed move's snapshot", () => {
     serve.mockResolvedValue({})
     expect(await wakeStoppedManagedLoftd(options())).toMatchObject({ outcome: 'started' })
     expect(existsSync(snapshot)).toBe(false)
+  })
+})
+
+describe('on a Windows host', () => {
+  it('sends no POSIX mark or prune script', async () => {
+    commands.length = 0
+    const windows = { ...options(), host: getRemoteHostPlatform('win32-x64') }
+    await markCrossingSnapshotForPrune(windows, 'C:\\Users\\u\\snapshot')
+    await prunePendingCrossingSnapshots(windows)
+    expect(commands).toEqual([])
   })
 })

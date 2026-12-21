@@ -115,15 +115,29 @@ describe('1.8.0/wsl-data-dir guards', () => {
     expect(g.state.codexManagedAccounts[0].wslLinuxHomePath).toBe(g.saved)
   })
 
-  it('reports failed, never nesting the folder, when the old name was made again before the move-back', async () => {
-    const g = guest({ newExists: false })
-    const recreate = `mkdir -p "$HOME/${LEGACY_WSL_DATA_DIR}";`
-    const run = runWith(g.home, lateUser(recreate))
-    expect((await moveWslDataDirs(g.store, run, () => {})).get('D')).toEqual({ state: 'failed' })
-    expect(readdirSync(g.old)).toEqual([])
-    expect(existsSync(join(g.next, 'codex-accounts', 'a', 'home', 'auth.json'))).toBe(true)
-    expect(g.state.codexManagedAccounts[0].wslLinuxHomePath).toBe(g.saved)
-  })
+  // GNU mv -T replaces an empty folder at its target; this shim does the same on any host.
+  const gnuMv = [
+    'if [ "$1" = --version ]; then echo "mv (GNU coreutils)"; exit 0; fi',
+    'if [ "$1" = -T ]; then shift; if [ -d "$2" ] && [ -z "$(ls -A "$2")" ]; then rmdir "$2"; fi',
+    '  [ -e "$2" ] && exit 1; exec /bin/mv "$1" "$2"; fi',
+    'exec /bin/mv "$@"'
+  ].join('\n')
+
+  it.each([
+    ['the host mv', {}],
+    ['a GNU mv with -T', { mv: gnuMv }]
+  ])(
+    'reports failed, never nesting or replacing the folder, when the old name was made again before the move-back (%s)',
+    async (_name, mv) => {
+      const g = guest({ newExists: false })
+      const recreate = `mkdir -p "$HOME/${LEGACY_WSL_DATA_DIR}";`
+      const run = runWith(g.home, { ...lateUser(recreate), ...mv })
+      expect((await moveWslDataDirs(g.store, run, () => {})).get('D')).toEqual({ state: 'failed' })
+      expect(readdirSync(g.old)).toEqual([])
+      expect(existsSync(join(g.next, 'codex-accounts', 'a', 'home', 'auth.json'))).toBe(true)
+      expect(g.state.codexManagedAccounts[0].wslLinuxHomePath).toBe(g.saved)
+    }
+  )
 
   it('refuses an old folder on another device, a mount point, and moves nothing', async () => {
     const g = guest({ newExists: true })
@@ -177,6 +191,28 @@ describe('1.8.0/wsl-data-dir guards', () => {
     expect(readFileSync(join(g.next, 'codex-accounts', 'a', 'home', 'auth.json'), 'utf8')).toBe(
       '{}'
     )
+  })
+
+  it('keeps both clashing copies, under separate names, when a stage and a re-made old folder clash', async () => {
+    const g = guest({ newExists: true })
+    const stage = join(g.next, '..', '.agent-loft-data-dir-merge')
+    writeFileSync(join(g.old, 'bridge.ps1'), 'staged')
+    renameSync(g.old, stage)
+    mkdirSync(g.old)
+    writeFileSync(join(g.old, 'bridge.ps1'), 'late')
+    writeFileSync(join(g.next, 'bridge.ps1'), 'new')
+    const run = runWith(g.home, { lsof: ':' })
+    expect((await moveWslDataDirs(g.store, run, () => {})).get('D')).toEqual({
+      state: 'moved',
+      home: g.home
+    })
+    const keptRoot = join(g.next, 'moved-from-1.7')
+    const kept = readdirSync(keptRoot).map((dir) =>
+      readFileSync(join(keptRoot, dir, 'orca', 'bridge.ps1'), 'utf8')
+    )
+    expect(kept.sort()).toEqual(['late', 'staged'])
+    expect(readFileSync(join(g.next, 'bridge.ps1'), 'utf8')).toBe('new')
+    expect(existsSync(join(g.next, 'codex-accounts', 'a', 'home', 'auth.json'))).toBe(true)
   })
 
   it('holds a passive WSL restore until the pass on its distro ends', async () => {

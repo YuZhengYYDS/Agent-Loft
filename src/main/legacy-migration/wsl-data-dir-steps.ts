@@ -74,10 +74,11 @@ export function wslDataDirMoveScript(): string {
     '  fi',
     '}',
     'dev() { stat -c %d "$1" 2>/dev/null || stat -f %d "$1" 2>/dev/null; }',
-    // Renames onto a free name only: never into a folder made there meanwhile (BSD mv has no -T).
+    // Renames onto a free name only, never into or over a folder made there meanwhile. GNU -T
+    // narrows the race (it would replace an empty folder, so the name is checked first too).
+    'mv_t=; mv --version >/dev/null 2>&1 && mv_t=-T',
     'move_to() {',
-    '  if mv -T "$1" "$2" 2>/dev/null; then return 0; fi',
-    '  [ -e "$1" ] && [ ! -e "$2" ] && [ ! -L "$2" ] && mv "$1" "$2"',
+    '  [ -e "$1" ] && [ ! -e "$2" ] && [ ! -L "$2" ] && mv $mv_t "$1" "$2"',
     '}',
     // Puts a folder back at the old name, unless something made a new one there meanwhile.
     'put_back() {',
@@ -88,15 +89,17 @@ export function wslDataDirMoveScript(): string {
     '  for entry in "$1"/* "$1"/.[!.]* "$1"/..?*; do',
     '    [ -e "$entry" ] || [ -L "$entry" ] || continue',
     '    name=${entry##*/}',
-    '    if [ ! -e "$2/$name" ] && [ ! -L "$2/$name" ]; then mv "$entry" "$2/$name"',
+    '    if [ ! -e "$2/$name" ] && [ ! -L "$2/$name" ]; then mv -n "$entry" "$2/$name"',
     '    elif [ -d "$entry" ] && [ ! -L "$entry" ] && [ -d "$2/$name" ] && [ ! -L "$2/$name" ]; then merge "$entry" "$2/$name"',
     '    fi',
     '  done',
     '  rmdir "$1" 2>/dev/null || true',
     '}',
     // What both held stays readable beside the new folder.
+    'kept_n=0',
     'keep_rest() {',
-    `  kept="$new/${LOFT_MOVED_FROM_LEGACY_DIR}/$(date -u +%Y%m%dT%H%M%SZ)-$$"`,
+    '  kept_n=$((kept_n + 1))',
+    `  kept="$new/${LOFT_MOVED_FROM_LEGACY_DIR}/$(date -u +%Y%m%dT%H%M%SZ)-$$-$kept_n"`,
     '  mkdir -p "$kept" && move_to "$1" "$kept/${old##*/}"',
     '}',
     'if [ -L "$old" ]; then say refused; exit 0; fi',
