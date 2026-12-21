@@ -12,7 +12,8 @@ function runC4(file, content, extraFiles = {}) {
       [
         "export const LEGACY_ITEM_ID_PREFIX = 'orca:'",
         "export const LEGACY_ACTOR_KIND = 'orca'",
-        "export const LEGACY_WIRE_PROPERTY_KEYS = { loftSessionId: 'orcaSessionId', loftTabId: 'orcaTabId' }"
+        "export const LEGACY_COPIED_TAB_REFERENCE_LABEL = 'orcaTabId'",
+        "export const LEGACY_WIRE_PROPERTY_KEYS = { loftSessionId: 'orcaSessionId' }"
       ].join('\n')
     ],
     [file, content],
@@ -223,7 +224,7 @@ describe('C4 systemic bug fixes and hold rules', () => {
 
     const held = [
       'const items = [',
-      "  'orcaTabId',",
+      "  'orcaTabId', 'orcaTabId: tab-1\\ntabKind: chat\\norcaSessionId: sess-1',",
       "  'orca-preview', 'orca-media', 'orca-jira-image', 'orca-plugin-image', 'orca-connector-avatar', 'orca-extension-api',",
       "  '--orcad-args', '--orcad-native-preflight', 'wsl-orcad:', 'X-Orca-Agent-Hook-Token', 'x-orca-tool-hooks',",
       "  'ORCA-STDIO-BRIDGE READY', 'ORCA-INCUMBENT-BEGIN', 'ORCA-SYSTEM-SSH-OK',",
@@ -265,7 +266,7 @@ describe('C4 systemic bug fixes and hold rules', () => {
       "const c = 'orcaComment'"
     ].join('\n')
     const texts = new Map([
-      [FROZEN_FILE, "export const LEGACY_WIRE_PROPERTY_KEYS = { loftTabId: 'orcaTabId' }\n"],
+      [FROZEN_FILE, "export const LEGACY_COPIED_TAB_REFERENCE_LABEL = 'orcaTabId'\n"],
       [file, content]
     ])
     const ctx = treeContext([...texts.keys()], texts)

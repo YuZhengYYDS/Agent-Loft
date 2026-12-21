@@ -5,6 +5,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
+import { LEGACY_WIRE_PROPERTY_KEYS } from '../../../src/shared/legacy/orca-persisted-names'
+import { CURRENT_BY_LEGACY_WIRE_KEY } from '../../../src/shared/loft-property-keys'
 import { analyzeFile, applyMatches } from './rename-match.mjs'
 import { FROZEN_FILE, STAGES, STEM_RE, frozenValuesFrom, renameTokens } from './rename-rules.mjs'
 import { main, parsePropertyAllowlist, treeContext } from './orca-to-loft.mjs'
@@ -154,7 +156,7 @@ describe('orca-to-loft matcher', () => {
         [file, snippet],
         [
           FROZEN_FILE,
-          "export const LEGACY_IDENTITY_SESSION_COLUMN = 'orca_session_id'\nexport const LEGACY_WIRE_PROPERTY_KEYS = { loftTabId: 'orcaTabId' }\n"
+          "export const LEGACY_IDENTITY_SESSION_COLUMN = 'orca_session_id'\nexport const LEGACY_COPIED_TAB_REFERENCE_LABEL = 'orcaTabId'\n"
         ]
       ])
     )
@@ -435,6 +437,9 @@ describe('orca-to-loft matcher', () => {
     expect(values).toContain('orca_session_id:')
     expect(values).toContain('orcaTabId')
     expect(values).toContain('persist:orca-browser-v1-')
+    // orcaTabId is clipboard text, never an RPC object key in LEGACY_WIRE_PROPERTY_KEYS.
+    expect(Object.values(LEGACY_WIRE_PROPERTY_KEYS)).not.toContain('orcaTabId')
+    expect(CURRENT_BY_LEGACY_WIRE_KEY.has('orcaTabId')).toBe(false)
   })
 })
 
