@@ -176,7 +176,7 @@ export const TERMINAL_LIFECYCLE_METHODS = [
             cwd: params.cwd,
             ...(params.inheritCwd ? { inheritCwd: params.inheritCwd } : {}),
             initialSize: params.initialSize,
-            command: params.command,
+            command: rewriteClientCommand(params.command),
             env: params.env,
             ...viewer,
             // The window's split shows why its start failed, as its own spawn did.
@@ -188,7 +188,7 @@ export const TERMINAL_LIFECYCLE_METHODS = [
       // The schema requires a handle when no pane is named.
       const split = await runtime.splitTerminal(params.terminal ?? '', {
         direction: params.direction,
-        command: params.command,
+        command: rewriteClientCommand(params.command),
         env: params.env,
         ...viewer,
         telemetrySource: params.telemetrySource,

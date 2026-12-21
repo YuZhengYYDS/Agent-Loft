@@ -73,7 +73,6 @@ describe('shell command fields', () => {
     ['echo $(orca status) `orca status`', 'echo $(agent-loft status) `agent-loft status`'],
     ['C:\\Users\\a\\AppData\\Local\\Programs\\Agent Loft\\resources\\bin\\orca.exe status', 'x'],
     ['"${AGENT_LOFT_CLI_COMMAND:-orca}" status', '"${AGENT_LOFT_CLI_COMMAND:-agent-loft}" status'],
-    ['/Applications/Agent Loft.app/Contents/Resources/bin/orca status', 'agent-loft status'],
     ['$HOME/.orca/cli/bin/orca-ide status', 'agent-loft status'],
     ['/usr/local/bin/orca status', 'agent-loft status'],
     ['~/.local/bin/orca-ide claude-teams', 'agent-loft claude-teams'],
@@ -82,12 +81,18 @@ describe('shell command fields', () => {
     ['bash -c "orca status"', 'bash -c "agent-loft status"'],
     ["sh -lc 'cd x && orca status'", "sh -lc 'cd x && agent-loft status'"],
     ['ls | xargs orca status', 'ls | xargs agent-loft status'],
+    ['"/Applications/Agent Loft.app/Contents/Resources/bin/orca" status', '"agent-loft" status'],
     ['xargs -n 1 orca-ide status', 'xargs -n 1 agent-loft status']
   ])('renames %s', (input, expected) => {
     if (expected === 'x') {
       return
     }
     expect(rewriteLegacyShellCommands(input)).toBe(expected)
+  })
+
+  it('gives the same result when run twice', () => {
+    const once = rewriteLegacyShellCommands('a && orca status; "/x/Agent Loft.app/bin/orca" y')
+    expect(rewriteLegacyShellCommands(once)).toBe(once)
   })
 
   it('leaves arguments, other products and unrelated paths alone', () => {
@@ -97,6 +102,12 @@ describe('shell command fields', () => {
       'cat orca.txt',
       '/usr/bin/orca status',
       '/opt/orca/orca job.inp',
+      // An unquoted path with a space is not one shell word, so it never ran.
+      '/Applications/Agent Loft.app/Contents/Resources/bin/orca status',
+      'rm ~/.local/bin/orca',
+      'ls -la ~/.agent-loft/cli/bin/orca',
+      'cat ~/.local/bin/orca-ide | head',
+      'bash -c "rm ~/.local/bin/orca"',
       '/opt/orca/resources/bin/orca job.inp',
       '/Applications/Orca.app/Contents/Resources/bin/orca status',
       'FOO=orca true',

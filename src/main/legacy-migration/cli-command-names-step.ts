@@ -35,8 +35,9 @@ const OPT_INSTALL_PATH = /^[\\/]opt[\\/](Orca|orca-ide)[\\/]resources[\\/]bin[\\
 const WRAPPERS = String.raw`(?:sudo(?:[ \t]+-\S+)*|nohup|exec|env|command|time|nice(?:[ \t]+-n[ \t]*\d+)?|xargs(?:[ \t]+-[A-Za-z]\S*(?:[ \t]+(?:\d+|\{\}))?)*|timeout(?:[ \t]+-\S+)*[ \t]+\d+\S*|then|do|else|!)`
 const ENV_ASSIGNMENT = String.raw`[A-Za-z_][A-Za-z0-9_]*=(?:"[^"]*"|'[^']*'|\S*)`
 // A command position: line start (with a list dash), a shell separator, `$(` or `sh -c`.
+// An unquoted path is one shell word; spaces are allowed only in a quoted path that closes right after the name.
 const SHELL_COMMAND = new RegExp(
-  String.raw`(^[ \t]*(?:[-*][ \t]+)?|[;&|({\`\n]|\$\(|\b(?:ba|z|da)?sh[ \t]+-[a-z]*c[ \t]+)([ \t]*(?:(?:${ENV_ASSIGNMENT}|${WRAPPERS})[ \t]+)*)(["']?)((?:[A-Za-z]:)?(?:[^"'\`;&|()\n]*[\\/])?)(?:${OLD_NAMES})(?:\.exe|\.cmd)?(["']?)(?=[ \t]|$|[;&|)\`])`,
+  String.raw`(^[ \t]*(?:[-*][ \t]+)?|[;&|({\`\n]|\$\(|\b(?:ba|z|da)?sh[ \t]+-[a-z]*c[ \t]+)([ \t]*(?:(?:${ENV_ASSIGNMENT}|${WRAPPERS})[ \t]+)*)(?:(["'])(?:((?:[A-Za-z]:)?[^"'\n]*[\\/])(?:${OLD_NAMES})(?:\.exe|\.cmd)?\3|(?:${OLD_NAMES})(?:\.exe|\.cmd)?\3?)|((?:[A-Za-z]:)?(?:[^\s"'\`;&|()]*[\\/])?)(?:${OLD_NAMES})(?:\.exe|\.cmd)?)(?=[ \t]|$|[;&|)\`])`,
   'gm'
 )
 
@@ -44,13 +45,20 @@ function renameCommandWord(
   match: string,
   lead: string,
   middle: string,
-  open: string,
-  path: string,
-  close: string
+  quote: string | undefined,
+  quotedPath: string | undefined,
+  barePath: string | undefined
 ): string {
+  const path = quotedPath ?? barePath
   if (path && !OWN_PATH_SEGMENT.test(path) && !OPT_INSTALL_PATH.test(path)) {
     return match
   }
+  // A quoted path is one word that starts like a path, not `rm ~/.local/bin/`.
+  if (quotedPath && !/^(?:[A-Za-z]:[\\/]|[\\/~$.])/.test(quotedPath)) {
+    return match
+  }
+  const open = quote ?? ''
+  const close = quote && match.endsWith(quote) ? quote : ''
   return `${lead}${middle}${open}${LOFT_CLI_COMMAND_NAME}${close}`
 }
 
