@@ -235,3 +235,16 @@ export const WINDOWS_GIT_BASH_HOOK_ENVIRONMENT_GUARD = `if ${WINDOWS_HOOK_ENVIRO
 export const WINDOWS_POWERSHELL_HOOK_ENVIRONMENT_GUARD = `if (${WINDOWS_HOOK_ENVIRONMENT_VARS.map(
   (name) => `-not $env:${name}`
 ).join(' -or ')}) { exit 0 }`
+
+const LEGACY_WINDOWS_HOOK_ENVIRONMENT_VARS = WINDOWS_HOOK_ENVIRONMENT_VARS.map(
+  (name) => LEGACY_WINDOWS_HOOK_ENV_NAMES[name]
+)
+
+/** The guards 1.7.1 wrote; entries holding them are still ours, so reconcile replaces them. */
+export const LEGACY_WINDOWS_GIT_BASH_HOOK_ENVIRONMENT_GUARD = `if ${LEGACY_WINDOWS_HOOK_ENVIRONMENT_VARS.map(
+  (name) => `[ -z "\${${name}-}" ]`
+).join(' || ')}; then exit 0; fi`
+
+export const LEGACY_WINDOWS_POWERSHELL_HOOK_ENVIRONMENT_GUARD = `if (${LEGACY_WINDOWS_HOOK_ENVIRONMENT_VARS.map(
+  (name) => `-not $env:${name}`
+).join(' -or ')}) { exit 0 }`

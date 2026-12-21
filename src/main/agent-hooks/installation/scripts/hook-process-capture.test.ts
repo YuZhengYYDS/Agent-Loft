@@ -7,6 +7,7 @@ import { runProcess } from '@agent-loft/process-host'
 import { buildHookProcessCapture, HOOK_PARENT_CAPTURE } from './hook-process-capture'
 import { buildPosixHookMetadataCacheLines } from './hook-post-command'
 import { buildPosixClaudeDecisionModeLines } from '../../../claude/hooks/claude-hook-decision-script'
+import { LEGACY_HOOK_PARENT_CAPTURE } from '../../../../shared/legacy/orca-persisted-names'
 import { quotePosixShell } from '../../../../shared/shell/launch/shell-argument-quoting'
 import { readAgentProcessIdentity } from '../../../../shared/agent-status/process/agent-process-presence'
 import { probeAgentProcessPresence } from '../../../../shared/agent-status/process/agent-process-presence-probe'
@@ -178,6 +179,61 @@ describe('Claude hook process capture cache', () => {
         await direct(prompt)
         expect(await readFile(cacheFile, 'utf8')).toBe('header\n')
         expect((await direct(toolEvent)).stdout).toBe('{}\n')
+      } finally {
+        await rm(home, { recursive: true, force: true })
+      }
+    }
+  )
+})
+
+describe('Claude hook process capture from a 1.7.1 entry', () => {
+  it.skipIf(process.platform === 'win32')(
+    'reads the agent pid that the old parent capture exported',
+    async () => {
+      const home = await mkdtemp(join(tmpdir(), 'loft-legacy-capture-'))
+      try {
+        const scriptPath = join(home, 'claude-hook.sh')
+        await writeFile(
+          scriptPath,
+          ['#!/bin/sh', ...buildHookProcessCapture(), 'printf "%s" "$loft_agent_process"'].join(
+            '\n'
+          ),
+          { mode: 0o700 }
+        )
+        const result = await runProcess({
+          program: '/bin/sh',
+          args: ['-c', `${LEGACY_HOOK_PARENT_CAPTURE}/bin/sh ${quotePosixShell(scriptPath)}`],
+          env: { HOME: home, PATH: '/usr/bin:/bin', AGENT_LOFT_PANE_KEY: 'legacy-capture-pane' },
+          timeoutMs: 5000
+        })
+        expect(result.stdout).toContain(`"pid":${process.pid}`)
+      } finally {
+        await rm(home, { recursive: true, force: true })
+      }
+    }
+  )
+
+  it.skipIf(process.platform !== 'darwin' && process.platform !== 'linux')(
+    'moves up from a shell wrapper whose command line holds the old capture',
+    async () => {
+      const home = await mkdtemp(join(tmpdir(), 'loft-legacy-wrapper-'))
+      try {
+        const scriptPath = join(home, 'claude-hook.sh')
+        await writeFile(
+          scriptPath,
+          ['#!/bin/sh', ...buildHookProcessCapture(), 'printf "%s" "$loft_agent_process"'].join(
+            '\n'
+          ),
+          { mode: 0o700 }
+        )
+        const inner = `${LEGACY_HOOK_PARENT_CAPTURE}/bin/sh ${quotePosixShell(scriptPath)}; exit $?`
+        const result = await runProcess({
+          program: '/bin/sh',
+          args: ['-c', `/bin/sh -c ${quotePosixShell(inner)}; exit $?`],
+          env: { HOME: home, PATH: '/usr/bin:/bin', AGENT_LOFT_PANE_KEY: 'legacy-wrapper-pane' },
+          timeoutMs: 5000
+        })
+        expect(result.stdout).toContain(`"pid":${process.pid}`)
       } finally {
         await rm(home, { recursive: true, force: true })
       }

@@ -1,0 +1,85 @@
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, relative } from 'node:path'
+import { setAppEnvironment } from './src/shared/app-lifecycle/app-environment'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+const SERVICES: Record<string, () => Promise<any>> = {
+  claude: async () => (await import('./src/main/claude/hook-service')).claudeHookService,
+  openclaude: async () => (await import('./src/main/openclaude/hook-service')).openClaudeHookService,
+  qoder: async () => (await import('./src/main/qoder/hook-service')).qoderHookService,
+  'qoder-cn': async () => (await import('./src/main/qoder/hook-service')).qoderCnHookService,
+  'qwen-code': async () => (await import('./src/main/qwen-code/hook-service')).qwenCodeHookService,
+  codebuddy: async () => (await import('./src/main/codebuddy/hook-service')).codebuddyHookService,
+  gemini: async () => (await import('./src/main/gemini/hook-service')).geminiHookService,
+  cursor: async () => (await import('./src/main/cursor/hook-service')).cursorHookService,
+  grok: async () => (await import('./src/main/grok/hook-service')).grokHookService,
+  droid: async () => (await import('./src/main/droid/hook-service')).droidHookService,
+  copilot: async () => (await import('./src/main/copilot/hook-service')).copilotHookService,
+  antigravity: async () => (await import('./src/main/antigravity/hook-service')).antigravityHookService,
+  amp: async () => (await import('./src/main/amp/hook-service')).ampHookService,
+  'command-code': async () => (await import('./src/main/command-code/hook-service')).commandCodeHookService,
+  hermes: async () => (await import('./src/main/hermes/hook-service')).hermesHookService,
+  devin: async () => (await import('./src/main/devin/hook-service')).devinHookService,
+  kimi: async () => (await import('./src/main/kimi/hook-service')).kimiHookService,
+  muse: async () => (await import('./src/main/muse/hook-service')).museHookService,
+  zcode: async () => (await import('./src/main/zcode/hook-service')).zcodeHookService,
+  dsh: async () => (await import('./src/main/dsh/hook-service')).dshHookService,
+  jcode: async () => (await import('./src/main/jcode/hook-service')).jcodeHookService,
+  kiro: async () => (await import('./src/main/kiro/hook-service')).kiroHookService,
+  mimo: async () => (await import('./src/main/mimo/hook-service')).mimoCodeHookService,
+  opencode: async () => (await import('./src/main/opencode/status-hooks/hook-service')).openCodeHookService
+}
+
+function walk(dir: string, out: string[] = []): string[] {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name)
+    if (e.isDirectory()) walk(p, out)
+    else if (e.isFile()) out.push(p)
+  }
+  return out
+}
+
+const PLATFORM = process.env.FAKE_PLATFORM
+if (PLATFORM) Object.defineProperty(process, 'platform', { value: PLATFORM })
+const only = process.env.ONLY?.split(',')
+const outDir = process.env.OUT_DIR!
+describe('gen 1.7.1', () => {
+  for (const [name, load] of Object.entries(SERVICES)) {
+    if (only && !only.includes(name)) continue
+    it(name, async () => {
+      const home = mkdtempSync(join(tmpdir(), 'h171-'))
+      vi.stubEnv('HOME', home)
+      vi.stubEnv('USERPROFILE', home)
+      for (const d of ['.claude', '.codex', '.gemini', '.cursor', '.factory', '.copilot', '.grok', '.qoder', '.qwen', '.codebuddy', '.openclaude'])
+        mkdirSync(join(home, d), { recursive: true })
+      setAppEnvironment({ getPath: (n: string) => join(home, 'appdata', n), getAppPath: () => join(home, 'app'), getVersion: () => '1.7.1', isPackaged: () => false, onWillQuit: () => {}, exit: () => {}, getAppMetrics: () => [] } as any)
+      let result: unknown
+      try {
+        const svc = await load()
+        result = name === 'claude' ? await svc.install({ claudeVersion: '2.1.150' }) : (await svc.install?.() ?? (await svc.reconcileHooks?.()))
+      } catch (e) {
+        result = `ERR ${(e as Error).message}`
+      }
+      const snap = (suffix: string, res: unknown) => {
+        const files: Record<string, string> = {}
+        for (const f of walk(home)) {
+          if (statSync(f).size > 400_000) continue
+          files[relative(home, f)] = readFileSync(f, 'utf8').split(home).join('{{HOME}}')
+        }
+        writeFileSync(join(outDir, `${name}${suffix}.json`), JSON.stringify({ result: res, files }, null, 1))
+      }
+      snap('', result)
+      const settingsRel = Object.keys(walk(home).reduce((a: any, f) => ((a[relative(home, f)] = 1), a), {})).find((r) => /settings\.json$/.test(r) && !r.includes('agent-hooks'))
+      if (settingsRel && ['claude','openclaude','qoder','qoder-cn','qwen-code','codebuddy'].includes(name)) {
+        const sp = join(home, settingsRel)
+        const j = JSON.parse(readFileSync(sp, 'utf8'))
+        for (const d of j.hooks?.PermissionRequest ?? []) for (const h of d.hooks ?? []) h.async = true
+        writeFileSync(sp, JSON.stringify(j))
+        const svc = await load()
+        snap('-async', name === 'claude' ? await svc.install({ claudeVersion: '2.1.150' }) : await svc.install())
+      }
+      vi.unstubAllEnvs()
+    })
+  }
+})

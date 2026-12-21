@@ -1,0 +1,8 @@
+{
+ "generatedFrom": "v1.7.1 buildCodexHookCommand(): posix, and win32 with a bare path and a spaced path",
+ "commands": {
+  "posix": ": orca-agent-hook-form=3; if [ -n \"${AGENT_LOFT_PANE_KEY-}${ORCA_PANE_KEY-}\" ] && [ -n \"${AGENT_LOFT_AGENT_HOOK_ROOT-}${ORCA_AGENT_HOOK_ROOT-}\" ] && [ -f \"${AGENT_LOFT_AGENT_HOOK_ROOT:-${ORCA_AGENT_HOOK_ROOT-}}/agent-hooks/codex-hook.sh\" ]; then /bin/sh \"${AGENT_LOFT_AGENT_HOOK_ROOT:-${ORCA_AGENT_HOOK_ROOT-}}/agent-hooks/codex-hook.sh\" || :; elif [ -z \"${AGENT_LOFT_AGENT_HOOK_ROOT-}${ORCA_AGENT_HOOK_ROOT-}\" ] && [ -n \"${AGENT_LOFT_PANE_KEY-}${ORCA_PANE_KEY-}\" ] && [ -n \"${AGENT_LOFT_AGENT_HOOK_PORT-}${ORCA_AGENT_HOOK_PORT-}\" ] && [ -f \"${HOME-}/.orca/agent-hooks/codex-hook.sh\" ]; then /bin/sh \"${HOME-}/.orca/agent-hooks/codex-hook.sh\" || :; else { command -p cat 2>/dev/null || cat; } >/dev/null 2>&1 || :; fi",
+  "winBare": "C:/Users/u/.orca/agent-hooks/codex-hook.cmd",
+  "winSpaced": "C:\\Windows\\System32\\cmd.exe --% /d /v:off /c @\"C:/Users/u u/.orca/agent-hooks/codex-hook.cmd\""
+ }
+}

@@ -1,24 +1,32 @@
 import { WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME } from './windows-native-hook-executable'
 import { parseWindowsGuardedCmdHookCommand } from './windows-guarded-cmd-hook-command'
+import { LEGACY_WINDOWS_HOOK_ENV_NAMES } from '../../../../shared/legacy/orca-persisted-names'
 import { isLoftPosixCondition, unquoteSinglePosixToken } from './posix-condition-clauses'
-import { POSIX_HOOK_ASYNC_FLAG } from './posix-hook-command'
-import { HOOK_PARENT_CAPTURE } from '../scripts/hook-process-capture'
+import {
+  ASYNC_FLAGS,
+  GIT_BASH_GUARDS,
+  PARENT_CAPTURES,
+  POWERSHELL_GUARDS,
+  stripGuard,
+  stripLeading
+} from './legacy-hook-command-pieces'
 import {
   POSIX_HOOK_NEUTRAL_JSON_EXEC_DRAIN_COMMAND,
   POSIX_HOOK_STDIN_BACKGROUND_DRAIN_COMMAND,
-  POSIX_HOOK_STDIN_DRAIN_COMMAND,
-  WINDOWS_GIT_BASH_HOOK_ENVIRONMENT_GUARD,
-  WINDOWS_POWERSHELL_HOOK_ENVIRONMENT_GUARD
+  POSIX_HOOK_STDIN_DRAIN_COMMAND
 } from '../scripts/hook-stdin-contract'
 // oxfmt-ignore
 import { HOOK_FORM_MARKER_PREFIX, HOOK_SCRIPT_DOT_DIR_PATTERN, RUNTIME_HOME_WINDOWS_BRANCH } from './hook-script-dot-dirs'
 
+const PANE_KEY_NAMES = `(?:AGENT_LOFT_PANE_KEY|${LEGACY_WINDOWS_HOOK_ENV_NAMES.AGENT_LOFT_PANE_KEY})`
 const SHELL_METACHAR_PATTERN = /[;&|<>\r\n`]|(?:\$\()/
 const DIRECT_POSIX_SHELL_PREFIX = /^(?:\/bin\/sh|sh|bash)[ \t]+/
 const SIMPLE_ENV_ASSIGNMENT =
   /^[A-Za-z_][A-Za-z0-9_]*=(?:'[^']*'(?:\\''[^']*')*|"[^"\r\n`$]*"|[^\s;&|<>\r\n`"'$]+)[ \t]+/
-const POWERSHELL_ENCODED_COMMAND =
-  /^(?:if\s+defined\s+AGENT_LOFT_PANE_KEY\s+)?(?:"(?:[^"\r\n]*[\\/])?(?:powershell|pwsh)(?:\.exe)?"|'(?:[^'\r\n]*[\\/])?(?:powershell|pwsh)(?:\.exe)?'|[A-Za-z]:[\\/][^;&|<>\r\n"']*[\\/]System32[\\/]WindowsPowerShell[\\/]v1\.0[\\/]powershell\.exe|(?:[^\s;&|<>\r\n"']*[\\/])?(?:powershell|pwsh)(?:\.exe)?)(?:\s+-[A-Za-z]+(?:\s+[A-Za-z]+)?)*\s+-EncodedCommand\s+([A-Za-z0-9+/=]+)$/i
+const POWERSHELL_ENCODED_COMMAND = new RegExp(
+  String.raw`^(?:if\s+defined\s+${PANE_KEY_NAMES}\s+)?(?:"(?:[^"\r\n]*[\\/])?(?:powershell|pwsh)(?:\.exe)?"|'(?:[^'\r\n]*[\\/])?(?:powershell|pwsh)(?:\.exe)?'|[A-Za-z]:[\\/][^;&|<>\r\n"']*[\\/]System32[\\/]WindowsPowerShell[\\/]v1\.0[\\/]powershell\.exe|(?:[^\s;&|<>\r\n"']*[\\/])?(?:powershell|pwsh)(?:\.exe)?)(?:\s+-[A-Za-z]+(?:\s+[A-Za-z]+)?)*\s+-EncodedCommand\s+([A-Za-z0-9+/=]+)$`,
+  'i'
+)
 const POWERSHELL_PROGRESS_PREFIX = /^\$ProgressPreference\s*=\s*'SilentlyContinue';\s*/i
 const POWERSHELL_POLICY_PREFIX =
   /^(?:try\s*\{\s*Set-ExecutionPolicy\s+-Scope\s+Process\s+-ExecutionPolicy\s+Bypass\s+-Force\s+-ErrorAction\s+SilentlyContinue\s*\}\s*catch\s*\{\s*\};\s*|\$env:PSExecutionPolicyPreference\s*=\s*'Bypass';\s*)/i
@@ -36,10 +44,10 @@ const POWERSHELL_HOME_BRANCH = new RegExp(
   'i'
 )
 const POSIX_WRAPPER_LEADING_PREFIXES = [
-  new RegExp(`^${escapeRegExp(POSIX_HOOK_ASYNC_FLAG)}`),
+  new RegExp(`^(?:${ASYNC_FLAGS.map(escapeRegExp).join('|')})`),
   HOOK_FORM_MARKER_PREFIX,
-  new RegExp(`^${escapeRegExp(HOOK_PARENT_CAPTURE)}`),
-  /^\[ -n "\$\{(?:AGENT_LOFT|ORCA)_PANE_KEY-[^"\r\n]*" \]\s*\|\|\s*exit 0;\s*/
+  new RegExp(`^(?:${PARENT_CAPTURES.map(escapeRegExp).join('|')})`),
+  new RegExp(String.raw`^\[ -n "\$\{${PANE_KEY_NAMES}-[^"\r\n]*" \]\s*\|\|\s*exit 0;\s*`)
 ]
 
 export const NATIVE_EXE_SUFFIX = new RegExp(
@@ -66,9 +74,7 @@ function isManagedScriptPath(rawPath: string, scriptNames: ReadonlySet<string>):
 
 function isManagedDirectShellCommand(command: string, scriptNames: ReadonlySet<string>): boolean {
   let rest = command.trim()
-  if (rest.startsWith(HOOK_PARENT_CAPTURE)) {
-    rest = rest.slice(HOOK_PARENT_CAPTURE.length).trimStart()
-  }
+  rest = stripLeading(rest, PARENT_CAPTURES)
   while (SIMPLE_ENV_ASSIGNMENT.test(rest)) {
     rest = rest.replace(SIMPLE_ENV_ASSIGNMENT, '')
   }
@@ -121,12 +127,7 @@ function isLoftPowerShellTail(tail: string): boolean {
     return true
   }
   rest = rest.replace(/^Write-Output\s+'(?:[^']|'')*';\s*/i, '')
-  if (rest.startsWith(WINDOWS_POWERSHELL_HOOK_ENVIRONMENT_GUARD)) {
-    rest = rest.slice(WINDOWS_POWERSHELL_HOOK_ENVIRONMENT_GUARD.length).trimStart()
-    if (rest.startsWith(';')) {
-      rest = rest.slice(1).trimStart()
-    }
-  }
+  rest = stripGuard(rest, POWERSHELL_GUARDS)
   rest = rest.replace(/^\[Console\]::In\.ReadToEnd\(\)\s*\|\s*Out-Null(?:;\s*)?/i, '')
   rest = rest.replace(/^Write-Output\s+'\{\}';\s*/i, '')
   rest = rest.replace(/^exit\s+0$/i, '')
@@ -178,12 +179,7 @@ function isLoftPosixFallback(fallback: string): boolean {
   let rest = fallback.trim()
   rest = rest.replace(/^printf[ \t]+'%s\\n'[ \t]+'[^']*'(?:\\''[^']*')*;\s*/, '')
   rest = rest.replace(/^printf[ \t]+'\{\}\\n';\s*/, '')
-  if (rest.startsWith(WINDOWS_GIT_BASH_HOOK_ENVIRONMENT_GUARD)) {
-    rest = rest.slice(WINDOWS_GIT_BASH_HOOK_ENVIRONMENT_GUARD.length).trimStart()
-    if (rest.startsWith(';')) {
-      rest = rest.slice(1).trimStart()
-    }
-  }
+  rest = stripGuard(rest, GIT_BASH_GUARDS)
   if (rest.endsWith("; printf '{}\\n'")) {
     rest = rest.slice(0, -"; printf '{}\\n'".length).trimEnd()
   }
