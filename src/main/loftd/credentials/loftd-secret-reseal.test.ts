@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
+  LEGACY_MACHINE_DIR_PREFIX,
   LEGACY_MINIMAX_API_KEY_ENVELOPE,
   LEGACY_SECRET_STORE_CHECK,
   LEGACY_SECRET_STORE_KEY_INFO
@@ -13,6 +14,8 @@ import { runLegacyMigrations } from '../../legacy-migration/migration-runner'
 import { loftdSecretStateFileName } from './loftd-secret-key-record'
 import { SECRET_STORE_STEP, type SecretStoreMigrationContext } from './loftd-secret-reseal'
 import { createLoftdSecretStore } from './loftd-secret-store'
+import { sealLoftdCredentials } from './loftd-credential-sealing'
+import { LOFT_MACHINE_DIR_PREFIX } from '../../../shared/loft-persisted-names'
 
 const MACHINE = '0123456789abcdef0123456789abcdef'
 const master = randomBytes(32)
@@ -99,6 +102,31 @@ describe('1.8.0/secret-store', () => {
     )
     expect(readFileSync(tokenPath)).toEqual(token)
     expect(readFileSync(envelopePath, 'utf8')).toBe(envelope)
+  })
+
+  it('leaves credentials as 1.7.x sealed them while the server runs on a 1.7.x data root', async () => {
+    const plainPath = join(dir, 'openai-key.enc')
+    writeFileSync(plainPath, 'sk-plain')
+    const before = [readFileSync(tokenPath), readFileSync(envelopePath), readFileSync(plainPath)]
+    const seal = (dataRoot: string) =>
+      sealLoftdCredentials({
+        store,
+        root: dir,
+        userDataPath: join(dir, dataRoot),
+        plaintextTargets: [{ path: plainPath, raw: true }],
+        resealTargets: targets()
+      })
+
+    // A shared home: the data root is a machine root, the credentials live in the profile state.
+    await seal(`${LEGACY_MACHINE_DIR_PREFIX}0123abcd`)
+    expect([readFileSync(tokenPath), readFileSync(envelopePath), readFileSync(plainPath)]).toEqual(
+      before
+    )
+
+    await seal(`${LOFT_MACHINE_DIR_PREFIX}0123abcd`)
+    expect(readFileSync(tokenPath)).not.toEqual(before[0])
+    expect(readFileSync(plainPath)).not.toEqual(before[2])
+    expect(store.decryptString(readFileSync(plainPath))).toBe('sk-plain')
   })
 
   it('leaves a file it could not re-seal as it was, and finishes on the next start', () => {
