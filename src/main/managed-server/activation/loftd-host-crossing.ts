@@ -17,7 +17,7 @@ import {
   type LoftdActivationRecord
 } from './loftd-activation-record'
 import { loftdActivationPath, readLoftdActivationRecord } from './loftd-activation-record-store'
-import { releaseLoftdActivationFence } from './loftd-activation-lock'
+import { releaseLoftdActivationFence, withLoftdActivationLock } from './loftd-activation-lock'
 
 /** 1.7.x shows this inside "activation record schemaVersion … is not 1". */
 export const LOFTD_RETIRED_LEGACY_RECORD_MARK = LOFT_RETIRED_LEGACY_RECORD_MARK
@@ -95,19 +95,41 @@ export function retireLegacyLoftdRecord(legacy: HostTarget): Promise<void> {
   )
 }
 
-/** A host first set up by 1.8.0 has no 1.7.x record, so a 1.7.x desktop would install its own server beside it. */
+/**
+ * A host first set up by 1.8.0 has no 1.7.x record, so a 1.7.x desktop would install its own server
+ * beside it. Not done on Windows: the record is read and written by the old layout's node.exe, which
+ * a fresh 1.8.0 host lacks, so a Windows host first set up by 1.8.0 can still be left open to that.
+ */
 export async function retireAbsentLegacyLoftdInstall(legacy: HostTarget): Promise<void> {
-  if ((await readLegacyLoftdInstall(legacy)).state === 'absent') {
-    if (!isWindowsRemoteHost(legacy.host)) {
-      const folder = joinRemotePath(
-        legacy.host,
-        legacy.remoteHome,
-        loftdHostLayoutNames('legacy').remoteDir
-      )
-      await execLoftdRemote(legacy, `umask 077; mkdir -p ${quotePosixShell(folder)}`)
-    }
-    await retireLegacyLoftdRecord(legacy)
+  if (isWindowsRemoteHost(legacy.host)) {
+    return
   }
+  const names = loftdHostLayoutNames('legacy')
+  const folder = joinRemotePath(legacy.host, legacy.remoteHome, names.remoteDir)
+  const record = joinRemotePath(legacy.host, folder, names.activationRecord)
+  const quoted = [quotePosixShell(folder), quotePosixShell(record)]
+  // One round trip settles the common cases: a record is there, or the name is a notice file after a move.
+  const found = (
+    await execLoftdRemote(
+      legacy,
+      `if [ -d ${quoted[0]} ]; then if [ -e ${quoted[1]} ]; then echo record; else echo empty; fi; ` +
+        `elif [ -e ${quoted[0]} ] || [ -L ${quoted[0]} ]; then echo other; else echo none; fi`
+    )
+  ).trim()
+  if (found === 'record' || found === 'other') {
+    return
+  }
+  await execLoftdRemote(legacy, `umask 077; mkdir -p ${quoted[0]}`)
+  // The fence a crossing takes keeps a 1.7.x first install from writing its record between read and write.
+  await withLoftdActivationLock(
+    legacy,
+    async () => {
+      if ((await readLegacyLoftdInstall(legacy)).state === 'absent') {
+        await retireLegacyLoftdRecord(legacy)
+      }
+    },
+    () => undefined
+  )
 }
 
 export function restoreLegacyLoftdRecord(

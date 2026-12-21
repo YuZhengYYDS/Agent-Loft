@@ -330,4 +330,12 @@ describeOnPosix('a host first set up by 1.8.0', () => {
     await retireAbsentLegacyLoftdInstall(legacy)
     expect(readFileSync(legacyRecordPath(), 'utf8')).toBe(once)
   })
+
+  it('does nothing when the old name is a notice file after a move', async () => {
+    const legacy = legacyLoftdHostView(options(), home)
+    rmSync(legacyRoot(), { recursive: true, force: true })
+    writeFileSync(legacyRoot(), 'moved')
+    await retireAbsentLegacyLoftdInstall(legacy)
+    expect(readFileSync(legacyRoot(), 'utf8')).toBe('moved')
+  })
 })
