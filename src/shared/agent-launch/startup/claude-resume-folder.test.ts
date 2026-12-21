@@ -38,7 +38,7 @@ afterEach(() => {
 })
 
 describe('withClaudeResumeFolderEnv', () => {
-  const env = { CLAUDE_CONFIG_DIR: '/selected', ORCA_CLAUDE_USER_CONFIG_DIR: '/own' }
+  const env = { CLAUDE_CONFIG_DIR: '/selected', AGENT_LOFT_CLAUDE_USER_CONFIG_DIR: '/own' }
 
   it('gives claude the folder its own prefix names', () => {
     expect(
@@ -49,7 +49,11 @@ describe('withClaudeResumeFolderEnv', () => {
       )
     ).toMatchObject({ CLAUDE_CONFIG_DIR: '/claude a' })
     expect(
-      withClaudeResumeFolderEnv(env, "ORCA_CLAUDE_PROFILE_POINTER=/dev/null claude '-c'", 'posix')
+      withClaudeResumeFolderEnv(
+        env,
+        "AGENT_LOFT_CLAUDE_PROFILE_POINTER=/dev/null claude '-c'",
+        'posix'
+      )
     ).toMatchObject({ CLAUDE_CONFIG_DIR: '/own' })
   })
 
@@ -57,7 +61,7 @@ describe('withClaudeResumeFolderEnv', () => {
     for (const command of [
       'CLAUDE_CONFIG_DIR=~/.claude-work claude',
       'CLAUDE_CONFIG_DIR="$HOME/x" claude',
-      'ORCA_CLAUDE_PROFILE_POINTER=/tmp/pointer claude'
+      'AGENT_LOFT_CLAUDE_PROFILE_POINTER=/tmp/pointer claude'
     ]) {
       expect(withClaudeResumeFolderEnv(env, command, 'posix')).toBe(env)
     }

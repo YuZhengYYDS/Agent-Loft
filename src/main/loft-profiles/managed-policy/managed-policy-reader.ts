@@ -33,7 +33,7 @@ async function readDevOverrideManagedPolicy(
   if (packaged || env.NODE_ENV === 'production') {
     return null
   }
-  const inline = (env.AGENT_LOFT_MANAGED_POLICY_JSON ?? env.ORCA_MANAGED_POLICY_JSON)?.trim()
+  const inline = env.AGENT_LOFT_MANAGED_POLICY_JSON?.trim()
   if (inline) {
     try {
       return parseRawManagedPolicy(JSON.parse(inline), 'dev-override')
@@ -41,11 +41,11 @@ async function readDevOverrideManagedPolicy(
       return {
         status: 'invalid',
         source: 'dev-override',
-        error: 'ORCA_MANAGED_POLICY_JSON is not valid JSON.'
+        error: 'AGENT_LOFT_MANAGED_POLICY_JSON is not valid JSON.'
       }
     }
   }
-  const filePath = (env.AGENT_LOFT_MANAGED_POLICY_FILE ?? env.ORCA_MANAGED_POLICY_FILE)?.trim()
+  const filePath = env.AGENT_LOFT_MANAGED_POLICY_FILE?.trim()
   if (filePath) {
     try {
       const contents = await readFile(filePath, 'utf-8')
@@ -54,7 +54,7 @@ async function readDevOverrideManagedPolicy(
       return {
         status: 'invalid',
         source: 'dev-override',
-        error: `Could not read ORCA_MANAGED_POLICY_FILE: ${error instanceof Error ? error.message : String(error)}`
+        error: `Could not read AGENT_LOFT_MANAGED_POLICY_FILE: ${error instanceof Error ? error.message : String(error)}`
       }
     }
   }

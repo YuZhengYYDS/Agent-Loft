@@ -2,7 +2,7 @@
 // answering: it reads each party's chat, terminal and deliveries for the question reconciler.
 import { LoftRuntimeWithAgentTransitions } from './loft-runtime-agent-transitions'
 import { LoftRuntimeWithSidebarTemporal } from '../sidebar-inputs/loft-runtime-sidebar-temporal'
-import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../shared/sidebar-list/feed/sidebar-inputs-switch'
+import { LOFT_SIDEBAR_INPUTS_IS_MAIN } from '../../../shared/sidebar-list/feed/sidebar-inputs-switch'
 import type { OrchestrationDb } from '../orchestration/db/orchestration-db'
 import {
   installQuestionReconciler,
@@ -16,7 +16,7 @@ import {
 import { mailTakerKey, sessionMailTaker } from '../orchestration/db/messages/mail-taker'
 import { isMailboxTerminalTakingInput } from '../orchestration/mailbox/routing/mailbox-owner'
 
-const LoftRuntimeSidebarBase: typeof LoftRuntimeWithAgentTransitions = ORCA_SIDEBAR_INPUTS_IS_MAIN
+const LoftRuntimeSidebarBase: typeof LoftRuntimeWithAgentTransitions = LOFT_SIDEBAR_INPUTS_IS_MAIN
   ? LoftRuntimeWithSidebarTemporal
   : LoftRuntimeWithAgentTransitions
 

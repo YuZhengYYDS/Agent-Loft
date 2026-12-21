@@ -48,7 +48,7 @@ async function setup(mode = 'failure') {
   vi.spyOn(console, 'warn').mockImplementation(() => {})
   expect(process.resourcesPath).toBeUndefined()
   prepareVault(app as never)
-  const keys = ['ORCA_USER_DATA_PATH', 'ORCA_DEV_USER_DATA_PATH', 'AGENT_LOFT_USER_DATA_PATH']
+  const keys = ['AGENT_LOFT_USER_DATA_PATH', 'AGENT_LOFT_DEV_USER_DATA_PATH']
   for (const key of keys) {
     vi.stubEnv(key, paths.userData)
   }

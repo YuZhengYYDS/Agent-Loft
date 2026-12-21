@@ -30,8 +30,8 @@ import {
 } from './journal-legacy-retirement-relay'
 
 const capture = vi.hoisted(() => {
-  vi.stubGlobal('ORCA_BUILD_IDENTITY', 'stable')
-  vi.stubGlobal('ORCA_POSTHOG_WRITE_KEY', 'test-only')
+  vi.stubGlobal('LOFT_BUILD_IDENTITY', 'stable')
+  vi.stubGlobal('LOFT_POSTHOG_WRITE_KEY', 'test-only')
   return vi.fn<(event: { event: string; properties: Record<string, unknown> }) => void>()
 })
 
@@ -51,7 +51,12 @@ vi.mock('posthog-node', () => ({
 }))
 
 function initTestTelemetry(optedIn: boolean) {
-  for (const variable of ['CI', 'GITHUB_ACTIONS', 'ORCA_TELEMETRY_DISABLED', 'DO_NOT_TRACK']) {
+  for (const variable of [
+    'CI',
+    'GITHUB_ACTIONS',
+    'AGENT_LOFT_TELEMETRY_DISABLED',
+    'DO_NOT_TRACK'
+  ]) {
     vi.stubEnv(variable, '')
   }
   setAppEnvironment({
@@ -756,10 +761,10 @@ it('tags local outcomes as local and remote outcomes with remote runtime and hos
   }
 })
 
-it.each(['DO_NOT_TRACK', 'ORCA_TELEMETRY_DISABLED'])(
+it.each(['DO_NOT_TRACK', 'AGENT_LOFT_TELEMETRY_DISABLED'])(
   'does not forward or settle remote outcomes when %s is set on the host',
   async (envVar) => {
-    for (const variable of ['DO_NOT_TRACK', 'ORCA_TELEMETRY_DISABLED']) {
+    for (const variable of ['DO_NOT_TRACK', 'AGENT_LOFT_TELEMETRY_DISABLED']) {
       vi.stubEnv(variable, '')
     }
     const stop = installLegacyJournalRetirementRelay()

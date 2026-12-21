@@ -11,10 +11,7 @@ import { resolveDesktopBunAotRuntimePath } from '../../../../shared/runtime/desk
 import { deleteEnvKeys } from '../../../../shared/runtime/install-sibling-require'
 import { buildLoftInternalChildArgs } from '../../../../shared/runtime/loftd-internal-child'
 import { removeChromiumDisabledSessionBus } from '../../../pty/shell-startup/chromium-session-bus-env'
-import {
-  PLUGIN_WORKER_PARENT_WATCHDOG_ENV,
-  PLUGIN_WORKER_PARENT_WATCHDOG_FD
-} from '../child-runtime/plugin-worker-parent-watchdog'
+import { PLUGIN_WORKER_PARENT_WATCHDOG_FD } from '../child-runtime/plugin-worker-parent-watchdog'
 
 export const pluginWorkerStdio = ['ignore', 'pipe', 'pipe', 'ipc'] satisfies SpawnOptions['stdio']
 
@@ -32,8 +29,7 @@ export function pluginWorkerForkOptions(
     stdio: [...pluginWorkerStdio, 'overlapped'],
     env: {
       ...env,
-      AGENT_LOFT_PLUGIN_WORKER_PARENT_WATCHDOG: '1',
-      [PLUGIN_WORKER_PARENT_WATCHDOG_ENV]: '1'
+      AGENT_LOFT_PLUGIN_WORKER_PARENT_WATCHDOG: '1'
     }
   }
 }
@@ -82,7 +78,7 @@ const WORKER_ENV_ALLOWLIST = [
   // Windows OpenSSH exits at startup without %ProgramData%.
   'PROGRAMDATA',
   // The profile Orca runs from (a path, not a credential), so a worker's `orca` CLI reaches this app.
-  'ORCA_USER_DATA_PATH',
+  'AGENT_LOFT_USER_DATA_PATH',
   // The user's TLS trust settings (paths and a flag, not credentials), so corporate CAs verify
   // for Node and for the git, curl and Python requests children a worker runs.
   'NODE_EXTRA_CA_CERTS',
@@ -121,9 +117,9 @@ export function buildPluginWorkerEnv(
     ((platform === 'win32'
       ? windowsLookup.get('AGENT_LOFT_USER_DATA_PATH')
       : baseEnv.AGENT_LOFT_USER_DATA_PATH) ??
-      env.ORCA_USER_DATA_PATH)
+      env.AGENT_LOFT_USER_DATA_PATH)
   if (profile !== undefined) {
-    env.AGENT_LOFT_USER_DATA_PATH = env.ORCA_USER_DATA_PATH = profile
+    env.AGENT_LOFT_USER_DATA_PATH = profile
   }
   removeChromiumDisabledSessionBus(env)
   // Workers have no terminal; a git credential prompt would hang or grab the launching terminal.

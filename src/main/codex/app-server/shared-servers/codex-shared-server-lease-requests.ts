@@ -16,7 +16,7 @@ const CARRIES_HISTORY = new Set(['thread/resume', 'thread/read', 'thread/turns/l
 const METADATA_READS = new Set(['thread/read', 'thread/turns/list', 'thread/loaded/list'])
 
 /** Codex sets this on every command a chat's threads run, so its leftovers are found by lease. */
-export const CODEX_SHARED_LEASE_ENV = 'ORCA_CODEX_SHARED_LEASE'
+export const CODEX_SHARED_LEASE_ENV = 'AGENT_LOFT_CODEX_SHARED_LEASE'
 
 type RequestOptions = { timeoutMs?: number | null; onReply?: (result?: unknown) => void }
 
@@ -54,8 +54,7 @@ function withLeaseTag(
   const policy = Object.fromEntries(
     Object.entries({
       ...chatEnv,
-      AGENT_LOFT_CODEX_SHARED_LEASE: leaseId,
-      [CODEX_SHARED_LEASE_ENV]: leaseId
+      AGENT_LOFT_CODEX_SHARED_LEASE: leaseId
     }).map(([key, value]) => [`shell_environment_policy.set.${key}`, value])
   )
   const config =

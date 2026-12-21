@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ORCA_AGENT_SESSION_ID_ENV } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import { AGENT_LOFT_AGENT_SESSION_ID_ENV } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import { dispatch } from '../dispatch/dispatch'
 import { RuntimeClient } from '../runtime/client'
 import { REPEATED_FLAG_SEPARATOR } from './args'
@@ -33,7 +33,7 @@ const MIXED_FILES = `report.txt${REPEATED_FLAG_SEPARATOR}`
 const MIXED_LABELS = `bug${REPEATED_FLAG_SEPARATOR}`
 
 describe('empty selector flags', () => {
-  beforeEach(() => vi.stubEnv(ORCA_AGENT_SESSION_ID_ENV, undefined))
+  beforeEach(() => vi.stubEnv(AGENT_LOFT_AGENT_SESSION_ID_ENV, undefined))
   afterEach(() => vi.unstubAllEnvs())
 
   it.each([
@@ -500,7 +500,7 @@ describe('empty selector flags', () => {
   ] as const)('%s rejects a blank --%s', async (_name, flag, path, base, value: string = '') => {
     // Bot reply refuses outside a bot session before it reads any flag.
     if (path[0] === 'bot' && path[1] === 'reply') {
-      vi.stubEnv(ORCA_AGENT_SESSION_ID_ENV, 'session-1')
+      vi.stubEnv(AGENT_LOFT_AGENT_SESSION_ID_ENV, 'session-1')
     }
     const { client, call } = clientWithSpy()
     const flags = new Map<string, string | boolean>([...base, [flag, value]])

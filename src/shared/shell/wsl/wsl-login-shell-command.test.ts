@@ -47,11 +47,11 @@ describe('wsl login shell command helpers', () => {
       const loginShell = join(loginBin, 'bash')
       writeFileSync(
         join(tools, 'getent'),
-        `#!/bin/sh\nprintf '%s\\n' "user:x:1000:1000::/home/user:$ORCA_TEST_LOGIN_SHELL"\n`
+        `#!/bin/sh\nprintf '%s\\n' "user:x:1000:1000::/home/user:$AGENT_LOFT_TEST_LOGIN_SHELL"\n`
       )
       writeFileSync(
         loginShell,
-        '#!/bin/sh\nexport PATH="$ORCA_TEST_CODEX_BIN:/usr/bin:/bin"\nexec /bin/sh -c "$2"\n'
+        '#!/bin/sh\nexport PATH="$AGENT_LOFT_TEST_CODEX_BIN:/usr/bin:/bin"\nexec /bin/sh -c "$2"\n'
       )
       for (const [bin, label] of [
         [v1Bin, 'v1'],
@@ -72,8 +72,8 @@ describe('wsl login shell command helpers', () => {
           env: {
             ...process.env,
             PATH: `${tools}:/usr/bin:/bin`,
-            ORCA_TEST_LOGIN_SHELL: loginShell,
-            ORCA_TEST_CODEX_BIN: codexBin
+            AGENT_LOFT_TEST_LOGIN_SHELL: loginShell,
+            AGENT_LOFT_TEST_CODEX_BIN: codexBin
           }
         })
 
@@ -160,9 +160,9 @@ describe('in-guest wrapper root resolution', () => {
     const script = buildWslInteractiveLoginShellCommand()
     const prologue = script.split('_orca_wsl_shell_name=')[0] as string
     const probe = [
-      'ORCA_SHELL_READY_ROOT=/mnt/c/ud/shell-wrappers/deadbeefdeadbeef/shell-ready',
-      'ORCA_USER_DATA_PATH=/mnt/c/ud',
-      'export ORCA_SHELL_READY_ROOT ORCA_USER_DATA_PATH',
+      'AGENT_LOFT_SHELL_READY_ROOT=/mnt/c/ud/shell-wrappers/deadbeefdeadbeef/shell-ready',
+      'AGENT_LOFT_USER_DATA_PATH=/mnt/c/ud',
+      'export AGENT_LOFT_SHELL_READY_ROOT AGENT_LOFT_USER_DATA_PATH',
       prologue,
       'printf "%s" "$_orca_shell_ready_root"'
     ].join('\n')
@@ -202,7 +202,7 @@ describe('guest ready marker for a held startup command', () => {
         [
           '#!/bin/sh',
           'if [ "$1" = "--version" ]; then echo "fish, version 3.7.1"; exit 0; fi',
-          'printf "EXEC features=%s args=%s\\n" "${ORCA_SHELL_FEATURES-unset}" "$*"'
+          'printf "EXEC features=%s args=%s\\n" "${AGENT_LOFT_SHELL_FEATURES-unset}" "$*"'
         ].join('\n')
       )
       chmodSync(join(bin, 'getent'), 0o755)
@@ -212,12 +212,12 @@ describe('guest ready marker for a held startup command', () => {
         HOME: root
       }
       if (opts.features !== undefined) {
-        env.ORCA_SHELL_FEATURES = opts.features
+        env.AGENT_LOFT_SHELL_FEATURES = opts.features
       }
       if (opts.wrapperRoot && opts.wrapperRoot !== 'none') {
-        env.ORCA_SHELL_READY_ROOT = wrappers
+        env.AGENT_LOFT_SHELL_READY_ROOT = wrappers
       } else if (opts.wrapperRoot === 'none') {
-        env.ORCA_SHELL_READY_ROOT = join(root, 'unreachable')
+        env.AGENT_LOFT_SHELL_READY_ROOT = join(root, 'unreachable')
       }
       const result = spawnSync('/bin/sh', ['-c', buildWslInteractiveLoginShellCommand()], {
         encoding: 'utf8',

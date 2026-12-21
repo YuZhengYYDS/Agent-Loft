@@ -14,8 +14,7 @@ export async function buildPtyIpcSpawnOptions(ctx: PtyIpcSpawnState): Promise<vo
     env: ctx.preAllocatedHandle
       ? {
           ...ctx.env,
-          AGENT_LOFT_TERMINAL_HANDLE: ctx.preAllocatedHandle,
-          ORCA_TERMINAL_HANDLE: ctx.preAllocatedHandle
+          AGENT_LOFT_TERMINAL_HANDLE: ctx.preAllocatedHandle
         }
       : ctx.env,
     callerEnvToDelete: args.envToDelete,

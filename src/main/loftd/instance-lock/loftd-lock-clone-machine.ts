@@ -2,7 +2,7 @@ import type { LOFT_LOFTD_LIFECYCLE_NAMES } from '../../../shared/loft-persisted-
 // Images cloned with one /etc/machine-id look like one machine to every PID check (#32918).
 import { statSync } from 'node:fs'
 import process from 'node:process'
-import { ORCA_MACHINE_NAME_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-managed-launch-env'
+import { AGENT_LOFT_MACHINE_NAME_ENV } from '../../../shared/remote-runtime/serve-supervisor/loftd-managed-launch-env'
 import type { LoftdPeerMachine } from './loftd-lock-holder-locality'
 import { currentLinuxBootStartedAtMs } from '../../persistence/profile-state/access/profile-state-access-identity'
 
@@ -12,9 +12,9 @@ const CLONE_MACHINE_ID_HINT =
   'On the clone, run `sudo rm /etc/machine-id && sudo systemd-machine-id-setup` and reboot it.'
 const CLONE_OWN_DATA_HINT =
   'Or, on that machine only, give Orca its own data: for Orca-managed SSH servers set ' +
-  `${ORCA_MACHINE_NAME_ENV} where its non-interactive SSH logins read it (~/.zshenv, or above the ` +
+  `${AGENT_LOFT_MACHINE_NAME_ENV} where its non-interactive SSH logins read it (~/.zshenv, or above the ` +
   'interactive check in ~/.bashrc), guarded by a test that matches only that machine, since a ' +
-  'shared home applies it everywhere; for `orca serve` set ORCA_USER_DATA.'
+  'shared home applies it everywhere; for `orca serve` set AGENT_LOFT_USER_DATA.'
 
 /** Lock heartbeats refresh the record's mtime well inside this window. */
 export const LOFTD_LOCK_HEARTBEAT_MS = 60_000

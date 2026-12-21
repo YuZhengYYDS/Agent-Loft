@@ -10,7 +10,7 @@ import { readAgentJournalTurn } from '../../shared/agent-session/lifecycle/recor
 import type { ExternalConversationLink } from '../../shared/connectors/external-conversation-link'
 import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
 import { testLoftSessionId } from '../../shared/agent-session/identity/loft-session-address-test-fixture'
-import { ORCA_CLI_SHELL_LAUNCHER } from '../../shared/cli/orca-cli-display-command'
+import { LOFT_CLI_SHELL_LAUNCHER } from '../../shared/cli/orca-cli-display-command'
 import { createClaudeJournalTranslator } from '../claude/structured/journal/claude-structured-journal-translation'
 import { claudeTurnLifecycleIdentity } from '../claude/structured/turns/claude-turn-lifecycle-item'
 import type { ClaudeJournalSnapshot } from '../claude/subagents/claude-subagent-journaled-identities'
@@ -529,7 +529,7 @@ describe('Claude background task follow-up routing (PR 1: shared provenance + Sl
         {
           toolUseId: 'toolu_ws_launcher',
           taskId: 'bg_ws_launcher',
-          command: `cd /repo && ${ORCA_CLI_SHELL_LAUNCHER} orchestration worker-start --worktree new-child --spec 'fix it'`
+          command: `cd /repo && ${LOFT_CLI_SHELL_LAUNCHER} orchestration worker-start --worktree new-child --spec 'fix it'`
         },
         {
           toolUseId: 'toolu_ws_plain',
@@ -544,7 +544,7 @@ describe('Claude background task follow-up routing (PR 1: shared provenance + Sl
         {
           toolUseId: 'toolu_ws_restart',
           taskId: 'bg_ws_restart',
-          command: `${ORCA_CLI_SHELL_LAUNCHER} orchestration worker-start --item 9 --spec 'review'`
+          command: `${LOFT_CLI_SHELL_LAUNCHER} orchestration worker-start --item 9 --spec 'review'`
         },
         {
           toolUseId: 'toolu_cw_plain',
@@ -559,7 +559,7 @@ describe('Claude background task follow-up routing (PR 1: shared provenance + Sl
         {
           toolUseId: 'toolu_echo_ws',
           taskId: 'bg_echo_ws',
-          command: `echo "${ORCA_CLI_SHELL_LAUNCHER} orchestration worker-start"`
+          command: `echo "${LOFT_CLI_SHELL_LAUNCHER} orchestration worker-start"`
         },
         { toolUseId: 'toolu_normal', taskId: 'bg_normal', command: 'pnpm test' }
       ]
@@ -620,7 +620,7 @@ describe('Claude background task follow-up routing (PR 1: shared provenance + Sl
         {
           toolUseId: 'toolu_upd_ws',
           taskId: 'bg_upd_ws',
-          command: `sleep 20 && ${ORCA_CLI_SHELL_LAUNCHER} orchestration worker-start --worktree new-child --spec 'noop'`
+          command: `sleep 20 && ${LOFT_CLI_SHELL_LAUNCHER} orchestration worker-start --worktree new-child --spec 'noop'`
         },
         { toolUseId: 'toolu_upd_busy', taskId: 'bg_upd_busy', command: 'sleep 30 && echo BUSY' }
       ]

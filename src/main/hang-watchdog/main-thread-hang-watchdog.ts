@@ -64,13 +64,12 @@ export function installMainThreadHangWatchdog(options: {
       osVersion: os.version()
     },
     timeoutMs: positiveTiming(
-      process.env.AGENT_LOFT_HANG_WATCHDOG_TIMEOUT_MS ?? process.env.ORCA_HANG_WATCHDOG_TIMEOUT_MS,
+      process.env.AGENT_LOFT_HANG_WATCHDOG_TIMEOUT_MS,
       HANG_WATCHDOG_TIMEOUT_MS
     ),
     stallMs: positiveTiming(process.env.AGENT_LOFT_HANG_WATCHDOG_STALL_MS, HANG_WATCHDOG_STALL_MS),
     checkIntervalMs: positiveTiming(
-      process.env.AGENT_LOFT_HANG_WATCHDOG_CHECK_INTERVAL_MS ??
-        process.env.ORCA_HANG_WATCHDOG_CHECK_INTERVAL_MS,
+      process.env.AGENT_LOFT_HANG_WATCHDOG_CHECK_INTERVAL_MS,
       HANG_WATCHDOG_CHECK_INTERVAL_MS
     )
   }

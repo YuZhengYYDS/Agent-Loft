@@ -60,7 +60,7 @@ export async function startHostOverRelay(
     methods?: ConstructorParameters<typeof LoftRuntimeRpcServer>[0]['methods']
   } = {}
 ) {
-  vi.stubEnv('ORCA_TEST_RUNTIME_RELAY_PAIRING', '1')
+  vi.stubEnv('AGENT_LOFT_TEST_RUNTIME_RELAY_PAIRING', '1')
   const userDataPath = mkdtempSync(join(tmpdir(), 'orca-relay-link-'))
   const server = new LoftRuntimeRpcServer({
     runtime: options.runtime ?? new LoftRuntimeService(),

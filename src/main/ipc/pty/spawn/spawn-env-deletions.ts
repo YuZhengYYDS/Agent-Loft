@@ -1,4 +1,4 @@
-import { removalKeys } from '../../../../shared/loft-env'
+import { currentEnvKey, removalKeys } from '../../../../shared/loft-env'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { withCodexTerminalServerIsolationEnv } from '../../../../shared/agent-launch/startup/codex-terminal-server-isolation'
 import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
@@ -45,7 +45,7 @@ export function assemblePtySpawnEnvDeletions(input: {
       // Persistent daemons and older SSH hosts must not resurrect a parent Pi's ownership.
       PI_PROCESS_OWNER_ENV_KEYS,
       input.agentTeamsEnvToDelete,
-      // Disable legacy hooks on old hosts while preserving ORCA_REAL pointers needed by Windows shims.
+      // Disable legacy hooks on old hosts while preserving AGENT_LOFT_REAL pointers needed by Windows shims.
       input.isDaemonHostSpawn || input.connectionId ? LEGACY_TERMINAL_SHIM_REMOTE_ENV_KEYS : [],
       input.isDaemonHostSpawn ? getInheritedAgentHookEnvKeysToDelete(env) : [],
       // The daemon must judge its own inherited value; main may have a different config.
@@ -56,14 +56,19 @@ export function assemblePtySpawnEnvDeletions(input: {
       getInheritedAgentSessionStampEnvKeysToDelete(env),
       input.skipCodexHomeEnv ? CODEX_HOME_ENV_KEYS : [],
       // Persistent daemons must compare their own merged Codex home markers.
-      input.stripInheritedLoftCodexHome ? ['AGENT_LOFT_CODEX_HOME', 'ORCA_CODEX_HOME'] : [],
+      input.stripInheritedLoftCodexHome ? ['AGENT_LOFT_CODEX_HOME'] : [],
       // Scrub stale inherited opt-out when Codex terminal isolation is enabled for this launch.
-      (env?.AGENT_LOFT_CODEX_ISOLATE ?? env?.ORCA_CODEX_ISOLATE) === undefined
-        ? ['AGENT_LOFT_CODEX_ISOLATE', 'ORCA_CODEX_ISOLATE']
-        : []
+      env?.AGENT_LOFT_CODEX_ISOLATE === undefined ? ['AGENT_LOFT_CODEX_ISOLATE'] : []
     ) ?? []
   if (input.codexResumeHomeSelected) {
     envToDelete = removeCodexHomeDeletionRequests(envToDelete) ?? []
+  }
+  // A 1.7.x daemon or host renames credentials such as the hook token to the old spelling before it deletes.
+  if (input.isDaemonHostSpawn || input.connectionId) {
+    envToDelete = envToDelete.filter((key) => {
+      const current = currentEnvKey(key)
+      return current === key || env?.[current] === undefined
+    })
   }
   deleteRequestedEnvKeys(env, envToDelete)
   return { env, envToDelete }

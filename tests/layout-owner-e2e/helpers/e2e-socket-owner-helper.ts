@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, statSync } from 'node:fs'
 import path from 'node:path'
 
-export const E2E_SOCKET_OWNER_HELPER_ENV = 'ORCA_E2E_SOCKET_OWNER_HELPER'
+export const E2E_SOCKET_OWNER_HELPER_ENV = 'AGENT_LOFT_E2E_SOCKET_OWNER_HELPER'
 
 /**
  * macOS apps look for `agent-loft-socket-owner` beside their executable, but e2e launches the shared npm

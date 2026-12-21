@@ -81,8 +81,8 @@ let previousExitCode: typeof process.exitCode
 beforeEach(() => {
   previousExitCode = process.exitCode
   // Managed shells can inherit this. The local CLI rejects forwarded invocations.
-  vi.stubEnv('ORCA_CLI_CWD', undefined)
-  vi.stubEnv('ORCA_USER_DATA_PATH', PROFILE)
+  vi.stubEnv('AGENT_LOFT_CLI_CWD', undefined)
+  vi.stubEnv('AGENT_LOFT_USER_DATA_PATH', PROFILE)
   vi.mocked(localBundledSkillInput).mockReset()
   vi.mocked(previewBundledSkillInstall).mockReset()
   vi.mocked(installBundledSkills).mockReset()
@@ -211,7 +211,7 @@ describe('local skill installation messages', () => {
   it.each(['install', 'update'] as const)('explains how to run %s locally', async (verb) => {
     const command = resolveInvokedCliCommand()
     expect(await output(verb, [])).toContain(`Usage: ${command} skills ${verb} --skill`)
-    vi.stubEnv('ORCA_CLI_CWD', '/forwarded')
+    vi.stubEnv('AGENT_LOFT_CLI_CWD', '/forwarded')
     await expect(
       output(verb, [
         ['all', true],

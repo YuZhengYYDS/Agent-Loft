@@ -49,9 +49,9 @@ afterEach(async () => {
 })
 
 async function setupFixture() {
-  vi.stubEnv('ORCA_TERMINAL_HANDLE', '')
-  vi.stubEnv('ORCA_PANE_KEY', '')
-  vi.stubEnv('ORCA_SESSION_ID', '')
+  vi.stubEnv('AGENT_LOFT_TERMINAL_HANDLE', '')
+  vi.stubEnv('AGENT_LOFT_PANE_KEY', '')
+  vi.stubEnv('AGENT_LOFT_SESSION_ID', '')
 
   testState.dir = await realpath(await mkdtemp(join(tmpdir(), 'orca-stale-dispatch-rm-')))
   const repoPath = join(testState.dir, 'repo')

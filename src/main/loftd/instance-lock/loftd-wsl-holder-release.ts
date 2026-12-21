@@ -21,10 +21,7 @@ export function idleStopMayReleaseWslHolder(
   env: NodeJS.ProcessEnv,
   daemon: LoftdDaemonRetirement
 ): boolean {
-  return (
-    (env.AGENT_LOFT_WSL_LOFTD_HOST ?? env[ORCAD_WSL_HOST_ENV]) === '1' &&
-    daemon.retirement === 'retired'
-  )
+  return env[ORCAD_WSL_HOST_ENV] === '1' && daemon.retirement === 'retired'
 }
 
 export function requestLoftdWslHolderRelease(userDataPath: string, pid = process.pid): void {
@@ -39,7 +36,7 @@ export function withdrawLoftdWslHolderRelease(
   userDataPath: string,
   env: NodeJS.ProcessEnv = process.env
 ): void {
-  if ((env.AGENT_LOFT_WSL_LOFTD_HOST ?? env[ORCAD_WSL_HOST_ENV]) !== '1') {
+  if (env[ORCAD_WSL_HOST_ENV] !== '1') {
     return
   }
   try {

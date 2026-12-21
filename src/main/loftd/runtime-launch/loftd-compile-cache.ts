@@ -15,10 +15,7 @@ export function enableManagedLoftdCompileCache(
   env: NodeJS.ProcessEnv = process.env,
   api: CompileCacheModule = module
 ): void {
-  if (
-    !(env.AGENT_LOFT_LOFTD_MANAGED_ACTIVATION_ROOT ?? env[LOFTD_MANAGED_ACTIVATION_ROOT_ENV]) ||
-    typeof api.enableCompileCache !== 'function'
-  ) {
+  if (!env[LOFTD_MANAGED_ACTIVATION_ROOT_ENV] || typeof api.enableCompileCache !== 'function') {
     return
   }
   try {
@@ -36,9 +33,7 @@ export function loftdCompileCacheEnv(
 ): Record<string, string> {
   // Preserve operator-specified caches on unmanaged hosts.
   const enabled =
-    Boolean(
-      env.AGENT_LOFT_LOFTD_MANAGED_ACTIVATION_ROOT ?? env[LOFTD_MANAGED_ACTIVATION_ROOT_ENV]
-    ) &&
+    Boolean(env[LOFTD_MANAGED_ACTIVATION_ROOT_ENV]) &&
     typeof api.getCompileCacheDir === 'function' &&
     Boolean(api.getCompileCacheDir())
   return enabled ? { NODE_COMPILE_CACHE: join(slotDirectory, LOFTD_COMPILE_CACHE_DIRNAME) } : {}

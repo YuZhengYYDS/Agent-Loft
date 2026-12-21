@@ -17,8 +17,8 @@ describe('Gitea auth config and settings validation (STA-21665, STA-21666)', () 
   })
 
   it('guards non-string resolver values without throwing in getGiteaAuthConfig, giteaApiBaseUrlForRepo, and getGiteaAuthStatus', async () => {
-    vi.stubEnv('ORCA_GITEA_API_BASE_URL', '')
-    vi.stubEnv('ORCA_GITEA_TOKEN', '')
+    vi.stubEnv('AGENT_LOFT_GITEA_API_BASE_URL', '')
+    vi.stubEnv('AGENT_LOFT_GITEA_TOKEN', '')
     for (const invalidValue of [123, true, {}, ['https://git.example.com']]) {
       setGiteaApiBaseUrlResolver(() => invalidValue)
       expect(getGiteaAuthConfig()).toEqual({
@@ -40,9 +40,9 @@ describe('Gitea auth config and settings validation (STA-21665, STA-21666)', () 
     }
   })
 
-  it('reports baseUrlFromEnv accurately when ORCA_GITEA_API_BASE_URL overrides settings', async () => {
-    vi.stubEnv('ORCA_GITEA_TOKEN', '')
-    vi.stubEnv('ORCA_GITEA_API_BASE_URL', 'not-a-url')
+  it('reports baseUrlFromEnv accurately when AGENT_LOFT_GITEA_API_BASE_URL overrides settings', async () => {
+    vi.stubEnv('AGENT_LOFT_GITEA_TOKEN', '')
+    vi.stubEnv('AGENT_LOFT_GITEA_API_BASE_URL', 'not-a-url')
     setGiteaApiBaseUrlResolver(() => 'https://settings.example.com')
 
     expect(getGiteaAuthConfig()).toEqual({

@@ -53,13 +53,7 @@ export function resolveStaleDaemonRecycleVersion(): string | null {
 }
 
 export function daemonLogArgs(): string[] {
-  const disabled = (
-    process.env.AGENT_LOFT_DIAGNOSTICS_DISABLED ??
-    process.env.ORCA_DIAGNOSTICS_DISABLED ??
-    ''
-  )
-    .trim()
-    .toLowerCase()
+  const disabled = (process.env.AGENT_LOFT_DIAGNOSTICS_DISABLED ?? '').trim().toLowerCase()
   return disabled === '1' || disabled === 'true' ? [] : ['--log-file', getDaemonLogFilePath()]
 }
 

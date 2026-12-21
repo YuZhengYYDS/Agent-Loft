@@ -1,3 +1,4 @@
+import { LEGACY_SERVE_RUNTIME_ENV_NAMES } from '../../../../shared/legacy/orca-persisted-names'
 /** The app selects the local serve runtime; the CLI runs that selection. */
 import type { ChildProcess } from 'node:child_process'
 import { readFileSync } from 'node:fs'
@@ -63,7 +64,7 @@ export async function resolveLocalServeRuntime(
   // orcad has no updater; keep Electron for packaged macOS update handoffs unless orcad is asked for,
   // e.g. over SSH with no desktop login, where Electron cannot start.
   const env = options.env ?? process.env
-  const requested = env.AGENT_LOFT_SERVE_RUNTIME ?? env[SERVE_RUNTIME_ENV]
+  const requested = env[SERVE_RUNTIME_ENV]
   if (
     options.usesMacUpdateHandoff &&
     requested !== SERVE_RUNTIME_DAEMON &&
@@ -140,23 +141,16 @@ export function loftdServeProcessSpec(
     ...baseEnv,
     // The desktop's profile: its instance lock makes the two refuse each other.
     AGENT_LOFT_USER_DATA: userDataPath,
-    ORCA_USER_DATA: userDataPath,
     AGENT_LOFT_VERSION: selection.version,
-    ORCA_VERSION: selection.version,
     // Always set: a value inherited from an Orca terminal would name another install's copy.
-    AGENT_LOFT_SPEECH_RECOGNIZER_DIR: speechRecognizerDir ?? '',
     [SPEECH_RECOGNIZER_DIR_ENV]: speechRecognizerDir ?? '',
-    AGENT_LOFT_SERVE_APPIMAGE: appImagePath ?? '',
     [LOFT_SERVE_APPIMAGE_ENV]: appImagePath ?? '',
     // A service manager restarts this server, so it must not run terminals that die with it.
-    AGENT_LOFT_SERVE_SUPERVISED: args.supervise === true ? '1' : '',
     [LOFT_SERVE_SUPERVISED_ENV]: args.supervise === true ? '1' : '',
-    // The child clears both on start, so nothing it launches inherits this supervisor.
+    // The child clears these on start, so nothing it launches inherits this supervisor.
     ...(supervisor
       ? {
-          AGENT_LOFT_SERVE_SUPERVISOR_IPC: LOFTD_SUPERVISOR_IPC_VERSION,
           [LOFT_SERVE_SUPERVISOR_IPC_ENV]: LOFTD_SUPERVISOR_IPC_VERSION,
-          AGENT_LOFT_SERVE_CANDIDATE_TXN: supervisor.candidateTransactionId ?? '',
           [LOFT_SERVE_CANDIDATE_TXN_ENV]: supervisor.candidateTransactionId ?? ''
         }
       : {})
@@ -165,7 +159,13 @@ export function loftdServeProcessSpec(
     args.recipeJson === true ? ['ignore', 'pipe', 'inherit'] : 'inherit'
   // Preserve stripped BUN_OPTIONS / parent execArgv CA policy as a boolean skip signal without replaying flags.
   if (hasStrippedCaPolicy(env, ['BUN_OPTIONS'], process.execArgv)) {
-    env.AGENT_LOFT_OS_CA_POLICY_SET = env[LOFT_OS_CA_POLICY_SET_ENV] = '1'
+    env[LOFT_OS_CA_POLICY_SET_ENV] = '1'
+  }
+  // Until 1.9.0: the selected slot may be a 1.7.x runtime.
+  for (const [name, legacy] of Object.entries(LEGACY_SERVE_RUNTIME_ENV_NAMES)) {
+    if (env[name] !== undefined) {
+      env[legacy] = env[name]
+    }
   }
   // Inherited BUN_BE_BUN would run compiled orcad as a plain interpreter; BUN_OPTIONS still runs in compiled binaries.
   deleteEnvKeys(env, ['BUN_BE_BUN', 'BUN_OPTIONS'])
@@ -286,7 +286,7 @@ export async function loadSupervisedLoftdUpdate(options: {
   if (
     process.platform !== 'linux' ||
     process.arch !== 'x64' ||
-    (process.env.AGENT_LOFT_SERVE_RUNTIME ?? process.env[SERVE_RUNTIME_ENV]) === 'electron'
+    process.env[SERVE_RUNTIME_ENV] === 'electron'
   ) {
     return null
   }

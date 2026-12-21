@@ -40,8 +40,7 @@ type RunningHelper = {
 const bundledHelperPath = (): string => join(dirname(process.execPath), HELPER_EXECUTABLE)
 // E2E runs the shared npm Electron binary, which has no helper beside it; the harness builds one elsewhere.
 const defaultHelperPath = (): string =>
-  (import.meta.env.MODE === 'e2e' &&
-    (process.env.AGENT_LOFT_E2E_SOCKET_OWNER_HELPER ?? process.env.ORCA_E2E_SOCKET_OWNER_HELPER)) ||
+  (import.meta.env.MODE === 'e2e' && process.env.AGENT_LOFT_E2E_SOCKET_OWNER_HELPER) ||
   bundledHelperPath()
 let helperPath = defaultHelperPath
 let available: Promise<boolean> | null = null

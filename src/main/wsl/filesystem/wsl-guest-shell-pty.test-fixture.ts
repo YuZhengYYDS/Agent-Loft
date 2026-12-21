@@ -54,7 +54,7 @@ export const LAUNCHES: Record<string, (wsl: boolean) => Launch> = {
   zsh: () => ({
     file: 'zsh',
     args: ['-i'],
-    env: { ZDOTDIR: join(dirs.root, 'zsh'), ORCA_SHELL_FEATURES: 'markers' }
+    env: { ZDOTDIR: join(dirs.root, 'zsh'), AGENT_LOFT_SHELL_FEATURES: 'markers' }
   }),
   // bash as sh: the only sh the ENV file arms (dash has no $BASHPID to skip a subshell's exit).
   sh: () => ({ file: 'bash', args: ['--posix', '-i'], env: { ENV: join(dirs.root, 'sh', 'env') } }),

@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type * as DistroGate from '../../wsl/discovery/wsl-background-distro-gate'
 
-// A backend or orcad core (ORCA_DESKTOP_CORE_OWNER=backend) loads its store here, not in main.
+// A backend or orcad core (LOFT_DESKTOP_CORE_OWNER=backend) loads its store here, not in main.
 const { runProcess, storeLoad } = vi.hoisted(() => ({
   runProcess: vi.fn(async (_request: { args: string[] }) => ({
     code: 0,

@@ -16,7 +16,7 @@ import { syncPRAutoRefreshCadence } from '../github/pull-requests/refresh/pr-aut
 import { followBotPermissionDefault } from '../bots/bot-home-permission-sync'
 import { sidebarFactsRuntime } from './sidebar-inputs/loft-runtime-sidebar-temporal'
 import { LoftRuntimeWithWindowOwnership } from './window-ownership/loft-runtime-window-ownership'
-import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../shared/sidebar-list/feed/sidebar-inputs-switch'
+import { LOFT_SIDEBAR_INPUTS_IS_MAIN } from '../../shared/sidebar-list/feed/sidebar-inputs-switch'
 import type { RuntimeCommandSurfaceHost } from './construction/runtime-installed-command-surfaces'
 import type {
   AgentLaunchTabPublished,
@@ -130,12 +130,12 @@ class LoftRuntimeService extends LoftRuntimeWithWindowOwnership {
     this.peerMailRelay?.stop()
   }
 
-  /** Sidebar facts are absent unless ORCA_SIDEBAR_INPUTS=main. */
+  /** Sidebar facts are absent unless LOFT_SIDEBAR_INPUTS=main. */
   get sidebarFacts() {
     return sidebarFactsRuntime(this)
   }
   // Idle without relay hosts; refresh only while a window or phone consumes sidebar state.
-  readonly pairedServerRows = ORCA_SIDEBAR_INPUTS_IS_MAIN
+  readonly pairedServerRows = LOFT_SIDEBAR_INPUTS_IS_MAIN
     ? new PairedServerRowsProducer({
         hasDemand: () =>
           this.sidebarInputsFeed?.subscribed === true ||
@@ -151,8 +151,8 @@ class LoftRuntimeService extends LoftRuntimeWithWindowOwnership {
     fetch: (url, init) => getMainHttpClient().fetch(url, init),
     encoder: () => getRuntimeDesktopSurface().encodeRepoIconPng
   })
-  readonly collapseWriteOrder = ORCA_SIDEBAR_INPUTS_IS_MAIN ? new CollapseWriteOrder() : null
-  readonly workspaceRows = ORCA_SIDEBAR_INPUTS_IS_MAIN
+  readonly collapseWriteOrder = LOFT_SIDEBAR_INPUTS_IS_MAIN ? new CollapseWriteOrder() : null
+  readonly workspaceRows = LOFT_SIDEBAR_INPUTS_IS_MAIN
     ? new WorkspaceRowsProducer({
         store: this.store,
         // Join metadata at read time so writes do not wait on Git scans.
@@ -163,7 +163,7 @@ class LoftRuntimeService extends LoftRuntimeWithWindowOwnership {
         onClientEvent: (listener, options) => this.onClientEvent(listener, options)
       })
     : null
-  readonly sidebarInputsFeed = ORCA_SIDEBAR_INPUTS_IS_MAIN
+  readonly sidebarInputsFeed = LOFT_SIDEBAR_INPUTS_IS_MAIN
     ? new SidebarInputsFeed(
         () =>
           sidebarInputsFeedDomains({

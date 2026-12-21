@@ -28,7 +28,7 @@ function canHostProviderSpawn(): boolean {
   if (
     process.platform !== 'darwin' ||
     process.ppid !== 1 ||
-    (process.env.AGENT_LOFT_PROVIDER_HOST ?? process.env.ORCA_PROVIDER_HOST) !== '1'
+    process.env.AGENT_LOFT_PROVIDER_HOST !== '1'
   ) {
     return false
   }
@@ -173,7 +173,7 @@ export async function runRelayDaemonEntry(argv = process.argv.slice(2)): Promise
 // Tests and build-orcad.mjs load checks import this module without starting a daemon.
 const isDirectExecution =
   !process.env.VITEST &&
-  !(process.env.AGENT_LOFT_DAEMON_ENTRY_LOAD_CHECK ?? process.env.ORCA_DAEMON_ENTRY_LOAD_CHECK) &&
+  !process.env.AGENT_LOFT_DAEMON_ENTRY_LOAD_CHECK &&
   process.env.AGENT_LOFT_RELAY_ENTRY_NO_AUTOSTART !== '1'
 if (isDirectExecution) {
   runRelayDaemonEntry().catch((error: unknown) => {

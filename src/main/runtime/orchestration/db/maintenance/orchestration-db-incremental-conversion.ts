@@ -105,7 +105,7 @@ parentPort.once('message', () => {
 
 const conversionChildSource = `
 const { Worker } = require('node:worker_threads');
-const { filename, budgetMs } = JSON.parse(${jsEnvRead('ORCA_ORCHESTRATION_CONVERSION')});
+const { filename, budgetMs } = JSON.parse(${jsEnvRead('AGENT_LOFT_ORCHESTRATION_CONVERSION')});
 const stop = () => process.kill(process.pid, 'SIGKILL');
 setTimeout(stop, budgetMs);
 process.stdin.on('end', stop).on('error', stop);
@@ -167,7 +167,7 @@ async function runConversionChild(
       cwd: dirname(process.execPath),
       env: nodeModeEnv({
         ...process.env,
-        ORCA_ORCHESTRATION_CONVERSION: JSON.stringify({
+        AGENT_LOFT_ORCHESTRATION_CONVERSION: JSON.stringify({
           filename,
           budgetMs: CONVERSION_BUDGET_MS
         })

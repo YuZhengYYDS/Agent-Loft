@@ -27,12 +27,10 @@ import {
 } from '../shared/agent-hook-listener/transport/wsl-hook-relay-contract'
 
 async function main(): Promise<void> {
-  const windowsPort = Number(
-    process.env.AGENT_LOFT_AGENT_HOOK_PORT ?? process.env.ORCA_AGENT_HOOK_PORT ?? ''
-  )
-  const token = process.env.AGENT_LOFT_AGENT_HOOK_TOKEN ?? process.env.ORCA_AGENT_HOOK_TOKEN ?? ''
+  const windowsPort = Number(process.env.AGENT_LOFT_AGENT_HOOK_PORT ?? '')
+  const token = process.env.AGENT_LOFT_AGENT_HOOK_TOKEN ?? ''
   if (!Number.isInteger(windowsPort) || windowsPort <= 0 || token.length === 0) {
-    process.stderr.write('[wsl-hook-relay] missing ORCA_AGENT_HOOK_PORT/TOKEN in env\n')
+    process.stderr.write('[wsl-hook-relay] missing AGENT_LOFT_AGENT_HOOK_PORT/TOKEN in env\n')
     process.exit(1)
   }
 
@@ -60,9 +58,7 @@ async function main(): Promise<void> {
 
   // Keep endpoint-file identity across restarts so surviving agents can re-coordinate from its rewrite.
   const instanceKey =
-    sanitizeWslHookInstanceKey(
-      process.env.AGENT_LOFT_WSL_HOOK_INSTANCE ?? process.env[WSL_HOOK_RELAY_INSTANCE_ENV]
-    ) ?? `port${windowsPort}`
+    sanitizeWslHookInstanceKey(process.env[WSL_HOOK_RELAY_INSTANCE_ENV]) ?? `port${windowsPort}`
   const hookServer = new RelayAgentHookServer({
     endpointDir: wslHookRelayEndpointDir(homedir(), instanceKey),
     token,

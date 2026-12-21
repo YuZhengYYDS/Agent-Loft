@@ -128,7 +128,7 @@ export async function runCliMain(
       )
     )
     // Every client below uses the default profile; a foreign pane handle must not reach it.
-    if (process.env.AGENT_LOFT_TERMINAL_HANDLE ?? process.env.ORCA_TERMINAL_HANDLE) {
+    if (process.env.AGENT_LOFT_TERMINAL_HANDLE) {
       const fence = await import('./runtime/connection/runtime-source-fence.js')
       fence.dropForeignTerminalHandle(process.env)
     }
@@ -152,7 +152,7 @@ export async function runCliMain(
       onCallersLoft || ignoresRemoteSelection(parsed.commandPath, parsed.flags)
     const pairingCode = ignoreRemoteSelection ? null : parsed.flags.get('pairing-code')
     const environmentSelector = ignoreRemoteSelection ? null : parsed.flags.get('environment')
-    // An explicit local route suppresses ambient ORCA_ENVIRONMENT and pairing codes.
+    // An explicit local route suppresses ambient AGENT_LOFT_ENVIRONMENT and pairing codes.
     const explicitLocal = isLocalEnvironmentSelector(environmentSelector)
     if (explicitLocal && typeof pairingCode === 'string') {
       throw new RuntimeClientError(
@@ -183,10 +183,10 @@ export async function runCliMain(
           environmentSelector:
             typeof environmentSelector === 'string'
               ? { value: environmentSelector, label: '--environment' }
-              : (process.env.AGENT_LOFT_ENVIRONMENT ?? process.env.ORCA_ENVIRONMENT)
+              : process.env.AGENT_LOFT_ENVIRONMENT
                 ? {
-                    value: process.env.AGENT_LOFT_ENVIRONMENT ?? process.env.ORCA_ENVIRONMENT ?? '',
-                    label: 'ORCA_ENVIRONMENT'
+                    value: process.env.AGENT_LOFT_ENVIRONMENT ?? '',
+                    label: 'AGENT_LOFT_ENVIRONMENT'
                   }
                 : null
         })
@@ -194,7 +194,7 @@ export async function runCliMain(
     if (hostEnvironmentId !== null) {
       parsed.flags.set('host', `runtime:${hostEnvironmentId}`)
     }
-    // null suppresses RuntimeClient's ORCA_PAIRING_CODE / ORCA_ENVIRONMENT default parameters.
+    // null suppresses RuntimeClient's AGENT_LOFT_PAIRING_CODE / AGENT_LOFT_ENVIRONMENT default parameters.
     const suppressed = ignoreRemoteSelection || explicitLocal ? null : undefined
     // An explicit runtime host overrides an ambient pairing code.
     const remotePairingCode =
@@ -233,8 +233,8 @@ export async function runCliMain(
           parsed.flags.has('pairing-code') ||
           (typeof hostFlag === 'string' && hostFlag.startsWith('runtime:')) ||
           Boolean(
-            (process.env.AGENT_LOFT_ENVIRONMENT ?? process.env.ORCA_ENVIRONMENT)?.trim() ||
-            (process.env.AGENT_LOFT_PAIRING_CODE ?? process.env.ORCA_PAIRING_CODE)?.trim()
+            process.env.AGENT_LOFT_ENVIRONMENT?.trim() ||
+            process.env.AGENT_LOFT_PAIRING_CODE?.trim()
           )),
       remoteServer: describeRemoteServerSelection(parsed.flags),
       conciseOrchestration: parsed.commandPath[0] === 'orchestration' && !parsed.flags.has('full')
@@ -290,8 +290,8 @@ async function runAgentTeamsTmuxShim(argv: string[]): Promise<void> {
     }>(
       'agentTeams.tmuxCompat',
       {
-        teamId: process.env.AGENT_LOFT_AGENT_TEAMS_TEAM_ID ?? process.env.ORCA_AGENT_TEAMS_TEAM_ID,
-        token: process.env.AGENT_LOFT_AGENT_TEAMS_TOKEN ?? process.env.ORCA_AGENT_TEAMS_TOKEN,
+        teamId: process.env.AGENT_LOFT_AGENT_TEAMS_TEAM_ID,
+        token: process.env.AGENT_LOFT_AGENT_TEAMS_TOKEN,
         envPane: process.env.TMUX_PANE,
         cwd: process.cwd(),
         argv

@@ -69,8 +69,7 @@ export function renderServeService(input: ServeServiceInput): ServeServiceSpec {
   // The manager’s environment may resolve a different default profile.
   const env: Record<string, string> = {
     PATH: input.path,
-    AGENT_LOFT_USER_DATA_PATH: input.userDataPath,
-    ORCA_USER_DATA_PATH: input.userDataPath
+    AGENT_LOFT_USER_DATA_PATH: input.userDataPath
   }
   const argv = [input.command, ...serveServiceArgs(input)]
   if (manager === 'launchd') {

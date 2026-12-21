@@ -1,4 +1,3 @@
-import { singleCredentials } from '../../shared/loft-env'
 /** Bind configured launches to their environment and PTY with the same token. */
 export function agentLaunchTokenFor(
   launch: { launchConfig?: unknown; launchToken?: string },
@@ -12,7 +11,6 @@ export function withAgentLaunchToken(
   launchToken: string | undefined
 ): Record<string, string> {
   const result = { ...env }
-  singleCredentials(result)
-  if (launchToken) result.ORCA_AGENT_LAUNCH_TOKEN = launchToken
+  if (launchToken) result.AGENT_LOFT_AGENT_LAUNCH_TOKEN = launchToken
   return result
 }

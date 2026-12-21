@@ -56,7 +56,7 @@ export async function createProfileStateStoreForStartup(
     LOFT_DESKTOP_CORE_OWNER_IS_BACKEND
   ) {
     throw new Error(
-      'Desktop main must not open the profile Store when ORCA_DESKTOP_CORE_OWNER=backend'
+      'Desktop main must not open the profile Store when LOFT_DESKTOP_CORE_OWNER=backend'
     )
   }
   if (options.runtime === 'orcad' && !isProfileStateSqliteAvailable()) {
@@ -107,10 +107,7 @@ function getOnboardingAgentSurfaceAssignment(
     return undefined
   }
   const forced = getMainE2EConfig().enabled
-    ? parseOnboardingAgentSurfaceCohort(
-        process.env.AGENT_LOFT_E2E_ONBOARDING_AGENT_SURFACE_ARM ??
-          process.env.ORCA_E2E_ONBOARDING_AGENT_SURFACE_ARM
-      )
+    ? parseOnboardingAgentSurfaceCohort(process.env.AGENT_LOFT_E2E_ONBOARDING_AGENT_SURFACE_ARM)
     : undefined
   if (forced) {
     return () => forced

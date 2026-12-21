@@ -31,7 +31,7 @@ const sheetsView = {
 // Continuation commands are quoted for the caller's shell; pin POSIX and the default CLI name.
 beforeEach(() => {
   vi.spyOn(process, 'platform', 'get').mockReturnValue('linux')
-  vi.stubEnv('ORCA_CLI_COMMAND', 'orca')
+  vi.stubEnv('AGENT_LOFT_CLI_COMMAND', 'orca')
 })
 afterEach(() => {
   vi.restoreAllMocks()
@@ -199,8 +199,8 @@ it('keeps the next-rows line whole, so a tab name cannot close the fence or forg
 
 it('quotes continuation values for PowerShell on Windows', () => {
   vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
-  vi.stubEnv('ORCA_CLI_WSL_DISTRO', '')
-  vi.stubEnv('ORCA_TERMINAL_WINDOWS_SHELL', 'powershell.exe')
+  vi.stubEnv('AGENT_LOFT_CLI_WSL_DISTRO', '')
+  vi.stubEnv('AGENT_LOFT_TERMINAL_WINDOWS_SHELL', 'powershell.exe')
 
   expect(formatSheetsRead({ ...sheetsView, range: "'R&D $x'!A1:A1" })).toContain(
     '--tab "R&D `$x" --range A2:A2'

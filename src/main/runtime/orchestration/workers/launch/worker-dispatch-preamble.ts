@@ -1,5 +1,5 @@
 import { managedWindowsCliSetup } from '../../../../../shared/orchestration/workers/dispatch-brief-pointer'
-import { ORCA_CLI_SHELL_LAUNCHER } from '../../../../../shared/cli/orca-cli-display-command'
+import { LOFT_CLI_SHELL_LAUNCHER } from '../../../../../shared/cli/orca-cli-display-command'
 import type { WorkerSelection } from '../../../../../shared/orchestration/workers/worker-settings'
 import type { OrchestrationCliCommand } from './orchestration-cli-command'
 import { AGENT_MAIL_ANSWER_RULE } from '../../../../../shared/orchestration/mailbox/agent-status-rule'
@@ -8,7 +8,8 @@ import { LOFT_DISPATCH_PROMPT_LEAD_LINE } from '../../../../../shared/orchestrat
 import { hasSessionAddressPrefix } from '../../../../../shared/agent-session/identity/loft-session-address-prefix'
 import {
   LEGACY_DOT_DIR,
-  LEGACY_MACHINE_DIR_PREFIX
+  LEGACY_MACHINE_DIR_PREFIX,
+  LEGACY_PANE_ENV_NAMES
 } from '../../../../../shared/legacy/orca-persisted-names'
 import { LOFT_DOT_DIR, LOFT_MACHINE_DIR_PREFIX } from '../../../../../shared/loft-persisted-names'
 import { windowsSandboxCliEscalationRule } from '../../../../../shared/cli/windows-sandbox-cli-escalation'
@@ -130,11 +131,11 @@ const managedCliSetup = [
   'Do not retry a failed operation with another launcher.',
   '```sh',
   'case "$HOME" in /*) ;; *) exit 127 ;; esac',
-  // Servers before 1.7.1 export only ORCA_*; take one set whole so a stray value cannot mix in.
+  // Servers before 1.7.1 export only the 1.7.x names; take one set whole so a stray value cannot mix in.
   'if [ -n "$AGENT_LOFT_USER_DATA_PATH" ]; then',
   '  data="$AGENT_LOFT_USER_DATA_PATH" dir="$AGENT_LOFT_CLI_BIN_DIR" cmd="$AGENT_LOFT_CLI_COMMAND"',
   'else',
-  '  data="$ORCA_USER_DATA_PATH" dir="$ORCA_CLI_BIN_DIR" cmd="$ORCA_CLI_COMMAND"',
+  `  data="$${LEGACY_PANE_ENV_NAMES.AGENT_LOFT_USER_DATA_PATH}" dir="$${LEGACY_PANE_ENV_NAMES.AGENT_LOFT_CLI_BIN_DIR}" cmd="$${LEGACY_PANE_ENV_NAMES.AGENT_LOFT_CLI_COMMAND}"`,
   'fi',
   // 1.8.0 host servers serve from the new data roots; older ones from the 1.7.x names.
   `case "$data" in "$HOME/${LOFT_DOT_DIR}"|"$HOME/${LOFT_MACHINE_DIR_PREFIX}"${'[a-f0-9]'.repeat(8)}|"$HOME/${LEGACY_DOT_DIR}"|"$HOME/${LEGACY_MACHINE_DIR_PREFIX}"${'[a-f0-9]'.repeat(8)}) ;; *) exit 127 ;; esac`,
@@ -162,7 +163,7 @@ const managedCliSetup = [
 export function buildDispatchPreamble(params: PreambleParams): string {
   // Dev agents must reach the dev socket through orca-dev.
   const cli = params.managedTerminal
-    ? ORCA_CLI_SHELL_LAUNCHER
+    ? LOFT_CLI_SHELL_LAUNCHER
     : params.devMode
       ? 'orca-dev'
       : (params.cliCommand ?? 'agent-loft')

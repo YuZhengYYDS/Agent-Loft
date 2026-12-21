@@ -51,7 +51,7 @@ const BUN_PREFERRED_RATCHETS = new Set([
 ])
 
 function resolveBunRuntime(root) {
-  if (process.env.ORCA_MAIN_BLOCKING_RATCHET_RUNTIME === 'bun') {
+  if (process.env.AGENT_LOFT_MAIN_BLOCKING_RATCHET_RUNTIME === 'bun') {
     return 'bun'
   }
   return resolvePinnedBunExecutable(

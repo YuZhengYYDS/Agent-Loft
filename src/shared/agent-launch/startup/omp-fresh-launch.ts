@@ -1,10 +1,9 @@
 import { OMP_DRAFT_LAUNCH_PREFIX } from './omp-draft-launch'
 import { tokenizeStartupCommand, type AgentStartupShell } from './tui-agent-startup-shell'
 import { startupProgramTokenIndex, withPowerShellCallOperator } from './powershell-call-operator'
-import { agentLoftEnvName } from '../../loft-env'
 
-export const ORCA_OMP_FRESH_CONFIG_ENV = 'ORCA_OMP_FRESH_CONFIG'
-const POSIX_FRESH_CONFIG_ENV = agentLoftEnvName(ORCA_OMP_FRESH_CONFIG_ENV)
+export const AGENT_LOFT_OMP_FRESH_CONFIG_ENV = 'AGENT_LOFT_OMP_FRESH_CONFIG'
+const POSIX_FRESH_CONFIG_ENV = AGENT_LOFT_OMP_FRESH_CONFIG_ENV
 export const OMP_FRESH_CONFIG_FILENAME = 'fresh-session.yml'
 export const OMP_FRESH_CONFIG_SOURCE = 'autoResume: false\n'
 
@@ -54,9 +53,9 @@ export function withFreshOmpLaunch(command: string, shell: AgentStartupShell, su
   }
   const path =
     shell === 'cmd'
-      ? `"%~$${ORCA_OMP_FRESH_CONFIG_ENV}:!"`
+      ? `"%~$${AGENT_LOFT_OMP_FRESH_CONFIG_ENV}:!"`
       : shell === 'powershell'
-        ? `"$env:${ORCA_OMP_FRESH_CONFIG_ENV}"`
+        ? `"$env:${AGENT_LOFT_OMP_FRESH_CONFIG_ENV}"`
         : `"$${POSIX_FRESH_CONFIG_ENV}"`
   // The PowerShell guard below runs this inside a block, where the planner's line-start `&` cannot reach.
   const launch = `${withPowerShellCallOperator(command, shell)} --config ${path}${suffix}`
@@ -86,11 +85,11 @@ export function isFreshOmpLaunchCommand(command: string | undefined): boolean {
     [
       `printenv ${POSIX_FRESH_CONFIG_ENV} >/dev/null && test -f "$${POSIX_FRESH_CONFIG_ENV}"`,
       // Persisted from 1.7.0, which exported ORCA_* to POSIX terminals.
-      `printenv ${ORCA_OMP_FRESH_CONFIG_ENV} >/dev/null && test -f "$${ORCA_OMP_FRESH_CONFIG_ENV}"`,
-      `if ("$env:${ORCA_OMP_FRESH_CONFIG_ENV}" -and (Test-Path -LiteralPath "$env:${ORCA_OMP_FRESH_CONFIG_ENV}" -PathType Leaf))`,
-      `${CMD_FRESH_CONFIG_FOR}if exist "%~$${ORCA_OMP_FRESH_CONFIG_ENV}:!" (if not exist "%~$${ORCA_OMP_FRESH_CONFIG_ENV}:!\\*"`,
+      `printenv ${AGENT_LOFT_OMP_FRESH_CONFIG_ENV} >/dev/null && test -f "$${AGENT_LOFT_OMP_FRESH_CONFIG_ENV}"`,
+      `if ("$env:${AGENT_LOFT_OMP_FRESH_CONFIG_ENV}" -and (Test-Path -LiteralPath "$env:${AGENT_LOFT_OMP_FRESH_CONFIG_ENV}" -PathType Leaf))`,
+      `${CMD_FRESH_CONFIG_FOR}if exist "%~$${AGENT_LOFT_OMP_FRESH_CONFIG_ENV}:!" (if not exist "%~$${AGENT_LOFT_OMP_FRESH_CONFIG_ENV}:!\\*"`,
       // Lines built before the by-name guard can still be persisted or come from an older host.
-      `if exist "%${ORCA_OMP_FRESH_CONFIG_ENV}%" (if not exist "%${ORCA_OMP_FRESH_CONFIG_ENV}%\\*"`
+      `if exist "%${AGENT_LOFT_OMP_FRESH_CONFIG_ENV}%" (if not exist "%${AGENT_LOFT_OMP_FRESH_CONFIG_ENV}%\\*"`
     ].some((prefix) => guarded.startsWith(prefix))
   )
 }

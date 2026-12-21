@@ -80,7 +80,7 @@ export type LoftdMachineHomeProbe = {
   loginHomeInstalled: boolean
   /** Local disks cannot belong to another machine's live server. */
   homeOnLocalDisk: boolean
-  /** Raw ORCA_MACHINE_NAME; invalid names refuse rather than fall back silently. */
+  /** Raw AGENT_LOFT_MACHINE_NAME; invalid names refuse rather than fall back silently. */
   machineName: string | null
 }
 
@@ -153,7 +153,7 @@ export function parseLoftdMachineHomeProbe(
     identity: loftdMachineIdentity(
       host,
       machineRaw.trim(),
-      hostnameLines.find((line) => line && !line.startsWith('ORCA_')) ?? ''
+      hostnameLines.find((line) => line && !line.startsWith('AGENT_LOFT_')) ?? ''
     ),
     claim: parseClaimSection(claimRaw.trim().replace(LEGACY_CLAIM_LINE, '')),
     claimInLegacyRoot: LEGACY_CLAIM_LINE.test(claimRaw.trim()),

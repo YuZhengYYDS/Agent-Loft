@@ -101,9 +101,7 @@ export async function dispatchTaskToWorker(params: {
   })
 
   // Dev workers need orca-dev to reach the dev socket.
-  const devMode = (
-    process.env.AGENT_LOFT_USER_DATA_PATH ?? process.env.ORCA_USER_DATA_PATH
-  )?.includes('orca-dev')
+  const devMode = process.env.AGENT_LOFT_USER_DATA_PATH?.includes('orca-dev')
   const cliTarget = runtime.getTerminalOrchestrationCliTarget?.(targetHandle)
   const preamble = buildDispatchPreamble({
     taskId: task.id,

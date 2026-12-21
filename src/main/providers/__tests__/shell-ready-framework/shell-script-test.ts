@@ -56,13 +56,13 @@ export async function shellScriptTest(
     const env: Record<string, string> = {
       ...config.env,
       // Startup-discovery examples must not emit PTY-owner identity/marker protocol.
-      ORCA_SHELL_FEATURES: (config.env.ORCA_SHELL_FEATURES ?? '')
+      AGENT_LOFT_SHELL_FEATURES: (config.env.AGENT_LOFT_SHELL_FEATURES ?? '')
         .split(',')
         .filter((feature) => feature !== 'identity' && feature !== 'markers')
         .join(','),
       // User startup files live in testHome; route wrapper discovery there.
       HOME: testHome,
-      ORCA_ORIG_ZDOTDIR: testHome,
+      AGENT_LOFT_ORIG_ZDOTDIR: testHome,
       AGENT_LOFT_ZSHENV_SOURCE_DIR: testHome
     }
 

@@ -2,7 +2,7 @@ import { restoreOrStripOverlayEnv } from '../../../shared/agent-launch/startup/a
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { isOpenCodeLegacySharedConfigDir } from '../status-hooks/legacy-shared-config-dir'
 
-const LOFT_ENV_PREFIXES = ['ORCA_OPENCODE_', 'ORCA_DATA_ACCOUNT_']
+const LOFT_ENV_PREFIXES = ['AGENT_LOFT_OPENCODE_', 'AGENT_LOFT_DATA_ACCOUNT_']
 const ACCOUNT_ENV_KEYS = ['XDG_DATA_HOME', 'XDG_STATE_HOME', 'OPENCODE_DB', 'OPENCODE_AUTH_CONTENT']
 
 /** Run after account setup: restore user config and remove terminal-hook/account inheritance.
@@ -23,8 +23,8 @@ export function scrubOpenCodeAcpEnvironment(
     view,
     {
       primary: 'OPENCODE_CONFIG_DIR',
-      overlay: 'ORCA_OPENCODE_CONFIG_DIR',
-      source: 'ORCA_OPENCODE_SOURCE_CONFIG_DIR',
+      overlay: 'AGENT_LOFT_OPENCODE_CONFIG_DIR',
+      source: 'AGENT_LOFT_OPENCODE_SOURCE_CONFIG_DIR',
       preserveExplicitPrimary: true
     },
     {}

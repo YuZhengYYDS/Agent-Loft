@@ -10,7 +10,7 @@ export async function prepareLoftdSecretStoreAndMigrate(userDataPath: string): P
   const { MCP_SERVER_SET_KEY_SECRET_FILE } =
     await import('../../mcp-servers/mcp-server-set-key-secret')
   const { sealLoftdCredentials } = await import('./loftd-credential-sealing')
-  // Keep sealing keys outside disposable ORCA_USER_DATA roots.
+  // Keep sealing keys outside disposable AGENT_LOFT_USER_DATA roots.
   const root = loftdCredentialRoot()
   if (await prepareLoftdSecretStore(root, userDataPath)) {
     const plaintextTargets = listPlaintextCredentialTargets()

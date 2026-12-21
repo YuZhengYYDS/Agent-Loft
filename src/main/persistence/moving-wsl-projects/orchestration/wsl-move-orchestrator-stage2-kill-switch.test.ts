@@ -82,7 +82,7 @@ describe('the Stage 2 kill switch', () => {
   })
 
   it('moves nothing when the launch environment closed the gate', async () => {
-    vi.stubEnv('ORCA_INTERNAL_WSL_HOSTS', '0')
+    vi.stubEnv('AGENT_LOFT_INTERNAL_WSL_HOSTS', '0')
     await h.launch({ autoMoveStage2Hardened: true })
     await h.download(ON)
     await wakeAll()
@@ -151,7 +151,7 @@ describe('the Stage 2 kill switch', () => {
   describe('the QA override', () => {
     const PRERELEASE = '1.4.305-rc.1'
     const launchWith = async (appVersion: string): Promise<void> => {
-      vi.stubEnv('ORCA_QA_WSL_AUTO_MOVE_STAGE2', 'on')
+      vi.stubEnv('AGENT_LOFT_QA_WSL_AUTO_MOVE_STAGE2', 'on')
       await configureWslHostsGateFromDisk(h.userDataPath, appVersion, PACKAGED)
     }
 
@@ -175,7 +175,7 @@ describe('the Stage 2 kill switch', () => {
       await launchWith(PRERELEASE)
       await wakeAll()
       rmSync(join(h.userDataPath, wslHostsPolicyCacheFileName('next')))
-      vi.stubEnv('ORCA_INTERNAL_WSL_HOSTS', '0')
+      vi.stubEnv('AGENT_LOFT_INTERNAL_WSL_HOSTS', '0')
       await launchWith(PRERELEASE)
       await wakeAll()
       h.expectNoMove()

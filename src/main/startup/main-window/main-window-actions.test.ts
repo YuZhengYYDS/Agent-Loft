@@ -61,9 +61,9 @@ describe('main-window-actions update quit guards', () => {
   let openWindow: ReturnType<typeof vi.fn<() => BrowserWindow>>
 
   beforeEach(() => {
-    vi.stubEnv('ORCA_BACKGROUND_LAUNCH', '')
-    vi.stubEnv('ORCA_ORCAD_SIDECAR', '')
-    vi.stubEnv('ORCA_E2E_HEADLESS', '')
+    vi.stubEnv('AGENT_LOFT_BACKGROUND_LAUNCH', '')
+    vi.stubEnv('AGENT_LOFT_LOFTD_SIDECAR', '')
+    vi.stubEnv('AGENT_LOFT_E2E_HEADLESS', '')
     quittingForUpdate = false
     nativeInstallUnderWay = false
     quitTeardownStartGate.resetForTests()

@@ -2,7 +2,7 @@ import { getRepoRegistrationHostIds } from '../../../shared/repository/repo-host
 import { isRemoteRuntimePtyId } from '../../../shared/remote-runtime/remote-runtime-pty-id'
 import { LoftRuntimeWithDetectedCheckoutsAndLiveContent } from './workspace-facts/loft-runtime-detected-checkouts-live-content'
 import type { LoftRuntimeWithAgentTransitions } from '../construction/loft-runtime-agent-transitions'
-import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../shared/sidebar-list/feed/sidebar-inputs-switch'
+import { LOFT_SIDEBAR_INPUTS_IS_MAIN } from '../../../shared/sidebar-list/feed/sidebar-inputs-switch'
 import { DEFAULT_HIDE_SLEEPING_WORKSPACES } from '../../../shared/workspace-view/sleeping-workspace-visibility'
 import {
   getConnectionExecutionHostId,
@@ -260,7 +260,7 @@ export abstract class LoftRuntimeWithSidebarTemporal extends LoftRuntimeWithDete
 export function sidebarFactsRuntime(
   runtime: LoftRuntimeWithAgentTransitions
 ): LoftRuntimeWithSidebarTemporal | null {
-  return ORCA_SIDEBAR_INPUTS_IS_MAIN && runtime instanceof LoftRuntimeWithSidebarTemporal
+  return LOFT_SIDEBAR_INPUTS_IS_MAIN && runtime instanceof LoftRuntimeWithSidebarTemporal
     ? runtime
     : null
 }

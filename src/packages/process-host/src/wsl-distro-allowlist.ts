@@ -1,8 +1,8 @@
 // Internal test-box switch: keep every wsl.exe exec out of distros not on the list. Unset changes nothing.
 // Out of scope: \\wsl.localhost file access, and editors given --remote wsl+<distro> (they boot it).
-export const WSL_DISTRO_ALLOWLIST_ENV = 'ORCA_INTERNAL_WSL_DISTRO_ALLOWLIST'
+export const WSL_DISTRO_ALLOWLIST_ENV = 'AGENT_LOFT_INTERNAL_WSL_DISTRO_ALLOWLIST'
 
-export const WSL_DISTRO_NOT_ALLOWLISTED_CODE = 'ORCA_WSL_DISTRO_NOT_ALLOWLISTED'
+export const WSL_DISTRO_NOT_ALLOWLISTED_CODE = 'AGENT_LOFT_WSL_DISTRO_NOT_ALLOWLISTED'
 
 // Only pure list/status/version calls may run without naming a distro.
 const EXEMPT_FLAGS = new Set([
@@ -113,8 +113,7 @@ function readAllowlist(value: string): ReadonlySet<string> | null {
 
 /** Throw before a wsl.exe call reaches a distro the allowlist excludes. Unset: returns at once. */
 export function assertWslDistroAllowed(program: string, args: readonly string[] | string): void {
-  const value =
-    process.env.AGENT_LOFT_INTERNAL_WSL_DISTRO_ALLOWLIST ?? process.env[WSL_DISTRO_ALLOWLIST_ENV]
+  const value = process.env[WSL_DISTRO_ALLOWLIST_ENV]
   if (value === undefined) {
     return
   }

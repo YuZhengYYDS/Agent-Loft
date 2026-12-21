@@ -23,7 +23,6 @@ import { resolveWslInteropSpawnCwd } from '../../wsl/execution/wsl-interop-spawn
 import {
   WSL_HOOK_RELAY_BUNDLE_NAME,
   WSL_HOOK_RELAY_DIR,
-  WSL_HOOK_RELAY_INSTANCE_ENV,
   WSL_HOOK_RELAY_NO_NODE_EXIT_CODE,
   WSL_HOOK_RELAY_STALE_EXIT_CODE,
   WSL_HOOK_RELAY_VERSION_ENV,
@@ -98,13 +97,13 @@ export function buildGuestInstallScript(bundleJs: Buffer, version: string): stri
     'umask 077',
     `d="${guestRelayDirExpr(version)}"`,
     'mkdir -p "$d"',
-    `base64 -d > "$d/bundle.$$.tmp" << 'ORCA_EOF_BUNDLE'`,
+    `base64 -d > "$d/bundle.$$.tmp" << 'AGENT_LOFT_EOF_BUNDLE'`,
     b64.trimEnd(),
-    'ORCA_EOF_BUNDLE',
+    'AGENT_LOFT_EOF_BUNDLE',
     `mv "$d/bundle.$$.tmp" "$d/${WSL_HOOK_RELAY_BUNDLE_NAME}"`,
-    `cat > "$d/launch.$$.tmp" << 'ORCA_EOF_LAUNCH'`,
+    `cat > "$d/launch.$$.tmp" << 'AGENT_LOFT_EOF_LAUNCH'`,
     buildGuestLaunchScript(version).trimEnd(),
-    'ORCA_EOF_LAUNCH',
+    'AGENT_LOFT_EOF_LAUNCH',
     'mv "$d/launch.$$.tmp" "$d/launch.sh"',
     'chmod 700 "$d/launch.sh"',
     // Publish the version marker after the bundle and launcher are ready.
@@ -239,23 +238,15 @@ export function buildWslRelaySpawnEnv(
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     WSL_UTF8: '1',
-    ORCA_AGENT_HOOK_PORT: coords.AGENT_LOFT_AGENT_HOOK_PORT ?? coords.ORCA_AGENT_HOOK_PORT,
-    AGENT_LOFT_AGENT_HOOK_PORT: coords.AGENT_LOFT_AGENT_HOOK_PORT ?? coords.ORCA_AGENT_HOOK_PORT,
-    ORCA_AGENT_HOOK_TOKEN: coords.AGENT_LOFT_AGENT_HOOK_TOKEN ?? coords.ORCA_AGENT_HOOK_TOKEN,
-    ORCA_AGENT_HOOK_ENV: coords.AGENT_LOFT_AGENT_HOOK_ENV ?? coords.ORCA_AGENT_HOOK_ENV,
-    AGENT_LOFT_AGENT_HOOK_ENV: coords.AGENT_LOFT_AGENT_HOOK_ENV ?? coords.ORCA_AGENT_HOOK_ENV,
-    ORCA_AGENT_HOOK_VERSION: coords.AGENT_LOFT_AGENT_HOOK_VERSION ?? coords.ORCA_AGENT_HOOK_VERSION,
-    AGENT_LOFT_AGENT_HOOK_VERSION:
-      coords.AGENT_LOFT_AGENT_HOOK_VERSION ?? coords.ORCA_AGENT_HOOK_VERSION,
+    AGENT_LOFT_AGENT_HOOK_PORT: coords.AGENT_LOFT_AGENT_HOOK_PORT,
+    AGENT_LOFT_AGENT_HOOK_TOKEN: coords.AGENT_LOFT_AGENT_HOOK_TOKEN,
+    AGENT_LOFT_AGENT_HOOK_ENV: coords.AGENT_LOFT_AGENT_HOOK_ENV,
+    AGENT_LOFT_AGENT_HOOK_VERSION: coords.AGENT_LOFT_AGENT_HOOK_VERSION,
     AGENT_LOFT_WSL_HOOK_RELAY_VERSION: bundleVersion,
-    [WSL_HOOK_RELAY_VERSION_ENV]: bundleVersion,
-    AGENT_LOFT_WSL_HOOK_INSTANCE: instanceKey,
-    [WSL_HOOK_RELAY_INSTANCE_ENV]: instanceKey
+    AGENT_LOFT_WSL_HOOK_INSTANCE: instanceKey
   }
-  delete env.AGENT_LOFT_AGENT_HOOK_TOKEN
   // The guest derives its endpoint path; do not translate the Windows endpoint through WSLENV.
   delete env.AGENT_LOFT_AGENT_HOOK_ENDPOINT
-  delete env.ORCA_AGENT_HOOK_ENDPOINT
   addLoftWslInteropEnv(env as Record<string, string>)
   return env
 }

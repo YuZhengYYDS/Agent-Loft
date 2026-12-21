@@ -42,7 +42,7 @@ describe.skipIf(BASHES.length === 0).each(BASH_CASES)('bash wrapper ready marker
       PATH: process.env.PATH ?? '/usr/bin:/bin',
       HOME: home,
       TERM: 'xterm',
-      ORCA_SHELL_FEATURES: 'ready',
+      AGENT_LOFT_SHELL_FEATURES: 'ready',
       ...extraEnv
     }
     const result = spawnSync(bash, ['--noprofile', '--rcfile', rcfile, '-i'], {

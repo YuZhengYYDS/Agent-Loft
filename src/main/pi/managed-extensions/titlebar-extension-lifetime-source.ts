@@ -1,9 +1,10 @@
+import { jsEnvRead } from '../../../shared/loft-env'
 export function getPiTitlebarLifetimeSourceLines(): string[] {
   return [
     '  // Factories share the process realm; retire old ownership before painting.',
     "  const ownersKey = Symbol.for('orca.pi.titlebar.owners')",
     '  const owners = globalThis[ownersKey] ??= new Map()',
-    '  const paneKey = (process.env.AGENT_LOFT_PANE_KEY || process.env.ORCA_PANE_KEY)',
+    `  const paneKey = ${jsEnvRead('AGENT_LOFT_PANE_KEY')}`,
     '  let disposed = false',
     '  function clearOwnedTimers() {',
     '    clearPendingAgentEndCheck()',

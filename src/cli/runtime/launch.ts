@@ -78,8 +78,7 @@ export function launchLoftApp(): void {
 
   // Launch on the same profile whose metadata openOrca awaits.
   const userDataPath = resolveLaunchUserDataPath()
-  const overrideExecutable =
-    process.env.AGENT_LOFT_APP_EXECUTABLE ?? process.env.ORCA_APP_EXECUTABLE
+  const overrideExecutable = process.env.AGENT_LOFT_APP_EXECUTABLE
   if (typeof overrideExecutable === 'string' && overrideExecutable.trim().length > 0) {
     const pinned = pinLaunchUserDataPath(
       [...getExecutableAppArgs(overrideExecutable), BACKGROUND_OPEN_ARG],
@@ -196,11 +195,7 @@ function serveOnce(
   ownedBy?: { onChild: (child: ChildProcess) => void },
   selectedSlot?: Extract<ServeRuntimeSelection, { kind: 'orcad' }>
 ): Promise<number> {
-  if (
-    !selectedSlot &&
-    (process.env.AGENT_LOFT_SERVE_RUNTIME ?? process.env[SERVE_RUNTIME_ENV]) ===
-      SERVE_RUNTIME_ELECTRON
-  ) {
+  if (!selectedSlot && process.env[SERVE_RUNTIME_ENV] === SERVE_RUNTIME_ELECTRON) {
     return serveWithElectron(executable, args, userDataPath)
   }
   return serveSelectedLoftdRuntime({

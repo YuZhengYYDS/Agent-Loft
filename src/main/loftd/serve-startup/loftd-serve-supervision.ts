@@ -16,7 +16,7 @@ export class LoftdTerminalsNotDurableError extends Error {
 
 /** Read once and drop it, so nothing orcad starts inherits it. */
 export function takeLoftdServeSupervision(env: NodeJS.ProcessEnv = process.env): boolean {
-  const supervised = (env.AGENT_LOFT_SERVE_SUPERVISED ?? env[LOFT_SERVE_SUPERVISED_ENV]) === '1'
+  const supervised = env[LOFT_SERVE_SUPERVISED_ENV] === '1'
   delete env.AGENT_LOFT_SERVE_SUPERVISED
   delete env[LOFT_SERVE_SUPERVISED_ENV]
   return supervised

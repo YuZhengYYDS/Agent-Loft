@@ -92,7 +92,7 @@ async function startLoftdHost(
 ): Promise<StartedHost> {
   const profile = cliServeProfile(scratch)
   const port = await reserveLoopbackPort()
-  const env = { ...profile.env, ...extraEnv, ORCA_USER_DATA: profile.userDataDir }
+  const env = { ...profile.env, ...extraEnv, AGENT_LOFT_USER_DATA: profile.userDataDir }
   const launch = (): Promise<ReadyProcess<{ pairingUrl: string; daemon: string }>> =>
     spawnUntilReady({
       label: 'orcad serve',

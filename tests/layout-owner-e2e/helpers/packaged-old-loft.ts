@@ -1,4 +1,4 @@
-// Use the pinned packaged build named by ORCA_CROSS_VERSION_PACKAGED_EXECUTABLE; skip locally when unavailable, fail in CI.
+// Use the pinned packaged build named by AGENT_LOFT_CROSS_VERSION_PACKAGED_EXECUTABLE; skip locally when unavailable, fail in CI.
 import { existsSync, mkdtempSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -32,7 +32,7 @@ export {
   type PackagedServeHost
 } from './packaged-old-loft-serve'
 
-export const PACKAGED_EXECUTABLE_ENV = 'ORCA_CROSS_VERSION_PACKAGED_EXECUTABLE'
+export const PACKAGED_EXECUTABLE_ENV = 'AGENT_LOFT_CROSS_VERSION_PACKAGED_EXECUTABLE'
 
 export const packagedExecutable = process.env[PACKAGED_EXECUTABLE_ENV]
 
@@ -72,8 +72,8 @@ export async function launchPackagedDesktopOnProfile(
     env: {
       ...homeIsolation.env,
       NODE_ENV: 'production',
-      ORCA_BYPASS_SINGLE_INSTANCE_LOCK: '1',
-      ORCA_E2E_HEADLESS: '1'
+      AGENT_LOFT_BYPASS_SINGLE_INSTANCE_LOCK: '1',
+      AGENT_LOFT_E2E_HEADLESS: '1'
     }
   })
   forwardElectronProcessLogs(app, testInfo)
@@ -120,8 +120,8 @@ export async function launchPackagedPairedClient(args: {
       env: {
         ...homeIsolation.env,
         NODE_ENV: 'production',
-        ORCA_BYPASS_SINGLE_INSTANCE_LOCK: '1',
-        ORCA_E2E_HEADLESS: '1'
+        AGENT_LOFT_BYPASS_SINGLE_INSTANCE_LOCK: '1',
+        AGENT_LOFT_E2E_HEADLESS: '1'
       }
     })
     forwardElectronProcessLogs(app, args.testInfo)
@@ -209,7 +209,7 @@ export async function runPackagedLoftCli(
   const result = await runProcess({
     program: executablePath,
     args: [packagedCliEntry(executablePath), ...args],
-    env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', ORCA_USER_DATA_PATH: userDataDir },
+    env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', AGENT_LOFT_USER_DATA_PATH: userDataDir },
     timeoutMs,
     maxOutputBytes: 4 * 1024 * 1024
   })

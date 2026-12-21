@@ -1,6 +1,6 @@
+import { jsEnvRead } from '../../../shared/loft-env'
 import type { PiAgentKind } from '../../../shared/agent-launch/catalog/pi-agent-kind'
 import { PI_PREFILL_EXTENSION_FILE } from '../../../shared/agent-launch/plugins/pi/pi-managed-extension-names'
-import { agentLoftEnvName } from '../../../shared/loft-env'
 
 export const LOFT_PI_PREFILL_EXTENSION_FILE = PI_PREFILL_EXTENSION_FILE
 
@@ -8,8 +8,8 @@ export const LOFT_PI_PREFILL_EXTENSION_FILE = PI_PREFILL_EXTENSION_FILE
 type PrefillAgentKind = Exclude<PiAgentKind, 'prime-agent'>
 
 const PREFILL_ENV_VAR_BY_KIND: Record<PrefillAgentKind, string> = {
-  pi: 'ORCA_PI_PREFILL',
-  omp: 'ORCA_OMP_PREFILL'
+  pi: 'AGENT_LOFT_PI_PREFILL',
+  omp: 'AGENT_LOFT_OMP_PREFILL'
 }
 
 export function getPiPrefillExtensionSource(kind: PrefillAgentKind): string {
@@ -23,11 +23,11 @@ export function getPiPrefillHandlerSourceLines(
   wrapInStatusOwner = false
 ): string[] {
   const envVar = PREFILL_ENV_VAR_BY_KIND[kind]
-  const loftVar = agentLoftEnvName(envVar)
+  const loftVar = envVar
   const register = wrapInStatusOwner && kind === 'omp' ? 'onStatus' : 'pi.on'
   return [
     `  ${register}('session_start', async (event, ctx) => {`,
-    '    if (!(process.env.AGENT_LOFT_PANE_KEY || process.env.ORCA_PANE_KEY) || ctx?.hasUI === false) return',
+    `    if (!${jsEnvRead('AGENT_LOFT_PANE_KEY')} || ctx?.hasUI === false) return`,
     ...(kind === 'pi' ? ["    if (event.reason !== 'startup') return"] : []),
     `    const prefill = process.env.${loftVar} ?? process.env.${envVar}`,
     "    if (!prefill || typeof ctx?.ui?.setEditorText !== 'function') return",

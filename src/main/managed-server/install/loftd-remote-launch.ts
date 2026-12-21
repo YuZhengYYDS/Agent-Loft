@@ -110,8 +110,8 @@ export function loftdLaunchCommand(
   // Capture in the launching shell; detached subshell variables do not return here.
   const recordSession = detach === 'nohup' && recordsLoftdLaunchSshSession(host)
   const launchEnv = [
-    `ORCA_VERSION=${quotePosixShell(spec.fullVersion)}`,
-    `ORCA_USER_DATA=${quotePosixShell(spec.userDataDir)}`,
+    `AGENT_LOFT_VERSION=${quotePosixShell(spec.fullVersion)}`,
+    `AGENT_LOFT_USER_DATA=${quotePosixShell(spec.userDataDir)}`,
     ...loftdManagedLaunchEnv(spec).map(([name, value]) => `${name}=${quotePosixShell(value)}`)
   ]
   return [
@@ -158,7 +158,7 @@ export function loftdLaunchCommand(
 
 // Any stripped BUN_OPTIONS sets the boolean skip signal without shell flag matching.
 const PRESERVE_STRIPPED_BUN_CA_POLICY_SH =
-  '{ [ -z "${BUN_OPTIONS:-}" ] || export ORCA_OS_CA_POLICY_SET=1; }'
+  '{ [ -z "${BUN_OPTIONS:-}" ] || export AGENT_LOFT_OS_CA_POLICY_SET=1; }'
 
 /** setsid -f exits its parent, so the exec child records $$; BusyBox uses background setsid without -f. */
 function setsidLaunchTail(

@@ -90,7 +90,7 @@ export async function configureWslHostsGate(facts: {
       }
   const state = wslHostsGateState()
   noteWslHostsServeOnly(state === 'serve-only')
-  // Children inherit ORCA_INTERNAL_WSL_HOSTS even when a block closed it; this tells them the truth.
+  // Children inherit AGENT_LOFT_INTERNAL_WSL_HOSTS even when a block closed it; this tells them the truth.
   publishWslHostsGateState(process.env, state)
 }
 
@@ -154,14 +154,11 @@ export function wslHostsOptedIn(settings: WslHostsSetting | null | undefined): b
 }
 
 /** Turns the move orchestrator's automatic starts off; the user's own moves still run. */
-export const WSL_MOVE_ORCHESTRATOR_AUTO_ENV = 'ORCA_WSL_MOVE_AUTO'
+export const WSL_MOVE_ORCHESTRATOR_AUTO_ENV = 'AGENT_LOFT_WSL_MOVE_AUTO'
 
 /** Whether the orchestrator may start a move on its own now (Stage 2 also needs its rollout). */
 export function wslMoveAutoStartsEnabled(settings: WslHostsSetting | null | undefined): boolean {
-  return (
-    (process.env.AGENT_LOFT_WSL_MOVE_AUTO ?? process.env[WSL_MOVE_ORCHESTRATOR_AUTO_ENV]) !== '0' &&
-    wslHostsOptedIn(settings)
-  )
+  return process.env[WSL_MOVE_ORCHESTRATOR_AUTO_ENV] !== '0' && wslHostsOptedIn(settings)
 }
 
 /** The internal gate itself, less a remote policy block: adding hosts and starting moves need it. */

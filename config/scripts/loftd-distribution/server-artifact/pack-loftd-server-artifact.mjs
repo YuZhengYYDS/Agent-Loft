@@ -172,7 +172,7 @@ if command -v readlink >/dev/null 2>&1 && resolved=$(readlink -f -- "$self" 2>/d
 fi
 root=$(CDPATH= cd -- "$(dirname -- "$self")/.." && pwd -P)
 node="$root/${nodeRelativePath}"
-unset ORCA_APP_EXECUTABLE ORCA_SERVE_RUNTIME
+unset AGENT_LOFT_APP_EXECUTABLE AGENT_LOFT_SERVE_RUNTIME
 ELECTRON_RUN_AS_NODE=1
 export ELECTRON_RUN_AS_NODE
 exec "$node" "$root/${SLOT_DIR}/${ORCAD_CLI_ENTRY_FILENAME}" "$@"
@@ -189,10 +189,10 @@ if command -v readlink >/dev/null 2>&1 && resolved=$(readlink -f -- "$self" 2>/d
 fi
 root=$(CDPATH= cd -- "$(dirname -- "$self")/.." && pwd -P)
 if [ -n "\${NODE_OPTIONS:-}" ] || [ -n "\${BUN_OPTIONS:-}" ]; then
-  ORCA_OS_CA_POLICY_SET=1
-  export ORCA_OS_CA_POLICY_SET
+  AGENT_LOFT_OS_CA_POLICY_SET=1
+  export AGENT_LOFT_OS_CA_POLICY_SET
 fi
-unset ORCA_APP_EXECUTABLE ORCA_SERVE_RUNTIME BUN_OPTIONS BUN_BE_BUN NODE_OPTIONS NODE_REPL_EXTERNAL_MODULE ELECTRON_RUN_AS_NODE
+unset AGENT_LOFT_APP_EXECUTABLE AGENT_LOFT_SERVE_RUNTIME BUN_OPTIONS BUN_BE_BUN NODE_OPTIONS NODE_REPL_EXTERNAL_MODULE ELECTRON_RUN_AS_NODE
 if [ -f "$root/${SLOT_DIR}/.aot" ] && [ "$(cat "$root/${SLOT_DIR}/.aot" 2>/dev/null)" = "1" ]; then
   exec "$root/${SLOT_DIR}/orcad" --loft-internal-child cli "$@"
 fi
@@ -222,7 +222,7 @@ try {
   process.stderr.write('This Orca server install is incomplete; extract the release archive again.\\n')
   process.exit(1)
 }
-process.stdout.write('ORCA_SERVE_RUNTIME ' + JSON.stringify(selection) + '\\n')
+process.stdout.write('AGENT_LOFT_SERVE_RUNTIME ' + JSON.stringify(selection) + '\\n')
 `
 }
 

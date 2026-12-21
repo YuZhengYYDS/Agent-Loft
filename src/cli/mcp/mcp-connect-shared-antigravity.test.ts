@@ -132,7 +132,7 @@ describe('shared Antigravity orca mcp connect boundary', () => {
   ])(
     'serves an inert no-tools MCP responder before caller adoption ($label)',
     async ({ extraEnv }) => {
-      vi.stubEnv('ORCA_SHARED_TOOL_PROCESS_PROVIDER', 'antigravity')
+      vi.stubEnv('AGENT_LOFT_SHARED_TOOL_PROCESS_PROVIDER', 'antigravity')
       for (const [key, value] of Object.entries(extraEnv)) {
         vi.stubEnv(key, value)
       }
@@ -197,7 +197,7 @@ describe('shared Antigravity orca mcp connect boundary', () => {
   )
 
   it('still fails closed on non-connect commands, other agents, and missing server id under shared Antigravity', async () => {
-    vi.stubEnv('ORCA_SHARED_TOOL_PROCESS_PROVIDER', 'antigravity')
+    vi.stubEnv('AGENT_LOFT_SHARED_TOOL_PROCESS_PROVIDER', 'antigravity')
     vi.stubEnv('ANTIGRAVITY_CONVERSATION_ID', '')
 
     for (const argv of [
@@ -226,18 +226,18 @@ describe('shared Antigravity orca mcp connect boundary', () => {
     expect(isInertAntigravityMcpConnect(['mcp', 'connect'], flags, {})).toBe(false)
     expect(
       isInertAntigravityMcpConnect(['mcp', 'connect'], flags, {
-        ORCA_ACP_DIRECT_MCP_AGENT: 'antigravity'
+        AGENT_LOFT_ACP_DIRECT_MCP_AGENT: 'antigravity'
       })
     ).toBe(false)
     expect(
       isInertAntigravityMcpConnect(['mcp', 'connect'], flags, {
-        ORCA_SHARED_TOOL_PROCESS_PROVIDER: 'antigravity'
+        AGENT_LOFT_SHARED_TOOL_PROCESS_PROVIDER: 'antigravity'
       })
     ).toBe(true)
     expect(
       isInertAntigravityMcpConnect(['mcp', 'connect'], flags, {
-        ORCA_STRUCTURED_SESSION: '1',
-        ORCA_ACP_DIRECT_MCP_AGENT: 'antigravity'
+        AGENT_LOFT_STRUCTURED_SESSION: '1',
+        AGENT_LOFT_ACP_DIRECT_MCP_AGENT: 'antigravity'
       })
     ).toBe(true)
     expect(
@@ -249,8 +249,8 @@ describe('shared Antigravity orca mcp connect boundary', () => {
           ['workspace', 'repo::/work']
         ]),
         {
-          ORCA_STRUCTURED_SESSION: '1',
-          ORCA_ACP_DIRECT_MCP_AGENT: 'antigravity'
+          AGENT_LOFT_STRUCTURED_SESSION: '1',
+          AGENT_LOFT_ACP_DIRECT_MCP_AGENT: 'antigravity'
         }
       )
     ).toBe(false)

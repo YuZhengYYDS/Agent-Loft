@@ -141,7 +141,7 @@ describe('telemetry client live teamPolicy.disableTelemetry sync', () => {
     fakeInstances.length = 0
     for (const envVar of [
       'DO_NOT_TRACK',
-      'ORCA_TELEMETRY_DISABLED',
+      'AGENT_LOFT_TELEMETRY_DISABLED',
       'CI',
       'GITHUB_ACTIONS',
       'GITLAB_CI',
@@ -153,8 +153,8 @@ describe('telemetry client live teamPolicy.disableTelemetry sync', () => {
     ]) {
       vi.stubEnv(envVar, '')
     }
-    vi.stubGlobal('ORCA_BUILD_IDENTITY', 'stable')
-    vi.stubGlobal('ORCA_POSTHOG_WRITE_KEY', 'phc_test_write_key')
+    vi.stubGlobal('LOFT_BUILD_IDENTITY', 'stable')
+    vi.stubGlobal('LOFT_POSTHOG_WRITE_KEY', 'phc_test_write_key')
   })
 
   afterEach(() => {

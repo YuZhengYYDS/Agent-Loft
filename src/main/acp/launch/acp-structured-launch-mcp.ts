@@ -94,8 +94,7 @@ export function withDirectBridgedMcpEnv(
   return spec.directBridgedMcp
     ? {
         ...env,
-        AGENT_LOFT_ACP_DIRECT_MCP_AGENT: spec.agent,
-        [LOFT_ACP_DIRECT_MCP_AGENT_ENV]: spec.agent
+        AGENT_LOFT_ACP_DIRECT_MCP_AGENT: spec.agent
       }
     : env
 }

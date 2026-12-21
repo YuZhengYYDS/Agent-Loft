@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path'
 import { PassThrough } from 'node:stream'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
-  ORCA_AGENT_SESSION_ID_ENV,
+  AGENT_LOFT_AGENT_SESSION_ID_ENV,
   LOFT_AGENT_SESSION_SPAWN_TOKEN_ENV,
   LOFT_SHARED_TOOL_PROCESS_PROVIDER_ENV
 } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
@@ -183,7 +183,7 @@ describe('AcpSharedServerPool', () => {
         cwd: join(home, 'wt-1'),
         env: {
           HOME: home,
-          [ORCA_AGENT_SESSION_ID_ENV]: 'chat-1',
+          [AGENT_LOFT_AGENT_SESSION_ID_ENV]: 'chat-1',
           [LOFT_AGENT_SESSION_SPAWN_TOKEN_ENV]: 'tok-1'
         }
       },
@@ -197,7 +197,7 @@ describe('AcpSharedServerPool', () => {
         cwd: join(home, 'wt-2'),
         env: {
           HOME: home,
-          [ORCA_AGENT_SESSION_ID_ENV]: 'chat-2',
+          [AGENT_LOFT_AGENT_SESSION_ID_ENV]: 'chat-2',
           [LOFT_AGENT_SESSION_SPAWN_TOKEN_ENV]: 'tok-2'
         }
       },
@@ -208,7 +208,7 @@ describe('AcpSharedServerPool', () => {
     expect(spawned).toHaveLength(1)
     expect(lease1.pid).toBe(lease2.pid)
     expect(spawned[0]!.launch.cwd).toBe(home)
-    expect(spawned[0]!.launch.env).not.toHaveProperty(ORCA_AGENT_SESSION_ID_ENV)
+    expect(spawned[0]!.launch.env).not.toHaveProperty(AGENT_LOFT_AGENT_SESSION_ID_ENV)
     expect(spawned[0]!.launch.env).not.toHaveProperty(LOFT_AGENT_SESSION_SPAWN_TOKEN_ENV)
 
     const seen1: string[] = []

@@ -156,7 +156,7 @@ function verifyAllTargets(root, loftdPath) {
 
 async function buildAndVerifyAll(root) {
   const cleanEnv = { ...process.env }
-  delete cleanEnv.ORCA_E2E_BUILD
+  delete cleanEnv.AGENT_LOFT_E2E_BUILD
   delete cleanEnv.VITE_EXPOSE_STORE
 
   runNodeScript(

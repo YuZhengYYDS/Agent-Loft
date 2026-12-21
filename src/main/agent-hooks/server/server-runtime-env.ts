@@ -4,8 +4,8 @@ import {
   writeEndpointFile
 } from '../../../shared/agent-hook-listener/transport/endpoint-publication'
 import {
-  ORCA_HOOK_PROTOCOL_VERSION,
-  ORCA_HOOK_RAW_JSON_TRANSPORT
+  LOFT_HOOK_PROTOCOL_VERSION,
+  LOFT_HOOK_RAW_JSON_TRANSPORT
 } from '../../../shared/agent-hook-listener/configuration/agent-hook-types'
 import { AgentHookServerIngestRemote } from './server-ingest-remote'
 
@@ -16,20 +16,15 @@ export abstract class AgentHookServerRuntimeEnv extends AgentHookServerIngestRem
     }
     const env: Record<string, string> = {
       AGENT_LOFT_AGENT_HOOK_PORT: String(this.port),
-      ORCA_AGENT_HOOK_PORT: String(this.port),
-      ORCA_AGENT_HOOK_TOKEN: this.token,
+      AGENT_LOFT_AGENT_HOOK_TOKEN: this.token,
       AGENT_LOFT_AGENT_HOOK_ENV: this.env,
-      ORCA_AGENT_HOOK_ENV: this.env,
-      AGENT_LOFT_AGENT_HOOK_VERSION: ORCA_HOOK_PROTOCOL_VERSION,
-      ORCA_AGENT_HOOK_VERSION: ORCA_HOOK_PROTOCOL_VERSION,
+      AGENT_LOFT_AGENT_HOOK_VERSION: LOFT_HOOK_PROTOCOL_VERSION,
       AGENT_LOFT_AGENT_HOOK_OPENCODE_TUI: '1',
-      ORCA_AGENT_HOOK_OPENCODE_TUI: '1',
-      AGENT_LOFT_AGENT_HOOK_TRANSPORT: ORCA_HOOK_RAW_JSON_TRANSPORT,
-      ORCA_AGENT_HOOK_TRANSPORT: ORCA_HOOK_RAW_JSON_TRANSPORT
+      AGENT_LOFT_AGENT_HOOK_TRANSPORT: LOFT_HOOK_RAW_JSON_TRANSPORT
     }
     // Hooks read the endpoint on invocation; dev instances must not steal each other's hooks.
     if (this.endpointFileWritten && this.endpointFilePathCache) {
-      env.AGENT_LOFT_AGENT_HOOK_ENDPOINT = env.ORCA_AGENT_HOOK_ENDPOINT = this.endpointFilePathCache
+      env.AGENT_LOFT_AGENT_HOOK_ENDPOINT = this.endpointFilePathCache
     }
     return env
   }
@@ -51,9 +46,9 @@ export abstract class AgentHookServerRuntimeEnv extends AgentHookServerIngestRem
       port: this.port,
       token: this.token,
       env: this.env,
-      version: ORCA_HOOK_PROTOCOL_VERSION,
+      version: LOFT_HOOK_PROTOCOL_VERSION,
       openCodeTui: true,
-      transport: ORCA_HOOK_RAW_JSON_TRANSPORT
+      transport: LOFT_HOOK_RAW_JSON_TRANSPORT
     })
     this.endpointFileWritten = ok
   }

@@ -12,8 +12,7 @@ export function applyManagedDataAccountEnvironment(
   environment: Record<string, string>,
   options: { launchAgent?: TuiAgent; launchCommand?: string; isWsl?: boolean }
 ): void {
-  const requestedAccountId =
-    environment.AGENT_LOFT_DATA_ACCOUNT_ID ?? environment[MANAGED_DATA_ACCOUNT_RESUME_ENV]
+  const requestedAccountId = environment[MANAGED_DATA_ACCOUNT_RESUME_ENV]
   delete environment.AGENT_LOFT_DATA_ACCOUNT_ID
   delete environment[MANAGED_DATA_ACCOUNT_RESUME_ENV]
   const service = getManagedDataAccountService()
@@ -39,18 +38,15 @@ export function applyManagedDataAccountEnvironment(
   if (!selected.XDG_DATA_HOME) {
     if (provider === 'opencode' && requestedAccountId === SYSTEM_DATA_ACCOUNT_RESUME_ID) {
       // Later launch checks can't see the consumed request; a bare marker means the System store.
-      environment.AGENT_LOFT_DATA_ACCOUNT_PROVIDER = environment.ORCA_DATA_ACCOUNT_PROVIDER =
-        provider
+      environment.AGENT_LOFT_DATA_ACCOUNT_PROVIDER = provider
     }
     return
   }
   service.captureOriginalEnvironment(environment, selected)
   Object.assign(environment, selected)
-  environment.AGENT_LOFT_DATA_ACCOUNT_DATA_HOME = environment.ORCA_DATA_ACCOUNT_DATA_HOME =
-    selected.XDG_DATA_HOME
-  environment.AGENT_LOFT_DATA_ACCOUNT_STATE_HOME = environment.ORCA_DATA_ACCOUNT_STATE_HOME =
-    selected.XDG_STATE_HOME
-  environment.AGENT_LOFT_DATA_ACCOUNT_PROVIDER = environment.ORCA_DATA_ACCOUNT_PROVIDER = provider
+  environment.AGENT_LOFT_DATA_ACCOUNT_DATA_HOME = selected.XDG_DATA_HOME
+  environment.AGENT_LOFT_DATA_ACCOUNT_STATE_HOME = selected.XDG_STATE_HOME
+  environment.AGENT_LOFT_DATA_ACCOUNT_PROVIDER = provider
   if (provider === 'opencode') {
     // Clear overrides that could bypass the selected profile's credentials.
     environment.OPENCODE_AUTH_CONTENT = ''

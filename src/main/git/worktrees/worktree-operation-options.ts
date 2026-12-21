@@ -80,7 +80,7 @@ export type RemoveWorktreeOptions = GitWorktreeExecOptions & {
   forbidAnyMarker?: boolean
 }
 
-// Bound stalled checkouts; this default also sets the floor for ORCA_WORKTREE_ADD_TIMEOUT_MS.
+// Bound stalled checkouts; this default also sets the floor for AGENT_LOFT_WORKTREE_ADD_TIMEOUT_MS.
 export const WORKTREE_ADD_TIMEOUT_MS = 180_000
 // Allow slow content filters while bounding overrides to 30 minutes.
 export const WORKTREE_ADD_TIMEOUT_MAX_MS = 30 * 60_000
@@ -102,9 +102,9 @@ export function preparationWorkBudget(options: GitWorktreeExecOptions, refresh: 
   )
 }
 
-/** Clamp ORCA_WORKTREE_ADD_TIMEOUT_MS; warn for nonblank rejected/clamped values, not fractional truncation. */
+/** Clamp AGENT_LOFT_WORKTREE_ADD_TIMEOUT_MS; warn for nonblank rejected/clamped values, not fractional truncation. */
 export function resolveWorktreeAddTimeoutMs(env: NodeJS.ProcessEnv = process.env): number {
-  const raw = (env.AGENT_LOFT_WORKTREE_ADD_TIMEOUT_MS ?? env.ORCA_WORKTREE_ADD_TIMEOUT_MS)?.trim()
+  const raw = env.AGENT_LOFT_WORKTREE_ADD_TIMEOUT_MS?.trim()
   const requested = Math.floor(Number(raw))
   // Guard against values entered in seconds rather than milliseconds.
   const resolved = Number.isNaN(requested)
@@ -116,7 +116,7 @@ export function resolveWorktreeAddTimeoutMs(env: NodeJS.ProcessEnv = process.env
       ? 'is not a number'
       : `is outside [${WORKTREE_ADD_TIMEOUT_MS}, ${WORKTREE_ADD_TIMEOUT_MAX_MS}]ms`
     console.warn(
-      `[git/worktree] ORCA_WORKTREE_ADD_TIMEOUT_MS="${raw}" ${problem}; using ${resolved}ms`
+      `[git/worktree] AGENT_LOFT_WORKTREE_ADD_TIMEOUT_MS="${raw}" ${problem}; using ${resolved}ms`
     )
   }
   return resolved

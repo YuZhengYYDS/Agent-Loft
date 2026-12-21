@@ -141,17 +141,16 @@ export function configureLocalPtyProvider(args: {
       routeBrowserOpensToClient: runtime?.shouldRelayTerminalBrowserOpens?.()
     })
     // Supply terminal identity at process start so agents can address orchestration without another RPC.
-    const requestedHandle = baseEnv.AGENT_LOFT_TERMINAL_HANDLE ?? baseEnv.ORCA_TERMINAL_HANDLE
+    const requestedHandle = baseEnv.AGENT_LOFT_TERMINAL_HANDLE
     const preAllocatedHandle =
       requestedHandle && trustedTerminalHandleEnv.has(requestedHandle)
         ? requestedHandle
         : runtime?.preAllocateHandleForPty(id)
     if (requestedHandle && requestedHandle !== preAllocatedHandle) {
       delete env.AGENT_LOFT_TERMINAL_HANDLE
-      delete env.ORCA_TERMINAL_HANDLE
     }
     if (preAllocatedHandle) {
-      env.AGENT_LOFT_TERMINAL_HANDLE = env.ORCA_TERMINAL_HANDLE = preAllocatedHandle
+      env.AGENT_LOFT_TERMINAL_HANDLE = preAllocatedHandle
     }
     stampWslOrchestrationCompatibilityHost(
       env,

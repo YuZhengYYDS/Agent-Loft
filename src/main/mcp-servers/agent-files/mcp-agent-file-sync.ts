@@ -203,8 +203,7 @@ async function syncFileOnce(
     (base === null ||
       (edit.format === 'toml'
         ? !hasOwnTomlBlock(edit, base)
-        : !base.includes('ORCA_USER_DATA_PATH') ||
-          !hasOwnJsonEntries(edit, base, deps.userDataPath)))
+        : !/USER_DATA_PATH/.test(base) || !hasOwnJsonEntries(edit, base, deps.userDataPath)))
   ) {
     markUnrecordedClean(cleanKey)
     return true

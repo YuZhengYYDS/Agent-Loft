@@ -1,3 +1,4 @@
+import { jsEnvRead } from '../../../../shared/loft-env'
 export function getStatusPluginEndpointSource(): string[] {
   return [
     "// Warn once per plugin process; Orca's own warning guards live in a different process.",
@@ -8,7 +9,7 @@ export function getStatusPluginEndpointSource(): string[] {
     'let cachedEndpointValues = null;',
     '',
     'function readEndpointFile() {',
-    '  const path = (process.env.AGENT_LOFT_AGENT_HOOK_ENDPOINT || process.env.ORCA_AGENT_HOOK_ENDPOINT);',
+    `  const path = ${jsEnvRead('AGENT_LOFT_AGENT_HOOK_ENDPOINT')};`,
     '  if (!path) return null;',
     '  try {',
     '    const fs = require("fs");',
@@ -49,11 +50,11 @@ export function getStatusPluginEndpointSource(): string[] {
     '  // Prefer endpoint files: inherited environment coordinates become stale after Orca restarts.',
     '  const fileEnv = readEndpointFile() || {};',
     '  return {',
-    '    port: fileEnv.ORCA_AGENT_HOOK_PORT || (process.env.AGENT_LOFT_AGENT_HOOK_PORT || process.env.ORCA_AGENT_HOOK_PORT),',
-    '    token: fileEnv.ORCA_AGENT_HOOK_TOKEN || (process.env.AGENT_LOFT_AGENT_HOOK_TOKEN || process.env.ORCA_AGENT_HOOK_TOKEN),',
-    '    env: fileEnv.ORCA_AGENT_HOOK_ENV || (process.env.AGENT_LOFT_AGENT_HOOK_ENV || process.env.ORCA_AGENT_HOOK_ENV) || "",',
-    '    version: fileEnv.ORCA_AGENT_HOOK_VERSION || (process.env.AGENT_LOFT_AGENT_HOOK_VERSION || process.env.ORCA_AGENT_HOOK_VERSION) || "",',
-    '    openCodeTui: (process.env.AGENT_LOFT_AGENT_HOOK_ENDPOINT || process.env.ORCA_AGENT_HOOK_ENDPOINT) ? fileEnv.ORCA_AGENT_HOOK_OPENCODE_TUI : (process.env.AGENT_LOFT_AGENT_HOOK_OPENCODE_TUI || process.env.ORCA_AGENT_HOOK_OPENCODE_TUI),',
+    `    port: fileEnv.AGENT_LOFT_AGENT_HOOK_PORT || ${jsEnvRead('AGENT_LOFT_AGENT_HOOK_PORT')},`,
+    `    token: fileEnv.AGENT_LOFT_AGENT_HOOK_TOKEN || ${jsEnvRead('AGENT_LOFT_AGENT_HOOK_TOKEN')},`,
+    `    env: fileEnv.AGENT_LOFT_AGENT_HOOK_ENV || ${jsEnvRead('AGENT_LOFT_AGENT_HOOK_ENV')} || "",`,
+    `    version: fileEnv.AGENT_LOFT_AGENT_HOOK_VERSION || ${jsEnvRead('AGENT_LOFT_AGENT_HOOK_VERSION')} || "",`,
+    `    openCodeTui: ${jsEnvRead('AGENT_LOFT_AGENT_HOOK_ENDPOINT')} ? fileEnv.AGENT_LOFT_AGENT_HOOK_OPENCODE_TUI : ${jsEnvRead('AGENT_LOFT_AGENT_HOOK_OPENCODE_TUI')},`,
     '  };',
     '}',
     '',

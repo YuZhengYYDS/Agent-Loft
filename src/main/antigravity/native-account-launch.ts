@@ -76,7 +76,7 @@ export async function prepareAntigravityAccountForLaunch(args: {
   if (args.connectionId || args.isWsl) {
     return undefined
   }
-  const paneKey = args.env ? envValue(args.env, 'ORCA_PANE_KEY') : undefined
+  const paneKey = args.env ? envValue(args.env, 'AGENT_LOFT_PANE_KEY') : undefined
   const agent =
     args.launchAgent ??
     (args.command ? recognizeAgentProcessFromCommandLine(args.command)?.agent : null)
@@ -209,7 +209,7 @@ export async function prepareAntigravityAccountForTerminalLaunch(args: {
   if (args.connectionId || args.isWsl) {
     return undefined
   }
-  const paneKey = args.env ? envValue(args.env, 'ORCA_PANE_KEY') : undefined
+  const paneKey = args.env ? envValue(args.env, 'AGENT_LOFT_PANE_KEY') : undefined
   const agent =
     args.launchAgent ??
     (args.command ? recognizeAgentProcessFromCommandLine(args.command)?.agent : null)

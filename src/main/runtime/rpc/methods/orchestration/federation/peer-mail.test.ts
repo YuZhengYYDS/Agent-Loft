@@ -81,7 +81,7 @@ describe('agent mail between paired Orca servers', () => {
       vi.stubEnv(`ORCA_RUNTIME_SOURCE_${name}`, '')
     }
     const userDataPath = join(dir, side === a ? 'cli-a' : 'cli-b')
-    vi.stubEnv('ORCA_USER_DATA_PATH', userDataPath)
+    vi.stubEnv('AGENT_LOFT_USER_DATA_PATH', userDataPath)
     if (!cliServers.has(side)) {
       mkdirSync(userDataPath, { recursive: true })
       const server = new LoftRuntimeRpcServer({

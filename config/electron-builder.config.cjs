@@ -152,27 +152,27 @@ const { generateNodeCompileCache } = require('./scripts/generate-node-compile-ca
 const WINDOWS_RELEASE_PUBLISHER_NAMES = ['SignPath Foundation', 'Lovecast Inc. d/b/a Stably AI']
 
 // Dev channels need release bundle ID/signature/notarization so Squirrel.Mac accepts updates and macOS retains app identity.
-const isMacHourly = process.env.ORCA_MAC_HOURLY === '1'
-const isMacAdhoc = process.env.ORCA_MAC_ADHOC === '1'
+const isMacHourly = process.env.AGENT_LOFT_MAC_HOURLY === '1'
+const isMacAdhoc = process.env.AGENT_LOFT_MAC_ADHOC === '1'
 // Keep Windows/Linux dev flags separate: mac flags enable hardened runtime/notarization/global signing, which would demand an unavailable cert.
-const isWinHourly = process.env.ORCA_WIN_HOURLY === '1'
-const isWinAdhoc = process.env.ORCA_WIN_ADHOC === '1'
+const isWinHourly = process.env.AGENT_LOFT_WIN_HOURLY === '1'
+const isWinAdhoc = process.env.AGENT_LOFT_WIN_ADHOC === '1'
 const isWinDevChannel = isWinHourly || isWinAdhoc
-const isLinuxHourly = process.env.ORCA_LINUX_HOURLY === '1'
-const isLinuxAdhoc = process.env.ORCA_LINUX_ADHOC === '1'
+const isLinuxHourly = process.env.AGENT_LOFT_LINUX_HOURLY === '1'
+const isLinuxAdhoc = process.env.AGENT_LOFT_LINUX_ADHOC === '1'
 const isLinuxDevChannel = isLinuxHourly || isLinuxAdhoc
-const isMacRelease = process.env.ORCA_MAC_RELEASE === '1' || isMacHourly || isMacAdhoc
-const isLinuxArm64Release = process.env.ORCA_LINUX_ARM64_RELEASE === '1'
+const isMacRelease = process.env.AGENT_LOFT_MAC_RELEASE === '1' || isMacHourly || isMacAdhoc
+const isLinuxArm64Release = process.env.AGENT_LOFT_LINUX_ARM64_RELEASE === '1'
 const localBuildVersion =
   isMacRelease || isWinDevChannel || isLinuxDevChannel
     ? undefined
-    : process.env.ORCA_LOCAL_BUILD_VERSION
+    : process.env.AGENT_LOFT_LOCAL_BUILD_VERSION
 const isHourlyChannel = isMacHourly || isWinHourly || isLinuxHourly
 const isAdhocChannel = isMacAdhoc || isWinAdhoc || isLinuxAdhoc
 const devChannelBuildVersion = isHourlyChannel
-  ? process.env.ORCA_HOURLY_BUILD_VERSION
+  ? process.env.AGENT_LOFT_HOURLY_BUILD_VERSION
   : isAdhocChannel
-    ? process.env.ORCA_ADHOC_BUILD_VERSION
+    ? process.env.AGENT_LOFT_ADHOC_BUILD_VERSION
     : undefined
 const rootPackageVersion = JSON.parse(
   readFileSync(join(__dirname, '..', 'package.json'), 'utf8')
@@ -182,7 +182,7 @@ const extraMetadata = buildElectronBuilderExtraMetadata({
   versionOverride: devChannelBuildVersion ?? localBuildVersion,
   packageVersion: rootPackageVersion,
   isWindowsBuild,
-  windowsSigningProvider: process.env.ORCA_WINDOWS_SIGNING_PROVIDER
+  windowsSigningProvider: process.env.AGENT_LOFT_WINDOWS_SIGNING_PROVIDER
 })
 // Separate dev-channel repos: 24 hourly tags/day would evict stable/RC from the ten-entry release feed; isolate adhoc from hourly subscribers too.
 const devChannelRepo = isHourlyChannel ? 'orca-hourly' : isAdhocChannel ? 'orca-adhoc' : null
@@ -649,7 +649,7 @@ module.exports = {
         context.packager
       )
       const version = context.packager.appInfo.version
-      let commit = process.env.ORCA_BUILD_COMMIT || process.env.GITHUB_SHA || 'unknown'
+      let commit = process.env.LOFT_BUILD_COMMIT || process.env.GITHUB_SHA || 'unknown'
       if (commit === 'unknown') {
         try {
           commit = execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], {
@@ -1197,7 +1197,7 @@ async function signMacComputerUseHelper(helperAppPath, packager) {
       ? await packager.codeSigningInfo.value
       : null
   const identity =
-    process.env.ORCA_COMPUTER_MACOS_SIGN_IDENTITY ??
+    process.env.AGENT_LOFT_COMPUTER_MACOS_SIGN_IDENTITY ??
     process.env.CSC_NAME ??
     findInstalledMacSigningIdentity(codeSigningInfo?.keychainFile) ??
     (isMacRelease ? null : '-')

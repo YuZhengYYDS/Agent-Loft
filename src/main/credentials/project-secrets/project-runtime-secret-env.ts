@@ -1,4 +1,5 @@
 import type { ProjectSecretDeclaration } from '../../../shared/project/project-config-types'
+import { LEGACY_ENV_PREFIX } from '../../../shared/legacy/orca-persisted-names'
 
 const RESERVED_SECRET_ENV_EXACT = new Set([
   'PATH',
@@ -30,7 +31,15 @@ const RESERVED_SECRET_ENV_EXACT = new Set([
   'OPENAI_BASE_URL'
 ])
 
-const RESERVED_SECRET_ENV_PREFIXES = ['ORCA_', 'LD_', 'DYLD_', 'ELECTRON_', 'NPM_CONFIG_']
+// The 1.7.x prefix stays reserved: hooks and Windows helpers still fall back to those names.
+const RESERVED_SECRET_ENV_PREFIXES = [
+  'AGENT_LOFT_',
+  LEGACY_ENV_PREFIX,
+  'LD_',
+  'DYLD_',
+  'ELECTRON_',
+  'NPM_CONFIG_'
+]
 
 export function isAllowedProjectSecretEnvName(name: string): boolean {
   const upper = name.trim().toUpperCase()

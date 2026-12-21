@@ -31,7 +31,7 @@ it('uses only configured Chromium on macOS and never launches the old desktop', 
     for (const path of ['', join(userDataPath, 'missing'), process.execPath]) {
       const result = await resolveLoftdBrowserProvider({
         ...options,
-        environment: { ORCA_BROWSER_EXECUTABLE: path }
+        environment: { AGENT_LOFT_BROWSER_EXECUTABLE: path }
       })
       expect(result?.kind ?? null).toBe(path === process.execPath ? 'chromium' : null)
     }

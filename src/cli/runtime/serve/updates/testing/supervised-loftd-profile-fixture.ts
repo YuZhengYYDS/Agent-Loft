@@ -229,7 +229,7 @@ export const FAKE_CANDIDATE_MESSAGE = 'fake-candidate'
 /** A real server stand-in: takes the profile only when armed, reports health, records what the record said when told to serve, and like a real candidate leaves its lock behind unless it committed. */
 export const FAKE_SERVER = `
 const fs = require('node:fs'); const { join } = require('node:path');
-const txn = process.env.ORCA_SERVE_CANDIDATE_TXN, root = process.env.ORCA_USER_DATA;
+const txn = process.env.AGENT_LOFT_SERVE_CANDIDATE_TXN, root = process.env.AGENT_LOFT_USER_DATA;
 const mode = process.env.FAKE_CANDIDATE, lock = join(root, 'agent-loft-daemon.lock');
 const send = (body) => process.send({ type: 'orca:serve-supervisor', txn, ...body });
 let committed = false;

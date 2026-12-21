@@ -19,7 +19,7 @@ function write(file, source = '') {
 function context() {
   return {
     root,
-    env: { ...process.env, ORCA_BACKGROUND_LAUNCH: '1' },
+    env: { ...process.env, AGENT_LOFT_BACKGROUND_LAUNCH: '1' },
     runProcess,
     stepTimeoutMs: 10_000
   }

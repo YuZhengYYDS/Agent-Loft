@@ -94,7 +94,7 @@ export function saveComputerCliScreenshot<TResult>(
 }
 
 const COMPUTER_SCREENSHOT_TEMP_DIR = {
-  envVar: 'ORCA_COMPUTER_SCREENSHOT_TMPDIR',
+  envVar: 'AGENT_LOFT_COMPUTER_SCREENSHOT_TMPDIR',
   dirName: 'orca-computer-use'
 }
 

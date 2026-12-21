@@ -1,5 +1,5 @@
 import React from 'react'
-import { ORCA_BROWSER_GUEST_WEB_PREFERENCES_ATTRIBUTE } from '../../../../../shared/browser/guest-lifecycle/browser-guest-web-preferences'
+import { LOFT_BROWSER_GUEST_WEB_PREFERENCES_ATTRIBUTE } from '../../../../../shared/browser/guest-lifecycle/browser-guest-web-preferences'
 import type { PluginFrameGuest } from '../../../../../shared/plugins/frames/plugin-frame-bridge'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { useWebviewDragPassthroughActive } from '../../browser-pane/host-guest/drag/use-webview-drag-passthrough-active'
@@ -110,7 +110,7 @@ export function PluginFrameView({
           }}
           partition={guest.partition}
           // Stays throttled: one unthrottled guest keeps the whole owner window's compositor unthrottled.
-          webpreferences={ORCA_BROWSER_GUEST_WEB_PREFERENCES_ATTRIBUTE}
+          webpreferences={LOFT_BROWSER_GUEST_WEB_PREFERENCES_ATTRIBUTE}
           src={guest.url}
           title={title}
           tabIndex={-1}
@@ -126,7 +126,7 @@ export function PluginFrameView({
       <webview
         ref={setFrame}
         partition={guest.partition}
-        webpreferences={ORCA_BROWSER_GUEST_WEB_PREFERENCES_ATTRIBUTE}
+        webpreferences={LOFT_BROWSER_GUEST_WEB_PREFERENCES_ATTRIBUTE}
         src={guest.url}
         title={title}
         className="flex min-h-0 w-full flex-1 border-0 bg-background"

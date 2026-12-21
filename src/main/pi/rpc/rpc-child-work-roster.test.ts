@@ -248,7 +248,7 @@ describe('PiRpcDialogCallbacks background command roster', () => {
     const h = createHarness()
     const extension = createAgentStatusExtensionHarness({
       kind: 'pi',
-      env: { ORCA_STRUCTURED_SESSION: '1' }
+      env: { AGENT_LOFT_STRUCTURED_SESSION: '1' }
     })
     const frameBytes: number[] = []
     await extension.callHook(

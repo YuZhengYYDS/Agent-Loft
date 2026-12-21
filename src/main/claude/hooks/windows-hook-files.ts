@@ -76,11 +76,11 @@ export function getWindowsClaudeHookEntry(): string {
     '@echo off',
     // Inherited delayed expansion would eat exclamation marks in the profile path.
     ...buildWindowsHookSetlocalLines(),
-    `set "ORCA_CLAUDE_HOOK_IMPL=%~dp0${PAYLOAD_FILE_NAME}"`,
-    'if not exist "%ORCA_CLAUDE_HOOK_IMPL%" goto :missing_impl',
+    `set "AGENT_LOFT_CLAUDE_HOOK_IMPL=%~dp0${PAYLOAD_FILE_NAME}"`,
+    'if not exist "%AGENT_LOFT_CLAUDE_HOOK_IMPL%" goto :missing_impl',
     // Transfer control without CALL's second expansion of percent signs in the path.
     // A payload that exists but cannot start (locked, quarantined) falls through to the neutral reply.
-    '"%ORCA_CLAUDE_HOOK_IMPL%"',
+    '"%AGENT_LOFT_CLAUDE_HOOK_IMPL%"',
     ':missing_impl',
     'echo {}',
     ...buildWindowsHookEnvironmentGuardLines(),

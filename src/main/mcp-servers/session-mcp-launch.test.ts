@@ -116,7 +116,7 @@ describe('the MCP servers a chat launches with', () => {
       transport: 'http',
       headers: { authorization: RELAY_AUTHORIZATION }
     })
-    expect(chat.tools.env).toEqual({ ORCA_MCP_TOKEN: 'the-token' })
+    expect(chat.tools.env).toEqual({ AGENT_LOFT_MCP_TOKEN: 'the-token' })
 
     const botFolder = tempDir('bot-home-')
     const own = { name: 'notion', command: 'npx', args: ['bot-notion'] }
@@ -141,7 +141,7 @@ describe('the MCP servers a chat launches with', () => {
     // The bot's folder is named nowhere, so it follows `later`: repo-1-only postgres is excluded; its own notion wins.
     expect(opted.tools.servers.map((server) => server.name)).toEqual(['notion', 'linear', 'sentry'])
     expect(opted.tools.servers[0]).toEqual(own)
-    expect(opted.tools.env).toEqual({ ORCA_BOT_TOOLS_TOKEN: 'the-token' })
+    expect(opted.tools.env).toEqual({ AGENT_LOFT_BOT_TOOLS_TOKEN: 'the-token' })
   })
 
   it('scopes host servers to each bot’s home folder and ignores spoofed workspace claims', async () => {

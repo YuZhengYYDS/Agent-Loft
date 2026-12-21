@@ -17,6 +17,7 @@ import { resolveGenerationStableLauncherPath } from '../appimage/appimage-genera
 import { withAppImageRegistrationLock } from '../appimage/appimage-registration-lock'
 import { getBundledLauncherPath } from '../packaged-assets/bundled-cli-launcher-path'
 import { quotePosixShellDoubleQuotedApostrophe } from '../../../shared/shell/launch/shell-argument-quoting'
+import { posixLoftEnvPresence } from '../../../shared/loft-env-preamble'
 
 // Only marked dispatchers may be replaced; user-owned commands must survive repeat starts.
 const DISPATCHER_MARKER = '# orca-serve-bare-orca-dispatcher'
@@ -87,7 +88,7 @@ export function buildBareLoftDispatcherScript(launcherPath: string): string {
     '  exit 127',
     '}',
     // An agent's `orca …` must never start a talking screen reader, even once Orca is gone.
-    'if [ -n "${AGENT_LOFT_CLI_BIN_DIR-}${AGENT_LOFT_PANE_KEY-}${AGENT_LOFT_USER_DATA_PATH-}${ORCA_CLI_BIN_DIR-}${ORCA_PANE_KEY-}${ORCA_USER_DATA_PATH-}" ]; then',
+    `if [ -n "${posixLoftEnvPresence(['AGENT_LOFT_CLI_BIN_DIR', 'AGENT_LOFT_PANE_KEY', 'AGENT_LOFT_USER_DATA_PATH'])}" ]; then`,
     '  [ -x "$launcher" ] && exec "$launcher" "$@"',
     '  gone',
     'fi',

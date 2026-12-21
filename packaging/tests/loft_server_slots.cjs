@@ -149,10 +149,10 @@ async function verifyManagedDispatch() {
       setAppEnvironment(createNodeServiceEnvironment({
         ...host, getPath: name => name === 'home' ? login : root, getCliLauncherPath: () => active
       }).environment)
-      const env = { ORCA_CLI_COMMAND: 'C:/outside.exe' }
+      const env = { AGENT_LOFT_CLI_COMMAND: 'C:/outside.exe' }
       prependLoftCliDirToChildPath(env, { userDataPath: root, isPackaged: true, platform: 'win32' })
-      assert.equal(env.ORCA_CLI_COMMAND, active)
-      assert.equal(env.ORCA_USER_DATA_PATH.replaceAll('/', '\\'), root.replaceAll('/', '\\'))
+      assert.equal(env.AGENT_LOFT_CLI_COMMAND, active)
+      assert.equal(env.AGENT_LOFT_USER_DATA_PATH.replaceAll('/', '\\'), root.replaceAll('/', '\\'))
       assert.equal(target().runsOnNativeWindows, true)
       assert.equal(target().managedTerminal, true)
       assert.equal(target(null, true).managedTerminal, undefined)
@@ -169,8 +169,8 @@ async function verifyManagedDispatch() {
       assert.ok(preamble(target('ssh')).includes(setup))
       assert.ok(first.includes(';& $p orchestration brief --dispatch ' + id + '`'))
       assert.match(first, /agent-loft.exe.*GetFileSystemEntries.*orca.exe.*-band 1024/)
-      assert.ok(first.includes('$env:ORCA_USER_DATA_PATH.Replace'))
-      for (const key of ['ORCA_USER_DATA_PATH', 'ORCA_CLI_COMMAND']) {
+      assert.ok(first.includes('$env:AGENT_LOFT_USER_DATA_PATH.Replace'))
+      for (const key of ['AGENT_LOFT_USER_DATA_PATH', 'AGENT_LOFT_CLI_COMMAND']) {
         assert.ok(setup.includes("$env:" + key + ".Replace('/','\\')"))
       }
       assert.match(setup, /OrdinalIgnoreCase/)
@@ -298,7 +298,7 @@ async function verify() {
       assert.ok(!file.includes('mobile-web') && fs.existsSync(join(slot, file)), file)
     }
   }
-  process.env.ORCA_USER_DATA = home
+  process.env.AGENT_LOFT_USER_DATA = home
   process.argv[1] = join(templateDir, 'orcad.js')
   const {
     prepareLoftdCliLauncher,
@@ -310,7 +310,7 @@ async function verify() {
   } = require('./src/main/runtime/orchestration/workers/launch/orchestration-cli-command.ts')
   const { PRODUCT_VERSION, UPSTREAM_VERSION } = require('./src/shared/loft-build.ts')
   stampLoftdAppVersion()
-  assert.equal(process.env.ORCA_APP_VERSION, UPSTREAM_VERSION)
+  assert.equal(process.env.AGENT_LOFT_APP_VERSION, UPSTREAM_VERSION)
   const primary = resolveTerminalOrchestrationCliCommand({
     connectionId: 'legacy',
     isWsl: false,
@@ -352,7 +352,7 @@ async function verify() {
     'orca-ide'
   )
   const result = await selectServeRuntime({
-    env: { ORCA_SERVE_RUNTIME: 'orcad' },
+    env: { AGENT_LOFT_SERVE_RUNTIME: 'orcad' },
     platform: 'darwin',
     userDataPath: home,
     templateDirs: [templateDir],

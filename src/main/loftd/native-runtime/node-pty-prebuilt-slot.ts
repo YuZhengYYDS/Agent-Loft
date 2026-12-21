@@ -63,8 +63,7 @@ export type PrebuiltSlotOutcome =
 
 /** Resolve beside the running bundle, independent of install location. */
 export function resolveLoftdPrebuildsDir(entryScript = process.argv[1]): string | null {
-  const override =
-    process.env.AGENT_LOFT_LOFTD_PREBUILDS_DIR ?? process.env.ORCA_ORCAD_PREBUILDS_DIR
+  const override = process.env.AGENT_LOFT_LOFTD_PREBUILDS_DIR
   if (override) {
     return override
   }

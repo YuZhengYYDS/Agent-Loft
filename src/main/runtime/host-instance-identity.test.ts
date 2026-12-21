@@ -20,8 +20,8 @@ import {
 } from './host-instance-identity'
 import { DEVICE_REGISTRY_FILENAME } from './rpc/server/pairing/mobile-pairing-files'
 
-const vmA = hostInstanceIdFromEnv({ ORCA_INSTANCE_ID: 'vm-a' })
-const vmB = hostInstanceIdFromEnv({ ORCA_INSTANCE_ID: 'vm-b' })
+const vmA = hostInstanceIdFromEnv({ AGENT_LOFT_INSTANCE_ID: 'vm-a' })
+const vmB = hostInstanceIdFromEnv({ AGENT_LOFT_INSTANCE_ID: 'vm-b' })
 
 /** What pairing serves after one startup. */
 async function identity(dir: string) {
@@ -54,7 +54,7 @@ describe('ensureHostInstanceIdentity', () => {
     dir = mkdtempSync(join(tmpdir(), 'orca-host-instance-'))
   })
 
-  it('rotates the identity and clears pairings when ORCA_INSTANCE_ID changes', async () => {
+  it('rotates the identity and clears pairings when AGENT_LOFT_INSTANCE_ID changes', async () => {
     ensureHostInstanceIdentity(dir, vmA)
     const source = await pairedHost(dir)
     const clone = mkdtempSync(join(tmpdir(), 'orca-host-instance-clone-'))
@@ -149,7 +149,7 @@ describe('ensureHostInstanceIdentity', () => {
     expect(readdirSync(dir).filter((name) => name.endsWith('.next'))).toEqual([])
   })
   it('re-records a 1.7.x instance id under the new domain once, keeping pairings', async () => {
-    const env = { ORCA_INSTANCE_ID: 'vm-a' }
+    const env = { AGENT_LOFT_INSTANCE_ID: 'vm-a' }
     const legacy = legacyHostInstanceIdFromEnv(env)
     writeDurableSecureJsonFile(join(dir, HOST_INSTANCE_FILENAME), { v: 1, instanceId: legacy })
     const before = await pairedHost(dir)

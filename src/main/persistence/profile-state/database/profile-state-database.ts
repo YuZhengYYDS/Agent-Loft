@@ -202,7 +202,7 @@ function toProfileStateOpenError(
   if (isSqliteWalShmUnsupportedError(error)) {
     return new ProfileStateDatabaseOpenError(
       'wal-shm-unsupported',
-      `Profile state in ${dirname(dbPath)} cannot use SQLite WAL mmap (common on NFS/FUSE/SMB). Your DB is not corrupt; set ORCA_USER_DATA=<local-dir>.`,
+      `Profile state in ${dirname(dbPath)} cannot use SQLite WAL mmap (common on NFS/FUSE/SMB). Your DB is not corrupt; set AGENT_LOFT_USER_DATA=<local-dir>.`,
       error
     )
   }

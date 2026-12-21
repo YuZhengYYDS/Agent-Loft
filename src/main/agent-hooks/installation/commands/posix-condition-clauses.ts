@@ -1,4 +1,4 @@
-// Pane, hook-root, hook-port, and HOME guards Orca emits, e.g. [ -n "${AGENT_LOFT_PANE_KEY-}${ORCA_PANE_KEY-}" ].
+// Pane, hook-root, hook-port, and HOME guards Orca emits, e.g. [ -n "${AGENT_LOFT_PANE_KEY-}${AGENT_LOFT_PANE_KEY-}" ].
 const POSIX_ENV_GUARD_CLAUSE =
   /^\[ -(?:n|z) "(?:\$\{(?:(?:AGENT_LOFT|ORCA)_(?:PANE_KEY|AGENT_PANE|AGENT_HOOK_ROOT|AGENT_HOOK_PORT)|HOME)-\})+" \]$/
 const POSIX_SCRIPT_FILE_TEST_PREFIX = /^\[ -[frx] /

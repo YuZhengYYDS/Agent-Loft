@@ -29,7 +29,7 @@ import {
  */
 const GENERATION = `
 const fs = require('node:fs'); const { join } = require('node:path');
-const root = process.env.ORCA_USER_DATA, order = join(root, 'order-' + process.pid);
+const root = process.env.AGENT_LOFT_USER_DATA, order = join(root, 'order-' + process.pid);
 process.on('SIGTERM', () => process.exit(0)); process.on('disconnect', () => process.exit(0));
 fs.appendFileSync(join(root, 'generations'), process.pid + '\\n');
 setInterval(() => {
@@ -70,7 +70,7 @@ async function superviseProfile(
   }
   const env = {
     ...process.env,
-    ORCA_USER_DATA: userDataPath,
+    AGENT_LOFT_USER_DATA: userDataPath,
     FAKE_CANDIDATE: candidate,
     FAKE_INTENT: profile.paths.intent
   }

@@ -11,7 +11,6 @@ import { POSIX_SHELL_STARTUP_COMMAND_ENV } from '../../pty/shell-startup/posix-s
 import { getFishShellReadyInitCommand } from '../../pty/shell-startup/shell-templates'
 import {
   encodeShellStartupFeatures,
-  SHELL_STARTUP_FEATURE_ENV,
   type ShellStartupFeature
 } from '../../pty/shell-startup/shell-startup-features'
 import {
@@ -77,7 +76,6 @@ export function getShellLaunchConfig(
         ...inheritedZdotdirEnv(resolveInheritedZdotdir(process.env)),
         ZDOTDIR: `${getShellReadyWrapperRoot()}/zsh`,
         AGENT_LOFT_SHELL_FEATURES: encodeShellStartupFeatures(wrapperFeatures),
-        [SHELL_STARTUP_FEATURE_ENV]: encodeShellStartupFeatures(wrapperFeatures),
         ...(startupCommand !== undefined
           ? { [POSIX_SHELL_STARTUP_COMMAND_ENV]: startupCommand }
           : {})
@@ -99,7 +97,6 @@ export function getShellLaunchConfig(
       args,
       env: {
         AGENT_LOFT_SHELL_FEATURES: encodeShellStartupFeatures(wrapperFeatures),
-        [SHELL_STARTUP_FEATURE_ENV]: encodeShellStartupFeatures(wrapperFeatures),
         ...(startupCommand !== undefined
           ? { [POSIX_SHELL_STARTUP_COMMAND_ENV]: startupCommand }
           : {})

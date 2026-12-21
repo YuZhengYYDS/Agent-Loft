@@ -27,7 +27,7 @@ const LOFTD_STARTUP_QUALIFICATION_ENV = [
   'LD_LIBRARY_PATH',
   'TMPDIR',
   'AGENT_LOFT_USE_RUST_PTY_HOST',
-  'ORCA_TERMINAL_HOST_BIN'
+  'AGENT_LOFT_TERMINAL_HOST_BIN'
 ] as const
 
 /**
@@ -40,17 +40,14 @@ export async function isQualifiableLoftdSlot(
   env: NodeJS.ProcessEnv = process.env,
   resourcesPath: string | undefined = process.resourcesPath
 ): Promise<boolean> {
-  const userData = env.AGENT_LOFT_USER_DATA ?? env.ORCA_USER_DATA
+  const userData = env.AGENT_LOFT_USER_DATA
   // The slot is seen with links resolved while the data root keeps its configured spelling.
   const profileOwned = async (): Promise<boolean> =>
     !!userData &&
     remoteInstallVersionDirRegex(ORCAD_INSTALL_MODEL).test(basename(directory)) &&
     (await canonicalPath(dirname(directory))) ===
       (await canonicalPath(join(userData, LOFTD_REMOTE_DIRNAME)))
-  if (
-    !(env.AGENT_LOFT_LOFTD_MANAGED_ACTIVATION_ROOT ?? env[LOFTD_MANAGED_ACTIVATION_ROOT_ENV]) &&
-    !(await profileOwned())
-  ) {
+  if (!env[LOFTD_MANAGED_ACTIVATION_ROOT_ENV] && !(await profileOwned())) {
     return false
   }
   if (!resourcesPath) {

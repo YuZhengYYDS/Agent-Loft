@@ -9,10 +9,7 @@ export function resolveManagedSshHostLoginShell(
   existsPath: (path: string) => boolean = existsSync,
   readDefaultShell: () => string = readOpenSshDefaultShell
 ): string | undefined {
-  if (
-    process.platform !== 'win32' ||
-    !(env.AGENT_LOFT_LOFTD_MANAGED_ACTIVATION_ROOT ?? env[LOFTD_MANAGED_ACTIVATION_ROOT_ENV])
-  ) {
+  if (process.platform !== 'win32' || !env[LOFTD_MANAGED_ACTIVATION_ROOT_ENV]) {
     return undefined
   }
   const shell = readDefaultShell()

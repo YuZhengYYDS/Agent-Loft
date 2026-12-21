@@ -31,7 +31,7 @@ const exchange: LoftCloudSessionExchangeResponse = {
 function commitUnder(state: LoftManagedPolicyLoadState) {
   policy.state = state
   const configState = getLoftCloudAuthConfig(
-    { ORCA_CLOUD_API_URL: 'http://127.0.0.1:9', ORCA_CLOUD_CLIENT_ID: 'client' },
+    { AGENT_LOFT_CLOUD_API_URL: 'http://127.0.0.1:9', AGENT_LOFT_CLOUD_CLIENT_ID: 'client' },
     false,
     false
   )

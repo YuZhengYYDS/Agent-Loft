@@ -1,42 +1,44 @@
-import { KEPT_LOFT_ENV } from './loft-env'
+import { LEGACY_PANE_ENV_NAMES } from './legacy/orca-persisted-names'
 
-// Generated hook scripts still read the 1.7.0 ORCA_* names; 1.8.0 rewrites them and deletes this.
-const MARKER = '# agent-loft: AGENT_LOFT_* fills the ORCA_* names below'
-const JS_MARKER = '// agent-loft: AGENT_LOFT_* fills the ORCA_* names below'
-const NAME = /(?<![A-Za-z0-9_])ORCA_([A-Z0-9_]*[A-Z0-9])/g
+// Remove in 1.9.0: generated scripts read the 1.8.0 names, which a pane started by 1.7.0 lacks.
+const MARKER = '# agent-loft: env names of panes started by 1.7.x'
+const JS_MARKER = '// agent-loft: env names of panes started by 1.7.x'
+const NAME = /(?<![A-Za-z0-9_])AGENT_LOFT_[A-Z0-9_]*[A-Z0-9]/g
 
-function legacyEnvSuffixes(content: string): string[] {
-  const suffixes = new Set<string>()
+/** [new, old] pairs for the pane names the script reads. */
+function preamblePairs(content: string): [string, string][] {
+  const pairs = new Map<string, string>()
   for (const match of content.matchAll(NAME)) {
-    if (!KEPT_LOFT_ENV.has(match[0])) {
-      suffixes.add(match[1])
+    const legacy = LEGACY_PANE_ENV_NAMES[match[0]]
+    if (legacy) {
+      pairs.set(match[0], legacy)
     }
   }
-  return [...suffixes].sort()
+  return [...pairs].sort(([a], [b]) => a.localeCompare(b))
 }
 
-/** A new name with a value wins; otherwise a 1.7.0 terminal's ORCA_* stays. Nothing new is exported. */
+/** Exported, so helpers the script starts (node cores, curl) see it too. */
 export function withAgentLoftEnvPreamble(content: string): string {
   const newline = content.indexOf('\n')
   const shebang = newline === -1 ? content : content.slice(0, newline)
   if (!shebang.startsWith('#!') || content.includes(MARKER) || content.includes(JS_MARKER)) {
     return content
   }
-  const suffixes = legacyEnvSuffixes(content)
-  if (suffixes.length === 0) {
+  const pairs = preamblePairs(content)
+  if (pairs.length === 0) {
     return content
   }
   let lines: string[]
   if (/\bnode\b/.test(shebang)) {
     lines = [
       JS_MARKER,
-      `for (const n of ${JSON.stringify(suffixes)}) { if (process.env['AGENT_LOFT_' + n]) process.env['ORCA_' + n] = process.env['AGENT_LOFT_' + n] }`
+      `for (const [n, o] of ${JSON.stringify(pairs)}) { if (!process.env[n] && process.env[o]) process.env[n] = process.env[o] }`
     ]
   } else if (/\b(?:sh|bash|zsh|dash)\b/.test(shebang)) {
     lines = [
       MARKER,
-      ...suffixes.map(
-        (n) => `if [ -n "\${AGENT_LOFT_${n}:-}" ]; then ORCA_${n}=$AGENT_LOFT_${n}; fi`
+      ...pairs.map(
+        ([n, o]) => `if [ -z "\${${n}:-}" ] && [ -n "\${${o}:-}" ]; then export ${n}="$${o}"; fi`
       )
     ]
   } else {
@@ -47,15 +49,16 @@ export function withAgentLoftEnvPreamble(content: string): string {
   return `${shebang}\n${lines.join(eol)}${eol}${rest}`
 }
 
-/** Inline commands in agent configs: the new name with a value, else the 1.7.0 one. */
-export function posixLoftEnvValue(suffix: string): string {
-  return `\${AGENT_LOFT_${suffix}:-\${ORCA_${suffix}-}}`
+/** Inline commands in agent configs: the 1.8.0 name with a value, else a 1.7.x pane's. */
+export function posixLoftEnvValue(name: string): string {
+  const legacy = LEGACY_PANE_ENV_NAMES[name]
+  return legacy ? `\${${name}:-\${${legacy}-}}` : `\${${name}-}`
 }
 
-/** Nonempty when any of the names is set under either spelling. */
-export function posixLoftEnvPresence(suffixes: readonly string[]): string {
+/** Nonempty when any of the names is set, under a 1.7.x pane's spelling too. */
+export function posixLoftEnvPresence(names: readonly string[]): string {
   return [
-    ...suffixes.map((s) => `\${AGENT_LOFT_${s}-}`),
-    ...suffixes.map((s) => `\${ORCA_${s}-}`)
+    ...names.map((n) => `\${${n}-}`),
+    ...names.flatMap((n) => (LEGACY_PANE_ENV_NAMES[n] ? [`\${${LEGACY_PANE_ENV_NAMES[n]}-}`] : []))
   ].join('')
 }

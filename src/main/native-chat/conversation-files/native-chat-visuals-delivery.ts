@@ -90,8 +90,7 @@ export function withNativeChatVisualsEnv(
   return visuals
     ? {
         ...rest,
-        AGENT_LOFT_CHAT_SCRATCH_DIR: visuals.folder,
-        [NATIVE_CHAT_SCRATCH_DIR_ENV]: visuals.folder
+        AGENT_LOFT_CHAT_SCRATCH_DIR: visuals.folder
       }
     : rest
 }

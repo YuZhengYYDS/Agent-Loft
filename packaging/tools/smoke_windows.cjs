@@ -34,8 +34,8 @@ function environment() {
   fs.mkdirSync(profile, { recursive: true })
   return Object.assign(env, {
     HOME: home, USERPROFILE: home, AGENT_LOFT_USER_DATA_PATH: profile,
-    ORCA_BACKGROUND_LAUNCH: '1', ORCA_E2E_HEADLESS: '1', ORCA_E2E_USER_DATA_DIR: profile,
-    ORCA_E2E_HOME_DIR: home, ORCA_E2E_ENFORCE_SINGLE_INSTANCE_LOCK: '1'
+    AGENT_LOFT_BACKGROUND_LAUNCH: '1', AGENT_LOFT_E2E_HEADLESS: '1', AGENT_LOFT_E2E_USER_DATA_DIR: profile,
+    AGENT_LOFT_E2E_HOME_DIR: home, AGENT_LOFT_E2E_ENFORCE_SINGLE_INSTANCE_LOCK: '1'
   })
 }
 

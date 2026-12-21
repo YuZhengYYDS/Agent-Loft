@@ -115,28 +115,6 @@ export const POSIX_HOOK_BOUNDED_STDIN: PosixHookStdinReader = {
 }
 
 // POSIX hooks must drain stdin before any no-op exit to prevent agent-side broken pipes.
-// Hook scripts and endpoint files still consume the legacy spelling. Resolve
-// only hook inputs before the first helper, never pass a second token onward.
-const HOOK_INPUTS = [
-  'AGENT_HOOK_PORT',
-  'AGENT_HOOK_TOKEN',
-  'AGENT_HOOK_ENDPOINT',
-  'AGENT_HOOK_ENV',
-  'AGENT_HOOK_VERSION',
-  'AGENT_HOOK_TRANSPORT',
-  'PANE_KEY',
-  'TAB_ID',
-  'WORKTREE_ID',
-  'AGENT_LAUNCH_TOKEN'
-]
-export function hookInputLines(): string[] {
-  return HOOK_INPUTS.map((suffix) => {
-    const name = 'AGENT_LOFT_' + suffix
-    const clear = suffix.endsWith('_TOKEN') ? `; unset ${name}` : ''
-    return `if [ "\${${name}+x}" ]; then export ORCA_${suffix}="$${name}"${clear}; fi`
-  })
-}
-
 export function buildPosixHookPayloadCapture(
   emptyPayloadPolicy: PosixHookEmptyPayloadPolicy = 'exit',
   stdinReader: PosixHookStdinReader = { reader: POSIX_HOOK_STDIN_READER, prelude: [] }
@@ -144,7 +122,6 @@ export function buildPosixHookPayloadCapture(
   const emptyPayloadLines =
     emptyPayloadPolicy === 'empty-object' ? ["  payload='{}'"] : ['  exit 0']
   return [
-    ...hookInputLines(),
     ...stdinReader.prelude,
     `payload=$(${stdinReader.reader})`,
     'if [ -z "$payload" ]; then',
@@ -171,7 +148,7 @@ export function buildPosixHookSpoolLines(
     eventFormat,
     '"paneKey":"%s","tabId":"%s","worktreeId":"%s","env":"%s","version":"%s","launchToken":"%s","source":"%s","receivedAt":%s,"agentProcess":"%s","tmuxPane":"%s","payload":%s}\\n\'',
     eventArg,
-    ' "$(spool_json_escape "${ORCA_PANE_KEY:-}")" "$(spool_json_escape "${ORCA_TAB_ID:-}")" "$(spool_json_escape "${ORCA_WORKTREE_ID:-}")" "$(spool_json_escape "${ORCA_AGENT_HOOK_ENV:-}")" "$(spool_json_escape "${ORCA_AGENT_HOOK_VERSION:-}")" "$(spool_json_escape "${ORCA_AGENT_LAUNCH_TOKEN:-}")" "$(spool_json_escape "',
+    ' "$(spool_json_escape "${AGENT_LOFT_PANE_KEY:-}")" "$(spool_json_escape "${AGENT_LOFT_TAB_ID:-}")" "$(spool_json_escape "${AGENT_LOFT_WORKTREE_ID:-}")" "$(spool_json_escape "${AGENT_LOFT_AGENT_HOOK_ENV:-}")" "$(spool_json_escape "${AGENT_LOFT_AGENT_HOOK_VERSION:-}")" "$(spool_json_escape "${AGENT_LOFT_AGENT_LAUNCH_TOKEN:-}")" "$(spool_json_escape "',
     source,
     '")" "$spool_now" "$(spool_json_escape "${orca_agent_process:-}")" "$(spool_json_escape "${orca_tmux_pane:-}")" "$spool_payload"; } >> "$spool_file" 2>/dev/null || :'
   )
@@ -187,16 +164,16 @@ export function buildPosixHookSpoolLines(
   return [
     'spool_hook_event() {',
     ...(spoolClaudeToolEvents ? [] : [skipToolEventLine]),
-    '  [ -n "${ORCA_AGENT_HOOK_ENDPOINT:-}" ] || return 0',
+    '  [ -n "${AGENT_LOFT_AGENT_HOOK_ENDPOINT:-}" ] || return 0',
     // Stale endpoint variables outside Orca must not accumulate unattributed spool records.
-    '  [ -n "${ORCA_PANE_KEY:-}" ] || return 0',
+    '  [ -n "${AGENT_LOFT_PANE_KEY:-}" ] || return 0',
     // A stale variable must not create spool state for an absent Orca installation.
-    '  [ -r "$ORCA_AGENT_HOOK_ENDPOINT" ] || return 0',
-    '  spool_base=${ORCA_AGENT_HOOK_ENDPOINT%/*}',
+    '  [ -r "$AGENT_LOFT_AGENT_HOOK_ENDPOINT" ] || return 0',
+    '  spool_base=${AGENT_LOFT_AGENT_HOOK_ENDPOINT%/*}',
     '  spool_dir="$spool_base/spool"',
     '  mkdir -p "$spool_dir" 2>/dev/null || return 0',
     '  chmod 700 "$spool_dir" 2>/dev/null || :',
-    "  spool_id=$(printf %s \"${ORCA_PANE_KEY:-unknown}\" | tail -c 36 | tr '/:' '__')",
+    "  spool_id=$(printf %s \"${AGENT_LOFT_PANE_KEY:-unknown}\" | tail -c 36 | tr '/:' '__')",
     '  spool_file="$spool_dir/pane-$spool_id.jsonl"',
     '  if [ -f "$spool_file" ] && find "$spool_file" -mtime +7 -print -quit 2>/dev/null | grep -q .; then : > "$spool_file"; fi',
     '  [ -f "$spool_file" ] || : > "$spool_file"',
@@ -216,13 +193,16 @@ export function buildPosixHookSpoolLines(
   ]
 }
 
-/** `.cmd` hook prologue: the AGENT_LOFT_* pane name wins; the script body reads the old name until 1.9.0. */
+/** `.cmd` hook prologue until 1.9.0: a 1.7.x pane's name fills an unset AGENT_LOFT_* one, which the
+ *  upstream orca-agent-hook.exe then reads under the old name. */
 export function buildWindowsHookSetlocalLines(): string[] {
+  const names = Object.entries(LEGACY_WINDOWS_HOOK_ENV_NAMES)
   return [
     'setlocal DisableDelayedExpansion',
-    ...Object.entries(LEGACY_WINDOWS_HOOK_ENV_NAMES).map(
-      ([name, legacy]) => `if defined ${name} set "${legacy}=%${name}%"`
-    )
+    ...names.map(
+      ([name, legacy]) => `if not defined ${name} if defined ${legacy} set "${name}=%${legacy}%"`
+    ),
+    ...names.map(([name, legacy]) => `if defined ${name} set "${legacy}=%${name}%"`)
   ]
 }
 
@@ -233,12 +213,12 @@ export const WINDOWS_HOOK_STDIN_DRAIN_COMMAND = `${WINDOWS_HOOK_STDIN_READER} >n
 // Expand the endpoint path on CALL's second pass so percent signs in the path stay literal.
 // Clear any inherited curl config path so a fallback without endpoint.cmd never uses a stale token file.
 export const WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND =
-  'set "ORCA_AGENT_HOOK_CURL_CONFIG="\r\nif defined ORCA_AGENT_HOOK_ENDPOINT if exist "%ORCA_AGENT_HOOK_ENDPOINT%" call "%%ORCA_AGENT_HOOK_ENDPOINT%%" 2>nul'
+  'set "AGENT_LOFT_AGENT_HOOK_CURL_CONFIG="\r\nif defined AGENT_LOFT_AGENT_HOOK_ENDPOINT if exist "%AGENT_LOFT_AGENT_HOOK_ENDPOINT%" call "%%AGENT_LOFT_AGENT_HOOK_ENDPOINT%%" 2>nul'
 
 const WINDOWS_HOOK_ENVIRONMENT_VARS = [
-  'ORCA_AGENT_HOOK_PORT',
-  'ORCA_AGENT_HOOK_TOKEN',
-  'ORCA_PANE_KEY'
+  'AGENT_LOFT_AGENT_HOOK_PORT',
+  'AGENT_LOFT_AGENT_HOOK_TOKEN',
+  'AGENT_LOFT_PANE_KEY'
 ] as const
 
 // Windows callers may leave stdin open outside Orca: guard first; POSIX must capture first to avoid EPIPE.

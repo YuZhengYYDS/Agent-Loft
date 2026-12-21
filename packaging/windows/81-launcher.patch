@@ -121,7 +121,7 @@
 -        "Copyright (C) Stably AI. All rights reserved.",
 +        "Agent Loft contributors. Based on Orca by Stably AI.",
      );
-     let filename = env::var("ORCA_LAUNCHER_FILENAME").unwrap_or_else(|_| "orca.exe".into());
+     let filename = env::var("AGENT_LOFT_LAUNCHER_FILENAME").unwrap_or_else(|_| "orca.exe".into());
 --- a/native/windows-cli-launcher/app.manifest
 +++ b/native/windows-cli-launcher/app.manifest
 @@ -1,6 +1,6 @@

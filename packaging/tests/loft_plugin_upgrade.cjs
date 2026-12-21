@@ -1,6 +1,6 @@
 // Run via node --import tsx -e from the freshly patched core, in a disposable profile.
 const fs = require('node:fs')
-const { join } = require('node:path')
+const { basename, join } = require('node:path')
 const assert = require('node:assert/strict')
 const [stage, old] = process.argv.slice(1)
 const pins = require('./src/main/plugins/bootstrap/loft-bundles.json')
@@ -114,10 +114,15 @@ const seedOriginal = (profile) =>
       tree: join(oldRoot, entry.path)
     }))
   )
-/** The 1.7.x edition differs only in its manifest's version and engines key. */
+/** The 1.7.x edition: upstream files with the 1.8.0 README and a manifest of the old version and engines key. */
 function previousEdition(pin) {
   const tree = join(stage, 'previous', pin.pluginKey)
   fs.cpSync(join(root, pin.pluginKey), tree, { recursive: true })
+  // 1.7.x shipped upstream's other files as is; 1.8.0 fixes the recipe's VM name.
+  fs.cpSync(join(oldRoot, pin.legacyKey), tree, {
+    recursive: true,
+    filter: (path) => !['README.md', LEGACY_PLUGIN_MANIFEST_FILE].includes(basename(path))
+  })
   const file = join(tree, PLUGIN_MANIFEST_FILE)
   const meta = JSON.parse(fs.readFileSync(file, 'utf8'))
   meta.version = '1.0.1'

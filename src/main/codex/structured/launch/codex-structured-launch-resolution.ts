@@ -209,8 +209,7 @@ export function codexStructuredLaunchPart(
         {
           ...environment,
           CODEX_HOME: codexHome,
-          AGENT_LOFT_CODEX_HOME: undefined,
-          ORCA_CODEX_HOME: undefined
+          AGENT_LOFT_CODEX_HOME: undefined
         },
         launchDirectory
       )),

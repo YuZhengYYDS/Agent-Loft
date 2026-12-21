@@ -111,8 +111,6 @@ def verify_cli(launcher, home):
         "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
         "AGENT_LOFT_BACKGROUND_LAUNCH": "1",
         "AGENT_LOFT_DISABLE_BUN_AOT_RUNTIME": "1",
-        "ORCA_BACKGROUND_LAUNCH": "1",
-        "ORCA_DISABLE_BUN_AOT_RUNTIME": "1",
     }
     actual = sp.check_output([launcher, "--version"], env=env, cwd=home, timeout=30)
     if actual != (expected + "\n").encode():

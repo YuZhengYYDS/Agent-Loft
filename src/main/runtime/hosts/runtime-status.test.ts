@@ -18,7 +18,8 @@ import { setDesktopBrowserBridgeHostEnabled } from '../desktop-browser-bridge/de
 import { LoftRuntimeService } from '../loft-runtime'
 
 const savedEnv = {
-  ORCA_E2E_DISABLE_RUNTIME_SHARED_CONTROL: process.env.ORCA_E2E_DISABLE_RUNTIME_SHARED_CONTROL
+  AGENT_LOFT_E2E_DISABLE_RUNTIME_SHARED_CONTROL:
+    process.env.AGENT_LOFT_E2E_DISABLE_RUNTIME_SHARED_CONTROL
 }
 
 const originalPlatform = process.platform
@@ -32,11 +33,11 @@ afterEach(() => {
   installLoftServerSignIn(null)
   installGoogleConnect(null)
   setDesktopBrowserBridgeHostEnabled(false)
-  if (savedEnv.ORCA_E2E_DISABLE_RUNTIME_SHARED_CONTROL === undefined) {
-    delete process.env.ORCA_E2E_DISABLE_RUNTIME_SHARED_CONTROL
+  if (savedEnv.AGENT_LOFT_E2E_DISABLE_RUNTIME_SHARED_CONTROL === undefined) {
+    delete process.env.AGENT_LOFT_E2E_DISABLE_RUNTIME_SHARED_CONTROL
   } else {
-    process.env.ORCA_E2E_DISABLE_RUNTIME_SHARED_CONTROL =
-      savedEnv.ORCA_E2E_DISABLE_RUNTIME_SHARED_CONTROL
+    process.env.AGENT_LOFT_E2E_DISABLE_RUNTIME_SHARED_CONTROL =
+      savedEnv.AGENT_LOFT_E2E_DISABLE_RUNTIME_SHARED_CONTROL
   }
 })
 
@@ -56,7 +57,7 @@ describe('OrcaRuntimeWithGetStatus capability cache', () => {
     expect(first).toContain(MCP_SERVERS_RUNTIME_CAPABILITY)
     assertMatchesFresh()
 
-    process.env.ORCA_E2E_DISABLE_RUNTIME_SHARED_CONTROL = '1'
+    process.env.AGENT_LOFT_E2E_DISABLE_RUNTIME_SHARED_CONTROL = '1'
     expect(runtime.getStatus().capabilities).not.toContain(REMOTE_RUNTIME_SHARED_CONTROL_CAPABILITY)
     assertMatchesFresh()
 
@@ -179,12 +180,12 @@ it('shares a lazy update service and advertises only supported host owners', () 
   expect(runtime.agentCliAutoUpdate()).toBe(runtime.agentCliAutoUpdate())
   const advertised = () => runtime.getStatus().capabilities?.includes('agent-cli-auto-update.v1')
   try {
-    vi.stubEnv('ORCA_DESKTOP_CORE_OWNER', 'main')
+    vi.stubEnv('LOFT_DESKTOP_CORE_OWNER', 'main')
     for (const platform of ['win32', 'linux', 'darwin']) {
       Object.defineProperty(process, 'platform', { value: platform, configurable: true })
       expect(advertised()).toBe(platform !== 'win32')
     }
-    vi.stubEnv('ORCA_DESKTOP_CORE_OWNER', 'backend')
+    vi.stubEnv('LOFT_DESKTOP_CORE_OWNER', 'backend')
     expect(advertised()).toBe(false)
   } finally {
     vi.unstubAllEnvs()

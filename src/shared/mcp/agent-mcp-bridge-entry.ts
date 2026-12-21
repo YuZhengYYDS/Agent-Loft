@@ -91,10 +91,7 @@ export function rawLoftBridgeEntry(
     words = [entry.command, ...args]
     env = stringEntries(entry.env)
   }
-  if (
-    (env?.AGENT_LOFT_USER_DATA_PATH ?? env?.ORCA_USER_DATA_PATH) === undefined &&
-    !hasLoftBridgeWords(words)
-  ) {
+  if (env?.AGENT_LOFT_USER_DATA_PATH === undefined && !hasLoftBridgeWords(words)) {
     return null
   }
   return {

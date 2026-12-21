@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # A login shell can put this launcher ahead of the session's own CLI on PATH; run the one the
-# session names. ORCA_CLI_HANDOFF marks the hop so the named CLI never hands back.
+# session names. AGENT_LOFT_CLI_HANDOFF marks the hop so the named CLI never hands back.
 function real_file() {
 	local source=$1 dir
 	while [ -h "$source" ]; do
@@ -12,14 +12,14 @@ function real_file() {
 	done
 	echo "$(cd -P "$(dirname "$source")" >/dev/null 2>&1 && pwd)/$(basename "$source")"
 }
-SESSION_CLI="${ORCA_CLI_COMMAND:-}"
-if [[ $SESSION_CLI == /* ]] && [ "${ORCA_CLI_HANDOFF:-}" != "$SESSION_CLI" ] &&
+SESSION_CLI="${AGENT_LOFT_CLI_COMMAND:-}"
+if [[ $SESSION_CLI == /* ]] && [ "${AGENT_LOFT_CLI_HANDOFF:-}" != "$SESSION_CLI" ] &&
 	[ -f "$SESSION_CLI" ] && [ -x "$SESSION_CLI" ] &&
 	[ "$(real_file "$SESSION_CLI")" != "$(real_file "${BASH_SOURCE[0]}")" ]; then
-	export ORCA_CLI_HANDOFF="$SESSION_CLI"
+	export AGENT_LOFT_CLI_HANDOFF="$SESSION_CLI"
 	exec "$SESSION_CLI" "$@"
 fi
-unset ORCA_CLI_HANDOFF
+unset AGENT_LOFT_CLI_HANDOFF
 
 # Installed commands are symlinks; locate resources relative to their target.
 SOURCE="${BASH_SOURCE[0]}"
@@ -41,9 +41,9 @@ for candidate in orca-ide orca Orca; do
 	fi
 done
 
-if [ -z "$ELECTRON" ] && [[ ${ORCA_APP_EXECUTABLE:-} == /* ]] &&
-	[ -f "$ORCA_APP_EXECUTABLE" ] && [ -x "$ORCA_APP_EXECUTABLE" ]; then
-	ELECTRON="$ORCA_APP_EXECUTABLE"
+if [ -z "$ELECTRON" ] && [[ ${AGENT_LOFT_APP_EXECUTABLE:-} == /* ]] &&
+	[ -f "$AGENT_LOFT_APP_EXECUTABLE" ] && [ -x "$AGENT_LOFT_APP_EXECUTABLE" ]; then
+	ELECTRON="$AGENT_LOFT_APP_EXECUTABLE"
 fi
 
 if [ -z "$ELECTRON" ] && [ -n "${PATH:-}" ]; then
@@ -77,8 +77,8 @@ fi
 # The unpacked entrypoint runs directly in Electron's Node mode.
 CLI="$RESOURCES_DIR/app.asar.unpacked/out/cli/index.js"
 
-export ORCA_NODE_OPTIONS="${NODE_OPTIONS-}"
-export ORCA_NODE_REPL_EXTERNAL_MODULE="${NODE_REPL_EXTERNAL_MODULE-}"
+export AGENT_LOFT_NODE_OPTIONS="${NODE_OPTIONS-}"
+export AGENT_LOFT_NODE_REPL_EXTERNAL_MODULE="${NODE_REPL_EXTERNAL_MODULE-}"
 unset NODE_OPTIONS
 unset NODE_REPL_EXTERNAL_MODULE
 
@@ -107,8 +107,8 @@ case "${1-}" in
 		;;
 esac
 
-if [ "$USE_ELECTRON_ONLY" -eq 0 ] && [ "${ORCA_DISABLE_BUN_AOT_RUNTIME:-}" != "1" ]; then
-	AOT_CANDIDATES=("${ORCA_USER_DATA_PATH:-}")
+if [ "$USE_ELECTRON_ONLY" -eq 0 ] && [ "${AGENT_LOFT_DISABLE_BUN_AOT_RUNTIME:-}" != "1" ]; then
+	AOT_CANDIDATES=("${AGENT_LOFT_USER_DATA_PATH:-}")
 	if [ -n "${XDG_CONFIG_HOME:-}${HOME:-}" ]; then
 		AOT_CANDIDATES+=("${XDG_CONFIG_HOME:-$HOME/.config}/orca" "${XDG_CONFIG_HOME:-$HOME/.config}/Orca")
 	fi
@@ -125,8 +125,8 @@ if [ "$USE_ELECTRON_ONLY" -eq 0 ] && [ "${ORCA_DISABLE_BUN_AOT_RUNTIME:-}" != "1
 		for AOT_ROOT in "${AOT_ROOTS[@]}"; do
 			AOT_DIR="$AOT_ROOT/$REPLY"
 			if [ -f "$AOT_DIR/.cli-enabled" ] && [ -x "$AOT_DIR/orca-runtime" ]; then
-				export ORCA_CLI_ELECTRON_EXECUTABLE="$ELECTRON"
-				export ORCA_CLI_APP_ROOT="$RESOURCES_DIR/app.asar.unpacked"
+				export AGENT_LOFT_CLI_ELECTRON_EXECUTABLE="$ELECTRON"
+				export AGENT_LOFT_CLI_APP_ROOT="$RESOURCES_DIR/app.asar.unpacked"
 				unset ELECTRON_RUN_AS_NODE BUN_BE_BUN BUN_OPTIONS
 				exec "$AOT_DIR/orca-runtime" --orca-internal-child cli "$@"
 			fi

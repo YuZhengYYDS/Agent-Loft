@@ -6,7 +6,7 @@ import { MCP_TOKEN_ENV } from '../../../shared/agent-session/lifecycle/launch/ag
 export function teammateMcpRelayEnv(
   leadEnv: Readonly<Record<string, string | undefined>>
 ): Record<string, string> {
-  if (!(leadEnv.AGENT_LOFT_MCP_TOKEN ?? leadEnv[MCP_TOKEN_ENV])) {
+  if (!leadEnv[MCP_TOKEN_ENV]) {
     return {}
   }
   const env: Record<string, string> = {}

@@ -1,4 +1,4 @@
-export const ORCAD_PLAINTEXT_SECRETS_ENV = 'ORCA_HEADLESS_SECRET_STORE'
+export const ORCAD_PLAINTEXT_SECRETS_ENV = 'AGENT_LOFT_HEADLESS_SECRET_STORE'
 
 export function describeLoftdPlaintextOptOut(): string {
   return (

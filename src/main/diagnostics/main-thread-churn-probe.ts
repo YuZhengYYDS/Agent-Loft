@@ -1,14 +1,14 @@
 import { writeStartupDiagnosticLine } from '../startup/diagnostics/startup-diagnostics'
 import { createLayoutFallbackDeltaReader } from '../../shared/workspace-layout/layout-fallback-counters'
 
-export const MAIN_THREAD_DIAGNOSTICS_ENV = 'ORCA_MAIN_THREAD_DIAGNOSTICS'
+export const MAIN_THREAD_DIAGNOSTICS_ENV = 'AGENT_LOFT_MAIN_THREAD_DIAGNOSTICS'
 
 // Match the startup probe's 25ms sampling interval for comparable stall windows.
 const TICK_MS = 25
 const REPORT_EVERY_MS = 5_000
 
 export function isMainThreadDiagnosticsEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  return (env.AGENT_LOFT_MAIN_THREAD_DIAGNOSTICS ?? env[MAIN_THREAD_DIAGNOSTICS_ENV]) === '1'
+  return env[MAIN_THREAD_DIAGNOSTICS_ENV] === '1'
 }
 
 // Skip Git global options together with their separate values.

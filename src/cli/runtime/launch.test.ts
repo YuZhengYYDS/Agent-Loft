@@ -23,17 +23,17 @@ describe('launchOrcaApp', () => {
 
   it('keeps the WSL bridge caller context out of the app and its terminals', () => {
     vi.stubEnv('AGENT_LOFT_OPEN_COMMAND', '')
-    vi.stubEnv('ORCA_APP_EXECUTABLE', '/opt/orca/orca')
-    vi.stubEnv('ORCA_USER_DATA_PATH', '/tmp/orca-launch-test-profile')
-    vi.stubEnv('ORCA_CLI_CWD', '/home/me/repo')
-    vi.stubEnv('ORCA_CLI_WSL_DISTRO', 'Ubuntu')
+    vi.stubEnv('AGENT_LOFT_APP_EXECUTABLE', '/opt/orca/orca')
+    vi.stubEnv('AGENT_LOFT_USER_DATA_PATH', '/tmp/orca-launch-test-profile')
+    vi.stubEnv('AGENT_LOFT_CLI_CWD', '/home/me/repo')
+    vi.stubEnv('AGENT_LOFT_CLI_WSL_DISTRO', 'Ubuntu')
 
     launchLoftApp()
 
     expect(spawnMock).toHaveBeenCalledTimes(1)
     const { env } = spawnMock.mock.calls[0][2]
-    expect(env).not.toHaveProperty('ORCA_CLI_CWD')
-    expect(env).not.toHaveProperty('ORCA_CLI_WSL_DISTRO')
-    expect(env?.ORCA_USER_DATA_PATH).toBe(resolve('/tmp/orca-launch-test-profile'))
+    expect(env).not.toHaveProperty('AGENT_LOFT_CLI_CWD')
+    expect(env).not.toHaveProperty('AGENT_LOFT_CLI_WSL_DISTRO')
+    expect(env?.AGENT_LOFT_USER_DATA_PATH).toBe(resolve('/tmp/orca-launch-test-profile'))
   })
 })

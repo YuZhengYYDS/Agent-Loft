@@ -30,7 +30,7 @@ export function readGitBaselineSources(repo, ref, sources) {
       cwd: repo,
       timeoutMs: GIT_TIMEOUT_MS,
       maxOutputBytes,
-      env: { ...process.env, ORCA_BACKGROUND_LAUNCH: '1' }
+      env: { ...process.env, AGENT_LOFT_BACKGROUND_LAUNCH: '1' }
     })
     if (result.code !== 0 || result.outputTruncated) {
       throw new Error(describeGitBaselineFailure(args, result, GIT_TIMEOUT_MS))

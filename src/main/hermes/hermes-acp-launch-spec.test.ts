@@ -124,9 +124,7 @@ describe('Hermes chat account home', () => {
   it('strips per-chat scratch variables from the spawned Hermes process environment', () => {
     const env = {
       HERMES_HOME: root,
-      ORCA_CHAT_SCRATCH_DIR: 'a',
       AGENT_LOFT_CHAT_SCRATCH_DIR: 'b',
-      ORCA_CHAT_VISUALS_DIR: 'old-a',
       AGENT_LOFT_CHAT_VISUALS_DIR: 'old-b'
     }
     const launch = { spec: HERMES_LAUNCH_SPEC, env, envToDelete: [] }

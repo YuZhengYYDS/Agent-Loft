@@ -15,13 +15,13 @@ describe.skipIf(process.platform !== 'win32')('Windows CLI batch launchers', () 
       const entry = join(targetDir, 'entry.cjs')
       await writeFile(
         entry,
-        `const exitCode = Number(process.env.ORCA_TEST_EXIT_CODE || '0')
+        `const exitCode = Number(process.env.AGENT_LOFT_TEST_EXIT_CODE || '0')
 process.stdout.write(JSON.stringify({
-  userData: process.env.ORCA_USER_DATA_PATH,
-  appExec: process.env.ORCA_APP_EXECUTABLE,
-  needsRoot: process.env.ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT,
-  stashedOpt: process.env.ORCA_NODE_OPTIONS ?? null,
-  stashedRepl: process.env.ORCA_NODE_REPL_EXTERNAL_MODULE ?? null,
+  userData: process.env.AGENT_LOFT_USER_DATA_PATH,
+  appExec: process.env.AGENT_LOFT_APP_EXECUTABLE,
+  needsRoot: process.env.AGENT_LOFT_APP_EXECUTABLE_NEEDS_APP_ROOT,
+  stashedOpt: process.env.AGENT_LOFT_NODE_OPTIONS ?? null,
+  stashedRepl: process.env.AGENT_LOFT_NODE_REPL_EXTERNAL_MODULE ?? null,
   liveOpt: process.env.NODE_OPTIONS ?? null,
   liveRepl: process.env.NODE_REPL_EXTERNAL_MODULE ?? null,
   argv: process.argv.slice(2)
@@ -48,8 +48,8 @@ process.exit(exitCode)
         NODE_OPTIONS: nodeOptions,
         NODE_REPL_EXTERNAL_MODULE: nodeRepl
       }
-      delete env.ORCA_APP_EXECUTABLE
-      delete env.ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT
+      delete env.AGENT_LOFT_APP_EXECUTABLE
+      delete env.AGENT_LOFT_APP_EXECUTABLE_NEEDS_APP_ROOT
 
       // Caller with DelayedExpansion enabled (/v:on) exercises DisableDelayedExpansion in both scripts.
       const vOnResult = spawnSync('cmd.exe', ['/d', '/v:on', '/c', forwarder, 'plain'], {
@@ -73,7 +73,7 @@ process.exit(exitCode)
       const exitResult = await runProcess({
         program: forwarder,
         args: ['arg!USER!', '100%'],
-        env: { ...env, ORCA_TEST_EXIT_CODE: '42' }
+        env: { ...env, AGENT_LOFT_TEST_EXIT_CODE: '42' }
       })
       expect(exitResult.code, exitResult.stderr).toBe(42)
       expect(JSON.parse(exitResult.stdout)).toMatchObject({

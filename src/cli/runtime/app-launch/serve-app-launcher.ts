@@ -6,7 +6,7 @@ import { isRunnableCommand } from '../../../shared/shell/command-resolution/cli-
 
 /** A remote server’s Node-based CLI cannot start a local app server. */
 export function canStartLoftServer(env: NodeJS.ProcessEnv): boolean {
-  const override = env.AGENT_LOFT_APP_EXECUTABLE ?? env.ORCA_APP_EXECUTABLE
+  const override = env.AGENT_LOFT_APP_EXECUTABLE
   return (
     (typeof override === 'string' && override.trim().length > 0) || env.ELECTRON_RUN_AS_NODE === '1'
   )

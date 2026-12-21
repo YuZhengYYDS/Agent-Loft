@@ -54,7 +54,7 @@ describe.skipIf(process.platform !== 'win32')('Windows batch hook delivery', () 
     const systemRoot = process.env.SystemRoot ?? 'C:\\Windows'
     const result = await runProcess({
       program: join(systemRoot, 'System32', 'cmd.exe'),
-      args: ['/d', '/v:off', '/c', '@"%ORCA_TEST_HOOK%"'],
+      args: ['/d', '/v:off', '/c', '@"%AGENT_LOFT_TEST_HOOK%"'],
       windowsVerbatimArguments: true,
       cwd: root,
       env: {
@@ -65,10 +65,10 @@ describe.skipIf(process.platform !== 'win32')('Windows batch hook delivery', () 
         CLAUDE_CONFIG_DIR: join(root, 'claude'),
         TEMP: root,
         TMP: root,
-        ORCA_TEST_HOOK: scriptPath,
-        ORCA_AGENT_HOOK_PORT: String(port),
-        ORCA_AGENT_HOOK_TOKEN: 'fixture-token',
-        ORCA_PANE_KEY: 'fixture-pane',
+        AGENT_LOFT_TEST_HOOK: scriptPath,
+        AGENT_LOFT_AGENT_HOOK_PORT: String(port),
+        AGENT_LOFT_AGENT_HOOK_TOKEN: 'fixture-token',
+        AGENT_LOFT_PANE_KEY: 'fixture-pane',
         ...overrides
       },
       input: payload,
@@ -79,8 +79,13 @@ describe.skipIf(process.platform !== 'win32')('Windows batch hook delivery', () 
   }
 
   it('recovers a scrubbed token from a literal percent path by port', async () => {
-    const appData = join(root, 'AppData %ORCA_TEST_PATH%')
-    const endpointDir = join(appData, 'orca-dev-wt', 'profile %ORCA_TEST_PATH%', 'agent-hooks')
+    const appData = join(root, 'AppData %AGENT_LOFT_TEST_PATH%')
+    const endpointDir = join(
+      appData,
+      'orca-dev-wt',
+      'profile %AGENT_LOFT_TEST_PATH%',
+      'agent-hooks'
+    )
     expect(
       writeEndpointFile(endpointDir, join(endpointDir, 'endpoint.cmd'), {
         port,
@@ -94,8 +99,8 @@ describe.skipIf(process.platform !== 'win32')('Windows batch hook delivery', () 
 
     await launch(script, {
       APPDATA: appData,
-      ORCA_TEST_PATH: 'different folder',
-      ORCA_AGENT_HOOK_TOKEN: ''
+      AGENT_LOFT_TEST_PATH: 'different folder',
+      AGENT_LOFT_AGENT_HOOK_TOKEN: ''
     })
 
     expect(requests).toHaveLength(1)
@@ -116,7 +121,7 @@ describe.skipIf(process.platform !== 'win32')('Windows batch hook delivery', () 
     const content = buildCommandCodeManagedScript()
 
     // Delete after the real scan selects a candidate, before its open, without a timing race.
-    const selected = '  set "ORCA_COMMAND_CODE_ENDPOINT_FILE=%%~fF"'
+    const selected = '  set "AGENT_LOFT_COMMAND_CODE_ENDPOINT_FILE=%%~fF"'
     expect(content).toContain(selected)
     writeFileSync(
       script,
@@ -124,15 +129,15 @@ describe.skipIf(process.platform !== 'win32')('Windows batch hook delivery', () 
         selected,
         [
           selected,
-          '  if "%%~fF"=="%ORCA_TEST_STALE_ENDPOINT%" del "%%~fF"',
-          '  if "%%~fF"=="%ORCA_TEST_STALE_ENDPOINT%" if exist "%%~fF" exit /b 42'
+          '  if "%%~fF"=="%AGENT_LOFT_TEST_STALE_ENDPOINT%" del "%%~fF"',
+          '  if "%%~fF"=="%AGENT_LOFT_TEST_STALE_ENDPOINT%" if exist "%%~fF" exit /b 42'
         ].join('\r\n')
       )
     )
     await launch(script, {
       APPDATA: appData,
-      ORCA_AGENT_HOOK_TOKEN: '',
-      ORCA_TEST_STALE_ENDPOINT: stalePath
+      AGENT_LOFT_AGENT_HOOK_TOKEN: '',
+      AGENT_LOFT_TEST_STALE_ENDPOINT: stalePath
     })
 
     expect(existsSync(stalePath)).toBe(false)
@@ -172,8 +177,8 @@ describe.skipIf(process.platform !== 'win32')('Windows batch hook delivery', () 
     expect(new JcodeHookService().install().managedHooksPresent).toBe(true)
     const worktreeId = 'C:\\folder! with !marks!'
     await launch(getJcodeManagedScriptPath(), {
-      ORCA_WORKTREE_ID: worktreeId,
-      ORCA_TAB_ID: 'fixture!tab',
+      AGENT_LOFT_WORKTREE_ID: worktreeId,
+      AGENT_LOFT_TAB_ID: 'fixture!tab',
       JCODE_HOOK_EVENT: 'post_tool',
       JCODE_HOOK_SESSION_ID: 'fixture-session',
       JCODE_HOOK_PAYLOAD: payload

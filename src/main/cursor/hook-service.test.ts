@@ -42,7 +42,7 @@ function buildLegacyPowerShellHook(scriptPath: string, response: string): string
   return wrapWindowsPowerShellEncodedCommand(
     `[Console]::InputEncoding = New-Object System.Text.UTF8Encoding; $OutputEncoding = [Console]::InputEncoding; ${buildWindowsHookPowerShellCommand(
       scriptPath,
-      { ORCA_CURSOR_HOOK_RESPONSE: response },
+      { AGENT_LOFT_CURSOR_HOOK_RESPONSE: response },
       { fallbackStdout: response }
     )}`
   )
@@ -148,9 +148,9 @@ describe('CursorHookService Windows upgrade, refresh, and cleanup', () => {
     expect(coreText).toContain('setlocal DisableDelayedExpansion\r\n')
     expect(wrapperText).toContain('setlocal DisableDelayedExpansion\r\n')
     expect(wrapperText).toContain(
-      '\r\n"%ORCA_CURSOR_HOOK_CORE%"\r\n:missing_core\r\necho {"continue":true}\r\n'
+      '\r\n"%AGENT_LOFT_CURSOR_HOOK_CORE%"\r\n:missing_core\r\necho {"continue":true}\r\n'
     )
-    expect(wrapperText).not.toContain('call "%ORCA_CURSOR_HOOK_CORE%"')
+    expect(wrapperText).not.toContain('call "%AGENT_LOFT_CURSOR_HOOK_CORE%"')
 
     // Deleting the prompt wrapper while the core remains must be repaired on refresh.
     unlinkSync(wrapperPath)

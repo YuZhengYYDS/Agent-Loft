@@ -10,10 +10,10 @@ import { LOFTD_SERVER_LAUNCH_ENV_KEYS } from '../../../shared/remote-runtime/ser
 import { isLocalCounterPtyId } from '../../../shared/terminal/pty/lifecycle/pty-session-id-format'
 
 const PANE_IDENTITY_ENV_KEYS = removalKeys([
-  'ORCA_PANE_KEY',
-  'ORCA_TAB_ID',
-  'ORCA_WORKTREE_ID',
-  'ORCA_AGENT_LAUNCH_TOKEN',
+  'AGENT_LOFT_PANE_KEY',
+  'AGENT_LOFT_TAB_ID',
+  'AGENT_LOFT_WORKTREE_ID',
+  'AGENT_LOFT_AGENT_LAUNCH_TOKEN',
   'JCODE_RUNTIME_DIR',
   // Per-viewer: an Orca started from a remote viewer's pane must not mark its own local panes.
   REMOTE_VIEWER_CLIPBOARD_ENV,
@@ -40,7 +40,7 @@ export function promoteAgentTeamsShimPath(
   env: Record<string, string>,
   requestedPath: string | undefined
 ): void {
-  if (!(env.AGENT_LOFT_AGENT_TEAMS_TEAM_ID ?? env.ORCA_AGENT_TEAMS_TEAM_ID) || !requestedPath) {
+  if (!env.AGENT_LOFT_AGENT_TEAMS_TEAM_ID || !requestedPath) {
     return
   }
   const normalizedRequestedPath =

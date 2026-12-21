@@ -71,7 +71,6 @@ export function applyClaudeEnvPatch(
     const value = patch[key]
     if (value) {
       setPatchedKey(key, value)
-      setPatchedKey(key.replace(/^ORCA_/, 'AGENT_LOFT_'), value)
     }
   }
   if (patch.CLAUDE_CONFIG_DIR) {

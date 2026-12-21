@@ -1,8 +1,7 @@
 // What a tool process several chats share gives one session's tools in place of a chat's own seal.
-import { singleCredentials } from '../../../../shared/loft-env'
 import {
   CALLER_IDENTITY_ENV,
-  ORCA_AGENT_SESSION_TOOL_TOKEN_ENV,
+  AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN_ENV,
   SHARED_TOOL_PROCESS_CLI_ENV,
   SHARED_TOOL_PROCESS_VISUALS_PROMPT_FIELD
 } from '../../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
@@ -12,7 +11,7 @@ import { NATIVE_CHAT_SCRATCH_DIR_ENV } from '../../../native-chat/conversation-f
 export const SHARED_TOOL_PROCESS_SESSION_ENV_NAMES: readonly string[] = [
   ...SHARED_TOOL_PROCESS_CLI_ENV,
   ...CALLER_IDENTITY_ENV,
-  ORCA_AGENT_SESSION_TOOL_TOKEN_ENV,
+  AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN_ENV,
   NATIVE_CHAT_SCRATCH_DIR_ENV,
   'AGENT_LOFT_CHAT_SCRATCH_DIR'
 ]
@@ -56,18 +55,7 @@ export function sharedToolProcessSessionEnv(
   token: string,
   visualsPrompt?: string
 ): { caller: Record<string, string>; tools: Record<string, string | null> } {
-  const selected = { ...sealed }
-  singleCredentials(selected)
-  for (const key of [
-    ...CALLER_IDENTITY_ENV,
-    ...SHARED_TOOL_PROCESS_CLI_ENV,
-    NATIVE_CHAT_SCRATCH_DIR_ENV
-  ]) {
-    if (!key.startsWith('ORCA_') || /TOKEN|PAIRING/.test(key)) continue
-    const primary = key.replace(/^ORCA_/, 'AGENT_LOFT_')
-    const value = selected[primary] ?? selected[key]
-    if (value !== undefined) selected[primary] = selected[key] = value
-  }
+  const selected = sealed
   const caller = Object.fromEntries(
     CALLER_IDENTITY_ENV.flatMap((key) =>
       selected[key] === undefined ? [] : [[key, selected[key]]]
@@ -78,9 +66,8 @@ export function sharedToolProcessSessionEnv(
     tools: {
       ...Object.fromEntries(SHARED_TOOL_PROCESS_CLI_ENV.map((key) => [key, selected[key] ?? null])),
       ...Object.fromEntries(CALLER_IDENTITY_ENV.map((key) => [key, null])),
-      [ORCA_AGENT_SESSION_TOOL_TOKEN_ENV]: token,
+      [AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN_ENV]: token,
       AGENT_LOFT_CHAT_SCRATCH_DIR: selected[NATIVE_CHAT_SCRATCH_DIR_ENV] ?? null,
-      [NATIVE_CHAT_SCRATCH_DIR_ENV]: selected[NATIVE_CHAT_SCRATCH_DIR_ENV] ?? null,
       ...(visualsPrompt ? { [SHARED_TOOL_PROCESS_VISUALS_PROMPT_FIELD]: visualsPrompt } : {})
     }
   }

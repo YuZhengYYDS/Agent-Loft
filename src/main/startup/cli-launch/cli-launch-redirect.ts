@@ -31,7 +31,7 @@ const DESKTOP_VALUE_FLAGS = new Set(['--disable-features'])
 const CLI_LAUNCH_VALUE_FLAG_NAMES = [...VALUE_TAKING_FLAGS].map((flag) => flag.slice(2))
 
 // Fence recursion if a wrapper drops ELECTRON_RUN_AS_NODE again.
-const REDIRECT_ATTEMPT_ENV = 'ORCA_CLI_LAUNCH_REDIRECTED'
+const REDIRECT_ATTEMPT_ENV = 'AGENT_LOFT_CLI_LAUNCH_REDIRECTED'
 
 export function maybeRedirectCliLaunch(
   options: CliLaunchRedirectOptions = {}
@@ -73,7 +73,7 @@ export function maybeRedirectCliLaunch(
     })
     return { redirected: false }
   }
-  if ((env.AGENT_LOFT_CLI_LAUNCH_REDIRECTED ?? env[REDIRECT_ATTEMPT_ENV]) === '1') {
+  if (env[REDIRECT_ATTEMPT_ENV] === '1') {
     process.stderr.write('Unable to start the Agent Loft CLI through Electron node mode.\n')
     return { redirected: true, status: 1 }
   }
@@ -113,7 +113,7 @@ export function getDirectServeLaunch(
   if (commandIndex === -1 || args[commandIndex] !== 'serve') {
     return null
   }
-  // The CLI reads profile identity from ORCA_USER_DATA_PATH, not --user-data-dir.
+  // The CLI reads profile identity from AGENT_LOFT_USER_DATA_PATH, not --user-data-dir.
   let userDataPath: string | null = null
   const leading: string[] = []
   for (let index = 0; index < commandIndex; index += 1) {
@@ -147,7 +147,7 @@ function execDirectServe(
   delete childEnv.AGENT_LOFT_CLI_LAUNCH_REDIRECTED
   delete childEnv[REDIRECT_ATTEMPT_ENV]
   if (serve.userDataPath) {
-    childEnv.AGENT_LOFT_USER_DATA_PATH = childEnv.ORCA_USER_DATA_PATH = serve.userDataPath
+    childEnv.AGENT_LOFT_USER_DATA_PATH = serve.userDataPath
   }
   if (serve.noSandbox) {
     childEnv.AGENT_LOFT_ELECTRON_NO_SANDBOX = childEnv[ELECTRON_NO_SANDBOX_REQUEST_ENV] = '1'
@@ -325,9 +325,8 @@ function getPathApi(platform: NodeJS.Platform): typeof win32 | typeof posix {
 function buildElectronRunAsNodeEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const childEnv = { ...env }
   // Preserve user Node options while hiding them from Electron bootstrap.
-  childEnv.AGENT_LOFT_NODE_OPTIONS = childEnv.ORCA_NODE_OPTIONS = env.NODE_OPTIONS ?? ''
-  childEnv.AGENT_LOFT_NODE_REPL_EXTERNAL_MODULE = childEnv.ORCA_NODE_REPL_EXTERNAL_MODULE =
-    env.NODE_REPL_EXTERNAL_MODULE ?? ''
+  childEnv.AGENT_LOFT_NODE_OPTIONS = env.NODE_OPTIONS ?? ''
+  childEnv.AGENT_LOFT_NODE_REPL_EXTERNAL_MODULE = env.NODE_REPL_EXTERNAL_MODULE ?? ''
   childEnv.ELECTRON_RUN_AS_NODE = '1'
   childEnv.AGENT_LOFT_CLI_LAUNCH_REDIRECTED = childEnv[REDIRECT_ATTEMPT_ENV] = '1'
   delete childEnv.NODE_OPTIONS

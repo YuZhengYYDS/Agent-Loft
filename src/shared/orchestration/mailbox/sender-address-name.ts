@@ -1,13 +1,13 @@
 import { agentMessageSenderName } from '../../agent-session/journal/agent-session-message-source'
 import { parseLoftSessionAddress } from '../../agent-session/identity/loft-session-address'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../agent-session/identity/loft-session-address-prefix'
+import { LOFT_SESSION_ADDRESS_PREFIX } from '../../agent-session/identity/loft-session-address-prefix'
 import { isTerminalHandle } from '../../terminal/terminal-handle-prefix'
 import { LEGACY_SESSION_ADDRESS } from '../../legacy/orca-persisted-names'
 
 const SHOWN_SESSION_ID_LENGTH = 8
 // legacy-read: data written by Agent Loft <=1.6.5
 const LOFT_ADDRESS = new RegExp(
-  `^(dispatch:|run:|${LEGACY_SESSION_ADDRESS}|${ORCA_SESSION_ADDRESS_PREFIX})`
+  `^(dispatch:|run:|${LEGACY_SESSION_ADDRESS}|${LOFT_SESSION_ADDRESS_PREFIX})`
 )
 /** What a send with no `--from` is recorded as; it names no one. */
 const UNNAMED_SENDER = 'unknown'

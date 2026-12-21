@@ -7,8 +7,8 @@ const USER_NAMESPACE_PROBE_TIMEOUT_MS = 2_000
 
 export function needsElectronNoSandbox(executable: string): boolean {
   return (
-    (process.env.AGENT_LOFT_ELECTRON_NO_SANDBOX ?? process.env[ELECTRON_NO_SANDBOX_REQUEST_ENV]) ===
-      '1' || shouldDisableExtractedAppImageSandbox(executable)
+    process.env[ELECTRON_NO_SANDBOX_REQUEST_ENV] === '1' ||
+    shouldDisableExtractedAppImageSandbox(executable)
   )
 }
 

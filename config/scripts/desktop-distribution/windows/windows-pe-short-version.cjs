@@ -29,7 +29,7 @@ function resolveWindowsSigningProvider(rawValue) {
   }
   if (!WINDOWS_SIGNING_PROVIDERS.has(normalized)) {
     throw new Error(
-      `Invalid ORCA_WINDOWS_SIGNING_PROVIDER "${rawValue}"; expected signpath, azure, or unsigned`
+      `Invalid AGENT_LOFT_WINDOWS_SIGNING_PROVIDER "${rawValue}"; expected signpath, azure, or unsigned`
     )
   }
   return normalized
@@ -65,9 +65,9 @@ function isWindowsElectronBuilderTarget({
   const hasExplicitWinTarget = argv.some((arg) => ['--win', '-w', '--windows'].includes(arg))
   return (
     hasExplicitWinTarget ||
-    env.ORCA_WIN_HOURLY === '1' ||
-    env.ORCA_WIN_ADHOC === '1' ||
-    env.ORCA_WINDOWS_ARM64_BUILD === '1' ||
+    env.AGENT_LOFT_WIN_HOURLY === '1' ||
+    env.AGENT_LOFT_WIN_ADHOC === '1' ||
+    env.AGENT_LOFT_WINDOWS_ARM64_BUILD === '1' ||
     platform === 'win32'
   )
 }

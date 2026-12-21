@@ -199,6 +199,6 @@ export function authorizeDispatchBriefAccess(args: {
     )
   }
 
-  // Shells that stripped ORCA_* env vars (e.g. cmd.exe with core env inherit) have no caller identity.
+  // Shells that stripped AGENT_LOFT_* env vars (e.g. cmd.exe with core env inherit) have no caller identity.
   return { stampFetched: true }
 }

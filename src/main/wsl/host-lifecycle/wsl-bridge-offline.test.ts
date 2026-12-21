@@ -188,14 +188,14 @@ describe('the offline end state for leftover bridge projects', () => {
   })
 
   it('reads the QA override on prerelease builds only', () => {
-    const env = { ORCA_QA_WSL_BRIDGE_OFFLINE: 'on' }
+    const env = { AGENT_LOFT_QA_WSL_BRIDGE_OFFLINE: 'on' }
     expect(wslBridgeOfflineQaOverride(env, '1.4.400-rc.1')).toBe(true)
-    expect(wslBridgeOfflineQaOverride({ ORCA_QA_WSL_BRIDGE_OFFLINE: 'off' }, '1.4.400-rc.1')).toBe(
-      false
-    )
+    expect(
+      wslBridgeOfflineQaOverride({ AGENT_LOFT_QA_WSL_BRIDGE_OFFLINE: 'off' }, '1.4.400-rc.1')
+    ).toBe(false)
     expect(wslBridgeOfflineQaOverride(env, '1.4.400')).toBeNull()
-    expect(wslBridgeOfflineQaOverride({ ORCA_QA_WSL_BRIDGE_OFFLINE: 'yes' }, '1.4.400-rc.1')).toBe(
-      null
-    )
+    expect(
+      wslBridgeOfflineQaOverride({ AGENT_LOFT_QA_WSL_BRIDGE_OFFLINE: 'yes' }, '1.4.400-rc.1')
+    ).toBe(null)
   })
 })

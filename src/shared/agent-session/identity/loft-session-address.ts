@@ -1,8 +1,8 @@
 import { isAgentSessionId } from './agent-session-id'
 import { isTerminalHandle } from '../../terminal/terminal-handle-prefix'
-import { ORCA_SESSION_ADDRESS_PREFIX, hasSessionAddressPrefix } from './loft-session-address-prefix'
+import { LOFT_SESSION_ADDRESS_PREFIX, hasSessionAddressPrefix } from './loft-session-address-prefix'
 
-/** Orca-minted structured session identity (record id/ORCA_AGENT_SESSION_ID), never provider identity. Orchestration stores bare lineage-root ids after /clear,
+/** Orca-minted structured session identity (record id/AGENT_LOFT_AGENT_SESSION_ID), never provider identity. Orchestration stores bare lineage-root ids after /clear,
  * not live replacement ids; derive mail spelling agent_loft_session_id:<id> alongside run:/dispatch: addresses.
  * Resolve execution location from records. PTYs have no id today; never use pane keys because later agents inherit panes. */
 
@@ -29,7 +29,7 @@ export function createLoftSessionId(randomUuid: () => string): LoftSessionId {
 }
 
 export function formatLoftSessionAddress(loftSessionId: LoftSessionId): LoftSessionAddress {
-  const address = `${ORCA_SESSION_ADDRESS_PREFIX}${loftSessionId}`
+  const address = `${LOFT_SESSION_ADDRESS_PREFIX}${loftSessionId}`
   // Always true for a checked id; the check brands the address without a type assertion.
   if (!isLoftSessionAddress(address)) {
     throw new Error(`Not an Agent Loft session id: ${loftSessionId}`)

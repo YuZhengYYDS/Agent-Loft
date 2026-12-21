@@ -208,7 +208,7 @@ await stageParcelWatcher(BUILD_TARGET)
 stageLoftdWindowsProcessTree(ROOT, OUT_DIR, BUILD_TARGET)
 stageLoftdWindowsCliLauncher(ROOT, OUT_DIR, BUILD_TARGET)
 stageLoftdWindowsSecurity(ROOT, OUT_DIR, BUILD_TARGET, undefined, undefined, {
-  enabled: process.env.ORCA_REUSE_PREPARED_WINDOWS_SECURITY === 'true',
+  enabled: process.env.AGENT_LOFT_REUSE_PREPARED_WINDOWS_SECURITY === 'true',
   runtimePath: nodeRuntimePath
 })
 stageLoftdWindowsRegistry(ROOT, OUT_DIR, BUILD_TARGET)
@@ -391,7 +391,7 @@ if (graphErrors.length > 0) {
     {
       encoding: 'utf8',
       timeout: 60_000,
-      env: { ...process.env, ORCA_DAEMON_ENTRY_LOAD_CHECK: '1' }
+      env: { ...process.env, AGENT_LOFT_DAEMON_ENTRY_LOAD_CHECK: '1' }
     }
   )
   const daemonSmokeOutput = `${daemonSmoke.stdout ?? ''}${daemonSmoke.stderr ?? ''}`

@@ -82,7 +82,7 @@ describe('1.7.x files in agent folders', () => {
     mkdirSync(plugins)
     writeFileSync(
       join(plugins, LEGACY_OPENCODE_STATUS_PLUGIN_FILE),
-      'process.env.ORCA_AGENT_HOOK_PORT'
+      'process.env.AGENT_LOFT_AGENT_HOOK_PORT'
     )
     removeLegacyOpenCodeStatusPlugin(ours, LOFT_AGENT_CONFIG_NAMES.opencodeStatusPlugin, 'overlay')
     expect(listing(plugins)).toEqual([])

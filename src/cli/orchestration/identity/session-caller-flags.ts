@@ -7,7 +7,7 @@ import {
   readInjectedAgentSessionId
 } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import {
-  ORCA_SESSION_ADDRESS_PREFIX,
+  LOFT_SESSION_ADDRESS_PREFIX,
   hasSessionAddressPrefix
 } from '../../../shared/agent-session/identity/loft-session-address-prefix'
 import { isBackgroundWakeSender } from '../../../shared/orchestration/mailbox/background-wake-sender'
@@ -62,7 +62,7 @@ function namesInjectedSession(value: string, sessionId: string, env: NodeJS.Proc
     value === sessionId ||
     // legacy-read: data written by Agent Loft <=1.6.5
     value === `${LEGACY_SESSION_ADDRESS}${sessionId}` ||
-    value === `${ORCA_SESSION_ADDRESS_PREFIX}${sessionId}` ||
+    value === `${LOFT_SESSION_ADDRESS_PREFIX}${sessionId}` ||
     value === injectedSessionAddress(env)
   )
 }

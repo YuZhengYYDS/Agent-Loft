@@ -63,8 +63,8 @@ try {
     'build',
     '--platform',
     platform,
-    ...(process.env.ORCA_SHUTDOWN_FIXTURE_CACHE_IMAGE
-      ? ['--cache-from', process.env.ORCA_SHUTDOWN_FIXTURE_CACHE_IMAGE]
+    ...(process.env.AGENT_LOFT_SHUTDOWN_FIXTURE_CACHE_IMAGE
+      ? ['--cache-from', process.env.AGENT_LOFT_SHUTDOWN_FIXTURE_CACHE_IMAGE]
       : []),
     '-f',
     shutdownDockerfile,
@@ -144,11 +144,11 @@ try {
         '--name',
         `orca-headless-serve-shutdown-${entrypoint}-${signal.toLowerCase()}-${suffix}`,
         '-e',
-        `ORCA_SIGNAL_TARGET=${signalTarget}`,
+        `AGENT_LOFT_SIGNAL_TARGET=${signalTarget}`,
         '-e',
-        `ORCA_TEST_ENTRYPOINT=${entrypoint}`,
+        `AGENT_LOFT_TEST_ENTRYPOINT=${entrypoint}`,
         '-e',
-        `ORCA_INT_DELIVERY=${intDelivery}`,
+        `AGENT_LOFT_INT_DELIVERY=${intDelivery}`,
         '-v',
         `${appImage}:/input/orca.AppImage:ro`,
         '-v',
@@ -216,7 +216,7 @@ function runDesktopStartupOracle({ image, appImage, platform }) {
     '--entrypoint',
     '/usr/local/bin/run-appimage-desktop-startup-case',
     '-e',
-    'ORCA_STARTUP_DIAGNOSTICS=1',
+    'AGENT_LOFT_STARTUP_DIAGNOSTICS=1',
     '-v',
     `${appImage}:/input/orca.AppImage:ro`
   ]
@@ -242,7 +242,7 @@ function runDesktopStartupOracle({ image, appImage, platform }) {
     console.log(
       'FUSE mount unavailable (permission denied); trying original AppImage --appimage-extract-and-run in a fresh container.'
     )
-    result = launch(['-e', 'ORCA_STARTUP_APPIMAGE_EXTRACT_AND_RUN=1'])
+    result = launch(['-e', 'AGENT_LOFT_STARTUP_APPIMAGE_EXTRACT_AND_RUN=1'])
     process.stdout.write(result.stdout)
     process.stderr.write(result.stderr)
   }

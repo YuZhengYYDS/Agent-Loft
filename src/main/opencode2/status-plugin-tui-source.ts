@@ -1,3 +1,4 @@
+import { jsEnvRead } from '../../shared/loft-env'
 import { getTuiStatusDeliverySource } from '../opencode/status-hooks/plugin-source/status-plugin-delivery-source'
 
 // Report from each TUI’s own PTY and current session data so ownership and reconnects self-correct.
@@ -31,9 +32,9 @@ function paneStatusMemory(ctx) {
 async function setupOpenCode2Tui(ctx) {
   const noop = async () => {};
   // Outside an Orca pane, post has no pane identity to report.
-  if (!(process.env.AGENT_LOFT_PANE_KEY || process.env.ORCA_PANE_KEY)) return noop;
-  const opencodeAgent = process.env.AGENT_LOFT_OPENCODE_AGENT || process.env.ORCA_OPENCODE_AGENT;
-  if (opencodeAgent && opencodeAgent !== ORCA_STATUS_AGENT) return noop;
+  if (!${jsEnvRead('AGENT_LOFT_PANE_KEY')}) return noop;
+  const opencodeAgent = process.env.AGENT_LOFT_OPENCODE_AGENT;
+  if (opencodeAgent && opencodeAgent !== LOFT_STATUS_AGENT) return noop;
   if (/^1\./.test(String(ctx.app?.version || "")) && !ctx.legacyOpenCodeTui) return noop;
   const data = ctx.data.session;
   if (typeof data?.status !== "function" || typeof data.root !== "function") return noop;

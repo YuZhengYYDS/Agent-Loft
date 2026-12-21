@@ -8,7 +8,7 @@ import { readPowerShellProfileEnvValues } from '../../../pty/shell-startup/power
 
 export function hasCustomCodexHomeOverride(env: NodeJS.ProcessEnv = process.env): boolean {
   const codexHome = env.CODEX_HOME?.trim()
-  const loftCodexHome = (env.AGENT_LOFT_CODEX_HOME ?? env.ORCA_CODEX_HOME)?.trim()
+  const loftCodexHome = env.AGENT_LOFT_CODEX_HOME?.trim()
   const normalizedCodexHome = codexHome ? normalizePathForComparison(codexHome) : undefined
   const normalizedLoftCodexHome = loftCodexHome
     ? normalizePathForComparison(loftCodexHome)
@@ -25,7 +25,7 @@ export function hasCustomCodexHomeOverrideForLaunch(launchEnv?: NodeJS.ProcessEn
   if (
     hasCustomCodexHomeOverride({
       CODEX_HOME: getLaunchEnvValue(launchEnv, 'CODEX_HOME'),
-      ORCA_CODEX_HOME: getLaunchEnvValue(launchEnv, 'ORCA_CODEX_HOME')
+      AGENT_LOFT_CODEX_HOME: getLaunchEnvValue(launchEnv, 'AGENT_LOFT_CODEX_HOME')
     })
   ) {
     return true
@@ -57,7 +57,7 @@ export function hasCustomCodexHomeOverrideForLaunch(launchEnv?: NodeJS.ProcessEn
 
 type LaunchEnvKey =
   | 'CODEX_HOME'
-  | 'ORCA_CODEX_HOME'
+  | 'AGENT_LOFT_CODEX_HOME'
   | 'HOME'
   | 'USERPROFILE'
   | 'SHELL'
@@ -67,7 +67,7 @@ function getLaunchEnvValue(
   launchEnv: NodeJS.ProcessEnv | undefined,
   key: LaunchEnvKey
 ): string | undefined {
-  if (key === 'ORCA_CODEX_HOME') {
+  if (key === 'AGENT_LOFT_CODEX_HOME') {
     if (
       launchEnv &&
       (Object.hasOwn(launchEnv, 'AGENT_LOFT_CODEX_HOME') || Object.hasOwn(launchEnv, key))

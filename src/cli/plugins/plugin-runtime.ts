@@ -87,7 +87,7 @@ export async function callPlugins<T>(
 
 /** Development folders are paths on the Orca host, which may not be this machine. */
 export function resolveHostPluginPath(ctx: HandlerContext, value: string): string {
-  if (process.env.AGENT_LOFT_CLI_CWD ?? process.env.ORCA_CLI_CWD) {
+  if (process.env.AGENT_LOFT_CLI_CWD) {
     throw new RuntimeClientError(
       'invalid_environment',
       'This shell forwards agent-loft to an Agent Loft host on another machine, which cannot read this folder. Run the command on the machine that runs Agent Loft, or pass --environment for an Agent Loft server that has the folder.'

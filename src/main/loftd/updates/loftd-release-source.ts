@@ -7,7 +7,8 @@ import { readFetchResponseBytesWithinLimit } from '../../../shared/network/fetch
 import { MAIN_RELEASE_REPO, normalizeTagToVersion } from '../../../shared/updater/release-channel'
 import { LEGACY_SERVER_CHECKSUMS_FILE } from '../../../shared/legacy/orca-persisted-names'
 
-export const LOFTD_UPDATE_RELEASE_BASE_URL_TEST_ENV = 'ORCA_TEST_ORCAD_UPDATE_RELEASE_BASE_URL'
+export const LOFTD_UPDATE_RELEASE_BASE_URL_TEST_ENV =
+  'AGENT_LOFT_TEST_LOFTD_UPDATE_RELEASE_BASE_URL'
 
 const DEFAULT_RELEASES_BASE_URL = `https://github.com/${MAIN_RELEASE_REPO}/releases`
 const CHECKSUMS_FILENAME = LEGACY_SERVER_CHECKSUMS_FILE
@@ -69,9 +70,7 @@ export function loftdLinuxServerAssetName(arch: LinuxServerArch): string {
 }
 
 function hasIsolatedProfile(): boolean {
-  return Boolean(
-    (process.env.AGENT_LOFT_E2E_USER_DATA_DIR ?? process.env.ORCA_E2E_USER_DATA_DIR)?.trim()
-  )
+  return Boolean(process.env.AGENT_LOFT_E2E_USER_DATA_DIR?.trim())
 }
 
 function assertVerifiedReleaseUrl(url: URL, fixtureOrigin?: string): void {

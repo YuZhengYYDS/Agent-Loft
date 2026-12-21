@@ -1,5 +1,5 @@
 // Login profiles can rebuild PATH; re-add Orca's CLI first and Orca's own agent copies last.
-export const ORCA_CLI_POSIX_PATH_RESTORE = `if [ -n "\${AGENT_LOFT_CLI_BIN_DIR:-}" ]; then
+export const LOFT_CLI_POSIX_PATH_RESTORE = `if [ -n "\${AGENT_LOFT_CLI_BIN_DIR:-}" ]; then
   case "\${PATH:-}" in
     "$AGENT_LOFT_CLI_BIN_DIR"|"$AGENT_LOFT_CLI_BIN_DIR":*) ;;
     *) export PATH="$AGENT_LOFT_CLI_BIN_DIR\${PATH:+:$PATH}" ;;
@@ -12,7 +12,7 @@ if [ -n "\${AGENT_LOFT_MANAGED_AGENT_PATH:-}" ]; then
   esac
 fi`
 
-// Fish equivalent of ORCA_CLI_POSIX_PATH_RESTORE; never uses bare fish_add_path (which mutates universal $fish_user_paths).
+// Fish equivalent of LOFT_CLI_POSIX_PATH_RESTORE; never uses bare fish_add_path (which mutates universal $fish_user_paths).
 export const LOFT_CLI_FISH_PATH_RESTORE = `if set -q AGENT_LOFT_CLI_BIN_DIR; and test -n "$AGENT_LOFT_CLI_BIN_DIR"
   if not set -q PATH[1]; or test "x$PATH[1]" != "x$AGENT_LOFT_CLI_BIN_DIR"
     set -l _orca_path_rest

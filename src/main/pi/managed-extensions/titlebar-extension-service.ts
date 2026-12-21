@@ -161,7 +161,7 @@ export class PiTitlebarExtensionService {
 
   buildFreshOmpEnv(): Record<string, string> {
     return {
-      ORCA_OMP_FRESH_CONFIG: materializeOmpFreshConfig(
+      AGENT_LOFT_OMP_FRESH_CONFIG: materializeOmpFreshConfig(
         join(getAppEnvironment().getPath('userData'), OMP_MANAGED_STATUS_EXTENSION_DIR)
       )
     }
@@ -193,8 +193,7 @@ export class PiTitlebarExtensionService {
         return statusExtensionPath
           ? {
               ...freshConfigEnv,
-              AGENT_LOFT_OMP_STATUS_EXTENSION: statusExtensionPath,
-              ORCA_OMP_STATUS_EXTENSION: statusExtensionPath
+              AGENT_LOFT_OMP_STATUS_EXTENSION: statusExtensionPath
             }
           : freshConfigEnv
       }
@@ -208,16 +207,14 @@ export class PiTitlebarExtensionService {
     const installed = this.installManagedExtensions(sourceAgentDir, kind)
     const env: Record<string, string> = { ...freshConfigEnv }
     if (kind === 'omp') {
-      env.AGENT_LOFT_OMP_SOURCE_AGENT_DIR = env.ORCA_OMP_SOURCE_AGENT_DIR = installed.sourceAgentDir
+      env.AGENT_LOFT_OMP_SOURCE_AGENT_DIR = installed.sourceAgentDir
       if (installed.statusExtensionPath) {
-        env.AGENT_LOFT_OMP_STATUS_EXTENSION = env.ORCA_OMP_STATUS_EXTENSION =
-          installed.statusExtensionPath
+        env.AGENT_LOFT_OMP_STATUS_EXTENSION = installed.statusExtensionPath
       }
     } else if (kind === 'prime-agent') {
-      env.AGENT_LOFT_PRIME_AGENT_SOURCE_AGENT_DIR = env.ORCA_PRIME_AGENT_SOURCE_AGENT_DIR =
-        installed.sourceAgentDir
+      env.AGENT_LOFT_PRIME_AGENT_SOURCE_AGENT_DIR = installed.sourceAgentDir
     } else {
-      env.AGENT_LOFT_PI_SOURCE_AGENT_DIR = env.ORCA_PI_SOURCE_AGENT_DIR = installed.sourceAgentDir
+      env.AGENT_LOFT_PI_SOURCE_AGENT_DIR = installed.sourceAgentDir
     }
     return env
   }

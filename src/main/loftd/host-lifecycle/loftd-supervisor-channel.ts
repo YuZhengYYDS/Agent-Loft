@@ -97,9 +97,9 @@ export function takeLoftdSupervisorChannel(host: SupervisedProcess = process): {
   armed: () => Promise<void>
 } {
   owned =
-    (host.env.AGENT_LOFT_SERVE_SUPERVISOR_IPC ?? host.env[LOFT_SERVE_SUPERVISOR_IPC_ENV]) ===
-      LOFTD_SUPERVISOR_IPC_VERSION && typeof host.send === 'function'
-  const txn = host.env.AGENT_LOFT_SERVE_CANDIDATE_TXN ?? host.env[LOFT_SERVE_CANDIDATE_TXN_ENV]
+    host.env[LOFT_SERVE_SUPERVISOR_IPC_ENV] === LOFTD_SUPERVISOR_IPC_VERSION &&
+    typeof host.send === 'function'
+  const txn = host.env[LOFT_SERVE_CANDIDATE_TXN_ENV]
   delete host.env.AGENT_LOFT_SERVE_SUPERVISOR_IPC
   delete host.env[LOFT_SERVE_SUPERVISOR_IPC_ENV]
   delete host.env.AGENT_LOFT_SERVE_CANDIDATE_TXN

@@ -25,12 +25,12 @@ import { scanCodexUsageFiles } from './scanner'
 
 let fakeHomeDir: string
 let userDataDir: string
-const previousUserDataPath = process.env.ORCA_USER_DATA_PATH
+const previousUserDataPath = process.env.AGENT_LOFT_USER_DATA_PATH
 
 beforeEach(() => {
   fakeHomeDir = mkdtempSync(join(tmpdir(), 'orca-codex-archive-home-'))
   userDataDir = mkdtempSync(join(tmpdir(), 'orca-codex-archive-user-data-'))
-  process.env.ORCA_USER_DATA_PATH = userDataDir
+  process.env.AGENT_LOFT_USER_DATA_PATH = userDataDir
   homedirMock.mockReturnValue(fakeHomeDir)
 })
 
@@ -38,9 +38,9 @@ afterEach(() => {
   rmSync(fakeHomeDir, { recursive: true, force: true })
   rmSync(userDataDir, { recursive: true, force: true })
   if (previousUserDataPath === undefined) {
-    delete process.env.ORCA_USER_DATA_PATH
+    delete process.env.AGENT_LOFT_USER_DATA_PATH
   } else {
-    process.env.ORCA_USER_DATA_PATH = previousUserDataPath
+    process.env.AGENT_LOFT_USER_DATA_PATH = previousUserDataPath
   }
 })
 

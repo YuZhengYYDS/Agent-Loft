@@ -276,7 +276,7 @@ export function computeSessionTabsFreshnessToken(
   return token
 }
 
-/** Verify a cached session-tabs base frame against a full recompute under `ORCA_LAYOUT_CACHE_ORACLE=1`. */
+/** Verify a cached session-tabs base frame against a full recompute under `AGENT_LOFT_LAYOUT_CACHE_ORACLE=1`. */
 export function verifySessionTabsFrameCacheOracle(args: {
   worktreeId: string
   totalWorktrees: number

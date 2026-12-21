@@ -50,7 +50,7 @@ describe('older-runtime Run hint quoting', () => {
   it.skipIf(process.platform === 'win32')(
     'quotes executable paths with spaces and special run IDs so pasted hints execute intact in sh',
     async () => {
-      vi.stubEnv('ORCA_CLI_COMMAND', spacedStub)
+      vi.stubEnv('AGENT_LOFT_CLI_COMMAND', spacedStub)
 
       const runUseCommand = extractBacktickCommand(olderRuntimeUnboundRunNext('run_1'))
       const runUseResult = spawnSync('/bin/sh', ['-c', runUseCommand], { encoding: 'utf8' })
@@ -113,8 +113,8 @@ describe('older-runtime Run hint quoting', () => {
     'quotes executable paths with spaces for Windows shells in older-runtime hints',
     async () => {
       const windowsExe = 'C:\\Program Files\\Orca\\orca.exe'
-      vi.stubEnv('ORCA_CLI_COMMAND', windowsExe)
-      vi.stubEnv('ORCA_TERMINAL_WINDOWS_SHELL', 'powershell.exe')
+      vi.stubEnv('AGENT_LOFT_CLI_COMMAND', windowsExe)
+      vi.stubEnv('AGENT_LOFT_TERMINAL_WINDOWS_SHELL', 'powershell.exe')
 
       expect(extractBacktickCommand(olderRuntimeUnboundRunNext('run_1'))).toBe(
         "& 'C:\\Program Files\\Orca\\orca.exe' orchestration run-use --id run_1 --json"
@@ -136,7 +136,7 @@ describe('older-runtime Run hint quoting', () => {
         '& \'C:\\Program Files\\Orca\\orca.exe\' orchestration run-create --objective "<goal>" --json'
       )
 
-      vi.stubEnv('ORCA_TERMINAL_WINDOWS_SHELL', 'cmd.exe')
+      vi.stubEnv('AGENT_LOFT_TERMINAL_WINDOWS_SHELL', 'cmd.exe')
       expect(extractBacktickCommand(olderRuntimeUnboundRunNext('run_1'))).toBe(
         '"C:\\Program Files\\Orca\\orca.exe" orchestration run-use --id run_1 --json'
       )

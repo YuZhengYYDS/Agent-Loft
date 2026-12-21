@@ -284,7 +284,7 @@ it('counts surviving teammate terminals after a host restart without changing th
   expect(replyAfter.totalMemory - replyBefore.totalMemory).toBe(300 * MB)
 
   // Switching team sharing off omits teammate rows from snapshots while keeping totals intact.
-  delete process.env.ORCA_TEST_TEAM_SHARING
+  delete process.env.AGENT_LOFT_TEST_TEAM_SHARING
   const offSnapshot = await collectMemorySnapshot(r.profile)
   expect(offSnapshot.teammates).toBeUndefined()
   expect(toPairedMemoryReply(offSnapshot).teammates).toBeUndefined()

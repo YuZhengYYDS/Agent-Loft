@@ -81,7 +81,7 @@ describe('loading the Windows registry binding', () => {
   })
 
   it('fails closed in an orcad slot missing its binding, never searching parent node_modules', async () => {
-    vi.stubEnv('ORCA_ORCAD_SLOT_BUNDLE', '1')
+    vi.stubEnv('AGENT_LOFT_LOFTD_SLOT_BUNDLE', '1')
     requireAnswers(() => {
       throw codeError('MODULE_NOT_FOUND')
     })

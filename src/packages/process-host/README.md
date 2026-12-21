@@ -13,7 +13,7 @@ From the repository root:
 ```sh
 pnpm build:packages
 pnpm --filter @agent-loft/process-host typecheck
-ORCA_BACKGROUND_LAUNCH=1 pnpm --filter @agent-loft/process-host test
+AGENT_LOFT_BACKGROUND_LAUNCH=1 pnpm --filter @agent-loft/process-host test
 ```
 
 Which copy a caller loads:

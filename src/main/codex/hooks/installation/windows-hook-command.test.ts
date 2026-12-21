@@ -8,6 +8,7 @@ import { removeTree } from '../../../../shared/file-write/windows-transient-lock
 import { CODEX_EVENTS } from '../definitions/codex-hook-definition'
 import { buildCodexHookCommand as getManagedCommand } from '../definitions/codex-hook-command-form'
 import { getManagedScript } from '../definitions/codex-hook-script'
+import { LEGACY_ENV_PREFIX } from '../../../../shared/legacy/orca-persisted-names'
 
 vi.mock('electron', () => ({ app: { getPath: () => process.cwd() } }))
 afterEach(() => {
@@ -36,7 +37,7 @@ describe.skipIf(process.platform !== 'win32')('Codex hook delivery through Power
       mkdirSync(home)
       const scriptPath = join(home, 'codex-hook.cmd')
       writeFileSync(scriptPath, getManagedScript())
-      const endpointDirectory = join(home, 'endpoint %ORCA_HOOK_TEST_PATH% !')
+      const endpointDirectory = join(home, 'endpoint %AGENT_LOFT_HOOK_TEST_PATH% !')
       mkdirSync(endpointDirectory)
       const endpointPath = join(endpointDirectory, 'endpoint.cmd')
       const posts: URLSearchParams[] = []
@@ -57,19 +58,21 @@ describe.skipIf(process.platform !== 'win32')('Codex hook delivery through Power
       }
       writeFileSync(
         endpointPath,
-        `@echo off\r\nset ORCA_AGENT_HOOK_PORT=${address.port}\r\nset ORCA_AGENT_HOOK_TOKEN=unicode-test-token\r\n`
+        `@echo off\r\nset AGENT_LOFT_AGENT_HOOK_PORT=${address.port}\r\nset AGENT_LOFT_AGENT_HOOK_TOKEN=unicode-test-token\r\n`
       )
       const env = {
         ...Object.fromEntries(
-          Object.entries(process.env).filter(([key]) => !key.startsWith('ORCA_'))
+          Object.entries(process.env).filter(
+            ([key]) => !key.startsWith('AGENT_LOFT_') && !key.startsWith(LEGACY_ENV_PREFIX)
+          )
         ),
-        ORCA_BACKGROUND_LAUNCH: '1',
-        ORCA_AGENT_HOOK_PORT: '1',
-        ORCA_AGENT_HOOK_TOKEN: 'stale-token',
-        ORCA_AGENT_HOOK_ENDPOINT: endpointPath,
-        ORCA_HOOK_TEST_PATH: 'another-directory',
-        ORCA_PANE_KEY: 'unicode-tab:unicode-leaf',
-        ORCA_WORKTREE_ID: 'C:\\folder workspace\\测试 & repo'
+        AGENT_LOFT_BACKGROUND_LAUNCH: '1',
+        AGENT_LOFT_AGENT_HOOK_PORT: '1',
+        AGENT_LOFT_AGENT_HOOK_TOKEN: 'stale-token',
+        AGENT_LOFT_AGENT_HOOK_ENDPOINT: endpointPath,
+        AGENT_LOFT_HOOK_TEST_PATH: 'another-directory',
+        AGENT_LOFT_PANE_KEY: 'unicode-tab:unicode-leaf',
+        AGENT_LOFT_WORKTREE_ID: 'C:\\folder workspace\\测试 & repo'
       }
       const payloads = CODEX_EVENTS.map((hook_event_name) =>
         JSON.stringify({
@@ -101,8 +104,8 @@ describe.skipIf(process.platform !== 'win32')('Codex hook delivery through Power
         expect(tokens).toEqual(CODEX_EVENTS.map(() => 'unicode-test-token'))
         expect(posts.map((post) => post.get('payload')).sort()).toEqual([...payloads].sort())
         for (const post of posts) {
-          expect(post.get('paneKey')).toBe(env.ORCA_PANE_KEY)
-          expect(post.get('worktreeId')).toBe(env.ORCA_WORKTREE_ID)
+          expect(post.get('paneKey')).toBe(env.AGENT_LOFT_PANE_KEY)
+          expect(post.get('worktreeId')).toBe(env.AGENT_LOFT_WORKTREE_ID)
         }
         await new Promise<void>((resolve) => server.close(() => resolve()))
         expect(await invoke(getManagedCommand(scriptPath), payloads[0])).toMatchObject({

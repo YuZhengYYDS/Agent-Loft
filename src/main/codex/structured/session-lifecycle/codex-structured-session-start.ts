@@ -26,7 +26,6 @@ import { codexProviderHandleLink } from '../acquisition/codex-structured-owner-i
 import { codexOpenCatchUps } from '../threads/codex-structured-thread-catch-up'
 import * as codexBotTools from '../launch/codex-bot-tools-fit'
 import { withCodexReadOnlyMcpOff } from '../prompts/codex-structured-read-only'
-import { NATIVE_CHAT_SCRATCH_DIR_ENV } from '../../../native-chat/conversation-files/native-chat-visuals-delivery'
 import {
   restoredCodexSessionOptions,
   reportedCodexSessionOptions
@@ -110,8 +109,7 @@ export async function openCodexStructuredSession(
     ...launch.commandEnv,
     ...(launch.visuals
       ? {
-          AGENT_LOFT_CHAT_SCRATCH_DIR: launch.visuals.folder,
-          [NATIVE_CHAT_SCRATCH_DIR_ENV]: launch.visuals.folder
+          AGENT_LOFT_CHAT_SCRATCH_DIR: launch.visuals.folder
         }
       : {})
   }

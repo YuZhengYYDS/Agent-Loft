@@ -71,7 +71,7 @@ describe('uploadFile', () => {
   })
 })
 
-describe('localFile from a shell that set ORCA_CLI_CWD', () => {
+describe('localFile from a shell that set AGENT_LOFT_CLI_CWD', () => {
   const realPlatform = Object.getOwnPropertyDescriptor(process, 'platform')!
 
   afterEach(() => {
@@ -82,12 +82,12 @@ describe('localFile from a shell that set ORCA_CLI_CWD', () => {
   it('reads a file for a WSL bridge shell but still refuses a shell with no WSL distro', async () => {
     Object.defineProperty(process, 'platform', { value: 'win32' })
     await writeFile(join(dir, 'note.txt'), 'hi')
-    vi.stubEnv('ORCA_CLI_CWD', dir)
-    vi.stubEnv('ORCA_CLI_WSL_DISTRO', 'Ubuntu')
+    vi.stubEnv('AGENT_LOFT_CLI_CWD', dir)
+    vi.stubEnv('AGENT_LOFT_CLI_WSL_DISTRO', 'Ubuntu')
 
     await expect(localFile(dir, 'note.txt')).resolves.toMatchObject({ name: 'note.txt', size: 2 })
 
-    vi.stubEnv('ORCA_CLI_WSL_DISTRO', '')
+    vi.stubEnv('AGENT_LOFT_CLI_WSL_DISTRO', '')
     await expect(localFile(dir, 'note.txt')).rejects.toMatchObject({ code: 'invalid_environment' })
   })
 })

@@ -10,13 +10,13 @@ export const LOFT_DISPATCH_STATUS_PREAMBLE_PREFIX =
   'You are working inside Agent Loft, a multi-agent IDE.'
 const LEGACY_LOFT_DISPATCH_STATUS_PREAMBLE_PREFIX =
   'You are working inside Orca, a multi-agent IDE.'
-export const ORCA_DISPATCH_STATUS_TASK_MARKER = '=== TASK ==='
+export const LOFT_DISPATCH_STATUS_TASK_MARKER = '=== TASK ==='
 // Type this lead: Claude follows pasted briefs only when user prose explicitly asks; bare pasted_content was refused (STA-8200).
 export const LOFT_DISPATCH_PROMPT_LEAD_LINE =
   'Please carry out this task from my Agent Loft coordinator by following the brief I pasted below.'
 const LEGACY_LOFT_DISPATCH_PROMPT_LEAD_LINE =
   'Please carry out this task from my Orca coordinator by following the brief I pasted below.'
-const ORCA_DISPATCH_STATUS_TASK_ID_MARKER = 'Your task ID is:'
+const LOFT_DISPATCH_STATUS_TASK_ID_MARKER = 'Your task ID is:'
 // Real task markers follow 4KB+ preambles; scan beyond the one-line preview budget to reach the body.
 const LOFT_DISPATCH_STATUS_SOURCE_SCAN_LIMIT = 24_576
 const PASTED_CONTENT_OPEN_TAG = '<pasted_content'
@@ -76,9 +76,9 @@ export function compactDispatchPromptForStatus(
   const scan = value.slice(start, Math.min(value.length, LOFT_DISPATCH_STATUS_SOURCE_SCAN_LIMIT))
 
   let taskId = ''
-  const idMarkerIndex = scan.indexOf(ORCA_DISPATCH_STATUS_TASK_ID_MARKER)
+  const idMarkerIndex = scan.indexOf(LOFT_DISPATCH_STATUS_TASK_ID_MARKER)
   if (idMarkerIndex !== -1) {
-    const afterId = scan.slice(idMarkerIndex + ORCA_DISPATCH_STATUS_TASK_ID_MARKER.length)
+    const afterId = scan.slice(idMarkerIndex + LOFT_DISPATCH_STATUS_TASK_ID_MARKER.length)
     let idStart = 0
     while (idStart < afterId.length && isEcmaTrimWhitespace(afterId.charCodeAt(idStart))) {
       idStart++
@@ -91,7 +91,7 @@ export function compactDispatchPromptForStatus(
   let taskBody = ''
   const taskMarkerIndex = findLoftDispatchTaskMarkerIndex(scan)
   if (taskMarkerIndex !== -1) {
-    const body = scan.slice(taskMarkerIndex + ORCA_DISPATCH_STATUS_TASK_MARKER.length)
+    const body = scan.slice(taskMarkerIndex + LOFT_DISPATCH_STATUS_TASK_MARKER.length)
     for (const line of body.split(/\r?\n/)) {
       const preview = line.trim().replace(/\s+/g, ' ')
       if (preview.startsWith('</pasted_content')) {
@@ -110,10 +110,10 @@ export function compactDispatchPromptForStatus(
     : LEGACY_LOFT_DISPATCH_STATUS_PREAMBLE_PREFIX
   let compact = matchedPrefix
   if (taskId) {
-    compact += ` ${ORCA_DISPATCH_STATUS_TASK_ID_MARKER} ${taskId}`
+    compact += ` ${LOFT_DISPATCH_STATUS_TASK_ID_MARKER} ${taskId}`
   }
   if (taskBody) {
-    compact += ` ${ORCA_DISPATCH_STATUS_TASK_MARKER} ${taskBody}`
+    compact += ` ${LOFT_DISPATCH_STATUS_TASK_MARKER} ${taskBody}`
   }
   return normalizeSingleLine(compact, maxLength)
 }
@@ -123,11 +123,11 @@ export function compactDispatchPromptForStatus(
 export function findLoftDispatchTaskMarkerIndex(value: string): number {
   let searchFrom = 0
   while (searchFrom < value.length) {
-    const markerIndex = value.indexOf(ORCA_DISPATCH_STATUS_TASK_MARKER, searchFrom)
+    const markerIndex = value.indexOf(LOFT_DISPATCH_STATUS_TASK_MARKER, searchFrom)
     if (markerIndex === -1) {
       break
     }
-    const markerEnd = markerIndex + ORCA_DISPATCH_STATUS_TASK_MARKER.length
+    const markerEnd = markerIndex + LOFT_DISPATCH_STATUS_TASK_MARKER.length
     const startsLine = markerIndex === 0 || isLineBreak(value.charCodeAt(markerIndex - 1))
     const endsLine = markerEnd === value.length || isLineBreak(value.charCodeAt(markerEnd))
     if (startsLine && endsLine) {
@@ -140,7 +140,7 @@ export function findLoftDispatchTaskMarkerIndex(value: string): number {
   // carry the marker inline; normalization must stay idempotent across hops.
   return value.includes('\n') || value.includes('\r')
     ? -1
-    : value.indexOf(ORCA_DISPATCH_STATUS_TASK_MARKER)
+    : value.indexOf(LOFT_DISPATCH_STATUS_TASK_MARKER)
 }
 
 /** Offset into the original task input; detection is bounded, the authored suffix is not. */
@@ -155,7 +155,7 @@ export function loftDispatchTaskBodyOffset(value: string): number | undefined {
   if (marker === -1) {
     return undefined
   }
-  let offset = start + marker + ORCA_DISPATCH_STATUS_TASK_MARKER.length
+  let offset = start + marker + LOFT_DISPATCH_STATUS_TASK_MARKER.length
   // A marker at the scan bound must still end its original delimiter line.
   if (
     offset < value.length &&

@@ -1186,7 +1186,7 @@ class Scanner:
                 continue
             with tempfile.TemporaryDirectory(prefix="loft-residue-") as home:
                 env = {"HOME": home, "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
-                       "ORCA_BACKGROUND_LAUNCH": "1", "ORCA_DISABLE_BUN_AOT_RUNTIME": "1"}
+                       "AGENT_LOFT_BACKGROUND_LAUNCH": "1", "AGENT_LOFT_DISABLE_BUN_AOT_RUNTIME": "1"}
                 try:
                     out = sp.run([str(path), "--version"], env=env, cwd=home, capture_output=True,
                                  timeout=60, text=True)

@@ -70,7 +70,7 @@ describe('structured chat selected CODEX_HOME (#63518)', () => {
       env: {
         PATH: '/usr/bin',
         CODEX_HOME: '/inherited/shell-codex',
-        ORCA_CODEX_HOME: '/stale/pane-codex'
+        AGENT_LOFT_CODEX_HOME: '/stale/pane-codex'
       },
       inheritedEnvToDelete: []
     })
@@ -83,7 +83,7 @@ describe('structured chat selected CODEX_HOME (#63518)', () => {
     )(base.identity)
     expect(read.env.CODEX_HOME).toBe('/inherited/shell-codex')
 
-    // Spawn overrides inherited shell CODEX_HOME and strips stale ORCA_CODEX_HOME.
+    // Spawn overrides inherited shell CODEX_HOME and strips stale AGENT_LOFT_CODEX_HOME.
     const spawned = await composeStructuredLaunch(
       base.definition,
       base.sources,
@@ -94,10 +94,10 @@ describe('structured chat selected CODEX_HOME (#63518)', () => {
     })
     const childEnv = resolveProviderChildEnv(spawned, {
       CODEX_HOME: '/inherited/shell-codex',
-      ORCA_CODEX_HOME: '/stale/pane-codex'
+      AGENT_LOFT_CODEX_HOME: '/stale/pane-codex'
     })
     expect(childEnv.CODEX_HOME).toBe(HOST_CODEX_HOME_A)
-    expect(childEnv.ORCA_CODEX_HOME).toBeUndefined()
+    expect(childEnv.AGENT_LOFT_CODEX_HOME).toBeUndefined()
 
     // Explicit per-agent Settings env and surviving Bot/Project sessionEnv both win.
     const agentOverride = makeSources('claude', {
@@ -137,7 +137,7 @@ describe('structured chat selected CODEX_HOME (#63518)', () => {
     )({ identity: codex.identity, spawnToken: 'spawn-codex' })
     expect(codexLaunch.env.CODEX_HOME).toBe('/codex-own-home')
 
-    // System Default strips a matching PTY-inherited ORCA_CODEX_HOME pair, preserves custom CODEX_HOME, and prep errors fail open.
+    // System Default strips a matching PTY-inherited AGENT_LOFT_CODEX_HOME pair, preserves custom CODEX_HOME, and prep errors fail open.
     const systemDefault = makeSources('claude', {
       prepareSelectedCodexHomeForChat: async () => null
     })
@@ -146,14 +146,14 @@ describe('structured chat selected CODEX_HOME (#63518)', () => {
       systemDefault.sources,
       async () => ({
         launch: {},
-        env: { CODEX_HOME: '/stale/pane', ORCA_CODEX_HOME: '/stale/pane' },
+        env: { CODEX_HOME: '/stale/pane', AGENT_LOFT_CODEX_HOME: '/stale/pane' },
         inheritedEnvToDelete: []
       })
     )({ identity: systemDefault.identity, spawnToken: 'spawn-strip' })
     expect(
       resolveProviderChildEnv(strippedPair, {
         CODEX_HOME: '/stale/pane',
-        ORCA_CODEX_HOME: '/stale/pane'
+        AGENT_LOFT_CODEX_HOME: '/stale/pane'
       })
     ).not.toHaveProperty('CODEX_HOME')
 

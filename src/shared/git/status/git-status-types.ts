@@ -166,4 +166,4 @@ export type GitBranchChangeStatus = 'modified' | 'added' | 'deleted' | 'renamed'
 export type GitAbortOperationRequest = { expectedRunIdentity?: string }
 
 /** Prefix of the error an abort throws when the paused run changed after it was confirmed. */
-export const OPERATION_RUN_CHANGED_ERROR = 'ORCA_OPERATION_RUN_CHANGED'
+export const OPERATION_RUN_CHANGED_ERROR = 'AGENT_LOFT_OPERATION_RUN_CHANGED'

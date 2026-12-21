@@ -140,12 +140,12 @@ if (shouldSmoke) {
     const daemonCheck = runProbe(
       'orca-runtime --loft-internal-child daemon-entry (load-check)',
       ['--loft-internal-child', 'daemon-entry'],
-      { ORCA_DAEMON_ENTRY_LOAD_CHECK: '1' }
+      { AGENT_LOFT_DAEMON_ENTRY_LOAD_CHECK: '1' }
     )
     const relayCheck = runProbe(
       'orca-runtime --loft-internal-child daemon-relay-entry (load-check)',
       ['--loft-internal-child', 'daemon-relay-entry'],
-      { ORCA_DAEMON_ENTRY_LOAD_CHECK: '1' }
+      { AGENT_LOFT_DAEMON_ENTRY_LOAD_CHECK: '1' }
     )
     const backendStart = performance.now()
     const backendUserData = join(isolatedCwd, 'backend-user-data')

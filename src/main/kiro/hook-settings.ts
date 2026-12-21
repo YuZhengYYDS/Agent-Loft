@@ -92,7 +92,7 @@ export function getKiroStandaloneManagedCommand(scriptPath: string): string {
   // cmd.exe runs a bare .cmd path in-process, and the script exits on its own pane guard.
   return (
     wrapWindowsDirectCmdHookCommand(scriptPath) ??
-    `if defined ORCA_PANE_KEY ${wrapWindowsBatchHookCommand(scriptPath)}`
+    `if defined AGENT_LOFT_PANE_KEY ${wrapWindowsBatchHookCommand(scriptPath)}`
   )
 }
 

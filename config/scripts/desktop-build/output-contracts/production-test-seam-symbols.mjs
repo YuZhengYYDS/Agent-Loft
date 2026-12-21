@@ -3,15 +3,15 @@
 // Whenever you add a new test-only seam, oracle, observer, or E2E hook, add its identifier and
 // a distinctive string literal or global property name here so CI proves it stays folded out.
 //
-// Intentionally excluded: ORCA_E2E_USER_DATA_DIR (by design, mirrors configureDevUserDataPath so
+// Intentionally excluded: AGENT_LOFT_E2E_USER_DATA_DIR (by design, mirrors configureDevUserDataPath so
 // packaged builds launched against an isolated profile resolve that profile's userData path).
 
 export const PRODUCTION_TEST_SEAM_SYMBOLS = [
   // Main & shared layout cache oracle gate, env vars, error type, and check names
   // (layout-cache-oracle-gate.ts, layout-cache-oracle-diff.ts, sliced-command-load-oracle.ts,
   //  partition-reload-oracle.ts, terminal-surface-oracle.ts)
-  'ORCA_LAYOUT_CACHE_ORACLE',
-  'ORCA_LAYOUT_CACHE_ORACLE_LOG',
+  'AGENT_LOFT_LAYOUT_CACHE_ORACLE',
+  'AGENT_LOFT_LAYOUT_CACHE_ORACLE_LOG',
   'LayoutCacheOracleError',
   'isLayoutCacheOracleError',
   'isMainLayoutCacheOracleEnabled',
@@ -83,7 +83,7 @@ export const PRODUCTION_TEST_SEAM_SYMBOLS = [
   '__isFrameDrawnServerWorkspaceE2E',
 
   // Darwin socket owner E2E helper override (darwin-socket-owner-helper.ts)
-  'ORCA_E2E_SOCKET_OWNER_HELPER',
+  'AGENT_LOFT_E2E_SOCKET_OWNER_HELPER',
 
   // E2E harness helper (tests/layout-owner-e2e/helpers/window-tab-main-start-harness.ts)
   'delayWindowTabTerminalCreate',

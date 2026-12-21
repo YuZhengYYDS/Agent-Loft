@@ -1,5 +1,6 @@
 """Build the portable Windows x64 desktop from the hash-pinned NSIS payload."""
 import os
+import re
 import shutil
 import struct
 import subprocess as sp
@@ -44,12 +45,21 @@ def require_x64(path):
             raise ValueError(f"Expected Windows AMD64: {path}")
 
 
+def launcher_env_name(name):
+    """Until the launcher is rebuilt it reads the frozen 1.7.x spelling of NAME."""
+    frozen = (CORE / "src/shared/legacy/orca-persisted-names.ts").read_text(encoding="utf-8")
+    match = re.search(rf"^  {name}: '([A-Z_]+)',?$", frozen, re.M)
+    if not match:
+        raise ValueError(f"No frozen launcher name for {name}")
+    return match.group(1)
+
+
 def build_launcher():
     # Keep the absolute path short for link.exe. Cargo reads the upstream static-CRT flags from cwd.
     target = ROOT / "dist/cargo"
-    env = dict(os.environ, ORCA_LAUNCHER_VERSION=PRODUCT_VERSION,
-               ORCA_LAUNCHER_ICON=str(CORE / "resources/build/icon.ico"),
-               ORCA_LAUNCHER_FILENAME="agent-loft.exe")
+    env = dict(os.environ, AGENT_LOFT_LAUNCHER_VERSION=PRODUCT_VERSION,
+               AGENT_LOFT_LAUNCHER_ICON=str(CORE / "resources/build/icon.ico"),
+               AGENT_LOFT_LAUNCHER_FILENAME="agent-loft.exe")
     sp.run(["cargo", "build", "--release", "--locked", "--target", TARGET, "--bin", "orca",
             "--target-dir", target], cwd=CORE / "native/windows-cli-launcher", env=env, check=True)
     launcher = target / TARGET / "release/orca.exe"
@@ -61,7 +71,9 @@ def verify_cli(app, home):
     home.mkdir()
     env = {k: os.environ[k] for k in ("SystemRoot", "ComSpec", "PATH", "PATHEXT") if k in os.environ}
     env.update({k: str(home) for k in ("TEMP", "TMP", "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA")})
-    env.update(ORCA_BACKGROUND_LAUNCH="1", ORCA_DISABLE_BUN_AOT_RUNTIME="1")
+    env.update(AGENT_LOFT_BACKGROUND_LAUNCH="1", AGENT_LOFT_DISABLE_BUN_AOT_RUNTIME="1")
+    env.update({launcher_env_name(name): "1"
+                for name in ("AGENT_LOFT_BACKGROUND_LAUNCH", "AGENT_LOFT_DISABLE_BUN_AOT_RUNTIME")})
     for name in ("agent-loft.exe", "orca.exe"):
         launcher = app / "resources/bin" / name
         output = sp.check_output([launcher, "--version"], cwd=home, env=env, timeout=30)

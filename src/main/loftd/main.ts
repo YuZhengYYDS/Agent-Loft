@@ -1,3 +1,4 @@
+import '../startup/adopt-agent-loft-env'
 import '../memory/host-malloc-tunables-claim'
 import '../ipc/pty/host-env/inherited-loft-identity-claim'
 import { readFile } from 'node:fs/promises'

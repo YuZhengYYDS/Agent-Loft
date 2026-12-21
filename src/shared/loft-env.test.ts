@@ -1,36 +1,48 @@
 import { describe, expect, it } from 'vitest'
-import { publishAgentLoftEnv } from './loft-env'
+import {
+  LEGACY_PANE_ENV_NAMES,
+  LEGACY_SERVE_RUNTIME_ENV_NAMES,
+  LEGACY_WINDOWS_HOOK_ENV_NAMES
+} from './legacy/orca-persisted-names'
+import { adoptAgentLoftEnv, publishAgentLoftEnv } from './loft-env'
 
-const exported = (): Record<string, string | undefined> => ({
-  ORCA_PANE_KEY: 'pane',
-  AGENT_LOFT_PANE_KEY: 'pane',
-  ORCA_CLAUDE_PROFILE_POINTER: '/pointer',
-  ORCA_AGENT_HOOK_TOKEN: 'secret',
-  ORCA_COMPUTER_USE_SCK_SCREENSHOTS: '1',
-  ORCA_COMPUTER_USE_SELF_RESPONSIBLE: '1',
-  PATH: '/bin'
-})
+const OLD_PANE = LEGACY_PANE_ENV_NAMES.AGENT_LOFT_PANE_KEY
+const OLD_TOKEN = LEGACY_WINDOWS_HOOK_ENV_NAMES.AGENT_LOFT_AGENT_HOOK_TOKEN
+const OLD_USER_DATA = LEGACY_SERVE_RUNTIME_ENV_NAMES.AGENT_LOFT_USER_DATA
 
 describe('publishAgentLoftEnv', () => {
-  it('leaves terminals and agents on macOS no ORCA_* except names pinned binaries read', () => {
-    const env = exported()
-    publishAgentLoftEnv(env, 'darwin')
-    expect(env).toEqual({
-      AGENT_LOFT_PANE_KEY: 'pane',
-      AGENT_LOFT_CLAUDE_PROFILE_POINTER: '/pointer',
-      AGENT_LOFT_AGENT_HOOK_TOKEN: 'secret',
-      ORCA_COMPUTER_USE_SCK_SCREENSHOTS: '1',
-      ORCA_COMPUTER_USE_SELF_RESPONSIBLE: '1',
-      PATH: '/bin'
-    })
+  const env = (): Record<string, string | undefined> => ({
+    AGENT_LOFT_PANE_KEY: 'pane',
+    AGENT_LOFT_AGENT_HOOK_TOKEN: 'secret',
+    AGENT_LOFT_CLAUDE_PROFILE_POINTER: '/pointer',
+    PATH: '/bin'
   })
 
-  it('keeps both spellings on Windows, credentials only as ORCA_*', () => {
-    const env = exported()
-    publishAgentLoftEnv(env, 'win32')
-    expect(env).toEqual({
-      ...exported(),
-      AGENT_LOFT_CLAUDE_PROFILE_POINTER: '/pointer'
-    })
+  it('adds no old names on macOS', () => {
+    const next = env()
+    publishAgentLoftEnv(next, 'darwin')
+    expect(next).toEqual(env())
+  })
+
+  it('adds the old names upstream Windows helpers read, and only those', () => {
+    const next = env()
+    publishAgentLoftEnv(next, 'win32')
+    expect(next).toEqual({ ...env(), [OLD_PANE]: 'pane', [OLD_TOKEN]: 'secret' })
+  })
+})
+
+describe('adoptAgentLoftEnv', () => {
+  it('gives a process started in a 1.7.0 pane the new names; a set new name wins', () => {
+    const next: Record<string, string | undefined> = { [OLD_PANE]: 'old', [OLD_TOKEN]: 'old-token' }
+    next.AGENT_LOFT_AGENT_HOOK_TOKEN = 'new-token'
+    adoptAgentLoftEnv(next, 'darwin')
+    expect(next.AGENT_LOFT_PANE_KEY).toBe('old')
+    expect(next.AGENT_LOFT_AGENT_HOOK_TOKEN).toBe('new-token')
+  })
+
+  it('takes the serve names a CLI passes for a 1.7.x runtime and keeps them out of panes', () => {
+    const next: Record<string, string | undefined> = { [OLD_USER_DATA]: '/profile' }
+    adoptAgentLoftEnv(next, 'darwin')
+    expect(next).toEqual({ AGENT_LOFT_USER_DATA: '/profile' })
   })
 })

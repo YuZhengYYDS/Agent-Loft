@@ -1,12 +1,9 @@
 #!/usr/bin/env node
 import './runtime/app-launch/packaged-cli-interpreter'
-import { adoptAgentLoftEnv } from '../shared/loft-env'
 
-adoptAgentLoftEnv(process.env)
-
-// The SSH bridge runs here, but ORCA_CLI_CWD carries the remote caller's directory.
+// The SSH bridge runs here, but AGENT_LOFT_CLI_CWD carries the remote caller's directory.
 function resolveInvocationCwd(): string {
-  const override = process.env.AGENT_LOFT_CLI_CWD ?? process.env.ORCA_CLI_CWD
+  const override = process.env.AGENT_LOFT_CLI_CWD
   return typeof override === 'string' && override.length > 0 ? override : process.cwd()
 }
 

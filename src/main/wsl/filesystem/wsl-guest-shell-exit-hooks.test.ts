@@ -39,7 +39,7 @@ const LAUNCHES: Record<string, (status: number) => Launch> = {
   zsh: (status) => ({
     args: ['-i'],
     input: `true\nexit ${status}\n`,
-    env: { ZDOTDIR: join(root, 'zsh'), ORCA_SHELL_FEATURES: 'markers' }
+    env: { ZDOTDIR: join(root, 'zsh'), AGENT_LOFT_SHELL_FEATURES: 'markers' }
   }),
   // bash as sh (POSIX mode): the only sh the ENV file arms.
   sh: (status) => ({
@@ -150,7 +150,7 @@ describe.skipIf(!DASH)('dash in a WSL bridge pane', () => {
           PATH: process.env.PATH ?? '/usr/bin:/bin',
           HOME: home,
           ENV: join(root, 'sh', 'env'),
-          ORCA_WSL_USER_ENV: userEnv,
+          AGENT_LOFT_WSL_USER_ENV: userEnv,
           WSL_DISTRO_NAME: 'Ubuntu'
         }
       })

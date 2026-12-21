@@ -14,7 +14,7 @@ import { loftdStandaloneExecutable } from '../../../shared/remote-runtime/loftd-
 import { NODE_RUNTIME_PIN, nodeRuntimeAsset } from '../../../shared/node-runtime/node-runtime-pin'
 
 export class LoftdBundledRuntimeError extends Error {}
-export const LOFTD_BUNDLED_LAUNCHER_ENV = 'ORCA_BUNDLED_LAUNCHER_CHANNEL'
+export const LOFTD_BUNDLED_LAUNCHER_ENV = 'AGENT_LOFT_BUNDLED_LAUNCHER_CHANNEL'
 
 /** Null for unpackaged entries; reject torn/foreign runtime references in packaged slots. */
 export function resolveBundledLoftdRuntime(directory: string): string | null {
@@ -111,8 +111,7 @@ export function handoffToBundledLoftd(): boolean {
     args: [entry, ...process.argv.slice(2)],
     env: {
       ...process.env,
-      AGENT_LOFT_BUNDLED_LAUNCHER_CHANNEL: '1',
-      [LOFTD_BUNDLED_LAUNCHER_ENV]: '1'
+      AGENT_LOFT_BUNDLED_LAUNCHER_CHANNEL: '1'
     },
     // Detach so Windows child jobs cannot kill the runtime before launcher-disconnect cleanup.
     detached: true,

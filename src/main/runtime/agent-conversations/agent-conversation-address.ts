@@ -1,5 +1,5 @@
 import {
-  ORCA_SESSION_ADDRESS_PREFIX,
+  LOFT_SESSION_ADDRESS_PREFIX,
   hasSessionAddressPrefix
 } from '../../../shared/agent-session/identity/loft-session-address-prefix'
 import {
@@ -117,7 +117,7 @@ function loftSessionIdOf(text: string): LoftSessionId | null {
     '_$1_$2_$3_$4_$5'
   )
   return hasSessionAddressPrefix(text)
-    ? parseLoftSessionAddress(`${ORCA_SESSION_ADDRESS_PREFIX}${bare}`)
+    ? parseLoftSessionAddress(`${LOFT_SESSION_ADDRESS_PREFIX}${bare}`)
     : isLoftSessionId(bare)
       ? bare
       : null
@@ -130,7 +130,7 @@ function providerIdRefusal(
 ): AgentConversationRefusal {
   const addresses = loftSessionIds.map(
     (id) =>
-      `${ORCA_SESSION_ADDRESS_PREFIX}${isLoftSessionId(id) ? canonicalLoftSessionId(id, store) : id}`
+      `${LOFT_SESSION_ADDRESS_PREFIX}${isLoftSessionId(id) ? canonicalLoftSessionId(id, store) : id}`
   )
   return new AgentConversationRefusal(
     CODES.providerId,

@@ -1,3 +1,4 @@
+import { jsEnvRead } from '../../../../shared/loft-env'
 export function getPiAgentStatusWslCurlSourceLines(): string[] {
   return [
     '// WSL identity and host curl availability are process-constant; avoid repeated filesystem probes on failed delivery.',
@@ -68,7 +69,7 @@ export function getPiAgentStatusWslCurlSourceLines(): string[] {
     "  const path = require('path')",
     "  const os = require('os')",
     '  const expectedLine = `header = "X-Orca-Agent-Hook-Token: ${escapeCurlConfigToken(windowsToken)}"`',
-    '  const endpoint = (process.env.AGENT_LOFT_AGENT_HOOK_ENDPOINT || process.env.ORCA_AGENT_HOOK_ENDPOINT)',
+    `  const endpoint = ${jsEnvRead('AGENT_LOFT_AGENT_HOOK_ENDPOINT')}`,
     '  if (endpoint && /^\\/mnt\\/[a-zA-Z]\\//.test(endpoint)) {',
     "    const sibling = path.join(path.dirname(endpoint), 'endpoint.curl')",
     '    try {',
@@ -104,8 +105,8 @@ export function getPiAgentStatusWslCurlSourceLines(): string[] {
     '// Guest loopback may not reach Windows Orca; retry through host curl.exe.',
     'async function postViaWindowsCurl(body: string, ompRuntime: boolean): Promise<void> {',
     '  const curlPath = resolveWindowsCurlPath()',
-    '  const windowsPort = (process.env.AGENT_LOFT_AGENT_HOOK_PORT || process.env.ORCA_AGENT_HOOK_PORT)',
-    '  const windowsToken = (process.env.AGENT_LOFT_AGENT_HOOK_TOKEN || process.env.ORCA_AGENT_HOOK_TOKEN)',
+    `  const windowsPort = ${jsEnvRead('AGENT_LOFT_AGENT_HOOK_PORT')}`,
+    `  const windowsToken = ${jsEnvRead('AGENT_LOFT_AGENT_HOOK_TOKEN')}`,
     "  if (!curlPath || !windowsPort || !windowsToken) throw new Error('Orca WSL hook bridge unavailable')",
     '  // Stale guest endpoints must fall back to current host coordinates.',
     '  const windowsUrl = `http://127.0.0.1:${windowsPort}${resolveHookPath(ompRuntime)}`',

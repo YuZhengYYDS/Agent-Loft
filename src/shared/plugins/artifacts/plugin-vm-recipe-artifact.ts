@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { LOFT_WORKTREE_CHECKOUT_MODE } from '../../remote-runtime/ephemeral-vm-recipes/ephemeral-vm-loft-values'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
-import { LOFT_VM_RECIPE_ID_PATTERN, ORCA_VM_RECIPE_ID_RULE } from '../../workspace-setup/loft-yaml'
+import { LOFT_VM_RECIPE_ID_PATTERN, LOFT_VM_RECIPE_ID_RULE } from '../../workspace-setup/loft-yaml'
 import type { LoftVmRecipe } from '../../workspace-setup/loft-yaml-hook-types'
 import { LEGACY_EPHEMERAL_VM_CHECKOUT_MODE } from '../../legacy/orca-persisted-names'
 import { oldPluginApiMessage } from '../manifest/plugin-sdk-names'
@@ -24,7 +24,7 @@ const pluginVmRecipeArtifactSchema = lazyZodSchema(() =>
   z
     .object({
       schemaVersion: z.literal(1),
-      id: z.string().regex(LOFT_VM_RECIPE_ID_PATTERN, ORCA_VM_RECIPE_ID_RULE),
+      id: z.string().regex(LOFT_VM_RECIPE_ID_PATTERN, LOFT_VM_RECIPE_ID_RULE),
       name: z.string().trim().min(1).max(128),
       description: z.string().trim().min(1).max(1024).optional(),
       checkoutMode: z.enum([LOFT_WORKTREE_CHECKOUT_MODE, 'provisioned-root']).optional(),

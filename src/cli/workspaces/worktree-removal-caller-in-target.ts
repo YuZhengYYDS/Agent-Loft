@@ -3,7 +3,7 @@ import {
   type ExecutionHostId
 } from '../../shared/execution-host/execution-host'
 import { readCallerPaneKey } from '../../shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../shared/agent-session/identity/loft-session-address-prefix'
+import { LOFT_SESSION_ADDRESS_PREFIX } from '../../shared/agent-session/identity/loft-session-address-prefix'
 import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES } from '../../shared/orchestration/orchestration-session-caller-codes'
 import type { OrchestrationPartyLocationResult } from '../../shared/orchestration/orchestration-caller-status'
 import type {
@@ -143,7 +143,7 @@ async function resolveCallerTerminal(
   client: CallerTerminalLookupClient,
   env: NodeJS.ProcessEnv
 ): Promise<CallerTerminal | undefined> {
-  const handle = (env.AGENT_LOFT_TERMINAL_HANDLE ?? env.ORCA_TERMINAL_HANDLE)?.trim()
+  const handle = env.AGENT_LOFT_TERMINAL_HANDLE?.trim()
   if (handle) {
     const shown = await showCallerTerminal(client, handle)
     if (shown) {
@@ -207,7 +207,7 @@ async function resolveCallerChatSession(
   if (!sessionId) {
     return undefined
   }
-  const address = `${ORCA_SESSION_ADDRESS_PREFIX}${sessionId}`
+  const address = `${LOFT_SESSION_ADDRESS_PREFIX}${sessionId}`
   try {
     const { location } = (await client.call('orchestration.partyLocation', { address })).result
     if (location?.kind !== 'chat') {

@@ -153,9 +153,9 @@ export function parseLoftdPendingActivationIntent(
 }
 
 /** Set on a foreground server child whose supervisor holds its IPC channel: losing it stops the child. */
-export const LOFT_SERVE_SUPERVISOR_IPC_ENV = 'ORCA_SERVE_SUPERVISOR_IPC'
+export const LOFT_SERVE_SUPERVISOR_IPC_ENV = 'AGENT_LOFT_SERVE_SUPERVISOR_IPC'
 /** Names the cutover a candidate belongs to; it serves nothing until that cutover commits. */
-export const LOFT_SERVE_CANDIDATE_TXN_ENV = 'ORCA_SERVE_CANDIDATE_TXN'
+export const LOFT_SERVE_CANDIDATE_TXN_ENV = 'AGENT_LOFT_SERVE_CANDIDATE_TXN'
 export const LOFTD_SUPERVISOR_IPC_VERSION = '1'
 const SUPERVISOR_MESSAGE_TYPE = 'loft:serve-supervisor'
 type SupervisorMessageType =

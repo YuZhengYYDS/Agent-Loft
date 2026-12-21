@@ -158,8 +158,12 @@ function run(command, profile, { timeout = 30_000 } = {}) {
   const log = join(work, `${basename(profile)}.stderr.log`)
   const fd = openSync(log, 'a')
   try {
-    const env = { ...process.env, ORCA_USER_DATA_PATH: profile, ORCA_BACKGROUND_LAUNCH: '1' }
-    delete env.ORCA_TERMINAL_HOST_BIN
+    const env = {
+      ...process.env,
+      AGENT_LOFT_USER_DATA_PATH: profile,
+      AGENT_LOFT_BACKGROUND_LAUNCH: '1'
+    }
+    delete env.AGENT_LOFT_TERMINAL_HOST_BIN
     delete env.AGENT_LOFT_USE_RUST_PTY_HOST
     const result = spawnSync(program, args, {
       cwd: projectRoot,

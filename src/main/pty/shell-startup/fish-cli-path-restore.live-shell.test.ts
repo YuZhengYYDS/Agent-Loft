@@ -114,7 +114,7 @@ function makeStubLoft(dir: string): string {
 }
 
 describe('fish CLI PATH restore', () => {
-  it('satisfies ORCA_REQUIRE_FISH when set', () => {
+  it('satisfies AGENT_LOFT_REQUIRE_FISH when set', () => {
     expect(fishRequirementViolation(fishLookup)).toBeNull()
   })
 
@@ -192,7 +192,7 @@ describe('fish CLI PATH restore', () => {
       ]
     }
 
-    it('restores ORCA_CLI_BIN_DIR ahead of config.fish fish_add_path without modifying $fish_user_paths', async () => {
+    it('restores AGENT_LOFT_CLI_BIN_DIR ahead of config.fish fish_add_path without modifying $fish_user_paths', async () => {
       const { baseEnv, resultPath } = setupFishCase(
         'vendor-restore',
         `fish_add_path ${quoteFish(shadowBinDir)}`
@@ -204,8 +204,8 @@ describe('fish CLI PATH restore', () => {
           ...baseEnv,
           PATH: `${baseEnv.PATH}:${managedAgentDirA}`,
           ...getFishXdgDataDirsLaunchEnv(wrapperRoot, undefined),
-          ORCA_CLI_BIN_DIR: loftCliBinDir,
-          ORCA_MANAGED_AGENT_PATH: `${managedAgentDirA}:${managedAgentDirB}`
+          AGENT_LOFT_CLI_BIN_DIR: loftCliBinDir,
+          AGENT_LOFT_MANAGED_AGENT_PATH: `${managedAgentDirA}:${managedAgentDirB}`
         },
         commands: probeCommands(resultPath),
         resultPath
@@ -221,7 +221,7 @@ describe('fish CLI PATH restore', () => {
       expect(pathEntries.at(-1)).toBe(managedAgentDirB)
     })
 
-    it('leaves PATH and $fish_user_paths unchanged when ORCA_CLI_BIN_DIR is unset or empty', async () => {
+    it('leaves PATH and $fish_user_paths unchanged when AGENT_LOFT_CLI_BIN_DIR is unset or empty', async () => {
       const customUserPath = join(root, 'custom-user-path')
       mkdirSync(customUserPath, { recursive: true })
       const configBody = [
@@ -240,7 +240,7 @@ describe('fish CLI PATH restore', () => {
 
       const variants: { name: string; extra: Record<string, string> }[] = [
         { name: 'unset-with-handoff', extra: {} },
-        { name: 'empty-with-handoff', extra: { ORCA_CLI_BIN_DIR: '' } }
+        { name: 'empty-with-handoff', extra: { AGENT_LOFT_CLI_BIN_DIR: '' } }
       ]
       for (const variant of variants) {
         const testCase = setupFishCase(variant.name, configBody)
@@ -261,7 +261,7 @@ describe('fish CLI PATH restore', () => {
       }
     })
 
-    it('restores ORCA_CLI_BIN_DIR in ready/startup-command fish tabs before running the startup command', async () => {
+    it('restores AGENT_LOFT_CLI_BIN_DIR in ready/startup-command fish tabs before running the startup command', async () => {
       const { baseEnv, resultPath } = setupFishCase(
         'ready-startup',
         `fish_add_path ${quoteFish(shadowBinDir)}`
@@ -279,7 +279,7 @@ describe('fish CLI PATH restore', () => {
         ],
         env: {
           ...baseEnv,
-          ORCA_CLI_BIN_DIR: loftCliBinDir,
+          AGENT_LOFT_CLI_BIN_DIR: loftCliBinDir,
           [POSIX_SHELL_STARTUP_COMMAND_ENV]: startupCommand
         },
         resultPath
@@ -298,7 +298,7 @@ describe('fish CLI PATH restore', () => {
         env: {
           ...baseEnv,
           ...getFishXdgDataDirsLaunchEnv(wrapperRoot, undefined),
-          ORCA_CLI_BIN_DIR: loftCliBinDir
+          AGENT_LOFT_CLI_BIN_DIR: loftCliBinDir
         },
         encoding: 'utf8'
       })

@@ -295,10 +295,7 @@ export abstract class LoftRuntimeWithCollectMobileVisibleGraphChangedWorktrees e
   }
 
   supportsAuthoritativeSessionTabsInventory(): boolean {
-    return (
-      (process.env.AGENT_LOFT_E2E_DISABLE_AUTHORITATIVE_SESSION_TABS_INVENTORY ??
-        process.env.ORCA_E2E_DISABLE_AUTHORITATIVE_SESSION_TABS_INVENTORY) !== '1'
-    )
+    return process.env.AGENT_LOFT_E2E_DISABLE_AUTHORITATIVE_SESSION_TABS_INVENTORY !== '1'
   }
 
   protected abstract assertSessionTabsInventoryRequestActive(signal?: AbortSignal): void

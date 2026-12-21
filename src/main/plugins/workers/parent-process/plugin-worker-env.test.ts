@@ -104,11 +104,11 @@ describe('buildPluginWorkerEnv', () => {
 
   it("points a worker's orca CLI at the profile Orca runs from", () => {
     expect(buildPluginWorkerEnv(sessionEnv, 'linux', '/home/ada/.config/orca-dev')).toMatchObject({
-      ORCA_USER_DATA_PATH: '/home/ada/.config/orca-dev'
+      AGENT_LOFT_USER_DATA_PATH: '/home/ada/.config/orca-dev'
     })
     expect(
-      buildPluginWorkerEnv({ ...sessionEnv, ORCA_USER_DATA_PATH: '/tmp/profile' }, 'linux')
-        .ORCA_USER_DATA_PATH
+      buildPluginWorkerEnv({ ...sessionEnv, AGENT_LOFT_USER_DATA_PATH: '/tmp/profile' }, 'linux')
+        .AGENT_LOFT_USER_DATA_PATH
     ).toBe('/tmp/profile')
   })
 })

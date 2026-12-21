@@ -34,11 +34,11 @@ function usableInheritedZdotdir(value: string | undefined): string | null {
 export function resolveInheritedZdotdir(env: EnvLike): string | null {
   return (
     usableInheritedZdotdir(env.ZDOTDIR) ??
-    usableInheritedZdotdir(env.AGENT_LOFT_ORIG_ZDOTDIR ?? env.ORCA_ORIG_ZDOTDIR) ??
+    usableInheritedZdotdir(env.AGENT_LOFT_ORIG_ZDOTDIR) ??
     null
   )
 }
 
 export function inheritedZdotdirEnv(inherited: string | null): Record<string, string> {
-  return inherited ? { AGENT_LOFT_ORIG_ZDOTDIR: inherited, ORCA_ORIG_ZDOTDIR: inherited } : {}
+  return inherited ? { AGENT_LOFT_ORIG_ZDOTDIR: inherited } : {}
 }

@@ -16,7 +16,7 @@ describe.skipIf(process.platform === 'win32')('cli-dev-launcher POSIX shims', ()
     cliEntry = path.join(cliDir, 'index.js')
     writeFileSync(
       cliEntry,
-      'process.stdout.write(JSON.stringify({ argv: process.argv.slice(2), userData: process.env.ORCA_USER_DATA_PATH, cliCommand: process.env.ORCA_CLI_COMMAND, devInvocation: process.env.ORCA_DEV_CLI_INVOCATION }))'
+      'process.stdout.write(JSON.stringify({ argv: process.argv.slice(2), userData: process.env.AGENT_LOFT_USER_DATA_PATH, cliCommand: process.env.AGENT_LOFT_CLI_COMMAND, devInvocation: process.env.AGENT_LOFT_DEV_CLI_INVOCATION }))'
     )
   })
 
@@ -26,7 +26,7 @@ describe.skipIf(process.platform === 'win32')('cli-dev-launcher POSIX shims', ()
     }
   })
 
-  it('pins distinct absolute ORCA_CLI_COMMAND paths and ORCA_DEV_CLI_INVOCATION=1 in orca-dev and orca, keeping $ literal', async () => {
+  it('pins distinct absolute AGENT_LOFT_CLI_COMMAND paths and AGENT_LOFT_DEV_CLI_INVOCATION=1 in orca-dev and orca, keeping $ literal', async () => {
     const marker = path.join(root, 'dev-launcher-injected')
     const userDataPath = path.join(root, `profile $EXPANDED $(touch ${marker}) it's`)
 
@@ -52,7 +52,7 @@ describe.skipIf(process.platform === 'win32')('cli-dev-launcher POSIX shims', ()
         env: {
           PATH: `${path.dirname(process.execPath)}${path.delimiter}/usr/bin${path.delimiter}/bin`,
           EXPANDED: 'SHOULD_NOT_EXPAND',
-          ORCA_CLI_COMMAND: '/Applications/Orca.app/Contents/Resources/bin/orca'
+          AGENT_LOFT_CLI_COMMAND: '/Applications/Orca.app/Contents/Resources/bin/orca'
         },
         encoding: 'utf8'
       })
@@ -77,8 +77,8 @@ describe.skipIf(process.platform === 'win32')('cli-dev-launcher POSIX shims', ()
         runtime,
         launcherPath
       )
-      expect(script).not.toContain('ORCA_CLI_COMMAND')
-      expect(script).not.toContain('ORCA_DEV_CLI_INVOCATION')
+      expect(script).not.toContain('AGENT_LOFT_CLI_COMMAND')
+      expect(script).not.toContain('AGENT_LOFT_DEV_CLI_INVOCATION')
     }
   })
 })

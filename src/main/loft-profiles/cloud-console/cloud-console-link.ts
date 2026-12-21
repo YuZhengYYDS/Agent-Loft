@@ -22,17 +22,15 @@ import { ensureActiveLoftProfile, type ActiveLoftProfileState } from '../profile
 export const CLOUD_CONSOLE_TICKET_PATH = '/v1/desktop/console/ticket'
 const CLOUD_CONSOLE_TICKET_TIMEOUT_MS = 8_000
 
-/** ORCA_CLOUD_CONSOLE_URL when set (staging, local dev), else the auth origin, which redirects. */
+/** AGENT_LOFT_CLOUD_CONSOLE_URL when set (staging, local dev), else the auth origin, which redirects. */
 export function cloudConsoleOrigin(
   config: Pick<LoftCloudAuthConfig, 'apiBaseUrl'>,
   env: NodeJS.ProcessEnv,
   allowLoopbackHttp: boolean
 ): string {
   return (
-    cleanCloudServiceOrigin(
-      env.AGENT_LOFT_CLOUD_CONSOLE_URL ?? env.ORCA_CLOUD_CONSOLE_URL,
-      allowLoopbackHttp
-    ) ?? new URL(config.apiBaseUrl).origin
+    cleanCloudServiceOrigin(env.AGENT_LOFT_CLOUD_CONSOLE_URL, allowLoopbackHttp) ??
+    new URL(config.apiBaseUrl).origin
   )
 }
 

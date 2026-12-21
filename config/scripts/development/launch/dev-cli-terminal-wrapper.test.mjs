@@ -18,7 +18,7 @@ import {
 } from './dev-cli-terminal-wrapper.mjs'
 
 const projectDir = path.resolve(import.meta.dirname, '../../../..')
-const nodeExecutable = process.env.ORCA_TEST_NODE_EXECUTABLE ?? process.execPath
+const nodeExecutable = process.env.AGENT_LOFT_TEST_NODE_EXECUTABLE ?? process.execPath
 const launcherFiles = [
   'config/scripts/development/launch/loft-dev.mjs',
   'config/scripts/development/launch/dev-cli-terminal-wrapper.mjs',
@@ -34,7 +34,7 @@ function createFakeCheckout(root, name) {
   mkdirSync(path.join(dir, 'out', 'cli'), { recursive: true })
   writeFileSync(
     path.join(dir, 'out', 'cli', 'index.js'),
-    'process.stdout.write(JSON.stringify({ argv: process.argv.slice(2), userData: process.env.ORCA_USER_DATA_PATH, appExecutable: process.env.ORCA_APP_EXECUTABLE }))'
+    'process.stdout.write(JSON.stringify({ argv: process.argv.slice(2), userData: process.env.AGENT_LOFT_USER_DATA_PATH, appExecutable: process.env.AGENT_LOFT_APP_EXECUTABLE }))'
   )
   return {
     dir,
@@ -139,8 +139,8 @@ describe('dev-cli-terminal-wrapper quoting and shim ownership', { timeout: 60_00
       const run = spawnSync(nodeExecutable, [checkoutB.launcher, ...args], {
         env: {
           ...homeEnv,
-          ORCA_DEV_USER_DATA_PATH: profileP,
-          ORCA_APP_EXECUTABLE: path.join(checkoutB.dir, 'Electron')
+          AGENT_LOFT_DEV_USER_DATA_PATH: profileP,
+          AGENT_LOFT_APP_EXECUTABLE: path.join(checkoutB.dir, 'Electron')
         },
         encoding: 'utf8'
       })
@@ -164,8 +164,8 @@ describe('dev-cli-terminal-wrapper quoting and shim ownership', { timeout: 60_00
       {
         env: {
           ...homeEnv,
-          ORCA_DEV_USER_DATA_PATH: profileP,
-          ORCA_APP_EXECUTABLE: path.join(checkoutB.dir, 'Electron')
+          AGENT_LOFT_DEV_USER_DATA_PATH: profileP,
+          AGENT_LOFT_APP_EXECUTABLE: path.join(checkoutB.dir, 'Electron')
         },
         encoding: 'utf8'
       }
@@ -194,7 +194,7 @@ describe('dev-cli-terminal-wrapper quoting and shim ownership', { timeout: 60_00
       mkdirSync(path.join(trickyCheckout, 'out', 'cli'), { recursive: true })
       writeFileSync(
         path.join(trickyCheckout, 'out', 'cli', 'index.js'),
-        'process.stdout.write(JSON.stringify({ argv: process.argv.slice(2), userData: process.env.ORCA_USER_DATA_PATH, appExecutable: process.env.ORCA_APP_EXECUTABLE }))'
+        'process.stdout.write(JSON.stringify({ argv: process.argv.slice(2), userData: process.env.AGENT_LOFT_USER_DATA_PATH, appExecutable: process.env.AGENT_LOFT_APP_EXECUTABLE }))'
       )
 
       const { userDataBinDir } = prepareDevCliTerminalWrappers({
@@ -231,10 +231,10 @@ describe('dev-cli-terminal-wrapper quoting and shim ownership', { timeout: 60_00
     const run = spawnSync(nodeExecutable, [checkoutA.launcher, 'status'], {
       env: {
         ...homeEnv,
-        ORCA_CLI_COMMAND: rawCliCommand,
-        ORCA_USER_DATA_PATH: path.join(root, 'real-profile'),
-        ORCA_DEV_USER_DATA_PATH: profileP,
-        ORCA_APP_EXECUTABLE: path.join(checkoutA.dir, 'Electron')
+        AGENT_LOFT_CLI_COMMAND: rawCliCommand,
+        AGENT_LOFT_USER_DATA_PATH: path.join(root, 'real-profile'),
+        AGENT_LOFT_DEV_USER_DATA_PATH: profileP,
+        AGENT_LOFT_APP_EXECUTABLE: path.join(checkoutA.dir, 'Electron')
       },
       encoding: 'utf8'
     })

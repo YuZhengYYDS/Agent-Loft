@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { currentEnvKey } from '../../loft-env'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { TERMINAL_INPUT_MAX_BYTES } from '../../terminal/input/terminal-input'
 import type { PluginHookName } from '../contributions/plugin-hook-contribution'
@@ -63,7 +64,8 @@ export const workspaceCreateAfterHookPayloadSchema = lazyZodSchema(() =>
   })
 )
 
-/** Variables a hook may add or override; Orca's own (`ORCA_*`) stay Orca's. */
+/** Variables a hook may add or override; Agent Loft's own (`AGENT_LOFT_*`, and the 1.7.x prefix that
+ *  hooks still fall back to) stay Agent Loft's. */
 export const pluginHookEnvSchema = lazyZodSchema(() =>
   z
     .record(
@@ -71,7 +73,10 @@ export const pluginHookEnvSchema = lazyZodSchema(() =>
         .string()
         .regex(/^[A-Za-z_][A-Za-z0-9_]*$/)
         .max(256)
-        .refine((key) => !/^(?:ORCA|AGENT_LOFT)_/i.test(key), 'ORCA_* variables are reserved'),
+        .refine(
+          (key) => !/^AGENT_LOFT_/i.test(key) && currentEnvKey(key) === key,
+          'AGENT_LOFT_* variables are reserved'
+        ),
       z.string().max(32 * 1024)
     )
     .refine((env) => Object.keys(env).length <= 64, 'at most 64 variables')

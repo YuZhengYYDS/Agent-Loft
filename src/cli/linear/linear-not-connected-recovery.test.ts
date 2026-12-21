@@ -44,6 +44,8 @@ describe('linear_not_connected recovery', () => {
     const expected =
       'Linear is not connected on this Orca host.\nNext step: Connect Linear on this host, then retry the search.'
     expect(format([])).toBe(expected)
-    expect(format([['environment', 'local']], { ORCA_ENVIRONMENT: 'build-vm' })).toBe(expected)
+    expect(format([['environment', 'local']], { AGENT_LOFT_ENVIRONMENT: 'build-vm' })).toBe(
+      expected
+    )
   })
 })

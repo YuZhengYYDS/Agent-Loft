@@ -97,9 +97,9 @@ describe('sweepCodexThreadLockFolder', () => {
           '-NoProfile',
           '-NonInteractive',
           '-Command',
-          "$f = [IO.File]::Open($env:ORCA_QA_LOCK, 'OpenOrCreate', 'ReadWrite', 'ReadWrite, Delete'); $f.Lock(0, 1); [Console]::WriteLine('held'); [void][Console]::ReadLine(); $f.Dispose()"
+          "$f = [IO.File]::Open($env:AGENT_LOFT_QA_LOCK, 'OpenOrCreate', 'ReadWrite', 'ReadWrite, Delete'); $f.Lock(0, 1); [Console]::WriteLine('held'); [void][Console]::ReadLine(); $f.Dispose()"
         ],
-        env: { ...process.env, ORCA_QA_LOCK: heldPath },
+        env: { ...process.env, AGENT_LOFT_QA_LOCK: heldPath },
         stdio: 'pipe'
       })
       const closed = once(writer, 'close')

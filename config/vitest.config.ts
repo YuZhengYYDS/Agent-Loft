@@ -24,15 +24,15 @@ import { vitestReactCompiler } from './build-plugins/vitest-react-compiler.ts'
 const nodeRuntimeInclude = process.versions.bun
   ? getNodeRuntimeInclude({ filters: readRunFilters() })
   : []
-const balancedShards = process.env.ORCA_BALANCE_UNIT_SHARDS === '1'
+const balancedShards = process.env.AGENT_LOFT_BALANCE_UNIT_SHARDS === '1'
 // An Orca terminal publishes its WSL hosts gate to children; empty reads as unset, so tests resolve their own.
 // Direct vitest runs must not reveal or focus windows, as `pnpm test` already ensures.
 const testEnv = {
   ...gitSigningOffEnv(),
-  ORCA_WSL_HOSTS_GATE_STATE: '',
-  ORCA_BACKGROUND_LAUNCH: '1'
+  AGENT_LOFT_WSL_HOSTS_GATE_STATE: '',
+  AGENT_LOFT_BACKGROUND_LAUNCH: '1'
 }
-const moduleCachePath = process.env.ORCA_UNIT_MODULE_CACHE_PATH
+const moduleCachePath = process.env.AGENT_LOFT_UNIT_MODULE_CACHE_PATH
 const patchedNoTestFoundLoggers = new WeakSet<object>()
 const transforms = {
   // Auto-discovery climbs past the repo for files no in-repo tsconfig owns, into an enclosing checkout.
@@ -117,15 +117,15 @@ const transforms = {
   define: {
     LOFT_FEATURE_WALL_ENABLED: 'true',
     // Why: tests only interpolate it; they must not depend on the checkout's HEAD.
-    ORCA_BUILD_COMMIT: JSON.stringify('0'.repeat(40)),
+    LOFT_BUILD_COMMIT: JSON.stringify('0'.repeat(40)),
     LOFT_BUNDLE_ID: JSON.stringify(BUNDLE_ID),
-    // A dark switch set to 'main' in the env (`ORCA_SIDEBAR_INPUTS=main pnpm vitest`) is on in tests.
+    // A dark switch set to 'main' in the env (`LOFT_SIDEBAR_INPUTS=main pnpm vitest`) is on in tests.
     ...createRequire(import.meta.url)('./dark-build-switches.cjs').turnedOnDarkBuildDefines()
   },
   resolve: {
     alias: [
-      ...(process.env.ORCA_UNIT_ZOD_BUNDLE
-        ? [{ find: /^zod$/, replacement: process.env.ORCA_UNIT_ZOD_BUNDLE }]
+      ...(process.env.AGENT_LOFT_UNIT_ZOD_BUNDLE
+        ? [{ find: /^zod$/, replacement: process.env.AGENT_LOFT_UNIT_ZOD_BUNDLE }]
         : []),
       ...createWorkspaceSourceResolver().aliases,
       { find: '@renderer', replacement: resolve('src/renderer/src') },
@@ -209,13 +209,13 @@ export const vitestBaseConfig: ViteUserConfig = {
 
 export default defineConfig(() => {
   // Files whose state the per-file reset can undo share one worker's module cache instead of
-  // re-importing thousands of modules each. ORCA_VITEST_ISOLATE_EVERY_FILE=1 turns it off.
+  // re-importing thousands of modules each. AGENT_LOFT_VITEST_ISOLATE_EVERY_FILE=1 turns it off.
   // Windows workers that keep native addons (process tree, ConPTY) across files die of heap
   // corruption (0xC0000374); production code loads them lazily, so the file scan can't see them.
   const runtimeProject = process.versions.bun ? bunProject : nodeProject
   const nodeRuntimeFiles = new Set(nodeRuntimeInclude.map((file) => file.replaceAll('\\', '/')))
   const sharedWorkerFiles =
-    process.env.ORCA_VITEST_ISOLATE_EVERY_FILE === '1' || process.platform === 'win32'
+    process.env.AGENT_LOFT_VITEST_ISOLATE_EVERY_FILE === '1' || process.platform === 'win32'
       ? []
       : filesSafeToShareWorker(
           process.cwd(),

@@ -69,7 +69,7 @@ try {
   const results = []
   for (const kind of ['pi', 'omp', 'prime-agent']) {
     const ownerKey =
-      kind === 'prime-agent' ? 'ORCA_PRIME_AGENT_STATUS_OWNED' : 'ORCA_PI_STATUS_OWNED'
+      kind === 'prime-agent' ? 'AGENT_LOFT_PRIME_AGENT_STATUS_OWNED' : 'AGENT_LOFT_PI_STATUS_OWNED'
     for (const scenario of ['baseline-dead', 'fixed-dead', 'fixed-live']) {
       let source = getPiAgentStatusExtensionSource(kind)
       if (scenario === 'baseline-dead') {
@@ -90,14 +90,14 @@ try {
         cwd: scratch,
         env: {
           ...process.env,
-          ORCA_BACKGROUND_LAUNCH: '1',
-          ORCA_PANE_KEY: 'owner-proof',
-          ORCA_AGENT_HOOK_PORT: String(server.address().port),
-          ORCA_AGENT_HOOK_TOKEN: 'isolated-proof-token',
-          ORCA_AGENT_HOOK_ENV: 'proof',
-          ORCA_AGENT_HOOK_ENDPOINT: '',
-          ORCA_PI_STATUS_OWNED: '',
-          ORCA_PRIME_AGENT_STATUS_OWNED: '',
+          AGENT_LOFT_BACKGROUND_LAUNCH: '1',
+          AGENT_LOFT_PANE_KEY: 'owner-proof',
+          AGENT_LOFT_AGENT_HOOK_PORT: String(server.address().port),
+          AGENT_LOFT_AGENT_HOOK_TOKEN: 'isolated-proof-token',
+          AGENT_LOFT_AGENT_HOOK_ENV: 'proof',
+          AGENT_LOFT_AGENT_HOOK_ENDPOINT: '',
+          AGENT_LOFT_PI_STATUS_OWNED: '',
+          AGENT_LOFT_PRIME_AGENT_STATUS_OWNED: '',
           PRIME_AGENT_INTERNAL_DAEMON_WORKER: kind === 'prime-agent' ? '1' : '',
           [ownerKey]: String(owner)
         },

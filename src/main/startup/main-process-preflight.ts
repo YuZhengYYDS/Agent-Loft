@@ -161,7 +161,7 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
   // #9441: log background rejections so restore failure cannot silently kill main.
   installUnhandledRejectionLogging()
   // Expose version without Electron imports for main/daemon TERM_PROGRAM_VERSION.
-  process.env.AGENT_LOFT_APP_VERSION = process.env.ORCA_APP_VERSION = app.getVersion()
+  process.env.AGENT_LOFT_APP_VERSION = app.getVersion()
   configureRemoteServerUpdater(
     {
       getSnapshot: async (runtimeId) =>
@@ -232,7 +232,7 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
     return false
   }
   prepareVault(app)
-  process.env.AGENT_LOFT_USER_DATA_PATH = process.env.ORCA_USER_DATA_PATH = app.getPath('userData')
+  process.env.AGENT_LOFT_USER_DATA_PATH = app.getPath('userData')
   // #16761: install the lazy environment accessor immediately after userData selection or early resolves can throw/memoize the wrong profile.
   setAppEnvironment(new ElectronAppEnvironment())
   // Capture after overrides, before ready-time app naming can change userData on case-sensitive filesystems.
@@ -261,9 +261,7 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
       platform: process.platform,
       osRelease: os.release(),
       userData: app.getPath('userData'),
-      e2eUserData: Boolean(
-        process.env.AGENT_LOFT_E2E_USER_DATA_DIR ?? process.env.ORCA_E2E_USER_DATA_DIR
-      )
+      e2eUserData: Boolean(process.env.AGENT_LOFT_E2E_USER_DATA_DIR)
     })
     void import('./diagnostics/event-loop-stall-probe').then(({ startEventLoopStallProbe }) =>
       startEventLoopStallProbe()
@@ -284,8 +282,7 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
   // posix_spawn blocks its caller; under memory/disk pressure a launch on main froze the window for minutes.
   if (
     process.platform !== 'win32' &&
-    (process.env.AGENT_LOFT_CHILD_PROCESS_WORKER_DISABLED ??
-      process.env.ORCA_CHILD_PROCESS_WORKER_DISABLED) !== '1'
+    process.env.AGENT_LOFT_CHILD_PROCESS_WORKER_DISABLED !== '1'
   ) {
     setDefaultProcessLauncher(launchPlainProcessSpecOnPosixWorker)
   }

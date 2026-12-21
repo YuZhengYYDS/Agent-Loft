@@ -91,7 +91,7 @@ export const policyInvalid = defineFixture({
         reason: 'policy-invalid',
         source: 'dev-override',
         error:
-          "Could not read ORCA_MANAGED_POLICY_FILE: ENOENT: no such file or directory, open 'C:\\ProgramData\\AcmeCorporation\\DeviceManagement\\Orca\\ManagedPolicy.json'"
+          "Could not read AGENT_LOFT_MANAGED_POLICY_FILE: ENOENT: no such file or directory, open 'C:\\ProgramData\\AcmeCorporation\\DeviceManagement\\Orca\\ManagedPolicy.json'"
       }
     },
     orcaProfileSignInProgress: null

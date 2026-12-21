@@ -46,6 +46,10 @@ def _write_json(path: Path, value: dict) -> None:
     path.write_bytes((json.dumps(value, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
 
 
+# Upstream recipe reads an env name Agent Loft never sets; ship the source tree's fixed copy.
+_FIXED_RECIPES = {"stablyai.orca-multipass-recipes": ("recipes/ubuntu-lts.json",)}
+
+
 def _publish_plugin(path: Path, key: str) -> None:
     manifest = path / "orca-plugin.json"
     meta = json.loads(manifest.read_bytes())
@@ -119,6 +123,9 @@ def prepare_loft_resources(resources: Path, core: Path) -> None:
     for pin in pins:
         key = pin["pluginKey"]
         directory = root / pin["legacyKey"]
+        for relative in _FIXED_RECIPES.get(pin["legacyKey"], ()):
+            source = core / "resources/plugins/launch" / pin["legacyKey"] / relative
+            shutil.copyfile(source, directory / relative)
         _publish_plugin(directory, key)
         directory.rename(root / key)
         entries.append({"pluginKey": key, "path": key, "contentHash": pin["contentHash"]})

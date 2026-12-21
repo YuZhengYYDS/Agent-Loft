@@ -4,7 +4,7 @@ import { defineConfig } from '@stablyai/playwright-test'
 import { isAgentEnv } from './playwright-is-agent'
 import { resolveBuildSourceCommit } from '../config/scripts/build-identity/build-source-commit.mjs'
 
-// Run ORCA_BACKGROUND_LAUNCH=1 pnpm run test:e2e to build/run; SKIP_BUILD=1 reuses the current E2E build.
+// Run AGENT_LOFT_BACKGROUND_LAUNCH=1 pnpm run test:e2e to build/run; SKIP_BUILD=1 reuses the current E2E build.
 // Headful pointer-capture runs require an isolated display. Global setup/teardown own the seeded repo; fixtures launch Electron.
 export default defineConfig({
   testDir: './layout-owner-e2e',

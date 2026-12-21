@@ -67,8 +67,8 @@ const allowed = () => ({
 })
 
 it('decides one link: off by default, the cloud flag for Relay hosts only, the local kill over all', () => {
-  vi.stubEnv('ORCA_TEST_REMOTE_RUNTIME_ONE_LINK', '')
-  vi.stubEnv('ORCA_DISABLE_REMOTE_RUNTIME_ONE_LINK', '')
+  vi.stubEnv('AGENT_LOFT_TEST_REMOTE_RUNTIME_ONE_LINK', '')
+  vi.stubEnv('AGENT_LOFT_DISABLE_REMOTE_RUNTIME_ONE_LINK', '')
   signInWithRelayOneLink(false)
   expect(allowed()).toEqual({ relay: false, direct: false, wsl: false })
 
@@ -76,12 +76,12 @@ it('decides one link: off by default, the cloud flag for Relay hosts only, the l
   expect(allowed()).toEqual({ relay: true, direct: false, wsl: false })
 
   signInWithRelayOneLink(false)
-  vi.stubEnv('ORCA_TEST_REMOTE_RUNTIME_ONE_LINK', '1')
+  vi.stubEnv('AGENT_LOFT_TEST_REMOTE_RUNTIME_ONE_LINK', '1')
   // A WSL host's open browser pane socket is what holds it awake: never one link.
   expect(allowed()).toEqual({ relay: true, direct: true, wsl: false })
 
   signInWithRelayOneLink(true)
-  vi.stubEnv('ORCA_DISABLE_REMOTE_RUNTIME_ONE_LINK', '1')
+  vi.stubEnv('AGENT_LOFT_DISABLE_REMOTE_RUNTIME_ONE_LINK', '1')
   expect(allowed()).toEqual({ relay: false, direct: false, wsl: false })
 })
 

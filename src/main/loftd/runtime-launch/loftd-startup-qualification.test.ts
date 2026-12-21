@@ -27,13 +27,13 @@ async function rewriteInPlace(path: string): Promise<void> {
 describe('startup qualification of a standalone slot', () => {
   it('admits only a slot directly under the serving profile, or a managed one', async () => {
     const { userDataPath, slotDir } = await createQualifiableLoftdSlot()
-    const profile = { ORCA_USER_DATA: userDataPath }
+    const profile = { AGENT_LOFT_USER_DATA: userDataPath }
 
     expect(await isQualifiableLoftdSlot(slotDir, profile, undefined)).toBe(true)
     expect(
       await isQualifiableLoftdSlot(
         slotDir,
-        { ORCA_USER_DATA: join(userDataPath, 'other') },
+        { AGENT_LOFT_USER_DATA: join(userDataPath, 'other') },
         undefined
       )
     ).toBe(false)
@@ -50,7 +50,7 @@ describe('startup qualification of a standalone slot', () => {
     const alias = `${userDataPath}-alias`
     await symlink(userDataPath, alias)
     cleanups.push(() => rm(alias, { force: true }))
-    const aliased = { ORCA_USER_DATA: alias }
+    const aliased = { AGENT_LOFT_USER_DATA: alias }
     expect(await isQualifiableLoftdSlot(slotDir, aliased, undefined)).toBe(true)
     expect(
       await isQualifiableLoftdSlot(
@@ -130,9 +130,9 @@ describe('startup qualification of a standalone slot', () => {
       { AGENT_LOFT_USE_RUST_PTY_HOST: '0' }
     ],
     [
-      'ORCA_TERMINAL_HOST_BIN',
-      { ORCA_TERMINAL_HOST_BIN: '/a/orca-terminal-host' },
-      { ORCA_TERMINAL_HOST_BIN: '/b/orca-terminal-host' }
+      'AGENT_LOFT_TERMINAL_HOST_BIN',
+      { AGENT_LOFT_TERMINAL_HOST_BIN: '/a/orca-terminal-host' },
+      { AGENT_LOFT_TERMINAL_HOST_BIN: '/b/orca-terminal-host' }
     ]
   ] as const)(
     'invalidates qualification when %s changes',

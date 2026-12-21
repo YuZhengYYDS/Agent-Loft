@@ -141,7 +141,7 @@ export const CLIENT_UI_METHODS = [
       ) {
         throw new Error('Change automatic account switching from Agent Loft Settings on desktop.')
       }
-      // The URL names the server that receives ORCA_GITEA_TOKEN, so only a person may repoint it.
+      // The URL names the server that receives AGENT_LOFT_GITEA_TOKEN, so only a person may repoint it.
       if (params.giteaApiBaseUrl !== undefined && (plugin || isAgentRpcCaller(caller))) {
         throw new InvalidArgumentError('Change the Gitea server URL from Agent Loft Settings.')
       }

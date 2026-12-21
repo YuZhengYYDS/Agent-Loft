@@ -16,8 +16,7 @@ export function readEnvWithProcessFallback(
   baseEnv: Record<string, string>,
   key: string
 ): string | undefined {
-  const primary = key.replace(/^ORCA_/, 'AGENT_LOFT_')
-  return baseEnv[primary] ?? baseEnv[key] ?? process.env[primary] ?? process.env[key]
+  return baseEnv[key] ?? process.env[key]
 }
 
 export function resolvePiAgentSourceDir(
@@ -39,8 +38,10 @@ export function resolvePiAgentSourceDir(
     )
   }
 
-  const overlayKey = kind === 'omp' ? 'ORCA_OMP_CODING_AGENT_DIR' : 'ORCA_PI_CODING_AGENT_DIR'
-  const otherOverlayKey = kind === 'omp' ? 'ORCA_PI_CODING_AGENT_DIR' : 'ORCA_OMP_CODING_AGENT_DIR'
+  const overlayKey =
+    kind === 'omp' ? 'AGENT_LOFT_OMP_CODING_AGENT_DIR' : 'AGENT_LOFT_PI_CODING_AGENT_DIR'
+  const otherOverlayKey =
+    kind === 'omp' ? 'AGENT_LOFT_PI_CODING_AGENT_DIR' : 'AGENT_LOFT_OMP_CODING_AGENT_DIR'
 
   const publicDir = readEnvWithProcessFallback(baseEnv, primaryKey)
   const ownOverlayDir = readEnvWithProcessFallback(baseEnv, overlayKey)
@@ -63,24 +64,17 @@ export function resolveScopedPiAgentSourceDir(
 export function clearPiAgentShadowEnv(baseEnv: Record<string, string>, kind: PiAgentKind): void {
   if (kind === 'omp') {
     delete baseEnv.AGENT_LOFT_OMP_CODING_AGENT_DIR
-    delete baseEnv.ORCA_OMP_CODING_AGENT_DIR
     delete baseEnv.AGENT_LOFT_OMP_SOURCE_AGENT_DIR
-    delete baseEnv.ORCA_OMP_SOURCE_AGENT_DIR
     delete baseEnv.AGENT_LOFT_OMP_STATUS_EXTENSION
-    delete baseEnv.ORCA_OMP_STATUS_EXTENSION
     return
   }
   if (kind === 'prime-agent') {
     delete baseEnv.AGENT_LOFT_PRIME_AGENT_SOURCE_AGENT_DIR
-    delete baseEnv.ORCA_PRIME_AGENT_SOURCE_AGENT_DIR
     delete baseEnv.AGENT_LOFT_PRIME_AGENT_STATUS_EXTENSION
-    delete baseEnv.ORCA_PRIME_AGENT_STATUS_EXTENSION
     return
   }
   delete baseEnv.AGENT_LOFT_PI_CODING_AGENT_DIR
-  delete baseEnv.ORCA_PI_CODING_AGENT_DIR
   delete baseEnv.AGENT_LOFT_PI_SOURCE_AGENT_DIR
-  delete baseEnv.ORCA_PI_SOURCE_AGENT_DIR
 }
 
 export function exposePiManagedExtensionEnv(
@@ -90,45 +84,36 @@ export function exposePiManagedExtensionEnv(
 ): void {
   if (kind === 'omp') {
     delete baseEnv.AGENT_LOFT_OMP_CODING_AGENT_DIR
-    delete baseEnv.ORCA_OMP_CODING_AGENT_DIR
-    if (managedEnv.AGENT_LOFT_OMP_SOURCE_AGENT_DIR ?? managedEnv.ORCA_OMP_SOURCE_AGENT_DIR) {
-      baseEnv.AGENT_LOFT_OMP_SOURCE_AGENT_DIR = baseEnv.ORCA_OMP_SOURCE_AGENT_DIR =
-        managedEnv.AGENT_LOFT_OMP_SOURCE_AGENT_DIR ?? managedEnv.ORCA_OMP_SOURCE_AGENT_DIR
+    if (managedEnv.AGENT_LOFT_OMP_SOURCE_AGENT_DIR) {
+      baseEnv.AGENT_LOFT_OMP_SOURCE_AGENT_DIR = managedEnv.AGENT_LOFT_OMP_SOURCE_AGENT_DIR
     } else {
       delete baseEnv.AGENT_LOFT_OMP_SOURCE_AGENT_DIR
-      delete baseEnv.ORCA_OMP_SOURCE_AGENT_DIR
     }
-    if (managedEnv.AGENT_LOFT_OMP_STATUS_EXTENSION ?? managedEnv.ORCA_OMP_STATUS_EXTENSION) {
-      baseEnv.AGENT_LOFT_OMP_STATUS_EXTENSION = baseEnv.ORCA_OMP_STATUS_EXTENSION =
-        managedEnv.AGENT_LOFT_OMP_STATUS_EXTENSION ?? managedEnv.ORCA_OMP_STATUS_EXTENSION
+    if (managedEnv.AGENT_LOFT_OMP_STATUS_EXTENSION) {
+      baseEnv.AGENT_LOFT_OMP_STATUS_EXTENSION = managedEnv.AGENT_LOFT_OMP_STATUS_EXTENSION
     } else {
       delete baseEnv.AGENT_LOFT_OMP_STATUS_EXTENSION
-      delete baseEnv.ORCA_OMP_STATUS_EXTENSION
     }
     return
   }
   if (kind === 'prime-agent') {
     if (
       managedEnv.AGENT_LOFT_PRIME_AGENT_SOURCE_AGENT_DIR ??
-      managedEnv.ORCA_PRIME_AGENT_SOURCE_AGENT_DIR
+      managedEnv.AGENT_LOFT_PRIME_AGENT_SOURCE_AGENT_DIR
     ) {
-      baseEnv.AGENT_LOFT_PRIME_AGENT_SOURCE_AGENT_DIR = baseEnv.ORCA_PRIME_AGENT_SOURCE_AGENT_DIR =
+      baseEnv.AGENT_LOFT_PRIME_AGENT_SOURCE_AGENT_DIR =
         managedEnv.AGENT_LOFT_PRIME_AGENT_SOURCE_AGENT_DIR ??
-        managedEnv.ORCA_PRIME_AGENT_SOURCE_AGENT_DIR
+        managedEnv.AGENT_LOFT_PRIME_AGENT_SOURCE_AGENT_DIR
     } else {
       delete baseEnv.AGENT_LOFT_PRIME_AGENT_SOURCE_AGENT_DIR
-      delete baseEnv.ORCA_PRIME_AGENT_SOURCE_AGENT_DIR
     }
     return
   }
   delete baseEnv.AGENT_LOFT_PI_CODING_AGENT_DIR
-  delete baseEnv.ORCA_PI_CODING_AGENT_DIR
-  if (managedEnv.AGENT_LOFT_PI_SOURCE_AGENT_DIR ?? managedEnv.ORCA_PI_SOURCE_AGENT_DIR) {
-    baseEnv.AGENT_LOFT_PI_SOURCE_AGENT_DIR = baseEnv.ORCA_PI_SOURCE_AGENT_DIR =
-      managedEnv.AGENT_LOFT_PI_SOURCE_AGENT_DIR ?? managedEnv.ORCA_PI_SOURCE_AGENT_DIR
+  if (managedEnv.AGENT_LOFT_PI_SOURCE_AGENT_DIR) {
+    baseEnv.AGENT_LOFT_PI_SOURCE_AGENT_DIR = managedEnv.AGENT_LOFT_PI_SOURCE_AGENT_DIR
   } else {
     delete baseEnv.AGENT_LOFT_PI_SOURCE_AGENT_DIR
-    delete baseEnv.ORCA_PI_SOURCE_AGENT_DIR
   }
 }
 
@@ -144,9 +129,7 @@ export function mergePtyEnvDeletions(
 
 export function removeCodexHomeDeletionRequests(keys: string[] | undefined): string[] | undefined {
   // Resume provenance selects the home; late deletions must not fall back to current account.
-  const filtered = keys?.filter(
-    (key) => key !== 'CODEX_HOME' && key !== 'AGENT_LOFT_CODEX_HOME' && key !== 'ORCA_CODEX_HOME'
-  )
+  const filtered = keys?.filter((key) => key !== 'CODEX_HOME' && key !== 'AGENT_LOFT_CODEX_HOME')
   return filtered?.length ? filtered : undefined
 }
 
@@ -157,13 +140,13 @@ export function getInheritedAgentHookEnvKeysToDelete(
   // Providers later merge ambient env; delete stale hooks without removing freshly injected coordinates.
   return removalKeys([
     ...AGENT_HOOK_RUNTIME_ENV_KEYS,
-    'ORCA_CLAUDE_AGENT_VIEW_PLUGIN_DIR',
-    'ORCA_CLAUDE_CONFIG_DIR',
-    'ORCA_OPENCODE_AGENT',
-    'ORCA_OPENCODE_CONFIG_DIR',
-    'ORCA_OPENCODE_SOURCE_CONFIG_DIR',
-    'ORCA_MIMOCODE_CONFIG_DIR',
-    'ORCA_MIMOCODE_SOURCE_CONFIG_DIR'
+    'AGENT_LOFT_CLAUDE_AGENT_VIEW_PLUGIN_DIR',
+    'AGENT_LOFT_CLAUDE_CONFIG_DIR',
+    'AGENT_LOFT_OPENCODE_AGENT',
+    'AGENT_LOFT_OPENCODE_CONFIG_DIR',
+    'AGENT_LOFT_OPENCODE_SOURCE_CONFIG_DIR',
+    'AGENT_LOFT_MIMOCODE_CONFIG_DIR',
+    'AGENT_LOFT_MIMOCODE_SOURCE_CONFIG_DIR'
   ]).filter((key) => env[key] === undefined)
 }
 
@@ -195,14 +178,12 @@ export function resolveMimocodeSourceConfigDir(
   }
   const selectedOverride =
     inheritedEnv.AGENT_LOFT_MIMOCODE_SOURCE_CONFIG_DIR ??
-    inheritedEnv.ORCA_MIMOCODE_SOURCE_CONFIG_DIR
+    inheritedEnv.AGENT_LOFT_MIMOCODE_SOURCE_CONFIG_DIR
   if (selectedOverride) {
     return selectedOverride
   }
   const configDir = inheritedEnv.MIMOCODE_CONFIG_DIR
-  return configDir &&
-    configDir ===
-      (inheritedEnv.AGENT_LOFT_MIMOCODE_CONFIG_DIR ?? inheritedEnv.ORCA_MIMOCODE_CONFIG_DIR)
+  return configDir && configDir === inheritedEnv.AGENT_LOFT_MIMOCODE_CONFIG_DIR
     ? undefined
     : configDir
 }
@@ -214,17 +195,15 @@ export function resolveOpenCodeSourceConfigDir(
   const configDir = baseEnv.OPENCODE_CONFIG_DIR ?? inheritedEnv.OPENCODE_CONFIG_DIR
   const loftConfigDir =
     baseEnv.AGENT_LOFT_OPENCODE_CONFIG_DIR ??
-    baseEnv.ORCA_OPENCODE_CONFIG_DIR ??
     inheritedEnv.AGENT_LOFT_OPENCODE_CONFIG_DIR ??
-    inheritedEnv.ORCA_OPENCODE_CONFIG_DIR
+    inheritedEnv.AGENT_LOFT_OPENCODE_CONFIG_DIR
   if (configDir && loftConfigDir && configDir !== loftConfigDir) {
     return configDir
   }
   const sourceDir =
     baseEnv.AGENT_LOFT_OPENCODE_SOURCE_CONFIG_DIR ??
-    baseEnv.ORCA_OPENCODE_SOURCE_CONFIG_DIR ??
     inheritedEnv.AGENT_LOFT_OPENCODE_SOURCE_CONFIG_DIR ??
-    inheritedEnv.ORCA_OPENCODE_SOURCE_CONFIG_DIR
+    inheritedEnv.AGENT_LOFT_OPENCODE_SOURCE_CONFIG_DIR
   if (sourceDir) {
     return sourceDir
   }

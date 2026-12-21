@@ -50,7 +50,6 @@ export function buildLarkDiagnosticsBundle(input: LarkDiagnosticsInput): LarkDia
     loftVersion:
       input.loftVersion ??
       process.env.AGENT_LOFT_APP_VERSION ??
-      process.env.ORCA_APP_VERSION ??
       process.env.npm_package_version ??
       'unknown',
     platform: input.platform ?? process.platform,

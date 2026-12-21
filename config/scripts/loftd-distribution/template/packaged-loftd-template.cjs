@@ -47,7 +47,7 @@ const MACH_O_MAGICS = new Set(['feedface', 'feedfacf', 'cefaedfe', 'cffaedfe', '
 
 /** Release packaging sets it; dev and local builds may ship without the template. */
 function isLoftdTemplateRequired(env = process.env) {
-  return env.ORCA_REQUIRE_ORCAD_TEMPLATE === '1'
+  return env.AGENT_LOFT_REQUIRE_LOFTD_TEMPLATE === '1'
 }
 
 // Why: electron-builder only warns on a missing extraResources source.
@@ -62,7 +62,7 @@ function assertLoftdTemplateBuilt(
   )
   if (isLoftdTemplateRequired(env) && !existsSync(manifest)) {
     throw new Error(
-      `ORCA_REQUIRE_ORCAD_TEMPLATE=1 but ${manifest} is missing; download the merged template ` +
+      `AGENT_LOFT_REQUIRE_LOFTD_TEMPLATE=1 but ${manifest} is missing; download the merged template ` +
         'from the release template job, or build it with `pnpm build:orcad-template`.'
     )
   }

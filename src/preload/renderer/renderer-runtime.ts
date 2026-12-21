@@ -25,8 +25,7 @@ export async function awaitBeforeUnloadCheckpoint(): Promise<void> {
   }
 }
 
-export const startupDiagnosticsEnabled =
-  (process.env.AGENT_LOFT_STARTUP_DIAGNOSTICS ?? process.env.ORCA_STARTUP_DIAGNOSTICS) === '1'
+export const startupDiagnosticsEnabled = process.env.AGENT_LOFT_STARTUP_DIAGNOSTICS === '1'
 
 export function getLinuxDisplayServer(): 'wayland' | 'x11' | null {
   if (process.platform !== 'linux') {

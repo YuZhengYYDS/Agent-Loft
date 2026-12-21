@@ -506,7 +506,7 @@ if (shouldSmoke) {
     await new Promise((resolveSmoke, rejectSmoke) => {
       const child = spawn(loftdBinPath, ['--port', '0', '--json', '--no-pairing'], {
         cwd: isolatedCwd,
-        env: { ...process.env, ORCA_USER_DATA: userDataDir },
+        env: { ...process.env, AGENT_LOFT_USER_DATA: userDataDir },
         stdio: ['ignore', 'pipe', 'pipe']
       })
       let stdout = ''

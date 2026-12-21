@@ -1,3 +1,4 @@
+import { jsEnvRead } from '../../../shared/loft-env'
 import { getPiTitlebarLifetimeSourceLines } from './titlebar-extension-lifetime-source'
 import type { PiAgentKind } from '../../../shared/agent-launch/catalog/pi-agent-kind'
 import { PI_TITLEBAR_EXTENSION_FILE } from '../../../shared/agent-launch/plugins/pi/pi-managed-extension-names'
@@ -88,13 +89,13 @@ export function getPiTitlebarExtensionSource(kind: PiAgentKind = 'pi'): string {
     '}',
     '',
     'export default function (pi) {',
-    '  if (!(process.env.AGENT_LOFT_PANE_KEY || process.env.ORCA_PANE_KEY)) return',
+    `  if (!${jsEnvRead('AGENT_LOFT_PANE_KEY')}) return`,
     ...(kind === 'pi'
       ? [
           "  // Child processes inherit pane identity; only the owner may report the pane's needs-input marker.",
-          '  const markerOwnerPid = process.env.ORCA_PI_TITLE_MARKER_OWNED',
+          '  const markerOwnerPid = process.env.AGENT_LOFT_PI_TITLE_MARKER_OWNED',
           '  const ownsMarker = !markerOwnerPid || markerOwnerPid === String(process.pid)',
-          '  if (ownsMarker) process.env.ORCA_PI_TITLE_MARKER_OWNED = String(process.pid)'
+          '  if (ownsMarker) process.env.AGENT_LOFT_PI_TITLE_MARKER_OWNED = String(process.pid)'
         ]
       : []),
 

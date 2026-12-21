@@ -10,7 +10,7 @@ import { exposeUtcTimestamp } from '../db/utc-timestamp'
 import { readAgentSessionRecordStore } from '../addressing/session-lineage/structured-session-lineage'
 import { workerDockSourceOfSession } from './worker-dock-source'
 import { LEGACY_SESSION_ADDRESS } from '../../../../shared/legacy/orca-persisted-names'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../shared/agent-session/identity/loft-session-address-prefix'
+import { LOFT_SESSION_ADDRESS_PREFIX } from '../../../../shared/agent-session/identity/loft-session-address-prefix'
 
 /** A worker counts for a handoff when it was created no later than this long after the newest one. */
 export const WORKER_DOCK_RELATION_WINDOW_MS = 24 * 60 * 60_000
@@ -95,7 +95,7 @@ function storedRecipient(db: OrchestrationDb, to: string): string | null {
   const aliases = db.db
     .prepare(
       `SELECT rc.terminal_handle FROM run_coordinator_handles rc
-       WHERE rc.run_id = ? AND (rc.terminal_handle GLOB '${ORCA_SESSION_ADDRESS_PREFIX}*' OR rc.terminal_handle GLOB '${LEGACY_SESSION_ADDRESS}*') AND NOT ${workerSeatGrabSql('rc')}`
+       WHERE rc.run_id = ? AND (rc.terminal_handle GLOB '${LOFT_SESSION_ADDRESS_PREFIX}*' OR rc.terminal_handle GLOB '${LEGACY_SESSION_ADDRESS}*') AND NOT ${workerSeatGrabSql('rc')}`
     )
     .all(run.id)
     .flatMap((row) => parseLoftSessionAddress(String(row.terminal_handle)) ?? [])

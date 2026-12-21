@@ -68,14 +68,13 @@ export function getDevInstanceIdentity(
     }
   }
 
-  const repoRoot = cleanEnvValue(env.AGENT_LOFT_DEV_REPO_ROOT ?? env.ORCA_DEV_REPO_ROOT)
-  const branch = cleanEnvValue(env.AGENT_LOFT_DEV_BRANCH ?? env.ORCA_DEV_BRANCH)
+  const repoRoot = cleanEnvValue(env.AGENT_LOFT_DEV_REPO_ROOT)
+  const branch = cleanEnvValue(env.AGENT_LOFT_DEV_BRANCH)
   const worktreeName =
-    cleanEnvValue(env.AGENT_LOFT_DEV_WORKTREE_NAME ?? env.ORCA_DEV_WORKTREE_NAME) ??
+    cleanEnvValue(env.AGENT_LOFT_DEV_WORKTREE_NAME) ??
     cleanEnvValue(path.basename(repoRoot ?? process.cwd()))
   const devLabel =
-    cleanEnvValue(env.AGENT_LOFT_DEV_INSTANCE_LABEL ?? env.ORCA_DEV_INSTANCE_LABEL) ??
-    formatLabel(branch, worktreeName)
+    cleanEnvValue(env.AGENT_LOFT_DEV_INSTANCE_LABEL) ?? formatLabel(branch, worktreeName)
   const dockTitle = `${BASE_APP_NAME}: ${branch ?? devLabel ?? 'dev'}`
 
   return {

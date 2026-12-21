@@ -13,14 +13,10 @@ export function resolveWindowsCliShell(
   { promptMeansCmd = false }: { promptMeansCmd?: boolean } = {}
 ): AgentStartupShell {
   // The WSL CLI bridge sets this per call, so the caller is a Linux shell whatever the Windows shell setting.
-  if ((env.AGENT_LOFT_CLI_WSL_DISTRO ?? env.ORCA_CLI_WSL_DISTRO)?.trim()) {
+  if (env.AGENT_LOFT_CLI_WSL_DISTRO?.trim()) {
     return 'posix'
   }
-  const configured =
-    env.AGENT_LOFT_TERMINAL_WINDOWS_SHELL ??
-    env.ORCA_TERMINAL_WINDOWS_SHELL ??
-    env.AGENT_LOFT_WINDOWS_SHELL ??
-    env.ORCA_WINDOWS_SHELL
+  const configured = env.AGENT_LOFT_TERMINAL_WINDOWS_SHELL ?? env.AGENT_LOFT_WINDOWS_SHELL
   if (configured?.trim()) {
     return resolveWindowsShellStartupFamily(configured)
   }

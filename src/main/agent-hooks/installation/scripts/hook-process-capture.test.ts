@@ -48,9 +48,9 @@ describe('Claude hook process capture cache', () => {
             env: {
               HOME: home,
               PATH: '/usr/bin:/bin',
-              ORCA_PANE_KEY: 'presence-test-pane',
-              ORCA_AGENT_LAUNCH_TOKEN: 'launch-1',
-              ORCA_AGENT_HOOK_ENDPOINT: endpoint,
+              AGENT_LOFT_PANE_KEY: 'presence-test-pane',
+              AGENT_LOFT_AGENT_LAUNCH_TOKEN: 'launch-1',
+              AGENT_LOFT_AGENT_HOOK_ENDPOINT: endpoint,
               ...(lcAll === undefined ? {} : { LC_ALL: lcAll })
             },
             input: payload,
@@ -118,7 +118,7 @@ describe('Claude hook process capture cache', () => {
           [
             '#!/bin/sh',
             'orca_hook_tool_event=',
-            'case "${ORCA_ANTIGRAVITY_EVENT:-}" in PreToolUse|PostToolUse) orca_hook_tool_event=1 ;; esac',
+            'case "${AGENT_LOFT_ANTIGRAVITY_EVENT:-}" in PreToolUse|PostToolUse) orca_hook_tool_event=1 ;; esac',
             ...buildPosixHookMetadataCacheLines(),
             ...buildHookProcessCapture({ reuseOnToolEvents: true, createCacheFile: true }),
             'printf "%s" "$orca_agent_process"'
@@ -132,10 +132,10 @@ describe('Claude hook process capture cache', () => {
             env: {
               HOME: home,
               PATH: '/usr/bin:/bin',
-              ORCA_ANTIGRAVITY_EVENT: eventName,
-              ORCA_PANE_KEY: 'presence-test-pane',
-              ORCA_AGENT_LAUNCH_TOKEN: 'launch-1',
-              ORCA_AGENT_HOOK_ENDPOINT: endpoint
+              AGENT_LOFT_ANTIGRAVITY_EVENT: eventName,
+              AGENT_LOFT_PANE_KEY: 'presence-test-pane',
+              AGENT_LOFT_AGENT_LAUNCH_TOKEN: 'launch-1',
+              AGENT_LOFT_AGENT_HOOK_ENDPOINT: endpoint
             },
             timeoutMs: 5000
           })
@@ -167,10 +167,10 @@ describe('Claude hook process capture cache', () => {
             env: {
               HOME: home,
               PATH: '/usr/bin:/bin',
-              ORCA_PANE_KEY: 'presence-test-pane',
-              ORCA_AGENT_LAUNCH_TOKEN: 'launch-1',
-              ORCA_AGENT_HOOK_ENDPOINT: endpoint,
-              ORCA_HOOK_AGENT_PID: String(deadPid)
+              AGENT_LOFT_PANE_KEY: 'presence-test-pane',
+              AGENT_LOFT_AGENT_LAUNCH_TOKEN: 'launch-1',
+              AGENT_LOFT_AGENT_HOOK_ENDPOINT: endpoint,
+              AGENT_LOFT_HOOK_AGENT_PID: String(deadPid)
             },
             input: payload,
             timeoutMs: 5000

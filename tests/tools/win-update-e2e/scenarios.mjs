@@ -207,8 +207,8 @@ function startAppLeftover() {
     {
       env: {
         ...env,
-        ORCA_E2E_USER_DATA_DIR: mkdtempSync(path.join(work, 'leftover-profile-')),
-        ORCA_BACKGROUND_LAUNCH: '1'
+        AGENT_LOFT_E2E_USER_DATA_DIR: mkdtempSync(path.join(work, 'leftover-profile-')),
+        AGENT_LOFT_BACKGROUND_LAUNCH: '1'
       },
       detached: true,
       stdio: 'ignore',

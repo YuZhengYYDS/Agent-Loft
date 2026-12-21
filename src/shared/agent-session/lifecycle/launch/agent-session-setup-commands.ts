@@ -244,12 +244,12 @@ function claudeSystemSignInCommand(
       : null
   if (shell === 'powershell') {
     return [
-      "& { $names = @('CLAUDE_CONFIG_DIR', 'ORCA_CLAUDE_INJECTED_CONFIG_DIR', 'ORCA_CLAUDE_PROFILE_POINTER'); $saved = @{};",
+      "& { $names = @('CLAUDE_CONFIG_DIR', 'AGENT_LOFT_CLAUDE_INJECTED_CONFIG_DIR', 'AGENT_LOFT_CLAUDE_PROFILE_POINTER'); $saved = @{};",
       "foreach ($name in $names) { $saved[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') };",
-      'try { if ($env:ORCA_CLAUDE_INJECTED_CONFIG_DIR -and $env:CLAUDE_CONFIG_DIR -eq $env:ORCA_CLAUDE_INJECTED_CONFIG_DIR) {',
-      'if ($env:ORCA_CLAUDE_USER_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR = $env:ORCA_CLAUDE_USER_CONFIG_DIR }',
+      'try { if ($env:AGENT_LOFT_CLAUDE_INJECTED_CONFIG_DIR -and $env:CLAUDE_CONFIG_DIR -eq $env:AGENT_LOFT_CLAUDE_INJECTED_CONFIG_DIR) {',
+      'if ($env:AGENT_LOFT_CLAUDE_USER_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR = $env:AGENT_LOFT_CLAUDE_USER_CONFIG_DIR }',
       'else { Remove-Item Env:CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue } };',
-      'Remove-Item Env:ORCA_CLAUDE_INJECTED_CONFIG_DIR, Env:ORCA_CLAUDE_PROFILE_POINTER -ErrorAction SilentlyContinue;',
+      'Remove-Item Env:AGENT_LOFT_CLAUDE_INJECTED_CONFIG_DIR, Env:AGENT_LOFT_CLAUDE_PROFILE_POINTER -ErrorAction SilentlyContinue;',
       login ??
         '& (Get-Command claude -CommandType Application,ExternalScript -ErrorAction Stop | Select-Object -First 1).Source auth login',
       '} finally { foreach ($name in $names) { if ($null -eq $saved[$name]) {',
@@ -260,15 +260,15 @@ function claudeSystemSignInCommand(
   if (shell === 'cmd') {
     // Why parentheses: cmd makes every `&` command after an `if` part of its body, and login must always run.
     return (
-      '(if defined ORCA_CLAUDE_INJECTED_CONFIG_DIR if "%CLAUDE_CONFIG_DIR%"=="%ORCA_CLAUDE_INJECTED_CONFIG_DIR%" ' +
-      '(if defined ORCA_CLAUDE_USER_CONFIG_DIR (set "CLAUDE_CONFIG_DIR=%ORCA_CLAUDE_USER_CONFIG_DIR%") else (set "CLAUDE_CONFIG_DIR="))) ' +
-      `& set "ORCA_CLAUDE_INJECTED_CONFIG_DIR=" & set "ORCA_CLAUDE_PROFILE_POINTER=" & ${login ?? 'claude auth login'}`
+      '(if defined AGENT_LOFT_CLAUDE_INJECTED_CONFIG_DIR if "%CLAUDE_CONFIG_DIR%"=="%AGENT_LOFT_CLAUDE_INJECTED_CONFIG_DIR%" ' +
+      '(if defined AGENT_LOFT_CLAUDE_USER_CONFIG_DIR (set "CLAUDE_CONFIG_DIR=%AGENT_LOFT_CLAUDE_USER_CONFIG_DIR%") else (set "CLAUDE_CONFIG_DIR="))) ' +
+      `& set "AGENT_LOFT_CLAUDE_INJECTED_CONFIG_DIR=" & set "AGENT_LOFT_CLAUDE_PROFILE_POINTER=" & ${login ?? 'claude auth login'}`
     )
   }
   const script =
     'if [ -n "${AGENT_LOFT_CLAUDE_INJECTED_CONFIG_DIR:-}" ] && [ "${CLAUDE_CONFIG_DIR:-}" = "$AGENT_LOFT_CLAUDE_INJECTED_CONFIG_DIR" ]; then ' +
     'if [ -n "${AGENT_LOFT_CLAUDE_USER_CONFIG_DIR:-}" ]; then export CLAUDE_CONFIG_DIR="$AGENT_LOFT_CLAUDE_USER_CONFIG_DIR"; else unset CLAUDE_CONFIG_DIR; fi; fi; ' +
-    `unset AGENT_LOFT_CLAUDE_INJECTED_CONFIG_DIR AGENT_LOFT_CLAUDE_PROFILE_POINTER ORCA_CLAUDE_INJECTED_CONFIG_DIR ORCA_CLAUDE_PROFILE_POINTER; exec ${login ?? 'claude auth login'}`
+    `unset AGENT_LOFT_CLAUDE_INJECTED_CONFIG_DIR AGENT_LOFT_CLAUDE_PROFILE_POINTER; exec ${login ?? 'claude auth login'}`
   return `sh -c ${quoteStartupArg(script, shell)}`
 }
 

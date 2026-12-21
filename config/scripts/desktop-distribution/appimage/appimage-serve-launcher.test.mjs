@@ -27,7 +27,7 @@ describe.skipIf(process.platform === 'win32')('packaged AppImage serve entrypoin
         join(appOutDir, 'orca-ide'),
         `#!/usr/bin/env node
 console.log(JSON.stringify({args:process.argv.slice(2),node:process.env.ELECTRON_RUN_AS_NODE,
-  options:process.env.NODE_OPTIONS,saved:process.env.ORCA_NODE_OPTIONS,appimage:process.env.APPIMAGE}));
+  options:process.env.NODE_OPTIONS,saved:process.env.AGENT_LOFT_NODE_OPTIONS,appimage:process.env.APPIMAGE}));
 process.exit(17);
 `,
         { mode: 0o755 }
@@ -67,12 +67,12 @@ process.exit(17);
         ...process.env,
         APPDIR: stageDir,
         APPIMAGE: appImage,
-        ORCA_CLI_COMMAND: foreignCli
+        AGENT_LOFT_CLI_COMMAND: foreignCli
       }
       delete env.ELECTRON_RUN_AS_NODE
       delete env.NODE_OPTIONS
-      delete env.ORCA_NODE_OPTIONS
-      delete env.ORCA_CLI_HANDOFF
+      delete env.AGENT_LOFT_NODE_OPTIONS
+      delete env.AGENT_LOFT_CLI_HANDOFF
       const args = ['serve', '--port', '0', '--pairing-address', 'value $HOME `literal`\nspace']
       const cli = spawnSync(join(stageDir, 'AppRun'), args, {
         env: { ...env, NODE_OPTIONS: '--max-old-space-size=256' },

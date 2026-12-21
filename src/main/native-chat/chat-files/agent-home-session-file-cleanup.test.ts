@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
-  ORCA_AGENT_SESSION_TOOL_TOKEN_ENV,
+  AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN_ENV,
   SHARED_TOOL_PROCESS_BOT_FIELD,
   SHARED_TOOL_PROCESS_VISUALS_PROMPT_FIELD
 } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
@@ -48,10 +48,10 @@ function makeLoftSessionJson(
   extra: Record<string, string | null> = {}
 ): string {
   return JSON.stringify({
-    ORCA_STRUCTURED_SESSION: '1',
-    ORCA_USER_DATA_PATH: userData,
-    ORCA_AGENT_SESSION_ID: null,
-    [ORCA_AGENT_SESSION_TOOL_TOKEN_ENV]: token,
+    AGENT_LOFT_STRUCTURED_SESSION: '1',
+    AGENT_LOFT_USER_DATA_PATH: userData,
+    AGENT_LOFT_AGENT_SESSION_ID: null,
+    [AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN_ENV]: token,
     ...extra
   })
 }
@@ -150,7 +150,7 @@ describe('agent-home session file cleanup ownership boundary', () => {
     writeFileSync(
       deadHermes,
       makeLoftSessionJson(stateDir, 'tok-dead-1', {
-        ORCA_CHAT_SCRATCH_DIR: '/scratch/dead-1',
+        AGENT_LOFT_CHAT_SCRATCH_DIR: '/scratch/dead-1',
         [SHARED_TOOL_PROCESS_VISUALS_PROMPT_FIELD]: '## Inline visuals'
       })
     )
@@ -196,13 +196,13 @@ describe('agent-home session file cleanup ownership boundary', () => {
     writeFileSync(otherInstall, makeLoftSessionJson(otherUserData, 'tok-other-install'))
     writeFileSync(
       missingUserData,
-      JSON.stringify({ [ORCA_AGENT_SESSION_TOOL_TOKEN_ENV]: 'tok-no-userdata' })
+      JSON.stringify({ [AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN_ENV]: 'tok-no-userdata' })
     )
     writeFileSync(
       foreignKey,
       JSON.stringify({
-        ORCA_USER_DATA_PATH: stateDir,
-        [ORCA_AGENT_SESSION_TOOL_TOKEN_ENV]: 'tok-foreign',
+        AGENT_LOFT_USER_DATA_PATH: stateDir,
+        [AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN_ENV]: 'tok-foreign',
         userKey: 'keep'
       })
     )

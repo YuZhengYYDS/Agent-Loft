@@ -1,6 +1,6 @@
 import { writeSync } from 'node:fs'
 
-export const STARTUP_DIAGNOSTICS_ENV = 'ORCA_STARTUP_DIAGNOSTICS'
+export const STARTUP_DIAGNOSTICS_ENV = 'AGENT_LOFT_STARTUP_DIAGNOSTICS'
 
 export type StartupDiagnosticSink = (fd: number, text: string) => unknown
 
@@ -16,7 +16,7 @@ export function writeStartupDiagnosticLine(
 }
 
 export function isStartupDiagnosticsEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  return (env.AGENT_LOFT_STARTUP_DIAGNOSTICS ?? env[STARTUP_DIAGNOSTICS_ENV]) === '1'
+  return env[STARTUP_DIAGNOSTICS_ENV] === '1'
 }
 
 export function logStartupDiagnostic(

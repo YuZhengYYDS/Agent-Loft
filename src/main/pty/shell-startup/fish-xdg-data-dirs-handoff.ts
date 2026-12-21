@@ -1,5 +1,4 @@
 import { FISH_CWD_REPORT_BLOCK } from '../../../shared/shell/fish-cwd-report'
-import { agentLoftEnvName } from '../../../shared/loft-env'
 /** Use vendor_conf.d to restore XDG_DATA_DIRS and defer agent hooks until after user config. */
 import { getFishCodexShellLaunchPreflight } from '../../../shared/shell/launch/agents/codex-shell-function'
 import { getFishClaudeShellFunction } from '../../../shared/shell/launch/agents/claude-shell-function'
@@ -8,8 +7,7 @@ import { LOFT_CLI_FISH_PATH_RESTORE } from '../../../shared/shell/launch/orca-cl
 import type { ShellWrapperFile } from './shell-wrapper-file-writer'
 
 /** Exactly what Orca prepended, so the snippet can remove that and nothing else. */
-export const FISH_XDG_DATA_DIRS_PREFIX_ENV = 'ORCA_FISH_XDG_DATA_DIRS_PREFIX'
-const LOFT_FISH_XDG_DATA_DIRS_PREFIX_ENV = agentLoftEnvName(FISH_XDG_DATA_DIRS_PREFIX_ENV)
+export const FISH_XDG_DATA_DIRS_PREFIX_ENV = 'AGENT_LOFT_FISH_XDG_DATA_DIRS_PREFIX'
 
 // XDG defaults also apply when fish 4.7+ sees an unset or empty XDG_DATA_DIRS.
 const XDG_DATA_DIRS_DEFAULT = '/usr/local/share:/usr/share'
@@ -43,7 +41,6 @@ export function getFishXdgDataDirsLaunchEnv(
   const prefix = inheritedXdgDataDirs ? dataDir : `${dataDir}:${XDG_DATA_DIRS_DEFAULT}`
   return {
     XDG_DATA_DIRS: inheritedXdgDataDirs ? `${prefix}:${inheritedXdgDataDirs}` : prefix,
-    [LOFT_FISH_XDG_DATA_DIRS_PREFIX_ENV]: prefix,
     [FISH_XDG_DATA_DIRS_PREFIX_ENV]: prefix
   }
 }
@@ -61,10 +58,8 @@ export function getFishVendorConfSnippet(): string {
   return `# Orca-generated. Loaded only because Orca put this directory on
 # XDG_DATA_DIRS for one fish launch; the first thing it does is take it off.
 function __orca_fish_xdg_handoff
-    set -q ${LOFT_FISH_XDG_DATA_DIRS_PREFIX_ENV}; or set -q ${FISH_XDG_DATA_DIRS_PREFIX_ENV}; or return 0
+    set -q ${FISH_XDG_DATA_DIRS_PREFIX_ENV}; or return 0
     set -l prefix "$${FISH_XDG_DATA_DIRS_PREFIX_ENV}"
-    set -q ${LOFT_FISH_XDG_DATA_DIRS_PREFIX_ENV}; and set prefix "$${LOFT_FISH_XDG_DATA_DIRS_PREFIX_ENV}"
-    set -e -g ${LOFT_FISH_XDG_DATA_DIRS_PREFIX_ENV}
     set -e -g ${FISH_XDG_DATA_DIRS_PREFIX_ENV}
     set -l dirs (string replace -- ":$prefix:" : ":$XDG_DATA_DIRS:")
     set dirs (string replace -r -a -- '^:|:$' '' "$dirs")

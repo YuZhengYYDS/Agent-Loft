@@ -66,8 +66,8 @@ async function startLoftServe(exePath, userDataDir) {
       env: {
         ...process.env,
         ELECTRON_RUN_AS_NODE: '1',
-        ORCA_SERVE_RUNTIME: 'orcad',
-        ORCA_USER_DATA_PATH: userDataDir
+        AGENT_LOFT_SERVE_RUNTIME: 'orcad',
+        AGENT_LOFT_USER_DATA_PATH: userDataDir
       },
       windowsHide: true
     }
