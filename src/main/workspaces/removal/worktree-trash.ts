@@ -8,12 +8,12 @@ import {
   computeWorkspaceRoot,
   getWorktreePathSettings
 } from '../../ipc/worktrees/paths/worktree-logic'
-import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { Repo } from '../../../shared/repository/repo-types'
 import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
 import { isRepoOnCatalogHost } from '../../../shared/execution-host/execution-host'
 import { getPathOps } from './worktree-removal-home-guard'
 import { WORKTREE_TRASH_SIBLING_PATTERN } from './worktree-trash-rename'
+import { trashSweepTargets, type TrashSweepSettings } from './worktree-trash-layouts'
 import {
   applyPinnedIdentities,
   createPinnedDirectoryIdentities,
@@ -261,14 +261,14 @@ async function collectLegacyTrashRoots(
 /** Workspace roots and verified real nested repo containers of local git repos — every place Agent Loft sweeps for legacy worktree trash. */
 export async function collectWorktreeTrashSweepRoots(
   repos: readonly Repo[],
-  settings: Pick<GlobalSettings, 'workspaceDir' | 'nestWorkspaces'>,
+  settings: TrashSweepSettings,
   options: SweepWorktreeTrashOptions = {}
 ): Promise<WorktreeTrashSweepRoot[]> {
   const { signal } = options
   const rootsByPath = new Map<string, WorktreeTrashSweepRoot>()
   const workspaceRootSteps = new Map<string, VerifiedDirectoryStep | null>()
 
-  for (const repo of repos) {
+  for (const { repo, layout } of trashSweepTargets(repos, settings)) {
     if (signal?.aborted) {
       break
     }
@@ -276,7 +276,7 @@ export async function collectWorktreeTrashSweepRoots(
       continue
     }
     try {
-      const pathSettings = getWorktreePathSettings(repo, settings)
+      const pathSettings = getWorktreePathSettings(repo, layout)
       const workspaceRoot = computeWorkspaceRoot(repo.path, pathSettings)
       if (parseWslPath(workspaceRoot)) {
         continue
