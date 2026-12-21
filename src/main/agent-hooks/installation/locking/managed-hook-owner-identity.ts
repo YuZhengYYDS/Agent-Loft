@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { link, lstat, mkdir, readFile, readlink, unlink, writeFile } from 'node:fs/promises'
+import { link, lstat, mkdir, readFile, readlink, rename, unlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import {
@@ -96,6 +96,17 @@ async function mirrorHostTokenForLegacy(root: string, uid: number, token: string
   } catch {}
 }
 
+async function replaceHostToken(directory: string, token: string): Promise<void> {
+  const draftPath = join(directory, `host-id-draft-${randomUUID()}`)
+  await writeFile(draftPath, token, { encoding: 'utf8', flag: 'wx', mode: 0o600 })
+  try {
+    await rename(draftPath, join(directory, 'host-id'))
+  } catch (error) {
+    await unlink(draftPath).catch(() => {})
+    throw error
+  }
+}
+
 export async function readDurableHostToken(root = '/var/tmp'): Promise<string | undefined> {
   const uid = process.getuid?.()
   if ((process.platform !== 'linux' && process.platform !== 'darwin') || uid === undefined) {
@@ -118,8 +129,15 @@ export async function readDurableHostToken(root = '/var/tmp'): Promise<string | 
       )
       token = await readPublishedHostToken(tokenPath, uid)
     }
-    if (token && (await readPublishedHostToken(legacyPath, uid)) === undefined) {
-      await mirrorHostTokenForLegacy(root, uid, token)
+    if (token) {
+      const legacy = await readPublishedHostToken(legacyPath, uid)
+      if (legacy === undefined) {
+        await mirrorHostTokenForLegacy(root, uid, token)
+      } else if (legacy !== token) {
+        // A running 1.7.x process holds the old token, so the old one names the host.
+        await replaceHostToken(directory, legacy)
+        token = await readPublishedHostToken(tokenPath, uid)
+      }
     }
     return token
   } catch {

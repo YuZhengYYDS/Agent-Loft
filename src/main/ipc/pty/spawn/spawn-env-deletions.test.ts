@@ -117,3 +117,18 @@ it('keeps the resume home out of every Codex home deletion spelling', () => {
   expect(envToDelete).not.toContain('AGENT_LOFT_CODEX_HOME')
   expect(envToDelete).not.toContain('CODEX_HOME')
 })
+
+it('also lists the old spelling of every per-agent config name', () => {
+  const { envToDelete } = assemblePtySpawnEnvDeletions({
+    ...BASE_INPUT,
+    env: { PATH: '/usr/bin' }
+  })
+  expect(envToDelete).toEqual(
+    expect.arrayContaining([
+      'ORCA_MIMOCODE_CONFIG_DIR',
+      'ORCA_MIMOCODE_SOURCE_CONFIG_DIR',
+      'ORCA_OPENCODE_AGENT',
+      'ORCA_CLAUDE_AGENT_VIEW_PLUGIN_DIR'
+    ])
+  )
+})

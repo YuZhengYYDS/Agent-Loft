@@ -138,28 +138,41 @@ describe('wire names between 1.7.x and 1.8.0 peers', () => {
 })
 
 describe('request params for a 1.7.x peer', () => {
-  const request = {
+  const generate = {
     worktreeId: 'w',
-    loftSessionId: 's1',
-    nested: { loftHome: '/h', loftCodexHome: '/c', usesLoftDefaultModel: true, keep: 'loftVersion' }
+    sourceControlAiResolvedParams: { agentId: 'a', model: 'm', usesLoftDefaultModel: true },
+    agentCmdOverrides: { loftHome: 'user data' }
   }
 
-  it('carry the keys a 1.7.x server reads, and 1.8.0 peers get them unchanged', () => {
-    expect(rpcParamsForPeer(request, [])).toEqual({
-      worktreeId: 'w',
-      orcaSessionId: 's1',
-      nested: {
-        orcaHome: '/h',
-        orcaCodexHome: '/c',
-        usesOrcaDefaultModel: true,
-        keep: 'loftVersion'
-      }
+  it('carry the old key at the known path of a known method, and nothing else', () => {
+    expect(rpcParamsForPeer(generate, [], 'git.generateCommitMessage')).toEqual({
+      ...generate,
+      sourceControlAiResolvedParams: { agentId: 'a', model: 'm', usesOrcaDefaultModel: true }
     })
-    expect(rpcParamsForPeer(request, [LOFT_WIRE_NAMES_RUNTIME_CAPABILITY])).toBe(request)
+    expect(
+      rpcParamsForPeer(
+        { codexHome: '/c', loftCodexHome: '/h' },
+        [],
+        'agentHooks.prepareCodexForWslPane'
+      )
+    ).toEqual({ codexHome: '/c', orcaCodexHome: '/h' })
+  })
+
+  it('leave user data and other methods untouched', () => {
+    const mcp = { server: 's', arguments: { loftSessionId: 'x', loftHome: 'y' } }
+    expect(rpcParamsForPeer(mcp, [], 'mcp.callTool')).toBe(mcp)
+    expect(rpcParamsForPeer(generate, [], 'terminal.send')).toBe(generate)
+  })
+
+  it('keep the 1.8.0 keys for a 1.8.0 peer and for a peer whose status is unknown', () => {
+    expect(
+      rpcParamsForPeer(generate, [LOFT_WIRE_NAMES_RUNTIME_CAPABILITY], 'git.generateCommitMessage')
+    ).toBe(generate)
+    expect(rpcParamsForPeer(generate, null, 'git.generateCommitMessage')).toBe(generate)
   })
 
   it('wait for the host status only when something needs renaming', () => {
-    expect(hasLegacyWireParams(request)).toBe(true)
-    expect(hasLegacyWireParams({ worktreeId: 'w' })).toBe(false)
+    expect(hasLegacyWireParams(generate, 'git.generateCommitMessage')).toBe(true)
+    expect(hasLegacyWireParams(generate, 'terminal.send')).toBe(false)
   })
 })

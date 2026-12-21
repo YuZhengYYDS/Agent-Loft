@@ -45,4 +45,14 @@ describe('adoptAgentLoftEnv', () => {
     adoptAgentLoftEnv(next, 'darwin')
     expect(next).toEqual({ AGENT_LOFT_USER_DATA: '/profile' })
   })
+
+  it('keeps the managed-launch twins for a 1.7.x server out of what this server starts', () => {
+    const next: Record<string, string | undefined> = {
+      AGENT_LOFT_USER_DATA: '/profile',
+      ORCA_ORCAD_MANAGED_ACTIVATION_ROOT: '/act',
+      ORCA_WSL_ORCAD_HOST: '1'
+    }
+    adoptAgentLoftEnv(next, 'darwin')
+    expect(next).toEqual({ AGENT_LOFT_USER_DATA: '/profile' })
+  })
 })

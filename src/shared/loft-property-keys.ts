@@ -98,9 +98,42 @@ export function withCurrentWireKeys<T>(value: T): T {
   return withRenamedKeys(value, CURRENT_BY_LEGACY_WIRE_KEY) as T
 }
 
-/** A request for a 1.7.x peer, which reads only the old keys and drops the new ones; returned as is when none occurs. */
-export function withLegacyWireKeys<T>(value: T): T {
-  return withRenamedKeys(value, LEGACY_BY_CURRENT_WIRE_KEY) as T
+// Request params that carry a renamed key, by method; user data elsewhere in a request is never renamed.
+const LEGACY_REQUEST_KEY_PATHS: Readonly<Record<string, readonly (readonly string[])[]>> = {
+  'agentHooks.prepareCodexForWslPane': [['loftCodexHome']],
+  'git.generateCommitMessage': [['sourceControlAiResolvedParams', 'usesLoftDefaultModel']],
+  'git.generatePullRequestFields': [['sourceControlAiResolvedParams', 'usesLoftDefaultModel']]
+}
+
+function withLegacyKeyAtPath(value: unknown, path: readonly string[]): unknown {
+  if (!isPlainRecord(value)) {
+    return value
+  }
+  const [key, ...rest] = path
+  if (rest.length === 0) {
+    const legacy = LEGACY_BY_CURRENT_WIRE_KEY.get(key)
+    if (legacy === undefined || !Object.hasOwn(value, key)) {
+      return value
+    }
+    const { [key]: moved, ...others } = value
+    return renamedRecord(Object.entries({ ...others, [legacy]: moved }))
+  }
+  const child = Object.hasOwn(value, key) ? withLegacyKeyAtPath(value[key], rest) : undefined
+  return child === undefined || child === value[key] ? value : { ...value, [key]: child }
+}
+
+/** The request `params` of `method` for a 1.7.x peer, which reads only the old keys; as is when none occurs. */
+export function withLegacyRequestKeys<T>(method: string | undefined, params: T): T {
+  let next: unknown = params
+  for (const path of (method !== undefined && LEGACY_REQUEST_KEY_PATHS[method]) || []) {
+    next = withLegacyKeyAtPath(next, path)
+  }
+  return next as T
+}
+
+/** withCurrentWireKeys on `value`'s own keys only, for a request schema whose nested data is the user's. */
+export function withCurrentOwnWireKeys(value: unknown): unknown {
+  return withRenamedKeys(value, CURRENT_BY_LEGACY_WIRE_KEY, false)
 }
 
 /** Read-both: a plugin catalog, or its cached snapshot, may name `minimumLoft` by its 1.7.x key. */

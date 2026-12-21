@@ -125,6 +125,10 @@ export function adoptAgentLoftEnv(
     }
     delete env[legacy]
   }
+  // The managed-launch twins are for a 1.7.x server; nothing this server starts needs them.
+  for (const legacy of Object.values(LEGACY_LOFTD_LAUNCH_ENV_NAMES)) {
+    delete env[legacy]
+  }
 }
 
 export function withAgentLoftEnv<T extends Record<string, string | undefined>>(

@@ -1,3 +1,5 @@
+import { LEGACY_LOFTD_SIDECAR_ENV_NAMES } from '../../../../shared/legacy/orca-persisted-names'
+
 /** Strip loftd-owned user-data and browser overrides from the helper environment. */
 export function electronServeEnvironment(userDataPath: string): NodeJS.ProcessEnv {
   const environment = { ...process.env }
@@ -25,5 +27,9 @@ export function electronServeEnvironment(userDataPath: string): NodeJS.ProcessEn
   }
   // Older installed apps hide without forwarding opens if given AGENT_LOFT_BACKGROUND_LAUNCH.
   environment.AGENT_LOFT_LOFTD_SIDECAR = '1'
+  // Remove in 1.9.0: the installed app may be 1.7.x, which reads only these.
+  for (const name of LEGACY_LOFTD_SIDECAR_ENV_NAMES) {
+    environment[name] = '1'
+  }
   return environment
 }

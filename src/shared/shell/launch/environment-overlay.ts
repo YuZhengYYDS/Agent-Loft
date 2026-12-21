@@ -1,4 +1,4 @@
-import { removalKeys } from '../../loft-env'
+import { removalKeys, withLegacyEnvSpelling } from '../../loft-env'
 
 /** Reject empty names, `=`, and NUL, which cannot form valid POSIX/Windows `NAME=VALUE` entries. */
 export function isValidEnvironmentVariableName(name: string): boolean {
@@ -68,7 +68,7 @@ export function overlayLaunchEnvironment(
     env = overlayEnvironmentVariables(env, overrides, platform)
     // Match exact written keys (uppercased on Windows) so differently-cased stale aliases stay in `envToDelete`.
     // A 1.7.x daemon also deletes the old spelling, so a written key keeps its old twin out of the list too.
-    for (const key of removalKeys(keys)) {
+    for (const key of withLegacyEnvSpelling(removalKeys(keys))) {
       writtenKeys.add(platform === 'win32' ? key.toUpperCase() : key)
     }
   }

@@ -1,11 +1,11 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
-import { withCurrentWireKeys } from '../../loft-property-keys'
+import { withCurrentOwnWireKeys } from '../../loft-property-keys'
 
 // Read-both: a 1.7.x CLI in a pane that survived the upgrade still sends the 1.7.x key.
 export const PrepareCodexForWslPaneParams = lazyZodSchema(() =>
   z.preprocess(
-    withCurrentWireKeys,
+    withCurrentOwnWireKeys,
     z
       .object({
         codexHome: z.string().max(4_096),

@@ -1,3 +1,4 @@
+import { LEGACY_LOFTD_SIDECAR_ENV_NAMES } from '../../../shared/legacy/orca-persisted-names'
 import { app as electronApp, BaseWindow, type BrowserWindow } from 'electron'
 
 /** Automation must not steal OS foreground. Background/sidecar requests override E2E_FOREGROUND; the hosted-Xvfb benchmark may present explicitly after startup (tests/AGENTS.md), while automatic reveals stay suppressed. */
@@ -11,7 +12,10 @@ type PolicyEnv = Readonly<Record<string, string | undefined>>
 
 /** loftd's headless browser provider: a serve process on a throwaway profile that no user drives. */
 export function isLoftdSidecarLaunch(env: PolicyEnv = process.env): boolean {
-  return env.AGENT_LOFT_LOFTD_SIDECAR === '1'
+  return (
+    env.AGENT_LOFT_LOFTD_SIDECAR === '1' ||
+    LEGACY_LOFTD_SIDECAR_ENV_NAMES.some((name) => env[name] === '1')
+  )
 }
 
 function isExplicitBackgroundLaunch(env: PolicyEnv): boolean {

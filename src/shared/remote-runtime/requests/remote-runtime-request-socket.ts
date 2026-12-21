@@ -32,16 +32,21 @@ import {
 function withWireMethodSelection(
   method: string,
   params: unknown,
-  selection: RuntimeRequestSelection | undefined
+  selection: RuntimeRequestSelection | undefined,
+  peerKnownToUseLoftWireNames: boolean
 ): RuntimeRequestSelection | undefined {
+  // The host's last status advertised 1.8.0 names: no status wait, no walk of the params.
+  if (peerKnownToUseLoftWireNames) {
+    return selection
+  }
   const renamedMethod = hasLegacyWireMethod(method)
-  if (!renamedMethod && !hasLegacyWireParams(params)) {
+  if (!renamedMethod && !hasLegacyWireParams(params, method)) {
     return selection
   }
   const paramsForStatus = selection ? selection.paramsForStatus : () => params
   return {
     paramsForStatus: (status) =>
-      rpcParamsForPeer(paramsForStatus(status), statusCapabilities(status)),
+      rpcParamsForPeer(paramsForStatus(status), statusCapabilities(status), method),
     ...(renamedMethod
       ? { methodForStatus: (status) => rpcMethodForPeer(method, statusCapabilities(status)) }
       : {}),
@@ -70,13 +75,18 @@ export async function sendRemoteRuntimeRequestOnSocket<TResult>(
   /** Replaces timeoutMs once the host authenticates, so only a reachable host gets a long reply wait. */
   responseTimeoutMs?: number
 ): Promise<RuntimeRpcResponse<TResult>> {
-  const selection = withWireMethodSelection(method, params, requestSelection)
-  // The method is chosen from the status reply, so a renamed one always asks for it.
-  const statusCheck = validateStatus ?? (selection?.methodForStatus ? () => {} : undefined)
-  const oneLink = latchedHostCheck ? null : remoteRuntimeOneLinkFor(connection)
   // A relayed call is answered by the machine's own host, whose version its status does not tell.
   const peerUsesLoftWireNames = (): boolean =>
     !envelope?.executionHost && hostUsesLoftWireNames(connection.hostPublicKeyB64)
+  const selection = withWireMethodSelection(
+    method,
+    params,
+    requestSelection,
+    peerUsesLoftWireNames()
+  )
+  // The method is chosen from the status reply, so a renamed one always asks for it.
+  const statusCheck = validateStatus ?? (selection?.methodForStatus ? () => {} : undefined)
+  const oneLink = latchedHostCheck ? null : remoteRuntimeOneLinkFor(connection)
   if (oneLink) {
     signal?.throwIfAborted()
     return currentWireResponse(

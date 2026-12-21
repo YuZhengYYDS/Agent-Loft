@@ -34,5 +34,21 @@ describe.skipIf(process.platform === 'win32')(
       await writeFile(join(dir, 'host-id'), '3f1d3c0e-0000-4000-8000-000000000001', { mode: 0o600 })
       expect(await readDurableHostToken(root)).toBe('3f1d3c0e-0000-4000-8000-000000000001')
     })
+
+    it('keeps the token a running 1.7.x process holds when the two folders differ', async () => {
+      const { mkdir, writeFile } = await import('node:fs/promises')
+      const oldToken = '3f1d3c0e-0000-4000-8000-000000000002'
+      for (const [name, token] of [
+        [`orca-managed-hooks-${uid}`, oldToken],
+        [`agent-loft-managed-hooks-${uid}`, '3f1d3c0e-0000-4000-8000-000000000003']
+      ] as const) {
+        await mkdir(join(root, name), { mode: 0o700 })
+        await writeFile(join(root, name, 'host-id'), token, { mode: 0o600 })
+      }
+      expect(await readDurableHostToken(root)).toBe(oldToken)
+      expect(await readIfAny(join(root, `agent-loft-managed-hooks-${uid}`, 'host-id'))).toBe(
+        oldToken
+      )
+    })
   }
 )

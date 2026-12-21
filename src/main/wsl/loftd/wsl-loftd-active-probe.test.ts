@@ -6,7 +6,7 @@ function isWslHost(environ: string): boolean {
   return spawnSync('sh', ['-c', WSL_HOST_MARKER_GREP], { input: environ }).status === 0
 }
 
-describe('the WSL host launch marker', () => {
+describe.skipIf(process.platform === 'win32')('the WSL host launch marker', () => {
   it.each(['AGENT_LOFT_WSL_LOFTD_HOST=1', 'ORCA_WSL_ORCAD_HOST=1'])('recognises %s', (marker) => {
     expect(isWslHost(`HOME=/root\n${marker}\nPATH=/bin\n`)).toBe(true)
   })

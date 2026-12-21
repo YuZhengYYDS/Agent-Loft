@@ -739,6 +739,7 @@ export const LEGACY_ENV_PREFIX = 'ORCA_'
  * survived the daemon handover read them after the new name (new name -> old name).
  */
 export const LEGACY_PANE_ENV_NAMES: Readonly<Record<string, string>> = {
+  AGENT_LOFT_MACHINE_NAME: 'ORCA_MACHINE_NAME',
   AGENT_LOFT_AGENT_HOOK_PORT: 'ORCA_AGENT_HOOK_PORT',
   AGENT_LOFT_AGENT_HOOK_TOKEN: 'ORCA_AGENT_HOOK_TOKEN',
   AGENT_LOFT_AGENT_HOOK_ENV: 'ORCA_AGENT_HOOK_ENV',
@@ -817,6 +818,11 @@ export const LEGACY_ENV_DELETION_NAMES: Readonly<Record<string, string>> = {
 }
 /** Request property marking browser-pane UI calls; a 1.7.x server reads only this key and a 1.7.x client sends only it. */
 export const LEGACY_RUNTIME_RPC_FEATURE_INTERACTION_SOURCE_KEY = '__orcaFeatureInteractionSource'
+/** Marks the headless browser helper (an Electron serve process); an installed 1.7.x app reads either of these, not the 1.8.0 name. */
+export const LEGACY_LOFTD_SIDECAR_ENV_NAMES: readonly string[] = [
+  'AGENT_LOFT_ORCAD_SIDECAR',
+  'ORCA_ORCAD_SIDECAR'
+]
 /** Hides test windows; agents and scripts written for 1.7.x checkouts still set it. */
 export const LEGACY_BACKGROUND_LAUNCH_ENV = 'ORCA_BACKGROUND_LAUNCH'
 /** The Windows target recorded in WSL CLI launchers that 1.7.x installed (`# <name>_B64=` and `<name>=`). */
