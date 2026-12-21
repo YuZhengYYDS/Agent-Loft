@@ -1,7 +1,7 @@
 // Kept apart from the crossing planner: recovery runs in the CLI, which must not pull in the deploy graph.
 import type { ServeReadiness } from '../../server/serve-readiness'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
-import { execLoftdRemote } from '../install/loftd-remote-runtime-control'
+import { execLoftdRemote, type LoftdRemoteExecTarget } from '../install/loftd-remote-runtime-control'
 import {
   ensureLoftdSlotServing,
   stopLoftdSlot,
@@ -16,7 +16,8 @@ import {
 export async function serveCommittedCrossing(
   onLegacyRoot: LoftdSlotOptions,
   identity: LoftdSlotIdentity,
-  loftUserDataDir: string
+  loftUserDataDir: string,
+  snapshotDir: string | null
 ): Promise<ServeReadiness> {
   const root = quotePosixShell(onLegacyRoot.userDataDir)
   const oldRootInUse = (
@@ -30,5 +31,29 @@ export async function serveCommittedCrossing(
       )
     }
   }
-  return ensureLoftdSlotServing({ ...onLegacyRoot, userDataDir: loftUserDataDir }, identity)
+  const readiness = await ensureLoftdSlotServing(
+    { ...onLegacyRoot, userDataDir: loftUserDataDir },
+    identity
+  )
+  if (snapshotDir) {
+    await pruneCommittedCrossingSnapshot(onLegacyRoot, snapshotDir)
+  }
+  return readiness
+}
+
+/**
+ * The move's snapshot is a full copy of the 1.7.x root, sealed credentials included, and no record
+ * names it. Drop it once the new server serves and the old root is no longer a folder: moved.
+ */
+export async function pruneCommittedCrossingSnapshot(
+  onLegacyRoot: LoftdRemoteExecTarget & { userDataDir: string },
+  snapshotDir: string
+): Promise<void> {
+  const root = quotePosixShell(onLegacyRoot.userDataDir)
+  await execLoftdRemote(
+    onLegacyRoot,
+    `if [ ! -d ${root} ] || [ -L ${root} ]; then rm -rf ${quotePosixShell(snapshotDir)}; fi`
+  ).catch((error: unknown) => {
+    console.warn(`[loftd] the committed move's snapshot was kept: ${String(error)}`)
+  })
 }

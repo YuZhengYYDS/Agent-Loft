@@ -8,6 +8,8 @@ import {
   type LoftdSlotIdentity,
   type LoftdSlotOptions
 } from './loftd-recovery-slot'
+import { pruneCommittedCrossingSnapshot } from './loftd-crossing-commit-serve'
+import { loftdSnapshotPath } from './loftd-incumbent-recovery'
 
 export const LOFTD_HOST_CROSSING_WAITS_FOR_IDLE_CODE = 'loftd_host_crossing_waits_for_idle' as const
 
@@ -40,8 +42,10 @@ export function crossingPlanner(planFor: Planner, crossing: boolean): Planner {
 export async function serveCrossedSlotFromLoftDataRoot(
   options: LoftdSlotOptions,
   identity: LoftdSlotIdentity,
-  loftUserDataDir: string | undefined
+  crossing: { loftUserDataDir?: string } | undefined,
+  snapshot: { dirName: string }
 ): Promise<void> {
+  const loftUserDataDir = crossing?.loftUserDataDir
   if (!loftUserDataDir || options.userDataDir === loftUserDataDir) {
     return
   }
@@ -54,6 +58,7 @@ export async function serveCrossedSlotFromLoftDataRoot(
       return
     }
     await launchLoftdSlot({ ...options, userDataDir: loftUserDataDir }, identity)
+    await pruneCommittedCrossingSnapshot(options, loftdSnapshotPath(options, snapshot.dirName))
   } catch (error) {
     console.warn(`[loftd] crossed slot did not restart on ${loftUserDataDir}: ${String(error)}`)
   }

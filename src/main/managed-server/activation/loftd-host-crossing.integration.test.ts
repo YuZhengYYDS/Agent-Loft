@@ -48,6 +48,7 @@ import { LoftdFenceLostError } from './loftd-activation-fence-scope'
 import { execLoftdRemote } from '../install/loftd-remote-runtime-control'
 import { recoverInterruptedLoftdActivation } from './loftd-activation-recovery'
 import { wakeStoppedManagedLoftd } from '../lifecycle/loftd-managed-wake'
+import { pruneCommittedCrossingSnapshot } from './loftd-crossing-commit-serve'
 import { createLoftdActivationTransaction } from './loftd-activation-transaction-transitions'
 import { writeLoftdActivationTransaction } from './loftd-activation-transaction-store'
 import {
@@ -273,6 +274,19 @@ describeOnPosix('moving a 1.7.x install to the new root', () => {
     expect(await readLegacyLoftdInstall(legacyLoftdHostView(options(), home))).toMatchObject({
       state: 'live'
     })
+  })
+
+  it("drops a committed move's snapshot only once the 1.7.x root has moved", async () => {
+    const snapshot = loftdSnapshotPath(options(), 'pre-0.2.0-1')
+    mkdirSync(snapshot, { recursive: true })
+    writeFileSync(join(snapshot, 'state.tar'), 'sealed 1.7.x credentials')
+    await pruneCommittedCrossingSnapshot(options(), snapshot)
+    expect(existsSync(snapshot)).toBe(true)
+
+    rmSync(join(home, LEGACY_DOT_DIR), { recursive: true })
+    writeFileSync(join(home, LEGACY_DOT_DIR), 'moved to ~/.agent-loft')
+    await pruneCommittedCrossingSnapshot(options(), snapshot)
+    expect(existsSync(snapshot)).toBe(false)
   })
 
   it('finishes a committed move and keeps the old install retired, with no 1.7.x rollback', async () => {

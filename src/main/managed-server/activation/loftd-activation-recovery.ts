@@ -32,6 +32,7 @@ import {
 import { reconcileLoftdDecommission } from '../lifecycle/loftd-decommission-recovery'
 import { recoverFencedLoftdStop } from '../lifecycle/loftd-decommission-stop'
 import {
+  loftdSnapshotPath,
   recoverLoftdIncumbent,
   type LoftdIncumbentRecoveryOptions
 } from './loftd-incumbent-recovery'
@@ -189,7 +190,14 @@ async function reconcileLoftdTransaction(
   const serveCommitted = async (version: string): Promise<ServeReadiness> => {
     const identity = await resolveLoftdSlotIdentity(options, version)
     return committedUserDataDir
-      ? serveCommittedCrossing(options, identity, committedUserDataDir)
+      ? serveCommittedCrossing(
+          options,
+          identity,
+          committedUserDataDir,
+          transaction.operation === 'activate'
+            ? loftdSnapshotPath(options, transaction.snapshot.dirName)
+            : null
+        )
       : ensureLoftdSlotServing(options, identity)
   }
   // Whatever the journal decides next, the child of the lost supervisor must not keep the profile.

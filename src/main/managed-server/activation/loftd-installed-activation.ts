@@ -315,6 +315,6 @@ export async function activateInstalledLoftd(
   await writeLoftdActivationTransaction(options, transaction)
   await writeLoftdActivationRecord(options, recordAfter)
   const identity = { version: fullVersion, remoteDir, buildHash: candidateBuildHash }
-  await serveCrossedSlotFromLoftDataRoot(options, identity, crossingInput?.loftUserDataDir)
+  await serveCrossedSlotFromLoftDataRoot(options, identity, crossingInput, transaction.snapshot)
   return { outcome: 'installed-and-activated', fullVersion, verdict }
 }
