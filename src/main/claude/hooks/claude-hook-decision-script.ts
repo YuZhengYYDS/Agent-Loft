@@ -1,3 +1,4 @@
+import { LEGACY_HOOK_ASYNC_ENV } from '../../../shared/legacy/orca-persisted-names'
 import { CLAUDE_PRE_TOOL_USE_DECISION } from '../../agent-hooks/tool-events/agent-tool-plugin-hooks'
 import { CLAUDE_PERMISSION_REQUEST_DECISION } from '../../agent-hooks/server/claude-permission-hook-hold'
 
@@ -40,7 +41,7 @@ export function buildPosixClaudeDecisionModeLines(): string[] {
     `      *'"hook_event_name":"PreToolUse"'*|*'"hook_event_name": "PreToolUse"'*) loft_hook_decides=${CLAUDE_PRE_TOOL_USE_DECISION}; max_time=${CLAUDE_PRE_TOOL_USE_ANSWER_WAIT_SECONDS} ;;`,
     // Why 126 s: Agent Loft answers within its 122 s hold; the managed entry's 130 s timeout outlasts both.
     // An async entry's output is ignored, so it answers `{}` first like any other event.
-    `      *'"hook_event_name":"PermissionRequest"'*|*'"hook_event_name": "PermissionRequest"'*) if [ -n "\${AGENT_LOFT_HOOK_ASYNC:-}" ]; then printf '{}\\n'; loft_hook_printed=1; else loft_hook_decides=${CLAUDE_PERMISSION_REQUEST_DECISION}; max_time=126; fi ;;`,
+    `      *'"hook_event_name":"PermissionRequest"'*|*'"hook_event_name": "PermissionRequest"'*) if [ -n "\${AGENT_LOFT_HOOK_ASYNC:-}\${${LEGACY_HOOK_ASYNC_ENV}:-}" ]; then printf '{}\\n'; loft_hook_printed=1; else loft_hook_decides=${CLAUDE_PERMISSION_REQUEST_DECISION}; max_time=126; fi ;;`,
     "      *) printf '{}\\n'; loft_hook_printed=1 ;;",
     '    esac ;;',
     "  *) printf '{}\\n'; loft_hook_printed=1 ;;",

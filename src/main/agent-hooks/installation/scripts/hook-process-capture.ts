@@ -1,3 +1,5 @@
+import { LEGACY_HOOK_AGENT_PID_ENV } from '../../../../shared/legacy/orca-persisted-names'
+
 /** Capture before Agent Loft inserts its managed-script shell. */
 export const HOOK_PARENT_CAPTURE =
   'AGENT_LOFT_HOOK_AGENT_PID="${PPID:-}"; export AGENT_LOFT_HOOK_AGENT_PID; '
@@ -52,7 +54,7 @@ export function buildHookProcessCapture(
       ]
     : DARWIN_PS_CAPTURE
   return [
-    'loft_agent_process= loft_agent_pid="${AGENT_LOFT_HOOK_AGENT_PID:-}"',
+    `loft_agent_process= loft_agent_pid="\${AGENT_LOFT_HOOK_AGENT_PID:-\${${LEGACY_HOOK_AGENT_PID_ENV}:-}}"`,
     // Field 2 after the command name is ppid; field 20 is the start time in clock ticks since boot.
     'loft_agent_stat_fields() { loft_agent_ppid=${2-}; loft_agent_start=${20-}; }',
     '[ -z "${AGENT_LOFT_PANE_KEY:-}" ] || case "$loft_agent_pid" in ""|*[!0-9]*) ;; *)',

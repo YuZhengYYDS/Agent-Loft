@@ -735,6 +735,12 @@ export const LEGACY_WINDOWS_HOOK_ENV_NAMES: Readonly<Record<string, string>> = {
   AGENT_LOFT_AGENT_LAUNCH: 'ORCA_AGENT_LAUNCH'
 }
 
+/** Hook env names and command pieces 1.7.1 wrote into agent configs; read and matched only, never written. */
+export const LEGACY_HOOK_ASYNC_ENV = 'ORCA_HOOK_ASYNC'
+export const LEGACY_HOOK_AGENT_PID_ENV = 'ORCA_HOOK_AGENT_PID'
+export const LEGACY_POSIX_HOOK_ASYNC_FLAG = `export ${LEGACY_HOOK_ASYNC_ENV}=1; `
+export const LEGACY_HOOK_PARENT_CAPTURE = `${LEGACY_HOOK_AGENT_PID_ENV}="\${PPID:-}"; export ${LEGACY_HOOK_AGENT_PID_ENV}; `
+
 // --- Env names read from panes started by 1.7.x; remove in 1.9.0 ---------------------------------
 /** The prefix 1.7.x gave its env names; 1.8.0 uses `AGENT_LOFT_` + the same rest. */
 export const LEGACY_ENV_PREFIX = 'ORCA_'
