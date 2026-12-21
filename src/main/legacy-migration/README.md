@@ -91,6 +91,24 @@ localStorage, not in this runner) live in `src/renderer/src/legacy-migration/`:
 | `1.8.0/browser-storage-keys` | localStorage and sessionStorage `orca.`/`orca:` keys (and four `orca-` keys) → `loft.`/`loft:`/`loft-` |
 | `1.8.0/indexeddb/<name>` | IndexedDB `orca-native-chat-composer-drafts`, `orca-ai-vault-session-lists`, `orca-web-device-keys` → `loft-*` |
 
+## Read both, write the new name (M11b)
+
+These live in users' repositories, in other programs' files or in derived caches, so nothing is
+renamed in place. 1.8.0 writes the new name and every reader still accepts the old one:
+
+| Old | New | Handling |
+|---|---|---|
+| Git refs `refs/orca/checkpoints/…` | `refs/loft/checkpoints/…` | Refs stay where they are: they live in clones and worktrees this app does not own, and each checkpoint row records its ref, so a restore finds a 1.7.x one. Deleting a chat sweeps both prefixes. |
+| Commit subject `orca checkpoint ref=` and trailer `Orca-Checkpoint-Lfs-Filters:` | `loft checkpoint ref=`, `Loft-Checkpoint-Lfs-Filters:` | Both are parsed forever (git history is immutable). |
+| `refs/orca/{pull,merge-requests,rebase}/…` | `refs/loft/…` | Caches refetched on use. A failed fetch still reuses a 1.7.x head. |
+| Managed policy `HKLM\SOFTWARE\Policies\StablyAI\Orca`, `/etc/orca/managed-policy.json` | `HKLM\SOFTWARE\Policies\AgentLoft`, `/etc/agent-loft/managed-policy.json` | The new location wins; the old one applies while the new one has no policy. macOS already read both domains. |
+| `#orca-journal:`, `orca-ssh-transcript:` | `#loft-journal:`, `loft-ssh-transcript:` | Parsers accept both. The Vault parse cache and search index change schema version, so 1.8.0 rebuilds them. |
+| `orca-paste-…` pasted file names | `loft-paste-…` | New pastes use the new prefix; chat history still labels old files "Pasted image/text". |
+| `<!-- orca:begin -->` blocks, and whole files marked "Orca writes this file" | `<!-- loft:begin -->`, "Agent Loft writes this file" | The next launch replaces what it finds in place, once. |
+| `.cline/rules/orca.md` | `.cline/rules/agent-loft.md` | The next Cline launch removes Agent Loft's text from the old file and writes the new one. |
+| Cursor `orca-standing-instructions-<hash>-<uuid>.mdc` | `agent-loft-standing-instructions-…` | Transient; the leftover sweep reads both. |
+| `orcad-artifacts` (slot cache), `Resources/orcad-template` | `loftd-artifacts`, `Resources/loftd-template` | `1.8.0/profile-files` moves the cache; the template is rebuilt with the app. |
+
 ## Remote and WSL hosts (M2b)
 
 1.8.0 renames the host layout; every computer and remote host updates together. M2b-0 holds the
