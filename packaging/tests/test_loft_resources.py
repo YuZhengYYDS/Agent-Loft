@@ -86,9 +86,14 @@ class PackagedPluginTest(unittest.TestCase):
                 self.assertFalse((stage / launch / pin["legacyKey"]).exists())
                 self.assertTrue((before / "orca-plugin.json").is_file())
                 self.assertFalse((before / "agent-loft-plugin.json").exists())
+                fixed = loft_resources._FIXED_RECIPES.get(pin["legacyKey"], ())
                 for path in before.rglob("*"):
-                    if path.is_file() and path.name not in ("README.md", "orca-plugin.json"):
-                        self.assertEqual(path.read_bytes(), (after / path.relative_to(before)).read_bytes())
+                    relative = path.relative_to(before)
+                    if relative.as_posix() in fixed:
+                        source = CORE / "resources/plugins/launch" / pin["legacyKey"] / relative
+                        self.assertEqual((after / relative).read_bytes(), source.read_bytes())
+                    elif path.is_file() and path.name not in ("README.md", "orca-plugin.json"):
+                        self.assertEqual(path.read_bytes(), (after / relative).read_bytes())
                 self.assertFalse((after / "orca-plugin.json").exists())
                 meta = json.loads((after / "agent-loft-plugin.json").read_bytes())
                 self.assertEqual(meta["publisher"], "yuzhengyyds")
