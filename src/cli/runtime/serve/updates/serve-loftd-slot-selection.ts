@@ -1,5 +1,6 @@
 /** Chooses what a supervised standalone server boots. A committed slot never falls through to the base tarball unproven. */
-import { readFile, stat } from 'node:fs/promises'
+import { statBaseTarballLauncher } from '../../../../shared/remote-runtime/loftd-distribution/loftd-base-tarball-launcher'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
   compareAppVersions,
@@ -75,7 +76,7 @@ export async function readBaseTarballManifest(
   appRoot: string
 ): Promise<LoftdServerTarballManifest | null> {
   try {
-    await stat(join(appRoot, 'bin', 'orca-ide'))
+    await statBaseTarballLauncher(appRoot)
     return parseLoftdServerTarballManifest(await readFile(join(appRoot, 'VERSION'), 'utf8'))
   } catch {
     return null

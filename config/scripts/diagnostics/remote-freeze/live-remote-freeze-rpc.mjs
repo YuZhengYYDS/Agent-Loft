@@ -19,7 +19,7 @@ export function resolveLoftCliCommand({ env = process.env, platform = process.pl
   if (env.AGENT_LOFT_DEV_REPO_ROOT) {
     return 'orca-dev'
   }
-  return platform === 'linux' ? 'orca-ide' : 'orca'
+  return 'agent-loft'
 }
 
 export function resolveLoftCliInvocation({

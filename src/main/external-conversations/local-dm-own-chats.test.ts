@@ -369,7 +369,7 @@ function createRealSeamHarness(bot: Bot, onFilled: () => void) {
       mailboxHandle: `run:${run.id}`,
       dispatchId: null,
       message: msg,
-      cliCommand: 'orca',
+      cliCommand: 'agent-loft',
       senderSnapshot: () => ({ name: workerHandle, agent: bot.agent }),
       followUp: undefined,
       sessionId,

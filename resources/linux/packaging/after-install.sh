@@ -1,21 +1,28 @@
 #!/bin/bash
-# deb/rpm must register orca-ide for headless hosts where the in-app installer cannot run.
+# deb/rpm must register agent-loft for headless hosts where the in-app installer cannot run.
 # The shim resolves the app relative to itself, so a symlink works; discover the install directory
 # because electron-builder sanitizes productName.
 set -e
 
-link="/usr/bin/orca-ide"
+link="/usr/bin/agent-loft"
+# The 1.7.x name; its link is removed on upgrade when it points into our install.
+old_link="/usr/bin/orca-ide"
 
 is_owned_link() {
-  [ -L "$link" ] || return 1
+  local path="$1" name="$2"
+  [ -L "$path" ] || return 1
   local link_target candidate candidate_target
-  link_target="$(readlink -f -- "$link" 2>/dev/null || true)"
-  for candidate in /opt/Orca/resources/bin/orca-ide /opt/orca-ide/resources/bin/orca-ide /opt/orca/resources/bin/orca-ide; do
+  link_target="$(readlink -f -- "$path" 2>/dev/null || true)"
+  for candidate in /opt/Orca/resources/bin/$name /opt/orca-ide/resources/bin/$name /opt/orca/resources/bin/$name; do
     candidate_target="$(readlink -f -- "$candidate" 2>/dev/null || true)"
     if [ -n "$candidate_target" ] && [ "$link_target" = "$candidate_target" ]; then
       return 0
     fi
   done
+  # A dangling 1.7.x link: the launcher it named was renamed by this package.
+  case "$(readlink -- "$path" 2>/dev/null || true)" in
+    /opt/Orca/resources/bin/$name | /opt/orca-ide/resources/bin/$name | /opt/orca/resources/bin/$name) return 0 ;;
+  esac
   return 1
 }
 
@@ -42,18 +49,21 @@ for dir in /opt/Orca /opt/orca-ide /opt/orca; do
       chmod 4755 "$sandbox" || true
     fi
 
-    shim="$dir/resources/bin/orca-ide"
+    shim="$dir/resources/bin/agent-loft"
     if [ -d "$dir/resources" ] && [ ! -L "$dir/resources" ] &&
       [ -d "$dir/resources/bin" ] && [ ! -L "$dir/resources/bin" ] &&
       [ -f "$shim" ] && [ ! -L "$shim" ] && [ -x "$shim" ]; then
-      # Only manage our own symlink; never clobber an unrelated /usr/bin/orca-ide.
-      if { [ ! -e "$link" ] && [ ! -L "$link" ]; } || is_owned_link; then
+      # Only manage our own symlink; never clobber an unrelated /usr/bin/agent-loft.
+      if { [ ! -e "$link" ] && [ ! -L "$link" ]; } || is_owned_link "$link" agent-loft; then
         ln -sfn -- "$shim" "$link"
+      fi
+      if is_owned_link "$old_link" orca-ide; then
+        rm -f -- "$old_link"
       fi
       break
     fi
   elif [ -L "$dir" ]; then
-    echo "orca-ide: $dir is a symlink; skipping sandbox and CLI setup" >&2
+    echo "agent-loft: $dir is a symlink; skipping sandbox and CLI setup" >&2
   fi
 done
 

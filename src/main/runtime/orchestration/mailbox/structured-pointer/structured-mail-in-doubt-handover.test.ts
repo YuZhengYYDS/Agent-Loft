@@ -175,7 +175,7 @@ function createHarness(
     },
     unresolvedCustody: options?.unresolvedCustody,
     reportItem: options?.reportItem,
-    getCliCommand: () => 'orca',
+    getCliCommand: () => 'agent-loft',
     senderSnapshot: () => ({ name: 'Worker', agent: null }),
     host
   })

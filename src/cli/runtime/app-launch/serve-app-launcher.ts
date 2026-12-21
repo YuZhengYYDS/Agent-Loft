@@ -13,12 +13,8 @@ export function canStartLoftServer(env: NodeJS.ProcessEnv): boolean {
   )
 }
 
-/** Linux installs the app's CLI as `orca-ide`: a bare `orca` there is often the screen reader. */
-export function appCliName(platform: NodeJS.Platform): string {
-  if (platform === 'darwin') {
-    return 'agent-loft'
-  }
-  return platform === 'linux' ? 'orca-ide' : 'orca'
+export function appCliName(_platform: NodeJS.Platform): string {
+  return 'agent-loft'
 }
 
 const NOT_AN_APP_CLI =

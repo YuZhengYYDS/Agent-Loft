@@ -233,7 +233,7 @@ async function startWorker(options?: { asleep?: boolean }) {
               dispatchId: handle.startsWith('dispatch:') ? dispatch.id : null
             }
           : null,
-      getCliCommand: () => 'orca',
+      getCliCommand: () => 'agent-loft',
       senderSnapshot: () => ({ name: 'Coordinator', agent: null }),
       host: createStructuredMailboxPointerHost()
     })

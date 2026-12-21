@@ -1,10 +1,10 @@
 import { isCommandToolName } from '../native-chat/tools/native-chat-tool-activity'
+import { LEGACY_CLI_SHELL_LAUNCHER } from '../legacy/orca-persisted-names'
 import { escapeRegex } from '../text/regex-escaping'
 
 /** How bot prompts launch this session's Agent Loft CLI on POSIX shells; a login shell's PATH can name another install. */
 export const LOFT_CLI_SHELL_LAUNCHER = '"${AGENT_LOFT_CLI_COMMAND:-agent-loft}"'
-// legacy-read: data written by Agent Loft <=1.6.5
-export const LEGACY_CLI_SHELL_LAUNCHER = '"${AGENT_LOFT_CLI_COMMAND:-orca}"'
+export { LEGACY_CLI_SHELL_LAUNCHER }
 
 // A run position: input start or a command separator, then any reserved word, env assignment or
 // `timeout N` before the command. Quoted strings and escaped characters are consumed whole (quotes to the

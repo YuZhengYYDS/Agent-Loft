@@ -1,6 +1,7 @@
 import type { HandlerContext } from '../dispatch/dispatch'
 import { printResult } from '../output/command-result-output'
 import { formatOrchestrationErrorLine } from '../output/cli-error'
+import { LEGACY_CLI_COMMAND } from '../../shared/legacy/orca-persisted-names'
 import { renderCommand } from './recovery/orchestration-mutation-recovery'
 import { resolveOrchestrationCliExecutable } from './recovery/orchestration-recovery-command'
 import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
@@ -136,11 +137,14 @@ function withNextLast(fields: AgentViewFields): AgentViewFields {
 
 function resolveLoftCommandsInText(text: string): string {
   const executable = resolveOrchestrationCliExecutable()
-  if (executable === 'orca') {
-    return text
-  }
   const rendered = renderCommand([executable])
-  return text.replace(/(^|[\s`'"(])orca(?= orchestration )/gm, (_, lead: string) => lead + rendered)
+  return text.replace(
+    new RegExp(
+      String.raw`(^|[\s\`'"(])(?:${LEGACY_CLI_COMMAND}|agent-loft)(?= orchestration )`,
+      'gm'
+    ),
+    (_, lead: string) => lead + rendered
+  )
 }
 
 export function renderOrchestrationArgv(argv: readonly string[]): string | undefined {
@@ -148,7 +152,8 @@ export function renderOrchestrationArgv(argv: readonly string[]): string | undef
     return undefined
   }
   // Fleet next actions are subcommand argv (`orchestration ...`); older hosts named `orca`.
-  const subcommand = argv[0] === 'orca' || argv[0] === 'agent-loft' ? argv.slice(1) : argv
+  const subcommand =
+    argv[0] === LEGACY_CLI_COMMAND || argv[0] === 'agent-loft' ? argv.slice(1) : argv
   return renderCommand([resolveOrchestrationCliExecutable(), ...subcommand])
 }
 

@@ -8,11 +8,11 @@ import type {
 import { MESSAGE_TYPES } from '../../../orchestration/db/orchestration-records'
 
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
-import type {
-  LEGACY_DEV_CLI_COMMAND,
+import type { LEGACY_DEV_CLI_COMMAND } from '../../../../../shared/legacy/orca-persisted-names'
+import {
+  LEGACY_CLI_COMMAND,
   LEGACY_IDE_CLI_COMMAND
 } from '../../../../../shared/legacy/orca-persisted-names'
-import { LEGACY_CLI_COMMAND } from '../../../../../shared/legacy/orca-persisted-names'
 
 const MESSAGE_TYPE_SET = new Set<string>(MESSAGE_TYPES)
 
@@ -59,7 +59,10 @@ export type LegacyAskParams = {
     | typeof LEGACY_CLI_COMMAND
     | typeof LEGACY_IDE_CLI_COMMAND
     | typeof LEGACY_DEV_CLI_COMMAND
-  compatibilityWindowsCommand?: typeof LEGACY_CLI_COMMAND | typeof LEGACY_IDE_CLI_COMMAND
+  compatibilityWindowsCommand?:
+    | 'agent-loft'
+    | typeof LEGACY_CLI_COMMAND
+    | typeof LEGACY_IDE_CLI_COMMAND
 }
 
 export type LegacyReplyParams = {
@@ -176,12 +179,22 @@ export function parseLegacyOptions(raw: string | undefined): string[] {
   )
 }
 
-// Older clients omit the command; the macOS app has only the agent-loft launcher.
+// Older clients omit the command; the app has only the agent-loft launcher. A legacy relay host
+// keeps the `orca` launcher it installed, so an explicit command is echoed back as sent.
 export function legacyCliCommand(
   command: LegacyCheckParams['compatibilityCliCommand'],
-  platform: NodeJS.Platform = process.platform
+  _platform: NodeJS.Platform = process.platform
 ): NonNullable<LegacyCheckParams['compatibilityCliCommand']> {
-  return command ?? (platform === 'darwin' ? 'agent-loft' : LEGACY_CLI_COMMAND)
+  return command ?? 'agent-loft'
+}
+
+/** The Windows launchers named `orca` and `orca-ide` are gone, so a resume command names agent-loft. */
+export function windowsResumeCliCommand(
+  command: LegacyAskParams['compatibilityWindowsCommand']
+): string {
+  return command === LEGACY_CLI_COMMAND || command === LEGACY_IDE_CLI_COMMAND
+    ? 'agent-loft'
+    : (command ?? 'agent-loft')
 }
 
 export function supportedLegacyHints(

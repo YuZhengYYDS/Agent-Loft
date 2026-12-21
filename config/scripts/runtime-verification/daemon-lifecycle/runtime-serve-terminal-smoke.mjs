@@ -49,7 +49,7 @@ export function resolveCli(target, root = projectDir) {
   const built = join(root, 'out', 'cli', 'index.js')
   return existsSync(built)
     ? { command: process.execPath, prefix: [built] }
-    : { command: 'orca', prefix: [] }
+    : { command: 'agent-loft', prefix: [] }
 }
 
 function orca(pairingCode, args) {
@@ -342,7 +342,7 @@ async function main() {
         '--terminal',
         terminal.handle,
         '--text',
-        `orca status && orca worktree ps --json && printf 'ORCA_CLI_%s\\n' '${cliNonce}'`,
+        `agent-loft status && agent-loft worktree ps --json && printf 'ORCA_CLI_%s\\n' '${cliNonce}'`,
         '--enter'
       ])
       if (!(await waitForNonce(pairingCode, terminal.handle, `ORCA_CLI_${cliNonce}`))) {

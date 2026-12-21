@@ -9642,10 +9642,10 @@
           "installFailureConflictRemedy": "{{value0}} を削除して、不要になった場合は再度登録してください。",
           "71e5d9feae": "ファイルマネージャーで表示",
           "installDescription": {
-            "darwin": "`agent-loft` を /usr/local/bin に登録します（従来の `orca` も引き続き使えます）。",
-            "linux": "`agent-loft` を ~/.local/bin に登録します（従来の `orca-ide` も引き続き使えます）。",
+            "darwin": "`agent-loft` を /usr/local/bin に登録します。",
+            "linux": "`agent-loft` を ~/.local/bin に登録します。",
             "unsupported": "CLI 登録はこのプラットフォームではまだ利用できません。",
-            "win32": "`agent-loft` をユーザーの PATH に登録します（従来の `orca` も引き続き使えます）。"
+            "win32": "`agent-loft` をユーザーの PATH に登録します。"
           }
         },
         "CliSkillRuntimeSetup": {
@@ -11280,7 +11280,7 @@
           "d8216eb22e": "これにより、WSL シェルコマンドが削除されます。 Agent Loft 自体は Windows にインストールされたままになります。",
           "e49688f67f": "`{{value0}}` を WSL に登録しますか?",
           "61ac55278e": "WSL から {{value0}} を削除しますか?",
-          "7aa456a460": "WSL 内の ~/.local/bin に `agent-loft` を登録します（従来の `orca-ide` も引き続き使えます）。",
+          "installDescription": "WSL 内の ~/.local/bin に `agent-loft` を登録します。",
           "0307677bb9": "WSL CLI 登録を確認しています…"
         },
         "accounts": {
@@ -18032,7 +18032,7 @@
             "4795ac2d4a": "尋ねてみてください:",
             "53905bd076": "開発プレビュー: スキル設定ターミナルを開きます。",
             "1da82af45b": "Agent Loft CLI には注意が必要です",
-            "ce13a742d0": "`agent-loft` を PATH に登録しました（従来の `orca` も引き続き使えます）。",
+            "cliRegistered": "`agent-loft` を PATH に登録しました。",
             "d1a86c7eb5": "[設定] を開いて CLI セットアップを完了します。",
             "cliInstallFailed": "Agent Loft CLI をインストールできませんでした。",
             "splitPrPrompt": "「この PR を 2 つの <term>ワークツリー</term>に分割し、それぞれに PR を作成して。」"

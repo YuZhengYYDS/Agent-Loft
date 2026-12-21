@@ -1,3 +1,4 @@
+import { LEGACY_CLI_COMMAND, LEGACY_IDE_CLI_COMMAND } from '../../legacy/orca-persisted-names'
 import {
   getTuiAgentDetectCommands,
   isTuiAgent,
@@ -70,6 +71,11 @@ for (const [agent, config] of Object.entries(TUI_AGENT_CONFIG)) {
       }
     }
   }
+}
+
+// remove in 1.9.0: a 1.7.x Agent Teams pane's foreground process is still `orca`; process names only, never PATH.
+for (const legacyName of [LEGACY_CLI_COMMAND, LEGACY_IDE_CLI_COMMAND]) {
+  PROCESS_TO_AGENT.set(legacyName, 'claude-agent-teams')
 }
 
 function agentForNormalizedProcess(normalized: string): TerminalAgent | undefined {

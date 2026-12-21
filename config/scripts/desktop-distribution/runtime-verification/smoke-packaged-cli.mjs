@@ -28,7 +28,7 @@ function getPackagedCliPath(appDir) {
   if (process.platform === 'win32') {
     return join(appDir, 'resources', 'bin', 'agent-loft.exe')
   }
-  return join(appDir, 'resources', 'bin', 'orca-ide')
+  return join(appDir, 'resources', 'bin', 'agent-loft')
 }
 
 const appDir = resolve(readAppDirArg(process.argv.slice(2)))

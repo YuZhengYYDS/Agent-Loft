@@ -1,5 +1,8 @@
 import { expect, it } from 'vitest'
-import { recognizeAgentProcessFromCommandLine } from './agent-process-recognition'
+import {
+  recognizeAgentProcess,
+  recognizeAgentProcessFromCommandLine
+} from './agent-process-recognition'
 
 // Process tables flatten argv, so inline source and script arguments appear as bare tokens.
 it.each([
@@ -37,4 +40,10 @@ it.each([
   ["& 'C:\\Program Files\\codex\\codex.exe' --model x", 'codex']
 ])('recognizes the program behind PowerShell & in %s', (commandLine, agent) => {
   expect(recognizeAgentProcessFromCommandLine(commandLine)?.agent ?? null).toBe(agent)
+})
+
+it('still reads a 1.7.x Agent Teams pane whose foreground process is orca', () => {
+  for (const name of ['orca', 'orca-ide', 'agent-loft']) {
+    expect(recognizeAgentProcess(name)?.agent).toBe('claude-agent-teams')
+  }
 })

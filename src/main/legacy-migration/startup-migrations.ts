@@ -1,5 +1,6 @@
 import { homedir } from 'node:os'
 import { PRODUCT_VERSION } from '../../shared/loft-build'
+import { CLI_COMMAND_LINKS_STEP_ID } from './cli-command-links-step'
 import { HOME_STEPS, homeMigrationRoot, type HomeMigrationContext } from './home-folder-steps'
 import { findLiveLegacyHolder, type LegacyHolderHooks } from './legacy-holders'
 import { runLegacyMigrations, type MigrationRunOutcome } from './migration-runner'
@@ -10,6 +11,7 @@ import { BROWSER_PARTITION_STEP } from './browser-partition-steps'
 import { EPHEMERAL_VM_VALUES_STEP } from './ephemeral-vm-values-step'
 import { PLUGIN_TREE_HASH_STEP } from './plugin-tree-hash-steps'
 import { PROPERTY_KEYS_STEP } from './property-keys-step'
+import { CLI_COMMAND_NAMES_STEP } from './cli-command-names-step'
 import { isLegacyServerDataRoot } from './server-data-root-names'
 
 /** Files first: the database and partition steps find everything under its 1.8.0 name. */
@@ -20,7 +22,8 @@ const ALL_PROFILE_STEPS = [
   JOURNAL_NAMES_STEP,
   BROWSER_PARTITION_STEP,
   EPHEMERAL_VM_VALUES_STEP,
-  PROPERTY_KEYS_STEP
+  PROPERTY_KEYS_STEP,
+  CLI_COMMAND_NAMES_STEP
 ]
 
 export type StartupMigrationCaller = 'desktop' | 'loftd' | 'cli'
@@ -53,7 +56,11 @@ export function runStartupMigrations(options: StartupMigrationOptions): StartupM
     ? runLegacyMigrations<HomeMigrationContext>({
         root: homeMigrationRoot(homeDir),
         appVersion: PRODUCT_VERSION,
-        steps: HOME_STEPS,
+        // A deferred link step would retake the lock on every CLI call; the app and servers retry it.
+        steps:
+          options.caller === 'cli'
+            ? HOME_STEPS.filter((step) => step.id !== CLI_COMMAND_LINKS_STEP_ID)
+            : HOME_STEPS,
         context: { homeDir, profileRoot: options.userDataPath, holders: options.holders },
         caller: options.caller
       })

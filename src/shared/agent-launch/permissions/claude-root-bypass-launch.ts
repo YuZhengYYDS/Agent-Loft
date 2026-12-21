@@ -1,3 +1,4 @@
+import { LEGACY_CLI_COMMAND, LEGACY_IDE_CLI_COMMAND } from '../../legacy/orca-persisted-names'
 import {
   analyzeAgentChoiceWords,
   CLAUDE_VARIADIC,
@@ -36,7 +37,13 @@ function claudeArgsStart(
     return index < 0 ? -1 : index + 1
   }
   const config = TUI_AGENT_CONFIG['claude-agent-teams']
-  const names = [config.detectCmd, ...(config.detectCmdAliases ?? [])]
+  // remove in 1.9.0: a 1.7.x client sends its own `orca claude-teams`.
+  const names = [
+    config.detectCmd,
+    ...(config.detectCmdAliases ?? []),
+    LEGACY_CLI_COMMAND,
+    LEGACY_IDE_CLI_COMMAND
+  ]
   const index = findAgentExecutableIndex(tokens, shell, (token) =>
     isAgentExecutableToken(token, names)
   )

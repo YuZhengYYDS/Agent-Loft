@@ -130,7 +130,7 @@ async function readRequiredSharedProviderSession(
 }
 
 /** Applies this session's CLI routing env from its published file before trading the token,
- *  so stale routing inherited from a shared process never points `orca` at another runtime. */
+ *  so stale routing inherited from a shared process never points the CLI at another runtime. */
 function applyPublishedSessionCliEnv(
   env: NodeJS.ProcessEnv,
   published: Record<string, unknown> | undefined
@@ -139,7 +139,7 @@ function applyPublishedSessionCliEnv(
     return
   }
   for (const key of SHARED_TOOL_PROCESS_CLI_ENV) {
-    // The packaged Windows launcher owns AGENT_LOFT_CLI_COMMAND ('orca' | 'orca-ide'); don't clobber or clear it.
+    // The packaged Windows launcher owns AGENT_LOFT_CLI_COMMAND; don't clobber or clear it.
     if (key === 'AGENT_LOFT_CLI_COMMAND' && env.AGENT_LOFT_WINDOWS_PACKAGED_CLI_LAUNCHER === '1') {
       continue
     }

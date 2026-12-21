@@ -117,7 +117,7 @@ function createHarness(db: OrchestrationDb, startRetryDelaysMs: readonly number[
       const owner = run ? currentRunCoordinatorLoftSessionId(run) : null
       return owner ? { sessionId: owner, dispatchId: null } : null
     },
-    getCliCommand: () => 'orca',
+    getCliCommand: () => 'agent-loft',
     senderSnapshot: () => ({ name: 'Worker', agent: null }),
     startRetryDelaysMs,
     host: {
@@ -376,7 +376,7 @@ describe('structured mail bounded start-failure retries', () => {
         const owner = run ? currentRunCoordinatorLoftSessionId(run) : null
         return owner ? { sessionId: owner, dispatchId: null } : null
       },
-      getCliCommand: () => 'orca',
+      getCliCommand: () => 'agent-loft',
       senderSnapshot: () => ({ name: 'Worker', agent: null }),
       ...(options?.startRetryDelaysMs ? { startRetryDelaysMs: options.startRetryDelaysMs } : {}),
       host: {

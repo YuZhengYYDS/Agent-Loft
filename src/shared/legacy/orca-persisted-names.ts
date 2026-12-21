@@ -557,6 +557,10 @@ export const LEGACY_APPROVAL_ENFORCEMENT = 'orca'
 export const LEGACY_CLI_COMMAND = 'orca'
 export const LEGACY_IDE_CLI_COMMAND = 'orca-ide'
 export const LEGACY_DEV_CLI_COMMAND = 'orca-dev'
+/** The second line of the `orca` dispatcher 1.7.x serve wrote to ~/.local/bin on Linux. */
+export const LEGACY_BARE_DISPATCHER_MARKER = '# orca-serve-bare-orca-dispatcher'
+/** The shell launcher bot prompts wrote up to 1.6.5 (transcripts still hold it). */
+export const LEGACY_CLI_SHELL_LAUNCHER = '"${AGENT_LOFT_CLI_COMMAND:-orca}"'
 
 // --- Wire names of relays already running on remote hosts --------------------------------------
 // src/main/ssh/legacy-relay talks only to relay.js processes Orca <=1.4.224 started; no version
@@ -859,3 +863,5 @@ export const LEGACY_SERVER_TEMPLATE_DIR = 'orcad-template'
 export const LEGACY_CODEX_LAUNCH_NOTE_KEEP_ANCHOR = 'orca/launch-note'
 /** Bundled shim script name; the file is renamed with the native names in M11b. */
 export const LEGACY_BROWSER_EXTENSION_WORKER_SHIM_FILE = 'orca-extension-api.js'
+/** Folder 1.7.x Linux terminals pinned launcher files in; kept for panes that survive a handover. */
+export const LEGACY_LINUX_CLI_SHIM_DIR = 'linux-orca-cli-shim'

@@ -31,8 +31,8 @@ function makeOrchestration(
 }
 
 describe('sidebar and tab labels for brief-pointer prompts and legacy saved prompts', () => {
-  it('recognizes brief-pointer prompts (orca and orca-dev) and matches on dispatchId', () => {
-    for (const cli of ['orca', 'orca-dev'] as const) {
+  it('recognizes brief-pointer prompts (agent-loft and orca-dev) and matches on dispatchId', () => {
+    for (const cli of ['agent-loft', 'orca-dev'] as const) {
       const pointer = buildWindowsDispatchBriefPointer('ctx_7a1e3c9b4d2f', cli)
       expect(getLoftDispatchBriefPointerDispatchId(pointer)).toBe('ctx_7a1e3c9b4d2f')
       expect(isLoftDispatchPrompt(pointer)).toBe(true)
@@ -81,7 +81,7 @@ describe('sidebar and tab labels for brief-pointer prompts and legacy saved prom
   })
 
   it('recognizes brief-pointer prompts carrying a same-line trailing hint for sidebar and tab titles', () => {
-    const hinted = `${buildWindowsDispatchBriefPointer('ctx_7a1e3c9b4d2f', 'orca')} On Windows, re-run with escalated permissions.`
+    const hinted = `${buildWindowsDispatchBriefPointer('ctx_7a1e3c9b4d2f', 'agent-loft')} On Windows, re-run with escalated permissions.`
     expect(getLoftDispatchBriefPointerDispatchId(hinted)).toBe('ctx_7a1e3c9b4d2f')
     expect(isLoftDispatchPrompt(hinted)).toBe(true)
     const compacted = compactDispatchPromptForStatus(
@@ -100,7 +100,7 @@ describe('sidebar and tab labels for brief-pointer prompts and legacy saved prom
   })
 
   it('preserves --dispatch <id> when compacting pointer prompts wrapped in pasted_content tags', () => {
-    const pointer = buildWindowsDispatchBriefPointer('ctx_7a1e3c9b4d2f', 'orca')
+    const pointer = buildWindowsDispatchBriefPointer('ctx_7a1e3c9b4d2f', 'agent-loft')
     const wrapped = `${'<pasted_content id="1"> '.repeat(6)}${pointer}</pasted_content>`
     const compacted = compactDispatchPromptForStatus(
       wrapped,

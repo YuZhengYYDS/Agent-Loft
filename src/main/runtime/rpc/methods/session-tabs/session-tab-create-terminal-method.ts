@@ -1,3 +1,4 @@
+import { rewriteClientCommand } from '../legacy/legacy-client-command'
 import { selectsInList } from '../../../../bots/team-share/teammate-rules'
 import { terminalCreateFeatureRequirement } from '../../startup/agent-launch-feature-requirement'
 import { terminalImageViewerSupported } from '../../../terminal/launch/terminal-image-viewer-env'
@@ -28,7 +29,7 @@ export const SESSION_TAB_CREATE_TERMINAL_METHOD = defineLayoutWriteMethod({
       terminalImageViewerSupported: terminalImageViewerSupported(context),
       afterTabId: params.afterTabId,
       targetGroupId: params.targetGroupId,
-      command: params.command,
+      command: rewriteClientCommand(params.command),
       ...(params.shell ? { shellOverride: params.shell } : {}),
       cwd: params.cwd,
       ...(params.env ? { env: params.env } : {}),

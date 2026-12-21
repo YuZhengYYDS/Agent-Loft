@@ -1,4 +1,5 @@
 // Cheap install facts only: nothing here may import the archive, staging or updater graph.
+import { statBaseTarballLauncher } from '../../../shared/remote-runtime/loftd-distribution/loftd-base-tarball-launcher'
 import { access, constants, mkdir, readFile, realpath, rm, stat } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import type { LoftdTerminalCensus } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-terminal-census'
@@ -89,7 +90,7 @@ export async function classifyStandaloneLoftdInstall(
       await readFile(join(parentDir, 'VERSION'), 'utf8')
     )
     if (manifest) {
-      await stat(join(parentDir, 'bin', 'orca-ide'))
+      await statBaseTarballLauncher(parentDir)
       return manifest.runtime === 'standalone-bun' ? 'standalone-bun' : 'node-tarball'
     }
   } catch {

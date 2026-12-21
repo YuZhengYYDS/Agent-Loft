@@ -288,7 +288,7 @@ describe('agent mail between paired Agent Loft servers', () => {
       mailboxHandle: CHAT_ON_B,
       dispatchId: null,
       message,
-      cliCommand: 'orca',
+      cliCommand: 'agent-loft',
       senderSnapshot: () => ({ name: null, agent: null }),
       followUp: undefined
     })

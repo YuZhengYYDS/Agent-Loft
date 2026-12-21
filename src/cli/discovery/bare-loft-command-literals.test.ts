@@ -13,10 +13,6 @@ const RPC_TEXT = 'RPC error or nextSteps text: the CLI rewrites a backticked `or
 
 /** File → [uses, why]. Uses must match exactly, so a new one in a listed file still fails. */
 const KEPT: Record<string, [number, string]> = {
-  'shared/agent-launch/catalog/tui-agent-config.ts': [
-    1,
-    'Linux SSH/headless launchCmd; macOS uses launchCmdByPlatform.darwin'
-  ],
   'shared/remote-runtime/loftd-lifecycle/loftd-stale-lock-reclaim.ts': [
     1,
     'names the server process on SSH hosts'

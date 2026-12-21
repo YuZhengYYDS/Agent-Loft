@@ -12,6 +12,6 @@ it('accepts the agent-loft launcher and never composes `orca` on macOS', () => {
   ).toBe(true)
   expect(CheckParams.safeParse({ compatibilityCliCommand: 'agent-loft' }).success).toBe(true)
   expect(legacyCliCommand(undefined, 'darwin')).toBe('agent-loft')
-  expect(legacyCliCommand(undefined, 'linux')).toBe('orca')
+  expect(legacyCliCommand(undefined, 'linux')).toBe('agent-loft')
   expect(legacyCliCommand('agent-loft', 'linux')).toBe('agent-loft')
 })

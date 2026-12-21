@@ -92,7 +92,7 @@ describe('orchestration.brief RPC and CLI command', () => {
       terminalOwnership: 'created'
     })
     vi.spyOn(runtime, 'getTerminalOrchestrationCliTarget').mockReturnValue({
-      cliCommand: 'orca',
+      cliCommand: 'agent-loft',
       runsOnNativeWindows: true,
       runsInAntigravity: false
     })
@@ -133,7 +133,7 @@ describe('orchestration.brief RPC and CLI command', () => {
         coordinatorHandle: 'term_coord',
         workerHandle: 'term_worker',
         devMode: false,
-        cliCommand: 'orca',
+        cliCommand: 'agent-loft',
         runsOnNativeWindows: true,
         runsInAntigravity: false,
         baseDrift,
@@ -378,7 +378,7 @@ describe('orchestration.brief RPC and CLI command', () => {
     })
     db.recordDispatchBriefContext(existingDispatch.id, { runsInAntigravity: true })
     vi.spyOn(runtime, 'getTerminalOrchestrationCliTarget').mockReturnValue({
-      cliCommand: 'orca',
+      cliCommand: 'agent-loft',
       runsOnNativeWindows: true
     })
 

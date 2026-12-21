@@ -1,3 +1,4 @@
+import { LEGACY_CLI_COMMAND } from '../../../shared/legacy/orca-persisted-names'
 import { quotePosixShellDoubleQuotedApostrophe } from '../../../shared/shell/launch/shell-argument-quoting'
 import { RuntimeClientError, RuntimeRpcFailureError } from '../../runtime/connection/types'
 import {
@@ -235,7 +236,7 @@ export function renderResolvedOrchestrationCommand(
   env: NodeJS.ProcessEnv = process.env
 ): string {
   const parts = parseCommandLine(command)
-  if (parts?.[0] !== 'orca') {
+  if (!parts || ![LEGACY_CLI_COMMAND, 'agent-loft'].includes(parts[0])) {
     return command
   }
   return renderCommand([executable, ...parts.slice(1)], platform, env)
@@ -302,7 +303,7 @@ function stripUnsafeRetryAdvice(message: string, requestId: string): string {
     .replace(` Orchestration mutation request ID: ${requestId}.`, '')
 }
 
-/** Receipts name recovery commands as `orca …`; resolve them for this install before any output, JSON included. */
+/** Receipts name recovery commands as `agent-loft …` (older ones `orca …`); resolve them for this install before any output, JSON included. */
 export function withResolvedNextCommands<T extends { nextCommands?: string[] }>(receipt: T): T {
   return receipt.nextCommands
     ? {

@@ -72,7 +72,7 @@ export function checkSourceControlAgentActionLaunch(args: {
   if (!args.launchHost) {
     return { ok: true }
   }
-  const { platform, isRemote } = args.launchHost
+  const { platform } = args.launchHost
   const shell = resolveStartupShell(platform, args.launchHost.shell)
   const plannedArgs = planAgentCliArgsSuffix(args.agentArgs, shell)
   if (!plannedArgs.ok) {
@@ -85,7 +85,6 @@ export function checkSourceControlAgentActionLaunch(args: {
     cmdOverrides: args.cmdOverrides ?? {},
     platform,
     shell,
-    isRemote,
     agentArgs: args.agentArgs,
     allowEmptyPromptLaunch: true
   })

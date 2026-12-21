@@ -45,7 +45,6 @@ export function buildAgentResumeStartupPlan(args: {
   sessionOptionsOverrideAgentArgs?: boolean
   /** Session options replace the recorded command's and the session's own choices (worker follow-up); cold restores leave it unset so picker changes keep the saved launch. */
   sessionOptionsOverrideRecordedCommand?: boolean
-  isRemote?: boolean
   /** The caller chose the terminal folder on purpose, so Codex must not ask for the recorded one. */
   resumeInLaunchCwd?: boolean
   /** Folder the resume shell starts in; an agent recorded elsewhere is resumed from its own folder (#16960). */
@@ -123,7 +122,6 @@ export function buildAgentResumeStartupPlan(args: {
           agentArgs: peeled ? peeled.agentArgs : recorded.agentArgs,
           sessionOptions: args.sessionOptions,
           sessionOptionsOverrideAgentArgs: peeled ? true : args.sessionOptionsOverrideAgentArgs,
-          isRemote: args.isRemote,
           agentHostPlatform: args.agentHostPlatform
         })
   if (!baseCommand.ok) {

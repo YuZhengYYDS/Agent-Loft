@@ -1,4 +1,5 @@
 import { reenterPackagedElectron } from '../runtime/app-launch/packaged-cli-interpreter'
+import { LOFT_CLI_COMMAND_NAME } from '../../shared/cli/orca-cli-command-name'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname } from 'node:path'
@@ -181,7 +182,7 @@ export async function readServeServiceStatus(
   deps: ServeServiceDeps = defaultDeps()
 ): Promise<ServeServiceStatus> {
   requireManager(deps.platform)
-  const spec = await serviceSpec(deps, { command: 'orca' })
+  const spec = await serviceSpec(deps, { command: LOFT_CLI_COMMAND_NAME })
   const base = {
     installed: existsSync(spec.unitPath),
     manager: spec.manager,
@@ -240,7 +241,7 @@ export async function uninstallServeService(
   deps: ServeServiceDeps = defaultDeps()
 ): Promise<Record<string, unknown>> {
   requireManager(deps.platform)
-  const spec = await serviceSpec(deps, { command: 'orca' })
+  const spec = await serviceSpec(deps, { command: LOFT_CLI_COMMAND_NAME })
   const existed = await removeServeServiceUnit(spec, deps.run, deps.uid)
   return { removed: existed, manager: spec.manager, name: spec.name, unitPath: spec.unitPath }
 }
