@@ -8,7 +8,7 @@ it('keeps the parentheses that belong to a link address', () => {
     )
   ).toMatchObject({
     text: 'See Agent Loft first.',
-    spans: [{ start: 4, end: 8, link: 'https://en.wikipedia.org/wiki/Orca_(disambiguation)' }]
+    spans: [{ start: 4, end: 14, link: 'https://en.wikipedia.org/wiki/Orca_(disambiguation)' }]
   })
 })
 

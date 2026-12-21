@@ -23,7 +23,7 @@ describe('resolveRepoMarkAppearances', () => {
       color: '#8b5cf6'
     })
     expect(markOf(marks, 'loft-internal', 2)).toEqual({
-      icon: { type: 'letters', text: 'OI' },
+      icon: { type: 'letters', text: 'LI' },
       color: '#ec4899'
     })
     expect(markOf(marks, 'ops', 3)).toEqual({

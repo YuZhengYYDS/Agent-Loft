@@ -39,7 +39,7 @@ export function connectorFailureSentence(
   const { botName: bot } = party
   const named = failure.agentName
   const agent = named ?? 'The agent'
-  const actor = bot ?? 'Orca'
+  const actor = bot ?? 'Agent Loft'
   switch (failure.category) {
     case 'signed_out':
       return `${actor} can’t use ${named ?? 'its agent'} until ${OWNER} signs in again.`
