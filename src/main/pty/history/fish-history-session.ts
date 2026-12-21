@@ -1,4 +1,12 @@
-import { appendFileSync, existsSync, lstatSync, readFileSync, renameSync, rmSync } from 'node:fs'
+import {
+  appendFileSync,
+  existsSync,
+  lstatSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync
+} from 'node:fs'
 import { readdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { isAbsolute, join } from 'node:path'
@@ -11,7 +19,10 @@ const RELAY_SESSION_PREFIX = 'loft_relay_'
 const LEGACY_PREFIX_NAME = LEGACY_FISH_HISTORY_SESSION_PREFIX.slice(0, -1)
 const SAFE_SESSION_NAME = new RegExp(`^(?:loft|${LEGACY_PREFIX_NAME})_(?:relay_)?[0-9a-f]{1,64}$`)
 /** Exclude relay names: desktop live-workspace sets do not describe remote clients’ history. */
-const LOFT_HISTORY_FILE = new RegExp(`^(?:loft|${LEGACY_PREFIX_NAME})_([0-9a-f]{1,64})_history$`)
+const LOFT_HISTORY_FILE = new RegExp(
+  `^(?:loft|${LEGACY_PREFIX_NAME})_([0-9a-f]{1,64})_history(?:\\.merging-\\d+)?$`
+)
+const MERGING_SUFFIX = '.merging-'
 
 export function isSafeFishHistorySession(session: unknown): session is string {
   return typeof session === 'string' && SAFE_SESSION_NAME.test(session)
@@ -35,24 +46,46 @@ export function legacyFishHistorySessionName(worktreeHash: string): string {
 
 /** Folds a 1.7.x history file into the new one; a surviving 1.7.x pane can recreate it, so every launch checks. */
 export function adoptLegacyFishHistoryFile(worktreeHash: string, dir: string): void {
-  const legacy = join(dir, `${legacyFishHistorySessionName(worktreeHash)}_history`)
+  const legacyName = `${legacyFishHistorySessionName(worktreeHash)}_history`
+  const legacy = join(dir, legacyName)
   const current = join(dir, `${fishHistorySessionName(worktreeHash)}_history`)
+  let names: string[]
   try {
-    if (!existsSync(legacy) || !lstatSync(legacy).isFile()) {
-      return
-    }
-    if (!existsSync(current)) {
-      renameSync(legacy, current)
-      return
-    }
-    const taken = `${legacy}.merging-${process.pid}`
-    renameSync(legacy, taken)
-    const entries = readFileSync(taken, 'utf8')
-    const tail = readFileSync(current, 'utf8').slice(-1)
-    appendFileSync(current, `${tail === '\n' || tail === '' ? '' : '\n'}${entries}`)
-    rmSync(taken)
+    names = readdirSync(dir).filter(
+      (name) => name === legacyName || name.startsWith(`${legacyName}${MERGING_SUFFIX}`)
+    )
   } catch {
-    // The old file stays; fresh history starts under the new name.
+    return
+  }
+  for (const name of names) {
+    const source = join(dir, name)
+    try {
+      if (!lstatSync(source).isFile()) {
+        continue
+      }
+      if (!existsSync(current)) {
+        renameSync(source, current)
+        continue
+      }
+      // Taking it by rename means a concurrent launch finds nothing, and a late 1.7.x write starts a new old file.
+      const taken = name === legacyName ? `${legacy}${MERGING_SUFFIX}${process.pid}` : source
+      if (taken !== source) {
+        renameSync(source, taken)
+      }
+      try {
+        const entries = readFileSync(taken, 'utf8')
+        const tail = readFileSync(current, 'utf8').slice(-1)
+        appendFileSync(current, `${tail === '\n' || tail === '' ? '' : '\n'}${entries}`)
+        rmSync(taken)
+      } catch {
+        // Put it back under the old name when free; otherwise the next launch finds the .merging file.
+        if (!existsSync(legacy)) {
+          renameSync(taken, legacy)
+        }
+      }
+    } catch {
+      // Fresh history starts under the new name; the old entries stay on disk.
+    }
   }
 }
 
@@ -91,6 +124,20 @@ function removeHistoryFile(path: string): boolean {
   }
 }
 
+function removeMergingFiles(dir: string, historyName: string): boolean {
+  let removed = false
+  try {
+    for (const entry of readdirSync(dir)) {
+      if (entry.startsWith(`${historyName}${MERGING_SUFFIX}`)) {
+        removed = removeHistoryFile(join(dir, entry)) || removed
+      }
+    }
+  } catch {
+    return removed
+  }
+  return removed
+}
+
 /** Check both spawn-time and current history directories when their environments differ. */
 export function deleteFishHistoryFile(session: string, dirs: Iterable<string>): boolean {
   if (!isSafeFishHistorySession(session)) {
@@ -101,6 +148,7 @@ export function deleteFishHistoryFile(session: string, dirs: Iterable<string>): 
     for (const name of [session, fishHistorySessionCounterpart(session)]) {
       if (name) {
         removed = removeHistoryFile(join(dir, `${name}_history`)) || removed
+        removed = removeMergingFiles(dir, `${name}_history`) || removed
       }
     }
   }

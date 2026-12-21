@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -33,6 +33,24 @@ describe('WSL fish history adoption', () => {
     runInGuest(home, undefined)
     expect(readFileSync(join(fishDir, 'loft_abc123_history'), 'utf8')).toBe(
       '- cmd: ls\n- cmd: other\n'
+    )
+    expect(readdirSync(fishDir)).toEqual(['loft_abc123_history'])
+  })
+
+  it('puts a failed append back under the old name and later merges stranded .merging files', () => {
+    const home = mkdtempSync(join(tmpdir(), 'loft-wsl-fish-'))
+    const fishDir = join(home, '.local', 'share', 'fish')
+    mkdirSync(join(fishDir, 'loft_abc123_history'), { recursive: true })
+    writeFileSync(join(fishDir, 'orca_abc123_history'), '- cmd: ls\n')
+    runInGuest(home, undefined)
+    expect(readFileSync(join(fishDir, 'orca_abc123_history'), 'utf8')).toBe('- cmd: ls\n')
+
+    rmSync(join(fishDir, 'loft_abc123_history'), { recursive: true })
+    writeFileSync(join(fishDir, 'loft_abc123_history'), '- cmd: pwd\n')
+    writeFileSync(join(fishDir, 'orca_abc123_history.merging-9'), '- cmd: stranded\n')
+    runInGuest(home, undefined)
+    expect(readFileSync(join(fishDir, 'loft_abc123_history'), 'utf8')).toBe(
+      '- cmd: pwd\n- cmd: ls\n- cmd: stranded\n'
     )
     expect(readdirSync(fishDir)).toEqual(['loft_abc123_history'])
   })
