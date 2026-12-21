@@ -230,8 +230,6 @@ export const LEGACY_STORAGE_LINEAR_TICKETS_SKILL_SETUP_DISMISSED =
 export const LEGACY_STORAGE_MAIN_PANE_RESUME_BANNERS_SHOWN = 'orca.mainPaneResumeBannersShown'
 export const LEGACY_STORAGE_MERMAID_DIAGRAM_SIZES = 'orca.mermaid.diagramSizes'
 export const LEGACY_STORAGE_MERMAID_PELE_DIAGRAM_SIZES = 'orca.mermaid.peleDiagramSizes'
-export const LEGACY_STORAGE_MOBILE_SIDEBAR_ONBOARDING_DISMISSED =
-  'orca.mobile.sidebar-onboarding-dismissed'
 export const LEGACY_STORAGE_NATIVE_CHAT_RECENT_MENTIONS = 'orca.nativeChat.recentMentions'
 export const LEGACY_STORAGE_NOTEBOOK_PYTHON_ENVIRONMENTS = 'orca.notebookPythonEnvironments'
 export const LEGACY_STORAGE_ORCHESTRATION_ENABLED = 'orca.orchestration.enabled'

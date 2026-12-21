@@ -15,7 +15,7 @@ import {
   packagedExecutableMissing,
   PACKAGED_EXECUTABLE_ENV
 } from './helpers/packaged-old-loft'
-import { createDesktopMobilePairingOffer } from './helpers/paired-electron-client'
+import { createRuntimeDesktopPairingOffer } from './helpers/paired-electron-client'
 import { pairMobileClient } from './helpers/paired-mobile-client'
 import { readPersistedProfileState } from './helpers/persisted-profile-state'
 import { waitForActiveWorktree, waitForSessionReady } from './helpers/store'
@@ -95,7 +95,7 @@ test('Source Control split and chat chooser: Cmd+W, Cmd+T, drag tab in, and move
   const worktreeId = await waitForActiveWorktree(loftPage)
   await waitForActiveTerminalManager(loftPage, 30_000)
   const worktree = `id:${worktreeId}`
-  const phone = pairMobileClient(await createDesktopMobilePairingOffer(loftPage))
+  const phone = pairMobileClient(await createRuntimeDesktopPairingOffer(loftPage))
   const list = () => phone.call<RuntimeMobileSessionTabsResult>('session.tabs.list', { worktree })
   let pinned = false
   const frameFromMain = async (source: string) => {

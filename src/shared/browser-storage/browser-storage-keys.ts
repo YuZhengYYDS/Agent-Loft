@@ -48,8 +48,6 @@ export const STORAGE_LINEAR_TICKETS_SKILL_SETUP_DISMISSED = 'loft.linearTicketsS
 export const STORAGE_MAIN_PANE_RESUME_BANNERS_SHOWN = 'loft.mainPaneResumeBannersShown'
 export const STORAGE_MERMAID_DIAGRAM_SIZES = 'loft.mermaid.diagramSizes'
 export const STORAGE_MERMAID_PELE_DIAGRAM_SIZES = 'loft.mermaid.peleDiagramSizes'
-export const STORAGE_MOBILE_SIDEBAR_ONBOARDING_DISMISSED =
-  'loft.mobile.sidebar-onboarding-dismissed'
 export const STORAGE_NATIVE_CHAT_RECENT_MENTIONS = 'loft.nativeChat.recentMentions'
 export const STORAGE_NOTEBOOK_PYTHON_ENVIRONMENTS = 'loft.notebookPythonEnvironments'
 export const STORAGE_ORCHESTRATION_ENABLED = 'loft.orchestration.enabled'

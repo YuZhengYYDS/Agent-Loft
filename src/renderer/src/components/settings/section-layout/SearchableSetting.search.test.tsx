@@ -19,6 +19,7 @@ import { RichMarkdownSpellcheckSetting } from '../editor/RichMarkdownSpellcheckS
 import { getGeneralWorkspaceSearchDescriptors } from '../general/general-search'
 import { GENERAL_SETTING_ANCHORS, GENERAL_SETTING_OWNERS } from '../general/general-setting-anchors'
 import { resolveGeneralSubPage } from '../general/general-sub-pages'
+import { getWebRuntimeEnvironmentsSearchEntry } from '../runtime-environments/catalog/runtime-environments-search'
 import {
   getSettingsSectionSearchEntries,
   type SettingsSearchEntry
@@ -136,6 +137,27 @@ describe('SearchableSetting localized row filtering', () => {
       </SearchableSetting>
     )
     expect(titles).toContain(colorOverridesTitle)
+  })
+
+  it('isolates cross-section homonyms so Runtime pairing code does not match Editor code rows', async () => {
+    await setRendererUiLanguage('zh-Hant')
+    // Populate both catalogs so both "程式碼" (Editor) and "配對碼" (Runtime) exist for English "code".
+    expect(getWebRuntimeEnvironmentsSearchEntry().keywords?.length).toBeGreaterThan(0)
+    const editorEntries = getGeneralEditorSearchEntries()
+
+    const editorTitles = renderInSection(
+      '配對碼',
+      'general',
+      editorEntries,
+      <SearchableSetting
+        title="Custom editor row"
+        description="Custom editor row description"
+        keywords={['code', 'editor']}
+      >
+        <div>editor-row</div>
+      </SearchableSetting>
+    )
+    expect(editorTitles).toEqual([])
   })
 
   it('preserves localized keyword lookup across A -> B -> A language switches', async () => {
