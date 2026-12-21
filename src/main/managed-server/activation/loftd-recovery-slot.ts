@@ -4,6 +4,12 @@ import type { LoftdActivationExpectation } from './loftd-activation-gate'
 import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
 import { loftdHostLayoutNames } from '../install/loftd-host-layout'
 import { computeRemoteInstallDir } from '../install/remote-versioned-install'
+import { remoteInstallVersionDirRegex } from '../install/remote-install-model'
+import {
+  joinRemotePath,
+  remoteBasename,
+  remoteDirname
+} from '../../ssh/remote-host/ssh-remote-platform'
 import { readRemoteLoftdBuildHash } from '../install/loftd-remote-build-hash'
 import {
   launchLoftdSlotAndAwaitReadiness,
@@ -70,6 +76,18 @@ export async function resolveLoftdSlotIdentity(
   return { version, remoteDir, buildHash: await readRemoteLoftdBuildHash(options, remoteDir) }
 }
 
+/** A 1.7.x slot restarted during a move off it watches its own install's fence, not the new root's. */
+function slotActivationRoot(options: LoftdSlotOptions, slotDir: string): string {
+  const legacy = loftdHostLayoutNames('legacy')
+  return remoteInstallVersionDirRegex(legacy.model).test(remoteBasename(slotDir, options.host))
+    ? joinRemotePath(
+        options.host,
+        remoteDirname(slotDir, options.host),
+        legacy.activationTransactionDir
+      )
+    : loftdActivationTransactionRoot(options.host, options.remoteHome, options.hostLayout)
+}
+
 export async function launchLoftdSlot(
   options: LoftdSlotOptions,
   identity: LoftdSlotIdentity
@@ -85,11 +103,7 @@ export async function launchLoftdSlot(
         bindHost: options.bindHost,
         port: options.port,
         // Every SSH launch is client-managed, so every one may idle out and be woken on connect.
-        activationRoot: loftdActivationTransactionRoot(
-          options.host,
-          options.remoteHome,
-          options.hostLayout
-        )
+        activationRoot: slotActivationRoot(options, identity.remoteDir)
       },
       expectation(identity)
     )
