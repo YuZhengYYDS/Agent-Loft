@@ -13,9 +13,9 @@ describe('ManagedSignInGate initial auth IPC failure', () => {
 
   beforeEach(() => {
     useAppStore.setState({
-      orcaProfileAuthStatus: null,
-      orcaProfileAuthStatusError: null,
-      orcaProfileSignInProgress: null
+      loftProfileAuthStatus: null,
+      loftProfileAuthStatusError: null,
+      loftProfileSignInProgress: null
     })
   })
 
@@ -43,8 +43,8 @@ describe('ManagedSignInGate initial auth IPC failure', () => {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test stub only supplies window.api.orcaProfiles fields read by ManagedSignInGate.
     window.api = {
       ...originalApi,
-      orcaProfiles: {
-        ...originalApi?.orcaProfiles,
+      loftProfiles: {
+        ...originalApi?.loftProfiles,
         initialManagedDevice: true,
         authStatus
       }
@@ -64,6 +64,6 @@ describe('ManagedSignInGate initial auth IPC failure', () => {
       expect(screen.getByTestId('managed-signin-gate')).toBeTruthy()
     })
     expect(authStatus).toHaveBeenCalledTimes(2)
-    expect(useAppStore.getState().orcaProfileAuthStatusError).toBeNull()
+    expect(useAppStore.getState().loftProfileAuthStatusError).toBeNull()
   })
 })

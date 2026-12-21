@@ -1,4 +1,5 @@
 import type { IpcRenderer, WebFrame } from 'electron'
+import { isDocPreviewUrl } from '../../shared/document-preview/doc-preview-scheme'
 import {
   NATIVE_CHAT_VISUAL_GUEST_THEME_READ,
   NATIVE_CHAT_VISUAL_GUEST_THEME_UPDATE,
@@ -9,7 +10,8 @@ export function installNativeChatVisualGuestTheme(
   ipc: Pick<IpcRenderer, 'sendSync' | 'on'>,
   frame: Pick<WebFrame, 'insertCSS' | 'removeInsertedCSS'>
 ): void {
-  if (!process.isMainFrame || !/^(file:|orca-preview:)/.test(globalThis.location?.href ?? '')) {
+  const href = globalThis.location?.href ?? ''
+  if (!process.isMainFrame || !(href.startsWith('file:') || isDocPreviewUrl(href))) {
     return
   }
   const initial: NativeChatVisualGuestTheme | null = ipc.sendSync(

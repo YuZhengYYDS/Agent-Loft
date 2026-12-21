@@ -12,7 +12,7 @@ describe('resolveProjectConfig', () => {
         },
         disabledSkills: { legacy: true }
       },
-      orcaYaml: {
+      loftYaml: {
         instructionsPath: 'AGENTS.md',
         secretDeclarations: [{ name: 'DATABASE_URL', required: true, stage: 'runtime' }]
       },

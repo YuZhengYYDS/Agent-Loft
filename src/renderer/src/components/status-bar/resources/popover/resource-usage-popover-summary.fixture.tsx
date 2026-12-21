@@ -30,7 +30,7 @@ const overRamOwnerSplit = {
 
 const longLabelOverrides: Record<string, string> = {
   'resourceManager.memory': 'Speicherauslastung',
-  'resourceManager.owner.orca': 'Loft-App',
+  'resourceManager.owner.loft': 'Loft-App',
   'resourceManager.owner.browser': 'Browser-Tabs',
   'resourceManager.owner.agents': 'KI-Agenten',
   'resourceManager.owner.otherTerminals': 'Weitere Terminalprozesse'

@@ -1,14 +1,12 @@
 import { join } from 'node:path'
 import { protocol } from 'electron'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
-import { CONNECTOR_AVATAR_SCHEME, connectorAvatarUrlOf } from '../../shared/connector-avatar-scheme'
+import {
+  CONNECTOR_AVATAR_SCHEMES,
+  connectorAvatarUrlOf
+} from '../../shared/connector-avatar-scheme'
 import { fetchWithElectronManualRedirects } from '../host/electron-manual-redirect-fetch'
 import { ConnectorAvatarCache } from './connector-avatar-cache'
-
-export const CONNECTOR_AVATAR_CUSTOM_SCHEME: Electron.CustomScheme = {
-  scheme: CONNECTOR_AVATAR_SCHEME,
-  privileges: { standard: true, secure: true }
-}
 
 const cache = new ConnectorAvatarCache({
   directory: () => join(getAppEnvironment().getPath('userData'), 'connector-avatars'),
@@ -42,5 +40,7 @@ export async function handleConnectorAvatarRequest(
 }
 
 export function installConnectorAvatarProtocolHandler(): void {
-  protocol.handle(CONNECTOR_AVATAR_SCHEME, (request) => handleConnectorAvatarRequest(request))
+  for (const scheme of CONNECTOR_AVATAR_SCHEMES) {
+    protocol.handle(scheme, (request) => handleConnectorAvatarRequest(request))
+  }
 }

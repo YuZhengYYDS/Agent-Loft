@@ -21,7 +21,7 @@ export function ManagedSignInGateHost(): React.JSX.Element {
 
   const loadingFallback =
     authStatus === null &&
-    window.api.orcaProfiles?.initialManagedDevice === true &&
+    window.api.loftProfiles?.initialManagedDevice === true &&
     authStatusError ? (
       <ManagedSignInGateStatusError
         contained={false}

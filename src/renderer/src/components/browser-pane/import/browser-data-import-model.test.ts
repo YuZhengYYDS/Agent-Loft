@@ -21,9 +21,9 @@ describe('resolveActiveLoftProfileAccountEmail', () => {
   it('returns the cloud email from orcaProfileAuthStatus when loaded', () => {
     expect(
       resolveActiveLoftProfileAccountEmail({
-        orcaProfileAuthStatus: { cloud: { email: 'alex@example.com' } },
-        activeOrcaProfileId: 'profile-1',
-        orcaProfiles: [{ id: 'profile-1', cloud: { email: 'stale@example.org' } }]
+        loftProfileAuthStatus: { cloud: { email: 'alex@example.com' } },
+        activeLoftProfileId: 'profile-1',
+        loftProfiles: [{ id: 'profile-1', cloud: { email: 'stale@example.org' } }]
       })
     ).toBe('alex@example.com')
   })
@@ -31,9 +31,9 @@ describe('resolveActiveLoftProfileAccountEmail', () => {
   it('falls back to the active profile in orcaProfiles while auth status is null', () => {
     expect(
       resolveActiveLoftProfileAccountEmail({
-        orcaProfileAuthStatus: null,
-        activeOrcaProfileId: 'profile-2',
-        orcaProfiles: [
+        loftProfileAuthStatus: null,
+        activeLoftProfileId: 'profile-2',
+        loftProfiles: [
           { id: 'profile-1', cloud: { email: 'sam@example.org' } },
           { id: 'profile-2', cloud: { email: 'alex@example.com' } }
         ]
@@ -44,9 +44,9 @@ describe('resolveActiveLoftProfileAccountEmail', () => {
   it('ignores stale orcaProfiles cloud metadata after sign-out clears authStatus.cloud', () => {
     expect(
       resolveActiveLoftProfileAccountEmail({
-        orcaProfileAuthStatus: {},
-        activeOrcaProfileId: 'profile-1',
-        orcaProfiles: [{ id: 'profile-1', cloud: { email: 'alex@example.com' } }]
+        loftProfileAuthStatus: {},
+        activeLoftProfileId: 'profile-1',
+        loftProfiles: [{ id: 'profile-1', cloud: { email: 'alex@example.com' } }]
       })
     ).toBeNull()
   })

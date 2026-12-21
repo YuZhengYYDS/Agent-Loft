@@ -29,7 +29,7 @@ export function ShareSkillsSettingsPane({
   const openSkillsSharedLinks = appStoreActions.openSkillsSharedLinks
   const settings = useAppStoreKey('settings')
   const updateSettings = appStoreActions.updateSettings
-  const authStatus = useAppStoreKey('orcaProfileAuthStatus')
+  const authStatus = useAppStoreKey('loftProfileAuthStatus')
   const signedIn = authStatus?.state === 'connected'
   const isWebClient = isWebClientLocation()
   const hostLabel = usePickedSettingsHostName() ?? getLocalExecutionHostLabel()

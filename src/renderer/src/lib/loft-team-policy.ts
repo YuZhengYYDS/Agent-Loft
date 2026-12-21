@@ -5,7 +5,7 @@ import {
 } from '../../../shared/loft-profiles/loft-cloud-team-policy'
 
 export function useLoftTeamFeatureBlocked(flag: LoftCloudTeamFeatureFlag): boolean {
-  return useAppStoreKey('orcaProfileAuthStatus', (orcaProfileAuthStatus) =>
+  return useAppStoreKey('loftProfileAuthStatus', (orcaProfileAuthStatus) =>
     isLoftCloudTeamFeatureBlocked(orcaProfileAuthStatus, flag)
   )
 }

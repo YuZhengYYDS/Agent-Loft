@@ -1,5 +1,9 @@
-/** Read workspace-owned local/remote disk over editor channels for orca-preview://grant/path; render remote HTML in local webviews without remote-browsing routing. */
-export const DOC_PREVIEW_SCHEME = 'orca-preview'
+import { LEGACY_DOC_PREVIEW_SCHEME } from '../legacy/orca-persisted-names'
+
+/** Read workspace-owned local/remote disk over editor channels for agent-loft-preview://grant/path; render remote HTML in local webviews without remote-browsing routing. */
+export const DOC_PREVIEW_SCHEME = 'agent-loft-preview'
+/** The scheme minted by 1.8.0 plus the pre-1.8.0 alias that saved chats and pages may still hold. */
+export const DOC_PREVIEW_SCHEMES = [DOC_PREVIEW_SCHEME, LEGACY_DOC_PREVIEW_SCHEME] as const
 
 /** Why: non-persistent and its own partition — preview bytes never share storage with user browsing or workspace browser profiles. */
 export const DOC_PREVIEW_PARTITION = 'loft-doc-preview'
@@ -70,7 +74,8 @@ export type DocPreviewUrlTarget = {
 
 /** Prefix-test even malformed document-authored URLs/titles so grant-bearing text cannot escape simply by failing URL parsing. */
 export function isDocPreviewUrl(candidate: string): boolean {
-  return candidate.trimStart().toLowerCase().startsWith(`${DOC_PREVIEW_SCHEME}://`)
+  const lowered = candidate.trimStart().toLowerCase()
+  return DOC_PREVIEW_SCHEMES.some((scheme) => lowered.startsWith(`${scheme}://`))
 }
 
 export function parseDocPreviewUrl(rawUrl: string): DocPreviewUrlTarget | null {
@@ -80,7 +85,7 @@ export function parseDocPreviewUrl(rawUrl: string): DocPreviewUrlTarget | null {
   } catch {
     return null
   }
-  if (parsed.protocol !== `${DOC_PREVIEW_SCHEME}:`) {
+  if (!DOC_PREVIEW_SCHEMES.some((scheme) => parsed.protocol === `${scheme}:`)) {
     return null
   }
   const grantId = parsed.hostname

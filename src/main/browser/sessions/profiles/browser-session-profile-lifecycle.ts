@@ -21,7 +21,7 @@ export type BrowserSessionProfileLifecycleContext = {
   persistProfiles: () => void
   onProfilesChanged: () => void
   defaultPartition: string
-  activeOrcaProfileId: string
+  activeLoftProfileId: string
 }
 
 export async function createBrowserSessionProfile(
@@ -35,7 +35,7 @@ export async function createBrowserSessionProfile(
     return null
   }
   const id = randomUUID()
-  const partition = getLoftProfileBrowserSessionPartition(ctx.activeOrcaProfileId, id)
+  const partition = getLoftProfileBrowserSessionPartition(ctx.activeLoftProfileId, id)
   const profile: BrowserSessionProfile = { id, scope, partition, label, source: null, owner }
   try {
     await installBrowserSessionPartitionPolicies(profile)

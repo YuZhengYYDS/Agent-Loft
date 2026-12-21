@@ -30,14 +30,14 @@ function GateFrame({ children }: { children?: React.ReactNode }): React.JSX.Elem
 
 export const signInRequired = defineFixture({
   width: 720,
-  store: { orcaProfileAuthStatus: BASE_MANAGED, orcaProfileSignInProgress: null },
+  store: { loftProfileAuthStatus: BASE_MANAGED, loftProfileSignInProgress: null },
   render: () => <GateFrame />
 })
 
 export const orgMismatch = defineFixture({
   width: 720,
   store: {
-    orcaProfileAuthStatus: {
+    loftProfileAuthStatus: {
       ...BASE_MANAGED,
       state: 'connected',
       persistence: 'encrypted',
@@ -52,7 +52,7 @@ export const orgMismatch = defineFixture({
         reason: 'org-mismatch'
       }
     },
-    orcaProfileSignInProgress: null
+    loftProfileSignInProgress: null
   },
   render: () => <GateFrame />
 })
@@ -60,7 +60,7 @@ export const orgMismatch = defineFixture({
 export const offlineGraceExpired = defineFixture({
   width: 720,
   store: {
-    orcaProfileAuthStatus: {
+    loftProfileAuthStatus: {
       ...BASE_MANAGED,
       state: 'connected',
       persistence: 'encrypted',
@@ -76,7 +76,7 @@ export const offlineGraceExpired = defineFixture({
         reason: 'offline-grace-expired'
       }
     },
-    orcaProfileSignInProgress: null
+    loftProfileSignInProgress: null
   },
   render: () => <GateFrame />
 })
@@ -84,7 +84,7 @@ export const offlineGraceExpired = defineFixture({
 export const policyInvalid = defineFixture({
   width: 720,
   store: {
-    orcaProfileAuthStatus: {
+    loftProfileAuthStatus: {
       ...BASE_MANAGED,
       managedGate: {
         ...BASE_MANAGED.managedGate!,
@@ -94,7 +94,7 @@ export const policyInvalid = defineFixture({
           "Could not read AGENT_LOFT_MANAGED_POLICY_FILE: ENOENT: no such file or directory, open 'C:\\ProgramData\\AcmeCorporation\\DeviceManagement\\Orca\\ManagedPolicy.json'"
       }
     },
-    orcaProfileSignInProgress: null
+    loftProfileSignInProgress: null
   },
   render: () => <GateFrame />
 })

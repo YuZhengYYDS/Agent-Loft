@@ -8,7 +8,7 @@ export function MobileRelaySignInPanel({
   reconnectRequired: boolean
 }): React.JSX.Element {
   const t = useTranslate()
-  const browserWaiting = useAppStoreKey('orcaProfileSignInProgress', (orcaProfileSignInProgress) =>
+  const browserWaiting = useAppStoreKey('loftProfileSignInProgress', (orcaProfileSignInProgress) =>
     Boolean(orcaProfileSignInProgress?.link)
   )
 

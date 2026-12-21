@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { JIRA_IMAGE_SCHEME } from '../../../shared/jira/jira-attachment-image'
+import { LEGACY_JIRA_IMAGE_SCHEME } from '../../../shared/legacy/orca-persisted-names'
+// Servers hand these URLs to clients that may be 1.7.x, which only know the old scheme; switch in 1.9.0.
 import { attachmentImagesEpoch } from './image-cache'
 import type { JiraClientForSite } from '../authenticated-request'
 import type { AttachmentMeta } from './meta'
@@ -65,7 +66,7 @@ export function registerAttachmentImageGrant(
         meta,
         expiresAt: grant.expiresAt
       })
-      return `${JIRA_IMAGE_SCHEME}://attachment/${existing}`
+      return `${LEGACY_JIRA_IMAGE_SCHEME}://attachment/${existing}`
     }
   }
   evictOldestGrants()
@@ -79,7 +80,7 @@ export function registerAttachmentImageGrant(
   })
   references.set(identity, reference)
   grantListener?.({ reference, siteId: client.site.id, meta, expiresAt })
-  return `${JIRA_IMAGE_SCHEME}://attachment/${reference}`
+  return `${LEGACY_JIRA_IMAGE_SCHEME}://attachment/${reference}`
 }
 
 /** Restores a grant a previous backend incarnation minted; main sends it only to a fresh grant table. */

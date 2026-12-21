@@ -37,9 +37,9 @@ export function PerfNoticeToggles({ settings }: { settings: GlobalSettings }): R
       />
       <NotificationSettingToggle
         icon={<History className="size-4" />}
-        label={t('settings.notifications.perfNotices.orcaChatHistory.label', 'Large chat history')}
+        label={t('settings.notifications.perfNotices.loftChatHistory.label', 'Large chat history')}
         description={t(
-          'settings.notifications.perfNotices.orcaChatHistory.description',
+          'settings.notifications.perfNotices.loftChatHistory.description',
           'Suggest deleting Agent Loft chats with their workspace when chat history grows large.'
         )}
         checked={!isPerfNoticeOff(settings, CHAT_HISTORY_PERF_NOTICE)}

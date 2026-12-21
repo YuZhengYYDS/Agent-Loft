@@ -1,7 +1,7 @@
 import { protocol, session } from 'electron'
 import {
   DOC_PREVIEW_PARTITION,
-  DOC_PREVIEW_SCHEME,
+  DOC_PREVIEW_SCHEMES,
   parseDocPreviewUrl
 } from '../../../shared/document-preview/doc-preview-scheme'
 import { installBrowserSessionPartitionPoliciesSync } from '../sessions/partition-policies/browser-session-partition-policies'
@@ -13,8 +13,8 @@ export function registerDocPreviewSchemePrivileges(
   additionalSchemes: Electron.CustomScheme[] = []
 ): void {
   protocol.registerSchemesAsPrivileged([
-    {
-      scheme: DOC_PREVIEW_SCHEME,
+    ...DOC_PREVIEW_SCHEMES.map((scheme) => ({
+      scheme,
       privileges: {
         standard: true,
         secure: true,
@@ -22,7 +22,7 @@ export function registerDocPreviewSchemePrivileges(
         corsEnabled: true,
         stream: true
       }
-    },
+    })),
     ...additionalSchemes
   ])
 }
@@ -137,7 +137,7 @@ export async function handleDocPreviewRequest(request: Request): Promise<Respons
 
 export function isAllowedDocPreviewRequestUrl(url: string): boolean {
   return (
-    url.startsWith(`${DOC_PREVIEW_SCHEME}://`) ||
+    DOC_PREVIEW_SCHEMES.some((scheme) => url.startsWith(`${scheme}://`)) ||
     url.startsWith('devtools://') ||
     url.startsWith('data:') ||
     url.startsWith('blob:')
@@ -152,7 +152,7 @@ export function installDocPreviewProtocolHandler(): void {
   if (
     docPreviewProtocolInstalled &&
     docPreviewNetworkBlockedSession === previewSession &&
-    previewSession.protocol.isProtocolHandled(DOC_PREVIEW_SCHEME)
+    DOC_PREVIEW_SCHEMES.every((scheme) => previewSession.protocol.isProtocolHandled(scheme))
   ) {
     return
   }
@@ -181,8 +181,10 @@ export function installDocPreviewProtocolHandler(): void {
       certificateRequestGuard: false
     }
   )
-  if (!previewSession.protocol.isProtocolHandled(DOC_PREVIEW_SCHEME)) {
-    previewSession.protocol.handle(DOC_PREVIEW_SCHEME, handleDocPreviewRequest)
+  for (const scheme of DOC_PREVIEW_SCHEMES) {
+    if (!previewSession.protocol.isProtocolHandled(scheme)) {
+      previewSession.protocol.handle(scheme, handleDocPreviewRequest)
+    }
   }
   docPreviewProtocolInstalled = true
 }

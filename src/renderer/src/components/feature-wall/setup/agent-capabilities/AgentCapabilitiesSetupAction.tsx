@@ -312,7 +312,7 @@ function AgentCapabilitySetupControls(props: {
               {props.setupBusyLabel ??
                 (buttonAction?.kind === 'replace'
                   ? t(
-                      'auto.components.settings.AgentSkillSetupPanel.replaceWithOrcaCopy',
+                      'auto.components.settings.AgentSkillSetupPanel.replaceWithLoftCopy',
                       'Replace with Agent Loft’s'
                     )
                   : buttonAction?.kind === 'run' && buttonAction.changes

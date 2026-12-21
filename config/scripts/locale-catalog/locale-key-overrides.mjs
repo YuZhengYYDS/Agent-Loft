@@ -37,7 +37,7 @@ const BASE_LOCALE_KEY_OVERRIDES = {
     zh: '打开工作树面板',
     ja: 'ワークツリーパレットを開く'
   },
-  'menu.exploreOrca': { ko: 'Agent Loft 둘러보기', zh: '探索 Agent Loft', ja: 'Agent Loft を探索' },
+  'menu.exploreLoft': { ko: 'Agent Loft 둘러보기', zh: '探索 Agent Loft', ja: 'Agent Loft を探索' },
   'worktreeJumpPalette.matchLabel.issue': { ko: '이슈', zh: '议题', ja: 'Issue' },
   'worktreeJumpPalette.matchLabel.comment': { ko: '댓글', zh: '评论', ja: 'コメント' },
   'auto.hooks.useSettingsNavigationMetadata.13241992bd': {

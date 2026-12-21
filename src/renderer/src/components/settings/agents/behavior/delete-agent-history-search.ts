@@ -34,11 +34,11 @@ export const getDeleteAgentHistorySearchEntry = createLocalizedCatalog(() => ({
 
 export const getDeleteLoftChatsSearchEntry = createLocalizedCatalog(() => ({
   title: translate(
-    'components.settings.agents.deleteHistoryWithWorkspace.orcaTitle',
+    'components.settings.agents.deleteHistoryWithWorkspace.loftTitle',
     'Delete Agent Loft chats when a workspace is deleted'
   ),
   description: translate(
-    'components.settings.agents.deleteHistoryWithWorkspace.orcaDescription',
+    'components.settings.agents.deleteHistoryWithWorkspace.loftDescription',
     "Agent Loft chats from deleted workspaces are removed automatically to free disk space. They can't be recovered."
   ),
   keywords: getDeleteAgentHistorySearchEntry().keywords

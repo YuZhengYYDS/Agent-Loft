@@ -1,3 +1,4 @@
+import { LOFTD_PROFILE_PREFLIGHT_FLAG } from '../../../shared/remote-runtime/loftd-distribution/loftd-profile-preflight'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -58,7 +59,7 @@ function servingHost(): FakeLoftdHost {
 
 function scriptHost(host: FakeLoftdHost): void {
   remote.exec = (command: string): string => {
-    if (command.includes('--orcad-profile-state-preflight')) {
+    if (command.includes(LOFTD_PROFILE_PREFLIGHT_FLAG)) {
       const nonce = /[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/.exec(
         command
       )?.[0]

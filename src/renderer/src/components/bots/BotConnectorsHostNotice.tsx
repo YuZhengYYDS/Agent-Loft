@@ -223,7 +223,7 @@ export function useServerNoticeState(
   const hasSetup = useBotHostHas(hostId, BOTS_CONNECTORS_RUNTIME_CAPABILITY)
   const hasConnectorSetup = useBotHostVerified(hostId) ? hasSetup : null
   const ownCloud = useAppStoreKey(
-    'orcaProfileAuthStatus',
+    'loftProfileAuthStatus',
     (orcaProfileAuthStatus) => orcaProfileAuthStatus?.cloud ?? null
   )
   const own = ownCloud ? { userId: ownCloud.userId, email: ownCloud.email } : null
@@ -308,15 +308,25 @@ function ServerNotice({
           </>
         )
       case 'unreachable':
-        return line(t('bots.host.notice.unreachable', 'Cloud account features are disabled on {{host}} in local Agent Loft.', { host }))
+        return line(
+          t(
+            'bots.host.notice.unreachable',
+            'Cloud account features are disabled on {{host}} in local Agent Loft.',
+            { host }
+          )
+        )
       case 'cant-save':
         return (
           <>
             {line(
-              t('bots.host.notice.cantSave', '{{host}} can’t save an Agent Loft sign-in: {{reason}}', {
-                host,
-                reason: state.reason
-              })
+              t(
+                'bots.host.notice.cantSave',
+                '{{host}} can’t save an Agent Loft sign-in: {{reason}}',
+                {
+                  host,
+                  reason: state.reason
+                }
+              )
             )}
             <p>
               {t(
@@ -332,10 +342,14 @@ function ServerNotice({
           <>
             {line(
               state.email
-                ? t('bots.host.notice.lapsed', '{{host}}’s Agent Loft sign-in for {{email}} changed.', {
-                    host,
-                    email: state.email
-                  })
+                ? t(
+                    'bots.host.notice.lapsed',
+                    '{{host}}’s Agent Loft sign-in for {{email}} changed.',
+                    {
+                      host,
+                      email: state.email
+                    }
+                  )
                 : t('bots.host.notice.lapsedNoEmail', '{{host}}’s Agent Loft sign-in changed.', {
                     host
                   })
@@ -350,7 +364,9 @@ function ServerNotice({
               ? line(
                   joinSentences(
                     [
-                      t('bots.host.notice.signedOut', '{{host}} is signed out of Agent Loft.', { host }),
+                      t('bots.host.notice.signedOut', '{{host}} is signed out of Agent Loft.', {
+                        host
+                      }),
                       state.linkedTo?.email === null
                         ? t(
                             'bots.host.notice.linksBelongElsewhere',

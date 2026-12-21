@@ -64,7 +64,10 @@ export function parseWindowsBreakawayLaunchRequest(
   if (flag === -1) {
     return null
   }
-  const separator = argv.indexOf(contract.argsFlag, flag)
+  const separators = [contract.argsFlag, ...(contract.legacyArgsFlags ?? [])]
+    .map((argsFlag) => argv.indexOf(argsFlag, flag))
+    .filter((index) => index !== -1)
+  const separator = separators.length === 0 ? -1 : Math.min(...separators)
   const own = argv.slice(flag + 1, separator === -1 ? argv.length : separator)
   const valueOf = (name: string): string | undefined => {
     const index = own.indexOf(name)

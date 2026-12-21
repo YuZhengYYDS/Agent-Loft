@@ -42,7 +42,7 @@ export function getLinkRoutingModifierTitle(
         'Hold Shift to open in your web browser'
       )
     : t(
-        'auto.components.settings.BrowserLinkRoutingModifierSetting.titleOrca',
+        'auto.components.settings.BrowserLinkRoutingModifierSetting.titleLoft',
         'Hold Shift to open in Agent Loft'
       )
 }
@@ -66,7 +66,7 @@ export function getLinkRoutingModifierDescription(
         { chord }
       )
     : t(
-        'auto.components.settings.BrowserLinkRoutingModifierSetting.descriptionOrca',
+        'auto.components.settings.BrowserLinkRoutingModifierSetting.descriptionLoft',
         "Links open in your system browser. When enabled, {{chord}}+click opens one in Agent Loft's built-in browser instead.",
         { chord }
       )

@@ -69,8 +69,8 @@ const JOURNAL_OPEN_MESSAGE: Record<JournalRefusalReason, string> = {
   journalUnavailable: agentSessionWriteNoticeEnglish(['historyUnavailable', 'tryAgain']),
   journalStorageFull: agentSessionWriteNoticeEnglish(['diskFull', 'freeDiskSpace']),
   journalWrittenByNewerOrca: agentSessionWriteNoticeEnglish([
-    'savedByNewerOrca',
-    'updateOrcaToKeepUsing'
+    'savedByNewerLoft',
+    'updateLoftToKeepUsing'
   ])
 }
 

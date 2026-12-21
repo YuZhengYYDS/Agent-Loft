@@ -14,7 +14,7 @@ import {
   LOFTD_STOP_REQUEST_FILENAME,
   ORCAD_STOP_REQUESTS_CAPABILITY
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
-import { ORCAD_STDIO_BRIDGE_FUNCTION } from '../lifecycle/loftd-stdio-bridge-script'
+import { LOFTD_STDIO_BRIDGE_FUNCTION } from '../lifecycle/loftd-stdio-bridge-script'
 import {
   ORCAD_WINDOWS_FENCE_PRELUDE,
   ORCAD_WINDOWS_HOST_FENCE_OPS
@@ -305,11 +305,11 @@ const ops = {
 
   // Never exits on its own: it lives as long as the client's exec channel or orcad's socket.
   'stdio-bridge'(portArg) {
-    orcadStdioBridge(Number(portArg), 'base64')
+    loftdStdioBridge(Number(portArg), 'base64')
   }
 }
 
-${ORCAD_STDIO_BRIDGE_FUNCTION}
+${LOFTD_STDIO_BRIDGE_FUNCTION}
 
 ${ORCAD_WINDOWS_HOST_STATE_OPS}
 ${ORCAD_WINDOWS_HOST_FENCE_OPS}

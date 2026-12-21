@@ -107,7 +107,7 @@ type Merged<T> = { [K in keyof T]: T[K] }
 
 export type PreloadApi = {
   app: AppApi
-  orcaProfiles: LoftProfileApi
+  loftProfiles: LoftProfileApi
   platform: PlatformApi
   e2e: E2EApi
   repos: RepositoryApi

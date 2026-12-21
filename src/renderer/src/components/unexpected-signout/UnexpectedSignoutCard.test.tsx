@@ -70,7 +70,7 @@ function createHarness(initialUI: Partial<PersistedUIState> = {}) {
 
   Reflect.set(window, 'api', {
     ui: { set: uiSet },
-    orcaProfiles: { authStatus }
+    loftProfiles: { authStatus }
   })
 
   const launch = (status: LoftProfileAuthStatus): ReturnType<typeof render> => {

@@ -63,7 +63,7 @@ async function deleteOldChats(previewId: string): Promise<void> {
     dismissible: true,
     classNames: TRAILING_ACTIONS_CLASS_NAMES
   }
-  toast.loading(translate('perfNotices.orcaChatHistory.deleting', 'Deleting old chats…'), {
+  toast.loading(translate('perfNotices.loftChatHistory.deleting', 'Deleting old chats…'), {
     ...options,
     description: undefined,
     action: undefined,
@@ -79,7 +79,7 @@ async function deleteOldChats(previewId: string): Promise<void> {
       actionButton: '!bg-secondary !text-secondary-foreground hover:!bg-secondary/80'
     },
     action: {
-      label: translate('perfNotices.orcaChatHistory.changeSetting', 'Change setting'),
+      label: translate('perfNotices.loftChatHistory.changeSetting', 'Change setting'),
       onClick: openCleanupSetting
     }
   }
@@ -93,24 +93,24 @@ async function deleteOldChats(previewId: string): Promise<void> {
     toast.error(
       unconfirmed
         ? translate(
-            'perfNotices.orcaChatHistory.replyUnknown',
+            'perfNotices.loftChatHistory.replyUnknown',
             "Couldn't confirm whether old chats were deleted"
           )
-        : translate('perfNotices.orcaChatHistory.deleteFailed', "Couldn't delete old chats"),
+        : translate('perfNotices.loftChatHistory.deleteFailed', "Couldn't delete old chats"),
       {
         ...options,
         description: unconfirmed
           ? undefined
           : result.status === 'setting-unknown'
-            ? translate('perfNotices.orcaChatHistory.settingUnknown', 'Nothing was deleted.')
+            ? translate('perfNotices.loftChatHistory.settingUnknown', 'Nothing was deleted.')
             : translate(
-                'perfNotices.orcaChatHistory.nothingChanged',
+                'perfNotices.loftChatHistory.nothingChanged',
                 "Nothing was deleted and the setting wasn't changed."
               ),
         action: {
           label: (
             <span className="inline-flex items-center gap-1.5">
-              {translate('perfNotices.orcaChatHistory.review', 'Review setting')}
+              {translate('perfNotices.loftChatHistory.review', 'Review setting')}
               <ArrowRight className="size-3.5" aria-hidden />
             </span>
           ),
@@ -121,25 +121,25 @@ async function deleteOldChats(previewId: string): Promise<void> {
     return
   }
   const automatic = translate(
-    'perfNotices.orcaChatHistory.automatic',
+    'perfNotices.loftChatHistory.automatic',
     'Chats from deleted workspaces will now be cleaned up automatically.'
   )
   if (result.status === 'still-deleting') {
-    toast.info(translate('perfNotices.orcaChatHistory.stillDeleting', 'Still deleting old chats'), {
+    toast.info(translate('perfNotices.loftChatHistory.stillDeleting', 'Still deleting old chats'), {
       ...changeSetting,
       icon: <Clock className="size-4" />,
-      description: `${translate('perfNotices.orcaChatHistory.takingLonger', 'This is taking longer than expected and continues in the background.')} ${automatic}`
+      description: `${translate('perfNotices.loftChatHistory.takingLonger', 'This is taking longer than expected and continues in the background.')} ${automatic}`
     })
     return
   }
   const noneDeleted = translate(
-    'perfNotices.orcaChatHistory.noneDeleted',
+    'perfNotices.loftChatHistory.noneDeleted',
     'No old chats were deleted'
   )
   if (result.status === 'not-checked') {
     toast.info(noneDeleted, {
       ...changeSetting,
-      description: `${translate('perfNotices.orcaChatHistory.notChecked', "Some of your workspace folders couldn't be checked right now, so nothing was deleted yet.")} ${automatic}`
+      description: `${translate('perfNotices.loftChatHistory.notChecked', "Some of your workspace folders couldn't be checked right now, so nothing was deleted yet.")} ${automatic}`
     })
     return
   }
@@ -147,7 +147,7 @@ async function deleteOldChats(previewId: string): Promise<void> {
     const left =
       result.left > 0 &&
       translate(
-        'perfNotices.orcaChatHistory.left',
+        'perfNotices.loftChatHistory.left',
         "{{count, number}} chats weren't deleted this time.",
         {
           count: result.left,
@@ -157,7 +157,7 @@ async function deleteOldChats(previewId: string): Promise<void> {
     const reclaimed =
       result.bytes > 0 &&
       translate(
-        'perfNotices.orcaChatHistory.reclaimed',
+        'perfNotices.loftChatHistory.reclaimed',
         'About {{size}} will be freed in the background.',
         {
           size: formatBytes(result.bytes)
@@ -168,7 +168,7 @@ async function deleteOldChats(previewId: string): Promise<void> {
       toast.info(noneDeleted, { ...changeSetting, description })
     } else {
       toast.success(
-        translate('perfNotices.orcaChatHistory.deleted', 'Deleted {{count, number}} old chats', {
+        translate('perfNotices.loftChatHistory.deleted', 'Deleted {{count, number}} old chats', {
           count: result.deleted,
           defaultValue_one: 'Deleted {{count, number}} old chat'
         }),
@@ -190,7 +190,7 @@ export default function DeleteOldLoftChatsDialog(): React.JSX.Element | null {
       <DialogContent surface="security" showCloseButton={false}>
         <DialogHeader>
           <DialogTitle>
-            {t('perfNotices.orcaChatHistory.confirmTitle', 'Free up {{size}}?', {
+            {t('perfNotices.loftChatHistory.confirmTitle', 'Free up {{size}}?', {
               size: formatBytes(bytes)
             })}
           </DialogTitle>
@@ -198,7 +198,7 @@ export default function DeleteOldLoftChatsDialog(): React.JSX.Element | null {
             <Trans
               i18n={i18n}
               defaults={t(
-                'perfNotices.orcaChatHistory.confirmDescription',
+                'perfNotices.loftChatHistory.confirmDescription',
                 "Deletes {{count, number}} chats from workspaces you've already deleted. Agent Loft will also delete them automatically from now on (you can turn it off in <settingsLink>Settings > Agents</settingsLink>). Chats in your current workspaces stay.",
                 {
                   count: chats,
@@ -232,7 +232,7 @@ export default function DeleteOldLoftChatsDialog(): React.JSX.Element | null {
               void deleteOldChats(previewId)
             }}
           >
-            {t('perfNotices.orcaChatHistory.freeUpSpace', 'Free up space')}
+            {t('perfNotices.loftChatHistory.freeUpSpace', 'Free up space')}
           </Button>
         </DialogFooter>
       </DialogContent>

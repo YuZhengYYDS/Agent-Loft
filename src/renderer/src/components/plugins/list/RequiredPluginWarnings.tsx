@@ -8,7 +8,7 @@ export function RequiredPluginWarnings(): React.JSX.Element | null {
   const t = useTranslate()
   const pluginKeys = useRequiredPluginFailures((state) => state.pluginKeys)
   const required = useAppStoreKey(
-    'orcaProfileAuthStatus',
+    'loftProfileAuthStatus',
     (orcaProfileAuthStatus) =>
       getLoftCloudTeamCapabilities(orcaProfileAuthStatus)?.teamPolicy?.requiredPlugins
   )

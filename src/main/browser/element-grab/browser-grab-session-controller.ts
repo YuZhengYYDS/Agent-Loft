@@ -31,7 +31,7 @@ function isGuestCancellationPayload(rawPayload: unknown): boolean {
     return false
   }
   const payload = rawPayload as Record<string, unknown>
-  if (payload.__orcaCancelled === true) {
+  if (payload.__loftCancelled === true) {
     return true
   }
   return false
@@ -162,9 +162,9 @@ export class BrowserGrabSessionController {
           // Right-click selections open the action menu; Shift/Cmd/Ctrl clicks accumulate multi-selection.
           const rawRecord = rawPayload as Record<string, unknown>
           const isContextMenu =
-            '__orcaContextMenu' in rawRecord && rawRecord.__orcaContextMenu === true
+            '__loftContextMenu' in rawRecord && rawRecord.__loftContextMenu === true
           const isAdditive =
-            !isContextMenu && '__orcaAdditive' in rawRecord && rawRecord.__orcaAdditive === true
+            !isContextMenu && '__loftAdditive' in rawRecord && rawRecord.__loftAdditive === true
           const payloadSource = isContextMenu || isAdditive ? rawRecord.payload : rawPayload
           const payload = clampGrabPayload(payloadSource, readDocPreviewGuestDocumentUrl(guest))
           if (!payload) {

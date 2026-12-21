@@ -157,7 +157,7 @@ export function BrowserToolbarAppearanceSub({
           >
             <DropdownMenuRadioItem value={MATCH_LOFT_VALUE}>
               {t(
-                'auto.components.browser.pane.BrowserToolbarMenu.appearanceMatchOrca',
+                'auto.components.browser.pane.BrowserToolbarMenu.appearanceMatchLoft',
                 'Match Agent Loft'
               )}
             </DropdownMenuRadioItem>

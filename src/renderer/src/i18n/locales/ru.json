@@ -1250,11 +1250,11 @@
         "restartingAdministrator": "Перезапуск…",
         "administratorSearchDescription": "Посмотрите права Agent Loft в Windows или перезапустите приложение с разрешения администратора.",
         "10aafff216": "Открыть управление сессиями",
-        "confirmOrcaAdministratorRestart": "Перезапустить Agent Loft от имени администратора?",
+        "confirmLoftAdministratorRestart": "Перезапустить Agent Loft от имени администратора?",
         "administratorRestartSummary": "Локальные терминалы и агенты закроются. Windows запросит подтверждение.",
-        "orcaCouldNotRestart": "Не удалось перезапустить Agent Loft.",
+        "loftCouldNotRestart": "Не удалось перезапустить Agent Loft.",
         "manualAdministratorSteps": "Шаги вручную",
-        "restartOrca": "Перезапустить"
+        "restartLoft": "Перезапустить"
       },
       "limit": {
         "label": "Максимум запущенных терминалов",
@@ -2466,7 +2466,7 @@
           "about": "о программе",
           "aboutTitle": "О приложении",
           "nest": "вложить",
-          "nonOrca": "вне Agent Loft",
+          "nonLoft": "вне Agent Loft",
           "force_push": "force push"
         }
       },
@@ -2746,7 +2746,7 @@
           "chat": "чат",
           "history": "история"
         },
-        "orcaChatHistory": {
+        "loftChatHistory": {
           "label": "Большая история чатов",
           "description": "Предлагает удалять чаты Agent Loft вместе с рабочим пространством, когда история чатов занимает много места."
         }
@@ -3494,7 +3494,7 @@
   "menu": {
     "checkForUpdates": "Проверить обновления…",
     "settings": "Настройки",
-    "exploreOrca": "Возможности Agent Loft",
+    "exploreLoft": "Возможности Agent Loft",
     "gettingStarted": "Начало работы с Agent Loft",
     "reportCrash": "Сообщить о сбое…",
     "file": "Файл",
@@ -3543,7 +3543,7 @@
     "windowTitleFormat": "{{title}} — Agent Loft"
   },
   "tray": {
-    "openOrca": "Открыть Agent Loft",
+    "openLoft": "Открыть Agent Loft",
     "quit": "Выход",
     "minimizeNotice": {
       "body": "Agent Loft продолжает работать в системном трее"
@@ -3906,7 +3906,7 @@
         "jira": {
           "856083302c": "Запрос подключения Jira заменён более новым."
         },
-        "orca": {
+        "loft": {
           "profiles": {
             "612f7f6861": "Не удалось создать профиль",
             "319d7cf39b": "Облачный профиль создан",
@@ -4562,8 +4562,8 @@
           "differentLauncher": "{{path}} указывает на другой лаунчер.",
           "launcherMissing": "В этой сборке Agent Loft отсутствует встроенный лаунчер CLI.",
           "noWslDistro": "Нет доступных дистрибутивов WSL.",
-          "notOrcaLauncherScript": "{{path}} существует, но это не скрипт запуска Agent Loft.",
-          "notOrcaSymlink": "{{path}} существует, но это не символическая ссылка Agent Loft.",
+          "notLoftLauncherScript": "{{path}} существует, но это не скрипт запуска Agent Loft.",
+          "notLoftSymlink": "{{path}} существует, но это не символическая ссылка Agent Loft.",
           "olderLauncher": "{{path}} содержит устаревший лаунчер Agent Loft.",
           "platformUnsupported": "Регистрация CLI не реализована на этой платформе.",
           "readlinkPermissionDenied": "У Agent Loft нет разрешения на проверку {{path}}. Проверьте разрешения для пути и его родительского каталога и повторите попытку.",
@@ -5486,8 +5486,8 @@
         "addHost": "Добавить сервер",
         "addSshHost": "Добавить SSH-сервер",
         "addSshHostHint": "Подключение по SSH",
-        "addRemoteOrcaServer": "Добавить удалённый сервер Agent Loft",
-        "addRemoteOrcaServerHint": "Agent Loft на другом компьютере",
+        "addRemoteLoftServer": "Добавить удалённый сервер Agent Loft",
+        "addRemoteLoftServerHint": "Agent Loft на другом компьютере",
         "hostConnectionFailed": "Не удалось подключиться",
         "connect": "Подключиться",
         "reconnect": "Подключиться снова",
@@ -6927,7 +6927,7 @@
             "switchTerminal": "Переключить терминал",
             "openTaskTerminal": "Открыть терминал задачи",
             "systemBrowser": "Системный браузер",
-            "orcaBrowser": "Браузер Agent Loft",
+            "loftBrowser": "Браузер Agent Loft",
             "terminalLinkSettings": "Настройки ссылок терминала",
             "copyLink": "Копировать ссылку",
             "copyFilePath": "Копировать путь к файлу",
@@ -7169,16 +7169,16 @@
             "handleMacActions": "Клик — действия или ⌘+клик — переключить терминал",
             "handleOther": "Ctrl+клик — переключить терминал",
             "handleOtherActions": "Клик — действия или Ctrl+клик — переключить терминал",
-            "orcaFileMac": "⌘+клик — открыть в Agent Loft",
-            "orcaFileMacActions": "Клик — действия или ⌘+клик — открыть в Agent Loft",
-            "orcaFileOther": "Ctrl+клик — открыть в Agent Loft",
-            "orcaFileOtherActions": "Клик — действия или Ctrl+клик — открыть в Agent Loft",
-            "urlInvertOrcaMac": "⌘+клик — открыть, ⇧⌘+клик — открыть в Agent Loft",
-            "urlInvertOrcaMacActions": "Клик — действия, ⌘+клик — открыть, ⇧⌘+клик — открыть в Agent Loft",
-            "urlInvertOrcaOther": "Ctrl+клик — открыть, Shift+Ctrl+клик — открыть в Agent Loft",
-            "urlInvertOrcaOtherActions": "Клик — действия, Ctrl+клик — открыть, Shift+Ctrl+клик — открыть в Agent Loft",
-            "urlOrcaOnlyMac": "⇧⌘+клик — открыть в Agent Loft",
-            "urlOrcaOnlyOther": "Shift+Ctrl+клик — открыть в Agent Loft",
+            "loftFileMac": "⌘+клик — открыть в Agent Loft",
+            "loftFileMacActions": "Клик — действия или ⌘+клик — открыть в Agent Loft",
+            "loftFileOther": "Ctrl+клик — открыть в Agent Loft",
+            "loftFileOtherActions": "Клик — действия или Ctrl+клик — открыть в Agent Loft",
+            "urlInvertLoftMac": "⌘+клик — открыть, ⇧⌘+клик — открыть в Agent Loft",
+            "urlInvertLoftMacActions": "Клик — действия, ⌘+клик — открыть, ⇧⌘+клик — открыть в Agent Loft",
+            "urlInvertLoftOther": "Ctrl+клик — открыть, Shift+Ctrl+клик — открыть в Agent Loft",
+            "urlInvertLoftOtherActions": "Клик — действия, Ctrl+клик — открыть, Shift+Ctrl+клик — открыть в Agent Loft",
+            "urlLoftOnlyMac": "⇧⌘+клик — открыть в Agent Loft",
+            "urlLoftOnlyOther": "Shift+Ctrl+клик — открыть в Agent Loft",
             "urlSystemMac": "⌘+клик — открыть, ⇧⌘+клик — в системном браузере",
             "urlSystemMacActions": "Клик — действия, ⌘+клик — открыть, ⇧⌘+клик — в системном браузере",
             "urlSystemOnlyMac": "⇧⌘+клик — в системном браузере",
@@ -8623,7 +8623,7 @@
           "updateAction_many": "Обновить {{count}} навыков"
         },
         "SkillUpdateRow": {
-          "replaceWithOrca": "Заменить копией из Agent Loft (с резервной копией)"
+          "replaceWithLoft": "Заменить копией из Agent Loft (с резервной копией)"
         },
         "SkillFreshnessStatusPill": {
           "updateAvailable": "Доступно обновление",
@@ -9041,7 +9041,7 @@
           "installAvailable": "Доступна установка",
           "otherBuild": "Установлено другой версией Agent Loft",
           "otherBuildKept": "Сохранено: записано другой версией Agent Loft",
-          "differsFromOrca": "Эта копия отличается от копии Agent Loft",
+          "differsFromLoft": "Эта копия отличается от копии Agent Loft",
           "replaceMovesFolder": "При замене вся папка, включая дополнительные файлы, будет перемещена в {{folder}}.",
           "replaceMovesFolderOnHost": "При замене вся папка, включая дополнительные файлы, будет перемещена в {{folder}} на {{host}}.",
           "replaceMovesLink": "При замене эта ссылка будет перемещена в {{folder}}.",
@@ -9295,7 +9295,7 @@
           "removeWithChildrenGit_other": "Удаляет это рабочее пространство и {{count}} дочерних с диска. Слитые ветки также удаляются.",
           "removeWithChildrenGit_few": "Удаляет это рабочее пространство и {{count}} дочерних с диска. Слитые ветки также удаляются.",
           "removeWithChildrenGit_many": "Удаляет это рабочее пространство и {{count}} дочерних с диска. Слитые ветки также удаляются.",
-          "removeSingleFolderFromOrca": "Удаляет его из Agent Loft. Папка на диске сохраняется.",
+          "removeSingleFolderFromLoft": "Удаляет его из Agent Loft. Папка на диске сохраняется.",
           "deleteSingleWorktreeAndBranch": "Удаляет это рабочее пространство с диска. Слитые ветки также удаляются."
         },
         "DeleteWorktreeDirtyChangeHint": {
@@ -9349,7 +9349,7 @@
           "8851b77327": "Этот путь проверен локально.",
           "sshConnectionUnavailable": "SSH-соединение «{{connection}}» не найдено или не подключено"
         },
-        "OrcaYamlTrustDialog": {
+        "LoftYamlTrustDialog": {
           "f3e2b868fb": "Выполнить хуки",
           "43b7bec4cd": "Не выполнять",
           "setupChangedTitle": "Скрипт настройки {{repo}} изменился — запустить новую версию?",
@@ -9782,7 +9782,7 @@
           "c7fa72ead0": "Изменить заметки",
           "93cbea12c2": "Заметки",
           "dbe2d18972": "Другие действия с {{value0}}",
-          "openInOrcaBrowser": "Открыть в браузере Agent Loft",
+          "openInLoftBrowser": "Открыть в браузере Agent Loft",
           "2c67730e07": "Открыть в Agent Loft",
           "807b13b9ec": "Изменить задачу",
           "moreIssueActions": "Другие действия с задачей",
@@ -10384,7 +10384,7 @@
           "sshConfigPickerEmptyHint": "Добавьте туда запись Host или вернитесь и введите параметры вручную.",
           "sshConfigPickerNoMatchHint": "Попробуйте другой фильтр или вернитесь и введите параметры вручную.",
           "sshConfigPickerMoreResults": "Показаны первые {{value0}} совпадений. Уточните фильтр для поиска остальных.",
-          "sshConfigPickerInOrca": "В Agent Loft",
+          "sshConfigPickerInLoft": "В Agent Loft",
           "sshConfigPickerPreviouslyRemoved": "Убрано из Agent Loft",
           "sshConfigPickerBack": "Назад",
           "fillFromSshConfig": "Заполнить из ~/.ssh/config…",
@@ -10396,7 +10396,7 @@
           "sshConfigPickerRetry": "Попробовать ещё раз",
           "sshConfigPickerResolving": "Чтение…",
           "pairingHelpShareComputer": "Создайте это на другом компьютере: Настройки → Удалённые серверы Agent Loft → Поделиться этим компьютером.",
-          "nameInOrca": "Имя в Agent Loft",
+          "nameInLoft": "Имя в Agent Loft",
           "sshConfigPickerImportDescription": "Выберите сервер, чтобы заполнить форму, или добавьте все новые серверы в список серверов Agent Loft.",
           "sshImportSynced_one": "В Agent Loft добавлен {{count}} сервер.",
           "sshImportSynced_other": "В Agent Loft добавлено {{count}} сервера.",
@@ -10624,7 +10624,7 @@
           "showError": "Не удалось показать найденные рабочие деревья. Повторите попытку."
         },
         "repoHeaderProjectActions": {
-          "hideNonOrcaWorktrees": "Скрыть рабочие деревья, созданные вне Agent Loft",
+          "hideNonLoftWorktrees": "Скрыть рабочие деревья, созданные вне Agent Loft",
           "showHiddenWorktrees": "Показать скрытые рабочие деревья"
         },
         "useWorktreeCardLinkedDetails": {
@@ -10970,7 +10970,7 @@
           "retrySetup": "Повторить",
           "installing": "Установка…",
           "hostUnavailable": "Agent Loft пока не может установить навыки на компьютере этого рабочего пространства.",
-          "replaceWithOrcaCopy": "Заменить версией Agent Loft",
+          "replaceWithLoftCopy": "Заменить версией Agent Loft",
           "copyCommandAria": "Копировать команду",
           "ed197f59a2": "Копировать команду",
           "failedToCopyCommand": "Не удалось скопировать команду.",
@@ -12500,7 +12500,7 @@
           "removing": "Удаление…",
           "testing": "Проверка…",
           "select": "Выбрать {{label}}",
-          "orcaServer": "Сервер Agent Loft",
+          "loftServer": "Сервер Agent Loft",
           "moreActions": "Другие действия для {{label}}",
           "testConnection": "Проверить подключение",
           "edit": "Изменить…",
@@ -15116,13 +15116,13 @@
           "notificationPlayground": "Проверка уведомлений",
           "notificationPlaygroundDescription": "Действия для проверки расположения уведомлений, восстановления и переноса длинного текста при разработке.",
           "devOnly": "Только для разработки",
-          "orcaCloud": "Облачные функции (отключено)",
+          "loftCloud": "Облачные функции (отключено)",
           "orcaCloudDescription": "Функции облачной учётной записи отключены в локальном Agent Loft.",
-          "orcaCloudStatus": "Статус",
-          "orcaCloudSignOut": "Выйти",
-          "orcaCloudConnect": "Подключить профиль",
-          "orcaCloudRefresh": "Обновить статус",
-          "orcaCloudNotConfigured": "Функции облачной учётной записи отключены в локальном Agent Loft.",
+          "loftCloudStatus": "Статус",
+          "loftCloudSignOut": "Выйти",
+          "loftCloudConnect": "Подключить профиль",
+          "loftCloudRefresh": "Обновить статус",
+          "loftCloudNotConfigured": "Функции облачной учётной записи отключены в локальном Agent Loft.",
           "deleteAnywayClicked": "Нажато «Всё равно удалить»"
         },
         "EphemeralVmRecipeRow": {
@@ -15230,7 +15230,7 @@
                 "tickets": "задачи",
                 "issues": "задачи",
                 "skill": "навык",
-                "orcaLinear": "agent-loft-linear"
+                "loftLinear": "agent-loft-linear"
               }
             }
           }
@@ -15377,7 +15377,7 @@
           "pinnedUpdateUnsupportedHelp": "Этот сервер слишком стар, чтобы применять политику обновлений вашей команды. Один раз обновите Agent Loft на сервере, чтобы включить автоматические обновления.",
           "updatesDisabledByPolicyHelp": "Ваша команда отключила обновления Agent Loft.",
           "disabledByHostPolicyHelp": "Администратор этого сервера отключил обновления Agent Loft.",
-          "oldOrcadUpdateHelp": "На этом сервере установлена более старая версия, которая не поддерживает обновления с другого устройства. Обновите его один раз на самом сервере, после чего сможете обновлять отсюда."
+          "oldLoftdUpdateHelp": "На этом сервере установлена более старая версия, которая не поддерживает обновления с другого устройства. Обновите его один раз на самом сервере, после чего сможете обновлять отсюда."
         },
         "BrowserLinkRoutingSetting": {
           "description": "Открывать ссылки http(s) из любого места Agent Loft во встроенном браузере. Страницы входа и {{shortcut}} всегда используют системный браузер.",
@@ -15387,9 +15387,9 @@
         },
         "BrowserLinkRoutingModifierSetting": {
           "titleSystem": "Удерживайте Shift для открытия в системном браузере",
-          "titleOrca": "Удерживайте Shift для открытия в Agent Loft",
+          "titleLoft": "Удерживайте Shift для открытия в Agent Loft",
           "descriptionSystem": "Ссылки открываются в Agent Loft; {{chord}} + щелчок открывает ссылку в системном браузере.",
-          "descriptionOrca": "Ссылки открываются в системном браузере. Если включено, {{chord}} + щелчок открывает ссылку во встроенном браузере Agent Loft."
+          "descriptionLoft": "Ссылки открываются в системном браузере. Если включено, {{chord}} + щелчок открывает ссылку во встроенном браузере Agent Loft."
         },
         "BrowserLinkRoutingBackgroundSetting": {
           "title": "Открывать ссылки в фоне",
@@ -15794,7 +15794,7 @@
           "09f41ce46c": "Показывать кнопку артефактов",
           "7b2b114099": "Открыть артефакты"
         },
-        "orcaAccount": {
+        "loftAccount": {
           "connected": "Подключена",
           "reconnectRequired": "Срок действия сессии истёк. Войдите снова, чтобы пользоваться облачными функциями.",
           "unavailable": "Вход в Agent Loft недоступен в этой сборке.",
@@ -16111,9 +16111,9 @@
             "confirmForget": "Забыть на этом компьютере",
             "keepLinked": "Сохранить связь",
             "forgetDescription": "Удаляет связь с сервером здесь, не обращаясь к нему. Если сервер станет доступен, Agent Loft всё ещё может работать на нём.",
-            "orcaVersion": "Agent Loft на этом сервере: {{version}}",
-            "stopOrcaDescription": "Останавливает Agent Loft на SSH-сервере и удаляет её из списка.",
-            "updateOrcaOnHost": "Обновить Agent Loft на этом сервере",
+            "loftVersion": "Agent Loft на этом сервере: {{version}}",
+            "stopLoftDescription": "Останавливает Agent Loft на SSH-сервере и удаляет её из списка.",
+            "updateLoftOnHost": "Обновить Agent Loft на этом сервере",
             "updateAnyway": "Всё равно обновить",
             "notNow": "Не сейчас",
             "forceUpdate": "На этом хосте работают терминалы. Во время обновления они продолжат работу, а их панели подключатся снова после перезапуска сервера Agent Loft.",
@@ -16497,7 +16497,7 @@
           "confirm": "Восстановить"
         },
         "SshTargetList": {
-          "addedInOrca": "Добавлено в Agent Loft",
+          "addedInLoft": "Добавлено в Agent Loft",
           "fromConfig": "Из ~/.ssh/config",
           "filteredCount": "{{count}} из {{total}}",
           "selectManualGroup": "Выбрать все серверы, добавленные в Agent Loft",
@@ -16636,7 +16636,7 @@
           "attentionSharedNotCurrent": "Требует внимания · Общая копия, используемая папкой, отличается от копии Agent Loft",
           "resultUpdateSkippedPlaces": "{{result}} · Обновление пропущено в местах установки ({{places}}): {{reason}}",
           "resultUpdateSkippedAgent": "{{result}} · Обновление пропущено для {{agent}}: {{reason}}",
-          "attentionDiffersFromOrca": "Требует внимания · Эта копия отличается от копии Agent Loft",
+          "attentionDiffersFromLoft": "Требует внимания · Эта копия отличается от копии Agent Loft",
           "replaceMovesCopyToBackup": "При замене текущая копия, включая дополнительные файлы, будет перемещена в резервную копию.",
           "replaceMovesCopyToFolder": "При замене текущая копия, включая дополнительные файлы, будет перемещена в {{folder}}.",
           "replaceMovesCopyToFolderOnHost": "При замене текущая копия, включая дополнительные файлы, будет перемещена в {{folder}} на {{host}}."
@@ -16693,7 +16693,7 @@
           "close": "Закрыть",
           "retry": "Повторить",
           "updated": "Обновлено",
-          "needsOrca": "Требуется Agent Loft {{value0}} или новее",
+          "needsLoft": "Требуется Agent Loft {{value0}} или новее",
           "current": "Уже установлено",
           "newShortcuts": "Сочетания клавиш",
           "newCommands": "Команды",
@@ -16783,8 +16783,8 @@
           "stoppedTitle": "Остановлен после ошибки",
           "stoppedBody": "Он постоянно падал. Перезапустите, чтобы попробовать снова.",
           "invalidTitle": "Agent Loft не может загрузить этот плагин",
-          "needsOrcaTitle": "Требуется Agent Loft {{value0}} или новее",
-          "needsOrcaBody": "У вас Agent Loft {{value0}}.",
+          "needsLoftTitle": "Требуется Agent Loft {{value0}} или новее",
+          "needsLoftBody": "У вас Agent Loft {{value0}}.",
           "newerTitle": "Доступна более новая версия",
           "newerBody": "Каталог изменился, пока вы были на этой странице.",
           "showNewer": "Показать новую",
@@ -16907,12 +16907,12 @@
           "viewError": "Показать ошибку",
           "copyId": "Копировать ID плагина",
           "checkUpdate": "Проверить обновления",
-          "bundledWithOrca": "В комплекте Agent Loft",
+          "bundledWithLoft": "В комплекте Agent Loft",
           "installName": "Установить {{value0}}",
           "crashedOnce": "Один сбой",
           "updateLabel": "Обновить {{value0}} до {{value1}}",
           "update": "Обновить до {{value0}}",
-          "needsOrca": "Требуется Agent Loft {{value0}}",
+          "needsLoft": "Требуется Agent Loft {{value0}}",
           "rollbackTo": "Откатить до {{value0}}…",
           "copyContentHash": "Копировать хеш содержимого",
           "reviewUpdate": "Проверить обновление",
@@ -17251,7 +17251,7 @@
           "globalCustomArgs": "Глобальные пользовательские аргументы",
           "globalCustomPrompt": "Глобальный пользовательский промпт",
           "noArgs": "Без аргументов",
-          "orcaDefaultPrompt": "Промпт Agent Loft по умолчанию",
+          "loftDefaultPrompt": "Промпт Agent Loft по умолчанию",
           "repoCustomArgs": "Пользовательские аргументы репозитория",
           "repoCustomPrompt": "Пользовательский промпт репозитория",
           "usingGlobalSettings": "Используются глобальные настройки"
@@ -19790,7 +19790,7 @@
                   "6d2b0a84e1": "Недоступно в этой сборке",
                   "notInstalled": "Не установлено",
                   "needsMacAccess": "Нужны разрешения macOS",
-                  "requiresOrcaDesktop": "Требуется Agent Loft Desktop"
+                  "requiresLoftDesktop": "Требуется Agent Loft Desktop"
                 }
               }
             }
@@ -21517,7 +21517,7 @@
             "zoomIn": "Увеличить",
             "resetZoom": "Сбросить масштаб",
             "appearance": "Внешний вид",
-            "appearanceMatchOrca": "Как в Agent Loft",
+            "appearanceMatchLoft": "Как в Agent Loft",
             "appearanceLight": "Светлая",
             "appearanceDark": "Тёмная",
             "fitWidth": "По ширине",
@@ -22538,11 +22538,11 @@
           "preference": {
             "dialog": {
               "keep": {
-                "orca": {
+                "loft": {
                   "button": "Оставить Agent Loft"
                 }
               },
-              "orca": {
+              "loft": {
                 "button": "Открыть в Agent Loft"
               },
               "system": {
@@ -22652,7 +22652,7 @@
           "copy": "Копировать"
         }
       },
-      "orca": {
+      "loft": {
         "profiles": {
           "signout": {
             "confirm": {
@@ -23060,7 +23060,7 @@
         "c77189bc0c": "Обновить фильтр",
         "19af906d12": "Сохранить фильтр"
       },
-      "OrcaSignInProgress": {
+      "LoftSignInProgress": {
         "waiting": "Ожидание входа в браузере",
         "copyLink": "Копировать ссылку входа",
         "copied": "Ссылка входа скопирована",
@@ -23569,8 +23569,8 @@
           "lightLook": "Светлый стиль",
           "lightLooks": "Светлые стили",
           "next": "Ещё стили",
-          "orcaDark": "Studio Loft Тёмная",
-          "orcaLight": "Studio Loft Светлая",
+          "loftDark": "Studio Loft Тёмная",
+          "loftLight": "Studio Loft Светлая",
           "previous": "Предыдущие стили",
           "showsWhenDark": "Показывается, когда система в тёмном режиме",
           "showsWhenLight": "Показывается, когда система в светлом режиме",
@@ -23839,10 +23839,10 @@
         "diskFull": "Диск на компьютере, где работает этот чат, заполнен.",
         "freeDiskSpace": "Освободите место на этом диске и повторите попытку.",
         "savedInOtherFolder": "Этот разговор сохранён в другой папке.",
-        "savedByNewerOrca": "Чаты сохранены более новой версией Agent Loft.",
-        "updateOrcaToKeepUsing": "Обновите Agent Loft, чтобы продолжить работу с ними.",
-        "chatSavedByNewerOrca": "Этот чат сохранён более новой версией Agent Loft.",
-        "updateOrcaToOpenChat": "Обновите Agent Loft, чтобы открыть его.",
+        "savedByNewerLoft": "Чаты сохранены более новой версией Agent Loft.",
+        "updateLoftToKeepUsing": "Обновите Agent Loft, чтобы продолжить работу с ними.",
+        "chatSavedByNewerLoft": "Этот чат сохранён более новой версией Agent Loft.",
+        "updateLoftToOpenChat": "Обновите Agent Loft, чтобы открыть его.",
         "unsupported": "На компьютере с этим чатом нужна более новая Agent Loft. Обновите её и повторите попытку.",
         "notAvailable": "В этом чате действие недоступно.",
         "cannotRunHere": "Здесь Agent Loft не может запустить этого агента в чате.",
@@ -23959,12 +23959,12 @@
         "stoppedBeforeStart": "Остановлено вручную",
         "dismiss": "Скрыть",
         "copyError": "Копировать ошибку",
-        "orcaStopUpdate": "Во время ответа Agent Loft на {{machine}} перезапустилась для обновления.",
-        "orcaStopQuit": "Во время ответа Agent Loft на {{machine}} была закрыта.",
-        "orcaStopCrash": "Во время ответа Agent Loft на {{machine}} неожиданно завершилась.",
-        "orcaStopRemote": "Во время ответа Agent Loft на {{machine}} остановилась.",
-        "orcaStopCanContinue": "Вы можете продолжить этот разговор.",
-        "orcaStopUnnamedServer": "удалённом сервере",
+        "loftStopUpdate": "Во время ответа Agent Loft на {{machine}} перезапустилась для обновления.",
+        "loftStopQuit": "Во время ответа Agent Loft на {{machine}} была закрыта.",
+        "loftStopCrash": "Во время ответа Agent Loft на {{machine}} неожиданно завершилась.",
+        "loftStopRemote": "Во время ответа Agent Loft на {{machine}} остановилась.",
+        "loftStopCanContinue": "Вы можете продолжить этот разговор.",
+        "loftStopUnnamedServer": "удалённом сервере",
         "restartContinued": "После перезапуска Agent Loft попросила этого агента продолжить работу. Ваш запрос повторно не отправлялся.",
         "restartContinueRefused": "Agent Loft не удалось продолжить этот чат после перезапуска. Отправьте сообщение, чтобы продолжить.",
         "restartContinueUnconfirmed": "После перезапуска Agent Loft попросила этого агента продолжить работу, но не смогла подтвердить, что он продолжил. Проверьте его последний ответ, прежде чем отправлять новое сообщение.",
@@ -23988,8 +23988,8 @@
         "forkedFromUnknown": "Ответвление от другого чата",
         "antigravityOutdated": "Версия Antigravity CLI ниже 1.5.15. Фоновый субагент может быть остановлен, когда этот чат простаивает, а завершённая фоновая команда может не отображаться до вашего следующего сообщения. Выполните \"agy update\" и начните новый чат.",
         "antigravityUpdated": "Antigravity CLI обновлён. Начните новый чат, чтобы использовать новую версию.",
-        "orcaStopReboot": "{{machine}} перезагрузился во время этого ответа.",
-        "orcaStopRebootUnnamed": "Удалённый сервер перезагрузился во время этого ответа.",
+        "loftStopReboot": "{{machine}} перезагрузился во время этого ответа.",
+        "loftStopRebootUnnamed": "Удалённый сервер перезагрузился во время этого ответа.",
         "compactionTokens": "{{before}} → {{after}} токенов",
         "compactionTokensBefore": "было {{before}} токенов",
         "compactionTokensAfter": "сейчас {{after}} токенов",
@@ -24559,7 +24559,7 @@
         "reason": "Причина",
         "reasonSentAsMessage": "Причина (отправляется сообщением)",
         "needsAccess": "Требуется доступ к",
-        "needsNewerOrca": "Для этого запроса нужна более новая версия Agent Loft.",
+        "needsNewerLoft": "Для этого запроса нужна более новая версия Agent Loft.",
         "denyAndSend": "Отклонить и отправить",
         "sendAndKeepPlanning": "Отправить и продолжить планирование",
         "declineWords": "Или укажите агенту {{agent}}, что сделать вместо этого…",
@@ -24827,7 +24827,7 @@
         "unverifiable": "Не удалось проверить {{value0}}: {{value1}}",
         "unresolved": "Не удалось найти {{value0}} в этом рабочем пространстве",
         "folderUnavailable": "Этот компьютер не может открыть папку {{value0}}",
-        "orcaBrowserFailed": "Не удалось открыть {{value0}} в браузере Agent Loft"
+        "loftBrowserFailed": "Не удалось открыть {{value0}} в браузере Agent Loft"
       },
       "contextUsage": {
         "label": "Контекст: {{used}} из {{window}} токенов, использовано {{percent}}%",
@@ -24837,10 +24837,10 @@
         "percentLabel": "Использовано {{percent}}% контекста"
       },
       "contextMenu": {
-        "copyOrcaSessionId": "Копировать ID сессии Agent Loft",
-        "orcaSessionIdCopied": "ID сессии Agent Loft скопирован",
-        "orcaSessionIdCopyFailed": "Не удалось скопировать ID сессии Agent Loft",
-        "orcaSessionIdTooltip": "ID этого чата в Agent Loft. У самого агента в CLI свой ID сессии. Агенты используют ID Agent Loft, чтобы обращаться друг к другу через Agent Loft.",
+        "copyLoftSessionId": "Копировать ID сессии Agent Loft",
+        "loftSessionIdCopied": "ID сессии Agent Loft скопирован",
+        "loftSessionIdCopyFailed": "Не удалось скопировать ID сессии Agent Loft",
+        "loftSessionIdTooltip": "ID этого чата в Agent Loft. У самого агента в CLI свой ID сессии. Агенты используют ID Agent Loft, чтобы обращаться друг к другу через Agent Loft.",
         "noSessionContext": "Контекст чата недоступен."
       },
       "dismissDeliveryNotice": "Скрыть",
@@ -25160,7 +25160,7 @@
         "saveFile": "Сохранить файл",
         "tooLargeToCopy": "Слишком большой файл для копирования",
         "moreActions": "Другие действия",
-        "openInOrcaBrowser": "Открыть в браузере Agent Loft",
+        "openInLoftBrowser": "Открыть в браузере Agent Loft",
         "openInSystemBrowser": "Открыть в системном браузере",
         "openInEditor": "Открыть в редакторе",
         "copyTooLarge": "Этот файл слишком велик для копирования. Сохраните его.",
@@ -25843,8 +25843,8 @@
           "tools_other": "{{count}} инструмента",
           "tools_few": "{{count}} инструмента",
           "tools_many": "{{count}} инструментов",
-          "orcaRemoved": "Удалён: перезапуск при следующем сообщении",
-          "orcaChanged": "Изменён: перезапуск при следующем сообщении"
+          "loftRemoved": "Удалён: перезапуск при следующем сообщении",
+          "loftChanged": "Изменён: перезапуск при следующем сообщении"
         },
         "signIn": {
           "external": "Завершите на открывшейся странице",
@@ -26408,10 +26408,10 @@
         "copySessionIdSuccess": "ID сессии скопирован",
         "copySessionIdError": "Не удалось скопировать ID сессии",
         "copySessionIdUnavailable": "Нет ID сессии для копирования",
-        "copyOrcaSessionId": "Копировать ID сессии Agent Loft",
-        "orcaSessionIdTooltip": "ID этого агента в Agent Loft, отдельный от собственного ID сессии CLI агента. Агенты используют его, чтобы обращаться друг к другу через Agent Loft.",
-        "orcaSessionIdCopied": "ID сессии Agent Loft скопирован",
-        "orcaSessionIdCopyFailed": "Не удалось скопировать ID сессии Agent Loft"
+        "copyLoftSessionId": "Копировать ID сессии Agent Loft",
+        "loftSessionIdTooltip": "ID этого агента в Agent Loft, отдельный от собственного ID сессии CLI агента. Агенты используют его, чтобы обращаться друг к другу через Agent Loft.",
+        "loftSessionIdCopied": "ID сессии Agent Loft скопирован",
+        "loftSessionIdCopyFailed": "Не удалось скопировать ID сессии Agent Loft"
       },
       "hostFile": {
         "updateHostForOutsideFiles": "Обновите Agent Loft на {{value0}}, чтобы открывать файлы вне рабочих пространств"
@@ -26772,14 +26772,14 @@
         "folderArchiveDescription": "Локальные и общие скрипты, которые запускаются перед удалением рабочего пространства.",
         "folderSetupFieldDescription": "Запускается после создания нового рабочего пространства: создание дочерних рабочих деревьев, установка зависимостей, копирование файлов env.",
         "folderArchiveFieldDescription": "Запускается перед удалением рабочего пространства.",
-        "orcaYamlApprovalTitle": "Скрипты agent-loft.yaml",
-        "orcaYamlApprovalDescription": "Разрешить запуск общих скриптов репозитория без запроса подтверждения.",
-        "orcaYamlApproved": "Одобрено",
-        "orcaYamlNeedsApproval": "Требуется одобрение",
-        "approveOrcaYaml": "Одобрить",
-        "approveOrcaYamlAria": "Одобрить скрипты agent-loft.yaml",
-        "revokeOrcaYamlApproval": "Отозвать",
-        "revokeOrcaYamlApprovalAria": "Отозвать одобрение скриптов agent-loft.yaml",
+        "loftYamlApprovalTitle": "Скрипты agent-loft.yaml",
+        "loftYamlApprovalDescription": "Разрешить запуск общих скриптов репозитория без запроса подтверждения.",
+        "loftYamlApproved": "Одобрено",
+        "loftYamlNeedsApproval": "Требуется одобрение",
+        "approveLoftYaml": "Одобрить",
+        "approveLoftYamlAria": "Одобрить скрипты agent-loft.yaml",
+        "revokeLoftYamlApproval": "Отозвать",
+        "revokeLoftYamlApprovalAria": "Отозвать одобрение скриптов agent-loft.yaml",
         "keywordApprove": "одобрить",
         "keywordApproval": "одобрение",
         "keywordTrust": "доверие",
@@ -27101,20 +27101,20 @@
           "diskSpace": "место на диске",
           "cleanup": "очистка",
           "chatHistory": "удалить историю чатов",
-          "orcaConfirmTitle": "Удалить чаты Agent Loft из удалённых рабочих пространств?",
-          "orcaConfirmDescription": "Agent Loft удалит свои чаты из рабочих пространств, которых больше нет, включая удалённые до сегодняшнего дня. Чаты из существующих рабочих пространств сохранятся. Удалённые чаты нельзя восстановить.",
+          "loftConfirmTitle": "Удалить чаты Agent Loft из удалённых рабочих пространств?",
+          "loftConfirmDescription": "Agent Loft удалит свои чаты из рабочих пространств, которых больше нет, включая удалённые до сегодняшнего дня. Чаты из существующих рабочих пространств сохранятся. Удалённые чаты нельзя восстановить.",
           "cliConfirmTitle": "Удалить историю Claude Code и Codex из удалённых рабочих пространств?",
           "cliConfirmDescription": "Agent Loft удалит чаты Claude Code и Codex из рабочих пространств, которых больше нет, включая удалённые до сегодняшнего дня. Чаты из существующих рабочих пространств сохранятся. Удалённые чаты нельзя восстановить.",
           "cliTitle": "Удалять историю Claude Code и Codex при удалении рабочего пространства",
           "cliDescription": "Расшифровки Claude Code и Codex из удалённых рабочих пространств удаляются автоматически, чтобы освободить место на диске. Их нельзя восстановить.",
-          "orcaTitle": "Удалять чаты Agent Loft при удалении рабочего пространства",
-          "orcaDescription": "Чаты Agent Loft из удалённых рабочих пространств удаляются автоматически, чтобы освободить место на диске. Их нельзя восстановить.",
+          "loftTitle": "Удалять чаты Agent Loft при удалении рабочего пространства",
+          "loftDescription": "Чаты Agent Loft из удалённых рабочих пространств удаляются автоматически, чтобы освободить место на диске. Их нельзя восстановить.",
           "legacyTitle": "Удалять историю агентов при удалении рабочего пространства",
           "legacyDescription": "Чаты Agent Loft, Claude Code и Codex из удалённых рабочих пространств удаляются автоматически, чтобы освободить место на диске. Их нельзя восстановить.",
           "legacyConfirmTitle": "Удалить историю агентов из удалённых рабочих пространств?",
           "legacyConfirmDescription": "Agent Loft удалит чаты Agent Loft, Claude Code и Codex из рабочих пространств, которых больше нет, включая удалённые до сегодняшнего дня. Чаты из существующих рабочих пространств сохранятся. Удалённые чаты нельзя восстановить.",
-          "orcaChatHistoryBadge": "История чатов: {{size}}",
-          "orcaChatHistoryTooltip": "Место, которое Agent Loft использует для истории чатов на сервере {{host}}, включая чаты из рабочих пространств, которые ещё существуют."
+          "loftChatHistoryBadge": "История чатов: {{size}}",
+          "loftChatHistoryTooltip": "Место, которое Agent Loft использует для истории чатов на сервере {{host}}, включая чаты из рабочих пространств, которые ещё существуют."
         }
       },
       "notifications": {
@@ -27128,7 +27128,7 @@
           "retry": "Повторить попытку"
         }
       },
-      "orcaAccount": {
+      "loftAccount": {
         "server": {
           "sectionDescription": "Функции облачной учётной записи отключены на {{host}} в локальном Agent Loft.",
           "unread": "Функции облачной учётной записи отключены на {{host}} в локальном Agent Loft.",
@@ -27307,7 +27307,7 @@
       "failed": "Не удалось установить. Повторите попытку.",
       "cancelFailed": "Не удалось отменить установку. Повторите попытку.",
       "install": "Установить {{agent}}",
-      "installedByOrca": "Установлено Agent Loft · {{version}}",
+      "installedByLoft": "Установлено Agent Loft · {{version}}",
       "notInstalled": "Не установлено.",
       "progress": "Загрузка {{agent}}",
       "readFailed": "Не удалось проверить {{agent}} на этом компьютере. Повторяем попытку.",
@@ -27532,8 +27532,8 @@
       "routing": {
         "preference": {
           "dialog": {
-            "keepInOrcaTitle": "Продолжать открывать ссылки из терминала в Agent Loft?",
-            "openInOrcaTitle": "Открывать ссылки из терминала в Agent Loft?",
+            "keepInLoftTitle": "Продолжать открывать ссылки из терминала в Agent Loft?",
+            "openInLoftTitle": "Открывать ссылки из терминала в Agent Loft?",
             "shortcutSummary": "{{shortcut}}-щелчок один раз открывает системный браузер. Это можно изменить в настройках."
           }
         }
@@ -27552,7 +27552,7 @@
         "copyId": "Копировать ID"
       },
       "ForgetSshWorkspaceDialog": {
-        "removeFromOrcaTitle": "Убрать {{name}} из Agent Loft?",
+        "removeFromLoftTitle": "Убрать {{name}} из Agent Loft?",
         "ghostHostLine": "{{host}} больше не сохранённый хост. Файлы остаются на нём.",
         "disconnectedHostLine": "{{host}} не подключён. Файлы остаются на хосте.",
         "filesStayLine": "Файлы остаются на {{host}}.",
@@ -27799,7 +27799,7 @@
     },
     "eyebrowNew": "Новое",
     "eyebrowTip": "Совет",
-    "orcaCli": {
+    "loftCli": {
       "title": "Позвольте агентам управлять Agent Loft через Agent Loft CLI",
       "description": "Позвольте агентам координировать дочерние рабочие деревья и обмениваться сообщениями между рабочими деревьями.",
       "cta": "Установить CLI и навыки"
@@ -29974,7 +29974,7 @@
       "observedTime": "Последнее наблюдение: {{time}}",
       "retry": "Повторить",
       "loading": "Загрузка терминалов…",
-      "noLocalOrcaPtys": "Нет локальных PTY Agent Loft",
+      "noLocalLoftPtys": "Нет локальных PTY Agent Loft",
       "openNamed": "Открыть {{terminal}}",
       "endNamed": "Завершить {{terminal}}",
       "endShort": "Завершить",
@@ -30024,7 +30024,7 @@
     "refresh": "Обновить",
     "killFailed": "Не удалось завершить терминал. Сессии из последнего наблюдения сохранены в списке.",
     "owner": {
-      "orca": "Agent Loft",
+      "loft": "Agent Loft",
       "browser": "Браузер",
       "agents": "Агенты",
       "otherTerminals": "Другие терминалы",
@@ -32164,7 +32164,7 @@
         "noAgents": "Нет агентов",
         "noAgentsAvailable": "Нет доступных агентов",
         "pictureLoading": "Загрузка изображения…",
-        "updateOrca": "Обновите Agent Loft"
+        "updateLoft": "Обновите Agent Loft"
       },
       "parts": {
         "olderHost": "Чтобы добавлять навыки и расписания, нужно обновить Agent Loft на {{host}}",
@@ -33602,7 +33602,7 @@
       "computerFoot": "Его коннекторы, инструменты и файлы находятся на этом компьютере.",
       "pairedServer": "Сопряжённый сервер · запускает чаты, инструменты и автоматизации этого бота",
       "thisComputerDetail": "Этот компьютер",
-      "orcaAccount": "Облачная учётная запись (отключено)",
+      "loftAccount": "Облачная учётная запись (отключено)",
       "folder": "Папка",
       "copyPath": "Копировать путь",
       "topicFiles": "Тематические файлы",
@@ -34129,9 +34129,9 @@
       "importSetupFile": "Импортировать файл",
       "hostChoice": {
         "description": "Выберите, как {{bot}} будет входить в ваши Gmail, Calendar и Drive.",
-        "orca": "Через Agent Loft",
+        "loft": "Через Agent Loft",
         "soon": "Скоро",
-        "orcaNote": "Войдите через Google.",
+        "loftNote": "Войдите через Google.",
         "self": "Свой хостинг",
         "selfNote": "Ваше собственное приложение Google.",
         "continue": "Продолжить"
@@ -34231,7 +34231,7 @@
         "refusedOrgInternal": "Это приложение Google доступно только внутри своей компании. Войдите с учётной записью этой компании.",
         "pasteWholeAddress": "Этот адрес не относится к входу в Google, который Agent Loft только что запустила на этом компьютере. Начните заново в Agent Loft. Вставьте полный адрес из браузера.",
         "refusedOther": "Google отклонил вход ({{reason}}).",
-        "notForThisOrca": "Этот вход предназначен не для этой копии Agent Loft. Вернитесь в Agent Loft и попробуйте снова."
+        "notForThisLoft": "Этот вход предназначен не для этой копии Agent Loft. Вернитесь в Agent Loft и попробуйте снова."
       }
     },
     "composio": {
@@ -34390,7 +34390,7 @@
       "wontStart": "Не запустится",
       "finishInBrowser": "Завершить в браузере",
       "cantReach": "Не удаётся связаться",
-      "signInOrca": "Работает с Claude и Codex",
+      "signInLoft": "Работает с Claude и Codex",
       "finishing": "Завершение входа…",
       "updateHost": "Обновите Agent Loft на {{host}}, чтобы входить в приложения",
       "updateServer": "Обновите Agent Loft на сервере, чтобы входить в приложения",
@@ -34528,7 +34528,7 @@
       "thisComputer": "этот компьютер",
       "accessWarning": "Пользователи, которым вы дадите доступ, смогут через {{name}} работать на сервере {{host}} и пользоваться вашими аккаунтами с вашими правами.",
       "addLabel": "Добавить пользователей",
-      "addPlaceholderOrca": "Совместный доступ через облачную учётную запись отключён",
+      "addPlaceholderLoft": "Совместный доступ через облачную учётную запись отключён",
       "back": "Назад",
       "cancel": "Отмена",
       "declined": "Отклонено",
@@ -34687,10 +34687,10 @@
       "openIn": "Открыть в…",
       "regularBrowser": "Обычный браузер на этом компьютере",
       "regularSignIn": "Вход в {{service}} в вашем обычном браузере.",
-      "localOrcaBrowser": "Браузер Agent Loft на этом компьютере",
-      "localOrcaSignIn": "Вход в {{service}} в Agent Loft на этом компьютере.",
-      "pairedOrcaBrowser": "Браузер Agent Loft на сервере {{host}}",
-      "pairedOrcaSignIn": "Вход в {{service}} через Agent Loft для сервера {{host}}.",
+      "localLoftBrowser": "Браузер Agent Loft на этом компьютере",
+      "localLoftSignIn": "Вход в {{service}} в Agent Loft на этом компьютере.",
+      "pairedLoftBrowser": "Браузер Agent Loft на сервере {{host}}",
+      "pairedLoftSignIn": "Вход в {{service}} через Agent Loft для сервера {{host}}.",
       "copyLink": "Скопировать ссылку",
       "copyLinkDetail": "Откройте ссылку в другом браузере или на другом устройстве."
     },
@@ -35524,7 +35524,7 @@
       "reviewAutoCleanup": "Настроить автоочистку"
     },
     "dontShowAgain": "Больше не показывать",
-    "orcaChatHistory": {
+    "loftChatHistory": {
       "review": "Открыть настройку",
       "deleting": "Удаление старых чатов…",
       "changeSetting": "Изменить настройку",
@@ -35673,7 +35673,7 @@
   "statusBar": {
     "attention": {
       "actionFor": "{{action}}, {{name}}",
-      "orca": "Agent Loft",
+      "loft": "Agent Loft",
       "updatesWithAttention": "{{updates}}. {{attention}}",
       "agents": "Агенты",
       "showAgents": "Показать агентов",
@@ -35731,7 +35731,7 @@
   },
   "files": {
     "changedFile": {
-      "openInOrcaBrowserToSide": "Открыть в браузере Agent Loft сбоку",
+      "openInLoftBrowserToSide": "Открыть в браузере Agent Loft сбоку",
       "openMarkdownPreviewToSide": "Открыть предпросмотр Markdown сбоку"
     },
     "fileMutationOwnership": {
@@ -35913,7 +35913,7 @@
       "cancel": "Отмена"
     }
   },
-  "orcaProfiles": {
+  "loftProfiles": {
     "reopenNotice": {
       "okButton": "ОК",
       "detail": "Откройте Agent Loft снова, чтобы завершить.",
@@ -35953,21 +35953,21 @@
     "callback": {
       "couldNotSignIn": "Не удалось войти",
       "returnAndTryAgain": "Вернитесь в Agent Loft и попробуйте снова.",
-      "closeTabReturnOrca": "Вы можете закрыть эту вкладку и вернуться в Agent Loft.",
+      "closeTabReturnLoft": "Вы можете закрыть эту вкладку и вернуться в Agent Loft.",
       "nothingToFinish": "Здесь нечего завершать. Вернитесь в Agent Loft.",
-      "notForThisOrca": "Этот вход предназначен не для этой копии Agent Loft. Вернитесь в Agent Loft и попробуйте снова.",
+      "notForThisLoft": "Этот вход предназначен не для этой копии Agent Loft. Вернитесь в Agent Loft и попробуйте снова.",
       "stoppedWaiting": "Agent Loft прекратила ожидание этого входа. Вернитесь в Agent Loft, чтобы войти снова.",
       "alreadyReturned": "Ответ на этот вход уже получен. Вернитесь в Agent Loft.",
       "htmlLang": "ru",
       "closeTabReturnApp": "Вы можете закрыть эту вкладку и вернуться в приложение.",
-      "orcaCancelled": "Вход в Agent Loft отменён",
-      "orcaFailed": "Agent Loft не удалось завершить вход",
+      "loftCancelled": "Вход в Agent Loft отменён",
+      "loftFailed": "Agent Loft не удалось завершить вход",
       "tryAgainWithError": "Вернитесь в Agent Loft и попробуйте снова. ({{error}})",
-      "invalidOrcaResponse": "Некорректный ответ при входе в Agent Loft.",
-      "orcaCancelledMessage": "Вход в Agent Loft был отменён.",
-      "orcaFailedTryAgain": "Ошибка входа в Agent Loft. Вернитесь в Agent Loft и попробуйте снова.",
-      "checkInOrca": "Вернитесь в Agent Loft, чтобы проверить, завершился ли вход.",
-      "finishingInOrca": "Завершение в Agent Loft"
+      "invalidLoftResponse": "Некорректный ответ при входе в Agent Loft.",
+      "loftCancelledMessage": "Вход в Agent Loft был отменён.",
+      "loftFailedTryAgain": "Ошибка входа в Agent Loft. Вернитесь в Agent Loft и попробуйте снова.",
+      "checkInLoft": "Вернитесь в Agent Loft, чтобы проверить, завершился ли вход.",
+      "finishingInLoft": "Завершение в Agent Loft"
     }
   },
   "crashReporting": {
@@ -36007,7 +36007,7 @@
     "avail": "Обновление Agent Loft",
     "details": "Подробности",
     "dl": "Загрузка {{p}} %",
-    "orcaFail": "Ошибка обновления Agent Loft",
+    "loftFail": "Ошибка обновления Agent Loft",
     "prep": "Подготовка…",
     "ready": "Agent Loft готова",
     "readyTitle": "Agent Loft v{{v}} готова",

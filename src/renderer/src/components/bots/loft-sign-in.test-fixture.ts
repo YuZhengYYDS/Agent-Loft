@@ -16,7 +16,7 @@ export const LOFT_SIGNED_OUT: LoftProfileAuthStatus = { ...LOFT_CONNECTED, state
 export function loftSignIn(before?: () => unknown): AppState['connectCurrentLoftProfile'] {
   return async () => {
     await before?.()
-    useAppStore.setState({ orcaProfileAuthStatus: LOFT_CONNECTED })
+    useAppStore.setState({ loftProfileAuthStatus: LOFT_CONNECTED })
     return { status: 'connected', auth: LOFT_CONNECTED, activeProfileId: 'p1', profiles: [] }
   }
 }

@@ -229,7 +229,7 @@ export function SshTargetCard({
           </span>
           {servedByLoftServer ? (
             <Badge variant="hostContext" className="self-center">
-              {t('auto.components.settings.SshTargetCard.orcaServer', 'Agent Loft server')}
+              {t('auto.components.settings.SshTargetCard.loftServer', 'Agent Loft server')}
             </Badge>
           ) : null}
           {/* Keep the separator outside monospace spans so its width stays compact. */}

@@ -481,7 +481,7 @@ if (shouldSmoke) {
         `Internal owner-admission check failed: status=${ownerAdmissionCheck.status} stdout=${ownerAdmissionCheck.stdout} stderr=${ownerAdmissionCheck.stderr}`
       )
     }
-    const preflight = spawnSync(loftdBinPath, ['--orcad-native-preflight'], {
+    const preflight = spawnSync(loftdBinPath, ['--loftd-native-preflight'], {
       cwd: isolatedCwd,
       encoding: 'utf8',
       timeout: SMOKE_PROBE_TIMEOUT_MS
@@ -491,7 +491,7 @@ if (shouldSmoke) {
         `Native preflight failed (status=${preflight.status} signal=${preflight.signal} error=${preflight.error?.message ?? 'none'}): ${preflight.stdout} ${preflight.stderr}`
       )
     }
-    const loadCheck = spawnSync(loftdBinPath, ['--orcad-smoke-load-check'], {
+    const loadCheck = spawnSync(loftdBinPath, ['--loftd-smoke-load-check'], {
       cwd: isolatedCwd,
       encoding: 'utf8',
       timeout: SMOKE_PROBE_TIMEOUT_MS

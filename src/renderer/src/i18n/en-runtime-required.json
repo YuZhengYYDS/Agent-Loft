@@ -14,8 +14,7 @@
     },
     "automaticSwitchReason": {
       "allCoolingDownModel": "All saved {{agent}} accounts are out of {{model}} usage. This chat will continue once one resets.",
-      "allCoolingDownUnnamedModel": "All saved {{agent}} accounts are out of this model's usage. This chat will continue once one resets.",
-      "notSignedIn": "{{agent}} is out of usage. Your other accounts need signing in again before Agent Loft can switch."
+      "allCoolingDownUnnamedModel": "All saved {{agent}} accounts are out of this model's usage. This chat will continue once one resets."
     },
     "claude": {
       "switchSessions": {
@@ -63,8 +62,6 @@
     "opencode2Product": "OpenCode 2",
     "opencodeProduct": "OpenCode",
     "qwenCodeProduct": "Qwen Code",
-    "readsBehindLatest": "Agent Loft reads {{agent}} {{version}} from {{location}}; the latest release is {{latest}}.",
-    "readsVersion": "Agent Loft reads {{agent}} {{version}} from {{location}}.",
     "retryFailedCount_one": "Retry failed ({{count}})",
     "retryFailedCount_other": "Retry failed ({{count}})",
     "statusCount_one": "{{count}} CLI update",
@@ -75,7 +72,6 @@
     "toastFailedCount_other": "{{count}} updates failed",
     "toastUpdating_one": "Updating {{current}} of {{count}} CLI",
     "toastUpdating_other": "Updating {{current}} of {{count}} CLIs",
-    "unreadAfterUpdate": "Agent Loft could not read the version of {{location}} after the update.",
     "updateAllCount_one": "Update all ({{count}})",
     "updateAllCount_other": "Update all ({{count}})"
   },
@@ -125,20 +121,7 @@
   },
   "auth": {
     "callback": {
-      "alreadyReturned": "This sign-in already came back. Return to Agent Loft.",
-      "checkInOrca": "Return to Agent Loft to check whether sign-in completed.",
-      "closeTabReturnOrca": "You can close this tab and return to Agent Loft.",
-      "finishingInOrca": "Finishing in Agent Loft",
-      "invalidOrcaResponse": "Invalid Agent Loft sign-in response.",
-      "notForThisOrca": "This sign-in is not for this Agent Loft. Return to Agent Loft and try again.",
-      "nothingToFinish": "Nothing to finish here. Return to Agent Loft.",
-      "orcaCancelled": "Agent Loft sign-in was cancelled",
-      "orcaCancelledMessage": "Agent Loft sign-in was cancelled.",
-      "orcaFailed": "Agent Loft could not finish signing in",
-      "orcaFailedTryAgain": "Agent Loft sign-in failed. Return to Agent Loft and try again.",
-      "returnAndTryAgain": "Return to Agent Loft and try again.",
-      "stoppedWaiting": "Agent Loft stopped waiting for this sign-in. Return to Agent Loft to sign in again.",
-      "tryAgainWithError": "Return to Agent Loft and try again. ({{error}})"
+      "notForThisLoft": "This sign-in is not for this Agent Loft. Return to Agent Loft and try again."
     }
   },
   "auto": {
@@ -166,6 +149,13 @@
         "6ca6ff404e": "Agent Loft",
         "c1cf168479": "Hide",
         "ec43b38ba7": "Starred on GitHub"
+      },
+      "LoftSignInProgress": {
+        "cancel": "Cancel",
+        "copied": "Sign-in link copied",
+        "copyFailed": "Could not copy the link.",
+        "copyLink": "Copy sign-in link",
+        "waiting": "Waiting for sign-in in your browser"
       },
       "NativeChatResumeOnRestartModal": {
         "activityMonitorCount_one": "Monitoring {{count}} background task",
@@ -198,13 +188,6 @@
         "stoppedRestart_other": "{{count}} agents stopped when Agent Loft closed.",
         "stoppedUpdate_one": "{{count}} agent stopped when Agent Loft updated.",
         "stoppedUpdate_other": "{{count}} agents stopped when Agent Loft updated."
-      },
-      "OrcaSignInProgress": {
-        "cancel": "Cancel",
-        "copied": "Sign-in link copied",
-        "copyFailed": "Could not copy the link.",
-        "copyLink": "Copy sign-in link",
-        "waiting": "Waiting for sign-in in your browser"
       },
       "PullRequestPage": {
         "statusChecksFailing_one": "{{count}} check failing",
@@ -513,7 +496,6 @@
         "MobileHero": {
           "266c18c105": "Mobile pairing is disabled in local Agent Loft.",
           "5410d55d79": "Mobile pairing (disabled)",
-          "b4ccce5cb7": "Control Agent Loft from your phone. Check on agents, review changes, and kick off tasks while you're away from your desk.",
           "e75647ace0": "Mobile pairing is disabled in local Agent Loft.",
           "openAppAndScan": "Mobile pairing is disabled in local Agent Loft.",
           "pairingQrError": "Mobile pairing is disabled in local Agent Loft."
@@ -541,9 +523,7 @@
           "89c7713645": "Mobile pairing (disabled)"
         },
         "WindowsFirewallNotice": {
-          "blocked-description": "An existing inbound Block rule can override the pairing exception. Repair removes conflicting TCP rules for this Agent Loft app, then allows port {{port}} on Private networks.",
           "blocked-title": "Mobile pairing (disabled)",
-          "missing-description": "Windows may block the pairing server. Add a rule for this Agent Loft app and TCP port {{port}} on Private networks.",
           "public-description": "Mobile pairing is disabled in local Agent Loft.",
           "relay-note": "Cloud relay is disabled in local Agent Loft.",
           "repair-success": "Mobile pairing is disabled in local Agent Loft."
@@ -875,13 +855,13 @@
           "6b5a2cd3a5": "Accessibility"
         },
         "DevToolsPane": {
-          "orcaCloud": "Cloud features (disabled)",
-          "orcaCloudConnect": "Connect profile",
-          "orcaCloudDescription": "Cloud account features are disabled in local Agent Loft.",
-          "orcaCloudNotConfigured": "Cloud account features are disabled in local Agent Loft.",
-          "orcaCloudRefresh": "Refresh status",
-          "orcaCloudSignOut": "Sign out",
-          "orcaCloudStatus": "Status"
+          "loftCloud": "Cloud features (disabled)",
+          "loftCloudConnect": "Connect profile",
+          "loftCloudNotConfigured": "Cloud account features are disabled in local Agent Loft.",
+          "loftCloudRefresh": "Refresh status",
+          "loftCloudSignOut": "Sign out",
+          "loftCloudStatus": "Status",
+          "orcaCloudDescription": "Cloud account features are disabled in local Agent Loft."
         },
         "GeneralSupportSection": {
           "6922c1fa2b": "Star Agent Loft on GitHub",
@@ -905,7 +885,6 @@
           "ready": "Ready",
           "reconnecting": "Reconnecting",
           "relayCell": "Relay cell",
-          "relaySignInDetail": "Signs this desktop in to Agent Loft and routes the phone through Agent Loft’s servers. LAN does not need an account.",
           "relayUnavailable": "Cloud relay is disabled in local Agent Loft.",
           "retrying": "Retrying",
           "unavailable": "Unavailable"
@@ -914,12 +893,7 @@
           "overview": "Mobile pairing is disabled in local Agent Loft."
         },
         "MobilePane": {
-          "1592afcc7a": "No devices paired yet. Scan the QR code with the Agent Loft mobile app.",
-          "310924ad2c": "Scan this code with the Agent Loft mobile app. Each code creates a unique device token.",
-          "5e2c7a1f84": "While you're using a terminal on your phone, Agent Loft shrinks it to fit your phone screen. When you close the app or switch away, this controls whether it stays at phone size (so interactive CLI tools don't reflow) or resizes back to your desktop. You can always use Restore or Restore all on the banner to resize manually.",
           "dd3cd78d04": "Mobile pairing (disabled)",
-          "legacyEncryption": "Uses older encryption. Update the Agent Loft app on this device.",
-          "olderPairingMethod": "Uses an older pairing method. Update the Agent Loft app on this phone.",
           "pairingQrError": "Mobile pairing is disabled in local Agent Loft."
         },
         "MobileRelayBetaNotice": {
@@ -1514,13 +1488,6 @@
           "tooltip": {
             "87b5bda4d3_one": "{{value0}} credit available",
             "87b5bda4d3_other": "{{value0}} credits available",
-            "a37e8c15d4": "Run kimi in a terminal on the computer running Agent Loft and wait for it to start, then retry usage.",
-            "cursor": {
-              "expired": {
-                "message": "Run cursor-agent login in a terminal on the computer running Agent Loft, then retry usage."
-              }
-            },
-            "d1b7f509ac": "Run grok in a terminal on the computer running Agent Loft and wait for it to start. If prompted, complete sign-in, then retry usage. You do not need to send a chat message.",
             "rateLimitResetsAvailable_one": "{{count}} reset available",
             "rateLimitResetsAvailable_other": "{{count}} resets available"
           },
@@ -1621,8 +1588,8 @@
           "differentLauncher": "{{path}} points to a different launcher.",
           "launcherMissing": "The bundled CLI launcher is missing from this Agent Loft build.",
           "noWslDistro": "No WSL distribution is available.",
-          "notOrcaLauncherScript": "{{path}} exists but is not an Agent Loft launcher script.",
-          "notOrcaSymlink": "{{path}} exists but is not an Agent Loft symlink.",
+          "notLoftLauncherScript": "{{path}} exists but is not an Agent Loft launcher script.",
+          "notLoftSymlink": "{{path}} exists but is not an Agent Loft symlink.",
           "olderLauncher": "{{path}} contains an older Agent Loft launcher.",
           "platformUnsupported": "CLI registration is not implemented on this platform.",
           "readlinkPermissionDenied": "Agent Loft does not have permission to inspect {{path}}. Check the path and its parent directory permissions, then try again.",
@@ -2076,7 +2043,6 @@
       "needsSignIn": "Needs sign-in",
       "paused": "Paused while signed out",
       "signIn": "Sign in",
-      "signedIn": "Signed in to Agent Loft",
       "slack": "Cloud connectors are disabled in local Agent Loft."
     },
     "connectors": {
@@ -2180,7 +2146,6 @@
       "toolValuesUnmoved": "A tool still holds its saved values. Reopen the bot’s tools to move them."
     },
     "firstScreen": {
-      "projectsNone": "No projects in Agent Loft yet",
       "projectsReading": "Projects: looking at what you have in Agent Loft…"
     },
     "github": {
@@ -2196,21 +2161,12 @@
       }
     },
     "google": {
-      "callback": {
-        "notForThisOrca": "This sign-in isn’t for this Agent Loft. Return to Agent Loft and try again.",
-        "notThisSignIn": "That address isn't from the Google sign-in Agent Loft just started on this computer. Start again in Agent Loft.",
-        "pasteWholeAddress": "That address isn't from the Google sign-in Agent Loft just started on this computer. Start again in Agent Loft. Paste the whole address from the browser.",
-        "returnToFinish": "Return to Agent Loft to finish."
-      },
       "links": {
         "authorizedDomain": "Authorized domain",
         "copy": "Copy {{label}}",
         "homePage": "Application home page",
         "owner": "You’re the owner of this Google app; these links just point to Agent Loft.",
         "privacyPolicy": "Application privacy policy link"
-      },
-      "setup": {
-        "unwatchableDownloads": "Agent Loft can't watch your Downloads folder. Add the file instead."
       }
     },
     "groups": {
@@ -2361,16 +2317,6 @@
     "templates": {
       "fromLink": "From a link"
     },
-    "toolOauth": {
-      "callback": {
-        "expired": "This sign-in expired. Start again in Agent Loft."
-      }
-    },
-    "tools": {
-      "signInFailure": {
-        "desktopOnly": "Sign in from Agent Loft on {{host}}."
-      }
-    },
     "upNext": {
       "newSuggestions": "{{count}} new suggestions · click to see",
       "newSuggestions_one": "{{count}} new suggestion · click to see",
@@ -2469,7 +2415,6 @@
       "selectedElements_other": "{{count}} elements selected"
     },
     "import": {
-      "historyPermissionDenied": "macOS denied access to {{browser}} history. Grant Full Disk Access to Agent Loft in System Settings.",
       "result": {
         "cookiesCount_one": "{{count}} cookie imported",
         "cookiesCount_other": "{{count}} cookies imported",
@@ -3113,15 +3058,15 @@
         "historyItemTooLarge": "This part of the chat was too large to show.",
         "historyRepaired": "Part of this chat's history couldn't be loaded.",
         "idleCompaction": "Context compacted while idle",
+        "loftStopCanContinue": "You can continue in this conversation.",
+        "loftStopCrash": "Agent Loft on {{machine}} stopped unexpectedly while this response was in progress.",
+        "loftStopQuit": "Agent Loft on {{machine}} was closed while this response was in progress.",
+        "loftStopReboot": "{{machine}} restarted while this response was in progress.",
+        "loftStopRebootUnnamed": "The remote server restarted while this response was in progress.",
+        "loftStopRemote": "Agent Loft on {{machine}} stopped while this response was in progress.",
+        "loftStopUnnamedServer": "the remote server",
+        "loftStopUpdate": "Agent Loft on {{machine}} restarted for an update while this response was in progress.",
         "modelFallback": "Claude switched models: {{from}} → {{to}}.",
-        "orcaStopCanContinue": "You can continue in this conversation.",
-        "orcaStopCrash": "Agent Loft on {{machine}} stopped unexpectedly while this response was in progress.",
-        "orcaStopQuit": "Agent Loft on {{machine}} was closed while this response was in progress.",
-        "orcaStopReboot": "{{machine}} restarted while this response was in progress.",
-        "orcaStopRebootUnnamed": "The remote server restarted while this response was in progress.",
-        "orcaStopRemote": "Agent Loft on {{machine}} stopped while this response was in progress.",
-        "orcaStopUnnamedServer": "the remote server",
-        "orcaStopUpdate": "Agent Loft on {{machine}} restarted for an update while this response was in progress.",
         "permissionNextMessage": "{{mode}} applies from your next message. Stop this reply to apply it now.",
         "permissionOwnNextMessage": "{{agent}} settings apply from your next message. Stop this reply to apply them now.",
         "plan": "Plan",
@@ -3367,7 +3312,7 @@
         "cannotRunHere": "Agent Loft can't run this agent in a chat here.",
         "capacity": "Agent Loft on the computer running this chat has hit a request limit. Update Agent Loft there, then try again.",
         "chatNotFound": "Agent Loft can't find this chat.",
-        "chatSavedByNewerOrca": "This chat was saved by a newer Agent Loft.",
+        "chatSavedByNewerLoft": "This chat was saved by a newer Agent Loft.",
         "clearAfterAnswer": "Answer the agent's question or approval, then run /clear.",
         "clearAfterRetry": "Retry your earlier message, then run /clear.",
         "clearAfterSending": "Your earlier message is still being sent. Run /clear once it has gone.",
@@ -3420,7 +3365,7 @@
         "restartFailed": "The agent couldn't restart.",
         "runClearWhenDone": "Run /clear when it's done.",
         "runCompactWhenDone": "Run /compact when it's done.",
-        "savedByNewerOrca": "Chats were saved by a newer Agent Loft.",
+        "savedByNewerLoft": "Chats were saved by a newer Agent Loft.",
         "savedInOtherFolder": "This conversation was saved in another folder.",
         "sendOutcomeLost": "Agent Loft couldn't confirm your message reached the agent. Check the chat, then send it again if needed.",
         "settleEarlierMessage": "Wait for your earlier message to go through, or retry it.",
@@ -3433,8 +3378,8 @@
         "turnActive": "The agent is still responding.",
         "unreachable": "Agent Loft couldn't reach the agent.",
         "unsupported": "This needs a newer Agent Loft on the computer running this chat. Update Agent Loft there, then try again.",
-        "updateOrcaToKeepUsing": "Update Agent Loft to keep using them.",
-        "updateOrcaToOpenChat": "Update Agent Loft to open it.",
+        "updateLoftToKeepUsing": "Update Agent Loft to keep using them.",
+        "updateLoftToOpenChat": "Update Agent Loft to open it.",
         "waitForBackgroundTasks": "Wait for the background tasks to finish.",
         "waitForCommand": "Wait for the /compact or /clear to finish.",
         "waitForStart": "Wait for the agent to finish starting.",
@@ -3484,7 +3429,6 @@
           "signInHost": "Sign {{host}} in to Agent Loft",
           "signInWaiting": "Approve the sign-in in your browser. Confirmation code: {{code}}",
           "terminalFallback": "Until then, run this in a terminal on {{host}}:",
-          "updateRequired": "Update Agent Loft on {{host}} to pair a phone from here.",
           "useRelay": "Use Relay"
         },
         "remoteHostDescription": "Control terminals and agents on {{host}} from your phone."
@@ -3707,16 +3651,6 @@
     "moreRefs_one": "{{count}} more branch or tag",
     "moreRefs_other": "{{count}} more branches and tags"
   },
-  "gpuFallback": {
-    "recoveredLaunch": {
-      "message": "Agent Loft recovered in Safe Graphics Mode."
-    },
-    "restartPrompt": {
-      "detail": "Safe graphics mode disables hardware acceleration and WebGL for this Agent Loft version. Terminals and 3D content may render more slowly. Keep Running leaves graphics settings unchanged.",
-      "message": "Agent Loft's graphics process has crashed repeatedly.",
-      "title": "Restart Agent Loft in Safe Graphics Mode?"
-    }
-  },
   "hostCopy": {
     "antigravityIdentifyUnreachable": "Could not reach Google to identify the Antigravity account; nothing was saved.",
     "antigravityKeychainDenied": "Agent Loft was denied access to agy's login in the keychain. Allow it when asked to show or switch accounts.",
@@ -3761,19 +3695,8 @@
     "skillSourceRepo": "Repo {{name}}",
     "transcriptUnavailable": "Transcript unavailable"
   },
-  "installDirAcl": {
-    "cause": "Windows permissions on Agent Loft's install folder are blocking its own sandboxed processes from reading the files it shipped with.",
-    "repairFailed": "Agent Loft could not repair them, which usually means the folder needs an administrator.",
-    "repaired": "Agent Loft repaired the permissions. Reload to use them.",
-    "repairing": "Agent Loft is repairing the permissions now.",
-    "runCommands": "Run these in an Administrator Command Prompt, then relaunch Agent Loft:"
-  },
   "installedBundleReplaced": {
-    "detail": "The installed files no longer match the build this window is running. Until Agent Loft restarts, some panels and files may fail to open.",
-    "detailWithVersions": "Version {{installedVersion}} is now installed, but this window is still running {{runningVersion}}. Until Agent Loft restarts, some panels and files may fail to open.",
-    "message": "Agent Loft was updated on this computer while it was running.",
-    "restart": "Restart Agent Loft",
-    "title": "Agent Loft was updated on disk"
+    "restart": "Restart Agent Loft"
   },
   "jira": {
     "workspace": {
@@ -3787,12 +3710,23 @@
     "pluginsDisabledCount_other": "{{count}} community translations need plugins turned on."
   },
   "localBuild": {
-    "chooseTitle": "Choose a Local Agent Loft Build",
-    "confirmTitle": "Use Local Agent Loft Build?",
     "liveTerminals_one": "{{count}} live terminal will reconnect after restart.",
-    "liveTerminals_other": "{{count}} live terminals will reconnect after restart.",
-    "manifestFilter": "Agent Loft update manifest",
-    "signatureRequirement": "The build must have the same valid code signature as Agent Loft or installation will stop."
+    "liveTerminals_other": "{{count}} live terminals will reconnect after restart."
+  },
+  "loftProfiles": {
+    "auth": {
+      "errors": {
+        "differentAccount": "Cloud account features are disabled in local Agent Loft."
+      }
+    },
+    "session": {
+      "errors": {
+        "decryptFailed": "Cloud account features are disabled in local Agent Loft.",
+        "readFailed": "Cloud account features are disabled in local Agent Loft.",
+        "savedByDesktopApp": "Cloud account features are disabled in local Agent Loft.",
+        "savedByHeadlessServer": "Cloud account features are disabled in local Agent Loft."
+      }
+    }
   },
   "menu": {
     "about": "About Agent Loft",
@@ -3807,43 +3741,10 @@
     "unhide": "Show All",
     "zoom": "Zoom"
   },
-  "native": {
-    "dialog": {
-      "dashboardTitle": "Agent Loft Agent Dashboard",
-      "spaceTitle": "Agent Loft Space Beta"
-    }
-  },
   "newWorkspace": {
     "memberBaseBranches": {
       "selected_one": "{{count}} of {{total}}",
       "selected_other": "{{count}} of {{total}}"
-    }
-  },
-  "notifications": {
-    "permissionProbe": {
-      "body": "Agent Loft will alert you when agents finish or terminals need attention."
-    },
-    "startupRegistration": {
-      "body": "Allow notifications so Agent Loft can alert you when agents finish or terminals need attention.",
-      "title": "Agent Loft is ready to notify you"
-    }
-  },
-  "orcaProfiles": {
-    "auth": {
-      "errors": {
-        "differentAccount": "Cloud account features are disabled in local Agent Loft."
-      }
-    },
-    "reopenNotice": {
-      "detail": "Reopen Agent Loft to finish."
-    },
-    "session": {
-      "errors": {
-        "decryptFailed": "Cloud account features are disabled in local Agent Loft.",
-        "readFailed": "Cloud account features are disabled in local Agent Loft.",
-        "savedByDesktopApp": "Cloud account features are disabled in local Agent Loft.",
-        "savedByHeadlessServer": "Cloud account features are disabled in local Agent Loft."
-      }
     }
   },
   "perfNotices": {
@@ -3853,7 +3754,7 @@
       "description_one": "You have {{count}} tab you haven't viewed in over {{hours}} hours. Turn on Memory Saver to free up its memory.",
       "description_other": "You have {{count}} tabs you haven't viewed in over {{hours}} hours. Turn on Memory Saver to free up their memory."
     },
-    "orcaChatHistory": {
+    "loftChatHistory": {
       "confirmDescription_one": "Deletes {{count, number}} chat from workspaces you've already deleted. Agent Loft will also delete them automatically from now on (you can turn it off in <settingsLink>Settings > Agents</settingsLink>). Chats in your current workspaces stay.",
       "confirmDescription_other": "Deletes {{count, number}} chats from workspaces you've already deleted. Agent Loft will also delete them automatically from now on (you can turn it off in <settingsLink>Settings > Agents</settingsLink>). Chats in your current workspaces stay.",
       "deleted_one": "Deleted {{count, number}} old chat",
@@ -3906,73 +3807,11 @@
       "tfc425a57": "Multipass VM Recipes"
     }
   },
-  "profileState": {
-    "copyChoice": {
-      "archiveNote": "Agent Loft archives both copies before switching, then restarts.",
-      "cause": "This usually happens after opening the profile in an older version of Agent Loft.",
-      "sqliteOption": "SQLite: what this version of Agent Loft saved. Changes made in the older version are discarded."
-    },
-    "recoveryNotApplied": {
-      "reopenDetail": "Reopen Agent Loft to choose again."
-    },
-    "repairChoice": {
-      "damagedCopyKept": "Agent Loft keeps a copy of the damaged file in its data folder, then restarts.",
-      "newerProjectsRemoved": "Projects added after that backup will be removed from Agent Loft, along with their workspace details. Files on disk are not touched.",
-      "projectsForgotten": "Agent Loft will forget your projects and their workspace details. Files on disk are not touched."
-    },
-    "startupFailure": {
-      "authorityAmbiguous": "Agent Loft cannot safely choose a profile-state authority: {{detail}}",
-      "authorityCopyFirst": "Stop Agent Loft and copy the profile directory before choosing which state to keep.",
-      "chooseRecoveryArtifact": "Stop Agent Loft, then run `{{command}}` and choose a known-good recovery artifact.",
-      "newerSchema": "This profile was saved by a newer version of Agent Loft. Open it with that version or a newer release. Your profile has not been changed.",
-      "publicationMoveData": "Close Agent Loft and orcad before checking folder permissions or moving the complete Agent Loft data directory to a writable local filesystem that supports hard links, such as APFS, NTFS, or ext4.",
-      "publicationNeedsHardLinks": "This location must support hard links, and Agent Loft needs permission to create them.",
-      "publicationUnavailable": "Agent Loft could not safely publish profile state in {{directory}}.",
-      "repairCommand": "Stop Agent Loft, then run `{{command}}` to repair only the damaged parts and keep everything else. Agent Loft keeps a copy of the damaged file.",
-      "revisionConflict": "The active profile changed while Agent Loft was starting. Close other Agent Loft processes using this profile, then restart Agent Loft.",
-      "sqliteUnreadable": "Agent Loft cannot safely open the active profile because its SQLite state is unreadable.",
-      "writerUnavailable": "Agent Loft could not start profile persistence. Restart Agent Loft; if the problem continues, repair or reinstall this build."
-    },
-    "startupRecovery": {
-      "copyCommandDetail": "Copy the recovery command, then run it after Agent Loft closes.",
-      "message": "Agent Loft cannot safely open this profile.",
-      "quitDetail": "Quit Agent Loft and resolve the profile-state authority before retrying.",
-      "title": "Agent Loft profile state cannot be opened"
-    },
-    "writeFailure": {
-      "indeterminateDetail": "Agent Loft could not confirm whether your most recent change was saved. New changes will not be saved until you restart Agent Loft.",
-      "message": "Agent Loft has stopped saving this profile.",
-      "safeDetail": "Changes saved before this point are safe. New changes will not be saved until you restart Agent Loft."
-    }
-  },
   "projectViews": {
     "error": {
       "tooLargeCount_one": "This view has {{count}} item — too large to render in Agent Loft. Narrow the view's filter on GitHub.",
       "tooLargeCount_other": "This view has {{count}} items — too large to render in Agent Loft. Narrow the view's filter on GitHub."
     }
-  },
-  "quitAndStopAllSessions": {
-    "detail": "Agent Loft closes every terminal tab and stops its session, including agents running in terminals, then quits. Plain Quit keeps them running so Agent Loft reattaches on next launch. Terminal sessions on remote hosts may keep running there. Unsaved terminal work is lost, and the closed tabs don't come back on next launch. This can't be undone.",
-    "message": "Stop all terminal sessions and quit Agent Loft?",
-    "unavailableDetail": "Nothing was stopped. Try again once your terminals have opened. If a terminal says it was opened in a newer version of Agent Loft, reopen it first. If your terminals are already open, quit and reopen Agent Loft, then try again.",
-    "unavailableMessage": "Agent Loft can't stop every terminal session right now."
-  },
-  "relayedWsl": {
-    "errors": {
-      "computerNeedsUpdate": "The computer this WSL host runs on needs an Agent Loft update to open it from here.",
-      "machineCantReach": "{{machine}} can’t reach this WSL host right now. If it’s stopped, start it in Agent Loft on {{machine}}, then try again.",
-      "updateFromHostComputer": "Update this WSL host from Agent Loft on the computer it runs on."
-    }
-  },
-  "rendererRecovery": {
-    "crashLoopDetail": "Agent Loft tried to recover {{recoveryCount}} times in a row without success.",
-    "genericDetail": "This is often a graphics-driver or installation problem. Reload to try again, or quit and relaunch Agent Loft.",
-    "launchFailedDetail": "Agent Loft retried {{recoveryCount}} times without success.",
-    "launchFailedGenericDetail": "The system refused to start it. Free up memory or close other apps, then click Try Again. If this keeps happening, reinstall Agent Loft.",
-    "launchFailedMessage": "Agent Loft couldn't start the process that draws its window.",
-    "lowCommitAdvice": "Free memory by closing unused apps or Agent Loft workspaces, or increase the Windows page file size, then click Reload.",
-    "stalledDetail": "Agent Loft reloaded the window after a crash, but it never finished loading.",
-    "title": "Agent Loft keeps failing to load"
   },
   "resourceManager": {
     "cleanup": {
@@ -4019,16 +3858,13 @@
   },
   "runtimeRpc": {
     "startupFailure": {
-      "detail": "Agent Loft will continue to work, but commands such as agent-loft status, agent-loft terminal, and orchestration are unavailable for this session.\n\n{{guidance}}\n\nCause: {{cause}}",
       "guidance": {
         "addressInUse": "Another process may be holding the port. Restart Agent Loft to try again.",
         "invalidPath": "Agent Loft's data folder may be missing, moved, or at a path that is too long. Restore it or use a shorter path, then restart Agent Loft.",
         "permissionDenied": "Agent Loft couldn't write its runtime file. Check permissions on Agent Loft's data folder, then restart.",
         "storageUnavailable": "Your disk may be full or read-only. Free up space, then restart Agent Loft.",
         "unknown": "Restart Agent Loft to try again."
-      },
-      "message": "Agent Loft couldn't start its local command transport.",
-      "title": "Agent Loft CLI unavailable"
+      }
     }
   },
   "sessionHistory": {
@@ -4256,21 +4092,6 @@
         "refreshAdded_other": "Added {{count}} repositories from folder"
       }
     },
-    "recoverServer": {
-      "errors": {
-        "clearedButDidNotStartDetail": "The lock was cleared, but this host’s Agent Loft server did not start: {{detail}}",
-        "clearedButDidNotStartOutcome": "The lock was cleared, but this host’s Agent Loft server did not start ({{outcome}}); reconnect to start it.",
-        "daemonKeptRunning": "This host’s Agent Loft server restarted, but its terminal daemon kept running because a terminal was open at the stop, so terminals may still lack local network access.",
-        "noActivatedServer": "This host has no activated Agent Loft server.",
-        "noStaleLockRecovery": "This host’s Agent Loft server has no stale-lock recovery.",
-        "predatesRecovery": "This host’s Agent Loft server predates the stale-lock recovery.",
-        "restartedEndedSshSession": "This host’s Agent Loft server restarted, but its terminals still belong to an SSH session that has ended: its terminal daemon was still running, or this connection opens a new SSH session for each command. Turn on SSH connection reuse for this host if it is off, then restart again.",
-        "serverTooOld": "This host’s Agent Loft server is too old for Agent Loft to clear the lock from here.",
-        "stoppedButDidNotStart": "This host’s Agent Loft server stopped but did not start again ({{outcome}}); reconnect to start it.",
-        "unreadableAnswer": "This host’s Agent Loft server gave no answer Agent Loft understands to the stale-lock check.",
-        "unverifiedRunningChats": "Agent Loft could not verify that the server has no running chats. Retry when the host answers."
-      }
-    },
     "repository": {
       "iconPickErrors": {
         "notPng": "Repo icons must be PNG files.",
@@ -4337,9 +4158,6 @@
       }
     },
     "uninstall": {
-      "detail": {
-        "hooksStillPresent": "Agent Loft hooks are still in this file."
-      },
       "hookTargets": {
         "agents_one": "1 agent",
         "agents_other": "{{count}} agents",
@@ -4576,10 +4394,6 @@
         "windowsBatchUnsafeArguments": "{{label}} runs through a Windows batch script that cannot take the multi-line prompt as an argument. Point Settings at the agent's executable, or use a custom command without {prompt} so Agent Loft sends the prompt on stdin."
       }
     }
-  },
-  "startupFailure": {
-    "finishFailed": "Agent Loft could not finish starting: {{detail}}",
-    "title": "Agent Loft could not start"
   },
   "stats": {
     "usageBreakdown": {

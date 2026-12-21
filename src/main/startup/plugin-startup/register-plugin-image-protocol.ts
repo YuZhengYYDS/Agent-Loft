@@ -4,7 +4,7 @@ import type { Store } from '../../persistence/loading-store/store'
 import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import type { PluginService } from '../../plugins/plugin-service'
 import type { PluginImageCache } from '../../plugins/media/plugin-image-cache'
-import { PLUGIN_IMAGE_SCHEME } from '../../../shared/plugins/images/plugin-image-url'
+import { PLUGIN_IMAGE_SCHEMES } from '../../../shared/plugins/images/plugin-image-url'
 import { agentHookServer } from '../../agent-hooks/server/agent-hook-server'
 import { setAgentToolHookTerminalResolver } from '../../agent-hooks/tool-events/agent-tool-call-reader'
 import { projectPluginAgentStatusChangedPayload } from '../../plugins/events/plugin-agent-status-event'
@@ -34,7 +34,7 @@ export function registerPluginImageProtocol(
   pluginImageCache: PluginImageCache
 ): () => void {
   let pluginImageHandler: ((request: Request) => Promise<Response>) | null = null
-  protocol.handle(PLUGIN_IMAGE_SCHEME, async (request) => {
+  const handle = async (request: Request): Promise<Response> => {
     if (!pluginImageHandler) {
       const { createPluginImageRequestHandler } =
         await import('../../plugins/media/plugin-image-protocol')
@@ -47,9 +47,14 @@ export function registerPluginImageProtocol(
       })
     }
     return pluginImageHandler(request)
-  })
+  }
+  for (const scheme of PLUGIN_IMAGE_SCHEMES) {
+    protocol.handle(scheme, handle)
+  }
   return () => {
-    protocol.unhandle(PLUGIN_IMAGE_SCHEME)
+    for (const scheme of PLUGIN_IMAGE_SCHEMES) {
+      protocol.unhandle(scheme)
+    }
   }
 }
 

@@ -3293,7 +3293,7 @@
   "auto.components.sidebar.NonGitFolderDialog.c49fb13492": {
     "ko": "이 호스트에 폴더를 추가하지 못했습니다."
   },
-  "auto.components.sidebar.OrcaYamlTrustDialog.43b7bec4cd": {
+  "auto.components.sidebar.LoftYamlTrustDialog.43b7bec4cd": {
     "ko": "실행 안 함"
   },
   "auto.components.sidebar.PendingWorktreeRow.af21e953d1": {
@@ -4871,13 +4871,13 @@
   "auto.components.settings.BrowserLinkRoutingModifierSetting.titleSystem": {
     "ko": "Shift를 누른 채 클릭하면 웹 브라우저에서 열기"
   },
-  "auto.components.settings.BrowserLinkRoutingModifierSetting.titleOrca": {
+  "auto.components.settings.BrowserLinkRoutingModifierSetting.titleLoft": {
     "ko": "Shift를 누른 채 클릭하면 Agent Loft에서 열기"
   },
   "auto.components.settings.BrowserLinkRoutingModifierSetting.descriptionSystem": {
     "ko": "링크가 Agent Loft에서 열리므로, {{chord}}+클릭 시 시스템 기본 브라우저에서 대신 열립니다."
   },
-  "auto.components.settings.BrowserLinkRoutingModifierSetting.descriptionOrca": {
+  "auto.components.settings.BrowserLinkRoutingModifierSetting.descriptionLoft": {
     "ko": "링크가 시스템 기본 브라우저에서 열립니다. 활성화하면 {{chord}}+클릭 시 Agent Loft 내장 브라우저에서 대신 열립니다."
   },
   "auto.components.settings.BrowserTerminalLinkActionsSetting.actionsLabelV2": {
@@ -5075,7 +5075,7 @@
   "auto.components.settings.linear.agent.skill.search.linear": {
     "ko": "Linear"
   },
-  "auto.components.settings.linear.agent.skill.search.orcaLinear": {
+  "auto.components.settings.linear.agent.skill.search.loftLinear": {
     "ko": "orca-linear"
   },
   "auto.components.settings.bitbucket.integration.card.accountUnknown": {
@@ -5135,10 +5135,10 @@
   "auto.components.settings.privacy.search.2b5a5c312f": {
     "ko": "PostHog"
   },
-  "auto.components.settings.orcaAccount.keywordRelay": {
+  "auto.components.settings.loftAccount.keywordRelay": {
     "ko": "릴레이"
   },
-  "auto.components.settings.orcaAccount.keywordCloud": {
+  "auto.components.settings.loftAccount.keywordCloud": {
     "ko": "클라우드"
   },
   "auto.components.skills.SkillFreshnessStatusPill.needsAttention": {

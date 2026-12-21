@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { getBashShellReadyRcfileContent } from './local-pty-shell-ready-bash-rcfile'
 
-const MARKER = '\x1b]777;orca-shell-ready\x07'
+const MARKER = '\x1b]777;loft-shell-ready\x07'
 const BASHES = ['bash', '/bin/bash'].filter(
   (bash) => process.platform !== 'win32' && spawnSync(bash, ['--version']).status === 0
 )

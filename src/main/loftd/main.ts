@@ -17,9 +17,13 @@ import {
   runLoftdNativePreflightVerdict
 } from './native-runtime/loftd-native-preflight'
 import {
-  LOFTD_PROFILE_PREFLIGHT_FLAG,
-  LOFTD_STARTUP_PREFLIGHT_FLAG
+  LOFTD_PROFILE_PREFLIGHT_FLAGS,
+  LOFTD_STARTUP_PREFLIGHT_FLAGS
 } from '../../shared/remote-runtime/loftd-distribution/loftd-profile-preflight'
+import {
+  LOFTD_SMOKE_LOAD_CHECK_FLAGS,
+  LOFTD_STRUCTURED_PROVIDER_LOAD_CHECK_FLAGS
+} from '../../shared/remote-runtime/loftd-distribution/loftd-load-check-flags'
 import { onNodePtyLoadFailure } from '../providers/pty/node-pty-load-failure'
 import {
   confirmBundledLoftdStartupQualified,
@@ -31,7 +35,7 @@ import {
 import { assertLoftdServerRuntime } from './runtime-launch/loftd-bundled-runtime'
 import {
   formatLoftdNativePreflightReport,
-  LOFTD_NATIVE_PREFLIGHT_FLAG
+  LOFTD_NATIVE_PREFLIGHT_FLAGS
 } from '../../shared/remote-runtime/loftd-distribution/loftd-native-preflight-report'
 import {
   LOFTD_CANCEL_MANAGED_STOP_FLAG,
@@ -58,10 +62,10 @@ function failStartup(error: unknown): void {
 }
 
 // A resolved plain-Node module graph proves the build guard; skip probes, ports and data-root locks.
-if (process.argv.includes('--orcad-smoke-load-check')) {
+if (LOFTD_SMOKE_LOAD_CHECK_FLAGS.some((flag) => process.argv.includes(flag))) {
   // Activation loads lazily at startup; load it here so the guard still covers its graph.
   void import('../backend/core-runtime-activation').then(() => process.exit(0), failStartup)
-} else if (process.argv[2] === '--orcad-structured-provider-load-check') {
+} else if (LOFTD_STRUCTURED_PROVIDER_LOAD_CHECK_FLAGS.includes(process.argv[2] ?? '')) {
   // One-shot launch and stop commands must skip server startup and preflights.
   void import('./native-runtime/loftd-structured-provider-smoke')
     .then(({ smokeLoadLoftdStructuredProviders }) => smokeLoadLoftdStructuredProviders())
@@ -116,7 +120,7 @@ function startLoftdProcess(): void {
     }
     assertLoftdServerRuntime()
     const flag = process.argv[2]
-    if (flag === LOFTD_NATIVE_PREFLIGHT_FLAG && process.argv.length === 3) {
+    if (LOFTD_NATIVE_PREFLIGHT_FLAGS.includes(flag ?? '') && process.argv.length === 3) {
       void evaluateLoftdNativePreflightReport()
         .then(({ status, reason }) => {
           const report = formatLoftdNativePreflightReport(status, reason)
@@ -124,12 +128,12 @@ function startLoftdProcess(): void {
         })
         .catch(failStartup)
     } else if (
-      (flag === LOFTD_STARTUP_PREFLIGHT_FLAG && process.argv.length === 4) ||
-      (flag === LOFTD_PROFILE_PREFLIGHT_FLAG &&
+      (LOFTD_STARTUP_PREFLIGHT_FLAGS.includes(flag ?? '') && process.argv.length === 4) ||
+      (LOFTD_PROFILE_PREFLIGHT_FLAGS.includes(flag ?? '') &&
         (process.argv.length === 4 || process.argv.length === 5))
     ) {
       void runLoftdProfilePreflight(process.argv[3], {
-        nativeFeatures: flag === LOFTD_PROFILE_PREFLIGHT_FLAG,
+        nativeFeatures: LOFTD_PROFILE_PREFLIGHT_FLAGS.includes(flag ?? ''),
         servedUserDataPath: process.argv[4]
       })
         // The owner reads EOF; lingering native handles must not keep this probe alive.

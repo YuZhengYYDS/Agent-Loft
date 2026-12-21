@@ -283,10 +283,10 @@ export function AgentCliUpdateCheckSetting({
   const paired = !fleet
   const host = fleet?.current
   const consent = host?.skip ? undefined : host?.consent
-  const webPolicy = useAppStoreKey('orcaProfileAuthStatus', (orcaProfileAuthStatus) =>
+  const webPolicy = useAppStoreKey('loftProfileAuthStatus', (orcaProfileAuthStatus) =>
     agentCliPolicy(orcaProfileAuthStatus)
   )
-  const webVeto = useAppStoreKey('orcaProfileAuthStatus', (orcaProfileAuthStatus) =>
+  const webVeto = useAppStoreKey('loftProfileAuthStatus', (orcaProfileAuthStatus) =>
     managesUpdates(getLoftCloudTeamCapabilities(orcaProfileAuthStatus)?.teamPolicy)
   )
   const policy = fleet ? (consent?.policy ?? 'member') : webPolicy
@@ -340,7 +340,7 @@ export function AgentCliUpdateCheckSetting({
       }
       return
     }
-    if (locked || agentCliPolicy(useAppStore.getState().orcaProfileAuthStatus) !== 'member') {
+    if (locked || agentCliPolicy(useAppStore.getState().loftProfileAuthStatus) !== 'member') {
       return
     }
     setSaving(true)

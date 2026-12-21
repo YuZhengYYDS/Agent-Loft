@@ -7,6 +7,7 @@ import {
   AGENT_TOOL_DECISION_HEADER,
   CLAUDE_PRE_TOOL_USE_DECISION
 } from '../../agent-hooks/tool-events/agent-tool-plugin-hooks'
+import { hookHeaderNames } from '../../../shared/agent-hook-listener/hook-header-names'
 import { setPluginHookRunner } from '../../plugins/hooks/plugin-hook-dispatch'
 import { pluginAgentStatuses } from '../../plugins/runtime/plugin-runtime-binding'
 import { makePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
@@ -38,7 +39,7 @@ const preToolUse = (r: Rig, hooks: Hooks, terminalTabId: string, session: string
       { paneKey: makePaneKey(tabId!, leafId!), tabId: tabId!, worktreeId: r.workspace }
     ),
     '/hook/claude',
-    { [AGENT_TOOL_DECISION_HEADER]: CLAUDE_PRE_TOOL_USE_DECISION }
+    { [hookHeaderNames(AGENT_TOOL_DECISION_HEADER)[0]]: CLAUDE_PRE_TOOL_USE_DECISION }
   )
 }
 

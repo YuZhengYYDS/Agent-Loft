@@ -24,9 +24,9 @@ function placeholderAttributes(props: DivProps): {
   title: unknown
 } {
   return {
-    nonce: 'data-orca-visual' in props ? props['data-orca-visual'] : undefined,
-    file: 'data-orca-visual-file' in props ? props['data-orca-visual-file'] : undefined,
-    title: 'data-orca-visual-title' in props ? props['data-orca-visual-title'] : undefined
+    nonce: 'data-loft-visual' in props ? props['data-loft-visual'] : undefined,
+    file: 'data-loft-visual-file' in props ? props['data-loft-visual-file'] : undefined,
+    title: 'data-loft-visual-title' in props ? props['data-loft-visual-title'] : undefined
   }
 }
 

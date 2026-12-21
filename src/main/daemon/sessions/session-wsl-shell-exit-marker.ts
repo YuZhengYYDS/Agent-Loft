@@ -1,11 +1,11 @@
 import {
-  WSL_SHELL_EXIT_MARKER_PREFIX as PREFIX,
+  WSL_SHELL_EXIT_MARKER_PREFIXES as PREFIXES,
   WSL_SHELL_EXIT_MARKER_TERMINATOR as TERMINATOR
 } from '../../../shared/shell/wsl/wsl-shell-exit-marker'
 import type { TerminalExitCause } from '../../../shared/terminal/pty/lifecycle/terminal-exit-cause'
 
 // Holds a marker split across chunks: the prefix, up to three status digits and the terminator.
-const TAIL_CHARS = PREFIX.length + 4
+const TAIL_CHARS = Math.max(...PREFIXES.map((prefix) => prefix.length)) + 4
 // The shell exits right after its marker; this much later output means it was not its exit.
 const MAX_CHARS_AFTER_MARKER = 1024
 
@@ -43,10 +43,15 @@ export class WslShellExitMarkerScanner {
 
 /** The last complete marker in `text` with a 0-255 status, and the index just past it. */
 function findMarker(text: string): { status: number; end: number } | undefined {
+  const found = PREFIXES.map((prefix) => findMarkerWith(text, prefix)).filter((marker) => marker)
+  return found.sort((a, b) => (b?.end ?? 0) - (a?.end ?? 0))[0]
+}
+
+function findMarkerWith(text: string, prefix: string): { status: number; end: number } | undefined {
   // A later malformed or unfinished candidate must not hide a valid one, or chunking would decide.
-  for (let at = text.lastIndexOf(PREFIX); at !== -1; at = text.lastIndexOf(PREFIX, at - 1)) {
+  for (let at = text.lastIndexOf(prefix); at !== -1; at = text.lastIndexOf(prefix, at - 1)) {
     // The terminator follows at most 3 digits; looking further would make bare prefixes quadratic.
-    const start = at + PREFIX.length
+    const start = at + prefix.length
     const terminator = text.slice(start, start + 4).indexOf(TERMINATOR)
     const digits = terminator === -1 ? '' : text.slice(start, start + terminator)
     if (/^\d{1,3}$/.test(digits) && Number(digits) <= 255) {

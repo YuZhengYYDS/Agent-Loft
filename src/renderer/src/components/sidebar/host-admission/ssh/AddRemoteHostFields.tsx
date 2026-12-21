@@ -186,7 +186,7 @@ export function RemoteServerFields({
     >
       <div className="space-y-1.5">
         <Label htmlFor="add-server-name">
-          {t('auto.components.sidebar.AddRemoteHostDialog.nameInOrca', 'Name in Agent Loft')}
+          {t('auto.components.sidebar.AddRemoteHostDialog.nameInLoft', 'Name in Agent Loft')}
         </Label>
         <Input
           id="add-server-name"

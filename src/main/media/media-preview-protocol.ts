@@ -1,6 +1,6 @@
 import { protocol } from 'electron'
 import type { Store } from '../persistence/loading-store/store'
-import { MEDIA_PREVIEW_SCHEME } from '../../shared/file-preview/media-preview-scheme'
+import { MEDIA_PREVIEW_SCHEMES } from '../../shared/file-preview/media-preview-scheme'
 import {
   filePreviewForPath,
   isDocumentPreview,
@@ -48,14 +48,8 @@ import {
 
 export { revokeRemoteFilePreviewGrants } from './preview-grant-registry'
 
-export const MEDIA_PREVIEW_CUSTOM_SCHEME: Electron.CustomScheme = {
-  scheme: MEDIA_PREVIEW_SCHEME,
-  // No fetch or CORS: only <img>/<video>/<audio> elements load these URLs; PDF ranges go over IPC.
-  privileges: { standard: true, secure: true, stream: true }
-}
-
 /**
- * A local file as an `orca-media://` URL its viewer reads by range: audio and video always,
+ * A local file as an `agent-loft-media://` URL its viewer reads by range: audio and video always,
  * images and PDFs only for a viewer that asks (`documents`); other callers keep base64.
  */
 export async function readLocalFilePreview(
@@ -100,7 +94,7 @@ export async function readLocalFilePreview(
   return mintPreviewUrl(event.sender, target, store, preview, undefined, size)
 }
 
-/** A paired runtime's file as an `orca-media://` URL, streamed by range over its stat/readChunk methods. */
+/** A paired runtime's file as an `agent-loft-media://` URL, streamed by range over its stat/readChunk methods. */
 export async function grantRemoteFilePreview(
   event: { sender: PreviewSender },
   address: RemoteFilePreviewAddress,
@@ -243,5 +237,7 @@ export async function handleMediaPreviewRequest(request: Request): Promise<Respo
 }
 
 export function installMediaPreviewProtocolHandler(): void {
-  protocol.handle(MEDIA_PREVIEW_SCHEME, handleMediaPreviewRequest)
+  for (const scheme of MEDIA_PREVIEW_SCHEMES) {
+    protocol.handle(scheme, handleMediaPreviewRequest)
+  }
 }
