@@ -52,12 +52,12 @@ export function remoteLoftdBuildHashCommand(
   // fall back to sha256sum/shasum on the launcher or standalone executable.
   return [
     `if [ -f ${standalonePath} ] && [ -r ${buildHashPath} ]; then`,
-    `orca_hash=$(tr -d '\\r\\n' < ${buildHashPath});`,
-    `case "$orca_hash" in [0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]) printf '%s %s\\n' ${quotePosixShell(BUILD_HASH_MARKER)} "$orca_hash"; exit 0;; esac; fi;`,
-    `if [ -f ${standalonePath} ] && [ -r ${standalonePath} ]; then orca_target=${standalonePath};`,
-    `elif [ -f ${path} ] && [ -r ${path} ]; then orca_target=${path};`,
-    `elif [ -f ${legacyPath} ] && [ -r ${legacyPath} ]; then orca_target=${legacyPath}; else exit 1; fi;`,
-    `orca_hash=$(${remoteSha256Command('"$orca_target"')});`,
-    `case "$orca_hash" in [0-9a-fA-F][0-9a-fA-F]*) printf '%s %.16s\\n' ${quotePosixShell(BUILD_HASH_MARKER)} "$orca_hash";; esac`
+    `loft_hash=$(tr -d '\\r\\n' < ${buildHashPath});`,
+    `case "$loft_hash" in [0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]) printf '%s %s\\n' ${quotePosixShell(BUILD_HASH_MARKER)} "$loft_hash"; exit 0;; esac; fi;`,
+    `if [ -f ${standalonePath} ] && [ -r ${standalonePath} ]; then loft_target=${standalonePath};`,
+    `elif [ -f ${path} ] && [ -r ${path} ]; then loft_target=${path};`,
+    `elif [ -f ${legacyPath} ] && [ -r ${legacyPath} ]; then loft_target=${legacyPath}; else exit 1; fi;`,
+    `loft_hash=$(${remoteSha256Command('"$loft_target"')});`,
+    `case "$loft_hash" in [0-9a-fA-F][0-9a-fA-F]*) printf '%s %.16s\\n' ${quotePosixShell(BUILD_HASH_MARKER)} "$loft_hash";; esac`
   ].join(' ')
 }

@@ -20,19 +20,19 @@ export function escapeCurlConfigValueLines(
 
 export function resolveEndpointCurlConfigLines(indent: string): string[] {
   return [
-    `${indent}orca_hook_token_cfg=`,
+    `${indent}loft_hook_token_cfg=`,
     `${indent}case "\${AGENT_LOFT_AGENT_HOOK_ENDPOINT:-}" in (*/*)`,
-    `${indent}  orca_hook_token_cfg_cand="\${AGENT_LOFT_AGENT_HOOK_ENDPOINT%/*}/${AGENT_HOOK_CURL_CONFIG_FILE_NAME}"`,
-    `${indent}  orca_hook_token_cfg_line=`,
+    `${indent}  loft_hook_token_cfg_cand="\${AGENT_LOFT_AGENT_HOOK_ENDPOINT%/*}/${AGENT_HOOK_CURL_CONFIG_FILE_NAME}"`,
+    `${indent}  loft_hook_token_cfg_line=`,
     // Verify the sibling file matches the active token (handles rollbacks, mixed versions, and PTY-env fallbacks) with zero forks.
-    `${indent}  [ ! -r "$orca_hook_token_cfg_cand" ] || { IFS= read -r orca_hook_token_cfg_line; } 2>/dev/null < "$orca_hook_token_cfg_cand"`,
-    `${indent}  [ "$orca_hook_token_cfg_line" != "header = \\"X-Orca-Agent-Hook-Token: $AGENT_LOFT_AGENT_HOOK_TOKEN\\"" ] || orca_hook_token_cfg="$orca_hook_token_cfg_cand"`,
+    `${indent}  [ ! -r "$loft_hook_token_cfg_cand" ] || { IFS= read -r loft_hook_token_cfg_line; } 2>/dev/null < "$loft_hook_token_cfg_cand"`,
+    `${indent}  [ "$loft_hook_token_cfg_line" != "header = \\"X-Orca-Agent-Hook-Token: $AGENT_LOFT_AGENT_HOOK_TOKEN\\"" ] || loft_hook_token_cfg="$loft_hook_token_cfg_cand"`,
     `${indent};; esac`
   ]
 }
 
 export function resolveCurlFdLine(indent: string): string {
-  return `${indent}orca_curl_fd=/dev/fd/3; [ -d /dev/fd ] || orca_curl_fd=/proc/self/fd/3`
+  return `${indent}loft_curl_fd=/dev/fd/3; [ -d /dev/fd ] || loft_curl_fd=/proc/self/fd/3`
 }
 
 export type PosixFormHookPostOptions = {
@@ -67,20 +67,20 @@ export function buildPosixFormHookPostCommand(options: PosixFormHookPostOptions)
     return [
       '{',
       ...resolveEndpointCurlConfigLines('  '),
-      '  if [ -n "$orca_hook_token_cfg" ] && [ -z "${AGENT_LOFT_AGENT_LAUNCH_TOKEN:-}" ]; then',
-      ...curlLines(['-K "$orca_hook_token_cfg"', '--data-urlencode "launchToken="'], '    '),
+      '  if [ -n "$loft_hook_token_cfg" ] && [ -z "${AGENT_LOFT_AGENT_LAUNCH_TOKEN:-}" ]; then',
+      ...curlLines(['-K "$loft_hook_token_cfg"', '--data-urlencode "launchToken="'], '    '),
       '  else',
       resolveCurlFdLine('    '),
-      ...escapeCurlConfigValueLines('orca_curl_tok', '"$AGENT_LOFT_AGENT_HOOK_TOKEN"', '    '),
+      ...escapeCurlConfigValueLines('loft_curl_tok', '"$AGENT_LOFT_AGENT_HOOK_TOKEN"', '    '),
       ...escapeCurlConfigValueLines(
-        'orca_curl_launch',
+        'loft_curl_launch',
         '"${AGENT_LOFT_AGENT_LAUNCH_TOKEN:-}"',
         '    '
       ),
       ...curlLines(
-        ['-K "$orca_curl_fd"'],
+        ['-K "$loft_curl_fd"'],
         '    ',
-        `printf 'header = "X-Orca-Agent-Hook-Token: %s"\\ndata-urlencode = "launchToken=%s"\\n' "$orca_curl_tok" "$orca_curl_launch" | { `,
+        `printf 'header = "X-Orca-Agent-Hook-Token: %s"\\ndata-urlencode = "launchToken=%s"\\n' "$loft_curl_tok" "$loft_curl_launch" | { `,
         '; } 3<&0'
       ),
       '  fi',
@@ -91,15 +91,15 @@ export function buildPosixFormHookPostCommand(options: PosixFormHookPostOptions)
   return [
     '{',
     ...resolveEndpointCurlConfigLines('  '),
-    '  if [ -n "$orca_hook_token_cfg" ]; then',
-    ...curlLines(['-K "$orca_hook_token_cfg"'], '    '),
+    '  if [ -n "$loft_hook_token_cfg" ]; then',
+    ...curlLines(['-K "$loft_hook_token_cfg"'], '    '),
     '  else',
     resolveCurlFdLine('    '),
-    ...escapeCurlConfigValueLines('orca_curl_tok', '"$AGENT_LOFT_AGENT_HOOK_TOKEN"', '    '),
+    ...escapeCurlConfigValueLines('loft_curl_tok', '"$AGENT_LOFT_AGENT_HOOK_TOKEN"', '    '),
     ...curlLines(
-      ['-K "$orca_curl_fd"'],
+      ['-K "$loft_curl_fd"'],
       '    ',
-      `printf 'header = "X-Orca-Agent-Hook-Token: %s"\\n' "$orca_curl_tok" | { `,
+      `printf 'header = "X-Orca-Agent-Hook-Token: %s"\\n' "$loft_curl_tok" | { `,
       '; } 3<&0'
     ),
     '  fi',

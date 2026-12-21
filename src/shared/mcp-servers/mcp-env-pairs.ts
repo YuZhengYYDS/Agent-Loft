@@ -24,13 +24,13 @@ export const MCP_ENV_WRAPPER_SCRIPT = [
   // no stdin: that is the agent's request pipe, which belongs to the server it execs.
   // An inherited SHELLOPTS=xtrace would trace the saved values onto stderr.
   'set +x',
-  '__orca_l=$1 __orca_i=$2 __orca_a=$3 __orca_w=$4',
+  '__loft_l=$1 __loft_i=$2 __loft_a=$3 __loft_w=$4',
   'shift 4',
-  '__orca_e=0 __orca_pairs=() __orca_ws=(--outside-workspace)',
-  '[ -z "$__orca_w" ] || __orca_ws=(--workspace "$__orca_w")',
-  `while IFS= read -r -d "" __orca_p; do if [ "$__orca_p" = ${MCP_ENV_END} ]; then __orca_e=1; else __orca_pairs+=("$__orca_p"); fi; done < <("$__orca_l" mcp env "$__orca_i" --agent "$__orca_a" "\${__orca_ws[@]}" </dev/null)`,
-  '[ "$__orca_e" = 1 ] || { echo "Agent Loft could not read this MCP server environment." >&2; exit 1; }',
-  '[ "${#__orca_pairs[@]}" = 0 ] || export "${__orca_pairs[@]}"',
+  '__loft_e=0 __loft_pairs=() __loft_ws=(--outside-workspace)',
+  '[ -z "$__loft_w" ] || __loft_ws=(--workspace "$__loft_w")',
+  `while IFS= read -r -d "" __loft_p; do if [ "$__loft_p" = ${MCP_ENV_END} ]; then __loft_e=1; else __loft_pairs+=("$__loft_p"); fi; done < <("$__loft_l" mcp env "$__loft_i" --agent "$__loft_a" "\${__loft_ws[@]}" </dev/null)`,
+  '[ "$__loft_e" = 1 ] || { echo "Agent Loft could not read this MCP server environment." >&2; exit 1; }',
+  '[ "${#__loft_pairs[@]}" = 0 ] || export "${__loft_pairs[@]}"',
   'exec "$@"'
 ].join('; ')
 

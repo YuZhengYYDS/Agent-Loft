@@ -53,12 +53,12 @@ export function createWslProcessGroupTermination(distro: string): WslProcessGrou
       }
     }
     const script = [
-      '_orca_group=$1',
-      `kill -${signal} "-$_orca_group" 2>/dev/null || :`,
-      '_orca_attempt=0',
-      'while kill -0 "-$_orca_group" 2>/dev/null; do',
-      `  [ "$_orca_attempt" -ge ${GUEST_TERMINATION_ATTEMPTS} ] && exit 1`,
-      '  _orca_attempt=$((_orca_attempt + 1))',
+      '_loft_group=$1',
+      `kill -${signal} "-$_loft_group" 2>/dev/null || :`,
+      '_loft_attempt=0',
+      'while kill -0 "-$_loft_group" 2>/dev/null; do',
+      `  [ "$_loft_attempt" -ge ${GUEST_TERMINATION_ATTEMPTS} ] && exit 1`,
+      '  _loft_attempt=$((_loft_attempt + 1))',
       `  sleep ${GUEST_TERMINATION_INTERVAL_SECONDS}`,
       'done'
     ].join('\n')

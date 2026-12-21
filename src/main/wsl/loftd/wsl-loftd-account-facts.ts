@@ -25,27 +25,27 @@ type FactsSources = { processes: string; procRoot: string }
  */
 function procProcessesFunction(procRoot: string): string {
   return (
-    `_orca_proc_processes() { for _orca_p in ${quotePosixShell(procRoot)}/[0-9]*; do _orca_u=; ` +
-    'while read -r _orca_k _orca_r _orca_e _orca_rest; do ' +
-    'if [ "$_orca_k" = Uid: ]; then _orca_u=$_orca_e; break; fi; ' +
-    'done 2>/dev/null < "$_orca_p/status"; [ -n "$_orca_u" ] || continue; ' +
-    'printf \'%s %s\\n\' "$_orca_u" "$(tr \'\\000\' \' \' 2>/dev/null < "$_orca_p/cmdline")"; done; };'
+    `_loft_proc_processes() { for _loft_p in ${quotePosixShell(procRoot)}/[0-9]*; do _loft_u=; ` +
+    'while read -r _loft_k _loft_r _loft_e _loft_rest; do ' +
+    'if [ "$_loft_k" = Uid: ]; then _loft_u=$_loft_e; break; fi; ' +
+    'done 2>/dev/null < "$_loft_p/status"; [ -n "$_loft_u" ] || continue; ' +
+    'printf \'%s %s\\n\' "$_loft_u" "$(tr \'\\000\' \' \' 2>/dev/null < "$_loft_p/cmdline")"; done; };'
   )
 }
 
-const PROCESSES = '{ ps -eo uid=,args= 2>/dev/null || _orca_proc_processes; }'
+const PROCESSES = '{ ps -eo uid=,args= 2>/dev/null || _loft_proc_processes; }'
 
 /** Account and key lines, then the first other account running a managed orcad here, if any. */
 export function wslAccountFactsCommand(sources: Partial<FactsSources> = {}): string {
   return [
     procProcessesFunction(sources.procRoot ?? '/proc'),
-    `_orca_me=$(id -u); printf '${USER_MARKER}%s %s\\n' "$_orca_me" "$(id -un 2>/dev/null)";`,
+    `_loft_me=$(id -u); printf '${USER_MARKER}%s %s\\n' "$_loft_me" "$(id -un 2>/dev/null)";`,
     `printf '${KEY_MARKER}%s\\n' "$(${loftdPublicKeyCommand('$HOME')})";`,
     // Builtins only: minimal distros ship no awk (#65477).
-    `_orca_peer=$(${sources.processes ?? PROCESSES} | while read -r _orca_uid _orca_args; do`,
-    `[ "$_orca_uid" != "$_orca_me" ] || continue;`,
-    `case "$_orca_uid $_orca_args" in (${LOFTD_ARGV_PATTERN}) printf %s "$_orca_uid"; break;; esac; done);`,
-    `printf '${PEER_MARKER}%s %s\\n' "$_orca_peer" "$([ -n "$_orca_peer" ] && getent passwd "$_orca_peer" | cut -d: -f1)"`
+    `_loft_peer=$(${sources.processes ?? PROCESSES} | while read -r _loft_uid _loft_args; do`,
+    `[ "$_loft_uid" != "$_loft_me" ] || continue;`,
+    `case "$_loft_uid $_loft_args" in (${LOFTD_ARGV_PATTERN}) printf %s "$_loft_uid"; break;; esac; done);`,
+    `printf '${PEER_MARKER}%s %s\\n' "$_loft_peer" "$([ -n "$_loft_peer" ] && getent passwd "$_loft_peer" | cut -d: -f1)"`
   ].join(' ')
 }
 
