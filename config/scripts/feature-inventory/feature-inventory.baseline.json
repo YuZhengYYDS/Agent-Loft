@@ -3495,7 +3495,6 @@
     "pairing.getDirectEndpoints",
     "pairing.getEndpoints",
     "pairing.listDevices",
-    "pairing.pairedDesktop.createMobileOffer",
     "pairing.pairedDesktop.listMobile",
     "pairing.pairedDesktop.revokeMobile",
     "pairing.provisionRelay",

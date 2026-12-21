@@ -15,12 +15,9 @@ import {
   packagedExecutableMissing,
   PACKAGED_EXECUTABLE_ENV
 } from './helpers/packaged-old-loft'
-import { createRuntimeDesktopPairingOffer } from './helpers/paired-electron-client'
-import { pairMobileClient } from './helpers/paired-mobile-client'
 import { readPersistedProfileState } from './helpers/persisted-profile-state'
 import { waitForActiveWorktree, waitForSessionReady } from './helpers/store'
 import { waitForActiveTerminalManager } from './helpers/terminal'
-import type { RuntimeMobileSessionTabsResult } from '../../src/shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { TabGroupLayoutNode } from '../../src/shared/workspace-layout/tab-groups/tab-types'
 
 type WindowGroups = { groups: { id: string; tabs: number }[]; active: string | null }
@@ -94,204 +91,188 @@ test('Source Control split and chat chooser: Cmd+W, Cmd+T, drag tab in, and move
   await waitForSessionReady(loftPage)
   const worktreeId = await waitForActiveWorktree(loftPage)
   await waitForActiveTerminalManager(loftPage, 30_000)
-  const worktree = `id:${worktreeId}`
-  const phone = pairMobileClient(await createRuntimeDesktopPairingOffer(loftPage))
-  const list = () => phone.call<RuntimeMobileSessionTabsResult>('session.tabs.list', { worktree })
   let pinned = false
   const frameFromMain = async (source: string) => {
     pinned = !pinned
     await triggerMainFrame(loftPage, worktreeId, source, pinned)
   }
 
-  try {
-    const initial = await windowGroups(loftPage, worktreeId)
-    const source = initial.groups[0]!.id
+  const initial = await windowGroups(loftPage, worktreeId)
+  const source = initial.groups[0]!.id
 
-    // 1. Source Control modifier-click split path: createEmptySplitGroup (non-landing) + openDiff.
-    const readmePath = path.join(testRepoPath, 'README.md')
-    const scGroup = await loftPage.evaluate(
-      ([id, from, filePath]) => {
-        const state = window.__store!.getState()
-        const targetGroupId = state.createEmptySplitGroup(id, from, 'right') ?? ''
-        state.openDiff(id, filePath, 'README.md', 'markdown', false, {
-          targetGroupId,
-          preview: false
-        })
-        return targetGroupId
-      },
-      [worktreeId, source, readmePath] as const
-    )
-    expect(scGroup).not.toBe('')
-    await expect
-      .poll(
-        async () =>
-          (await windowGroups(loftPage, worktreeId)).groups.find((g) => g.id === scGroup)?.tabs ??
-          -1,
-        { timeout: 30_000 }
-      )
-      .toBe(1)
-    await frameFromMain(source)
-    expect((await windowGroups(loftPage, worktreeId)).groups.map((g) => g.id)).toContain(scGroup)
-
-    // Close the diff tab so only the source group remains.
-    await loftPage.evaluate(
-      ([id, group]) => {
-        const state = window.__store!.getState()
-        const tabId = state.groupsByWorktree[id]!.find((g) => g.id === group)!.tabOrder[0]!
-        state.closeUnifiedTab(tabId)
-      },
-      [worktreeId, scGroup] as const
-    )
-    await expect
-      .poll(async () => (await windowGroups(loftPage, worktreeId)).groups.map((g) => g.id), {
-        timeout: 30_000
+  // 1. Source Control modifier-click split path: createEmptySplitGroup (non-landing) + openDiff.
+  const readmePath = path.join(testRepoPath, 'README.md')
+  const scGroup = await loftPage.evaluate(
+    ([id, from, filePath]) => {
+      const state = window.__store!.getState()
+      const targetGroupId = state.createEmptySplitGroup(id, from, 'right') ?? ''
+      state.openDiff(id, filePath, 'README.md', 'markdown', false, {
+        targetGroupId,
+        preview: false
       })
-      .toEqual([source])
-
-    // 2. Chat split chooser: Cmd+W closes it; Cmd+T opens into it.
-    const chooserForClose = await splitEmptyChooser(loftPage, worktreeId, source)
-    await frameFromMain(source)
-    expect((await windowGroups(loftPage, worktreeId)).active).toBe(chooserForClose)
-    expect((await list()).tabGroups?.map((g) => g.id)).toEqual([source])
-
-    await loftPage.keyboard.press('ControlOrMeta+w')
-    await expect
-      .poll(async () => (await windowGroups(loftPage, worktreeId)).groups.map((g) => g.id), {
-        timeout: 30_000
-      })
-      .toEqual([source])
-
-    const chooserForTerminal = await splitEmptyChooser(loftPage, worktreeId, source)
-    await loftPage.keyboard.press('ControlOrMeta+t')
-    await expect
-      .poll(
-        async () =>
-          (await windowGroups(loftPage, worktreeId)).groups.find((g) => g.id === chooserForTerminal)
-            ?.tabs ?? -1,
-        { timeout: 30_000 }
-      )
-      .toBe(1)
-    await expect
-      .poll(async () => (await list()).tabGroups?.map((g) => g.id), { timeout: 30_000 })
-      .toEqual([source, chooserForTerminal])
-
-    // 3. Drag a tab into an empty chooser (close the extra split first so both tabs stay visible in the strip).
-    await loftPage.evaluate(
-      ([id, group]) => {
-        const state = window.__store!.getState()
-        const tabId = state.groupsByWorktree[id]!.find((g) => g.id === group)!.tabOrder[0]!
-        const tab = state.unifiedTabsByWorktree[id]!.find((t) => t.id === tabId)!
-        state.closeTab(tab.entityId)
-      },
-      [worktreeId, chooserForTerminal] as const
+      return targetGroupId
+    },
+    [worktreeId, source, readmePath] as const
+  )
+  expect(scGroup).not.toBe('')
+  await expect
+    .poll(
+      async () =>
+        (await windowGroups(loftPage, worktreeId)).groups.find((g) => g.id === scGroup)?.tabs ?? -1,
+      { timeout: 30_000 }
     )
-    await expect
-      .poll(async () => (await windowGroups(loftPage, worktreeId)).groups.map((g) => g.id), {
-        timeout: 30_000
-      })
-      .toEqual([source])
+    .toBe(1)
+  await frameFromMain(source)
+  expect((await windowGroups(loftPage, worktreeId)).groups.map((g) => g.id)).toContain(scGroup)
 
-    await loftPage.evaluate(
-      ([id, group, filePath]) => {
-        window.__store!.getState().openFile(
-          {
-            filePath,
-            relativePath: 'README.md',
-            worktreeId: id,
-            language: 'markdown',
-            mode: 'edit'
-          },
-          { targetGroupId: group }
-        )
-      },
-      [worktreeId, source, readmePath] as const
-    )
-    await expect
-      .poll(
-        async () =>
-          (await windowGroups(loftPage, worktreeId)).groups.find((g) => g.id === source)?.tabs ?? 0,
-        { timeout: 30_000 }
-      )
-      .toBeGreaterThanOrEqual(2)
-
-    const dropTarget = await splitEmptyChooser(loftPage, worktreeId, source)
-    await frameFromMain(source)
-    const draggedTabId = await loftPage.evaluate(
-      ([id, from]) => {
-        const state = window.__store!.getState()
-        const order = state.groupsByWorktree[id]!.find((g) => g.id === from)!.tabOrder
-        return order.at(-1)!
-      },
-      [worktreeId, source] as const
-    )
-    const fromTab = loftPage.locator(`[data-tab-id="${draggedTabId}"]`).first()
-    const targetPane = loftPage.locator(`[data-tab-group-body-id="${dropTarget}"]`).first()
-    await fromTab.scrollIntoViewIfNeeded()
-    await expect(fromTab).toBeVisible({ timeout: 15_000 })
-    await expect(targetPane).toBeVisible({ timeout: 15_000 })
-    const fromBox = (await fromTab.boundingBox())!
-    const toBox = (await targetPane.boundingBox())!
-    await loftPage.mouse.move(fromBox.x + fromBox.width / 2, fromBox.y + fromBox.height / 2)
-    await loftPage.mouse.down()
-    // Cross dnd-kit's pointer activation threshold first so the pane-body droppable enables.
-    await loftPage.mouse.move(fromBox.x + fromBox.width / 2 + 12, fromBox.y + fromBox.height / 2, {
-      steps: 4
+  // Close the diff tab so only the source group remains.
+  await loftPage.evaluate(
+    ([id, group]) => {
+      const state = window.__store!.getState()
+      const tabId = state.groupsByWorktree[id]!.find((g) => g.id === group)!.tabOrder[0]!
+      state.closeUnifiedTab(tabId)
+    },
+    [worktreeId, scGroup] as const
+  )
+  await expect
+    .poll(async () => (await windowGroups(loftPage, worktreeId)).groups.map((g) => g.id), {
+      timeout: 30_000
     })
-    await loftPage.waitForTimeout(200)
-    await loftPage.mouse.move(toBox.x + toBox.width / 2, toBox.y + toBox.height / 2, {
-      steps: 12
-    })
-    await loftPage.waitForTimeout(200)
-    await loftPage.mouse.up()
-    await expect
-      .poll(
-        async () =>
-          (await windowGroups(loftPage, worktreeId)).groups.find((g) => g.id === dropTarget)
-            ?.tabs ?? 0,
-        { timeout: 30_000 }
-      )
-      .toBe(1)
-    await frameFromMain(source)
-    expect(
-      (await windowGroups(loftPage, worktreeId)).groups.find((g) => g.id === dropTarget)?.tabs
-    ).toBe(1)
+    .toEqual([source])
 
-    // 4. Move the source group beside `dropTarget` by dragging its sole tab onto `dropTarget`'s bottom edge while a chooser is held beside it.
-    const heldBesideSource = await splitEmptyChooser(loftPage, worktreeId, source)
-    const sourceTabId = await loftPage.evaluate(
-      ([id, from]) =>
-        window.__store!.getState().groupsByWorktree[id]!.find((g) => g.id === from)!.tabOrder[0]!,
-      [worktreeId, source] as const
+  // 2. Chat split chooser: Cmd+W closes it; Cmd+T opens into it.
+  const chooserForClose = await splitEmptyChooser(loftPage, worktreeId, source)
+  await frameFromMain(source)
+  expect((await windowGroups(loftPage, worktreeId)).active).toBe(chooserForClose)
+
+  await loftPage.keyboard.press('ControlOrMeta+w')
+  await expect
+    .poll(async () => (await windowGroups(loftPage, worktreeId)).groups.map((g) => g.id), {
+      timeout: 30_000
+    })
+    .toEqual([source])
+
+  const chooserForTerminal = await splitEmptyChooser(loftPage, worktreeId, source)
+  await loftPage.keyboard.press('ControlOrMeta+t')
+  await expect
+    .poll(
+      async () =>
+        (await windowGroups(loftPage, worktreeId)).groups.find((g) => g.id === chooserForTerminal)
+          ?.tabs ?? -1,
+      { timeout: 30_000 }
     )
-    const sourceTabEl = loftPage.locator(`[data-tab-id="${sourceTabId}"]`).first()
-    const dropTargetBody = loftPage.locator(`[data-tab-group-body-id="${dropTarget}"]`).first()
-    await sourceTabEl.scrollIntoViewIfNeeded()
-    const sourceBox = (await sourceTabEl.boundingBox())!
-    const otherBox = (await dropTargetBody.boundingBox())!
-    await loftPage.mouse.move(sourceBox.x + sourceBox.width / 2, sourceBox.y + sourceBox.height / 2)
-    await loftPage.mouse.down()
-    await loftPage.mouse.move(
-      sourceBox.x + sourceBox.width / 2 + 12,
-      sourceBox.y + sourceBox.height / 2,
-      { steps: 4 }
+    .toBe(1)
+
+  // 3. Drag a tab into an empty chooser (close the extra split first so both tabs stay visible in the strip).
+  await loftPage.evaluate(
+    ([id, group]) => {
+      const state = window.__store!.getState()
+      const tabId = state.groupsByWorktree[id]!.find((g) => g.id === group)!.tabOrder[0]!
+      const tab = state.unifiedTabsByWorktree[id]!.find((t) => t.id === tabId)!
+      state.closeTab(tab.entityId)
+    },
+    [worktreeId, chooserForTerminal] as const
+  )
+  await expect
+    .poll(async () => (await windowGroups(loftPage, worktreeId)).groups.map((g) => g.id), {
+      timeout: 30_000
+    })
+    .toEqual([source])
+
+  await loftPage.evaluate(
+    ([id, group, filePath]) => {
+      window.__store!.getState().openFile(
+        {
+          filePath,
+          relativePath: 'README.md',
+          worktreeId: id,
+          language: 'markdown',
+          mode: 'edit'
+        },
+        { targetGroupId: group }
+      )
+    },
+    [worktreeId, source, readmePath] as const
+  )
+  await expect
+    .poll(
+      async () =>
+        (await windowGroups(loftPage, worktreeId)).groups.find((g) => g.id === source)?.tabs ?? 0,
+      { timeout: 30_000 }
     )
-    await loftPage.waitForTimeout(200)
-    await loftPage.mouse.move(
-      otherBox.x + otherBox.width / 2,
-      otherBox.y + otherBox.height * 0.85,
-      {
-        steps: 12
-      }
+    .toBeGreaterThanOrEqual(2)
+
+  const dropTarget = await splitEmptyChooser(loftPage, worktreeId, source)
+  await frameFromMain(source)
+  const draggedTabId = await loftPage.evaluate(
+    ([id, from]) => {
+      const state = window.__store!.getState()
+      const order = state.groupsByWorktree[id]!.find((g) => g.id === from)!.tabOrder
+      return order.at(-1)!
+    },
+    [worktreeId, source] as const
+  )
+  const fromTab = loftPage.locator(`[data-tab-id="${draggedTabId}"]`).first()
+  const targetPane = loftPage.locator(`[data-tab-group-body-id="${dropTarget}"]`).first()
+  await fromTab.scrollIntoViewIfNeeded()
+  await expect(fromTab).toBeVisible({ timeout: 15_000 })
+  await expect(targetPane).toBeVisible({ timeout: 15_000 })
+  const fromBox = (await fromTab.boundingBox())!
+  const toBox = (await targetPane.boundingBox())!
+  await loftPage.mouse.move(fromBox.x + fromBox.width / 2, fromBox.y + fromBox.height / 2)
+  await loftPage.mouse.down()
+  // Cross dnd-kit's pointer activation threshold first so the pane-body droppable enables.
+  await loftPage.mouse.move(fromBox.x + fromBox.width / 2 + 12, fromBox.y + fromBox.height / 2, {
+    steps: 4
+  })
+  await loftPage.waitForTimeout(200)
+  await loftPage.mouse.move(toBox.x + toBox.width / 2, toBox.y + toBox.height / 2, {
+    steps: 12
+  })
+  await loftPage.waitForTimeout(200)
+  await loftPage.mouse.up()
+  await expect
+    .poll(
+      async () =>
+        (await windowGroups(loftPage, worktreeId)).groups.find((g) => g.id === dropTarget)?.tabs ??
+        0,
+      { timeout: 30_000 }
     )
-    await loftPage.waitForTimeout(200)
-    await loftPage.mouse.up()
-    await frameFromMain(source)
-    expect((await windowGroups(loftPage, worktreeId)).groups.map((g) => g.id)).toContain(
-      heldBesideSource
-    )
-  } finally {
-    phone.dispose()
-  }
+    .toBe(1)
+  await frameFromMain(source)
+  expect(
+    (await windowGroups(loftPage, worktreeId)).groups.find((g) => g.id === dropTarget)?.tabs
+  ).toBe(1)
+
+  // 4. Move the source group beside `dropTarget` by dragging its sole tab onto `dropTarget`'s bottom edge while a chooser is held beside it.
+  const heldBesideSource = await splitEmptyChooser(loftPage, worktreeId, source)
+  const sourceTabId = await loftPage.evaluate(
+    ([id, from]) =>
+      window.__store!.getState().groupsByWorktree[id]!.find((g) => g.id === from)!.tabOrder[0]!,
+    [worktreeId, source] as const
+  )
+  const sourceTabEl = loftPage.locator(`[data-tab-id="${sourceTabId}"]`).first()
+  const dropTargetBody = loftPage.locator(`[data-tab-group-body-id="${dropTarget}"]`).first()
+  await sourceTabEl.scrollIntoViewIfNeeded()
+  const sourceBox = (await sourceTabEl.boundingBox())!
+  const otherBox = (await dropTargetBody.boundingBox())!
+  await loftPage.mouse.move(sourceBox.x + sourceBox.width / 2, sourceBox.y + sourceBox.height / 2)
+  await loftPage.mouse.down()
+  await loftPage.mouse.move(
+    sourceBox.x + sourceBox.width / 2 + 12,
+    sourceBox.y + sourceBox.height / 2,
+    { steps: 4 }
+  )
+  await loftPage.waitForTimeout(200)
+  await loftPage.mouse.move(otherBox.x + otherBox.width / 2, otherBox.y + otherBox.height * 0.85, {
+    steps: 12
+  })
+  await loftPage.waitForTimeout(200)
+  await loftPage.mouse.up()
+  await frameFromMain(source)
+  expect((await windowGroups(loftPage, worktreeId)).groups.map((g) => g.id)).toContain(
+    heldBesideSource
+  )
 })
 
 test('splitting a chooser again and closing the source tab keeps both choosers', async ({

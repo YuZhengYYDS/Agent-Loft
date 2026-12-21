@@ -1035,17 +1035,6 @@
             "e6b01c8e30": "feedback"
           }
         },
-        "mobile": {
-          "settings": {
-            "search": {
-              "6bfa001752": "apk",
-              "8d4ba0ef09": "beta",
-              "a7eececc1d": "android",
-              "b730ff7049": "app",
-              "e4f4daea0e": "relay"
-            }
-          }
-        },
         "restartServer": {
           "terminalsRunning_one": "{{count}} terminal is still running on this host. Close it, then restart Agent Loft’s server.",
           "terminalsRunning_other": "{{count}} terminals are still running on this host. Close them, then restart Agent Loft’s server."

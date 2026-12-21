@@ -1,11 +1,9 @@
-/** Chained mobile pairing offers minted on behalf of an already-paired caller (a relayed phone or
- *  a paired desktop). Never widens the listener (STA-2370); revoking the caller revokes the offer. */
+/** Chained mobile pairing offers minted on behalf of an already-paired relayed phone. Never widens the listener (STA-2370); revoking the caller revokes the offer. */
 import type {
   DelegatedPhoneServerOfferParams,
   DelegatedPhoneServerOfferResult
 } from '../../../../../shared/remote-runtime/pairing/delegated-phone-server-offer-contract'
 import type {
-  PairedDesktopCreateMobileOfferParams,
   PairedDesktopListMobileResult,
   PairedDesktopMobileOfferResult,
   PairedDesktopRevokeMobileResult
@@ -61,40 +59,11 @@ export async function createDelegatedPhoneServerOffer(
   }
 }
 
-export async function createPairedDesktopMobileOffer(
-  server: ChainedOfferServer,
-  caller: DeviceEntry,
-  params: PairedDesktopCreateMobileOfferParams,
-  lookup?: DefaultRouteInterfaceLookup,
-  originClientInstanceId?: string
-): Promise<PairedDesktopMobileOfferResult> {
-  const offered = await createChainedMobileOffer(
-    server,
-    caller,
-    {
-      connectionMode: params.connectionMode,
-      rotate: params.rotate,
-      name: `Mobile ${new Date().toLocaleDateString()}`,
-      noLanGuidance: NO_LAN_ROUTE_GUIDANCE,
-      revokedGuidance: 'This computer’s pairing was revoked.'
-    },
-    lookup
-  )
-  if (offered.available && originClientInstanceId) {
-    const registry = server.getDeviceRegistry()
-    if (registry?.getDevice(offered.deviceId)?.originClientInstanceId !== originClientInstanceId) {
-      registry?.setOriginClientInstance(offered.deviceId, originClientInstanceId)
-    }
-  }
-  return offered
-}
-
 async function createChainedMobileOffer(
   server: ChainedOfferServer,
   caller: DeviceEntry,
   options: {
     connectionMode: 'automatic' | 'local-only'
-    rotate?: boolean
     name: string
     noLanGuidance: string
     revokedGuidance: string
@@ -113,7 +82,6 @@ async function createChainedMobileOffer(
   const offer = {
     address,
     name: options.name,
-    rotate: options.rotate,
     offerTtlMs: DELEGATED_OFFER_TTL_MS,
     createdByDeviceId: caller.deviceId,
     // The caller's reach, so this pairing never makes a restart bind every interface.
