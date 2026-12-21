@@ -89,7 +89,9 @@ export async function moveWslDataDirs(
           : `${WSL_DATA_DIR_STEP_ID} waits in ${distro}: it could not check what uses the folder`
       )
     } else if (outcome?.state === 'refused') {
-      log(`${WSL_DATA_DIR_STEP_ID} leaves ${distro}'s data folder: it is a symlink`)
+      log(
+        `${WSL_DATA_DIR_STEP_ID} leaves ${distro}'s data folder: it is a symlink or a mount point`
+      )
     } else if (outcome?.state === 'failed') {
       log(`${WSL_DATA_DIR_STEP_ID} could not move ${distro}'s data folder; its saved paths stay`)
     } else if (outcome?.state === 'busy') {

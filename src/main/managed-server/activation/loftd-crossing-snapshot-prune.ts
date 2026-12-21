@@ -2,6 +2,7 @@
 // record names it. It is the only copy until the new server proves ready, so only readiness drops it.
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { loftdSnapshotsRoot } from '../host-state/loftd-snapshot-room'
+import { isWindowsRemoteHost } from '../../ssh/remote-host/ssh-remote-platform'
 import {
   execLoftdRemote,
   type LoftdRemoteExecTarget
@@ -15,11 +16,17 @@ export async function markCrossingSnapshotForPrune(
   onLegacyRoot: LoftdRemoteExecTarget & { userDataDir: string },
   snapshotDir: string
 ): Promise<void> {
+  // A crossing moves a POSIX 1.7.x root; Windows hosts have no such snapshot.
+  if (isWindowsRemoteHost(onLegacyRoot.host)) {
+    return
+  }
   const snapshot = quotePosixShell(snapshotDir)
-  const marker = quotePosixShell(`${snapshotDir}${PRUNE_MARKER_SUFFIX}`)
+  const marker = `${snapshotDir}${PRUNE_MARKER_SUFFIX}`
+  const temp = quotePosixShell(`${marker}.tmp`)
   await execLoftdRemote(
     onLegacyRoot,
-    `[ -d ${snapshot} ] || exit 0; printf '%s' ${quotePosixShell(onLegacyRoot.userDataDir)} > ${marker}`
+    `[ -d ${snapshot} ] || exit 0; printf '%s' ${quotePosixShell(onLegacyRoot.userDataDir)} > ${temp} && ` +
+      `mv -f ${temp} ${quotePosixShell(marker)}`
   ).catch((error: unknown) => {
     console.warn(
       `[loftd] the committed move's snapshot was not marked for removal: ${String(error)}`
@@ -31,6 +38,9 @@ export async function markCrossingSnapshotForPrune(
 export async function prunePendingCrossingSnapshots(
   options: LoftdRemoteExecTarget & Pick<LoftdSlotOptions, 'host' | 'remoteHome' | 'hostLayout'>
 ): Promise<void> {
+  if (isWindowsRemoteHost(options.host)) {
+    return
+  }
   const root = quotePosixShell(loftdSnapshotsRoot(options))
   await execLoftdRemote(
     options,

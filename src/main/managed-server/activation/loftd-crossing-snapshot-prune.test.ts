@@ -9,6 +9,7 @@ import type * as RecoverySlotModule from './loftd-recovery-slot'
 
 let home = ''
 const launch = vi.fn<() => Promise<unknown>>()
+const serve = vi.fn<() => Promise<unknown>>()
 
 vi.mock('../../ssh/remote-exec/remote-exec-command', async (importOriginal) => {
   const actual = await importOriginal<typeof ExecCommandModule>()
@@ -28,12 +29,23 @@ vi.mock('../../ssh/remote-exec/remote-exec-command', async (importOriginal) => {
 vi.mock('./loftd-recovery-slot', async (importOriginal) => ({
   ...(await importOriginal<typeof RecoverySlotModule>()),
   stopLoftdSlot: async () => 'stopped',
-  launchLoftdSlot: () => launch()
+  launchLoftdSlot: () => launch(),
+  ensureLoftdSlotServing: () => serve(),
+  slotLiveness: async () => 'DEAD',
+  resolveLoftdSlotIdentity: async (_options: unknown, version: string) => ({
+    version,
+    remoteDir: '/unused',
+    buildHash: 'bb01'
+  })
 }))
 
 import type { LoftdHostTransport } from '../install/loftd-host-transport'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import { serveCrossedSlotFromLoftDataRoot } from './loftd-crossing-data-root'
+import { serveCommittedLoftdVersion } from './loftd-crossing-commit-serve'
+import { wakeStoppedManagedLoftd } from '../lifecycle/loftd-managed-wake'
+import { emptyLoftdActivationRecord, withActivatedVersion } from './loftd-activation-record'
+import { writeLoftdActivationRecord } from './loftd-activation-record-store'
 import { prunePendingCrossingSnapshots } from './loftd-crossing-snapshot-prune'
 import { loftdSnapshotPath } from './loftd-incumbent-recovery'
 
@@ -41,8 +53,8 @@ const describeOnPosix = process.platform === 'win32' ? describe.skip : describe
 
 function options() {
   return {
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the mocked execCommand never reads the transport.
-    conn: {} as LoftdHostTransport,
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the mocked execCommand never reads the transport; the wake reads only the target id.
+    conn: { getTarget: () => ({ id: 'host' }) } as unknown as LoftdHostTransport,
     host: getRemoteHostPlatform('linux-x64'),
     remoteHome: home,
     nodePath: process.execPath,
@@ -58,6 +70,7 @@ beforeEach(() => {
   home = mkdtempSync(join(tmpdir(), 'loftd-snapshot-prune-'))
   mkdirSync(join(home, 'old-root'))
   launch.mockReset()
+  serve.mockReset()
 })
 
 afterEach(() => {
@@ -109,6 +122,38 @@ describeOnPosix("a committed move's snapshot", () => {
 
     serverMovesOldRoot()
     await prunePendingCrossingSnapshots(options())
+    expect(existsSync(snapshot)).toBe(false)
+  })
+  it('is kept by recovery whose server fails, and dropped by recovery whose server is ready', async () => {
+    const snapshot = seedSnapshot()
+    serverMovesOldRoot()
+    const move = { userDataDir: join(home, 'new-root'), snapshotDir: snapshot }
+    serve.mockRejectedValueOnce(new Error('readiness timed out'))
+    await expect(serveCommittedLoftdVersion(options(), identity.version, move)).rejects.toThrow()
+    expect(existsSync(join(snapshot, 'state.tar'))).toBe(true)
+
+    serve.mockResolvedValueOnce({})
+    await serveCommittedLoftdVersion(options(), identity.version, move)
+    expect(existsSync(snapshot)).toBe(false)
+  })
+
+  it('outlives a commit told not to launch, until a managed wake reaches ready', async () => {
+    const snapshot = seedSnapshot()
+    const move = { userDataDir: join(home, 'new-root'), snapshotDir: snapshot }
+    await serveCommittedLoftdVersion(
+      { ...options(), skipIncumbentLaunch: true },
+      identity.version,
+      move
+    )
+    serverMovesOldRoot()
+    expect(existsSync(join(snapshot, 'state.tar'))).toBe(true)
+
+    await writeLoftdActivationRecord(
+      options(),
+      withActivatedVersion(emptyLoftdActivationRecord(), identity.version, null, new Date(0))
+    )
+    serve.mockResolvedValue({})
+    expect(await wakeStoppedManagedLoftd(options())).toMatchObject({ outcome: 'started' })
     expect(existsSync(snapshot)).toBe(false)
   })
 })

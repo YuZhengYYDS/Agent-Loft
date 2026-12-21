@@ -8,6 +8,8 @@ import {
   mkdirSync,
   mkdtempSync,
   readdirSync,
+  readFileSync,
+  renameSync,
   rmSync,
   writeFileSync
 } from 'node:fs'
@@ -17,6 +19,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { LEGACY_WSL_DATA_DIR } from '../../shared/legacy/orca-persisted-names'
 import { LOFT_WSL_DATA_DIR } from '../../shared/loft-persisted-names'
 import { moveWslDataDirs, type RunGuestScript } from './wsl-data-dir-move'
+import { holdWslLaunchesDuring } from './wsl-data-dir-move-hold'
+import { runAsWslLaunchUserAct } from '../wsl/discovery/wsl-background-exec-gate'
 
 const homes: string[] = []
 afterEach(() => {
@@ -133,5 +137,63 @@ describe('1.8.0/wsl-data-dir guards', () => {
     expect(existsSync(join(g.old, 'codex-accounts', 'a', 'home', 'auth.json'))).toBe(true)
     expect(readdirSync(join(g.next, 'codex-accounts'))).toEqual(['fresh'])
     expect(g.state.codexManagedAccounts[0].wslLinuxHomePath).toBe(g.saved)
+  })
+  it('refuses an old folder that is a mount point on the same device', async () => {
+    const g = guest({ newExists: true })
+    const mounted = `case "$*" in *"/${LEGACY_WSL_DATA_DIR}") exit 0 ;; esac; exit 1`
+    const run = runWith(g.home, { mountpoint: mounted, lsof: ':' })
+    expect((await moveWslDataDirs(g.store, run, () => {})).get('D')).toEqual({ state: 'refused' })
+    expect(existsSync(join(g.old, 'codex-accounts', 'a', 'home', 'auth.json'))).toBe(true)
+    expect(g.state.codexManagedAccounts[0].wslLinuxHomePath).toBe(g.saved)
+  })
+
+  it('finishes a merge that crashed with the old folder staged', async () => {
+    const g = guest({ newExists: true })
+    const stage = join(g.next, '..', '.agent-loft-data-dir-merge')
+    renameSync(g.old, stage)
+    const run = runWith(g.home, { lsof: ':' })
+    expect((await moveWslDataDirs(g.store, run, () => {})).get('D')).toEqual({
+      state: 'moved',
+      home: g.home
+    })
+    expect(existsSync(stage)).toBe(false)
+    expect(readdirSync(join(g.next, 'codex-accounts')).sort()).toEqual(['a', 'fresh'])
+    expect(lstatSync(g.old).isFile()).toBe(true)
+  })
+
+  it('merges a staged folder into an old folder made again meanwhile, then moves both', async () => {
+    const g = guest({ newExists: true })
+    const stage = join(g.next, '..', '.agent-loft-data-dir-merge')
+    renameSync(g.old, stage)
+    mkdirSync(join(g.old, 'codex-accounts', 'late', 'home'), { recursive: true })
+    writeFileSync(join(g.old, 'codex-accounts', 'late', 'home', 'auth.json'), '{"l":1}')
+    const run = runWith(g.home, { lsof: ':' })
+    expect((await moveWslDataDirs(g.store, run, () => {})).get('D')).toEqual({
+      state: 'moved',
+      home: g.home
+    })
+    expect(existsSync(stage)).toBe(false)
+    expect(readdirSync(join(g.next, 'codex-accounts')).sort()).toEqual(['a', 'fresh', 'late'])
+    expect(readFileSync(join(g.next, 'codex-accounts', 'a', 'home', 'auth.json'), 'utf8')).toBe(
+      '{}'
+    )
+  })
+
+  it('holds a passive WSL restore until the pass on its distro ends', async () => {
+    let release = (): void => {}
+    const pass = holdWslLaunchesDuring(
+      'Ubuntu',
+      () => new Promise<void>((resolve) => (release = resolve))
+    )
+    let restored = false
+    const restore = runAsWslLaunchUserAct(
+      { isWsl: true, passiveRestore: true, distro: 'ubuntu' },
+      async () => void (restored = true)
+    )
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(restored).toBe(false)
+    release()
+    await Promise.all([pass, restore])
+    expect(restored).toBe(true)
   })
 })
