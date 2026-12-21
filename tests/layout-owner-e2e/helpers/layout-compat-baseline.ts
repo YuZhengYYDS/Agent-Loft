@@ -25,7 +25,7 @@ const BASELINE_FILE = path.join(
   'layout-compat-baselines.json'
 )
 /** Also writes each observation here, one file per scenario and platform, to record a baseline. */
-export const LAYOUT_COMPAT_REPORT_DIR_ENV = 'ORCA_LAYOUT_COMPAT_REPORT_DIR'
+export const LAYOUT_COMPAT_REPORT_DIR_ENV = 'AGENT_LOFT_LAYOUT_COMPAT_REPORT_DIR'
 
 type BaselineFile = { scenarios: Record<string, Partial<Record<NodeJS.Platform, unknown>>> }
 

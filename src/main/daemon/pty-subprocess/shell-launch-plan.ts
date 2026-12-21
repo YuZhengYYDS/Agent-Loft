@@ -19,7 +19,7 @@ import {
   type WindowsShellSpawnAttempt
 } from '../../providers/shell-launch/windows/shell-fallback-chain'
 import {
-  ORCA_CODEX_LAUNCH_PREFLIGHT_CMD_QUOTE_ENV,
+  AGENT_LOFT_CODEX_LAUNCH_PREFLIGHT_CMD_QUOTE_ENV,
   resolveWindowsShellLaunchArgs
 } from '../../providers/shell-launch/windows/shell-args'
 import { resolveUnixShellPath } from '../../providers/local-pty/local-pty-executable-spawn'
@@ -30,7 +30,7 @@ import {
   recognizeAgentProcessFromCommandLine,
   type RecognizedAgentProcess
 } from '../../../shared/agent-status/process/agent-process-recognition'
-import { ORCA_HERMES_STARTUP_QUERY_ENV } from '../../../shared/agent-launch/startup/hermes-startup-query'
+import { AGENT_LOFT_HERMES_STARTUP_QUERY_ENV } from '../../../shared/agent-launch/startup/hermes-startup-query'
 import {
   CLAUDE_INJECTED_CONFIG_DIR_ENV,
   CLAUDE_PROFILE_POINTER_ENV
@@ -92,10 +92,10 @@ export function createPtyShellLaunchPlan(
     }
     if (
       pathWin32.basename(shellPath).toLowerCase() === 'cmd.exe' &&
-      (env.AGENT_LOFT_CODEX_LAUNCH_PREFLIGHT ?? env.ORCA_CODEX_LAUNCH_PREFLIGHT)
+      env.AGENT_LOFT_CODEX_LAUNCH_PREFLIGHT
     ) {
       env.AGENT_LOFT_CODEX_LAUNCH_PREFLIGHT_CMD_QUOTE = env[
-        ORCA_CODEX_LAUNCH_PREFLIGHT_CMD_QUOTE_ENV
+        AGENT_LOFT_CODEX_LAUNCH_PREFLIGHT_CMD_QUOTE_ENV
       ] = '"'
     }
     windowsFallbackAttempts = buildWindowsPowerShellSpawnAttempts({
@@ -120,7 +120,7 @@ export function createPtyShellLaunchPlan(
         resolveSafePtyDefaultCwd(),
         resolvedWslContext,
         opts.command,
-        env.AGENT_LOFT_CODEX_LAUNCH_PREFLIGHT ?? env.ORCA_CODEX_LAUNCH_PREFLIGHT
+        env.AGENT_LOFT_CODEX_LAUNCH_PREFLIGHT
       )
       shellArgs = resolved.shellArgs
       spawnCwd = resolved.effectiveCwd
@@ -137,11 +137,10 @@ export function createPtyShellLaunchPlan(
         if (launchWslDistro && launchWslDistro !== codexHomeWslInfo.distro) {
           delete env.CODEX_HOME
           delete env.AGENT_LOFT_CODEX_HOME
-          delete env.ORCA_CODEX_HOME
         } else {
           env.CODEX_HOME = codexHomeWslInfo.linuxPath
-          env.AGENT_LOFT_CODEX_HOME = env.ORCA_CODEX_HOME = codexHomeWslInfo.linuxPath
-          addWslEnvKeys(env, ['CODEX_HOME', 'ORCA_CODEX_HOME'])
+          env.AGENT_LOFT_CODEX_HOME = codexHomeWslInfo.linuxPath
+          addWslEnvKeys(env, ['CODEX_HOME', 'AGENT_LOFT_CODEX_HOME'])
           if (!launchWslDistro) {
             const resolved = resolveWindowsShellLaunchArgs(
               shellPath,
@@ -149,7 +148,7 @@ export function createPtyShellLaunchPlan(
               resolveSafePtyDefaultCwd(),
               { distro: codexHomeWslInfo.distro },
               opts.command,
-              env.AGENT_LOFT_CODEX_LAUNCH_PREFLIGHT ?? env.ORCA_CODEX_LAUNCH_PREFLIGHT
+              env.AGENT_LOFT_CODEX_LAUNCH_PREFLIGHT
             )
             shellArgs = resolved.shellArgs
             spawnCwd = resolved.effectiveCwd
@@ -161,20 +160,17 @@ export function createPtyShellLaunchPlan(
       } else if (isHostCodexHomeForWsl(env.CODEX_HOME)) {
         delete env.CODEX_HOME
         delete env.AGENT_LOFT_CODEX_HOME
-        delete env.ORCA_CODEX_HOME
       } else if (env.CODEX_HOME) {
-        addWslEnvKeys(env, ['CODEX_HOME', 'ORCA_CODEX_HOME'])
+        addWslEnvKeys(env, ['CODEX_HOME', 'AGENT_LOFT_CODEX_HOME'])
       }
       if (env.CLAUDE_CONFIG_DIR) {
         addWslEnvKeys(env, ['CLAUDE_CONFIG_DIR'])
       }
-      if (env.AGENT_LOFT_CLAUDE_PROFILE_POINTER ?? env[CLAUDE_PROFILE_POINTER_ENV]) {
+      if (env[CLAUDE_PROFILE_POINTER_ENV]) {
         addWslEnvKeys(env, [CLAUDE_PROFILE_POINTER_ENV, CLAUDE_INJECTED_CONFIG_DIR_ENV])
       }
-      if (
-        (env.AGENT_LOFT_HERMES_STARTUP_QUERY ?? env[ORCA_HERMES_STARTUP_QUERY_ENV]) !== undefined
-      ) {
-        addWslEnvKeys(env, [ORCA_HERMES_STARTUP_QUERY_ENV])
+      if (env[AGENT_LOFT_HERMES_STARTUP_QUERY_ENV] !== undefined) {
+        addWslEnvKeys(env, [AGENT_LOFT_HERMES_STARTUP_QUERY_ENV])
       }
       if (opts.env?.KITTY_WINDOW_ID !== undefined && env.KITTY_WINDOW_ID !== undefined) {
         addWslEnvKeys(env, ['KITTY_WINDOW_ID/u'])
@@ -182,7 +178,6 @@ export function createPtyShellLaunchPlan(
     } else if (codexHomeWslInfo || isWslCodexHomeForHost(env.CODEX_HOME)) {
       delete env.CODEX_HOME
       delete env.AGENT_LOFT_CODEX_HOME
-      delete env.ORCA_CODEX_HOME
     }
     if (pathWin32.basename(shellPath).toLowerCase() === 'wsl.exe') {
       addLoftWslInteropEnv(env)
@@ -201,7 +196,6 @@ export function createPtyShellLaunchPlan(
     }
     const waitsForShellReady = Boolean(opts.command)
     delete env.AGENT_LOFT_SHELL_FEATURES
-    delete env.ORCA_SHELL_FEATURES
     const userShellArgs = !opts.command && !opts.launchAgent ? opts.terminalShellArgs : undefined
     const shellLaunch = getShellLaunchConfig(
       shellPath,

@@ -34,7 +34,7 @@ import {
   terminalPhaseInTurn
 } from '../orchestration/terminal-authority/release/worker-auto-release-activity'
 import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../shared/sidebar-list/feed/sidebar-inputs-switch'
+import { LOFT_SIDEBAR_INPUTS_IS_MAIN } from '../../../shared/sidebar-list/feed/sidebar-inputs-switch'
 import { WorktreeRowsChanges } from '../client/events/worktree-rows-change-events'
 import { readTerminalAgentWorkspaceLabels } from '../push/notifications/terminal-agent-workspace-labels'
 import { isOwnerFiled } from '../terminal/records/pty-audience'
@@ -119,7 +119,7 @@ export abstract class LoftRuntimeWithAgentTransitions extends LoftRuntimeWithTer
   private readonly externalConversations = installExternalConversations(this.store, this)
 
   // The sidebar feed's activity facts already announce row changes when it is on.
-  private readonly worktreeRowsChanges = ORCA_SIDEBAR_INPUTS_IS_MAIN
+  private readonly worktreeRowsChanges = LOFT_SIDEBAR_INPUTS_IS_MAIN
     ? null
     : new WorktreeRowsChanges((event) => this.emitClientEvent(event))
 

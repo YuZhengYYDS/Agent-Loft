@@ -18,10 +18,10 @@ describe('a launch bound to this run of Orca', () => {
     expect(codex.appBound).toBe(true)
     expect(codex.beside(['calendar']).tools.appBound).toBe(false)
 
-    // Env-referencing agents (Claude, Pi) carry ORCA_MCP_TOKEN in env; shadowing must strip it too.
+    // Env-referencing agents (Claude, Pi) carry AGENT_LOFT_MCP_TOKEN in env; shadowing must strip it too.
     const claude = await SessionMcpTools.for(relay, { bot: null, agent: 'claude' }, { host })
     expect(claude.appBound).toBe(true)
-    expect(claude.env).toEqual({ ORCA_MCP_TOKEN: 'token' })
+    expect(claude.env).toEqual({ AGENT_LOFT_MCP_TOKEN: 'token' })
     expect(claude.relayed).toBe(true)
     const shadowed = claude.beside(['calendar']).tools
     expect(shadowed.appBound).toBe(false)
@@ -35,7 +35,7 @@ describe('a launch bound to this run of Orca', () => {
     const botClaude = await SessionMcpTools.for(relay, { bot, agent: 'claude' }, { host })
     const botShadowed = botClaude.beside(['calendar']).tools
     expect(botShadowed.appBound).toBe(true)
-    expect(botShadowed.env).toEqual({ ORCA_BOT_TOOLS_TOKEN: 'token' })
+    expect(botShadowed.env).toEqual({ AGENT_LOFT_BOT_TOOLS_TOKEN: 'token' })
     expect(botShadowed.relayed).toBe(false)
     expect(SessionMcpTools.none.appBound).toBe(false)
   })

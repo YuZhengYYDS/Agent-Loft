@@ -76,7 +76,7 @@ export function getCodexSessionBackfillStateDirPath(): string {
 }
 
 export function getLoftUserDataPath(): string {
-  const selectedOverride = process.env.AGENT_LOFT_USER_DATA_PATH ?? process.env.ORCA_USER_DATA_PATH
+  const selectedOverride = process.env.AGENT_LOFT_USER_DATA_PATH
   if (selectedOverride) {
     return selectedOverride
   }

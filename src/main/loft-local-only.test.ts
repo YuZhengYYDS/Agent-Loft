@@ -64,9 +64,9 @@ vi.mock('./network/main-session-fetch', () => ({ mainSessionFetch: vi.fn() }))
 const network = vi.fn().mockRejectedValue(new Error('Unexpected fetch'))
 const origin = 'https://cloud.invalid'
 const env = {
-  ORCA_CLOUD_API_URL: origin,
+  AGENT_LOFT_CLOUD_API_URL: origin,
   LOFT_CLOUD_DEV_AUTH: '1',
-  ORCA_CLOUD_CLIENT_ID: 'test',
+  AGENT_LOFT_CLOUD_CLIENT_ID: 'test',
   LOFT_PUSH_GATEWAY_URL: origin,
   LOFT_CONNECTOR_ORIGIN: origin
 }

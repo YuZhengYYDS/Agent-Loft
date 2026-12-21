@@ -1,4 +1,3 @@
-import { singleCredentials } from '../../../../shared/loft-env'
 import {
   applyClaudeAgentViewEnv,
   applyClaudeHookPluginEnv,
@@ -101,13 +100,13 @@ export function buildPtyHostEnv(
   // Older builds redirected MIMOCODE_HOME; a nested pane must not inherit that overlay.
   restoreOrStripOverlayEnv(baseEnv, {
     primary: 'MIMOCODE_HOME',
-    overlay: 'ORCA_MIMOCODE_HOME',
-    source: 'ORCA_MIMOCODE_SOURCE_HOME'
+    overlay: 'AGENT_LOFT_MIMOCODE_HOME',
+    source: 'AGENT_LOFT_MIMOCODE_SOURCE_HOME'
   })
   restoreOrStripOverlayEnv(baseEnv, {
     primary: 'MIMOCODE_CONFIG_DIR',
-    overlay: 'ORCA_MIMOCODE_CONFIG_DIR',
-    source: 'ORCA_MIMOCODE_SOURCE_CONFIG_DIR',
+    overlay: 'AGENT_LOFT_MIMOCODE_CONFIG_DIR',
+    source: 'AGENT_LOFT_MIMOCODE_SOURCE_CONFIG_DIR',
     preserveExplicitPrimary: true
   })
   const mimoSourceConfigDir = resolveMimocodeSourceConfigDir(baseEnv)
@@ -116,10 +115,9 @@ export function buildPtyHostEnv(
     const overlay = mimoCodeHookService.buildPtyEnv(id, mimoSourceConfigDir).MIMOCODE_CONFIG_DIR
     if (overlay && overlay !== mimoSourceConfigDir) {
       baseEnv.MIMOCODE_CONFIG_DIR = overlay
-      baseEnv.AGENT_LOFT_MIMOCODE_CONFIG_DIR = baseEnv.ORCA_MIMOCODE_CONFIG_DIR = overlay
+      baseEnv.AGENT_LOFT_MIMOCODE_CONFIG_DIR = overlay
       if (mimoSourceConfigDir) {
-        baseEnv.AGENT_LOFT_MIMOCODE_SOURCE_CONFIG_DIR = baseEnv.ORCA_MIMOCODE_SOURCE_CONFIG_DIR =
-          mimoSourceConfigDir
+        baseEnv.AGENT_LOFT_MIMOCODE_SOURCE_CONFIG_DIR = mimoSourceConfigDir
       }
     }
   }
@@ -144,7 +142,7 @@ export function buildPtyHostEnv(
       wslHookRelay.ensureForDistro(distro, opts.selectedCodexHomePath, wslLaunchKind)
       const guestEndpoint = wslHookRelay.getGuestEndpointFilePath(distro)
       if (guestEndpoint) {
-        baseEnv.AGENT_LOFT_AGENT_HOOK_ENDPOINT = baseEnv.ORCA_AGENT_HOOK_ENDPOINT = guestEndpoint
+        baseEnv.AGENT_LOFT_AGENT_HOOK_ENDPOINT = guestEndpoint
       }
       applyWslClaudeAgentViewEnv(baseEnv, opts, wslHookRelay, distro)
       // OpenCode must load status hooks from its guest-resident overlay.
@@ -153,17 +151,13 @@ export function buildPtyHostEnv(
         : null
       if (opencodeOverlayDir) {
         baseEnv.OPENCODE_CONFIG_DIR = opencodeOverlayDir
-        baseEnv.AGENT_LOFT_OPENCODE_CONFIG_DIR = baseEnv.ORCA_OPENCODE_CONFIG_DIR =
-          opencodeOverlayDir
+        baseEnv.AGENT_LOFT_OPENCODE_CONFIG_DIR = opencodeOverlayDir
         delete baseEnv.AGENT_LOFT_OPENCODE_SOURCE_CONFIG_DIR
-        delete baseEnv.ORCA_OPENCODE_SOURCE_CONFIG_DIR
       } else {
         // Only guest overlays belong in WSL; otherwise let OpenCode use its guest config.
         delete baseEnv.OPENCODE_CONFIG_DIR
         delete baseEnv.AGENT_LOFT_OPENCODE_CONFIG_DIR
-        delete baseEnv.ORCA_OPENCODE_CONFIG_DIR
         delete baseEnv.AGENT_LOFT_OPENCODE_SOURCE_CONFIG_DIR
-        delete baseEnv.ORCA_OPENCODE_SOURCE_CONFIG_DIR
       }
     }
   }
@@ -216,23 +210,20 @@ export function buildPtyHostEnv(
     // Nested PTYs must not inherit another agent's source/overlay state.
     restoreOrStripOverlayEnv(baseEnv, {
       primary: 'PI_CODING_AGENT_DIR',
-      overlay: 'ORCA_PI_CODING_AGENT_DIR',
-      source: 'ORCA_PI_SOURCE_AGENT_DIR'
+      overlay: 'AGENT_LOFT_PI_CODING_AGENT_DIR',
+      source: 'AGENT_LOFT_PI_SOURCE_AGENT_DIR'
     })
     restoreOrStripOverlayEnv(baseEnv, {
       primary: 'PI_CODING_AGENT_DIR',
-      overlay: 'ORCA_OMP_CODING_AGENT_DIR',
-      source: 'ORCA_OMP_SOURCE_AGENT_DIR'
+      overlay: 'AGENT_LOFT_OMP_CODING_AGENT_DIR',
+      source: 'AGENT_LOFT_OMP_SOURCE_AGENT_DIR'
     })
     if (shouldPrepareOmpShadow) {
       Object.assign(baseEnv, piTitlebarExtensionService.buildFreshOmpEnv())
     }
     delete baseEnv.AGENT_LOFT_OMP_STATUS_EXTENSION
-    delete baseEnv.ORCA_OMP_STATUS_EXTENSION
     delete baseEnv.AGENT_LOFT_PRIME_AGENT_SOURCE_AGENT_DIR
-    delete baseEnv.ORCA_PRIME_AGENT_SOURCE_AGENT_DIR
     delete baseEnv.AGENT_LOFT_PRIME_AGENT_STATUS_EXTENSION
-    delete baseEnv.ORCA_PRIME_AGENT_STATUS_EXTENSION
   }
 
   const wslHookRelay =
@@ -244,13 +235,12 @@ export function buildPtyHostEnv(
     if (explicitPiAgentKind === 'pi') {
       const guestPiDir = wslHookRelay.getGuestAgentPath(distro, 'pi')
       if (guestPiDir) {
-        baseEnv.AGENT_LOFT_PI_SOURCE_AGENT_DIR = baseEnv.ORCA_PI_SOURCE_AGENT_DIR = guestPiDir
+        baseEnv.AGENT_LOFT_PI_SOURCE_AGENT_DIR = guestPiDir
       }
     } else if (explicitPiAgentKind === 'omp') {
       const guestOmpExtension = wslHookRelay.getGuestAgentPath(distro, 'omp')
       if (guestOmpExtension) {
-        baseEnv.AGENT_LOFT_OMP_STATUS_EXTENSION = baseEnv.ORCA_OMP_STATUS_EXTENSION =
-          guestOmpExtension
+        baseEnv.AGENT_LOFT_OMP_STATUS_EXTENSION = guestOmpExtension
       }
     }
   }
@@ -259,13 +249,11 @@ export function buildPtyHostEnv(
   if (opts.skipCodexHomeEnv) {
     delete baseEnv.CODEX_HOME
     delete baseEnv.AGENT_LOFT_CODEX_HOME
-    delete baseEnv.ORCA_CODEX_HOME
     delete baseEnv.AGENT_LOFT_CODEX_LAUNCH_PREFLIGHT
-    delete baseEnv.ORCA_CODEX_LAUNCH_PREFLIGHT
   } else if (opts.selectedCodexHomePath) {
     baseEnv.CODEX_HOME = opts.selectedCodexHomePath
     // Startup files may re-export CODEX_HOME; wrappers restore this pane's selected runtime home.
-    baseEnv.AGENT_LOFT_CODEX_HOME = baseEnv.ORCA_CODEX_HOME = opts.selectedCodexHomePath
+    baseEnv.AGENT_LOFT_CODEX_HOME = opts.selectedCodexHomePath
     const preflightCommand = resolveCodexShellLaunchPreflightCommand({
       hooksEnabled:
         opts.agentStatusHooksEnabled && isTuiAgentEnabled('codex', opts.disabledTuiAgents),
@@ -275,19 +263,15 @@ export function buildPtyHostEnv(
       resourcesPath: opts.resourcesPath
     })
     if (preflightCommand) {
-      baseEnv.AGENT_LOFT_CODEX_LAUNCH_PREFLIGHT = baseEnv.ORCA_CODEX_LAUNCH_PREFLIGHT =
-        preflightCommand
+      baseEnv.AGENT_LOFT_CODEX_LAUNCH_PREFLIGHT = preflightCommand
     } else {
       delete baseEnv.AGENT_LOFT_CODEX_LAUNCH_PREFLIGHT
-      delete baseEnv.ORCA_CODEX_LAUNCH_PREFLIGHT
     }
   } else if (opts.stripInheritedLoftCodexHome) {
     stripInheritedLoftCodexHomeOverride(baseEnv)
     delete baseEnv.AGENT_LOFT_CODEX_LAUNCH_PREFLIGHT
-    delete baseEnv.ORCA_CODEX_LAUNCH_PREFLIGHT
   } else {
     delete baseEnv.AGENT_LOFT_CODEX_LAUNCH_PREFLIGHT
-    delete baseEnv.ORCA_CODEX_LAUNCH_PREFLIGHT
   }
 
   if (!opts.isWsl) {
@@ -297,26 +281,21 @@ export function buildPtyHostEnv(
 
   // An inherited WSL CLI path belongs to another launch.
   delete baseEnv.AGENT_LOFT_WSL_CLI_DIR
-  delete baseEnv.ORCA_WSL_CLI_DIR
   // WSL wrapper state and development CLI routing require the owning instance's userData root.
   if (opts.isWsl) {
     wslInteropHealthMonitor.noteActivity(opts.wslDistro ?? null)
-    baseEnv.AGENT_LOFT_USER_DATA_PATH = baseEnv.ORCA_USER_DATA_PATH = opts.userDataPath
+    baseEnv.AGENT_LOFT_USER_DATA_PATH = opts.userDataPath
     // Advertise the managed WSL CLI name for agent guidance.
-    baseEnv.AGENT_LOFT_CLI_COMMAND = baseEnv.ORCA_CLI_COMMAND = getWslCliCommandName(
-      opts.isPackaged
-    )
+    baseEnv.AGENT_LOFT_CLI_COMMAND = getWslCliCommandName(opts.isPackaged)
     const managedCliDir = getManagedWslCliDir(opts)
     if (managedCliDir) {
-      baseEnv.AGENT_LOFT_WSL_CLI_DIR = baseEnv.ORCA_WSL_CLI_DIR = managedCliDir
+      baseEnv.AGENT_LOFT_WSL_CLI_DIR = managedCliDir
     }
   } else {
     if (!opts.isPackaged) {
-      baseEnv.AGENT_LOFT_USER_DATA_PATH = baseEnv.ORCA_USER_DATA_PATH =
-        baseEnv.AGENT_LOFT_USER_DATA_PATH ?? baseEnv.ORCA_USER_DATA_PATH ?? opts.userDataPath
+      baseEnv.AGENT_LOFT_USER_DATA_PATH = baseEnv.AGENT_LOFT_USER_DATA_PATH ?? opts.userDataPath
     }
     delete baseEnv.AGENT_LOFT_CLI_COMMAND
-    delete baseEnv.ORCA_CLI_COMMAND
   }
   const cliLauncher = prependLoftCliDirToChildPath(baseEnv, {
     isPackaged: opts.isPackaged,
@@ -349,9 +328,8 @@ export function buildPtyHostEnv(
     ensureOpenCodeStartupPromptForLaunch(baseEnv)
   }
   if (cliLauncher && !opts.isWsl) {
-    baseEnv.AGENT_LOFT_CLI_COMMAND = baseEnv.ORCA_CLI_COMMAND = cliLauncher
-    baseEnv.AGENT_LOFT_USER_DATA_PATH = baseEnv.ORCA_USER_DATA_PATH = opts.userDataPath
+    baseEnv.AGENT_LOFT_CLI_COMMAND = cliLauncher
+    baseEnv.AGENT_LOFT_USER_DATA_PATH = opts.userDataPath
   }
-  singleCredentials(baseEnv)
   return baseEnv
 }

@@ -310,10 +310,7 @@ async function resolvePtySpawnHostEnvForAct(args: PtySpawnHostEnvArgs): Promise<
       getRuntimeSourceStamp(deps.runtime, getAppEnvironment().getPath('userData'))
     )
     promoteAgentTeamsShimPath(env, args.requestedAgentTeamsPath)
-    if (
-      process.platform === 'win32' &&
-      (env.AGENT_LOFT_SEQUENCED_SETUP_SCRIPT ?? env[SETUP_AGENT_SEQUENCE_SETUP_SCRIPT_ENV])
-    ) {
+    if (process.platform === 'win32' && env[SETUP_AGENT_SEQUENCE_SETUP_SCRIPT_ENV]) {
       // Why: same-protocol daemons from older builds don't add this WSLENV entry themselves.
       addWslEnvKeys(env, [SETUP_AGENT_SEQUENCE_SETUP_SCRIPT_ENV])
     }

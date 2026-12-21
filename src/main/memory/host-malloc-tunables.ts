@@ -9,7 +9,7 @@ import type { LoftdLaunchEnvEntry } from '../managed-server/install/loftd-host-t
 export const HOST_MALLOC_TUNABLES = 'glibc.malloc.mmap_threshold=16384'
 const GLIBC_TUNABLES = 'GLIBC_TUNABLES'
 /** Says the launch, not the user, set GLIBC_TUNABLES; nothing else may be removed. */
-const HOST_MALLOC_TUNABLES_ENV = 'ORCA_HOST_MALLOC_TUNABLES'
+const HOST_MALLOC_TUNABLES_ENV = 'AGENT_LOFT_HOST_MALLOC_TUNABLES'
 
 let claimed: string | null = null
 
@@ -23,7 +23,7 @@ export function hostMallocTunablesLaunchEnv(): LoftdLaunchEnvEntry[] {
 
 /** Run before this process starts any child. */
 export function claimHostMallocTunables(env: NodeJS.ProcessEnv = process.env): void {
-  const value = env.AGENT_LOFT_HOST_MALLOC_TUNABLES ?? env[HOST_MALLOC_TUNABLES_ENV]
+  const value = env[HOST_MALLOC_TUNABLES_ENV]
   if (value === undefined) {
     return
   }
@@ -41,7 +41,6 @@ export function hostMallocTunablesDaemonEnv(): Record<string, string> {
     ? {}
     : {
         [GLIBC_TUNABLES]: claimed,
-        AGENT_LOFT_HOST_MALLOC_TUNABLES: claimed,
-        [HOST_MALLOC_TUNABLES_ENV]: claimed
+        AGENT_LOFT_HOST_MALLOC_TUNABLES: claimed
       }
 }

@@ -40,14 +40,10 @@ function cloneProcessEnv(): Record<string, string> {
 // System-default routing strips only Orca-marked inherited CODEX_HOME overlays; preserve user overrides.
 function withoutLoftCodexHomeOverride(base: Record<string, string>): Record<string, string> {
   const env = { ...base }
-  if (
-    (env.AGENT_LOFT_CODEX_HOME ?? env.ORCA_CODEX_HOME) &&
-    env.CODEX_HOME === (env.AGENT_LOFT_CODEX_HOME ?? env.ORCA_CODEX_HOME)
-  ) {
+  if (env.AGENT_LOFT_CODEX_HOME && env.CODEX_HOME === env.AGENT_LOFT_CODEX_HOME) {
     delete env.CODEX_HOME
   }
   delete env.AGENT_LOFT_CODEX_HOME
-  delete env.ORCA_CODEX_HOME
   return env
 }
 
@@ -83,11 +79,11 @@ function prepareShellConfigDirEnv(
   // Pi/OMP share a binary config var but need distinct source shadows or nested legacy overlays restore the wrong agent directory.
   const sourceVar =
     agentId === 'opencode' || agentId === 'opencode2'
-      ? 'ORCA_OPENCODE_SOURCE_CONFIG_DIR'
+      ? 'AGENT_LOFT_OPENCODE_SOURCE_CONFIG_DIR'
       : agentId === 'pi'
-        ? 'ORCA_PI_SOURCE_AGENT_DIR'
+        ? 'AGENT_LOFT_PI_SOURCE_AGENT_DIR'
         : agentId === 'omp'
-          ? 'ORCA_OMP_SOURCE_AGENT_DIR'
+          ? 'AGENT_LOFT_OMP_SOURCE_AGENT_DIR'
           : undefined
 
   const value = readInheritedOrShellEnvVar(configVar, sourceVar, base)

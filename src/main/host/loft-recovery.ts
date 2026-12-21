@@ -40,9 +40,7 @@ export function installRecoveryQuit(app: App, busy: () => boolean, quit: () => v
     // A fresh packaged launch computes both userData and sessionData from appData.
     // Never redirect the dying process's open stores to the original profile.
     delete process.env.AGENT_LOFT_USER_DATA_PATH
-    delete process.env.ORCA_USER_DATA_PATH
     delete process.env.AGENT_LOFT_DEV_USER_DATA_PATH
-    delete process.env.ORCA_DEV_USER_DATA_PATH
     // A replaced bundle is opened anew by the person; this process never relaunches it.
     if (installedBundleReplacedSeen()) {
       console.warn('Agent Loft 已在磁盘上被替换，请手动重新打开后重试迁移。')

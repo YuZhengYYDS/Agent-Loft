@@ -1,6 +1,6 @@
 import { LOFT_LOCAL_ONLY } from '../../loft-local-only'
-export const ORCA_CLOUD_OIDC_ISSUER = ''
-export const ORCA_CLOUD_OIDC_AUDIENCE = 'sts.amazonaws.com'
+export const LOFT_CLOUD_OIDC_ISSUER = ''
+export const LOFT_CLOUD_OIDC_AUDIENCE = 'sts.amazonaws.com'
 export const LOFT_CLOUD_OIDC_TTL_SECONDS = 300
 
 export type ProjectOidcPrincipalKind = 'user-workspace' | 'bot' | 'snapshot-build'
@@ -42,8 +42,8 @@ export function buildProjectOidcClaims(args: {
   const iat = Math.floor(args.nowSeconds ?? Date.now() / 1000)
   const ttl = Math.max(60, Math.min(900, args.ttlSeconds ?? LOFT_CLOUD_OIDC_TTL_SECONDS))
   return {
-    iss: args.issuer ?? ORCA_CLOUD_OIDC_ISSUER,
-    aud: args.audience ?? ORCA_CLOUD_OIDC_AUDIENCE,
+    iss: args.issuer ?? LOFT_CLOUD_OIDC_ISSUER,
+    aud: args.audience ?? LOFT_CLOUD_OIDC_AUDIENCE,
     sub: buildProjectOidcSubject(args),
     org_id: args.orgId,
     project_id: args.projectId,
@@ -65,9 +65,9 @@ export function buildAwsOidcTrustPolicyJson(args: {
   if (LOFT_LOCAL_ONLY) {
     throw new Error('Project OIDC is unavailable in Agent Loft.')
   }
-  const issuer = args.issuer ?? ORCA_CLOUD_OIDC_ISSUER
+  const issuer = args.issuer ?? LOFT_CLOUD_OIDC_ISSUER
   const issuerHost = issuer.replace(/^https?:\/\//, '').replace(/\/+$/, '')
-  const audience = args.audience ?? ORCA_CLOUD_OIDC_AUDIENCE
+  const audience = args.audience ?? LOFT_CLOUD_OIDC_AUDIENCE
   const accountId = args.awsAccountId?.trim() || '<YOUR_AWS_ACCOUNT_ID>'
   const rawOrg = args.orgId?.trim()
   if (rawOrg === '*') {

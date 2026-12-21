@@ -1,15 +1,14 @@
 import {
-  ORCA_IMAGE_PROTOCOL_ENV,
-  ORCA_IMAGE_PROTOCOL_VALUE
+  AGENT_LOFT_IMAGE_PROTOCOL_ENV,
+  LOFT_IMAGE_PROTOCOL_VALUE
 } from '../../../terminal/images/terminal-image-protocol'
 import {
   CLAUDE_HOOK_PLUGIN_DIR_ENV,
   CLAUDE_MANAGED_HOOK_COMMAND_PATTERN
 } from '../../../agent-hook-listener/providers/claude/claude-hook-plugin'
-import { agentLoftEnvName } from '../../../loft-env'
 
-const IMAGE_PROTOCOL_ENV = agentLoftEnvName(ORCA_IMAGE_PROTOCOL_ENV)
-const HOOK_PLUGIN_DIR_ENV = agentLoftEnvName(CLAUDE_HOOK_PLUGIN_DIR_ENV)
+const IMAGE_PROTOCOL_ENV = AGENT_LOFT_IMAGE_PROTOCOL_ENV
+const HOOK_PLUGIN_DIR_ENV = CLAUDE_HOOK_PLUGIN_DIR_ENV
 
 /**
  * Re-read account selection on every launch in Orca-routed panes with a real claude binary.
@@ -29,7 +28,7 @@ const HOOK_PLUGIN_DIR_ENV = agentLoftEnvName(CLAUDE_HOOK_PLUGIN_DIR_ENV)
 export function getPosixClaudeShellFunction(): string {
   return `__orca_claude_binary="$(unalias claude 2>/dev/null || :; command -v claude 2>/dev/null || :)"
 if ! typeset -f claude >/dev/null 2>&1 && [[ -n "\${__orca_claude_binary:-}" && -x "\${__orca_claude_binary}" ]] &&
-   [[ -n "\${AGENT_LOFT_CLAUDE_PROFILE_POINTER:-}" || -n "\${${HOOK_PLUGIN_DIR_ENV}:-}" || "\${${IMAGE_PROTOCOL_ENV}:-}" == '${ORCA_IMAGE_PROTOCOL_VALUE}' ]]; then
+   [[ -n "\${AGENT_LOFT_CLAUDE_PROFILE_POINTER:-}" || -n "\${${HOOK_PLUGIN_DIR_ENV}:-}" || "\${${IMAGE_PROTOCOL_ENV}:-}" == '${LOFT_IMAGE_PROTOCOL_VALUE}' ]]; then
   function __orca_claude_hook_plugin {
     local __orca_plugin="\${${HOOK_PLUGIN_DIR_ENV}:-}" __orca_sep=':'
     __orca_claude_plugins=
@@ -42,7 +41,7 @@ if ! typeset -f claude >/dev/null 2>&1 && [[ -n "\${__orca_claude_binary:-}" && 
   }
   function claude {
     local __orca_claude_home __orca_claude_pointer="\${AGENT_LOFT_CLAUDE_PROFILE_POINTER:-}" __orca_claude_plugins
-    if [[ "\${${IMAGE_PROTOCOL_ENV}:-}" == '${ORCA_IMAGE_PROTOCOL_VALUE}' && -z "\${CLAUDE_CODE_FORCE_TERMINAL_IMAGES+x}" ]]; then
+    if [[ "\${${IMAGE_PROTOCOL_ENV}:-}" == '${LOFT_IMAGE_PROTOCOL_VALUE}' && -z "\${CLAUDE_CODE_FORCE_TERMINAL_IMAGES+x}" ]]; then
       local -x CLAUDE_CODE_FORCE_TERMINAL_IMAGES=1
     fi
     if [ -z "$__orca_claude_pointer" ]; then
@@ -86,7 +85,7 @@ unset __orca_claude_binary
 export function getFishClaudeShellFunction(): string {
   return `
 set -l __orca_claude_type (type -t claude 2>/dev/null)
-if test "$__orca_claude_type" = file; and begin; test -n "$AGENT_LOFT_CLAUDE_PROFILE_POINTER"; or test -n "$${HOOK_PLUGIN_DIR_ENV}"; or test "$${IMAGE_PROTOCOL_ENV}" = '${ORCA_IMAGE_PROTOCOL_VALUE}'; end
+if test "$__orca_claude_type" = file; and begin; test -n "$AGENT_LOFT_CLAUDE_PROFILE_POINTER"; or test -n "$${HOOK_PLUGIN_DIR_ENV}"; or test "$${IMAGE_PROTOCOL_ENV}" = '${LOFT_IMAGE_PROTOCOL_VALUE}'; end
   function __orca_claude_hook_plugin
     set -l plugin "$${HOOK_PLUGIN_DIR_ENV}"
     test -n "$argv[1]"; and test "$argv[1]" != "$AGENT_LOFT_CLAUDE_INJECTED_CONFIG_DIR"; and test -n "$plugin"; or return 0
@@ -98,7 +97,7 @@ if test "$__orca_claude_type" = file; and begin; test -n "$AGENT_LOFT_CLAUDE_PRO
     if test -n "$CLAUDE_CODE_PLUGIN_DIRS"; echo "$CLAUDE_CODE_PLUGIN_DIRS$sep$plugin"; else; echo "$plugin"; end
   end
   function claude
-    test "$${IMAGE_PROTOCOL_ENV}" = '${ORCA_IMAGE_PROTOCOL_VALUE}'; and not set -q CLAUDE_CODE_FORCE_TERMINAL_IMAGES; and set -lx CLAUDE_CODE_FORCE_TERMINAL_IMAGES 1
+    test "$${IMAGE_PROTOCOL_ENV}" = '${LOFT_IMAGE_PROTOCOL_VALUE}'; and not set -q CLAUDE_CODE_FORCE_TERMINAL_IMAGES; and set -lx CLAUDE_CODE_FORCE_TERMINAL_IMAGES 1
     if test -z "$AGENT_LOFT_CLAUDE_PROFILE_POINTER"
       set -l plugins (__orca_claude_hook_plugin "$CLAUDE_CONFIG_DIR")
       test -n "$plugins"; and set -lx CLAUDE_CODE_PLUGIN_DIRS "$plugins"
@@ -143,14 +142,14 @@ set -e __orca_claude_type
  */
 export function getPowerShellClaudeShellFunction(): string {
   return `$orcaClaudeCommand = Get-Command claude -ErrorAction SilentlyContinue | Select-Object -First 1
-if (($env:AGENT_LOFT_CLAUDE_PROFILE_POINTER -or $env:${HOOK_PLUGIN_DIR_ENV} -or $env:${IMAGE_PROTOCOL_ENV} -ceq '${ORCA_IMAGE_PROTOCOL_VALUE}') -and $orcaClaudeCommand -and
+if (($env:AGENT_LOFT_CLAUDE_PROFILE_POINTER -or $env:${HOOK_PLUGIN_DIR_ENV} -or $env:${IMAGE_PROTOCOL_ENV} -ceq '${LOFT_IMAGE_PROTOCOL_VALUE}') -and $orcaClaudeCommand -and
     $orcaClaudeCommand.CommandType -in @("Application", "ExternalScript")) {
 function Global:claude {
     $names = @('CLAUDE_CONFIG_DIR', 'AGENT_LOFT_CLAUDE_INJECTED_CONFIG_DIR', 'CLAUDE_CODE_FORCE_TERMINAL_IMAGES', 'CLAUDE_CODE_PLUGIN_DIRS', 'CLAUDE_CODE_OAUTH_TOKEN')
     $saved = @{}
     foreach ($name in $names) { $saved[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
     try {
-        if ($env:${IMAGE_PROTOCOL_ENV} -ceq '${ORCA_IMAGE_PROTOCOL_VALUE}' -and -not (Test-Path Env:CLAUDE_CODE_FORCE_TERMINAL_IMAGES)) {
+        if ($env:${IMAGE_PROTOCOL_ENV} -ceq '${LOFT_IMAGE_PROTOCOL_VALUE}' -and -not (Test-Path Env:CLAUDE_CODE_FORCE_TERMINAL_IMAGES)) {
             $env:CLAUDE_CODE_FORCE_TERMINAL_IMAGES = '1'
         }
         $orcaClaudeHome = ''

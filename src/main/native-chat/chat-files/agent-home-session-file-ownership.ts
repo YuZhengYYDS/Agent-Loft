@@ -4,7 +4,7 @@ import { constants } from 'node:fs'
 import { lstat, open } from 'node:fs/promises'
 import { isAbsolute, resolve } from 'node:path'
 import {
-  ORCA_AGENT_SESSION_TOOL_TOKEN_ENV,
+  AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN_ENV,
   SHARED_TOOL_PROCESS_BOT_FIELD,
   SHARED_TOOL_PROCESS_VISUALS_PROMPT_FIELD
 } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
@@ -61,8 +61,7 @@ function parseLoftSessionObject(text: string): Record<string, string | null> | n
       if (
         (k !== SHARED_TOOL_PROCESS_BOT_FIELD &&
           k !== SHARED_TOOL_PROCESS_VISUALS_PROMPT_FIELD &&
-          !k.startsWith('ORCA_') &&
-          !/^AGENT_LOFT_(?:USER_DATA_PATH|AGENT_SESSION_(?:ID|TOOL_TOKEN)|TERMINAL_HANDLE|STRUCTURED_SESSION|CLI_COMMAND|CHAT_SCRATCH_DIR|ENVIRONMENT|RUNTIME_SOURCE_(?:ID|INCARNATION|PROFILE_PATH))$/.test(k)) ||
+          !k.startsWith('AGENT_LOFT_')) ||
         (typeof v !== 'string' && v !== null)
       ) {
         return null
@@ -93,9 +92,9 @@ export async function isRemovableLoftSessionFile(
       return nowMs - file.mtimeMs >= CLOSED_BOT_MARK_MS
     }
   }
-  const fileUserData = record.AGENT_LOFT_USER_DATA_PATH ?? record.ORCA_USER_DATA_PATH
+  const fileUserData = record.AGENT_LOFT_USER_DATA_PATH
   const rawToken =
-    record.AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN ?? record[ORCA_AGENT_SESSION_TOOL_TOKEN_ENV]
+    record[AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN_ENV]
   return (
     typeof fileUserData === 'string' &&
     fileUserData.trim().length > 0 &&

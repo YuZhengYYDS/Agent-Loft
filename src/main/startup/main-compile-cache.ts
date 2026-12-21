@@ -10,7 +10,7 @@ import { enableLinearRegexpFallback } from './chromium-policy/linear-regexp-fall
 import { runAfterFirstWindowShown } from './main-window/first-window-deferral'
 
 export const MAIN_COMPILE_CACHE_DIRNAME = 'node-compile-cache'
-export const MAIN_COMPILE_CACHE_GENERATE_ENV = 'ORCA_GENERATE_COMPILE_CACHE'
+export const MAIN_COMPILE_CACHE_GENERATE_ENV = 'AGENT_LOFT_GENERATE_COMPILE_CACHE'
 export const MAIN_COMPILE_CACHE_READY_MARKER = '.ready'
 export const MAIN_COMPILE_CACHE_LAZY_PREFIX = 'main-lazy-'
 const MAIN_COMPILE_CACHE_GENERATE_TIMEOUT_MS = 60_000
@@ -114,7 +114,7 @@ export function scheduleMacMainCompileCachePrune(
   if (
     platform !== 'darwin' ||
     !isPackaged ||
-    (env.AGENT_LOFT_GENERATE_COMPILE_CACHE ?? env[MAIN_COMPILE_CACHE_GENERATE_ENV]) ||
+    env[MAIN_COMPILE_CACHE_GENERATE_ENV] ||
     env.NODE_COMPILE_CACHE
   ) {
     return false
@@ -226,10 +226,7 @@ export function runMainCompileCacheGenerationPreflight(
 ): boolean {
   const env = options.env ?? process.env
   const isPackaged = options.isPackaged ?? app.isPackaged
-  if (
-    (env.AGENT_LOFT_GENERATE_COMPILE_CACHE ?? env[MAIN_COMPILE_CACHE_GENERATE_ENV]) !== '1' ||
-    !isPackaged
-  ) {
+  if (env[MAIN_COMPILE_CACHE_GENERATE_ENV] !== '1' || !isPackaged) {
     return false
   }
   // Only the entry shim can authorize a macOS generation launch from the staging marker.
@@ -239,7 +236,7 @@ export function runMainCompileCacheGenerationPreflight(
   ) {
     return false
   }
-  env.AGENT_LOFT_BACKGROUND_LAUNCH = env.ORCA_BACKGROUND_LAUNCH = '1'
+  env.AGENT_LOFT_BACKGROUND_LAUNCH = '1'
   const hideDock = options.hideDock ?? (() => app.dock?.hide())
   try {
     hideDock()

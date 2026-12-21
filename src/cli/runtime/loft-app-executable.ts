@@ -13,10 +13,7 @@ import { publishAgentLoftEnv } from '../../shared/loft-env'
 
 export function getExecutableAppArgs(executable: string): string[] {
   const args =
-    (process.env.AGENT_LOFT_APP_EXECUTABLE_NEEDS_APP_ROOT ??
-      process.env.ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT) === '1'
-      ? [resolveAppRoot()]
-      : []
+    process.env.AGENT_LOFT_APP_EXECUTABLE_NEEDS_APP_ROOT === '1' ? [resolveAppRoot()] : []
   if (needsElectronNoSandbox(executable)) {
     args.push('--no-sandbox')
   }
@@ -36,8 +33,7 @@ export function getExecutableAppArgs(executable: string): string[] {
 
 export function resolveAppRoot(): string {
   // Relocated supervisors run from a copy, so the env var names the installed app's root.
-  const selectedOverride =
-    process.env.AGENT_LOFT_SERVE_SUPERVISOR_APP_ROOT ?? process.env[SERVE_SUPERVISOR_APP_ROOT_ENV]
+  const selectedOverride = process.env[SERVE_SUPERVISOR_APP_ROOT_ENV]
   if (selectedOverride) {
     return selectedOverride
   }
@@ -61,8 +57,7 @@ export function resolveAppChildCwd(userDataPath: string): string {
 }
 
 export function resolveForegroundLoftExecutable(): string {
-  const overrideExecutable =
-    process.env.AGENT_LOFT_APP_EXECUTABLE ?? process.env.ORCA_APP_EXECUTABLE
+  const overrideExecutable = process.env.AGENT_LOFT_APP_EXECUTABLE
   if (typeof overrideExecutable === 'string' && overrideExecutable.trim().length > 0) {
     return overrideExecutable
   }
@@ -98,8 +93,6 @@ export function agentChildEnv(env: NodeJS.ProcessEnv = process.env): NodeJS.Proc
 export function appLaunchEnv(): NodeJS.ProcessEnv {
   const env = stripElectronRunAsNode(process.env)
   delete env.AGENT_LOFT_CLI_CWD
-  delete env.ORCA_CLI_CWD
   delete env.AGENT_LOFT_CLI_WSL_DISTRO
-  delete env.ORCA_CLI_WSL_DISTRO
   return env
 }

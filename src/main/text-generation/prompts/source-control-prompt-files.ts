@@ -138,7 +138,7 @@ export function prepareWslPrompt<T extends GenerationArgument>(
   const nonce = randomUUID()
   const directory = `/tmp/orca-generation-${nonce}`
   const files = generationFiles(plan)
-  const proof = `ORCA_GENERATION_READY:${nonce}`
+  const proof = `AGENT_LOFT_GENERATION_READY:${nonce}`
   let partial = ''
   let oversized = false
   let proved = false

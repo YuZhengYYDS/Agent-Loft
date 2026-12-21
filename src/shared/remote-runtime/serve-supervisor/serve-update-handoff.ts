@@ -1,9 +1,9 @@
 import { join } from 'node:path'
 import { LEGACY_WIRE_SERVE_READY_MESSAGE } from '../../legacy/orca-persisted-names'
 
-export const SERVE_UPDATE_HANDOFF_PATH_ENV = 'ORCA_SERVE_UPDATE_HANDOFF_PATH'
+export const SERVE_UPDATE_HANDOFF_PATH_ENV = 'AGENT_LOFT_SERVE_UPDATE_HANDOFF_PATH'
 // The AppImage a Linux supervisor restarts from once replaced; empty when it watches none.
-export const SERVE_APPIMAGE_RELAUNCH_ENV = 'ORCA_SERVE_APPIMAGE_RELAUNCH'
+export const SERVE_APPIMAGE_RELAUNCH_ENV = 'AGENT_LOFT_SERVE_APPIMAGE_RELAUNCH'
 export const SERVE_UPDATE_HANDOFF_FILE = 'serve-update-handoff.json'
 
 export type ServeUpdateHandoffState =

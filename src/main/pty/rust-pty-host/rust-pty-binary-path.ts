@@ -34,9 +34,7 @@ export function rustPtyHostCandidates(
   const binName = binaryName()
   const execDir = dirname(process.execPath)
   const scriptDir = resolveEntryScriptDir()
-  const envBin = (
-    process.env.AGENT_LOFT_TERMINAL_HOST_BIN ?? process.env.ORCA_TERMINAL_HOST_BIN
-  )?.trim()
+  const envBin = process.env.AGENT_LOFT_TERMINAL_HOST_BIN?.trim()
   // Never resolve relative to process.cwd(): a cloned repo could plant native/orca-terminal-host/...
   const checkoutRoot = resolveDevCheckoutRoot(layout)
   const devCandidates = checkoutRoot

@@ -48,29 +48,23 @@ export function stampPtySpawnPaneEnv(
   if (!pane) {
     // Shell/hook identity must name this spawn's own pane, never an unproved renderer key.
     delete env.AGENT_LOFT_PANE_KEY
-    delete env.ORCA_PANE_KEY
     delete env.AGENT_LOFT_TAB_ID
-    delete env.ORCA_TAB_ID
     delete env.AGENT_LOFT_WORKTREE_ID
-    delete env.ORCA_WORKTREE_ID
     delete env.AGENT_LOFT_AGENT_LAUNCH_TOKEN
-    delete env.ORCA_AGENT_LAUNCH_TOKEN
     applyScrubSafeAgentEnvAliases(env)
     return
   }
-  env.AGENT_LOFT_PANE_KEY = env.ORCA_PANE_KEY = pane.paneKey
+  env.AGENT_LOFT_PANE_KEY = pane.paneKey
   if (pane.tabId !== undefined) {
-    env.AGENT_LOFT_TAB_ID = env.ORCA_TAB_ID = pane.tabId
+    env.AGENT_LOFT_TAB_ID = pane.tabId
   } else {
     delete env.AGENT_LOFT_TAB_ID
-    delete env.ORCA_TAB_ID
   }
   if (pane.worktreeId !== undefined) {
     // The shell and the CLI in it name the folder they run in: a teammate's own workspace, its Home.
-    env.AGENT_LOFT_WORKTREE_ID = env.ORCA_WORKTREE_ID = physicalWorkspaceOf(pane.worktreeId)
+    env.AGENT_LOFT_WORKTREE_ID = physicalWorkspaceOf(pane.worktreeId)
   } else {
     delete env.AGENT_LOFT_WORKTREE_ID
-    delete env.ORCA_WORKTREE_ID
   }
   // A failed managed-dir preparation must leave a working caller directory intact.
   if (args.jcodeRuntimeDir !== undefined) {

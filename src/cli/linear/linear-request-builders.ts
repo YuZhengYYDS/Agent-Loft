@@ -175,12 +175,12 @@ export function buildLinearCurrentContext(
   return {
     remote,
     ...(remote ? {} : { cwd }),
-    ...((process.env.AGENT_LOFT_WORKTREE_ID ?? process.env.ORCA_WORKTREE_ID)
-      ? { worktreeId: process.env.AGENT_LOFT_WORKTREE_ID ?? process.env.ORCA_WORKTREE_ID }
+    ...(process.env.AGENT_LOFT_WORKTREE_ID
+      ? { worktreeId: process.env.AGENT_LOFT_WORKTREE_ID }
       : {}),
-    ...((process.env.AGENT_LOFT_TERMINAL_HANDLE ?? process.env.ORCA_TERMINAL_HANDLE)
+    ...(process.env.AGENT_LOFT_TERMINAL_HANDLE
       ? {
-          terminalHandle: process.env.AGENT_LOFT_TERMINAL_HANDLE ?? process.env.ORCA_TERMINAL_HANDLE
+          terminalHandle: process.env.AGENT_LOFT_TERMINAL_HANDLE
         }
       : {})
   }

@@ -1,7 +1,7 @@
 /**
  * The move orchestrator's production ports and IPC (D3a). Dark: with the internal WSL hosts gate
  * closed, or until a WSL host service exists, nothing is constructed and the IPC answers empty.
- * Automatic starts also stop when ORCA_WSL_MOVE_AUTO=0; explicit user actions still run.
+ * Automatic starts also stop when AGENT_LOFT_WSL_MOVE_AUTO=0; explicit user actions still run.
  */
 import { app, ipcMain, type WebContents } from 'electron'
 import {

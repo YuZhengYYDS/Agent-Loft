@@ -59,7 +59,7 @@ describe('skills installed without the cloud skill-sharing module', () => {
   })
 
   it('lists the installed skills on this machine', async () => {
-    vi.stubEnv('ORCA_CLI_CWD', '')
+    vi.stubEnv('AGENT_LOFT_CLI_CWD', '')
     const { out, call } = await run()
     expect(call).toHaveBeenCalledWith('skills.discover', { cwd: '/work' })
     const parsed = JSON.parse(out) as { result: { skills: Record<string, unknown>[] } }
@@ -76,7 +76,7 @@ describe('skills installed without the cloud skill-sharing module', () => {
   })
 
   it('refuses a forwarded call with a message that names no account or cloud', async () => {
-    vi.stubEnv('ORCA_CLI_CWD', '')
+    vi.stubEnv('AGENT_LOFT_CLI_CWD', '')
     const remote = run(true)
     await expect(remote).rejects.toThrow(
       'skills installed lists the skills on the machine it runs on.'
@@ -85,15 +85,11 @@ describe('skills installed without the cloud skill-sharing module', () => {
   })
 
   it.each([
-    [undefined, undefined, false],
-    [undefined, '/legacy', true],
-    ['/current', undefined, true],
-    ['/current', '/legacy', true],
-    ['', '/legacy', false],
-    ['/current', '', true]
-  ] as const)('checks CLI cwd %j over legacy %j locally and remotely', async (current, legacy, blocked) => {
+    [undefined, false],
+    ['', false],
+    ['/current', true]
+  ] as const)('checks CLI cwd %j locally and remotely', async (current, blocked) => {
     vi.stubEnv('AGENT_LOFT_CLI_CWD', current)
-    vi.stubEnv('ORCA_CLI_CWD', legacy)
     const message = 'skills installed lists the skills on the machine it runs on.'
     if (blocked) {
       await expect(run()).rejects.toThrow(message)

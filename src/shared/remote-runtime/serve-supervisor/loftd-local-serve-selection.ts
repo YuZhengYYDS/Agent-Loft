@@ -1,6 +1,6 @@
 /** The CLI runs the packaged selection entry under ELECTRON_RUN_AS_NODE and reads one line, avoiding app-side imports. */
-export const SERVE_RUNTIME_ENV = 'ORCA_SERVE_RUNTIME'
-/** `ORCA_SERVE_RUNTIME=electron` keeps `orca serve` on Electron; orcad is the default. */
+export const SERVE_RUNTIME_ENV = 'AGENT_LOFT_SERVE_RUNTIME'
+/** `AGENT_LOFT_SERVE_RUNTIME=electron` keeps `orca serve` on Electron; orcad is the default. */
 export const SERVE_RUNTIME_ELECTRON = 'electron'
 export const SERVE_RUNTIME_DAEMON = 'agent-loft-daemon'
 /** The value 1.7.0 documented; still accepted. */
@@ -10,7 +10,7 @@ export const LOFTD_LOCAL_SERVE_SELECTION_FLAGS = {
   userData: '--user-data',
   appRoot: '--app-root'
 } as const
-const RESULT_MARKER = 'ORCA_SERVE_RUNTIME'
+const RESULT_MARKER = 'AGENT_LOFT_SERVE_RUNTIME'
 
 export type ServeRuntimeSelection =
   | { kind: 'orcad'; runtime: string; entry: string; version: string }

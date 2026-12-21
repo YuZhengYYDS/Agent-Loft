@@ -272,9 +272,7 @@ function defaultWorkerFactory(): Worker {
 let sharedHost: WorkerThreadChildProcessHost | null = null
 const shared = (): WorkerThreadChildProcessHost =>
   (sharedHost ??= new WorkerThreadChildProcessHost(defaultWorkerFactory))
-const workerDisabled = (): boolean =>
-  (process.env.AGENT_LOFT_CHILD_PROCESS_WORKER_DISABLED ??
-    process.env.ORCA_CHILD_PROCESS_WORKER_DISABLED) === '1'
+const workerDisabled = (): boolean => process.env.AGENT_LOFT_CHILD_PROCESS_WORKER_DISABLED === '1'
 
 export function spawnProcessOnWorkerThread(spec: WorkerThreadChildSpec): WorkerThreadChildProcess {
   // The worker has its own module state, so only main knows WSL was proven absent.

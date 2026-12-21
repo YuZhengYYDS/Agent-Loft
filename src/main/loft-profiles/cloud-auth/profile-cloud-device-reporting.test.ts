@@ -23,7 +23,10 @@ afterEach(() => {
 
 it('keeps device data off authorization requests and only uploads after fresh opt-in', async () => {
   const configState = getLoftCloudAuthConfig(
-    { ORCA_CLOUD_API_URL: 'https://auth.example.test', ORCA_CLOUD_CLIENT_ID: 'orca-desktop' },
+    {
+      AGENT_LOFT_CLOUD_API_URL: 'https://auth.example.test',
+      AGENT_LOFT_CLOUD_CLIENT_ID: 'orca-desktop'
+    },
     false
   )
   if (!configState.configured) {
@@ -90,7 +93,10 @@ it('keeps device data off authorization requests and only uploads after fresh op
 
 it('ignores forged provenance and isolates unknown CLI values from other policies', async () => {
   const state = getLoftCloudAuthConfig(
-    { ORCA_CLOUD_API_URL: 'https://auth.example.test', ORCA_CLOUD_CLIENT_ID: 'orca-desktop' },
+    {
+      AGENT_LOFT_CLOUD_API_URL: 'https://auth.example.test',
+      AGENT_LOFT_CLOUD_CLIENT_ID: 'orca-desktop'
+    },
     false
   )
   if (!state.configured) {

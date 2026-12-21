@@ -19,9 +19,9 @@ export const SETUP_WAIT_MESSAGE = 'Waiting for setup to finish before starting a
 export const SETUP_COMPLETE_MESSAGE = 'Setup finished; starting agent.'
 export const SETUP_FAILED_MESSAGE_PREFIX = 'Setup failed (exit '
 export const SETUP_WAIT_TIMEOUT_MESSAGE = 'Timed out waiting for setup before starting agent.'
-export const SETUP_AGENT_SEQUENCE_STARTUP_COMMAND_ENV = 'ORCA_SEQUENCED_STARTUP_COMMAND'
-export const SETUP_AGENT_SEQUENCE_STARTUP_SCRIPT_ENV = 'ORCA_SEQUENCED_STARTUP_SCRIPT'
-export const SETUP_AGENT_SEQUENCE_SETUP_SCRIPT_ENV = 'ORCA_SEQUENCED_SETUP_SCRIPT'
+export const SETUP_AGENT_SEQUENCE_STARTUP_COMMAND_ENV = 'AGENT_LOFT_SEQUENCED_STARTUP_COMMAND'
+export const SETUP_AGENT_SEQUENCE_STARTUP_SCRIPT_ENV = 'AGENT_LOFT_SEQUENCED_STARTUP_SCRIPT'
+export const SETUP_AGENT_SEQUENCE_SETUP_SCRIPT_ENV = 'AGENT_LOFT_SEQUENCED_SETUP_SCRIPT'
 
 export type SequencedSetupAgentCommands = {
   setupCommand: string
@@ -34,9 +34,7 @@ export function resolveSetupAgentSequenceLaunchCommand(
   env: Record<string, string | undefined>,
   fallbackCommand: string | undefined
 ): string | undefined {
-  const sequencedStartup = (
-    env.AGENT_LOFT_SEQUENCED_STARTUP_COMMAND ?? env[SETUP_AGENT_SEQUENCE_STARTUP_COMMAND_ENV]
-  )?.trim()
+  const sequencedStartup = env[SETUP_AGENT_SEQUENCE_STARTUP_COMMAND_ENV]?.trim()
   return sequencedStartup || fallbackCommand
 }
 
@@ -78,8 +76,7 @@ export function createSequencedSetupAgentCommands(args: {
       startupEnv: {
         [SETUP_AGENT_SEQUENCE_STARTUP_COMMAND_ENV]: args.startupCommand,
         // Why env: inlined, the wrappers push the encoded gate past the pane's command-line budget.
-        AGENT_LOFT_SEQUENCED_STARTUP_SCRIPT: getPowerShellAgentWrappers(),
-        [SETUP_AGENT_SEQUENCE_STARTUP_SCRIPT_ENV]: getPowerShellAgentWrappers()
+        AGENT_LOFT_SEQUENCED_STARTUP_SCRIPT: getPowerShellAgentWrappers()
       }
     }
   }
@@ -105,8 +102,7 @@ export function createSequencedSetupAgentCommands(args: {
     startupCommand: `bash -c 'eval "${posixEnvRead(SETUP_AGENT_SEQUENCE_STARTUP_SCRIPT_ENV)}"'`,
     startupEnv: {
       [SETUP_AGENT_SEQUENCE_STARTUP_COMMAND_ENV]: args.startupCommand,
-      AGENT_LOFT_SEQUENCED_STARTUP_SCRIPT: startupScript,
-      [SETUP_AGENT_SEQUENCE_STARTUP_SCRIPT_ENV]: startupScript
+      AGENT_LOFT_SEQUENCED_STARTUP_SCRIPT: startupScript
     }
   }
 }
@@ -232,9 +228,9 @@ function buildWindowsSetupCommand(
     'Remove-Item -LiteralPath $marker, $tmp -Force -ErrorAction SilentlyContinue',
     '$processInfo = [System.Diagnostics.ProcessStartInfo]::new()',
     '$processInfo.FileName = $env:ComSpec',
-    '$processInfo.Arguments = \'/d /s /v:on /c ""!ORCA_SETUP_RUNNER!""\'',
+    '$processInfo.Arguments = \'/d /s /v:on /c ""!AGENT_LOFT_SETUP_RUNNER!""\'',
     '$processInfo.UseShellExecute = $false',
-    '$processInfo.EnvironmentVariables["ORCA_SETUP_RUNNER"] = $runner',
+    '$processInfo.EnvironmentVariables["AGENT_LOFT_SETUP_RUNNER"] = $runner',
     '$process = [System.Diagnostics.Process]::Start($processInfo)',
     '$process.WaitForExit()',
     '$setupStatus = $process.ExitCode',

@@ -96,9 +96,9 @@ export function windowsLoftdLaunchCommand(
     WINDOWS_BREAKAWAY_PROCESS_FILE_FLAG,
     joinRemotePath(host, dir, LOFTD_WINDOWS_PROCESS_FILENAME),
     WINDOWS_BREAKAWAY_ENV_FLAG,
-    `ORCA_VERSION=${spec.fullVersion}`,
+    `AGENT_LOFT_VERSION=${spec.fullVersion}`,
     WINDOWS_BREAKAWAY_ENV_FLAG,
-    `ORCA_USER_DATA=${spec.userDataDir}`,
+    `AGENT_LOFT_USER_DATA=${spec.userDataDir}`,
     ...loftdManagedLaunchEnv(spec).flatMap(([name, value]) => [
       WINDOWS_BREAKAWAY_ENV_FLAG,
       `${name}=${value}`

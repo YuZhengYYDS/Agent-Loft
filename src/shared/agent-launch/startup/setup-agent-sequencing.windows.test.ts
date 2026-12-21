@@ -31,7 +31,7 @@ it('defines the agent wrappers in the Windows gate before running the startup co
     'utf16le'
   )
   expect(gate).toMatch(
-    /Invoke-Expression \$wrappers; Remove-Item Env:ORCA_SEQUENCED_STARTUP_SCRIPT .*Invoke-Expression \$startup/s
+    /Invoke-Expression \$wrappers; Remove-Item Env:AGENT_LOFT_SEQUENCED_STARTUP_SCRIPT .*Invoke-Expression \$startup/s
   )
 })
 
@@ -111,7 +111,7 @@ it.skipIf(process.platform !== 'win32')(
       const runner = join(root, 'setup-runner.cmd')
       await writeFile(
         runner,
-        `@echo off\r\nsetlocal EnableExtensions DisableDelayedExpansion\r\n${WINDOWS_RUNNER_MSYS_PATHCONV_RESTORE}echo [%MSYS_NO_PATHCONV%][%MSYS2_ARG_CONV_EXCL%][%ORCA_MSYS_RESTORE%]>"${marker}"\r\n@exit /b 0\r\n`
+        `@echo off\r\nsetlocal EnableExtensions DisableDelayedExpansion\r\n${WINDOWS_RUNNER_MSYS_PATHCONV_RESTORE}echo [%MSYS_NO_PATHCONV%][%MSYS2_ARG_CONV_EXCL%][%AGENT_LOFT_MSYS_RESTORE%]>"${marker}"\r\n@exit /b 0\r\n`
       )
       const resolution = resolveSetupRunnerCommand(runner, 'windows', {
         family: 'posix',
@@ -122,8 +122,8 @@ it.skipIf(process.platform !== 'win32')(
           ([key]) =>
             key !== 'MSYS_NO_PATHCONV' &&
             key !== 'MSYS2_ARG_CONV_EXCL' &&
-            !key.startsWith('ORCA_MSYS') &&
-            !key.startsWith('ORCA_ORIG_MSYS')
+            !key.startsWith('AGENT_LOFT_MSYS') &&
+            !key.startsWith('AGENT_LOFT_ORIG_MSYS')
         )
       )
       const unsetResult = await runProcess({

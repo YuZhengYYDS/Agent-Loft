@@ -1,12 +1,12 @@
 /** WSL hosts are on by default; `0`, `false`, `off` or `no` closes the gate for a launch. Main/preload agree through the same launch environment. */
-export const WSL_HOSTS_INTERNAL_GATE_ENV = 'ORCA_INTERNAL_WSL_HOSTS'
+export const WSL_HOSTS_INTERNAL_GATE_ENV = 'AGENT_LOFT_INTERNAL_WSL_HOSTS'
 
 const GATE_OFF_VALUES = new Set(['0', 'false', 'off', 'no'])
 
 export function isWslHostsInternalGateOpen(
   env: Readonly<Record<string, string | undefined>>
 ): boolean {
-  const value = env.AGENT_LOFT_INTERNAL_WSL_HOSTS ?? env[WSL_HOSTS_INTERNAL_GATE_ENV]
+  const value = env[WSL_HOSTS_INTERNAL_GATE_ENV]
   if (value === undefined) {
     return true
   }
@@ -53,7 +53,7 @@ export function noteWslHostsPolicyBlocked(blocked: boolean): void {
  * Main publishes its resolved state here so the processes it spawns (CLI, servers, terminals) read
  * the gate as main does: they inherit the internal gate env var but neither note above.
  */
-export const WSL_HOSTS_GATE_STATE_ENV = 'ORCA_WSL_HOSTS_GATE_STATE'
+export const WSL_HOSTS_GATE_STATE_ENV = 'AGENT_LOFT_WSL_HOSTS_GATE_STATE'
 // True once this process resolved the gate itself; an inherited value is then a parent's, so stale.
 let resolvedHere = false
 
@@ -78,7 +78,7 @@ export function ignoreInheritedWslHostsGateState(): void {
 function inheritedGateState(
   env: Readonly<Record<string, string | undefined>>
 ): WslHostsGateState | null {
-  const value = env.AGENT_LOFT_WSL_HOSTS_GATE_STATE ?? env[WSL_HOSTS_GATE_STATE_ENV]
+  const value = env[WSL_HOSTS_GATE_STATE_ENV]
   return value === 'open' || value === 'serve-only' || value === 'closed' ? value : null
 }
 

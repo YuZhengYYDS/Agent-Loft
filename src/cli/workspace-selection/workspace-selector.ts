@@ -11,7 +11,7 @@ import {
   getRequiredStringFlag
 } from '../arguments/flags'
 import { readEnclosingWorkspaceCatalog } from './enclosing-workspace-catalog'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../shared/agent-session/identity/loft-session-address-prefix'
+import { LOFT_SESSION_ADDRESS_PREFIX } from '../../shared/agent-session/identity/loft-session-address-prefix'
 import { createChatCallerEvidence } from '../orchestration/identity/orchestration-compatibility-envelope'
 import type { OrchestrationPartyLocationResult } from '../../shared/orchestration/orchestration-caller-status'
 import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
@@ -204,7 +204,7 @@ async function readCallerChatWorkspaceId(client: RuntimeClient): Promise<string 
   }
   const found = await client
     .call<OrchestrationPartyLocationResult>('orchestration.partyLocation', {
-      address: `${ORCA_SESSION_ADDRESS_PREFIX}${sessionId}`
+      address: `${LOFT_SESSION_ADDRESS_PREFIX}${sessionId}`
     })
     .catch(() => null)
   const location = found?.result.location

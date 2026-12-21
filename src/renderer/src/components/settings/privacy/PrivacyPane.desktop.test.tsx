@@ -39,9 +39,8 @@ beforeEach(() => {
     'JENKINS_URL',
     'TEAMCITY_VERSION',
     'DO_NOT_TRACK',
-    'ORCA_TELEMETRY_DISABLED',
     'AGENT_LOFT_TELEMETRY_DISABLED',
-    'ORCA_DIAGNOSTICS_DISABLED'
+    'AGENT_LOFT_DIAGNOSTICS_DISABLED'
   ]) {
     vi.stubEnv(key, undefined)
   }
@@ -70,10 +69,8 @@ it.each([undefined, '0', '1'])('applies desktop startup with external flags %s',
   vi.stubEnv('DO_NOT_TRACK', value === '1' ? '1' : undefined)
   // Execute only the actual desktop assignment, without importing Electron or starting services.
   const source = readFileSync('src/main/index.ts', 'utf8')
-  const assignment = source.match(
-    /^process\.env\.AGENT_LOFT_TELEMETRY_DISABLED = process\.env\.ORCA_TELEMETRY_DISABLED = '1'$/m
-  )
-  const env = { AGENT_LOFT_TELEMETRY_DISABLED: value, ORCA_TELEMETRY_DISABLED: value }
+  const assignment = source.match(/^process\.env\.AGENT_LOFT_TELEMETRY_DISABLED = '1'$/m)
+  const env = { AGENT_LOFT_TELEMETRY_DISABLED: value }
   runInNewContext(assignment![0], { process: { env } })
   for (const [name, flag] of Object.entries(env)) {
     expect(flag).toBe('1')
@@ -107,7 +104,7 @@ it.each(['ci', 'diagnostics'])(
   'does not promise local logs when disabled by %s',
   async (reason) => {
     vi.stubEnv('CI', reason === 'ci' ? 'true' : undefined)
-    vi.stubEnv('ORCA_DIAGNOSTICS_DISABLED', '1')
+    vi.stubEnv('AGENT_LOFT_DIAGNOSTICS_DISABLED', '1')
     const { status, container, findByText } = mountPane()
     expect(status.localFileEnabled).toBe(false)
     await findByText(reason === 'ci' ? /Running in CI/ : /disabled by the environment/)

@@ -26,17 +26,17 @@ export function parseAgentHookEndpointFile(contents: string): AgentHookEndpoint 
       })
   )
   if (
-    !(values.AGENT_LOFT_AGENT_HOOK_PORT ?? values.ORCA_AGENT_HOOK_PORT) ||
-    !(values.AGENT_LOFT_AGENT_HOOK_TOKEN ?? values.ORCA_AGENT_HOOK_TOKEN) ||
-    !(values.AGENT_LOFT_AGENT_HOOK_ENV ?? values.ORCA_AGENT_HOOK_ENV) ||
-    !(values.AGENT_LOFT_AGENT_HOOK_VERSION ?? values.ORCA_AGENT_HOOK_VERSION)
+    !values.AGENT_LOFT_AGENT_HOOK_PORT ||
+    !values.AGENT_LOFT_AGENT_HOOK_TOKEN ||
+    !values.AGENT_LOFT_AGENT_HOOK_ENV ||
+    !values.AGENT_LOFT_AGENT_HOOK_VERSION
   ) {
     throw new Error('Agent hook endpoint file is missing required fields')
   }
   return {
-    port: values.AGENT_LOFT_AGENT_HOOK_PORT ?? values.ORCA_AGENT_HOOK_PORT,
-    token: values.AGENT_LOFT_AGENT_HOOK_TOKEN ?? values.ORCA_AGENT_HOOK_TOKEN,
-    env: values.AGENT_LOFT_AGENT_HOOK_ENV ?? values.ORCA_AGENT_HOOK_ENV,
-    version: values.AGENT_LOFT_AGENT_HOOK_VERSION ?? values.ORCA_AGENT_HOOK_VERSION
+    port: values.AGENT_LOFT_AGENT_HOOK_PORT,
+    token: values.AGENT_LOFT_AGENT_HOOK_TOKEN,
+    env: values.AGENT_LOFT_AGENT_HOOK_ENV,
+    version: values.AGENT_LOFT_AGENT_HOOK_VERSION
   }
 }

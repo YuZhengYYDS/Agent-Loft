@@ -15,6 +15,6 @@ export function possiblyReusedPidError(
       `${existing.acquiredAt}, does not record which boot it came from, so Orca cannot tell ` +
       `whether that process is still ${holder} or an unrelated program that reused the PID. ` +
       `If you are sure ${holder} is not running for this data root, delete ${lockPath} and ` +
-      'try again, or use a different ORCA_USER_DATA.'
+      'try again, or use a different AGENT_LOFT_USER_DATA.'
   )
 }

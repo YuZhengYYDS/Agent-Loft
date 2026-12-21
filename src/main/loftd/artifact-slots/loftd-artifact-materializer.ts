@@ -246,8 +246,7 @@ async function verifyTemplateMarkers(
 
 export function getLoftdTemplateCandidates(): string[] {
   const candidates: string[] = []
-  const configuredOverride =
-    process.env.AGENT_LOFT_LOFTD_TEMPLATE_PATH ?? process.env.ORCA_ORCAD_TEMPLATE_PATH
+  const configuredOverride = process.env.AGENT_LOFT_LOFTD_TEMPLATE_PATH
   if (configuredOverride) {
     candidates.push(configuredOverride)
   }

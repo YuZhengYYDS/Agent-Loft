@@ -132,7 +132,7 @@ describe('opencode2 ACP launch OPENCODE_CONFIG_DIR delivery', () => {
       HOME: root,
       PATH: '/usr/bin:/bin',
       OPENCODE_CONFIG_DIR: leakedHookOverlay,
-      ORCA_OPENCODE_CONFIG_DIR: leakedHookOverlay
+      AGENT_LOFT_OPENCODE_CONFIG_DIR: leakedHookOverlay
     }
     const launch = await resolveOpenCode2Launch({
       sessionId: 'chat-default-env',
@@ -195,7 +195,7 @@ describe('opencode2 ACP launch OPENCODE_CONFIG_DIR delivery', () => {
     const leakedHookOverlay = join(root, 'leaked-hook-plain')
     const inheritedEnv: NodeJS.ProcessEnv = {
       OPENCODE_CONFIG_DIR: leakedHookOverlay,
-      ORCA_OPENCODE_CONFIG_DIR: leakedHookOverlay
+      AGENT_LOFT_OPENCODE_CONFIG_DIR: leakedHookOverlay
     }
     const launch = await resolveOpenCode2Launch({
       sessionId: 'chat-plain-scrub',

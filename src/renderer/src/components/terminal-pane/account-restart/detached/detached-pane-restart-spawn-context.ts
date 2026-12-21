@@ -28,20 +28,14 @@ export function buildPaneIdentityEnv(
       : null
   return {
     AGENT_LOFT_WORKSPACE_ID: worktreeId,
-    ORCA_WORKSPACE_ID: worktreeId,
     ...(folderWorkspace
       ? {
           AGENT_LOFT_PROJECT_GROUP_ID: folderWorkspace.projectGroupId,
-          ORCA_PROJECT_GROUP_ID: folderWorkspace.projectGroupId,
-          AGENT_LOFT_WORKSPACE_ROOT: folderWorkspace.folderPath,
-          ORCA_WORKSPACE_ROOT: folderWorkspace.folderPath
+          AGENT_LOFT_WORKSPACE_ROOT: folderWorkspace.folderPath
         }
       : {}),
     AGENT_LOFT_PANE_KEY: makePaneKey(tabId, leafId),
-    ORCA_PANE_KEY: makePaneKey(tabId, leafId),
     AGENT_LOFT_TAB_ID: tabId,
-    ORCA_TAB_ID: tabId,
-    AGENT_LOFT_WORKTREE_ID: worktreeId,
-    ORCA_WORKTREE_ID: worktreeId
+    AGENT_LOFT_WORKTREE_ID: worktreeId
   }
 }

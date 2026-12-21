@@ -6,9 +6,7 @@ import {
 } from '../../worker-threads/worker-thread-entry-path'
 
 export function resolveMacOSComputerUseAppPath(): string | null {
-  const override =
-    process.env.AGENT_LOFT_COMPUTER_MACOS_HELPER_APP_PATH ??
-    process.env.ORCA_COMPUTER_MACOS_HELPER_APP_PATH
+  const override = process.env.AGENT_LOFT_COMPUTER_MACOS_HELPER_APP_PATH
   if (override && existsSync(override)) {
     return override
   }

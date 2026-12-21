@@ -11,7 +11,7 @@ export function describeRemoteServerSelection(
   const environment = flags.get('environment')
   if (typeof environment === 'string') {
     const selector: unknown = environment
-    // An explicit local route suppresses ambient ORCA_ENVIRONMENT and pairing codes.
+    // An explicit local route suppresses ambient AGENT_LOFT_ENVIRONMENT and pairing codes.
     const flag = `--environment ${quoteCliCommandArgument(environment)}`
     return isLocalEnvironmentSelector(selector) ? undefined : { label: flag, flag }
   }
@@ -19,10 +19,10 @@ export function describeRemoteServerSelection(
     // Never echo a pairing code into output an agent may log.
     return { label: '--pairing-code', flag: '--pairing-code <same code>' }
   }
-  // Checked before --host: the CLI rewrites an ORCA_ENVIRONMENT selection into --host runtime:<id>.
-  const ambientEnvironment = (env.AGENT_LOFT_ENVIRONMENT ?? env.ORCA_ENVIRONMENT)?.trim()
+  // Checked before --host: the CLI rewrites an AGENT_LOFT_ENVIRONMENT selection into --host runtime:<id>.
+  const ambientEnvironment = env.AGENT_LOFT_ENVIRONMENT?.trim()
   if (ambientEnvironment) {
-    return { label: `ORCA_ENVIRONMENT=${ambientEnvironment}` }
+    return { label: `AGENT_LOFT_ENVIRONMENT=${ambientEnvironment}` }
   }
   // An explicit runtime host suppresses ambient pairing codes; its id is also an --environment selector.
   const host = flags.get('host')
@@ -33,13 +33,11 @@ export function describeRemoteServerSelection(
       flag: `--environment ${quoteCliCommandArgument(environmentId)}`
     }
   }
-  // Same precedence as RuntimeClient: an empty ORCA_PAIRING_CODE still wins and means local.
-  const ambientPairing =
-    (env.AGENT_LOFT_PAIRING_CODE ?? env.ORCA_PAIRING_CODE) !== undefined
-      ? 'ORCA_PAIRING_CODE'
-      : 'ORCA_REMOTE_PAIRING'
-  const primary = ambientPairing.replace(/^ORCA_/, 'AGENT_LOFT_')
-  const selected = env[primary] === undefined ? ambientPairing : primary
+  // Same precedence as RuntimeClient: an empty AGENT_LOFT_PAIRING_CODE still wins and means local.
+  const selected =
+    env.AGENT_LOFT_PAIRING_CODE !== undefined
+      ? 'AGENT_LOFT_PAIRING_CODE'
+      : 'AGENT_LOFT_REMOTE_PAIRING'
   return env[selected]?.trim() ? { label: selected } : undefined
 }
 
@@ -47,7 +45,7 @@ export function describeRemoteServerSelection(
 export function followUpServerFlag(
   flags: ReadonlyMap<string, string | boolean>
 ): string | undefined {
-  // Why: without the local pin, an inherited ORCA_ENVIRONMENT or pairing code would send the follow-up to a paired server.
+  // Why: without the local pin, an inherited AGENT_LOFT_ENVIRONMENT or pairing code would send the follow-up to a paired server.
   return isLocalEnvironmentSelector(flags.get('environment'))
     ? `--environment ${LOCAL_ENVIRONMENT}`
     : describeRemoteServerSelection(flags)?.flag

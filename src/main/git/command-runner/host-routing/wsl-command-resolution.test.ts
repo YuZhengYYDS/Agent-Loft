@@ -36,7 +36,7 @@ afterEach(() => {
 
 function stubWin32Wsl(): void {
   Object.defineProperty(process, 'platform', { value: 'win32' })
-  vi.stubEnv('ORCA_INTERNAL_WSL_DISTRO_ALLOWLIST', 'ubuntu')
+  vi.stubEnv('AGENT_LOFT_INTERNAL_WSL_DISTRO_ALLOWLIST', 'ubuntu')
 }
 
 describe('WSL Git pathspec and lock env forwarding', () => {

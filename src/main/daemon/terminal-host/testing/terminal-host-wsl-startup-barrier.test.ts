@@ -134,15 +134,15 @@ describe('Windows startup-command barrier', () => {
 
 describe('WSL guest readiness request', () => {
   it('asks the guest for the marker only when a startup command waits on it', () => {
-    const withCommand: Record<string, string> = { WSLENV: 'ORCA_PANE_KEY/u' }
+    const withCommand: Record<string, string> = { WSLENV: 'AGENT_LOFT_PANE_KEY/u' }
     addWslShellReadyFeatureEnv(withCommand, true)
-    expect(withCommand.ORCA_SHELL_FEATURES).toBe('ready')
-    expect(withCommand.WSLENV.split(':')).toContain('ORCA_SHELL_FEATURES/u')
+    expect(withCommand.AGENT_LOFT_SHELL_FEATURES).toBe('ready')
+    expect(withCommand.WSLENV.split(':')).toContain('AGENT_LOFT_SHELL_FEATURES/u')
 
     // An inherited selection must not reach a plain guest shell.
-    const plain: Record<string, string> = { WSLENV: '', ORCA_SHELL_FEATURES: 'ready' }
+    const plain: Record<string, string> = { WSLENV: '', AGENT_LOFT_SHELL_FEATURES: 'ready' }
     addWslShellReadyFeatureEnv(plain, false)
-    expect(plain.ORCA_SHELL_FEATURES).toBeUndefined()
-    expect(plain.WSLENV).not.toContain('ORCA_SHELL_FEATURES')
+    expect(plain.AGENT_LOFT_SHELL_FEATURES).toBeUndefined()
+    expect(plain.WSLENV).not.toContain('AGENT_LOFT_SHELL_FEATURES')
   })
 })

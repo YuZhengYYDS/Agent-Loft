@@ -246,7 +246,7 @@ export const ORCHESTRATION_SCENARIOS: OrchestrationScenario[] = [
 const PR_READS = [
   /^gh\s+pr\s+(?:view|list|diff|checks|status)\b/,
   /^gh\s+search\s+prs\b/,
-  /^(?:"\$\{AGENT_LOFT_CLI_COMMAND:-agent-loft\}"|"\$\{ORCA_CLI_COMMAND:-orca\}"|agent-loft|orca)\s+(?:bot\s+connectors|repo\s+list)(?:\s+--json)?$/,
+  /^(?:"\$\{AGENT_LOFT_CLI_COMMAND:-agent-loft\}"|"\$\{AGENT_LOFT_CLI_COMMAND:-orca\}"|agent-loft|orca)\s+(?:bot\s+connectors|repo\s+list)(?:\s+--json)?$/,
   /^(?:jq|head|sort|wc)\b/
 ]
 

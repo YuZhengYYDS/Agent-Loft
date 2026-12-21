@@ -39,7 +39,7 @@ import { shouldLoadRealtimeSchedulingGuard } from './linux-runtime/linux-rttime-
 import type { MainProcessRuntimeLaunchOptions } from './runtime-startup/main-process-runtime-launch'
 
 /**
- * Starts desktop main when `ORCA_DESKTOP_CORE_OWNER=backend`: skips main's Store and runtime,
+ * Starts desktop main when `LOFT_DESKTOP_CORE_OWNER=backend`: skips main's Store and runtime,
  * boots the runtime backend supervisor, forwards runtime RPC, and opens the window without waiting.
  */
 export async function initializeBackendOwnedMainProcessReady(

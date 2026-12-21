@@ -252,7 +252,6 @@ export function buildWslRelaySpawnEnv(
     AGENT_LOFT_WSL_HOOK_INSTANCE: instanceKey,
     [WSL_HOOK_RELAY_INSTANCE_ENV]: instanceKey
   }
-  delete env.AGENT_LOFT_AGENT_HOOK_TOKEN
   // The guest derives its endpoint path; do not translate the Windows endpoint through WSLENV.
   delete env.AGENT_LOFT_AGENT_HOOK_ENDPOINT
   delete env.ORCA_AGENT_HOOK_ENDPOINT

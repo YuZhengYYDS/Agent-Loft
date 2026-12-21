@@ -196,11 +196,11 @@ export function prepareVault(app: App): void {
   master = readLocalKey(isolated)
   app.setPath('userData', isolated)
   app.setPath('sessionData', isolated)
-  if (process.env.AGENT_LOFT_USER_DATA_PATH ?? process.env.ORCA_USER_DATA_PATH) {
-    process.env.AGENT_LOFT_USER_DATA_PATH = process.env.ORCA_USER_DATA_PATH = isolated
+  if (process.env.AGENT_LOFT_USER_DATA_PATH) {
+    process.env.AGENT_LOFT_USER_DATA_PATH = isolated
   }
-  if (process.env.AGENT_LOFT_DEV_USER_DATA_PATH ?? process.env.ORCA_DEV_USER_DATA_PATH) {
-    process.env.AGENT_LOFT_DEV_USER_DATA_PATH = process.env.ORCA_DEV_USER_DATA_PATH = isolated
+  if (process.env.AGENT_LOFT_DEV_USER_DATA_PATH) {
+    process.env.AGENT_LOFT_DEV_USER_DATA_PATH = isolated
   }
   if (official) { enableRecovery(isolated) }
   const title = 'Agent Loft · 临时会话，原数据保留，本次改动不会合并。' + (official

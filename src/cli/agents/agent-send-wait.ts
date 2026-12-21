@@ -12,7 +12,7 @@ import {
   type AgentSendResult,
   type AgentWaitResult
 } from '../../shared/agent-conversations/agent-conversation-contracts'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../shared/agent-session/identity/loft-session-address-prefix'
+import { LOFT_SESSION_ADDRESS_PREFIX } from '../../shared/agent-session/identity/loft-session-address-prefix'
 
 /** `orca agent send` and `orca agent wait`: one message into a chat, then the end of its turn. */
 export const AGENT_SEND_WAIT_HANDLERS: Record<string, CommandHandler> = {
@@ -140,7 +140,7 @@ function formatAgentSend(
   const environment = environmentFlag(flags, client)
   const pairingNote = pairingCodeNote(flags)
   return [
-    `Accepted by ${ORCA_SESSION_ADDRESS_PREFIX}${receipt.loftSessionId} (${where}). That doesn't mean the agent has read it yet.`,
+    `Accepted by ${LOFT_SESSION_ADDRESS_PREFIX}${receipt.loftSessionId} (${where}). That doesn't mean the agent has read it yet.`,
     `request ID: ${receipt.requestId}`,
     `Wait for its turn: agent-loft agent wait ${receipt.requestId}${environment}${pairingNote}`
   ].join('\n')
@@ -170,7 +170,7 @@ function pairingCodeNote(flags: Map<string, string | boolean>): string {
 
 function formatAgentWait(result: AgentWaitResult, environment: string, pairingNote = ''): string {
   const read = result.loftSessionId
-    ? `\`agent-loft agent read ${ORCA_SESSION_ADDRESS_PREFIX}${result.loftSessionId}${environment}\`${pairingNote}`
+    ? `\`agent-loft agent read ${LOFT_SESSION_ADDRESS_PREFIX}${result.loftSessionId}${environment}\`${pairingNote}`
     : null
   switch (result.status) {
     case 'done':

@@ -273,12 +273,9 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
       ...(client.isRemote ? {} : callerChat())
     })
     const environment =
-      getOptionalStringFlag(flags, 'environment') ??
-      process.env.AGENT_LOFT_ENVIRONMENT ??
-      process.env.ORCA_ENVIRONMENT
+      getOptionalStringFlag(flags, 'environment') ?? process.env.AGENT_LOFT_ENVIRONMENT
     const preserveConnectionSettings = Boolean(
-      (client.isRemote && !environment) ||
-      (process.env.AGENT_LOFT_USER_DATA_PATH ?? process.env.ORCA_USER_DATA_PATH)
+      (client.isRemote && !environment) || process.env.AGENT_LOFT_USER_DATA_PATH
     )
     printResult(
       { ...result, result: { ...result.result, runId: result.result.run.id } },

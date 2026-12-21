@@ -31,7 +31,7 @@ export function devicePrincipalOf(device: DeviceEntry, presentedToken?: string):
 }
 
 // Dev-only rig switch: a paired desktop calls as a teammate with the workspace tier.
-const PAIRED_DEVICE_AS_TEAMMATE_TEST_SWITCH = 'ORCA_TEST_PAIRED_DEVICE_AS_TEAMMATE'
+const PAIRED_DEVICE_AS_TEAMMATE_TEST_SWITCH = 'AGENT_LOFT_TEST_PAIRED_DEVICE_AS_TEAMMATE'
 
 export function callerScopeOf(device: DeviceEntry, hasUpgradeOrigin = false): RpcCallerScope {
   if (device.scope === 'runtime' && unshippedTestSwitchOn(PAIRED_DEVICE_AS_TEAMMATE_TEST_SWITCH)) {

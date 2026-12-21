@@ -78,10 +78,7 @@ export function setRepoMaintenanceActivityProbe(
 }
 
 function isDisabled(): boolean {
-  return (
-    (process.env.AGENT_LOFT_DISABLE_REPO_REF_MAINTENANCE ??
-      process.env.ORCA_DISABLE_REPO_REF_MAINTENANCE) === '1'
-  )
+  return process.env.AGENT_LOFT_DISABLE_REPO_REF_MAINTENANCE === '1'
 }
 
 function localMaintenanceOptions(): RepoRefMaintenanceOptions {

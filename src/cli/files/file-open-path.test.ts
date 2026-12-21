@@ -59,7 +59,7 @@ it.each([
 it('maps a Linux path into a UNC worktree when the WSL caller stands on a drive path', async () => {
   const platform = Object.getOwnPropertyDescriptor(process, 'platform')!
   Object.defineProperty(process, 'platform', { value: 'win32' })
-  vi.stubEnv('ORCA_CLI_WSL_DISTRO', 'Ubuntu')
+  vi.stubEnv('AGENT_LOFT_CLI_WSL_DISTRO', 'Ubuntu')
   try {
     // The bridge collapses /mnt/c/Users/u to a drive cwd but still names the caller's distro.
     const ctx = createContext(false, 'C:\\Users\\u', '\\\\wsl.localhost\\Ubuntu\\home\\u\\proj')

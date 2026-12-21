@@ -20,7 +20,11 @@ import {
   removeEmptyJsonObjectProperty,
   removeJsonProperties
 } from '../agent-configs/json-property-removal'
-import { mcpHostServerNameOfEntry, type McpAgentFileEntry } from './mcp-agent-file-entry'
+import {
+  mcpEntryUserDataPath,
+  mcpHostServerNameOfEntry,
+  type McpAgentFileEntry
+} from './mcp-agent-file-entry'
 
 export type McpAgentFileFormat = 'toml' | 'json'
 
@@ -88,7 +92,7 @@ export function otherOrcasServerNames(
       return server &&
         isLoftOwnedAgentMcpServer(server) &&
         !('url' in server) &&
-        (server.env?.AGENT_LOFT_USER_DATA_PATH ?? server.env?.ORCA_USER_DATA_PATH) !== userDataPath
+        mcpEntryUserDataPath(server.env) !== userDataPath
         ? [name]
         : []
     })

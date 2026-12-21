@@ -16,6 +16,7 @@ import type {
   RunRow
 } from '../../../runtime/orchestration/db/orchestration-records'
 import type { LegacyRelayLivePane } from '../bridge/legacy-relay-bridge-leases'
+import { LEGACY_PANE_ENV_NAMES } from '../../../../shared/legacy/orca-persisted-names'
 
 const MAX_IDENTITY_LENGTH = 512
 
@@ -55,8 +56,8 @@ export function resolveLegacyRelayCliCaller(
   /** A retry of a mutation this caller already completed, which may outlive its Dispatch. */
   replay?: { fingerprint: string; requestId: string }
 ): LegacyRelayCliCaller {
-  const handle = bounded(env.AGENT_LOFT_TERMINAL_HANDLE ?? env.ORCA_TERMINAL_HANDLE)
-  const paneKey = bounded(env.AGENT_LOFT_PANE_KEY ?? env.ORCA_PANE_KEY)
+  const handle = bounded(paneEnv(env, 'AGENT_LOFT_TERMINAL_HANDLE'))
+  const paneKey = bounded(paneEnv(env, 'AGENT_LOFT_PANE_KEY'))
   const pane = handle && paneKey && parsePaneKey(paneKey) ? livePane(paneKey) : null
   if (!handle || !paneKey || !pane) {
     throw new Error(LEGACY_RELAY_CLI_UNVERIFIED)
@@ -279,4 +280,9 @@ export function assertLegacyRelayCliScope(
   if (to && !isAllowedRecipient(db, caller, to, livePane)) {
     throw outside(`recipient '${to}'`)
   }
+}
+
+// Until 1.9.0: remote panes started by 1.7.x carry only the old spelling.
+function paneEnv(env: NodeJS.ProcessEnv, name: string): string | undefined {
+  return env[name] ?? env[LEGACY_PANE_ENV_NAMES[name]]
 }

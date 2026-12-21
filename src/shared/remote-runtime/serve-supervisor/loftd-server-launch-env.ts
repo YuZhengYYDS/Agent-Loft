@@ -2,13 +2,13 @@ import { LOFTD_IDLE_TIMEOUT_ENV } from '../loftd-lifecycle/loftd-idle-exit-env'
 import { LOFTD_MANAGED_ACTIVATION_ROOT_ENV } from './loftd-managed-launch-env'
 
 /** WSL-host launch marker; SSH guests and WSLg retain their original PATH. */
-export const ORCAD_WSL_HOST_ENV = 'ORCA_WSL_ORCAD_HOST'
+export const ORCAD_WSL_HOST_ENV = 'AGENT_LOFT_WSL_LOFTD_HOST'
 
 /** Desktop-provided registry ID; guests cannot read it themselves. */
-export const LOFTD_WSL_DISTRO_GUID_ENV = 'ORCA_WSL_DISTRO_GUID'
+export const LOFTD_WSL_DISTRO_GUID_ENV = 'AGENT_LOFT_WSL_DISTRO_GUID'
 
 /** The AppImage file `orca serve` runs from: orcad's slot has no Electron, so its browser helper launches this. */
-export const LOFT_SERVE_APPIMAGE_ENV = 'ORCA_SERVE_APPIMAGE'
+export const LOFT_SERVE_APPIMAGE_ENV = 'AGENT_LOFT_SERVE_APPIMAGE'
 
 /**
  * What a client puts in a server's launch env. A user's own `orcad` started from one of the

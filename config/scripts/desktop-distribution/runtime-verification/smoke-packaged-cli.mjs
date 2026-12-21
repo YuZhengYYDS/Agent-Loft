@@ -57,7 +57,7 @@ try {
     LOCALAPPDATA: join(home, 'AppData', 'Local'),
     XDG_CONFIG_HOME: join(home, '.config'),
     AGENT_LOFT_USER_DATA_PATH: userData,
-    ORCA_BACKGROUND_LAUNCH: '1'
+    AGENT_LOFT_BACKGROUND_LAUNCH: '1'
   }
   const run = (args) =>
     execFileAsync(cliPath, args, {

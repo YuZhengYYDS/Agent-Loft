@@ -42,7 +42,7 @@ vi.mock('@agent-loft/process-host', () => ({
       const stderr = scripts.shift() ?? ''
       return {
         code: stderr ? 1 : null,
-        timedOut: !stderr || stderr === 'ORCA_SEND_STARTED',
+        timedOut: !stderr || stderr === 'AGENT_LOFT_SEND_STARTED',
         stdout: '',
         stderr
       }

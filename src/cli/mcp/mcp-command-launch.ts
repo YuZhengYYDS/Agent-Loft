@@ -13,7 +13,7 @@ import {
 } from '../../shared/shell/command-resolution/node-cli-command-resolution'
 import { LOFT_STRUCTURED_SESSION_ENV } from '../../shared/agent-launch/environment/structured-session-marker'
 import { overlayEnvironmentVariables } from '../../shared/shell/launch/environment-overlay'
-import { publishAgentLoftEnv } from '../../shared/loft-env'
+import { currentEnvKey, publishAgentLoftEnv } from '../../shared/loft-env'
 
 export type McpCommandLaunchInput = {
   command: string
@@ -91,7 +91,7 @@ export function prepareMcpCommandLaunch(
     platform?: NodeJS.Platform
     baseEnv?: NodeJS.ProcessEnv
     homeDir?: string
-    /** Keep the sealed session's `ORCA_USER_DATA_PATH` when running inside a structured session. */
+    /** Keep the sealed session's `AGENT_LOFT_USER_DATA_PATH` when running inside a structured session. */
     preserveUserDataPath?: boolean
   } = {}
 ): { program: string; args: string[]; env: NodeJS.ProcessEnv } {
@@ -104,7 +104,7 @@ export function prepareMcpCommandLaunch(
   const cleaned: NodeJS.ProcessEnv = {}
   for (const [key, value] of Object.entries(baseEnv)) {
     // Both spellings of a launcher variable stay out of the server's environment.
-    const loftKey = key.replace(/^ORCA_/i, 'AGENT_LOFT_')
+    const loftKey = currentEnvKey(key)
     const normalized = platform === 'win32' ? loftKey.toLowerCase() : loftKey
     const isUserDataPath =
       platform === 'win32'
@@ -120,11 +120,11 @@ export function prepareMcpCommandLaunch(
     }
   }
   const restored: Record<string, string> = {}
-  const nodeOptions = readEnvValue(baseEnv, 'ORCA_NODE_OPTIONS', platform)
+  const nodeOptions = readEnvValue(baseEnv, 'AGENT_LOFT_NODE_OPTIONS', platform)
   if (nodeOptions) {
     restored.NODE_OPTIONS = nodeOptions
   }
-  const nodeRepl = readEnvValue(baseEnv, 'ORCA_NODE_REPL_EXTERNAL_MODULE', platform)
+  const nodeRepl = readEnvValue(baseEnv, 'AGENT_LOFT_NODE_REPL_EXTERNAL_MODULE', platform)
   if (nodeRepl) {
     restored.NODE_REPL_EXTERNAL_MODULE = nodeRepl
   }

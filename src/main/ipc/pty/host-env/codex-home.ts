@@ -40,11 +40,7 @@ export function shouldStripInheritedLoftCodexHome(args: {
   )
 }
 
-export const CODEX_HOME_ENV_KEYS = [
-  'CODEX_HOME',
-  'AGENT_LOFT_CODEX_HOME',
-  'ORCA_CODEX_HOME'
-] as const
+export const CODEX_HOME_ENV_KEYS = ['CODEX_HOME', 'AGENT_LOFT_CODEX_HOME'] as const
 
 // Remove only overrides matching Orca's private marker, then drop the marker so wrappers cannot restore them; preserve user CODEX_HOME (#8606).
 export function stripInheritedLoftCodexHomeOverride(baseEnv: Record<string, string>): void {
@@ -55,13 +51,9 @@ export function stripInheritedLoftCodexHomeOverride(baseEnv: Record<string, stri
 
 // Local spawns share this environment; persistent daemons must compare their own inherited values.
 export function getLocalLoftCodexHomeEnvKeysToDelete(env: Record<string, string>): string[] {
-  const inheritedLoftOverride =
-    env.AGENT_LOFT_CODEX_HOME ??
-    env.ORCA_CODEX_HOME ??
-    process.env.AGENT_LOFT_CODEX_HOME ??
-    process.env.ORCA_CODEX_HOME
+  const inheritedLoftOverride = env.AGENT_LOFT_CODEX_HOME ?? process.env.AGENT_LOFT_CODEX_HOME
   const inheritedCodexHome = env.CODEX_HOME ?? process.env.CODEX_HOME
-  const keysToDelete = ['AGENT_LOFT_CODEX_HOME', 'ORCA_CODEX_HOME']
+  const keysToDelete = ['AGENT_LOFT_CODEX_HOME']
   if (inheritedLoftOverride && inheritedCodexHome === inheritedLoftOverride) {
     keysToDelete.push('CODEX_HOME')
   }

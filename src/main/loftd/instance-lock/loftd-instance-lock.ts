@@ -177,10 +177,7 @@ function acquireLockFile(
     startedAtMs: readStartedAt(process.pid),
     ...readIncarnation(process.pid),
     identity,
-    version: (
-      hooks.version ??
-      (() => process.env.AGENT_LOFT_VERSION ?? process.env.ORCA_VERSION ?? 'unknown')
-    )(),
+    version: (hooks.version ?? (() => process.env.AGENT_LOFT_VERSION ?? 'unknown'))(),
     acquiredAt: (hooks.now ?? (() => new Date()))().toISOString(),
     nonce: randomUUID(),
     role: hooks.role ?? LOFT_LOFTD_LIFECYCLE_NAMES.lockRole,
@@ -283,7 +280,7 @@ function acquireLockFile(
       'loftd_instance_lock_foreign_identity',
       `The orcad data root ${dataRoot} is locked by identity ${existing.identity} (pid ` +
         `${existing.pid}); this process runs as ${identity}. Two identities sharing one data ` +
-        'root corrupts it. Give each its own ORCA_USER_DATA.'
+        'root corrupts it. Give each its own AGENT_LOFT_USER_DATA.'
     )
   }
   const holder = loftdLockPeer(existing, lockPath)
@@ -316,7 +313,7 @@ function acquireLockFile(
       'loftd_instance_lock_held',
       `${describeLockHolder(existing)} (pid ${existing.pid}, started ` +
         `${existing.acquiredAt || 'unknown'}) already owns the data root ${dataRoot}. Stop it ` +
-        'before starting another, or use a different ORCA_USER_DATA.'
+        'before starting another, or use a different AGENT_LOFT_USER_DATA.'
     )
   }
   reclaimAndPublish(lockPath, dataRoot, existingContents, publish, recoveryOwner)

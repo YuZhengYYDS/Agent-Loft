@@ -10,29 +10,29 @@ afterEach(() => {
 
 describe('resolvePackagedWindowsCompatibilityCommand', () => {
   it('accepts the packaged launcher path a shared tool process publishes', () => {
-    vi.stubEnv('ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER', '1')
+    vi.stubEnv('AGENT_LOFT_WINDOWS_PACKAGED_CLI_LAUNCHER', '1')
     vi.stubEnv(
-      'ORCA_CLI_COMMAND',
+      'AGENT_LOFT_CLI_COMMAND',
       'C:\\Users\\alice\\AppData\\Local\\Programs\\orca\\resources\\bin\\orca.exe'
     )
     expect(resolvePackagedWindowsCompatibilityCommand()).toBe('orca')
   })
 
   it('accepts a POSIX orca-ide path', () => {
-    vi.stubEnv('ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER', '1')
-    vi.stubEnv('ORCA_CLI_COMMAND', '/opt/stably-orca/orca-ide')
+    vi.stubEnv('AGENT_LOFT_WINDOWS_PACKAGED_CLI_LAUNCHER', '1')
+    vi.stubEnv('AGENT_LOFT_CLI_COMMAND', '/opt/stably-orca/orca-ide')
     expect(resolvePackagedWindowsCompatibilityCommand()).toBe('orca-ide')
   })
 
   it('accepts mixed-case Windows executable basenames', () => {
-    vi.stubEnv('ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER', '1')
-    vi.stubEnv('ORCA_CLI_COMMAND', 'C:\\Program Files\\Orca\\resources\\bin\\Orca.exe')
+    vi.stubEnv('AGENT_LOFT_WINDOWS_PACKAGED_CLI_LAUNCHER', '1')
+    vi.stubEnv('AGENT_LOFT_CLI_COMMAND', 'C:\\Program Files\\Orca\\resources\\bin\\Orca.exe')
     expect(resolvePackagedWindowsCompatibilityCommand()).toBe('orca')
   })
 
   it('still refuses anything that is not the Orca launcher', () => {
-    vi.stubEnv('ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER', '1')
-    vi.stubEnv('ORCA_CLI_COMMAND', 'C:\\Tools\\orca-dev.exe')
+    vi.stubEnv('AGENT_LOFT_WINDOWS_PACKAGED_CLI_LAUNCHER', '1')
+    vi.stubEnv('AGENT_LOFT_CLI_COMMAND', 'C:\\Tools\\orca-dev.exe')
     expect(() => resolvePackagedWindowsCompatibilityCommand()).toThrow(
       'did not provide a valid resume command'
     )
@@ -41,7 +41,7 @@ describe('resolvePackagedWindowsCompatibilityCommand', () => {
 
 describe('resolveCompatibilityCliCommand', () => {
   it('names a dev launcher path as orca-dev', () => {
-    vi.stubEnv('ORCA_CLI_COMMAND', '/home/alice/orca/out/orca-dev')
+    vi.stubEnv('AGENT_LOFT_CLI_COMMAND', '/home/alice/orca/out/orca-dev')
     expect(resolveCompatibilityCliCommand()).toBe('orca-dev')
   })
 })

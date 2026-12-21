@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-// With ORCA_DESKTOP_CORE_OWNER=backend main skips its foundation; the backend core runs its WSL steps.
+// With LOFT_DESKTOP_CORE_OWNER=backend main skips its foundation; the backend core runs its WSL steps.
 const { steps, gate } = vi.hoisted(() => {
   const steps: string[] = []
   return { steps, gate: { open: true, serving: true } }

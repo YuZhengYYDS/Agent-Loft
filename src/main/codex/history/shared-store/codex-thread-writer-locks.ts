@@ -63,10 +63,8 @@ export async function startCodexThreadLockProbe(
   const env = {
     ...process.env,
     AGENT_LOFT_CODEX_THREAD_IDS: threadIds.join(',').toLowerCase(),
-    ORCA_CODEX_THREAD_IDS: threadIds.join(',').toLowerCase(),
     AGENT_LOFT_CODEX_SWEEP_IDS: sweepViaStdin ? '' : sweepIds.join(',').toLowerCase(),
-    ORCA_CODEX_SWEEP_IDS: sweepViaStdin ? '' : sweepIds.join(',').toLowerCase(),
-    ...(sweepViaStdin ? { AGENT_LOFT_CODEX_SWEEP_STDIN: '1', ORCA_CODEX_SWEEP_STDIN: '1' } : {})
+    ...(sweepViaStdin ? { AGENT_LOFT_CODEX_SWEEP_STDIN: '1' } : {})
   }
   const run = (spec: ProbeSpec): Promise<LockHold | null> =>
     runProbe(spec, hold, onSpawn, options.signal)
@@ -77,9 +75,7 @@ export async function startCodexThreadLockProbe(
       env: {
         ...env,
         AGENT_LOFT_CODEX_THREAD_LOCKS: dirs.join('|'),
-        ORCA_CODEX_THREAD_LOCKS: dirs.join('|'),
-        AGENT_LOFT_CODEX_HOLD: options.windowsWriterProbe ?? (hold ? '1' : '0'),
-        ORCA_CODEX_HOLD: options.windowsWriterProbe ?? (hold ? '1' : '0')
+        AGENT_LOFT_CODEX_HOLD: options.windowsWriterProbe ?? (hold ? '1' : '0')
       },
       stdin
     })

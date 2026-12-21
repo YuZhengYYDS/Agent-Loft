@@ -143,10 +143,7 @@ export function loadWindowsNativeRegistry(): WindowsNativeRegistryModule {
   // Orcad's Node bundles define this, and a compiled Bun exe is only ever a standalone orcad. A slot
   // always ships the binding, and a bare package lookup from it would walk up to a C:\node_modules
   // another local user can create.
-  if (
-    (process.env.AGENT_LOFT_LOFTD_SLOT_BUNDLE ?? process.env.ORCA_ORCAD_SLOT_BUNDLE) === '1' ||
-    isBunCompiledExecutable()
-  ) {
+  if (process.env.AGENT_LOFT_LOFTD_SLOT_BUNDLE === '1' || isBunCompiledExecutable()) {
     throw new Error(`This orcad slot is missing ${ORCAD_WINDOWS_REGISTRY_FILENAME}; reinstall it`)
   }
   // Non-Windows installs omit this optional dependency; resolve it only when called.

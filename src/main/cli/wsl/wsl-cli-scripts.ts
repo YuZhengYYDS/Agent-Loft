@@ -2,18 +2,20 @@ import { posix } from 'node:path'
 import { quotePosixShellDoubleQuotedApostrophe } from '../../../shared/shell/launch/shell-argument-quoting'
 import { quotePowerShellLiteral } from '../../../shared/shell/launch/powershell-native-argument'
 import {
+  LEGACY_WINDOWS_HELPER_ENV_NAMES,
   LEGACY_WSL_BRIDGE_SCRIPT_FILE,
   LEGACY_WSL_CLI_LOCK_FILE,
-  LEGACY_WSL_DATA_DIR
+  LEGACY_WSL_DATA_DIR,
+  LEGACY_WSL_LAUNCHER_TARGET_VAR
 } from '../../../shared/legacy/orca-persisted-names'
 
 const MANAGED_MARKER = '# Orca managed WSL CLI launcher'
 const BRIDGE_MANAGED_MARKER = '# Orca managed WSL CLI PowerShell bridge'
 
 const FIND_INTEROP_POWERSHELL = `if command -v powershell.exe >/dev/null 2>&1; then
-  ORCA_POWERSHELL=powershell.exe
+  AGENT_LOFT_POWERSHELL=powershell.exe
 elif [ -x /mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe ]; then
-  ORCA_POWERSHELL=/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe
+  AGENT_LOFT_POWERSHELL=/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe
 else
   echo "Orca WSL CLI requires Windows interop and could not find powershell.exe." >&2
   exit 1
@@ -25,18 +27,18 @@ export function wslInteropRecoveryScript(procRoot = '/proc', runRoot = '/run/WSL
 # interop can't reach Windows without it; use the socket of this process's own WSL session, the
 # first ancestor that has one (another session's would carry its identity and end with it).
 if [ -z "\${WSL_INTEROP:-}" ]; then
-  ORCA_INTEROP_PID=$$
-  while [ -n "$ORCA_INTEROP_PID" ] && [ "$ORCA_INTEROP_PID" -gt 1 ] 2>/dev/null; do
-    if [ -S "${runRoot}/\${ORCA_INTEROP_PID}_interop" ]; then
-      export WSL_INTEROP="${runRoot}/\${ORCA_INTEROP_PID}_interop"
+  AGENT_LOFT_INTEROP_PID=$$
+  while [ -n "$AGENT_LOFT_INTEROP_PID" ] && [ "$AGENT_LOFT_INTEROP_PID" -gt 1 ] 2>/dev/null; do
+    if [ -S "${runRoot}/\${AGENT_LOFT_INTEROP_PID}_interop" ]; then
+      export WSL_INTEROP="${runRoot}/\${AGENT_LOFT_INTEROP_PID}_interop"
       break
     fi
     # Builtins: minimal distros ship no awk (#65477).
-    ORCA_INTEROP_PARENT=
-    { while read -r ORCA_STATUS_KEY ORCA_STATUS_VALUE; do
-      if [ "$ORCA_STATUS_KEY" = PPid: ]; then ORCA_INTEROP_PARENT=$ORCA_STATUS_VALUE; break; fi
-    done < "${procRoot}/$ORCA_INTEROP_PID/status"; } 2>/dev/null || true
-    ORCA_INTEROP_PID=$ORCA_INTEROP_PARENT
+    AGENT_LOFT_INTEROP_PARENT=
+    { while read -r AGENT_LOFT_STATUS_KEY AGENT_LOFT_STATUS_VALUE; do
+      if [ "$AGENT_LOFT_STATUS_KEY" = PPid: ]; then AGENT_LOFT_INTEROP_PARENT=$AGENT_LOFT_STATUS_VALUE; break; fi
+    done < "${procRoot}/$AGENT_LOFT_INTEROP_PID/status"; } 2>/dev/null || true
+    AGENT_LOFT_INTEROP_PID=$AGENT_LOFT_INTEROP_PARENT
   done
 fi`
 }
@@ -64,9 +66,9 @@ export function buildColocatedWslLauncher(
   return buildLauncher(
     windowsLauncherPath,
     `"$(dirname -- "$0")/${LEGACY_WSL_BRIDGE_SCRIPT_FILE}"`,
-    `ORCA_POWERSHELL=$(wslpath -u ${quotePosixShellDoubleQuotedApostrophe(windowsPowerShellPath)})
-if [ ! -x "$ORCA_POWERSHELL" ]; then
-  echo "Orca WSL CLI requires Windows interop and access to $ORCA_POWERSHELL." >&2
+    `AGENT_LOFT_POWERSHELL=$(wslpath -u ${quotePosixShellDoubleQuotedApostrophe(windowsPowerShellPath)})
+if [ ! -x "$AGENT_LOFT_POWERSHELL" ]; then
+  echo "Orca WSL CLI requires Windows interop and access to $AGENT_LOFT_POWERSHELL." >&2
   exit 1
 fi`
   )
@@ -81,23 +83,23 @@ function buildLauncher(
   return `#!/usr/bin/env bash
 set -euo pipefail
 ${MANAGED_MARKER}
-# ORCA_WIN_LAUNCHER_B64=${encodedTarget}
-ORCA_WIN_LAUNCHER=${quotePosixShellDoubleQuotedApostrophe(windowsLauncherPath)}
-ORCA_BRIDGE_PS1=${bridgePathExpression}
+# AGENT_LOFT_WIN_LAUNCHER_B64=${encodedTarget}
+AGENT_LOFT_WIN_LAUNCHER=${quotePosixShellDoubleQuotedApostrophe(windowsLauncherPath)}
+AGENT_LOFT_BRIDGE_PS1=${bridgePathExpression}
 ${WSL_INTEROP_RECOVERY}
 ${resolvePowerShell}
 # Why: a shell can outlive a deleted worktree; keep explicit CLI selectors and
 # help usable, and repair cwd before any WSL interop tool tries to resolve it.
-ORCA_WSL_CWD=$(pwd -P 2>/dev/null) || {
-  ORCA_WSL_CWD=/
+AGENT_LOFT_WSL_CWD=$(pwd -P 2>/dev/null) || {
+  AGENT_LOFT_WSL_CWD=/
   cd /
 }
-ORCA_BRIDGE_PS1_WIN=$(wslpath -w "$ORCA_BRIDGE_PS1")
-ORCA_WSL_CWD_WIN=$(wslpath -w "$ORCA_WSL_CWD")
+AGENT_LOFT_BRIDGE_PS1_WIN=$(wslpath -w "$AGENT_LOFT_BRIDGE_PS1")
+AGENT_LOFT_WSL_CWD_WIN=$(wslpath -w "$AGENT_LOFT_WSL_CWD")
 if [ -n "\${WSL_DISTRO_NAME:-}" ]; then
   set -- -WslDistro "$WSL_DISTRO_NAME" "$@"
 fi
-exec "$ORCA_POWERSHELL" -NoProfile -ExecutionPolicy Bypass -File "$ORCA_BRIDGE_PS1_WIN" "$ORCA_WIN_LAUNCHER" -WslCwd "$ORCA_WSL_CWD_WIN" "$@"
+exec "$AGENT_LOFT_POWERSHELL" -NoProfile -ExecutionPolicy Bypass -File "$AGENT_LOFT_BRIDGE_PS1_WIN" "$AGENT_LOFT_WIN_LAUNCHER" -WslCwd "$AGENT_LOFT_WSL_CWD_WIN" "$@"
 `
 }
 
@@ -108,10 +110,10 @@ export function buildWslBridgeScript(app?: {
 }): string {
   const setAppEnv = app
     ? [
-        `$env:ORCA_USER_DATA_PATH = ${quotePowerShellLiteral(app.userDataPath)}`,
         `$env:AGENT_LOFT_USER_DATA_PATH = ${quotePowerShellLiteral(app.userDataPath)}`,
+        // Until the Windows CLI launcher is rebuilt it reads only the old spelling.
+        `$env:${LEGACY_WINDOWS_HELPER_ENV_NAMES.AGENT_LOFT_USER_DATA_PATH} = ${quotePowerShellLiteral(app.userDataPath)}`,
         // Why: WSLENV /p maps this guest-only dir back; an app the CLI starts must not inherit it.
-        'Remove-Item Env:ORCA_WSL_CLI_DIR -ErrorAction SilentlyContinue',
         'Remove-Item Env:AGENT_LOFT_WSL_CLI_DIR -ErrorAction SilentlyContinue',
         ...(app.cliEntryPath ? buildDevCliEnv(app.cliEntryPath) : [])
       ]
@@ -176,18 +178,14 @@ try {
     $ForwardArgs = @($args[$ForwardArgStart..($args.Count - 1)])
   }
   if ([string]::IsNullOrEmpty($WslCwd)) {
-    Remove-Item Env:ORCA_CLI_CWD -ErrorAction SilentlyContinue
     Remove-Item Env:AGENT_LOFT_CLI_CWD -ErrorAction SilentlyContinue
   } else {
-    $env:ORCA_CLI_CWD = $WslCwd
     $env:AGENT_LOFT_CLI_CWD = $WslCwd
   }
   # Do not let an inherited Windows environment choose the caller's account location.
   if ([string]::IsNullOrEmpty($WslDistro)) {
-    Remove-Item Env:ORCA_CLI_WSL_DISTRO -ErrorAction SilentlyContinue
     Remove-Item Env:AGENT_LOFT_CLI_WSL_DISTRO -ErrorAction SilentlyContinue
   } else {
-    $env:ORCA_CLI_WSL_DISTRO = $WslDistro
     $env:AGENT_LOFT_CLI_WSL_DISTRO = $WslDistro
   }
   $LauncherDirectory = Split-Path -Parent $OrcaLauncher
@@ -225,10 +223,8 @@ exit $exitCode
 function buildDevCliEnv(cliEntryPath: string): string[] {
   return [
     "$env:ELECTRON_RUN_AS_NODE = '1'",
-    "if (-not $env:ORCA_APP_EXECUTABLE) { $env:ORCA_APP_EXECUTABLE = $OrcaLauncher; $env:ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT = '1' }",
-    '$env:ORCA_NODE_OPTIONS = $env:NODE_OPTIONS',
+    "if (-not $env:AGENT_LOFT_APP_EXECUTABLE) { $env:AGENT_LOFT_APP_EXECUTABLE = $OrcaLauncher; $env:AGENT_LOFT_APP_EXECUTABLE_NEEDS_APP_ROOT = '1' }",
     '$env:AGENT_LOFT_NODE_OPTIONS = $env:NODE_OPTIONS',
-    '$env:ORCA_NODE_REPL_EXTERNAL_MODULE = $env:NODE_REPL_EXTERNAL_MODULE',
     '$env:AGENT_LOFT_NODE_REPL_EXTERNAL_MODULE = $env:NODE_REPL_EXTERNAL_MODULE',
     'Remove-Item Env:NODE_OPTIONS, Env:NODE_REPL_EXTERNAL_MODULE -ErrorAction SilentlyContinue',
     `$ForwardArgs = @(${quotePowerShellLiteral(cliEntryPath)}) + $ForwardArgs`
@@ -291,7 +287,17 @@ export function buildSafeRemoveCommand(commandPath: string, legacyCommandPath?: 
 }
 
 export function parseManagedLauncherTarget(content: string): string | null {
-  const encoded = content.match(/^# ORCA_WIN_LAUNCHER_B64=([A-Za-z0-9+/=]+)$/m)?.[1]
+  for (const name of ['AGENT_LOFT_WIN_LAUNCHER', LEGACY_WSL_LAUNCHER_TARGET_VAR]) {
+    const target = parseLauncherTarget(content, name)
+    if (target !== undefined) {
+      return target
+    }
+  }
+  return null
+}
+
+function parseLauncherTarget(content: string, name: string): string | null | undefined {
+  const encoded = content.match(new RegExp(`^# ${name}_B64=([A-Za-z0-9+/=]+)$`, 'm'))?.[1]
   if (encoded) {
     try {
       return Buffer.from(encoded, 'base64').toString('utf8')
@@ -300,8 +306,8 @@ export function parseManagedLauncherTarget(content: string): string | null {
     }
   }
 
-  const legacyTarget = content.match(/^ORCA_WIN_LAUNCHER='((?:[^']|'"'"')*)'$/m)?.[1]
-  return legacyTarget ? legacyTarget.replaceAll(`'"'"'`, "'") : null
+  const quoted = content.match(new RegExp(`^${name}='((?:[^']|'"'"')*)'$`, 'm'))?.[1]
+  return quoted ? quoted.replaceAll(`'"'"'`, "'") : undefined
 }
 
 export function getPosixDirname(path: string): string {

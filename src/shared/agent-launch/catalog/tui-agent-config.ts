@@ -140,7 +140,7 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
     detectCmd: 'pi',
     promptInjectionMode: 'argv',
     // Pi has no prefill flag; the managed extension seeds env to avoid its long startup paste race.
-    draftPromptEnvVar: 'ORCA_PI_PREFILL',
+    draftPromptEnvVar: 'AGENT_LOFT_PI_PREFILL',
     // Why: until startup finishes, Pi puts a submitted prompt back in its editor, so an early Enter left the dispatch unsent (#54065).
     submitRetryBudgetMs: 20_000,
     // Why: Pi decodes CSI-u; Esc+CR submits after tool subprocesses reset live KKP state (#9703).
@@ -150,7 +150,7 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
     detectCmd: 'omp',
     promptInjectionMode: 'argv',
     argvPromptSeparator: '--',
-    draftPromptEnvVar: 'ORCA_OMP_PREFILL',
+    draftPromptEnvVar: 'AGENT_LOFT_OMP_PREFILL',
     // Why: while OMP starts it takes a pasted prompt but not the Enter written with it, so the prompt stays in its editor.
     submitRetryBudgetMs: 20_000,
     // OMP embeds Pi’s CSI-u reader; preserve newline encoding after live Kitty state resets.

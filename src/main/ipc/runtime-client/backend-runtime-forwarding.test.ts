@@ -432,9 +432,9 @@ describe('createBackendRuntimeForwarder', () => {
 })
 
 describe('desktop Store guard when backend owns core', () => {
-  it('throws loudly if desktop main attempts to open the profile Store when ORCA_DESKTOP_CORE_OWNER=backend', async () => {
-    const previous = process.env.ORCA_DESKTOP_CORE_OWNER
-    process.env.ORCA_DESKTOP_CORE_OWNER = 'backend'
+  it('throws loudly if desktop main attempts to open the profile Store when LOFT_DESKTOP_CORE_OWNER=backend', async () => {
+    const previous = process.env.LOFT_DESKTOP_CORE_OWNER
+    process.env.LOFT_DESKTOP_CORE_OWNER = 'backend'
     try {
       vi.resetModules()
       const { createProfileStateStoreForStartup } =
@@ -448,12 +448,12 @@ describe('desktop Store guard when backend owns core', () => {
           runtime: 'desktop',
           storageAuthority: 'desktop'
         })
-      ).rejects.toThrow('ORCA_DESKTOP_CORE_OWNER=backend')
+      ).rejects.toThrow('LOFT_DESKTOP_CORE_OWNER=backend')
     } finally {
       if (previous === undefined) {
-        delete process.env.ORCA_DESKTOP_CORE_OWNER
+        delete process.env.LOFT_DESKTOP_CORE_OWNER
       } else {
-        process.env.ORCA_DESKTOP_CORE_OWNER = previous
+        process.env.LOFT_DESKTOP_CORE_OWNER = previous
       }
       vi.resetModules()
     }

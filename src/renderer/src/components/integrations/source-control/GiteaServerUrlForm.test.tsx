@@ -199,9 +199,9 @@ describe('GiteaServerUrlForm (STA-21664, STA-21666)', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
-  it('shows an override indicator when ORCA_GITEA_API_BASE_URL takes precedence', () => {
+  it('shows an override indicator when AGENT_LOFT_GITEA_API_BASE_URL takes precedence', () => {
     render(<GiteaServerUrlForm target={{ kind: 'local' }} envOverrideActive onSaved={vi.fn()} />)
-    expect(screen.getByText('ORCA_GITEA_API_BASE_URL')).toBeTruthy()
+    expect(screen.getByText('AGENT_LOFT_GITEA_API_BASE_URL')).toBeTruthy()
     expect(screen.getByText(/overrides the URL saved in Settings/i)).toBeTruthy()
   })
 

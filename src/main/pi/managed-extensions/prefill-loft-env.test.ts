@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
 import { buildAgentDraftLaunchPlan } from '../../../shared/agent-launch/startup/tui-agent-startup'
 import { withAgentLoftEnv } from '../../../shared/loft-env'
+import { LEGACY_ENV_PREFIX } from '../../../shared/legacy/orca-persisted-names'
 import { getPiPrefillExtensionSource } from './prefill-extension-source'
 
 const DRAFT = 'secret draft text'
@@ -29,7 +30,7 @@ it.each([
     })
     const env = withAgentLoftEnv({ ...plan!.env, AGENT_LOFT_PANE_KEY: 'pane' }, 'darwin')
     expect(env[`AGENT_LOFT_${suffix}`]).toBe(DRAFT)
-    expect(env).not.toHaveProperty(`ORCA_${suffix}`)
+    expect(env).not.toHaveProperty(`${LEGACY_ENV_PREFIX}${suffix}`)
 
     const saved = { ...process.env }
     Object.assign(process.env, env)
@@ -42,7 +43,7 @@ it.each([
       await handler!({ reason: 'startup' }, { hasUI: true, ui: { setEditorText } })
       expect(setEditorText).toHaveBeenCalledWith(DRAFT)
       expect(process.env).not.toHaveProperty(`AGENT_LOFT_${suffix}`)
-      expect(process.env).not.toHaveProperty(`ORCA_${suffix}`)
+      expect(process.env).not.toHaveProperty(`${LEGACY_ENV_PREFIX}${suffix}`)
     } finally {
       for (const key of Object.keys(process.env)) {
         if (!(key in saved)) {

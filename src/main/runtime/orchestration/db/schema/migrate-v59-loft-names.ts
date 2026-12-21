@@ -5,7 +5,7 @@ import {
   LEGACY_SESSION_ADDRESS,
   LEGACY_SESSION_ID_COLUMNS
 } from '../../../../../shared/legacy/orca-persisted-names'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/loft-session-address-prefix'
+import { LOFT_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/loft-session-address-prefix'
 import {
   LOFT_MAIL_SENDER_RENAMES,
   LOFT_MAIL_TAKER
@@ -103,7 +103,7 @@ function rewriteAddresses(db: Database.Database, tableColumns: Map<string, strin
       db.prepare(
         `UPDATE ${or}${t} SET ${c} = ? || substr(${c}, ${legacyLength + 1})
          WHERE substr(${c}, 1, ${legacyLength}) = ?`
-      ).run(ORCA_SESSION_ADDRESS_PREFIX, LEGACY_SESSION_ADDRESS)
+      ).run(LOFT_SESSION_ADDRESS_PREFIX, LEGACY_SESSION_ADDRESS)
       for (const [legacy, current] of LOFT_MAIL_SENDER_RENAMES) {
         db.prepare(`UPDATE ${or}${t} SET ${c} = ? WHERE ${c} = ?`).run(current, legacy)
       }

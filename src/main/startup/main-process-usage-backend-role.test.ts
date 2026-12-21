@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest'
 
 // Main starts the usage backend only when it owns the core itself (serve mode included); with
-// ORCA_DESKTOP_CORE_OWNER=backend set, a role-less child would boot a second runtime core.
+// LOFT_DESKTOP_CORE_OWNER=backend set, a role-less child would boot a second runtime core.
 const { roles } = vi.hoisted(() => {
   const roles: (string | undefined)[] = []
   return { roles }

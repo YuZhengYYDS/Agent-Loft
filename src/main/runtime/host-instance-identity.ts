@@ -1,4 +1,4 @@
-// Copies of one machine image share the pairing identity files; ORCA_INSTANCE_ID tells the copies apart.
+// Copies of one machine image share the pairing identity files; AGENT_LOFT_INSTANCE_ID tells the copies apart.
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync } from 'node:fs'
 import { basename, join } from 'node:path'
@@ -19,7 +19,7 @@ import { LEGACY_HOST_INSTANCE_DOMAIN } from '../../shared/legacy/orca-persisted-
 import { PROFILE_FILE_NAMES } from '../../shared/loft-persisted-names'
 
 export const HOST_INSTANCE_FILENAME = PROFILE_FILE_NAMES.hostInstance
-export const LOFT_INSTANCE_ID_ENV = 'ORCA_INSTANCE_ID'
+export const LOFT_INSTANCE_ID_ENV = 'AGENT_LOFT_INSTANCE_ID'
 const MAX_HOST_INSTANCE_FILE_BYTES = 4 * 1024
 const IDENTITY_FILENAMES = [
   E2EE_KEYPAIR_FILENAME,
@@ -69,7 +69,7 @@ export class HostIdentityRotationNotStartedError extends Error {
 const HOST_INSTANCE_DOMAIN = 'agent-loft-host-instance\0'
 
 function instanceIdUnder(domain: string, env: NodeJS.ProcessEnv): string | null {
-  const raw = (env.AGENT_LOFT_INSTANCE_ID ?? env[LOFT_INSTANCE_ID_ENV])?.trim()
+  const raw = env[LOFT_INSTANCE_ID_ENV]?.trim()
   return raw ? createHash('sha256').update(`${domain}${raw}`).digest('hex') : null
 }
 
@@ -275,7 +275,7 @@ export function rotateHostIdentity(
 }
 
 /**
- * Rotates only when ORCA_INSTANCE_ID is set and differs from the id recorded with this identity.
+ * Rotates only when AGENT_LOFT_INSTANCE_ID is set and differs from the id recorded with this identity.
  * Unset never rotates; the first id seen is recorded so adopting the variable keeps pairings.
  * Throws only when a started rotation cannot be finished, so old and new files may be mixed.
  */

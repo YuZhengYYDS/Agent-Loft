@@ -113,10 +113,7 @@ async function sweepOrphanedAgentBrowserSessionsIfPresent(
   userDataPath: string,
   ensureBridge: () => Promise<AgentBrowserBridge | null>
 ): Promise<void> {
-  if (
-    (process.env.AGENT_LOFT_DISABLE_AGENT_BROWSER_SWEEP ??
-      process.env.ORCA_DISABLE_AGENT_BROWSER_SWEEP) === '1'
-  ) {
+  if (process.env.AGENT_LOFT_DISABLE_AGENT_BROWSER_SWEEP === '1') {
     return
   }
   const socketDir = getOwnedAgentBrowserSocketDirectory({

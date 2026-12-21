@@ -1,4 +1,4 @@
-import { removalKeys, singleCredentials } from '../../loft-env'
+import { withLegacyEnvSpelling } from '../../loft-env'
 import { CLAUDE_ENTRYPOINT_ENV } from './claude-chat-entrypoint'
 import { stripAutoAppliedWindowsCompatLayers } from './windows-compat-layer-env'
 
@@ -31,13 +31,13 @@ export const PARENT_AGENT_SESSION_STAMP_ENV_KEYS = [
 ] as const
 
 // Host-owned integration tokens read by Orca itself; child agents, chats, and terminals should not inherit them.
-export const LOFT_HOST_CREDENTIAL_ENV_KEYS = removalKeys([
-  'ORCA_AZURE_DEVOPS_TOKEN',
-  'ORCA_AZURE_DEVOPS_PAT',
-  'ORCA_AZURE_DEVOPS_ACCESS_TOKEN',
-  'ORCA_GITEA_TOKEN',
-  'ORCA_BITBUCKET_ACCESS_TOKEN',
-  'ORCA_BITBUCKET_API_TOKEN'
+export const LOFT_HOST_CREDENTIAL_ENV_KEYS = withLegacyEnvSpelling([
+  'AGENT_LOFT_AZURE_DEVOPS_TOKEN',
+  'AGENT_LOFT_AZURE_DEVOPS_PAT',
+  'AGENT_LOFT_AZURE_DEVOPS_ACCESS_TOKEN',
+  'AGENT_LOFT_GITEA_TOKEN',
+  'AGENT_LOFT_BITBUCKET_ACCESS_TOKEN',
+  'AGENT_LOFT_BITBUCKET_API_TOKEN'
 ])
 
 const stampKeys = new Set<string>([
@@ -81,7 +81,6 @@ export function stripInheritedAgentSessionEnv(
       delete env[canonical]
     }
   }
-  singleCredentials(env)
   stripAutoAppliedWindowsCompatLayers(env, platform)
 }
 

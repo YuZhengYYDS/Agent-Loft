@@ -44,9 +44,9 @@ function chatClient(): RuntimeClient {
 
 beforeEach(() => {
   vi.stubEnv(RUNTIME_SOURCE_ID_ENV, '')
-  vi.stubEnv('ORCA_WORKTREE_ID', '')
-  vi.stubEnv('ORCA_WORKSPACE_ID', '')
-  vi.stubEnv('ORCA_AGENT_SESSION_ID', SESSION_ID)
+  vi.stubEnv('AGENT_LOFT_WORKTREE_ID', '')
+  vi.stubEnv('AGENT_LOFT_WORKSPACE_ID', '')
+  vi.stubEnv('AGENT_LOFT_AGENT_SESSION_ID', SESSION_ID)
 })
 afterEach(() => vi.unstubAllEnvs())
 afterAll(() => rmSync(shared, { recursive: true, force: true }))

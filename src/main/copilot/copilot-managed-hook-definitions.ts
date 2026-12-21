@@ -26,7 +26,7 @@ export const COPILOT_EVENTS = [
 export function getPosixManagedCommand(scriptPath: string, eventName: string): string {
   return wrapPosixHookCommand(
     scriptPath,
-    { AGENT_LOFT_COPILOT_HOOK_EVENT: eventName, ORCA_COPILOT_HOOK_EVENT: eventName },
+    { AGENT_LOFT_COPILOT_HOOK_EVENT: eventName },
     { fallbackStdout: '{}' }
   )
 }
@@ -41,8 +41,7 @@ export function getManagedCommand(scriptPath: string, eventName: string): string
   return direct
     ? `${getWindowsSystem32Path('cmd.exe')} /d /c ${direct} ${eventName}`
     : wrapWindowsHookCommand(scriptPath, {
-        AGENT_LOFT_COPILOT_HOOK_EVENT: eventName,
-        ORCA_COPILOT_HOOK_EVENT: eventName
+        AGENT_LOFT_COPILOT_HOOK_EVENT: eventName
       })
 }
 

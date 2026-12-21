@@ -10,8 +10,8 @@ const psDataRootNames = DATA_ROOT_NAMES.map((name) => `'${name}'`).join(',')
 // Compare exact paths apart from slash direction and Windows case. Do not resolve "..".
 export const managedWindowsCliSetup = [
   "$ErrorActionPreference='Stop'",
-  String.raw`$root=$env:ORCA_USER_DATA_PATH.Replace('/','\')`,
-  String.raw`$active=$env:ORCA_CLI_COMMAND.Replace('/','\')`,
+  String.raw`$root=$env:AGENT_LOFT_USER_DATA_PATH.Replace('/','\')`,
+  String.raw`$active=$env:AGENT_LOFT_CLI_COMMAND.Replace('/','\')`,
   String.raw`if ($root -notmatch '^[A-Za-z]:\\' -or -not (@(${psDataRootNames}) | Where-Object {$root.Equals((Join-Path $HOME $_),[StringComparison]::OrdinalIgnoreCase)})) {throw 'Unexpected server directory'}`,
   "$cliDir=Join-Path $root 'cli'",
   "$bin=Join-Path $cliDir 'bin'",
@@ -27,7 +27,7 @@ export const managedWindowsCliSetup = [
 // Keep argv delivery below the typed-line budget. Derive every segment from PowerShell's
 // home and constants, never from a client string. 1024 is FileAttributes.ReparsePoint.
 // $d is whichever data-root constant names the server's root; with none, !$n throws.
-const privateBin = String.raw`$ErrorActionPreference='Stop';$p=$HOME;$d=${psDataRootNames}|?{$p+'\'+$_ -eq $env:ORCA_USER_DATA_PATH.Replace('/','\')};foreach($n in $d,'cli','bin','agent-loft.exe'){`
+const privateBin = String.raw`$ErrorActionPreference='Stop';$p=$HOME;$d=${psDataRootNames}|?{$p+'\'+$_ -eq $env:AGENT_LOFT_USER_DATA_PATH.Replace('/','\')};foreach($n in $d,'cli','bin','agent-loft.exe'){`
 const runPrivate = String.raw`$p=Join-Path $p $n;if(!$n -or (Get-Item -Force -LiteralPath $p).Attributes -band 1024){throw 1}};& $p`
 const primaryPrefix = `${privateBin}${runPrivate}`
 const managedPrefix = `${privateBin}if($n -eq 'agent-loft.exe' -and -not [IO.Directory]::GetFileSystemEntries($p,$n).Length){$n='orca.exe'};${runPrivate}`

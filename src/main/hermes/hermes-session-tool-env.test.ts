@@ -19,7 +19,7 @@ const publish = (token: string, live: () => boolean, bot?: { agentVersion?: stri
   publishHermesSessionToolEnv({
     env: { HERMES_HOME: home },
     providerSessionId: 'local-abc',
-    values: { ORCA_AGENT_SESSION_TOOL_TOKEN: token },
+    values: { AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN: token },
     live,
     mustReach: bot !== undefined,
     ...(bot?.agentVersion ? { agentVersion: bot.agentVersion } : {})
@@ -93,7 +93,7 @@ describe('publishHermesSessionToolEnv', () => {
     await publish('late-old', () => oldLive)
     await withdrawOld()
     expect(JSON.parse(await readFile(file(), 'utf-8'))).toEqual({
-      ORCA_AGENT_SESSION_TOOL_TOKEN: 'new'
+      AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN: 'new'
     })
 
     await withdrawNew()
@@ -179,12 +179,10 @@ describe('publishHermesSessionToolEnv', () => {
     })
   })
 
-  it('isolates per-session ORCA_CHAT_SCRATCH_DIR and inline visuals prompt sections in Python', async () => {
+  it('isolates per-session AGENT_LOFT_CHAT_SCRATCH_DIR and inline visuals prompt sections in Python', async () => {
     expect(HERMES_SESSION_ENV_NAMES).toEqual([
-      'ORCA_AGENT_SESSION_TOOL_TOKEN',
-      'ORCA_CLI_COMMAND',
+      'AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN',
       'AGENT_LOFT_CLI_COMMAND',
-      'ORCA_CHAT_SCRATCH_DIR',
       'AGENT_LOFT_CHAT_SCRATCH_DIR'
     ])
     // Budget ~500 bytes per registered name plus 4 KiB for the Git Bash command.
@@ -193,9 +191,9 @@ describe('publishHermesSessionToolEnv', () => {
       env: { HERMES_HOME: home },
       providerSessionId: 'chat-a',
       values: {
-        ORCA_AGENT_SESSION_TOOL_TOKEN: 'tok-a',
-        ORCA_CLI_COMMAND: '/bin/orca',
-        ORCA_CHAT_SCRATCH_DIR: '/scratch/a',
+        AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN: 'tok-a',
+        AGENT_LOFT_CLI_COMMAND: '/bin/orca',
+        AGENT_LOFT_CHAT_SCRATCH_DIR: '/scratch/a',
         orcaVisualsPrompt: '## Inline visuals\nUse /scratch/a'
       },
       live: () => true,
@@ -205,10 +203,8 @@ describe('publishHermesSessionToolEnv', () => {
       env: { HERMES_HOME: home },
       providerSessionId: 'chat-b',
       values: {
-        ORCA_AGENT_SESSION_TOOL_TOKEN: 'tok-b',
-        ORCA_CLI_COMMAND: '/bin/orca',
+        AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN: 'tok-b',
         AGENT_LOFT_CLI_COMMAND: '',
-        ORCA_CHAT_SCRATCH_DIR: '/stale',
         AGENT_LOFT_CHAT_SCRATCH_DIR: '/scratch/b'
       },
       live: () => true,
@@ -218,7 +214,6 @@ describe('publishHermesSessionToolEnv', () => {
     await writeFile(
       join(sessionsDir(), 'chat-c.json'),
       JSON.stringify({
-        ORCA_CHAT_SCRATCH_DIR: '/stale',
         AGENT_LOFT_CHAT_SCRATCH_DIR: null,
         AGENT_LOFT_CLI_COMMAND: '/bin/agent-loft'
       })
@@ -294,22 +289,17 @@ describe('publishHermesSessionToolEnv', () => {
         prompt_id: 'loft.inline-visuals',
         mark_exists_after_prompt_error: true,
         env_a: {
-          ORCA_AGENT_SESSION_TOOL_TOKEN: 'tok-a',
-          ORCA_CLI_COMMAND: '/bin/orca',
+          AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN: 'tok-a',
           AGENT_LOFT_CLI_COMMAND: '/bin/orca',
-          ORCA_CHAT_SCRATCH_DIR: '/scratch/a',
           AGENT_LOFT_CHAT_SCRATCH_DIR: '/scratch/a'
         },
         env_b: {
-          ORCA_AGENT_SESSION_TOOL_TOKEN: 'tok-b',
-          ORCA_CLI_COMMAND: '',
+          AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN: 'tok-b',
           AGENT_LOFT_CLI_COMMAND: '',
-          ORCA_CHAT_SCRATCH_DIR: '/scratch/b',
           AGENT_LOFT_CHAT_SCRATCH_DIR: '/scratch/b'
         },
         env_c: {
           ...cleared,
-          ORCA_CLI_COMMAND: '/bin/agent-loft',
           AGENT_LOFT_CLI_COMMAND: '/bin/agent-loft'
         },
         ['env_non_orca']: cleared,

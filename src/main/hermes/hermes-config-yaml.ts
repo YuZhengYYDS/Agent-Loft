@@ -3,8 +3,8 @@ import { parse } from 'yaml'
 
 import { LOFT_STRUCTURED_SESSION_ENV } from '../../shared/agent-launch/environment/structured-session-marker'
 import {
-  ORCA_SCRUB_SAFE_LAUNCH_ENV,
-  ORCA_SCRUB_SAFE_PANE_ENV
+  AGENT_LOFT_SCRUB_SAFE_LAUNCH_ENV,
+  AGENT_LOFT_SCRUB_SAFE_PANE_ENV
 } from '../../shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
 import {
   RUNTIME_SOURCE_ID_ENV,
@@ -19,22 +19,22 @@ export type HermesConfig = Record<string, unknown>
 // Hermes' shared gateway binds only these client env names to a session; KEY/TOKEN names never travel.
 // Names missing here fall back to the gateway's copy, which belongs to whichever process started it.
 export const HERMES_CLIENT_ENV_PASSTHROUGH: readonly string[] = [
-  ORCA_SCRUB_SAFE_PANE_ENV,
-  ORCA_SCRUB_SAFE_LAUNCH_ENV,
-  'ORCA_TERMINAL_HANDLE',
+  AGENT_LOFT_SCRUB_SAFE_PANE_ENV,
+  AGENT_LOFT_SCRUB_SAFE_LAUNCH_ENV,
+  'AGENT_LOFT_TERMINAL_HANDLE',
   RUNTIME_SOURCE_ID_ENV,
   RUNTIME_SOURCE_INCARNATION_ENV,
   RUNTIME_SOURCE_PROFILE_PATH_ENV,
   LOFT_STRUCTURED_SESSION_ENV,
-  'ORCA_CLI_COMMAND',
-  'ORCA_CLI_BIN_DIR',
-  'ORCA_USER_DATA_PATH',
-  'ORCA_TAB_ID',
-  'ORCA_WORKSPACE_ID',
-  'ORCA_WORKTREE_ID',
-  'ORCA_AGENT_HOOK_ENDPOINT',
-  'ORCA_AGENT_HOOK_ENV',
-  'ORCA_AGENT_HOOK_VERSION'
+  'AGENT_LOFT_CLI_COMMAND',
+  'AGENT_LOFT_CLI_BIN_DIR',
+  'AGENT_LOFT_USER_DATA_PATH',
+  'AGENT_LOFT_TAB_ID',
+  'AGENT_LOFT_WORKSPACE_ID',
+  'AGENT_LOFT_WORKTREE_ID',
+  'AGENT_LOFT_AGENT_HOOK_ENDPOINT',
+  'AGENT_LOFT_AGENT_HOOK_ENV',
+  'AGENT_LOFT_AGENT_HOOK_VERSION'
 ]
 
 export type ConfigParseResult = { ok: true; config: HermesConfig } | { ok: false; detail: string }

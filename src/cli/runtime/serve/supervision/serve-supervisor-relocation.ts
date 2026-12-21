@@ -7,7 +7,7 @@ import { cloneMacTree } from '../../../../main/filesystem/macos-tree-clone'
 import { isProcessAlive } from '../../../../shared/remote-runtime/serve-supervisor/serve-bundle-coordination'
 
 /** Relocated supervisors can no longer derive the app root from __dirname. */
-export const SERVE_SUPERVISOR_APP_ROOT_ENV = 'ORCA_SERVE_SUPERVISOR_APP_ROOT'
+export const SERVE_SUPERVISOR_APP_ROOT_ENV = 'AGENT_LOFT_SERVE_SUPERVISOR_APP_ROOT'
 
 export const PACKAGED_APP_ROOT_NAME = 'app.asar.unpacked'
 const COMPLETE_MARKER = '.complete'
@@ -151,11 +151,11 @@ function runsFromAppImage(appRoot: string, env: NodeJS.ProcessEnv): boolean {
 export async function relocateServeSupervisor(
   deps: SupervisorRelocationDeps
 ): Promise<'in-place' | 'already-relocated' | 'relocated'> {
-  if (deps.env.AGENT_LOFT_SERVE_SUPERVISOR_APP_ROOT ?? deps.env[SERVE_SUPERVISOR_APP_ROOT_ENV]) {
+  if (deps.env[SERVE_SUPERVISOR_APP_ROOT_ENV]) {
     return 'already-relocated'
   }
   // Dev and overridden executables are not swapped by app updates.
-  const override = deps.env.AGENT_LOFT_APP_EXECUTABLE ?? deps.env.ORCA_APP_EXECUTABLE
+  const override = deps.env.AGENT_LOFT_APP_EXECUTABLE
   if (
     deps.env.ELECTRON_RUN_AS_NODE !== '1' ||
     (typeof override === 'string' && override.trim().length > 0) ||
@@ -180,7 +180,6 @@ export async function relocateServeSupervisor(
   try {
     deps.execve(deps.execPath, [deps.execPath, cliEntry, ...deps.argv.slice(2)], {
       ...deps.env,
-      AGENT_LOFT_SERVE_SUPERVISOR_APP_ROOT: deps.appRoot,
       [SERVE_SUPERVISOR_APP_ROOT_ENV]: deps.appRoot
     })
   } catch (error) {

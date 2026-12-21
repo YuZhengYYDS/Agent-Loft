@@ -1,7 +1,7 @@
 import type { AgentLaunchResult } from '../../../../../shared/agent-launch/contracts/agent-launch-intent'
 import { isLoftSessionId } from '../../../../../shared/agent-session/identity/loft-session-address'
 
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/loft-session-address-prefix'
+import { LOFT_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/loft-session-address-prefix'
 import type { AgentLaunchParams } from '../../../../../shared/rpc-contract/agent-launch/agent-launch-params'
 import {
   prepareAgentCreationCard,
@@ -47,7 +47,7 @@ function prepareHandoffRecord(
         : ''
     const address =
       outcome.kind === 'structured'
-        ? `${ORCA_SESSION_ADDRESS_PREFIX}${outcome.sessionId}`
+        ? `${LOFT_SESSION_ADDRESS_PREFIX}${outcome.sessionId}`
         : outcome.handle
     publish(() => ({
       kind: 'agent-handoff',

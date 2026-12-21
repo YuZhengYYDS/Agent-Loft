@@ -5,7 +5,6 @@ import {
   LOFT_SHELL_STARTUP_COMMAND_ENV,
   POSIX_SHELL_STARTUP_COMMAND_ENV
 } from './posix-shell-startup-command'
-import { agentLoftEnvName } from '../../../shared/loft-env'
 
 export const ZSH_WRAPPER_DIR_MARKER_FILE = '.agent-loft-shell-wrapper'
 
@@ -14,7 +13,7 @@ export const ZSH_WRAPPER_DIR_MARKER_CONTENT = `# Orca-generated zsh startup wrap
 # as the user's ZDOTDIR. Do not edit; the whole directory is regenerated.
 `
 
-const LOFT_SHELL_FEATURES = agentLoftEnvName(SHELL_STARTUP_FEATURE_ENV)
+const LOFT_SHELL_FEATURES = SHELL_STARTUP_FEATURE_ENV
 
 // Consume feature env before user config so children cannot inherit the selection.
 export const ZSH_FEATURE_CHANNEL_BLOCK = `builtin typeset -ga _orca_shell_features

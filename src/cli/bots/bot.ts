@@ -155,9 +155,7 @@ export const BOT_HANDLERS: Record<string, CommandHandler> = {
     )
   },
   'bot list': async ({ client, json }) => {
-    const callerTerminalHandle =
-      (process.env.AGENT_LOFT_TERMINAL_HANDLE ?? process.env.ORCA_TERMINAL_HANDLE)?.trim() ||
-      undefined
+    const callerTerminalHandle = process.env.AGENT_LOFT_TERMINAL_HANDLE?.trim() || undefined
     const result = await client.call<{
       bots: BotRosterEntry[]
       unreachable?: { name: string }[]

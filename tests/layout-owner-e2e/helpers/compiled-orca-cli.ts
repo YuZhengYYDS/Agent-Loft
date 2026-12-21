@@ -25,8 +25,8 @@ export async function runCompiledLoftCli(
     args: [path.join(process.cwd(), 'out', 'cli', 'index.js'), ...args],
     env: {
       ...process.env,
-      ORCA_USER_DATA_PATH: userDataDir,
-      ORCA_DEV_CLI_INVOCATION: '1'
+      AGENT_LOFT_USER_DATA_PATH: userDataDir,
+      AGENT_LOFT_DEV_CLI_INVOCATION: '1'
     },
     timeoutMs,
     maxOutputBytes: 4 * 1024 * 1024

@@ -253,7 +253,7 @@ describe('orchestration.brief RPC and CLI command', () => {
 
   it('allows a token-carrying terminal worker without hook attestation to fetch its own brief on handle/pane match', async () => {
     const { db, runtime, dispatch } = setupFixture()
-    // Non-hook agents (e.g. Pi, OpenCode) carry ORCA_AGENT_LAUNCH_TOKEN while verifier returns null.
+    // Non-hook agents (e.g. Pi, OpenCode) carry AGENT_LOFT_AGENT_LAUNCH_TOKEN while verifier returns null.
     vi.spyOn(runtime, 'verifyOrchestrationCompatibilityCaller').mockReturnValue(null)
     const result = await callBrief(
       { dispatch: dispatch.id },

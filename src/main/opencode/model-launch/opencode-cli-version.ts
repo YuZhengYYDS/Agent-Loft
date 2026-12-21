@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto'
 import path from 'node:path'
 import {
-  ORCA_SCRUB_SAFE_LAUNCH_ENV,
-  ORCA_SCRUB_SAFE_PANE_ENV
+  AGENT_LOFT_SCRUB_SAFE_LAUNCH_ENV,
+  AGENT_LOFT_SCRUB_SAFE_PANE_ENV
 } from '../../../shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
 import { runProcess } from '@agent-loft/process-host'
 import {
@@ -22,13 +22,13 @@ const probes = new Map<string, { expiresAt: number; result: Promise<OpenCodeCliC
 const CACHE_TTL_MS = 60_000
 const MAX_CACHED_PROBES = 128
 const PANE_IDENTITY_ENV_KEYS = new Set([
-  'ORCA_PANE_KEY',
-  'ORCA_TAB_ID',
-  'ORCA_WORKTREE_ID',
-  'ORCA_TERMINAL_HANDLE',
-  'ORCA_AGENT_LAUNCH_TOKEN',
-  ORCA_SCRUB_SAFE_PANE_ENV,
-  ORCA_SCRUB_SAFE_LAUNCH_ENV
+  'AGENT_LOFT_PANE_KEY',
+  'AGENT_LOFT_TAB_ID',
+  'AGENT_LOFT_WORKTREE_ID',
+  'AGENT_LOFT_TERMINAL_HANDLE',
+  'AGENT_LOFT_AGENT_LAUNCH_TOKEN',
+  AGENT_LOFT_SCRUB_SAFE_PANE_ENV,
+  AGENT_LOFT_SCRUB_SAFE_LAUNCH_ENV
 ])
 
 export function probeOpenCodeCliVersion(

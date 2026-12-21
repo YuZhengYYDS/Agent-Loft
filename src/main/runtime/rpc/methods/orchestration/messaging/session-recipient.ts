@@ -2,7 +2,7 @@
  * Unbound mail belongs to the root mailbox and points at the live session. Released leases may restart; closed/foreign/unknown chats refuse before storage. */
 
 import {
-  ORCA_SESSION_ADDRESS_PREFIX,
+  LOFT_SESSION_ADDRESS_PREFIX,
   hasSessionAddressPrefix
 } from '../../../../../../shared/agent-session/identity/loft-session-address-prefix'
 import {
@@ -224,7 +224,7 @@ function providerIdRefusal(
   const root = isLoftSessionId(loftSessionId)
     ? canonicalLoftSessionId(loftSessionId, store)
     : loftSessionId
-  const address = `${ORCA_SESSION_ADDRESS_PREFIX}${root}`
+  const address = `${LOFT_SESSION_ADDRESS_PREFIX}${root}`
   return {
     code: CODES.providerId,
     message: `${id} is the provider's own session id, which changes on /clear. This session's Agent Loft session ID is ${address}; address it by that instead. ${noEffect}`

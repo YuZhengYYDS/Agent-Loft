@@ -10,17 +10,16 @@ export type BitbucketAuthConfig = {
 }
 
 export function envValue(name: string): string | null {
-  const value =
-    (process.env[name.replace(/^ORCA_/, 'AGENT_LOFT_')] ?? process.env[name])?.trim() ?? ''
+  const value = process.env[name]?.trim() ?? ''
   return value.length > 0 ? value : null
 }
 
 export function getEnvAuthConfig(): BitbucketAuthConfig {
   return {
-    baseUrl: envValue('ORCA_BITBUCKET_API_BASE_URL') ?? DEFAULT_API_BASE_URL,
-    accessToken: envValue('ORCA_BITBUCKET_ACCESS_TOKEN'),
-    email: envValue('ORCA_BITBUCKET_EMAIL'),
-    apiToken: envValue('ORCA_BITBUCKET_API_TOKEN')
+    baseUrl: envValue('AGENT_LOFT_BITBUCKET_API_BASE_URL') ?? DEFAULT_API_BASE_URL,
+    accessToken: envValue('AGENT_LOFT_BITBUCKET_ACCESS_TOKEN'),
+    email: envValue('AGENT_LOFT_BITBUCKET_EMAIL'),
+    apiToken: envValue('AGENT_LOFT_BITBUCKET_API_TOKEN')
   }
 }
 

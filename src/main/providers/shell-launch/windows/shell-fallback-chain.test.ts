@@ -105,7 +105,7 @@ describe('Windows PowerShell spawn chain startup command', () => {
   })
 
   it.each([
-    'claude $env:ORCA_ARGS',
+    'claude $env:AGENT_LOFT_ARGS',
     'claude "a b"',
     'gemini --prompt-interactive "multi`nline"',
     "'claude' 'x'",

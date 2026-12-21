@@ -38,17 +38,17 @@ describe('telegram-switch', () => {
   let prevEnv: string | undefined
 
   beforeEach(() => {
-    prevEnv = process.env.ORCA_TELEGRAM_CONNECTOR
-    delete process.env.ORCA_TELEGRAM_CONNECTOR
+    prevEnv = process.env.AGENT_LOFT_TELEGRAM_CONNECTOR
+    delete process.env.AGENT_LOFT_TELEGRAM_CONNECTOR
     initializeActiveTeamProfile('/orca', profile)
   })
 
   afterEach(async () => {
     await setFlag(null)
     if (prevEnv !== undefined) {
-      process.env.ORCA_TELEGRAM_CONNECTOR = prevEnv
+      process.env.AGENT_LOFT_TELEGRAM_CONNECTOR = prevEnv
     } else {
-      delete process.env.ORCA_TELEGRAM_CONNECTOR
+      delete process.env.AGENT_LOFT_TELEGRAM_CONNECTOR
     }
   })
 
@@ -74,13 +74,13 @@ describe('telegram-switch', () => {
     }
   })
 
-  it('keeps local ORCA_TELEGRAM_CONNECTOR=0/false opt-out off even when signed out or cloud flag is true', async () => {
+  it('keeps local AGENT_LOFT_TELEGRAM_CONNECTOR=0/false opt-out off even when signed out or cloud flag is true', async () => {
     await setFlag(null)
-    expect(isTelegramConnectorEnabled({ ORCA_TELEGRAM_CONNECTOR: '0' })).toBe(false)
-    expect(isTelegramConnectorEnabled({ ORCA_TELEGRAM_CONNECTOR: 'false' })).toBe(false)
+    expect(isTelegramConnectorEnabled({ AGENT_LOFT_TELEGRAM_CONNECTOR: '0' })).toBe(false)
+    expect(isTelegramConnectorEnabled({ AGENT_LOFT_TELEGRAM_CONNECTOR: 'false' })).toBe(false)
     await setFlag(true)
-    expect(isTelegramConnectorEnabled({ ORCA_TELEGRAM_CONNECTOR: '0' })).toBe(false)
-    expect(isTelegramConnectorEnabled({ ORCA_TELEGRAM_CONNECTOR: ' FALSE ' })).toBe(false)
-    expect(isTelegramConnectorEnabled({ ORCA_TELEGRAM_CONNECTOR: '1' })).toBe(true)
+    expect(isTelegramConnectorEnabled({ AGENT_LOFT_TELEGRAM_CONNECTOR: '0' })).toBe(false)
+    expect(isTelegramConnectorEnabled({ AGENT_LOFT_TELEGRAM_CONNECTOR: ' FALSE ' })).toBe(false)
+    expect(isTelegramConnectorEnabled({ AGENT_LOFT_TELEGRAM_CONNECTOR: '1' })).toBe(true)
   })
 })

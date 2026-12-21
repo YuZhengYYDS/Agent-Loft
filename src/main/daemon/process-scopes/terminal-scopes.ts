@@ -41,7 +41,7 @@ import type {
 import { LEGACY_TERMINAL_SLICE_PREFIX } from '../../../shared/legacy/orca-persisted-names'
 import { LOFT_DAEMON_NAMES } from '../../../shared/loft-persisted-names'
 
-export const PTY_PROCESS_CEILING_ENV = 'ORCA_TERMINAL_PROCESS_CEILING'
+export const PTY_PROCESS_CEILING_ENV = 'AGENT_LOFT_TERMINAL_PROCESS_CEILING'
 /** Reserve tasks for shell hooks and a build step before accepting an opt-in ceiling. */
 const MIN_CEILING = 64
 const MAX_CEILING = 0xffff_ffff
@@ -192,9 +192,7 @@ type ResolveInput = {
 
 /** Enable scopes only after a successful property probe; report limits only when kernel files confirm them. */
 export function resolveTerminalScopes(input: ResolveInput): TerminalScopeResolution {
-  const parsed = parsePtyProcessCeiling(
-    input.env.AGENT_LOFT_TERMINAL_PROCESS_CEILING ?? input.env[PTY_PROCESS_CEILING_ENV]
-  )
+  const parsed = parsePtyProcessCeiling(input.env[PTY_PROCESS_CEILING_ENV])
   const limit = parsed.kind === 'limit' ? parsed.limit : null
   const memoryRequest = requestedTerminalMemoryLimits(input.env)
   const memoryRequested = memoryRequest.properties.length + memoryRequest.invalid.length > 0

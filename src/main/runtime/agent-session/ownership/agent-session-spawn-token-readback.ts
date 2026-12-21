@@ -4,7 +4,6 @@
 import { readFile } from 'node:fs/promises'
 import type { AgentSessionProcessIdentity } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import { LOFT_AGENT_SESSION_SPAWN_TOKEN_ENV } from '../../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
-import { agentLoftEnvName } from '../../../../shared/loft-env'
 
 export function spawnTokenFromEnvironBlock(
   block: string,
@@ -12,7 +11,7 @@ export function spawnTokenFromEnvironBlock(
 ): string | null {
   const entries = block.split('\0')
   // Agents started since 1.7.1 carry the AGENT_LOFT_* spelling.
-  for (const name of [agentLoftEnvName(variable), variable]) {
+  for (const name of [variable, variable]) {
     const entry = entries.find((candidate) => candidate.startsWith(`${name}=`))
     if (entry !== undefined) {
       const value = entry.slice(name.length + 1)

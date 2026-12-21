@@ -94,7 +94,7 @@ export async function runElectronFixture(
       env: {
         ...baseEnvironment,
         ...env,
-        ORCA_BACKGROUND_LAUNCH: '1',
+        AGENT_LOFT_BACKGROUND_LAUNCH: '1',
         [ELECTRON_FIXTURE_PRIVATE_DISPLAY_ENV]: '1',
         [ELECTRON_FIXTURE_RESULT_ENV]: resultPath
       },

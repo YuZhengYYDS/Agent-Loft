@@ -9,8 +9,8 @@ import {
 } from './profile-cloud-auth-config'
 
 const DEV_OVERRIDES = {
-  ORCA_CLOUD_API_URL: 'http://127.0.0.1:8787',
-  ORCA_CLOUD_CLIENT_ID: 'local-client',
+  AGENT_LOFT_CLOUD_API_URL: 'http://127.0.0.1:8787',
+  AGENT_LOFT_CLOUD_CLIENT_ID: 'local-client',
   LOFT_CLOUD_DEV_AUTH: '1',
   LOFT_CLOUD_ALLOW_PLAINTEXT_SESSION: '1'
 }
@@ -54,8 +54,8 @@ describe('Orca cloud auth config read from the installed app environment', () =>
     expect(
       getLoftCloudAuthConfig(
         {
-          ORCA_CLOUD_API_URL: 'https://spoofed.example.com',
-          ORCA_CLOUD_CLIENT_ID: 'spoofed-client'
+          AGENT_LOFT_CLOUD_API_URL: 'https://spoofed.example.com',
+          AGENT_LOFT_CLOUD_CLIENT_ID: 'spoofed-client'
         },
         true,
         true

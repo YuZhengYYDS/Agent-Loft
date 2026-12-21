@@ -2,9 +2,9 @@
 // them for that session only (Pi 0.99+); nothing is written to the owner's mcp.json or the folder's.
 import type { BotToolServer } from '../../shared/bot-tools'
 import type { SessionMcpTools } from '../mcp-servers/session-mcp-tools'
-import { agentLoftEnvName, jsEnvRead } from '../../shared/loft-env'
+import { jsEnvRead } from '../../shared/loft-env'
 
-export const PI_BOT_TOOLS_ENV = 'ORCA_PI_BOT_TOOLS'
+export const PI_BOT_TOOLS_ENV = 'AGENT_LOFT_PI_BOT_TOOLS'
 export const PI_BOT_TOOLS_EXTENSION_FILE = 'orca-bot-tools.ts'
 
 /**
@@ -18,7 +18,7 @@ export function piMcpServersExtensionSource(envName: string): string {
     `const KEPT = Symbol.for('orca.${envName}')`,
     'export default function (pi) {',
     `  globalThis[KEPT] ??= ${jsEnvRead(envName)}`,
-    `  delete process.env.${agentLoftEnvName(envName)}`,
+    `  delete process.env.${envName}`,
     `  delete process.env.${envName}`,
     '  const raw = globalThis[KEPT]',
     "  if (!raw || typeof pi.registerMcpServer !== 'function') return",

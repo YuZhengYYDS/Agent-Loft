@@ -204,20 +204,16 @@ export function spawnDaemonChildProcess(
     ...hostMallocTunablesDaemonEnv(),
     // The detached daemon lacks AppEnvironment; rcfiles must stay outside swept temporary directories.
     AGENT_LOFT_USER_DATA_PATH: userDataPath,
-    ORCA_USER_DATA_PATH: userDataPath,
     ...(desktopAotRuntime !== null &&
     options.rustPtyHostBin &&
-    !(process.env.AGENT_LOFT_TERMINAL_HOST_BIN ?? process.env.ORCA_TERMINAL_HOST_BIN)
+    !process.env.AGENT_LOFT_TERMINAL_HOST_BIN
       ? {
-          AGENT_LOFT_TERMINAL_HOST_BIN: options.rustPtyHostBin,
-          ORCA_TERMINAL_HOST_BIN: options.rustPtyHostBin
+          AGENT_LOFT_TERMINAL_HOST_BIN: options.rustPtyHostBin
         }
       : {}),
-    ...(appResourcesPath &&
-    !(process.env.AGENT_LOFT_APP_RESOURCES_PATH ?? process.env[LOFT_APP_RESOURCES_PATH_ENV])
+    ...(appResourcesPath && !process.env[LOFT_APP_RESOURCES_PATH_ENV]
       ? {
-          AGENT_LOFT_APP_RESOURCES_PATH: appResourcesPath,
-          [LOFT_APP_RESOURCES_PATH_ENV]: appResourcesPath
+          AGENT_LOFT_APP_RESOURCES_PATH: appResourcesPath
         }
       : {})
   }

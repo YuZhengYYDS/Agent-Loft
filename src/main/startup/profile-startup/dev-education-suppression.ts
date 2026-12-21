@@ -9,7 +9,7 @@ import { FEATURE_TIP_SEEN_IDS } from '../../../shared/feature-education/feature-
 import type { PersistedUIState } from '../../../shared/loft-profiles/persisted-ui-state-types'
 import type { Store } from '../../persistence/loading-store/store'
 
-export const DEV_SHOW_FIRST_RUN_EDUCATION_ENV = 'ORCA_DEV_SHOW_FIRST_RUN_EDUCATION'
+export const DEV_SHOW_FIRST_RUN_EDUCATION_ENV = 'AGENT_LOFT_DEV_SHOW_FIRST_RUN_EDUCATION'
 
 type DevEducationStore = Pick<Store, 'getOnboarding' | 'updateOnboarding' | 'getUI' | 'updateUI'>
 
@@ -20,8 +20,8 @@ export function shouldSuppressDevEducation(args: {
   const env = args.env ?? process.env
   return (
     args.isDev &&
-    (env.AGENT_LOFT_E2E_USER_DATA_DIR ?? env.ORCA_E2E_USER_DATA_DIR) === undefined &&
-    (env.AGENT_LOFT_DEV_SHOW_FIRST_RUN_EDUCATION ?? env[DEV_SHOW_FIRST_RUN_EDUCATION_ENV]) !== '1'
+    env.AGENT_LOFT_E2E_USER_DATA_DIR === undefined &&
+    env[DEV_SHOW_FIRST_RUN_EDUCATION_ENV] !== '1'
   )
 }
 

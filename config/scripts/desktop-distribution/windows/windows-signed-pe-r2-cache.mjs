@@ -41,7 +41,7 @@ export function resolveR2CacheConfig(env = process.env, { mode = 'read' } = {}) 
 
   const bucket = (
     env.R2_PE_CACHE_BUCKET?.trim() ||
-    env.ORCA_SIGNPATH_PE_CACHE_R2_BUCKET?.trim() ||
+    env.AGENT_LOFT_SIGNPATH_PE_CACHE_R2_BUCKET?.trim() ||
     DEFAULT_R2_PE_CACHE_BUCKET
   ).replace(/^\/+|\/+$/g, '')
   const prefix = (env.R2_PE_CACHE_PREFIX?.trim() || DEFAULT_R2_PE_CACHE_PREFIX).replace(

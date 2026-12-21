@@ -265,7 +265,7 @@ export abstract class LoftRuntimeWithBindPtyIncarnationHandle extends LoftRuntim
   protected rememberDetachedPreAllocatedLeaves(): void {
     for (const leaf of this.leaves.values()) {
       if (leaf.ptyId && this.handleByPtyId.has(leaf.ptyId)) {
-        // Agent identity via ORCA_TERMINAL_HANDLE must survive renderer graph loss while the PTY lives.
+        // Agent identity via AGENT_LOFT_TERMINAL_HANDLE must survive renderer graph loss while the PTY lives.
         this.detachedPreAllocatedLeaves.set(leaf.ptyId, leaf)
       }
     }

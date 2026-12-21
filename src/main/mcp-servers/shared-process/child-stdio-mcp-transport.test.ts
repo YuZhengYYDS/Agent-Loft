@@ -7,7 +7,7 @@ import { McpPeer } from './shared-mcp-peer'
 
 function spawnNode(script: string) {
   const child = spawnProcess({
-    program: process.env.ORCA_TEST_NODE_EXECUTABLE ?? process.execPath,
+    program: process.env.AGENT_LOFT_TEST_NODE_EXECUTABLE ?? process.execPath,
     args: ['-e', script],
     stdio: 'pipe',
     timeoutMs: null

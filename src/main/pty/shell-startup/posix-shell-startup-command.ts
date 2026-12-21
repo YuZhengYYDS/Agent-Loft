@@ -1,9 +1,8 @@
 import { basename, win32 as pathWin32 } from 'node:path'
-import { agentLoftEnvName } from '../../../shared/loft-env'
 
-export const POSIX_SHELL_STARTUP_COMMAND_ENV = 'ORCA_POSIX_SHELL_STARTUP_COMMAND'
+export const POSIX_SHELL_STARTUP_COMMAND_ENV = 'AGENT_LOFT_POSIX_SHELL_STARTUP_COMMAND'
 // Spawns rename the handoff on macOS and Linux; Windows keeps both names.
-export const LOFT_SHELL_STARTUP_COMMAND_ENV = agentLoftEnvName(POSIX_SHELL_STARTUP_COMMAND_ENV)
+export const LOFT_SHELL_STARTUP_COMMAND_ENV = POSIX_SHELL_STARTUP_COMMAND_ENV
 const NEW = LOFT_SHELL_STARTUP_COMMAND_ENV
 const OLD = POSIX_SHELL_STARTUP_COMMAND_ENV
 

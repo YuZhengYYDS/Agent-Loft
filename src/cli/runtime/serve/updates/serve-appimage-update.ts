@@ -56,7 +56,6 @@ export function withServeAppImageRelaunch(
 ): NodeJS.ProcessEnv {
   return {
     ...env,
-    AGENT_LOFT_SERVE_APPIMAGE_RELAUNCH: relaunchTarget ?? '',
     [SERVE_APPIMAGE_RELAUNCH_ENV]: relaunchTarget ?? ''
   }
 }
@@ -159,17 +158,16 @@ function appImageEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
     'APPDIR',
     'ARGV0',
     'OWD',
-    'ORCA_CLI_LAUNCH_REDIRECTED'
+    'AGENT_LOFT_CLI_LAUNCH_REDIRECTED'
   ]) {
     delete next[name]
   }
   // Restore NODE_OPTIONS before the new launcher moves it aside again.
-  if (env.AGENT_LOFT_NODE_OPTIONS ?? env.ORCA_NODE_OPTIONS) {
-    next.NODE_OPTIONS = env.AGENT_LOFT_NODE_OPTIONS ?? env.ORCA_NODE_OPTIONS
+  if (env.AGENT_LOFT_NODE_OPTIONS) {
+    next.NODE_OPTIONS = env.AGENT_LOFT_NODE_OPTIONS
   }
-  if (env.AGENT_LOFT_NODE_REPL_EXTERNAL_MODULE ?? env.ORCA_NODE_REPL_EXTERNAL_MODULE) {
-    next.NODE_REPL_EXTERNAL_MODULE =
-      env.AGENT_LOFT_NODE_REPL_EXTERNAL_MODULE ?? env.ORCA_NODE_REPL_EXTERNAL_MODULE
+  if (env.AGENT_LOFT_NODE_REPL_EXTERNAL_MODULE) {
+    next.NODE_REPL_EXTERNAL_MODULE = env.AGENT_LOFT_NODE_REPL_EXTERNAL_MODULE
   }
   return next
 }

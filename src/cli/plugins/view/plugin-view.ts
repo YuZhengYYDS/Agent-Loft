@@ -81,7 +81,7 @@ export function defaultPluginShotPath(dir: string, pluginKey: string, panelId: s
 
 /** The PNG lands on the machine that runs the CLI, also with --environment. */
 export function resolveLocalShotPath(ctx: HandlerContext, value: string): string {
-  if (process.env.AGENT_LOFT_CLI_CWD ?? process.env.ORCA_CLI_CWD) {
+  if (process.env.AGENT_LOFT_CLI_CWD) {
     throw new RuntimeClientError(
       'invalid_environment',
       'agent-loft plugin shot writes the PNG on the machine that runs it, but this shell forwards agent-loft to the Agent Loft host. Run it on the machine that should keep the image.'

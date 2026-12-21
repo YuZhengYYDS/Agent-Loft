@@ -11,12 +11,12 @@ import {
 export { LOFTD_IDLE_TIMEOUT_ENV }
 
 /** Test-only quiet period; a client forwards it to the servers it launches. */
-export const LOFTD_E2E_IDLE_TIMEOUT_ENV = 'ORCA_E2E_ORCAD_IDLE_TIMEOUT_MS'
+export const LOFTD_E2E_IDLE_TIMEOUT_ENV = 'AGENT_LOFT_E2E_LOFTD_IDLE_TIMEOUT_MS'
 export const LOFTD_IDLE_EXIT_TIMEOUT_MS = 15 * 60_000
 const LOFTD_E2E_IDLE_TIMEOUT_MAX_MS = 60 * 60_000
 
 export function readLoftdE2EIdleTimeoutMs(env: NodeJS.ProcessEnv): number | null {
-  const raw = env.AGENT_LOFT_E2E_LOFTD_IDLE_TIMEOUT_MS ?? env[LOFTD_E2E_IDLE_TIMEOUT_ENV]
+  const raw = env[LOFTD_E2E_IDLE_TIMEOUT_ENV]
   const value = raw ? Number(raw) : Number.NaN
   return Number.isSafeInteger(value) && value >= 1 && value <= LOFTD_E2E_IDLE_TIMEOUT_MAX_MS
     ? value
@@ -29,7 +29,7 @@ export const WSL_LOFTD_IDLE_EXIT_TIMEOUT_MS = 5 * 60_000
 
 /** Only shortens the default; anything unset, malformed or under a minute keeps it. */
 export function readLoftdIdleTimeoutMs(env: NodeJS.ProcessEnv): number | null {
-  const raw = env.AGENT_LOFT_LOFTD_IDLE_TIMEOUT_MS ?? env[LOFTD_IDLE_TIMEOUT_ENV]
+  const raw = env[LOFTD_IDLE_TIMEOUT_ENV]
   const value = raw ? Number(raw) : Number.NaN
   return Number.isSafeInteger(value) &&
     value >= LOFTD_IDLE_TIMEOUT_MIN_MS &&

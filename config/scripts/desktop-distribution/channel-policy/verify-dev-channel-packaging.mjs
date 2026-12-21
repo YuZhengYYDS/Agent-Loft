@@ -21,8 +21,8 @@ const CHANNEL_REPOS = {
 }
 
 const CHANNEL_VERSION_ENV = {
-  hourly: 'ORCA_HOURLY_BUILD_VERSION',
-  adhoc: 'ORCA_ADHOC_BUILD_VERSION'
+  hourly: 'AGENT_LOFT_HOURLY_BUILD_VERSION',
+  adhoc: 'AGENT_LOFT_ADHOC_BUILD_VERSION'
 }
 
 export function collectDevChannelPackagingProblems({ channel, platform, config, env }) {
@@ -79,7 +79,7 @@ export function collectDevChannelPackagingProblems({ channel, platform, config, 
       problems.push('forceCodeSigning must not be enabled on Linux dev builds.')
     }
     const expectedAppImageName =
-      env.ORCA_LINUX_ARM64_RELEASE === '1' ? 'orca-linux-arm64.${ext}' : 'orca-linux.${ext}'
+      env.AGENT_LOFT_LINUX_ARM64_RELEASE === '1' ? 'orca-linux-arm64.${ext}' : 'orca-linux.${ext}'
     if (config.appImage?.artifactName !== expectedAppImageName) {
       problems.push(
         `appImage.artifactName is "${config.appImage?.artifactName}" but expected "${expectedAppImageName}".`

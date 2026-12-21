@@ -3,7 +3,6 @@ import {
   CLAUDE_PROFILE_POINTER_ENV,
   CLAUDE_USER_CONFIG_DIR_ENV
 } from '../../agent-accounts/claude/claude-profile-routing'
-import { agentLoftEnvName } from '../../loft-env'
 import { findAgentExecutableIndex } from './agent-executable-args'
 import {
   isPosixStartupShell,
@@ -18,7 +17,7 @@ export type ClaudeResumeFolder =
   | { kind: 'system-default' }
 
 const CLAUDE_CONFIG_DIR_ENV = 'CLAUDE_CONFIG_DIR'
-const SHELL_PROFILE_POINTER_ENV = agentLoftEnvName(CLAUDE_PROFILE_POINTER_ENV)
+const SHELL_PROFILE_POINTER_ENV = CLAUDE_PROFILE_POINTER_ENV
 const CLAUDE_RESUME_FOLDER_ENV = [
   CLAUDE_CONFIG_DIR_ENV,
   SHELL_PROFILE_POINTER_ENV,

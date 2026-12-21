@@ -1,18 +1,18 @@
-const ORCA_JOURNAL_SESSION_MARKER = '#orca-journal:'
+const LOFT_JOURNAL_SESSION_MARKER = '#orca-journal:'
 
 export function buildLoftJournalSessionPath(dbPath: string, loftSessionId: string): string {
-  return `${dbPath}${ORCA_JOURNAL_SESSION_MARKER}${loftSessionId}`
+  return `${dbPath}${LOFT_JOURNAL_SESSION_MARKER}${loftSessionId}`
 }
 
 export function splitLoftJournalSessionPath(
   filePath: string
 ): { dbPath: string; loftSessionId: string } | null {
-  const index = filePath.lastIndexOf(ORCA_JOURNAL_SESSION_MARKER)
+  const index = filePath.lastIndexOf(LOFT_JOURNAL_SESSION_MARKER)
   if (index <= 0) {
     return null
   }
   const dbPath = filePath.slice(0, index)
-  const loftSessionId = filePath.slice(index + ORCA_JOURNAL_SESSION_MARKER.length)
+  const loftSessionId = filePath.slice(index + LOFT_JOURNAL_SESSION_MARKER.length)
   if (
     !loftSessionId ||
     loftSessionId.includes('/') ||

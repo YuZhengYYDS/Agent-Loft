@@ -4,10 +4,9 @@
 import type { BotToolServer } from '../../../shared/bot-tools'
 import type { AgentStartupShell } from '../../../shared/agent-launch/startup/tui-agent-startup-shell'
 import { MCP_TOKEN_ENV } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
-import { publishedEnvName } from '../../../shared/loft-env'
 
 /** The token's variable as the CLI sees it once the terminal env is published. */
-export const RELAY_TOKEN_ENV = publishedEnvName(MCP_TOKEN_ENV)
+export const RELAY_TOKEN_ENV = MCP_TOKEN_ENV
 
 /** The relay's header, as a terminal launch's servers name the token (session-mcp-tools.ts). */
 export const RELAY_AUTHORIZATION = `Bearer \${${RELAY_TOKEN_ENV}}`

@@ -10,7 +10,7 @@ import {
   onTeamCapabilitiesInvalidated
 } from '../../loft-profiles/cloud-auth/active-team-capabilities'
 
-const TEAM_SHARING_TEST_SWITCH = 'ORCA_TEST_TEAM_SHARING'
+const TEAM_SHARING_TEST_SWITCH = 'AGENT_LOFT_TEST_TEAM_SHARING'
 
 export function teamSharingOn(): boolean {
   if (LOFT_LOCAL_ONLY) {

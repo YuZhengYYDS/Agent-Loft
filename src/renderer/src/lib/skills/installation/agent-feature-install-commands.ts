@@ -2,13 +2,13 @@
 import { buildAgentFeatureSkillInstallCommand as buildPinnedSkillInstallCommand } from '../../../../../shared/skills/installation/agent-feature-install-commands'
 import {
   LOFT_CLI_SKILL_NAME,
-  ORCA_LINEAR_SKILL_NAME,
+  LOFT_LINEAR_SKILL_NAME,
   ORCHESTRATION_SKILL_NAME
 } from './agent-feature-skill-names'
 
 /** The interactive install, pinned to this build; also the update, since `add` re-copies. */
 export function buildAgentFeatureSkillInstallCommand(skillNames: readonly string[]): string {
-  return buildPinnedSkillInstallCommand(skillNames, { sourceCommit: ORCA_BUILD_COMMIT })
+  return buildPinnedSkillInstallCommand(skillNames, { sourceCommit: LOFT_BUILD_COMMIT })
 }
 
 export const ORCHESTRATION_SKILL_INSTALL_COMMAND = buildAgentFeatureSkillInstallCommand([
@@ -21,5 +21,5 @@ export const LOFT_CLI_ORCHESTRATION_SKILL_INSTALL_COMMAND = buildAgentFeatureSki
 ])
 
 export const LOFT_LINEAR_SKILL_INSTALL_COMMAND = buildAgentFeatureSkillInstallCommand([
-  ORCA_LINEAR_SKILL_NAME
+  LOFT_LINEAR_SKILL_NAME
 ])

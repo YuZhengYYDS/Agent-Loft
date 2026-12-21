@@ -7,7 +7,7 @@ import type { EvalHostState } from './bot-automation-eval-host'
 import { searchSlackAsOwner } from './bot-automation-eval-slack-search'
 
 const state: EvalHostState = JSON.parse(
-  readFileSync(process.env.AGENT_LOFT_EVAL_STATE ?? process.env.ORCA_EVAL_STATE ?? '', 'utf8')
+  readFileSync(process.env.AGENT_LOFT_EVAL_STATE ?? '', 'utf8')
 )
 const args = process.argv.slice(2)
 if (!state.ownerSlack) {

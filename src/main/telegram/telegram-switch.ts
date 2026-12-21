@@ -1,4 +1,4 @@
-// Telegram is on by default, signed in or not. Set ORCA_TELEGRAM_CONNECTOR=0 (or false) locally,
+// Telegram is on by default, signed in or not. Set AGENT_LOFT_TELEGRAM_CONNECTOR=0 (or false) locally,
 // or let Orca Cloud send bots.telegramConnector=false for a signed-in account to turn it off.
 import { LOFT_CLOUD_TELEGRAM_CONNECTOR_FLAG } from '../../shared/loft-profiles/loft-cloud-capabilities'
 import {
@@ -6,14 +6,12 @@ import {
   onTeamCapabilitiesInvalidated
 } from '../loft-profiles/cloud-auth/active-team-capabilities'
 
-export const TELEGRAM_CONNECTOR_ENV = 'ORCA_TELEGRAM_CONNECTOR'
+export const TELEGRAM_CONNECTOR_ENV = 'AGENT_LOFT_TELEGRAM_CONNECTOR'
 
 export function isTelegramConnectorEnabled(
   env: Record<string, string | undefined> = typeof process !== 'undefined' ? process.env : {}
 ): boolean {
-  const raw = (env.AGENT_LOFT_TELEGRAM_CONNECTOR ?? env[TELEGRAM_CONNECTOR_ENV])
-    ?.trim()
-    .toLowerCase()
+  const raw = env[TELEGRAM_CONNECTOR_ENV]?.trim().toLowerCase()
   return raw !== '0' && raw !== 'false' && !isActiveCloudFlagOff(LOFT_CLOUD_TELEGRAM_CONNECTOR_FLAG)
 }
 

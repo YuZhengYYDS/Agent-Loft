@@ -86,9 +86,7 @@ export class RuntimeSkillInstallCommands {
   ): Promise<SkillInstallResult> {
     await this.refuseSshDestination(request.destination)
     await this.host.skillTransactionRecovery
-    const configuredOverride =
-      process.env.AGENT_LOFT_SKILL_PACKAGE_DOWNLOAD_ORIGINS ??
-      process.env.ORCA_SKILL_PACKAGE_DOWNLOAD_ORIGINS
+    const configuredOverride = process.env.AGENT_LOFT_SKILL_PACKAGE_DOWNLOAD_ORIGINS
     const origins = ['https://storage.googleapis.com']
     if (!this.host.isPackaged() && configuredOverride) {
       origins.push(
@@ -158,9 +156,7 @@ export class RuntimeSkillInstallCommands {
     try {
       await this.refuseSshDestination(request.destination)
       await this.host.skillTransactionRecovery
-      const configuredOverride =
-        process.env.AGENT_LOFT_SKILL_PACKAGE_DOWNLOAD_ORIGINS ??
-        process.env.ORCA_SKILL_PACKAGE_DOWNLOAD_ORIGINS
+      const configuredOverride = process.env.AGENT_LOFT_SKILL_PACKAGE_DOWNLOAD_ORIGINS
       const origins = ['https://storage.googleapis.com']
       if (!this.host.isPackaged() && configuredOverride) {
         origins.push(

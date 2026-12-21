@@ -258,7 +258,7 @@ describe('sharing off for this account', () => {
     const computer = await teammateComputer()
     const { deviceId } = await provision(computer, phoneAsk().params)
     const devices = server.getBotShareDevices()!
-    delete process.env.ORCA_TEST_TEAM_SHARING
+    delete process.env.AGENT_LOFT_TEST_TEAM_SHARING
 
     expect(devices.lookupDeviceKey(computer.deviceId).kind).toBe('refused')
     expect(devices.lookupDeviceKey(deviceId).kind).toBe('refused')
@@ -275,7 +275,7 @@ describe('sharing off for this account', () => {
     expect(provisioned).toMatchObject({ ok: false, error: { message: 'shared_bot_phone_refused' } })
     expect(devices.list().map((device) => device.deviceId)).toEqual([computer.deviceId, deviceId])
 
-    process.env.ORCA_TEST_TEAM_SHARING = '1'
+    process.env.AGENT_LOFT_TEST_TEAM_SHARING = '1'
     expect(devices.lookupDeviceKey(computer.deviceId).kind).toBe('found')
   })
 })

@@ -4,14 +4,12 @@ import {
 } from '../../../clipboard/remote-viewer-clipboard-env'
 import {
   CODEX_KITTY_WINDOW_ID,
-  ORCA_IMAGE_PROTOCOL_ENV,
-  ORCA_IMAGE_PROTOCOL_VALUE
+  AGENT_LOFT_IMAGE_PROTOCOL_ENV,
+  LOFT_IMAGE_PROTOCOL_VALUE
 } from '../../../terminal/images/terminal-image-protocol'
-import { agentLoftEnvName, powerShellEnvRead } from '../../../loft-env'
 
-const IMAGE_PROTOCOL_ENV = agentLoftEnvName(ORCA_IMAGE_PROTOCOL_ENV)
-const LOFT_REMOTE_VIEWER_CLIPBOARD_ENV = agentLoftEnvName(REMOTE_VIEWER_CLIPBOARD_ENV)
-const FISH_REMOTE_VIEWER_CLIPBOARD = `begin; test "$${LOFT_REMOTE_VIEWER_CLIPBOARD_ENV}" = 1; or test "$${REMOTE_VIEWER_CLIPBOARD_ENV}" = 1; end`
+const IMAGE_PROTOCOL_ENV = AGENT_LOFT_IMAGE_PROTOCOL_ENV
+const FISH_REMOTE_VIEWER_CLIPBOARD = `test "$${REMOTE_VIEWER_CLIPBOARD_ENV}" = 1`
 
 // Embed launch-prep/--no-daemon wrappers on all hosts. Codex 0.156+ otherwise shares CODEX_HOME servers with the first tab’s Orca hooks/env and lifetime (#22873). agents/queue/--remote require sharing; any -c opts out.
 const CODEX_SHARED_SERVER_ARGS = ['agents', 'queue', '--remote'] as const
@@ -51,7 +49,7 @@ if ! typeset -f codex >/dev/null 2>&1 && [[ -n "\${__orca_codex_binary:-}" && -x
   function codex {
     # Why local: zsh's warn_create_global warns for each global a function creates.
     local __orca_codex_arg __orca_codex_isolate="\${AGENT_LOFT_CODEX_ISOLATE:-1}" __orca_codex_identity="\${AGENT_LOFT_CODEX_ISOLATE:-1}"
-    if [[ "\${${LOFT_REMOTE_VIEWER_CLIPBOARD_ENV}:-\${${REMOTE_VIEWER_CLIPBOARD_ENV}:-}}" == 1 && -z "\${SSH_CONNECTION+x}" && -z "\${SSH_TTY+x}" ]]; then
+    if [[ "\${${REMOTE_VIEWER_CLIPBOARD_ENV}:-}" == 1 && -z "\${SSH_CONNECTION+x}" && -z "\${SSH_TTY+x}" ]]; then
       local -x SSH_CONNECTION='${CODEX_REMOTE_VIEWER_SSH_CONNECTION}'
     fi
     if [[ -n "\${AGENT_LOFT_CODEX_LAUNCH_PREFLIGHT:-}" && -x "\${AGENT_LOFT_CODEX_LAUNCH_PREFLIGHT}" ]]; then
@@ -71,7 +69,7 @@ ${CODEX_COMMAND_IDENTITY_ENV_KEYS.map((key) => `      [[ -z "\${${key}:-}" || "\
     if [[ "$__orca_codex_isolate" != 0 ]]; then
       case "$(command codex --help 2>/dev/null </dev/null)" in *--no-daemon*) set -- --no-daemon "$@" ;; esac
     fi
-    if [[ "\${${IMAGE_PROTOCOL_ENV}:-}" == '${ORCA_IMAGE_PROTOCOL_VALUE}' && -z "\${KITTY_WINDOW_ID+x}" ]]; then
+    if [[ "\${${IMAGE_PROTOCOL_ENV}:-}" == '${LOFT_IMAGE_PROTOCOL_VALUE}' && -z "\${KITTY_WINDOW_ID+x}" ]]; then
       local -x KITTY_WINDOW_ID='${CODEX_KITTY_WINDOW_ID}'
     fi
     command codex "$@"
@@ -103,7 +101,7 @@ ${CODEX_COMMAND_IDENTITY_ENV_KEYS.map((key) => `      test -n "$${key}"; and not
       set argv --no-daemon $argv
     end
     # A top-level and-chain keeps -l scoped to this function on fish before 3.5.
-    test "$${IMAGE_PROTOCOL_ENV}" = '${ORCA_IMAGE_PROTOCOL_VALUE}'; and not set -q KITTY_WINDOW_ID; and set -lx KITTY_WINDOW_ID '${CODEX_KITTY_WINDOW_ID}'
+    test "$${IMAGE_PROTOCOL_ENV}" = '${LOFT_IMAGE_PROTOCOL_VALUE}'; and not set -q KITTY_WINDOW_ID; and set -lx KITTY_WINDOW_ID '${CODEX_KITTY_WINDOW_ID}'
     if ${FISH_REMOTE_VIEWER_CLIPBOARD}; and not set -q SSH_CONNECTION; and not set -q SSH_TTY
       set -lx SSH_CONNECTION '${CODEX_REMOTE_VIEWER_SSH_CONNECTION}'
       command codex $argv
@@ -150,7 +148,7 @@ if ($orcaCodexCommand -and
             } catch {
             }
         }
-        $remoteClip = ${powerShellEnvRead(REMOTE_VIEWER_CLIPBOARD_ENV)} -eq '1' -and -not (Test-Path Env:SSH_CONNECTION) -and -not (Test-Path Env:SSH_TTY)
+        $remoteClip = $env:${REMOTE_VIEWER_CLIPBOARD_ENV} -eq '1' -and -not (Test-Path Env:SSH_CONNECTION) -and -not (Test-Path Env:SSH_TTY)
         $identity = @()
         if ($env:AGENT_LOFT_CODEX_ISOLATE -ne '0' -and -not (@($args) -cmatch '${CODEX_SHARED_SERVER_ARG_PATTERN}')) {
             foreach ($k in ${CODEX_COMMAND_IDENTITY_ENV_KEYS.map((key) => `'${key}'`).join(',')}) { $v = [Environment]::GetEnvironmentVariable($k); if ($v -and -not $v.Contains("'")) { $identity += '-c', "${identitySetArg('$k', '$v')}" } }
@@ -158,7 +156,7 @@ if ($orcaCodexCommand -and
         }
         $argv = @(__OrcaEscapeNativeArgs $exe (@($identity) + @($args)))
         if ($remoteClip) { $env:SSH_CONNECTION = '${CODEX_REMOTE_VIEWER_SSH_CONNECTION}' }
-        $kitty = $env:${IMAGE_PROTOCOL_ENV} -ceq '${ORCA_IMAGE_PROTOCOL_VALUE}' -and -not (Test-Path Env:KITTY_WINDOW_ID)
+        $kitty = $env:${IMAGE_PROTOCOL_ENV} -ceq '${LOFT_IMAGE_PROTOCOL_VALUE}' -and -not (Test-Path Env:KITTY_WINDOW_ID)
         if ($kitty) { $env:KITTY_WINDOW_ID = '${CODEX_KITTY_WINDOW_ID}' }
         # Why: a native command inside a function never sees the function's pipeline input on its own.
         try {

@@ -16,7 +16,7 @@ const { join } = require('node:path')
 const { setTimeout: delay } = require('node:timers/promises')
 
 const COMPILE_CACHE_DIRNAME = 'node-compile-cache'
-const GENERATE_COMPILE_CACHE_ENV = 'ORCA_GENERATE_COMPILE_CACHE'
+const GENERATE_COMPILE_CACHE_ENV = 'AGENT_LOFT_GENERATE_COMPILE_CACHE'
 const GENERATION_MARKER = '.generating'
 const READY_MARKER = '.ready'
 const MANIFEST_FILE = 'manifest.json'
@@ -107,8 +107,8 @@ function createGenerationEnv(scratchDir, parentEnv = process.env) {
   env.APPDATA = join(homeDir, 'AppData', 'Roaming')
   env.LOCALAPPDATA = join(homeDir, 'AppData', 'Local')
   env[GENERATE_COMPILE_CACHE_ENV] = '1'
-  env.ORCA_BACKGROUND_LAUNCH = '1'
-  env.ORCA_DISABLE_MACOS_LOGIN_SHELL = '1'
+  env.AGENT_LOFT_BACKGROUND_LAUNCH = '1'
+  env.AGENT_LOFT_DISABLE_MACOS_LOGIN_SHELL = '1'
   return env
 }
 

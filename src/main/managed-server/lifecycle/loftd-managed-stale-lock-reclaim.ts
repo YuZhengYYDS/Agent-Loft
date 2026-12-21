@@ -54,8 +54,8 @@ const ReclaimAnswerSchema = lazyZodSchema(() =>
   })
 )
 
-const RECLAIM_UNSUPPORTED_SENTINEL = 'ORCA_STALE_LOCK_RECLAIM_UNSUPPORTED'
-const RECLAIM_UNPINNED_SENTINEL = 'ORCA_STALE_LOCK_RECLAIM_UNPINNED'
+const RECLAIM_UNSUPPORTED_SENTINEL = 'AGENT_LOFT_STALE_LOCK_RECLAIM_UNSUPPORTED'
+const RECLAIM_UNPINNED_SENTINEL = 'AGENT_LOFT_STALE_LOCK_RECLAIM_UNPINNED'
 
 type ReclaimAnswer = Omit<z.infer<typeof ReclaimAnswerSchema>, 'status'> & {
   status: z.infer<typeof ReclaimStatusSchema>

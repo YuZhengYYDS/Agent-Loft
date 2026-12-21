@@ -19,11 +19,11 @@ import { LEGACY_DOT_DIR } from '../../shared/legacy/orca-persisted-names'
 
 type IssueCommandGitOptions = GitRuntimeOptions | (() => GitRuntimeOptions)
 
-const ORCA_DIR = LEGACY_DOT_DIR
+const LEGACY_ORCA_DIR = LEGACY_DOT_DIR
 const ISSUE_COMMAND_FILENAME = 'issue-command'
 
 export function getIssueCommandFilePath(repoPath: string): string {
-  return join(repoPath, ORCA_DIR, ISSUE_COMMAND_FILENAME)
+  return join(repoPath, LEGACY_ORCA_DIR, ISSUE_COMMAND_FILENAME)
 }
 
 export function getSharedIssueCommand(repoPath: string): string | null {
@@ -56,7 +56,7 @@ async function isContainedWithinRepo(repoPath: string, targetPath: string): Prom
 async function hasIssueCommandSymlink(repoPath: string): Promise<boolean> {
   try {
     const [dirStat, fileStat] = await Promise.all([
-      lstat(join(repoPath, ORCA_DIR)),
+      lstat(join(repoPath, LEGACY_ORCA_DIR)),
       lstat(getIssueCommandFilePath(repoPath))
     ])
     return dirStat.isSymbolicLink() || fileStat.isSymbolicLink()
@@ -68,7 +68,7 @@ async function hasIssueCommandSymlink(repoPath: string): Promise<boolean> {
 /** A submodule or nested repo at .orca commits the file in an index the outer ls-files never lists. */
 async function isLoftDirNestedRepo(repoPath: string): Promise<boolean> {
   try {
-    await lstat(join(repoPath, ORCA_DIR, '.git'))
+    await lstat(join(repoPath, LEGACY_ORCA_DIR, '.git'))
     return true
   } catch (error) {
     return !(error instanceof Error && 'code' in error && error.code === 'ENOENT')
@@ -206,7 +206,7 @@ export async function writeIssueCommand(
       return
     }
 
-    const loftDir = join(repoPath, ORCA_DIR)
+    const loftDir = join(repoPath, LEGACY_ORCA_DIR)
     if (!existsSync(loftDir)) {
       mkdirSync(loftDir, { recursive: true })
     }
@@ -243,7 +243,7 @@ async function isIssueCommandUntracked(
   try {
     // icase: macOS/Windows check a committed `.Orca/issue-command` out as this very file.
     const { stdout } = await gitExecFileAsync(
-      ['ls-files', '-z', '--', `:(icase,literal)${ORCA_DIR}/${ISSUE_COMMAND_FILENAME}`],
+      ['ls-files', '-z', '--', `:(icase,literal)${LEGACY_ORCA_DIR}/${ISSUE_COMMAND_FILENAME}`],
       gitOptionsForWorktree(repoPath, typeof options === 'function' ? options() : options)
     )
     return stdout.split('\0').every((trackedPath) => !trackedPath)
@@ -259,7 +259,7 @@ async function isIssueCommandIgnoredByGit(
   options: IssueCommandGitOptions = {}
 ): Promise<boolean> {
   try {
-    const issueCommandPath = `${ORCA_DIR}/${ISSUE_COMMAND_FILENAME}`
+    const issueCommandPath = `${LEGACY_ORCA_DIR}/${ISSUE_COMMAND_FILENAME}`
     const ignored = await checkIgnoredPaths(
       repoPath,
       [issueCommandPath],

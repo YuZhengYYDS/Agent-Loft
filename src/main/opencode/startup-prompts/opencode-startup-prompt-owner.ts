@@ -96,7 +96,7 @@ export function bindOpenCodeStartupPromptOwner(options: {
     env?.AGENT_LOFT_OPENCODE_STARTUP_PROMPT_NONCE ?? env?.[OPENCODE_STARTUP_PROMPT_NONCE_ENV]
   const digest =
     env?.AGENT_LOFT_OPENCODE_STARTUP_PROMPT_SHA256 ?? env?.[OPENCODE_STARTUP_PROMPT_SHA256_ENV]
-  const launchToken = env?.AGENT_LOFT_AGENT_LAUNCH_TOKEN ?? env?.ORCA_AGENT_LAUNCH_TOKEN
+  const launchToken = env?.AGENT_LOFT_AGENT_LAUNCH_TOKEN
   const incarnation = result.incarnationId
   if (
     options.connectionId ||

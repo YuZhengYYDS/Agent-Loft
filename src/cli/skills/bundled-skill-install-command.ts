@@ -158,7 +158,7 @@ export function createSkillMutationHandler(verb: SkillMutationVerb): CommandHand
     }
 
     // Local agent detection would target the wrong machine for a bridged invocation.
-    if (process.env.ORCA_CLI_CWD) {
+    if (process.env.AGENT_LOFT_CLI_CWD) {
       throw new RuntimeClientError(
         'invalid_environment',
         `This shell forwards commands to the Agent Loft host. Run \`${resolveInvokedCliCommand()} skills ${verb}\` directly on the machine whose agents need the skills.`

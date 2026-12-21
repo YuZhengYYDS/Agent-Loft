@@ -14,17 +14,14 @@ export function servesLocalWslMigrationSource(
 }
 
 // E2E hosts stand in for a WSL host's orcad; a real one is identified by isWslHostOrcadProcess.
-export const LOFT_E2E_WSL_MOVE_DESTINATION_ENV = 'ORCA_E2E_WSL_MOVE_DESTINATION'
+export const LOFT_E2E_WSL_MOVE_DESTINATION_ENV = 'AGENT_LOFT_E2E_WSL_MOVE_DESTINATION'
 
 /**
  * Whether this host is a WSL move's destination: it installs moved panes' terminal history and
  * serves their stored scrollback. Every other host keeps that wire surface off.
  */
 export function servesWslMovedPaneHistory(env: NodeJS.ProcessEnv = process.env): boolean {
-  return (
-    isWslHostLoftdProcess(env) ||
-    (env.AGENT_LOFT_E2E_WSL_MOVE_DESTINATION ?? env[LOFT_E2E_WSL_MOVE_DESTINATION_ENV]) === '1'
-  )
+  return isWslHostLoftdProcess(env) || env[LOFT_E2E_WSL_MOVE_DESTINATION_ENV] === '1'
 }
 
 export function assertLoftdMigrationSourceServedHere(
@@ -41,9 +38,7 @@ export function assertLoftdMigrationSourceServedHere(
     throw new Error(LOFTD_MIGRATION_SOURCE_NOT_THIS_HOST)
   }
   // Re-registering a distro reuses its name, not its files; require its registry ID when supplied.
-  const guid = (env.AGENT_LOFT_WSL_DISTRO_GUID ?? env[LOFTD_WSL_DISTRO_GUID_ENV])
-    ?.trim()
-    .toLowerCase()
+  const guid = env[LOFTD_WSL_DISTRO_GUID_ENV]?.trim().toLowerCase()
   if (source.distroGuid !== undefined && guid !== source.distroGuid.toLowerCase()) {
     throw new Error(LOFTD_MIGRATION_SOURCE_NOT_THIS_HOST)
   }

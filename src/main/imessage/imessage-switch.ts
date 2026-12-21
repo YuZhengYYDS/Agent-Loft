@@ -1,20 +1,18 @@
 import { isMainThread, workerData } from 'node:worker_threads'
 import { getAppEnvironment, hasAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 
-export const IMESSAGE_CONNECTOR_ENV = 'ORCA_IMESSAGE_CONNECTOR'
+export const IMESSAGE_CONNECTOR_ENV = 'AGENT_LOFT_IMESSAGE_CONNECTOR'
 
 export function imessageConnectorOn(): boolean {
   if (
-    (process.env.AGENT_LOFT_LOFTD_SLOT_BUNDLE ?? process.env.ORCA_ORCAD_SLOT_BUNDLE) === '1' ||
+    process.env.AGENT_LOFT_LOFTD_SLOT_BUNDLE === '1' ||
     process.platform !== 'darwin' ||
     !isMainThread ||
     !hasAppEnvironment()
   ) {
     return false
   }
-  const raw = (process.env.AGENT_LOFT_IMESSAGE_CONNECTOR ?? process.env[IMESSAGE_CONNECTOR_ENV])
-    ?.trim()
-    .toLowerCase()
+  const raw = process.env[IMESSAGE_CONNECTOR_ENV]?.trim().toLowerCase()
   return (raw === '1' || raw === 'true') && !getAppEnvironment().isPackaged()
 }
 

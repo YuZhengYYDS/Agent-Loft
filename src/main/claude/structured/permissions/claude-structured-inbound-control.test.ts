@@ -29,7 +29,7 @@ function ask(
 }
 
 const LOFT_READ = {
-  command: '"${ORCA_CLI_COMMAND:-orca}" bot list',
+  command: '"${AGENT_LOFT_CLI_COMMAND:-orca}" bot list',
   dangerouslyDisableSandbox: true
 }
 

@@ -15,10 +15,7 @@ import type { StructuredAgentSessionAcquireInput } from '../../../native-chat/ag
 import type { JsonlRpcRecord } from '../../../jsonl-rpc/peer'
 import type { RelayedProviderChild } from '../../../provider-relay/relayed-provider-child'
 import type { PiRpcResolvedLaunch } from '../launch/rpc-launch-resolution'
-import {
-  PI_BACKGROUND_WORK_DIR_ENV,
-  PI_BACKGROUND_WORK_STATUS_KEY
-} from '../background-work/rpc-background-work-bridge-source'
+import { PI_BACKGROUND_WORK_STATUS_KEY } from '../background-work/rpc-background-work-bridge-source'
 import {
   piBackgroundWorkProbesDir,
   trackPiProbeFolder
@@ -179,8 +176,7 @@ export async function launchRelayedPiAgent(
         ...spec,
         env: {
           ...spec.env,
-          AGENT_LOFT_PI_BACKGROUND_WORK_DIR: probeDir,
-          [PI_BACKGROUND_WORK_DIR_ENV]: probeDir
+          AGENT_LOFT_PI_BACKGROUND_WORK_DIR: probeDir
         }
       }
     }

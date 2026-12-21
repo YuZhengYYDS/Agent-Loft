@@ -84,7 +84,7 @@ end`
 const WSL_SHELL_READY_MARKER_PRINTF = 'printf "\\033]777;orca-shell-ready\\007"'
 
 /**
- * When the host asks for readiness (ORCA_SHELL_FEATURES has `ready`), the bash/zsh wrapper emits the
+ * When the host asks for readiness (AGENT_LOFT_SHELL_FEATURES has `ready`), the bash/zsh wrapper emits the
  * marker at its first prompt. A guest shell with no such wrapper (fish, sh, unknown shells, or a root
  * the guest cannot reach) gets the marker from this script instead, so a held startup command never
  * waits for the host's timeout: fish after its config via -C, the others right before exec.
@@ -100,13 +100,13 @@ export function buildWslInteractiveLoginShellCommand(): string {
     'fi',
     '_orca_shell_ready_root=""',
     // Use the host-published content-addressed wrapper root, /p-translated by WSLENV. Retain userData fallback for older hosts.
-    'if [ -n "${ORCA_SHELL_READY_ROOT:-}" ]; then',
-    '  _orca_shell_ready_root="${ORCA_SHELL_READY_ROOT%/}"',
-    'elif [ -n "${ORCA_USER_DATA_PATH:-}" ]; then',
-    '  _orca_shell_ready_root="${ORCA_USER_DATA_PATH%/}/shell-ready"',
+    'if [ -n "${AGENT_LOFT_SHELL_READY_ROOT:-}" ]; then',
+    '  _orca_shell_ready_root="${AGENT_LOFT_SHELL_READY_ROOT%/}"',
+    'elif [ -n "${AGENT_LOFT_USER_DATA_PATH:-}" ]; then',
+    '  _orca_shell_ready_root="${AGENT_LOFT_USER_DATA_PATH%/}/shell-ready"',
     'fi',
     '_orca_ready_pending=""',
-    'case ",${ORCA_SHELL_FEATURES:-}," in',
+    'case ",${AGENT_LOFT_SHELL_FEATURES:-}," in',
     '  *,ready,*) _orca_ready_pending=1 ;;',
     'esac',
     '_orca_wsl_shell_name=$(basename "$_orca_wsl_shell" | tr "[:upper:]" "[:lower:]")',
@@ -127,7 +127,7 @@ export function buildWslInteractiveLoginShellCommand(): string {
     '        _orca_fish_ready=""',
     '        if [ -n "$_orca_ready_pending" ]; then',
     `          _orca_fish_ready=${quotePosixShell(`\n${WSL_SHELL_READY_MARKER_PRINTF}\n`)}`,
-    '          unset ORCA_SHELL_FEATURES',
+    '          unset AGENT_LOFT_SHELL_FEATURES',
     '        fi',
     `        exec "$_orca_wsl_shell" -l -C ${quotePosixShell(getWslFishInitCommand())}"$_orca_fish_ready"`,
     '        ;;',
@@ -148,7 +148,7 @@ export function buildWslInteractiveLoginShellCommand(): string {
     '        *)',
     // If ~/.profile replaces ENV, nothing of ours runs after it to unset this; it then holds only the
     // user's own former ENV value.
-    '          if [ -n "${ENV+x}" ]; then export ORCA_WSL_USER_ENV="$ENV"; fi',
+    '          if [ -n "${ENV+x}" ]; then export AGENT_LOFT_WSL_USER_ENV="$ENV"; fi',
     '          export ENV="${_orca_shell_ready_root}/sh/env"',
     '          ;;',
     '      esac',
@@ -156,7 +156,7 @@ export function buildWslInteractiveLoginShellCommand(): string {
     '    ;;',
     'esac',
     'if [ -n "$_orca_ready_pending" ]; then',
-    '  unset ORCA_SHELL_FEATURES',
+    '  unset AGENT_LOFT_SHELL_FEATURES',
     `  ${WSL_SHELL_READY_MARKER_PRINTF}`,
     'fi',
     'exec "$_orca_wsl_shell" -l'

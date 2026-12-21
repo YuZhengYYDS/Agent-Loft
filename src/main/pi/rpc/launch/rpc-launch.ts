@@ -13,8 +13,6 @@ import { compareAppVersions } from '../../../../shared/app-lifecycle/identity/ap
 import type { AgentCliVersionCheck } from '../../../agent-launch/preflight/agent-cli-version-probe'
 import { AgentCliInstallationError } from '../../../native-chat/agent-launch/agent-cli-installation-error'
 import type { PiBackgroundWorkLaunch } from '../background-work/rpc-background-work-bridge'
-import { PI_BACKGROUND_WORK_DIR_ENV } from '../background-work/rpc-background-work-bridge-source'
-import { PI_BOT_TOOLS_ENV } from '../../../bots/bot-tools-pi'
 
 export type PiRpcLaunchOptions = {
   command: string
@@ -40,7 +38,7 @@ export type PiRpcLaunchOptions = {
 
 const CALLER_ENV_TO_DELETE = [
   ...LOFT_AGENT_SESSION_CALLER_ENV_KEYS,
-  'ORCA_TERMINAL_HANDLE',
+  'AGENT_LOFT_TERMINAL_HANDLE',
   LOFT_AGENT_SESSION_SPAWN_TOKEN_ENV
 ]
 
@@ -207,14 +205,12 @@ export function buildPiRpcLaunch(options: PiRpcLaunchOptions): ProviderProcessLa
       ...options.env,
       ...(options.backgroundWork
         ? {
-            AGENT_LOFT_PI_BACKGROUND_WORK_DIR: options.backgroundWork.directory,
-            [PI_BACKGROUND_WORK_DIR_ENV]: options.backgroundWork.directory
+            AGENT_LOFT_PI_BACKGROUND_WORK_DIR: options.backgroundWork.directory
           }
         : {}),
       ...(options.botTools
         ? {
-            AGENT_LOFT_PI_BOT_TOOLS: options.botTools.servers,
-            [PI_BOT_TOOLS_ENV]: options.botTools.servers
+            AGENT_LOFT_PI_BOT_TOOLS: options.botTools.servers
           }
         : {})
     },

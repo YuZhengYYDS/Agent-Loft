@@ -53,7 +53,7 @@ export function resolveTelemetryDisableEnv(): ConsentState | null {
   if (isEnvVarTruthy('DO_NOT_TRACK')) {
     return { effective: 'disabled', reason: 'do_not_track' }
   }
-  if (isEnvVarTruthy('ORCA_TELEMETRY_DISABLED')) {
+  if (isEnvVarTruthy('AGENT_LOFT_TELEMETRY_DISABLED')) {
     return { effective: 'disabled', reason: 'orca_disabled' }
   }
   return null

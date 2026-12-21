@@ -39,12 +39,8 @@ function requireStringFlag(ctx: HandlerContext, name: string): string {
 }
 
 function cloudOptions(ctx: HandlerContext): ArtifactCloudOptions {
-  const apiUrl =
-    stringFlag(ctx, 'api-url') ??
-    (process.env.AGENT_LOFT_ARTIFACTS_API_URL ?? process.env.ORCA_ARTIFACTS_API_URL)?.trim()
-  const authToken = (
-    process.env.AGENT_LOFT_CLOUD_AUTH_TOKEN ?? process.env.ORCA_CLOUD_AUTH_TOKEN
-  )?.trim()
+  const apiUrl = stringFlag(ctx, 'api-url') ?? process.env.AGENT_LOFT_ARTIFACTS_API_URL?.trim()
+  const authToken = process.env.AGENT_LOFT_CLOUD_AUTH_TOKEN?.trim()
   return {
     ...(apiUrl ? { apiUrl } : {}),
     ...(authToken ? { authToken } : {})
@@ -105,9 +101,7 @@ async function preflightPublishCapability(ctx: HandlerContext): Promise<void> {
 }
 
 async function readArtifactRequest(ctx: HandlerContext): Promise<ArtifactWriteRequest> {
-  const remoteInput = parseRemoteArtifactInput(
-    process.env.AGENT_LOFT_REMOTE_ARTIFACT_INPUT ?? process.env[REMOTE_ARTIFACT_INPUT_ENV]
-  )
+  const remoteInput = parseRemoteArtifactInput(process.env[REMOTE_ARTIFACT_INPUT_ENV])
   const sourceKey =
     remoteInput?.sourceKey ?? resolveCallerFilePath(requireStringFlag(ctx, 'file'), ctx.cwd)
   const contentType = remoteInput?.contentType ?? artifactContentType(sourceKey)
@@ -198,9 +192,7 @@ export const ARTIFACT_HANDLERS: Record<string, CommandHandler> = {
   },
   'artifacts unshare': async (ctx) => {
     rejectArtifactRemoteSelectionFlags(ctx)
-    const remoteInput = parseRemoteArtifactInput(
-      process.env.AGENT_LOFT_REMOTE_ARTIFACT_INPUT ?? process.env[REMOTE_ARTIFACT_INPUT_ENV]
-    )
+    const remoteInput = parseRemoteArtifactInput(process.env[REMOTE_ARTIFACT_INPUT_ENV])
     const sourceKey =
       remoteInput?.sourceKey ?? resolveCallerFilePath(requireStringFlag(ctx, 'file'), ctx.cwd)
     const response = await ctx.client.call<ArtifactCloudOperation<void>>('artifacts.unshare', {

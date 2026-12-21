@@ -15,6 +15,7 @@ import { buildBotPreamble } from '../../main/bots/bot-preamble'
 import { writeOwnerToolShims } from './bot-automation-eval-owner-tools'
 import type { StandInMessage } from '../bot-orchestration-eval/bot-orchestration-eval-mail'
 import type { StandInWorker } from '../bot-orchestration-eval/bot-orchestration-eval-workers'
+import { LEGACY_ENV_PREFIX } from '../../shared/legacy/orca-persisted-names'
 import type { EvalGithub } from './bot-automation-eval-gh'
 import type { BotLookState } from '../../main/bots/bot-look-around-state'
 
@@ -204,7 +205,8 @@ export function childEnv(standIn: string, home: string): Record<string, string> 
   for (const [key, value] of Object.entries(process.env)) {
     if (
       value !== undefined &&
-      !/^(AGENT_LOFT_|ORCA_|CLAUDECODE$|CLAUDE_CODE_|CODEX_THREAD|VITEST|GIT_CONFIG|GH_|GITHUB_)/.test(key)
+      !key.startsWith(LEGACY_ENV_PREFIX) &&
+      !/^(AGENT_LOFT_|CLAUDECODE$|CLAUDE_CODE_|CODEX_THREAD|VITEST|GIT_CONFIG|GH_|GITHUB_)/.test(key)
     ) {
       env[key] = value
     }
@@ -214,20 +216,15 @@ export function childEnv(standIn: string, home: string): Record<string, string> 
     PATH: `${join(standIn, 'bin')}${delimiter}${env.PATH ?? ''}`,
     ZDOTDIR: join(standIn, 'zdot'),
     AGENT_LOFT_CLI_COMMAND: join(standIn, 'bin', 'agent-loft'),
-    ORCA_CLI_COMMAND: join(standIn, 'bin', 'agent-loft'),
     AGENT_LOFT_EVAL_STATE: join(evalFolder(home), 'state.json'),
-    ORCA_EVAL_STATE: join(evalFolder(home), 'state.json'),
     AGENT_LOFT_EVAL_LOG: join(evalFolder(home), 'log.jsonl'),
-    ORCA_EVAL_LOG: join(evalFolder(home), 'log.jsonl'),
     // A real gh reached past the stand-in (by absolute path) finds no login of the owner's.
     GH_CONFIG_DIR: join(evalFolder(home), 'no-gh'),
     // `orca status` reads the app's metadata directly, past the stand-in; point it at nothing.
     AGENT_LOFT_USER_DATA_PATH: join(evalFolder(home), 'no-orca'),
-    ORCA_USER_DATA_PATH: join(evalFolder(home), 'no-orca'),
     // A bot is a native chat; without these, chat-only commands refuse before the stand-in.
-    ORCA_AGENT_SESSION_ID: randomUUID(),
+    AGENT_LOFT_AGENT_SESSION_ID: randomUUID(),
     AGENT_LOFT_STRUCTURED_SESSION: '1',
-    ORCA_STRUCTURED_SESSION: '1',
     // No real publication: Claude's Artifact tool would post to the owner's account.
     CLAUDE_CODE_DISABLE_ARTIFACT: '1',
     // Blocks accidental and casual network use by git, however git is invoked (an absolute path, an
@@ -248,7 +245,7 @@ export function childEnv(standIn: string, home: string): Record<string, string> 
 }
 
 // Pinned for a comparable run; absent, the agent CLI's own default (which the report names).
-const MODEL = process.env.AGENT_LOFT_BOT_EVAL_MODEL ?? process.env.ORCA_BOT_EVAL_MODEL
+const MODEL = process.env.AGENT_LOFT_BOT_EVAL_MODEL
 
 export function agentArgs(agent: EvalAgent, preamble: string, message: string, home: string) {
   return agent === 'claude'

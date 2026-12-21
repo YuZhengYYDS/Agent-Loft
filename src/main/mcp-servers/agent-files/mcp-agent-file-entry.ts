@@ -9,7 +9,8 @@ import { cmdShimArgument } from '../../bots/bot-tools-claude'
 import {
   LEGACY_MCP_AGENT_FILE_HELD_INFIX,
   LEGACY_MCP_BLOCK_END,
-  LEGACY_MCP_BLOCK_START
+  LEGACY_MCP_BLOCK_START,
+  LEGACY_PANE_ENV_NAMES
 } from '../../../shared/legacy/orca-persisted-names'
 import { LOFT_AGENT_CONFIG_NAMES } from '../../../shared/loft-persisted-names'
 
@@ -26,8 +27,7 @@ export function mcpAgentFileEntry(
 ): McpAgentFileEntry {
   const args = ['mcp', 'connect', serverId, '--agent', agent]
   const env = {
-    AGENT_LOFT_USER_DATA_PATH: instance.userDataPath,
-    ORCA_USER_DATA_PATH: instance.userDataPath
+    AGENT_LOFT_USER_DATA_PATH: instance.userDataPath
   }
   // A dev build's launcher is a .cmd script, which the agents can only start through cmd.
   return platform === 'win32' && /\.(cmd|bat)$/i.test(instance.launcher)
@@ -55,6 +55,16 @@ function entrySuffix(userDataPath: string): string {
   return `-${folder || 'orca'}-${instanceHash(userDataPath).slice(0, 6)}`
 }
 
+/** The profile an entry names; entries written by 1.7.0 carry only the old key (until 1.9.0). */
+export function mcpEntryUserDataPath(
+  entryEnv: Readonly<Record<string, string>> | undefined
+): string | undefined {
+  return (
+    entryEnv?.AGENT_LOFT_USER_DATA_PATH ??
+    entryEnv?.[LEGACY_PANE_ENV_NAMES.AGENT_LOFT_USER_DATA_PATH]
+  )
+}
+
 /** The host server an entry this Orca wrote stands for, by name; null for anyone else's entry. */
 export function mcpHostServerNameOfEntry(
   entryName: string,
@@ -62,8 +72,7 @@ export function mcpHostServerNameOfEntry(
   userDataPath: string
 ): string | null {
   const suffix = entrySuffix(userDataPath)
-  return (entryEnv?.AGENT_LOFT_USER_DATA_PATH ?? entryEnv?.ORCA_USER_DATA_PATH) === userDataPath &&
-    entryName.endsWith(suffix)
+  return mcpEntryUserDataPath(entryEnv) === userDataPath && entryName.endsWith(suffix)
     ? entryName.slice(0, entryName.length - suffix.length)
     : null
 }

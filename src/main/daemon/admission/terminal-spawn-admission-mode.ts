@@ -3,15 +3,13 @@ export type TerminalSpawnAdmissionMode = 'observe' | 'enforce'
 export const TERMINAL_SPAWN_ADMISSION_ARG = '--spawn-admission'
 
 // Rollback switch: `observe` makes newly launched daemons count decisions without pacing.
-export const TERMINAL_SPAWN_ADMISSION_ENV_VAR = 'ORCA_TERMINAL_SPAWN_ADMISSION'
+export const TERMINAL_SPAWN_ADMISSION_ENV_VAR = 'AGENT_LOFT_TERMINAL_SPAWN_ADMISSION'
 
 /** The mode a launcher passes its daemon: enforce, unless the env var asks for `observe`. */
 export function resolveTerminalSpawnAdmissionMode(
   env: NodeJS.ProcessEnv = process.env
 ): TerminalSpawnAdmissionMode {
-  return (env.AGENT_LOFT_TERMINAL_SPAWN_ADMISSION ?? env[TERMINAL_SPAWN_ADMISSION_ENV_VAR])
-    ?.trim()
-    .toLowerCase() === 'observe'
+  return env[TERMINAL_SPAWN_ADMISSION_ENV_VAR]?.trim().toLowerCase() === 'observe'
     ? 'observe'
     : 'enforce'
 }

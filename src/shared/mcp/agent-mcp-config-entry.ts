@@ -317,12 +317,12 @@ export function agentMcpServerMergeKey(configName: string, server: BotToolServer
   )
 }
 
-const ORCA_LAUNCHER = /(^|[\\/])orca(-[a-z]+)?(\.(cmd|exe))?$/i
+const LEGACY_ORCA_LAUNCHER = /(^|[\\/])orca(-[a-z]+)?(\.(cmd|exe))?$/i
 
 export const hasLoftBridgeWords = (words: readonly string[]): boolean =>
   words.some(
     (word, index) =>
-      ORCA_LAUNCHER.test(word) &&
+      LEGACY_ORCA_LAUNCHER.test(word) &&
       words[index + 1] === 'mcp' &&
       (words[index + 2] === 'connect' || words[index + 2] === 'exec')
   )
@@ -343,8 +343,5 @@ export function isLoftOwnedAgentMcpServer(server: BotToolServer): boolean {
   if ('url' in server) {
     return false
   }
-  return (
-    (server.env?.AGENT_LOFT_USER_DATA_PATH ?? server.env?.ORCA_USER_DATA_PATH) !== undefined ||
-    hasLoftBridgeCommand(server)
-  )
+  return server.env?.AGENT_LOFT_USER_DATA_PATH !== undefined || hasLoftBridgeCommand(server)
 }

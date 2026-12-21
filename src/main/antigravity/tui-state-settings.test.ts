@@ -80,16 +80,19 @@ it.skipIf(process.platform === 'win32')(
       const port = typeof addr === 'object' && addr ? addr.port : 0
       const endpoint = join(dir, 'endpoint.sh')
       const script = join(dir, 'antigravity-tui-state.sh')
-      fs.writeFileSync(endpoint, `ORCA_AGENT_HOOK_PORT=${port}\nORCA_AGENT_HOOK_TOKEN=tok\n`)
+      fs.writeFileSync(
+        endpoint,
+        `AGENT_LOFT_AGENT_HOOK_PORT=${port}\nAGENT_LOFT_AGENT_HOOK_TOKEN=tok\n`
+      )
       fs.writeFileSync(script, tui.getAntigravityTuiStateScript('posix'))
       fs.chmodSync(script, 0o755)
       const env = {
         ...process.env,
-        ORCA_PANE_KEY: 'tab-1:11111111-1111-4111-8111-111111111111',
-        ORCA_AGENT_HOOK_ENV: 'production',
-        ORCA_AGENT_HOOK_VERSION: '1',
-        ORCA_AGENT_HOOK_ENDPOINT: endpoint,
-        ORCA_HOOK_AGENT_PID: String(process.pid)
+        AGENT_LOFT_PANE_KEY: 'tab-1:11111111-1111-4111-8111-111111111111',
+        AGENT_LOFT_AGENT_HOOK_ENV: 'production',
+        AGENT_LOFT_AGENT_HOOK_VERSION: '1',
+        AGENT_LOFT_AGENT_HOOK_ENDPOINT: endpoint,
+        AGENT_LOFT_HOOK_AGENT_PID: String(process.pid)
       }
       const send = async (agent_state: string, conversation_id: string) => {
         const p = execFileAsync('/bin/sh', [script], { env })

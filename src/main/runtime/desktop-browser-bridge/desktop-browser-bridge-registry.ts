@@ -305,11 +305,7 @@ let hostEnabled = false
 export function isManagedDesktopBrowserBridgeHostEnv(
   env: NodeJS.ProcessEnv = process.env
 ): boolean {
-  return (
-    Boolean(
-      env.AGENT_LOFT_LOFTD_MANAGED_ACTIVATION_ROOT ?? env[LOFTD_MANAGED_ACTIVATION_ROOT_ENV]
-    ) && (env.AGENT_LOFT_WSL_LOFTD_HOST ?? env[ORCAD_WSL_HOST_ENV]) !== '1'
-  )
+  return Boolean(env[LOFTD_MANAGED_ACTIVATION_ROOT_ENV]) && env[ORCAD_WSL_HOST_ENV] !== '1'
 }
 
 export function setDesktopBrowserBridgeHostEnabled(enabled: boolean): void {

@@ -11,8 +11,7 @@ import {
 import type { DaemonTransientFact } from '../../protocol/daemon-stream-events'
 
 export const BACKGROUND_STREAM_DROP_ENABLED =
-  (process.env.AGENT_LOFT_DAEMON_BACKGROUND_STREAM_DROP ??
-    process.env.ORCA_DAEMON_BACKGROUND_STREAM_DROP) !== '0'
+  process.env.AGENT_LOFT_DAEMON_BACKGROUND_STREAM_DROP !== '0'
 
 export class BackgroundTransientFactRelay {
   private trackersBySessionId = new Map<string, TerminalTitleTracker>()

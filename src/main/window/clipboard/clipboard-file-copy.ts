@@ -18,7 +18,7 @@ export type ClipboardFileDeps = {
   runProcess: (spec: ProcessSpec) => Promise<ProcessResult>
 }
 
-const WINDOWS_CLIPBOARD_FILE_ENV = 'ORCA_CLIPBOARD_FILE'
+const WINDOWS_CLIPBOARD_FILE_ENV = 'AGENT_LOFT_CLIPBOARD_FILE'
 export const CLIPBOARD_FILE_RESOLUTION_TIMEOUT_MS = 5_000
 
 // Publish local OS file references for file-manager paste; remote files are unavailable here. Return clipboard failures to the renderer.
@@ -65,8 +65,7 @@ export async function writeFileToClipboard(
       ],
       env: {
         ...process.env,
-        AGENT_LOFT_CLIPBOARD_FILE: clipboardPath,
-        [WINDOWS_CLIPBOARD_FILE_ENV]: clipboardPath
+        AGENT_LOFT_CLIPBOARD_FILE: clipboardPath
       }
     })
     return copied ? { ok: true } : { ok: false, reason: 'clipboard-command-failed' }

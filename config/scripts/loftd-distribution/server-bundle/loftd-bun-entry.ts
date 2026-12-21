@@ -15,8 +15,9 @@ async function bootLoftdBunBinary(): Promise<void> {
     if (childName === 'cli') {
       process.argv = [process.argv[0] ?? process.execPath, process.execPath, ...remainingArgs]
       const cliCwd =
-        typeof process.env.ORCA_CLI_CWD === 'string' && process.env.ORCA_CLI_CWD.length > 0
-          ? process.env.ORCA_CLI_CWD
+        typeof process.env.AGENT_LOFT_CLI_CWD === 'string' &&
+        process.env.AGENT_LOFT_CLI_CWD.length > 0
+          ? process.env.AGENT_LOFT_CLI_CWD
           : process.cwd()
       if (remainingArgs[0] === 'mcp' && remainingArgs[1] === 'stdio-bridge') {
         const { main } = await import('../../../../src/cli/index')

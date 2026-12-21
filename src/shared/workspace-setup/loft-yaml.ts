@@ -32,7 +32,7 @@ function asTrimmedString(value: unknown): string | undefined {
 }
 
 export const LOFT_VM_RECIPE_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,63}$/
-export const ORCA_VM_RECIPE_ID_RULE =
+export const LOFT_VM_RECIPE_ID_RULE =
   'Use 1-64 lowercase letters, numbers, dots, underscores, or hyphens, starting with a letter or number.'
 
 // Bound work requested by one repository file.
@@ -113,7 +113,7 @@ function normalizeVmRecipes(value: unknown): VmRecipeParseResult {
         diagnostics.push({
           index,
           field: 'id',
-          message: `Invalid recipe id "${id}". ${ORCA_VM_RECIPE_ID_RULE}`
+          message: `Invalid recipe id "${id}". ${LOFT_VM_RECIPE_ID_RULE}`
         })
         return null
       }

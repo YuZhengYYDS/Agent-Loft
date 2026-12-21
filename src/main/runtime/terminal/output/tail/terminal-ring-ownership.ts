@@ -17,8 +17,8 @@ function isStrictAliasingMode(): boolean {
   }
   return (
     process.env.VITEST === 'true' ||
-    (process.env.AGENT_LOFT_E2E_HEADLESS ?? process.env.ORCA_E2E_HEADLESS) === '1' ||
-    (process.env.AGENT_LOFT_E2E_HEADFUL ?? process.env.ORCA_E2E_HEADFUL) === '1'
+    process.env.AGENT_LOFT_E2E_HEADLESS === '1' ||
+    process.env.AGENT_LOFT_E2E_HEADFUL === '1'
   )
 }
 

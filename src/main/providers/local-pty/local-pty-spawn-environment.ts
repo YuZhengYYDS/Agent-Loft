@@ -1,6 +1,6 @@
 import { mergeGitConfigEnvProtocol } from '../../../shared/git/commands/git-credential-prompt-env'
 import { restoreManagedDataAccountEnvironment } from '../../../shared/agent-launch/environment/managed-data-account-environment'
-import { ORCA_IMAGE_PROTOCOL_ENV } from '../../../shared/terminal/images/terminal-image-protocol'
+import { AGENT_LOFT_IMAGE_PROTOCOL_ENV } from '../../../shared/terminal/images/terminal-image-protocol'
 import { removeAppImageRuntimeEnv } from '../../pty/shell-startup/appimage-terminal-env'
 import { removeChromiumDisabledSessionBus } from '../../pty/shell-startup/chromium-session-bus-env'
 import { removeChromiumCrashpadPipeName } from '../../pty/shell-startup/chromium-crashpad-pipe-env'
@@ -66,16 +66,16 @@ export function buildInheritedLocalPtyEnvironment(
     COLORTERM: 'truecolor',
     TERM_PROGRAM: 'Orca',
     // TUIs gate features on version; plain-node/test launches lack the app version.
-    TERM_PROGRAM_VERSION:
-      process.env.AGENT_LOFT_APP_VERSION ?? process.env.ORCA_APP_VERSION ?? '0.0.0-dev',
+    TERM_PROGRAM_VERSION: process.env.AGENT_LOFT_APP_VERSION ?? '0.0.0-dev',
     // supports-hyperlinks rejects Orca by name despite xterm supporting OSC 8; force support.
     FORCE_HYPERLINK: '1'
   } satisfies Record<string, string>
   if (
-    (explicitEnv?.AGENT_LOFT_IMAGE_PROTOCOL ?? explicitEnv?.[ORCA_IMAGE_PROTOCOL_ENV]) === undefined
+    (explicitEnv?.AGENT_LOFT_IMAGE_PROTOCOL ?? explicitEnv?.[AGENT_LOFT_IMAGE_PROTOCOL_ENV]) ===
+    undefined
   ) {
     delete spawnEnv.AGENT_LOFT_IMAGE_PROTOCOL
-    delete spawnEnv[ORCA_IMAGE_PROTOCOL_ENV]
+    delete spawnEnv[AGENT_LOFT_IMAGE_PROTOCOL_ENV]
   }
   removeUnspecifiedPaneIdentityEnv(spawnEnv, explicitEnv)
   stampInheritedTmuxEnv(spawnEnv, explicitEnv)

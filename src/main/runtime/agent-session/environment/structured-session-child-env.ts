@@ -4,21 +4,19 @@
  * Empty remote selectors to mask the parent env; explicit flags still work, and login profiles can re-export selectors.
  * Omit pane identity: hooks and mobile status assume a live PTY leaf. Resolve worker identity at every spawn, including recovery and clear. */
 
-import { removalKeys, singleCredentials } from '../../../../shared/loft-env'
+import { removalKeys } from '../../../../shared/loft-env'
 import {
   getAppEnvironment,
   hasAppEnvironment
 } from '../../../../shared/app-lifecycle/app-environment'
 import {
   CALLER_IDENTITY_ENV,
-  ORCA_AGENT_SESSION_ID_ENV,
   LOFT_AGENT_SESSION_SPAWN_TOKEN_ENV
 } from '../../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import {
-  ORCA_SCRUB_SAFE_LAUNCH_ENV,
-  ORCA_SCRUB_SAFE_PANE_ENV
+  AGENT_LOFT_SCRUB_SAFE_LAUNCH_ENV,
+  AGENT_LOFT_SCRUB_SAFE_PANE_ENV
 } from '../../../../shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
-import { LOFT_STRUCTURED_SESSION_ENV } from '../../../../shared/agent-launch/environment/structured-session-marker'
 import { withCliRuntimeOnPath } from '../../../../shared/shell/command-resolution/node-cli-command-resolution'
 import { withCliRuntimeOnPathAsync } from '../../../../shared/shell/command-resolution/node-cli-command-async-resolution'
 import type { StructuredAgentSessionLogger } from '../../../native-chat/agent-session-wire/host/structured-agent-session-logger'
@@ -35,14 +33,14 @@ import { resolveStructuredWorkerIdentityForSession } from '../../orchestration/t
 
 /** Remove inherited pane identity so hooks and the CLI cannot attribute the chat to the host's launching pane; the seal keeps a worker's own handle. */
 export const STRUCTURED_CHILD_ENV_TO_DELETE: readonly string[] = removalKeys([
-  'ORCA_PANE_KEY',
-  'ORCA_TAB_ID',
-  'ORCA_WORKTREE_ID',
-  'ORCA_WORKSPACE_ID',
-  'ORCA_TERMINAL_HANDLE',
-  'ORCA_AGENT_LAUNCH_TOKEN',
-  ORCA_SCRUB_SAFE_PANE_ENV,
-  ORCA_SCRUB_SAFE_LAUNCH_ENV,
+  'AGENT_LOFT_PANE_KEY',
+  'AGENT_LOFT_TAB_ID',
+  'AGENT_LOFT_WORKTREE_ID',
+  'AGENT_LOFT_WORKSPACE_ID',
+  'AGENT_LOFT_TERMINAL_HANDLE',
+  'AGENT_LOFT_AGENT_LAUNCH_TOKEN',
+  AGENT_LOFT_SCRUB_SAFE_PANE_ENV,
+  AGENT_LOFT_SCRUB_SAFE_LAUNCH_ENV,
   ...AGENT_HOOK_RUNTIME_ENV_KEYS
 ])
 
@@ -113,23 +111,16 @@ function childIdentity(
 ): { env: Record<string, string>; commandEnv: Record<string, string> } {
   const identity = resolveStructuredWorkerIdentityForSession(sessionId, null)
   const named: Record<string, string> = {
-    ...(identity
-      ? { AGENT_LOFT_TERMINAL_HANDLE: identity.handle, ORCA_TERMINAL_HANDLE: identity.handle }
-      : {}),
+    ...(identity ? { AGENT_LOFT_TERMINAL_HANDLE: identity.handle } : {}),
     AGENT_LOFT_AGENT_SESSION_ID: sessionId,
-    [ORCA_AGENT_SESSION_ID_ENV]: sessionId,
-    AGENT_LOFT_STRUCTURED_SESSION: '1',
-    [LOFT_STRUCTURED_SESSION_ENV]: '1'
+    AGENT_LOFT_STRUCTURED_SESSION: '1'
   }
   const env = { ...childEnv }
-  singleCredentials(env)
   delete env[LOFT_AGENT_SESSION_SPAWN_TOKEN_ENV]
-  delete env.ORCA_AGENT_SESSION_TOOL_TOKEN
+  delete env.AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN
   for (const key of REMOTE_RUNTIME_SELECTOR_ENV_KEYS) {
     delete env[key]
-    delete env[key.replace(/^ORCA_/, 'AGENT_LOFT_')]
   }
-  delete env.ORCA_TERMINAL_HANDLE
   delete env.AGENT_LOFT_TERMINAL_HANDLE
   Object.assign(env, named)
   return { env, commandEnv: { ...named, ...applyThisAppCli(env) } }
@@ -138,7 +129,6 @@ function childIdentity(
 /** Without an installed app environment, no user-data root is known; inventing one would write the CLI shim into the wrong directory. */
 function applyThisAppCli(env: Record<string, string>): Record<string, string> {
   delete env.AGENT_LOFT_CLI_COMMAND
-  delete env.ORCA_CLI_COMMAND
   if (!hasAppEnvironment()) {
     return {}
   }
@@ -146,8 +136,7 @@ function applyThisAppCli(env: Record<string, string>): Record<string, string> {
   const userDataPath = app.getPath('userData')
   const isPackaged = app.isPackaged()
   const set: Record<string, string> = {
-    AGENT_LOFT_USER_DATA_PATH: userDataPath,
-    ORCA_USER_DATA_PATH: userDataPath
+    AGENT_LOFT_USER_DATA_PATH: userDataPath
   }
   for (const key of REMOTE_RUNTIME_SELECTOR_ENV_KEYS) {
     set[key] = ''
@@ -162,11 +151,11 @@ function applyThisAppCli(env: Record<string, string>): Record<string, string> {
     resourcesPath: process.resourcesPath ?? null
   })
   if (launcher) {
-    set.AGENT_LOFT_CLI_COMMAND = set.ORCA_CLI_COMMAND = launcher
-    env.AGENT_LOFT_CLI_COMMAND = env.ORCA_CLI_COMMAND = launcher
+    set.AGENT_LOFT_CLI_COMMAND = launcher
+    env.AGENT_LOFT_CLI_COMMAND = launcher
   } else {
     console.warn(
-      "[structured-session] This app's CLI launcher did not resolve; the session's child has no ORCA_CLI_COMMAND."
+      "[structured-session] This app's CLI launcher did not resolve; the session's child has no AGENT_LOFT_CLI_COMMAND."
     )
   }
   return set
@@ -205,8 +194,7 @@ export function sealSharedToolProcessChild(
         ([key]) => !scratchKeys.has(caseInsensitive ? key.toUpperCase() : key)
       )
     ),
-    AGENT_LOFT_STRUCTURED_SESSION: '1',
-    [LOFT_STRUCTURED_SESSION_ENV]: '1'
+    AGENT_LOFT_STRUCTURED_SESSION: '1'
   }
   applyThisAppCli(sealed)
   return withoutCallerIdentity(sealed, [

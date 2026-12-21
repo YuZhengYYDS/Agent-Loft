@@ -8,10 +8,6 @@ import {
   tokenizeStartupCommand,
   type AgentStartupShell
 } from '../../../shared/agent-launch/startup/tui-agent-startup-shell'
-import {
-  CLAUDE_INJECTED_CONFIG_DIR_ENV,
-  CLAUDE_USER_CONFIG_DIR_ENV
-} from '../../../shared/agent-accounts/claude/claude-profile-routing'
 import { MCP_TOKEN_ENV } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import { mcpServerWorkspaceKeyOf } from '../../../shared/mcp-servers/mcp-servers'
 import { addWslEnvKeys } from '../../../shared/shell/wsl/wsl-env'
@@ -213,11 +209,8 @@ export async function withTerminalMcpServers(
     }),
     ...(input.codexHome ? { CODEX_HOME: input.codexHome } : {}),
     AGENT_LOFT_CODEX_HOME: undefined,
-    ORCA_CODEX_HOME: undefined,
     AGENT_LOFT_CLAUDE_INJECTED_CONFIG_DIR: undefined,
-    [CLAUDE_INJECTED_CONFIG_DIR_ENV]: undefined,
-    AGENT_LOFT_CLAUDE_USER_CONFIG_DIR: undefined,
-    [CLAUDE_USER_CONFIG_DIR_ENV]: undefined
+    AGENT_LOFT_CLAUDE_USER_CONFIG_DIR: undefined
   }
   const commandSlice = unwrapAgentCommandSlice(command, input.shell)
   const resolvedCwd = resolveAgentCommandCwd(commandSlice, input.cwd)
@@ -256,7 +249,7 @@ export async function withTerminalMcpServers(
     .deliver(
       {
         servers: tools.servers,
-        token: tools.env.AGENT_LOFT_MCP_TOKEN ?? tools.env[MCP_TOKEN_ENV] ?? null,
+        token: tools.env[MCP_TOKEN_ENV] ?? null,
         command,
         shell: input.shell,
         env: input.env,
@@ -311,7 +304,7 @@ export async function withTerminalMcpServers(
 
 /**
  * What the relay needs in the CLI's env: loopback past any proxy (both spellings, the user's own
- * entries kept), and the token for a CLI that reads it from `ORCA_MCP_TOKEN`.
+ * entries kept), and the token for a CLI that reads it from `AGENT_LOFT_MCP_TOKEN`.
  */
 function relayEnv(
   env: Readonly<Record<string, string>>,
@@ -327,7 +320,7 @@ function relayEnv(
     return value === undefined ? {} : { [key]: value }
   }
   const merged = withSessionMcpToolsEnv({ ...given('NO_PROXY'), ...given('no_proxy') }, tools)
-  const token = tools.env.AGENT_LOFT_MCP_TOKEN ?? tools.env[MCP_TOKEN_ENV]
+  const token = tools.env[MCP_TOKEN_ENV]
   return {
     NO_PROXY: merged.NO_PROXY!,
     no_proxy: merged.no_proxy!,

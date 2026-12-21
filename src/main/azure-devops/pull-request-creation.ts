@@ -37,16 +37,15 @@ type AzureDevOpsCreateAuthConfig = {
 }
 
 function envValue(name: string): string | null {
-  const value =
-    (process.env[name.replace(/^ORCA_/, 'AGENT_LOFT_')] ?? process.env[name])?.trim() ?? ''
+  const value = process.env[name]?.trim() ?? ''
   return value.length > 0 ? value : null
 }
 
 function getAuthConfig(): AzureDevOpsCreateAuthConfig {
   return {
-    pat: envValue('ORCA_AZURE_DEVOPS_TOKEN') ?? envValue('ORCA_AZURE_DEVOPS_PAT'),
-    accessToken: envValue('ORCA_AZURE_DEVOPS_ACCESS_TOKEN'),
-    username: envValue('ORCA_AZURE_DEVOPS_USERNAME')
+    pat: envValue('AGENT_LOFT_AZURE_DEVOPS_TOKEN') ?? envValue('AGENT_LOFT_AZURE_DEVOPS_PAT'),
+    accessToken: envValue('AGENT_LOFT_AZURE_DEVOPS_ACCESS_TOKEN'),
+    username: envValue('AGENT_LOFT_AZURE_DEVOPS_USERNAME')
   }
 }
 
@@ -129,7 +128,7 @@ function classifyCreateError(error: unknown): CreateHostedReviewResult {
       ok: false,
       code: 'auth_required',
       error:
-        'Create PR failed: Azure DevOps is not authenticated. Next step: set ORCA_AZURE_DEVOPS_TOKEN in this environment.',
+        'Create PR failed: Azure DevOps is not authenticated. Next step: set AGENT_LOFT_AZURE_DEVOPS_TOKEN in this environment.',
       reason: 'auth_required'
     }
   }

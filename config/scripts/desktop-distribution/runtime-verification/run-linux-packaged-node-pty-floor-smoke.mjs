@@ -131,7 +131,7 @@ function parseAppDirectory(argv) {
 export function runPackagedNodePtyFloorSmoke({
   workspaceDirectory = process.cwd(),
   appDirectory,
-  aptMirror = process.env.ORCA_NODE_PTY_FLOOR_APT_MIRROR,
+  aptMirror = process.env.AGENT_LOFT_NODE_PTY_FLOOR_APT_MIRROR,
   spawn = spawnSync
 }) {
   if (process.platform !== 'linux') {

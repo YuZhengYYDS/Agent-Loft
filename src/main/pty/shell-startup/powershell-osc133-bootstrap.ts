@@ -11,10 +11,10 @@ const powerShellRestore = (name: string, target: string): string =>
 const POWERSHELL_OSC133_BOOTSTRAP = `# Orca OSC 133 shell integration for PowerShell.
 # Profiles have already loaded normally by the time -EncodedCommand runs.
 # Restore managed ownership before the shell-integration compatibility guard.
-${powerShellRestore('ORCA_OPENCODE_CONFIG_DIR', 'OPENCODE_CONFIG_DIR')}
+${powerShellRestore('AGENT_LOFT_OPENCODE_CONFIG_DIR', 'OPENCODE_CONFIG_DIR')}
 ${MANAGED_DATA_ACCOUNT_POWERSHELL_RESTORE}
-${powerShellRestore('ORCA_MIMOCODE_CONFIG_DIR', 'MIMOCODE_CONFIG_DIR')}
-${powerShellRestore('ORCA_CODEX_HOME', 'CODEX_HOME')}
+${powerShellRestore('AGENT_LOFT_MIMOCODE_CONFIG_DIR', 'MIMOCODE_CONFIG_DIR')}
+${powerShellRestore('AGENT_LOFT_CODEX_HOME', 'CODEX_HOME')}
 
 if ($ExecutionContext.SessionState.LanguageMode -eq "FullLanguage" -and
     ((-not (Test-Path variable:global:__OrcaOsc133State)) -or

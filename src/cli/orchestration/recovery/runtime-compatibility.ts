@@ -6,7 +6,7 @@ import {
   LEGACY_IDE_CLI_COMMAND
 } from '../../../shared/legacy/orca-persisted-names'
 
-// A packaged launcher and a shared tool process publish ORCA_CLI_COMMAND as their executable's path.
+// A packaged launcher and a shared tool process publish AGENT_LOFT_CLI_COMMAND as their executable's path.
 function compatibilityCommand(
   raw: string | undefined
 ):
@@ -32,7 +32,7 @@ export function resolveCompatibilityCliCommand():
   | typeof LEGACY_IDE_CLI_COMMAND
   | typeof LEGACY_DEV_CLI_COMMAND {
   return (
-    compatibilityCommand(process.env.AGENT_LOFT_CLI_COMMAND ?? process.env.ORCA_CLI_COMMAND) ??
+    compatibilityCommand(process.env.AGENT_LOFT_CLI_COMMAND) ??
     (process.platform === 'darwin'
       ? 'agent-loft'
       : process.platform === 'linux'
@@ -45,15 +45,10 @@ export function resolvePackagedWindowsCompatibilityCommand():
   | typeof LEGACY_CLI_COMMAND
   | typeof LEGACY_IDE_CLI_COMMAND
   | undefined {
-  if (
-    (process.env.AGENT_LOFT_WINDOWS_PACKAGED_CLI_LAUNCHER ??
-      process.env.ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER) !== '1'
-  ) {
+  if (process.env.AGENT_LOFT_WINDOWS_PACKAGED_CLI_LAUNCHER !== '1') {
     return undefined
   }
-  const command = compatibilityCommand(
-    process.env.AGENT_LOFT_CLI_COMMAND ?? process.env.ORCA_CLI_COMMAND
-  )
+  const command = compatibilityCommand(process.env.AGENT_LOFT_CLI_COMMAND)
   if (command === LEGACY_CLI_COMMAND || command === LEGACY_IDE_CLI_COMMAND) {
     return command
   }
@@ -77,16 +72,13 @@ export async function flushOrchestrationStdout(): Promise<void> {
 
 export function isDevCliInvocation(): boolean {
   return (
-    (process.env.AGENT_LOFT_DEV_CLI_INVOCATION ?? process.env.ORCA_DEV_CLI_INVOCATION) === '1' ||
-    ((process.env.AGENT_LOFT_USER_DATA_PATH ?? process.env.ORCA_USER_DATA_PATH)?.includes(
-      LEGACY_DEV_CLI_COMMAND
-    ) ??
-      false)
+    process.env.AGENT_LOFT_DEV_CLI_INVOCATION === '1' ||
+    (process.env.AGENT_LOFT_USER_DATA_PATH?.includes(LEGACY_DEV_CLI_COMMAND) ?? false)
   )
 }
 
 // Linux desktop installs the app CLI as `orca-ide` (GNOME's screen reader owns `orca`), while
-// Orca terminals advertise their shim via ORCA_CLI_COMMAND, dev launchers are `orca-dev`, and
+// Orca terminals advertise their shim via AGENT_LOFT_CLI_COMMAND, dev launchers are `orca-dev`, and
 // SSH/headless Node CLIs stay `orca`.
 export function resolveInvokedCliCommand(): string {
   if (process.platform === 'darwin') {
@@ -95,7 +87,7 @@ export function resolveInvokedCliCommand(): string {
   if (process.platform !== 'linux') {
     return LEGACY_CLI_COMMAND
   }
-  const configured = (process.env.AGENT_LOFT_CLI_COMMAND ?? process.env.ORCA_CLI_COMMAND)?.trim()
+  const configured = process.env.AGENT_LOFT_CLI_COMMAND?.trim()
   if (configured) {
     return basename(configured)
   }

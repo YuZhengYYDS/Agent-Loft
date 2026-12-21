@@ -1,5 +1,5 @@
 /** Spawn-env request for one managed account; the host validates it and falls back to the active one. */
-export const MANAGED_DATA_ACCOUNT_RESUME_ENV = 'ORCA_DATA_ACCOUNT_ID'
+export const MANAGED_DATA_ACCOUNT_RESUME_ENV = 'AGENT_LOFT_DATA_ACCOUNT_ID'
 /** Requests the user's own store; older hosts reject it as an unknown account and fall back. */
 export const SYSTEM_DATA_ACCOUNT_RESUME_ID = 'system'
 
@@ -24,5 +24,5 @@ export function managedDataAccountResumeEnv(session: {
     return {}
   }
   const accountId = session.filePath.match(store)?.[1] ?? SYSTEM_DATA_ACCOUNT_RESUME_ID
-  return { AGENT_LOFT_DATA_ACCOUNT_ID: accountId, [MANAGED_DATA_ACCOUNT_RESUME_ENV]: accountId }
+  return { AGENT_LOFT_DATA_ACCOUNT_ID: accountId }
 }

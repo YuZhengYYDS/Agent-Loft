@@ -34,7 +34,7 @@ function formatInstalledSkills(skills: InstalledSkillSummary[]): string {
 export const SKILLS_INSTALLED_HANDLERS: Record<string, CommandHandler> = {
   'skills installed': async (ctx) => {
     // Discovery reads this machine's skill folders, so a forwarded call would list the wrong ones.
-    if ((process.env.AGENT_LOFT_CLI_CWD ?? process.env.ORCA_CLI_CWD) || ctx.client.isRemote) {
+    if (process.env.AGENT_LOFT_CLI_CWD || ctx.client.isRemote) {
       throw new RuntimeClientError(
         'invalid_environment',
         'skills installed lists the skills on the machine it runs on. Run it in a terminal on the machine whose skills you want to list.'

@@ -35,9 +35,7 @@ import { holdLoftdTerminalAdmissionUntilExit } from './managed-stop/loftd-stop-t
 import { acquireProfileStateRuntimeAdmission } from '../../persistence/profile-state/access/profile-state-access'
 import { closeRemoteServerUpdater } from '../../runtime/hosts/management/remote-server-updater'
 
-const bundledLauncherChannel =
-  (process.env.AGENT_LOFT_BUNDLED_LAUNCHER_CHANNEL ?? process.env[LOFTD_BUNDLED_LAUNCHER_ENV]) ===
-  '1'
+const bundledLauncherChannel = process.env[LOFTD_BUNDLED_LAUNCHER_ENV] === '1'
 delete process.env.AGENT_LOFT_BUNDLED_LAUNCHER_CHANNEL
 delete process.env[LOFTD_BUNDLED_LAUNCHER_ENV]
 

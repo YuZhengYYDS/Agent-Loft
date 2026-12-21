@@ -73,7 +73,6 @@ export function finalizeLocalPtySpawnEnvironment(args: {
   } else {
     // History-off bypasses injectHistoryEnv, so clear inherited Orca history explicitly (#11146).
     delete env.AGENT_LOFT_HISTFILE
-    delete env.ORCA_HISTFILE
     // Exported fish_history must not select the launching workspace history when isolation is off.
     dropInheritedLoftFishHistory(env)
     // Exported HISTFILE must not select the launching workspace history when isolation is off.
@@ -92,7 +91,6 @@ export function finalizeLocalPtySpawnEnvironment(args: {
       })
     // Only this shell launch config may choose Orca-owned features.
     delete env.AGENT_LOFT_SHELL_FEATURES
-    delete env.ORCA_SHELL_FEATURES
     delete env.AGENT_LOFT_POSIX_SHELL_STARTUP_COMMAND
     delete env[POSIX_SHELL_STARTUP_COMMAND_ENV]
     const userShellArgs = !spawn.command && !spawn.launchAgent ? spawn.terminalShellArgs : undefined

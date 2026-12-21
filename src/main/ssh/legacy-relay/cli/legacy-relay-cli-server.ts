@@ -37,6 +37,7 @@ import {
 } from './legacy-relay-cli-call-limits'
 import { formatLegacyRelayCliResult, isRecord } from './legacy-relay-cli-output'
 import type { LegacyRelayLivePane } from '../bridge/legacy-relay-bridge-leases'
+import { LEGACY_PANE_ENV_NAMES } from '../../../../shared/legacy/orca-persisted-names'
 
 const METHODS: ReadonlySet<string> = new Set([
   'orchestration.check',
@@ -166,7 +167,9 @@ function callerFingerprint(targetId: string, env: Record<string, string>): strin
       [
         'legacy-relay-cli-v1',
         targetId,
-        env.AGENT_LOFT_TERMINAL_HANDLE ?? env.ORCA_TERMINAL_HANDLE ?? ''
+        env.AGENT_LOFT_TERMINAL_HANDLE ??
+          env[LEGACY_PANE_ENV_NAMES.AGENT_LOFT_TERMINAL_HANDLE] ??
+          ''
       ].join('\0')
     )
     .digest('hex')
@@ -202,7 +205,9 @@ async function dispatchAsCaller(
     const exactReplay = isExactLegacyRelayCliReplay(runtime, fingerprint, requestId, call, methods)
     const db = runtime.getOrchestrationDb()
     assertLegacyRelayCliScope(db, caller, call, deps.livePane, exactReplay)
-    const launchToken = (env.AGENT_LOFT_AGENT_LAUNCH_TOKEN ?? env.ORCA_AGENT_LAUNCH_TOKEN)?.trim()
+    const launchToken = (
+      env.AGENT_LOFT_AGENT_LAUNCH_TOKEN ?? env[LEGACY_PANE_ENV_NAMES.AGENT_LOFT_AGENT_LAUNCH_TOKEN]
+    )?.trim()
     return await legacyRelayCliDispatcherFor(runtime, methods, METHODS).dispatch(
       {
         id: `legacy-relay-cli-${requestId}`,

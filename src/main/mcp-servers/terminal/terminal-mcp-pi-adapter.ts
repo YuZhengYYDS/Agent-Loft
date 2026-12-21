@@ -23,7 +23,7 @@ import {
   type TerminalMcpDelivery
 } from './terminal-mcp-delivery'
 
-export const PI_TERMINAL_MCP_SERVERS_ENV = 'ORCA_PI_MCP_SERVERS'
+export const PI_TERMINAL_MCP_SERVERS_ENV = 'AGENT_LOFT_PI_MCP_SERVERS'
 const PI_TERMINAL_MCP_EXTENSION_FILE = LOFT_AGENT_CONFIG_NAMES.piMcpServersExtensionFile
 
 async function removeManagedPiExtension(path: string): Promise<void> {
@@ -104,7 +104,6 @@ export const pi: TerminalMcpAdapter = {
     const env = effectiveLaunchEnv(launch)
     const agentDir =
       env.AGENT_LOFT_PI_SOURCE_AGENT_DIR ??
-      env.ORCA_PI_SOURCE_AGENT_DIR ??
       env.PI_CODING_AGENT_DIR ??
       getDefaultPiAgentDir('pi', undefined)
     const installed = await installPiMcpExtension(agentDir)

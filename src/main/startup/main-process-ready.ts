@@ -35,7 +35,7 @@ export async function initializeMainProcessReady(
     await initializeReadyFoundation()
     await state.wslMoveStartupRewriteReady
     // COMPAT(win-onehop-bridge): remove once SignPath->Azure switch completes and bridge release B is retired.
-    // Note: ORCA_DESKTOP_CORE_OWNER=backend returns above; mirror this hook there if backend mode becomes default before B.
+    // Note: LOFT_DESKTOP_CORE_OWNER=backend returns above; mirror this hook there if backend mode becomes default before B.
     if (process.platform === 'win32' && !state.isServeMode) {
       try {
         const { app } = await import('electron')

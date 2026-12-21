@@ -11,14 +11,11 @@ type PolicyEnv = Readonly<Record<string, string | undefined>>
 
 /** orcad's headless browser provider: a serve process on a throwaway profile that no user drives. */
 export function isLoftdSidecarLaunch(env: PolicyEnv = process.env): boolean {
-  return (env.AGENT_LOFT_LOFTD_SIDECAR ?? env.ORCA_ORCAD_SIDECAR) === '1'
+  return env.AGENT_LOFT_LOFTD_SIDECAR === '1'
 }
 
 function isExplicitBackgroundLaunch(env: PolicyEnv): boolean {
-  return (
-    (env.AGENT_LOFT_BACKGROUND_LAUNCH ?? env.ORCA_BACKGROUND_LAUNCH) === '1' ||
-    isLoftdSidecarLaunch(env)
-  )
+  return env.AGENT_LOFT_BACKGROUND_LAUNCH === '1' || isLoftdSidecarLaunch(env)
 }
 
 /** True when this process must not steal focus, raise windows, or activate the app. */
@@ -26,13 +23,10 @@ export function isBackgroundLaunch(env: PolicyEnv = process.env): boolean {
   if (isExplicitBackgroundLaunch(env)) {
     return true
   }
-  if ((env.AGENT_LOFT_E2E_FOREGROUND ?? env.ORCA_E2E_FOREGROUND) === '1') {
+  if (env.AGENT_LOFT_E2E_FOREGROUND === '1') {
     return false
   }
-  return (
-    (env.AGENT_LOFT_E2E_HEADLESS ?? env.ORCA_E2E_HEADLESS) === '1' ||
-    (env.AGENT_LOFT_E2E_HEADFUL ?? env.ORCA_E2E_HEADFUL) === '1'
-  )
+  return env.AGENT_LOFT_E2E_HEADLESS === '1' || env.AGENT_LOFT_E2E_HEADFUL === '1'
 }
 
 /** Suppresses automatic presentation on launch; this is not a query of current window visibility. */
@@ -40,8 +34,8 @@ export function isWindowlessLaunch(env: PolicyEnv = process.env): boolean {
   return (
     isExplicitBackgroundLaunch(env) ||
     (isBackgroundLaunch(env) &&
-      (env.AGENT_LOFT_E2E_HEADLESS ?? env.ORCA_E2E_HEADLESS) === '1' &&
-      (env.AGENT_LOFT_E2E_HEADFUL ?? env.ORCA_E2E_HEADFUL) !== '1')
+      env.AGENT_LOFT_E2E_HEADLESS === '1' &&
+      env.AGENT_LOFT_E2E_HEADFUL !== '1')
   )
 }
 

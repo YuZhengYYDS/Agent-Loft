@@ -136,7 +136,7 @@ describe('installTelegramHost', () => {
   })
 
   it('is ON by default with zero startup load when unconfigured, and stays OFF when explicitly disabled', async () => {
-    const prev = process.env.ORCA_TELEGRAM_CONNECTOR
+    const prev = process.env.AGENT_LOFT_TELEGRAM_CONNECTOR
     const stateRpc = BOT_TELEGRAM_METHODS.find((m) => m.name === 'bots.telegram.state')!
     const runState = (lifecycle: ReturnType<typeof installTelegramHost>) =>
       stateRpc.handler(
@@ -149,7 +149,7 @@ describe('installTelegramHost', () => {
       )
 
     try {
-      delete process.env.ORCA_TELEGRAM_CONNECTOR
+      delete process.env.AGENT_LOFT_TELEGRAM_CONNECTOR
       const defaultLoad = vi.fn()
       const defaultInstalled = installTelegramHost({
         deps: {
@@ -166,7 +166,7 @@ describe('installTelegramHost', () => {
       defaultInstalled.stop()
 
       for (const offValue of ['0', 'false']) {
-        process.env.ORCA_TELEGRAM_CONNECTOR = offValue
+        process.env.AGENT_LOFT_TELEGRAM_CONNECTOR = offValue
         const offLoad = vi.fn()
         const offInstalled = installTelegramHost({
           deps: {
@@ -184,15 +184,15 @@ describe('installTelegramHost', () => {
       }
     } finally {
       if (prev !== undefined) {
-        process.env.ORCA_TELEGRAM_CONNECTOR = prev
+        process.env.AGENT_LOFT_TELEGRAM_CONNECTOR = prev
       } else {
-        delete process.env.ORCA_TELEGRAM_CONNECTOR
+        delete process.env.AGENT_LOFT_TELEGRAM_CONNECTOR
       }
     }
   })
 
   it('closes a running Telegram host when the cloud off-switch flips to false', async () => {
-    const prev = process.env.ORCA_TELEGRAM_CONNECTOR
+    const prev = process.env.AGENT_LOFT_TELEGRAM_CONNECTOR
     const identity = {
       userId: 'user_test_tg_flip',
       cloudProfileId: 'cloud_test_tg_flip',
@@ -231,7 +231,7 @@ describe('installTelegramHost', () => {
     const onInstance = vi.fn()
     const stateRpc = BOT_TELEGRAM_METHODS.find((m) => m.name === 'bots.telegram.state')!
 
-    delete process.env.ORCA_TELEGRAM_CONNECTOR
+    delete process.env.AGENT_LOFT_TELEGRAM_CONNECTOR
     initializeActiveTeamProfile('/orca', profile)
     await setFlag(null)
     const installed = installTelegramHost({
@@ -271,15 +271,15 @@ describe('installTelegramHost', () => {
       installed.stop()
       await setFlag(null)
       if (prev !== undefined) {
-        process.env.ORCA_TELEGRAM_CONNECTOR = prev
+        process.env.AGENT_LOFT_TELEGRAM_CONNECTOR = prev
       } else {
-        delete process.env.ORCA_TELEGRAM_CONNECTOR
+        delete process.env.AGENT_LOFT_TELEGRAM_CONNECTOR
       }
     }
   })
 
   it('fences an in-flight token setup when the cloud off-switch retires the host', async () => {
-    const prev = process.env.ORCA_TELEGRAM_CONNECTOR
+    const prev = process.env.AGENT_LOFT_TELEGRAM_CONNECTOR
     const identity = {
       userId: 'user_test_tg_fence',
       cloudProfileId: 'cloud_test_tg_fence',
@@ -344,7 +344,7 @@ describe('installTelegramHost', () => {
       })
     }
 
-    delete process.env.ORCA_TELEGRAM_CONNECTOR
+    delete process.env.AGENT_LOFT_TELEGRAM_CONNECTOR
     initializeActiveTeamProfile('/orca', profile)
     await setFlag(null)
     const installed = installTelegramHost({
@@ -388,9 +388,9 @@ describe('installTelegramHost', () => {
       installed.stop()
       await setFlag(null)
       if (prev !== undefined) {
-        process.env.ORCA_TELEGRAM_CONNECTOR = prev
+        process.env.AGENT_LOFT_TELEGRAM_CONNECTOR = prev
       } else {
-        delete process.env.ORCA_TELEGRAM_CONNECTOR
+        delete process.env.AGENT_LOFT_TELEGRAM_CONNECTOR
       }
     }
   })

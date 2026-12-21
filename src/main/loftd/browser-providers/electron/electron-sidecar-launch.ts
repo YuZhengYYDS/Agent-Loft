@@ -3,7 +3,6 @@ import { z } from 'zod'
 import { spawnProcess } from '@agent-loft/process-host'
 import { electronIsolatedProfileSwitches } from '../../../../shared/app-lifecycle/launch/electron-isolated-profile-switches'
 import { headlessServeOzonePlatformSwitches } from '../../../../shared/app-lifecycle/launch/headless-serve-ozone-platform'
-import { BROWSER_SIDECAR_OWNER_ENV } from '../../../../shared/browser/runtime/browser-sidecar-lifetime'
 import type { RuntimeMetadata } from '../../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import { readRuntimeMetadataAsync } from '../../../runtime/rpc/server/runtime-metadata'
@@ -53,8 +52,7 @@ export async function launchElectronSidecarRuntime(options: {
     ],
     env: {
       ...electronServeEnvironment(userDataPath),
-      AGENT_LOFT_BROWSER_SIDECAR_OWNER: '1',
-      [BROWSER_SIDECAR_OWNER_ENV]: '1'
+      AGENT_LOFT_BROWSER_SIDECAR_OWNER: '1'
     },
     stdio: ['pipe', 'pipe', 'pipe', 'ipc'],
     serialization: 'json'

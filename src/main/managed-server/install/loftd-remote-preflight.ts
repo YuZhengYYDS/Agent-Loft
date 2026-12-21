@@ -54,7 +54,7 @@ export function loftdProfilePreflightCommand(
     joinRemotePath(host, directory, ORCAD_NODE_RUNTIME_MARKER_FILENAME)
   )
   const launch = [
-    'ORCA_BACKGROUND_LAUNCH=1',
+    'AGENT_LOFT_BACKGROUND_LAUNCH=1',
     ...(recordStartupQualification ? [`${ORCAD_RECORD_STARTUP_QUALIFICATION_ENV}=1`] : []),
     '"$loftd_runtime"',
     '${loftd_entry:+"$loftd_entry"}',

@@ -382,9 +382,9 @@ describe('AcpSharedServerPool wire ordering and retirement lifecycle', () => {
       })
     ).rejects.toThrow(/could not be proven stopped/)
 
-    // 4. Visuals scratch note explicitly explains ORCA_CHAT_SCRATCH_DIR is unset on shared servers.
+    // 4. Visuals scratch note explicitly explains AGENT_LOFT_CHAT_SCRATCH_DIR is unset on shared servers.
     const visualsMeta = deliverAntigravityInstructions.resumeVisualsMeta?.('/tmp/scratch-r4')
-    expect(JSON.stringify(visualsMeta)).toContain('ORCA_CHAT_SCRATCH_DIR')
+    expect(JSON.stringify(visualsMeta)).toContain('AGENT_LOFT_CHAT_SCRATCH_DIR')
     expect(JSON.stringify(visualsMeta)).toContain('unset')
     expect(JSON.stringify(visualsMeta)).toContain('/tmp/scratch-r4')
   })

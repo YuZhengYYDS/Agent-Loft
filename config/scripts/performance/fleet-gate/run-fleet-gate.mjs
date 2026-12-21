@@ -126,13 +126,13 @@ function isolatedEnv(runDir, userDataDir) {
   return {
     ...env,
     ...(virtualDisplay
-      ? { DISPLAY: virtualDisplay.display, ORCA_E2E_HEADFUL: '1' }
-      : { ORCA_E2E_HEADLESS: '1' }),
+      ? { DISPLAY: virtualDisplay.display, AGENT_LOFT_E2E_HEADFUL: '1' }
+      : { AGENT_LOFT_E2E_HEADLESS: '1' }),
     NODE_ENV: 'development',
-    ORCA_BACKGROUND_LAUNCH: '1',
-    ORCA_E2E_USER_DATA_DIR: userDataDir,
-    ORCA_E2E_HOME_DIR: home,
-    ORCA_DISABLE_MACOS_LOGIN_SHELL: '1',
+    AGENT_LOFT_BACKGROUND_LAUNCH: '1',
+    AGENT_LOFT_E2E_USER_DATA_DIR: userDataDir,
+    AGENT_LOFT_E2E_HOME_DIR: home,
+    AGENT_LOFT_DISABLE_MACOS_LOGIN_SHELL: '1',
     HOME: home,
     USERPROFILE: home,
     TMPDIR: tmp,

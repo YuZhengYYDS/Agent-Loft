@@ -22,7 +22,7 @@ const LIFECYCLE_MARKER = new RegExp(
   'g'
 )
 const START_BEFORE_PROMPT = new RegExp(
-  `${String.fromCharCode(27)}]133;A${String.fromCharCode(7)}(?:(?!ORCA_PS1> )[\\s\\S])*${String.fromCharCode(27)}]133;C`
+  `${String.fromCharCode(27)}]133;A${String.fromCharCode(7)}(?:(?!AGENT_LOFT_PS1> )[\\s\\S])*${String.fromCharCode(27)}]133;C`
 )
 
 function runInteractiveBash(
@@ -47,7 +47,7 @@ function runInteractiveBash(
       env: {
         ...inheritedEnv,
         HOME: tempHome,
-        ORCA_SHELL_FEATURES: 'ready',
+        AGENT_LOFT_SHELL_FEATURES: 'ready',
         TERM: 'xterm',
         ...extraEnv
       },
@@ -234,11 +234,11 @@ PROMPT_COMMAND='printf "PROMPT_REMATCH:<%s>\\n" "\${BASH_REMATCH[1]-unset}"'
     ['local PTY', getBashShellReadyRcfileContent]
   ])('starts each command once, after its prompt, under functrace (%s)', (_name, getRcfile) => {
     // Why: functrace runs DEBUG in Orca's trap helpers and in prompt $(...) subshells.
-    const profile = ['set -T', "PS0='$(:)'", "PS1='$(:)ORCA_PS1> '"].join('\n')
+    const profile = ['set -T', "PS0='$(:)'", "PS1='$(:)AGENT_LOFT_PS1> '"].join('\n')
     const input = "trap ':' DEBUG\nfalse\nexit 0\n"
     const output = runInteractiveBash(profile, tempHome, input, getRcfile())
 
-    expect(output).toContain('ORCA_PS1> ')
+    expect(output).toContain('AGENT_LOFT_PS1> ')
     expect(output).not.toMatch(START_BEFORE_PROMPT)
     expectLifecycle(output)
   })
@@ -298,14 +298,17 @@ PROMPT_COMMAND='printf "PROMPT_REMATCH:<%s>\\n" "\${BASH_REMATCH[1]-unset}"'
   itWithBash.each(legacyBashProfiles)(
     'brackets the local startup command after its echo (%s, profile `%s`)',
     (bash, profile) => {
-      const startup = String.raw`printf '%s\n' "$ORCA_TEST_STARTUP_VALUE"; false`
+      const startup = String.raw`printf '%s\n' "$AGENT_LOFT_TEST_STARTUP_VALUE"; false`
       const output = runInteractiveBash(
-        `${profile}\nPS1='ORCA_PS1> '\n`,
+        `${profile}\nPS1='AGENT_LOFT_PS1> '\n`,
         tempHome,
         'true\nexit 0\n',
         getBashShellReadyRcfileContent(),
         bash,
-        { [POSIX_SHELL_STARTUP_COMMAND_ENV]: startup, ORCA_TEST_STARTUP_VALUE: 'PROGRAM_OUTPUT' }
+        {
+          [POSIX_SHELL_STARTUP_COMMAND_ENV]: startup,
+          AGENT_LOFT_TEST_STARTUP_VALUE: 'PROGRAM_OUTPUT'
+        }
       )
       const echo = output.indexOf(startup)
       const start = output.indexOf('\x1b]133;C\x07')
@@ -317,7 +320,7 @@ PROMPT_COMMAND='printf "PROMPT_REMATCH:<%s>\\n" "\${BASH_REMATCH[1]-unset}"'
       expect(finish).toBeGreaterThan(paint)
       // Nothing left in the hook (e.g. a trailing statement under functrace) starts a command.
       expect(output.indexOf('\x1b]133;C\x07', finish)).toBeGreaterThan(
-        output.indexOf('ORCA_PS1> ', finish)
+        output.indexOf('AGENT_LOFT_PS1> ', finish)
       )
       // The next typed command keeps its own start: the hook closed the startup command itself.
       expect(output.match(LIFECYCLE_MARKER)).toEqual([
@@ -448,14 +451,14 @@ PROMPT_COMMAND='printf "PROMPT_REMATCH:<%s>\\n" "\${BASH_REMATCH[1]-unset}"'
       expect(rcfile).toContain(LEGACY_GATE)
       const legacyRcfile = rcfile.replaceAll(LEGACY_GATE, '0')
       const output = runInteractiveBash(
-        "PS1='ORCA_PS1> '",
+        "PS1='AGENT_LOFT_PS1> '",
         tempHome,
         `${trapChange}\ntrue\nexit 0\n`,
         legacyRcfile,
         bash
       )
 
-      expect(output).toContain('ORCA_PS1> ')
+      expect(output).toContain('AGENT_LOFT_PS1> ')
       expect(output).not.toMatch(START_BEFORE_PROMPT)
       expectLifecycle(output, 0)
     }

@@ -91,8 +91,8 @@ export async function launchPackagedServeHost(executablePath: string): Promise<P
       inheritedEnv: cleanPackagedInheritedEnv(),
       launchEnv: {
         NODE_ENV: nodeEnv,
-        ORCA_E2E_ENFORCE_SINGLE_INSTANCE_LOCK: '1',
-        ORCA_E2E_HEADLESS: '1'
+        AGENT_LOFT_E2E_ENFORCE_SINGLE_INSTANCE_LOCK: '1',
+        AGENT_LOFT_E2E_HEADLESS: '1'
       },
       extraEnv: {},
       userDataDir

@@ -210,13 +210,7 @@ export async function configureLoftdRemoteUpdaterForLaunch(
 }
 
 export function defaultLoftdAppVersion(): string {
-  return (
-    process.env.AGENT_LOFT_APP_VERSION ??
-    process.env.ORCA_APP_VERSION ??
-    process.env.AGENT_LOFT_VERSION ??
-    process.env.ORCA_VERSION ??
-    '0.0.0-orcad'
-  )
+  return process.env.AGENT_LOFT_APP_VERSION ?? process.env.AGENT_LOFT_VERSION ?? '0.0.0-orcad'
 }
 
 /** Read once at startup: the supervisor's note that the last install failed, for the client still waiting on it. */

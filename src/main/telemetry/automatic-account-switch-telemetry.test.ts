@@ -370,7 +370,7 @@ describe('automatic account switch telemetry schemas', () => {
 
 describe('automatic account switch telemetry end-to-end client behavior', () => {
   const CLEAR_ENV_VARS = [
-    'ORCA_TELEMETRY_DISABLED',
+    'AGENT_LOFT_TELEMETRY_DISABLED',
     'DO_NOT_TRACK',
     'CI',
     'GITHUB_ACTIONS',
@@ -385,8 +385,8 @@ describe('automatic account switch telemetry end-to-end client behavior', () => 
   beforeEach(() => {
     vi.resetModules()
     fakeInstances.length = 0
-    vi.stubGlobal('ORCA_BUILD_IDENTITY', 'stable')
-    vi.stubGlobal('ORCA_POSTHOG_WRITE_KEY', 'phc_test_key')
+    vi.stubGlobal('LOFT_BUILD_IDENTITY', 'stable')
+    vi.stubGlobal('LOFT_POSTHOG_WRITE_KEY', 'phc_test_key')
     for (const envVar of CLEAR_ENV_VARS) {
       vi.stubEnv(envVar, '')
     }

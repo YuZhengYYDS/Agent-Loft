@@ -782,7 +782,7 @@ describe('consolidated single saved-partition cache + thin runtime overlay', () 
     ).toEqual([])
   })
 
-  it('catches overlay drift with ORCA_LAYOUT_CACHE_ORACLE=1 on watched WorkspaceLayoutProjection', async () => {
+  it('catches overlay drift with AGENT_LOFT_LAYOUT_CACHE_ORACLE=1 on watched WorkspaceLayoutProjection', async () => {
     vi.resetModules()
     process.env[LAYOUT_CACHE_ORACLE_ENV] = '1'
     const { WorkspaceLayoutProjection: OracleProjection } =

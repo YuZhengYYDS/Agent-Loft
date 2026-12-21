@@ -8,7 +8,6 @@ import { deleteEnvKeys, nodeModeEnv } from '../../../shared/runtime/install-sibl
 import { buildLoftInternalChildArgs } from '../../../shared/runtime/loftd-internal-child'
 import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { RuntimeClientError } from '../runtime-client-error'
-import { COMPUTER_SIDECAR_DEV_BUILD_ENV } from './computer-sidecar-dev-build-env'
 import { isComputerSidecarDiagnostic, logComputerDiagnostic } from './computer-sidecar-diagnostics'
 import { packagedProviderPathEnv } from './computer-sidecar-provider-path-env'
 import { resolveComputerSidecarRuntimeExec } from './computer-sidecar-runtime-exec'
@@ -167,8 +166,6 @@ export class ComputerSidecarProcess {
       ...process.env,
       AGENT_LOFT_COMPUTER_SIDECAR: '1',
       AGENT_LOFT_COMPUTER_SIDECAR_DEV_BUILD:
-        hasAppEnvironment() && !getAppEnvironment().isPackaged() ? '1' : '0',
-      [COMPUTER_SIDECAR_DEV_BUILD_ENV]:
         hasAppEnvironment() && !getAppEnvironment().isPackaged() ? '1' : '0'
     }
     const child = internalRuntimeExec

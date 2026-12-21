@@ -21,7 +21,7 @@ import {
   mergeGitConfigEnvProtocol
 } from '../../../shared/git/commands/git-credential-prompt-env'
 import { TERMINAL_GIT_CREDENTIAL_GUARD_POLICY_ENV } from '../../../shared/shell/launch/terminal-git-credential-guard'
-import { ORCA_IMAGE_PROTOCOL_ENV } from '../../../shared/terminal/images/terminal-image-protocol'
+import { AGENT_LOFT_IMAGE_PROTOCOL_ENV } from '../../../shared/terminal/images/terminal-image-protocol'
 import {
   expandWindowsEnvironmentVariables,
   expandWindowsPathEnvironmentVariables
@@ -34,12 +34,12 @@ import { LOFTD_SERVER_LAUNCH_ENV_KEYS } from '../../../shared/remote-runtime/ser
 import { stripInheritedAgentSessionEnv } from '../../../shared/agent-launch/startup/parent-agent-session-env'
 
 const PANE_IDENTITY_ENV_KEYS = removalKeys([
-  'ORCA_PANE_KEY',
-  'ORCA_TAB_ID',
-  'ORCA_WORKTREE_ID',
-  'ORCA_AGENT_LAUNCH_TOKEN',
+  'AGENT_LOFT_PANE_KEY',
+  'AGENT_LOFT_TAB_ID',
+  'AGENT_LOFT_WORKTREE_ID',
+  'AGENT_LOFT_AGENT_LAUNCH_TOKEN',
   // Not identity but equally per-spawn: an inherited copy names another launch's CLI.
-  'ORCA_WSL_CLI_DIR',
+  'AGENT_LOFT_WSL_CLI_DIR',
   'JCODE_RUNTIME_DIR',
   // Per-viewer: an Orca started from a remote viewer's pane must not mark its own local panes.
   REMOTE_VIEWER_CLIPBOARD_ENV,
@@ -69,7 +69,7 @@ function deleteRequestedDaemonEnvKeys(
   env: Record<string, string>,
   keys: readonly string[] | undefined
 ): void {
-  const userDataPath = process.env.AGENT_LOFT_USER_DATA_PATH ?? process.env.ORCA_USER_DATA_PATH
+  const userDataPath = process.env.AGENT_LOFT_USER_DATA_PATH
   if (userDataPath) {
     for (const key of getLegacyOpenCodeEnvKeysToDelete(env, userDataPath, {})) {
       delete env[key]
@@ -77,22 +77,21 @@ function deleteRequestedDaemonEnvKeys(
   }
   // Persistent daemon state may differ from Electron; remove CODEX_HOME only if its Orca overlay owns it.
   const deleteLoftOwnedCodexHome =
-    keys?.includes('ORCA_CODEX_HOME') === true &&
-    (env.AGENT_LOFT_CODEX_HOME ?? env.ORCA_CODEX_HOME) !== undefined &&
-    env.CODEX_HOME === (env.AGENT_LOFT_CODEX_HOME ?? env.ORCA_CODEX_HOME)
+    keys?.includes('AGENT_LOFT_CODEX_HOME') === true &&
+    env.AGENT_LOFT_CODEX_HOME !== undefined &&
+    env.CODEX_HOME === env.AGENT_LOFT_CODEX_HOME
   // A merged caller config can supersede the daemon's recorded overlay source.
   if (
-    keys?.includes('ORCA_OPENCODE_CONFIG_DIR') &&
+    keys?.includes('AGENT_LOFT_OPENCODE_CONFIG_DIR') &&
     (env.OPENCODE_CONFIG_DIR === undefined ||
-      env.OPENCODE_CONFIG_DIR ===
-        (env.AGENT_LOFT_OPENCODE_CONFIG_DIR ?? env.ORCA_OPENCODE_CONFIG_DIR))
+      env.OPENCODE_CONFIG_DIR === env.AGENT_LOFT_OPENCODE_CONFIG_DIR)
   ) {
     restoreOrStripOverlayEnv(
       env,
       {
         primary: 'OPENCODE_CONFIG_DIR',
-        overlay: 'ORCA_OPENCODE_CONFIG_DIR',
-        source: 'ORCA_OPENCODE_SOURCE_CONFIG_DIR'
+        overlay: 'AGENT_LOFT_OPENCODE_CONFIG_DIR',
+        source: 'AGENT_LOFT_OPENCODE_SOURCE_CONFIG_DIR'
       },
       {}
     )
@@ -150,7 +149,7 @@ function promoteAgentTeamsShimPath(
   env: Record<string, string>,
   requestedPath: string | undefined
 ): void {
-  if (!(env.AGENT_LOFT_AGENT_TEAMS_TEAM_ID ?? env.ORCA_AGENT_TEAMS_TEAM_ID) || !requestedPath) {
+  if (!env.AGENT_LOFT_AGENT_TEAMS_TEAM_ID || !requestedPath) {
     return
   }
   const normalizedRequestedPath =
@@ -173,13 +172,11 @@ function removeInheritedDevAgentHookEndpoint(
   explicitEnv: Record<string, string> | undefined
 ): void {
   if (
-    (explicitEnv?.AGENT_LOFT_AGENT_HOOK_ENV ?? explicitEnv?.ORCA_AGENT_HOOK_ENV) ===
-      'development' &&
-    !(explicitEnv?.AGENT_LOFT_AGENT_HOOK_ENDPOINT ?? explicitEnv?.ORCA_AGENT_HOOK_ENDPOINT)
+    explicitEnv?.AGENT_LOFT_AGENT_HOOK_ENV === 'development' &&
+    !explicitEnv?.AGENT_LOFT_AGENT_HOOK_ENDPOINT
   ) {
     // Preserve explicit endpoints used by hooks that scrub token-like environment variables.
     delete env.AGENT_LOFT_AGENT_HOOK_ENDPOINT
-    delete env.ORCA_AGENT_HOOK_ENDPOINT
   }
 }
 
@@ -193,13 +190,14 @@ export function createDaemonPtyEnvironment(opts: PtySubprocessOptions): Record<s
     TERM: 'xterm-256color',
     COLORTERM: 'truecolor',
     TERM_PROGRAM: 'Orca',
-    TERM_PROGRAM_VERSION:
-      process.env.AGENT_LOFT_APP_VERSION ?? process.env.ORCA_APP_VERSION ?? '0.0.0-dev',
+    TERM_PROGRAM_VERSION: process.env.AGENT_LOFT_APP_VERSION ?? '0.0.0-dev',
     FORCE_HYPERLINK: '1'
   } satisfies Record<string, string>
-  if ((opts.env?.AGENT_LOFT_IMAGE_PROTOCOL ?? opts.env?.[ORCA_IMAGE_PROTOCOL_ENV]) === undefined) {
+  if (
+    (opts.env?.AGENT_LOFT_IMAGE_PROTOCOL ?? opts.env?.[AGENT_LOFT_IMAGE_PROTOCOL_ENV]) === undefined
+  ) {
     delete env.AGENT_LOFT_IMAGE_PROTOCOL
-    delete env[ORCA_IMAGE_PROTOCOL_ENV]
+    delete env[AGENT_LOFT_IMAGE_PROTOCOL_ENV]
   }
   stripLegacyTerminalShimEnv(env, process.platform)
   stripInheritedAgentSessionEnv(env, { launchEnv: opts.env, envToDelete: opts.envToDelete })
@@ -217,9 +215,8 @@ export function createDaemonPtyEnvironment(opts: PtySubprocessOptions): Record<s
   if (opts.env?.HISTFILE === undefined) {
     dropInheritedLoftHistFile(env)
   }
-  if ((opts.env?.AGENT_LOFT_HISTFILE ?? opts.env?.ORCA_HISTFILE) === undefined) {
+  if (opts.env?.AGENT_LOFT_HISTFILE === undefined) {
     delete env.AGENT_LOFT_HISTFILE
-    delete env.ORCA_HISTFILE
   }
   removeInheritedDevAgentHookEndpoint(env, opts.env)
   delete env.ELECTRON_RUN_AS_NODE
@@ -264,15 +261,15 @@ export function finalizeDaemonPtyEnvironment(
   for (const key of Object.keys(env)) {
     const upper = key.toUpperCase()
     if (
-      upper === 'ORCA_AGENT_HOOK_NODE' ||
-      upper === 'ORCA_TERMINAL_HOST_BIN' ||
-      upper === 'ORCA_APP_RESOURCES_PATH'
+      upper === 'AGENT_LOFT_AGENT_HOOK_NODE' ||
+      upper === 'AGENT_LOFT_TERMINAL_HOST_BIN' ||
+      upper === 'AGENT_LOFT_APP_RESOURCES_PATH'
     ) {
       delete env[key]
     }
   }
   // A Bun AOT binary cannot run arbitrary .cjs hook scripts; let hook scripts use their Electron/Node path.
   if (process.platform === 'win32' && !isBunAotExecutable()) {
-    env.AGENT_LOFT_AGENT_HOOK_NODE = env.ORCA_AGENT_HOOK_NODE = process.execPath
+    env.AGENT_LOFT_AGENT_HOOK_NODE = process.execPath
   }
 }

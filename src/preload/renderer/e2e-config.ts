@@ -14,22 +14,13 @@ function isEnvFlagEnabled(value: boolean | string | undefined): boolean {
 const exposeStore = preloadEnv?.MODE === 'e2e' || isEnvFlagEnabled(preloadEnv?.VITE_EXPOSE_STORE)
 const layoutCacheOracle =
   (import.meta.env.MODE === 'e2e' || import.meta.env.MODE === 'test') &&
-  (process.env.AGENT_LOFT_LAYOUT_CACHE_ORACLE ?? process.env.ORCA_LAYOUT_CACHE_ORACLE) === '1'
+  process.env.AGENT_LOFT_LAYOUT_CACHE_ORACLE === '1'
 
 export const preloadE2EConfig = createE2EConfig({
-  headless: (process.env.AGENT_LOFT_E2E_HEADLESS ?? process.env.ORCA_E2E_HEADLESS) === '1',
+  headless: process.env.AGENT_LOFT_E2E_HEADLESS === '1',
   exposeStore,
   layoutCacheOracle,
-  userDataDir:
-    process.env.AGENT_LOFT_E2E_USER_DATA_DIR ?? process.env.ORCA_E2E_USER_DATA_DIR ?? null,
-  terminalParkingDelayMs:
-    Number(
-      process.env.AGENT_LOFT_E2E_TERMINAL_PARKING_DELAY_MS ??
-        process.env.ORCA_E2E_TERMINAL_PARKING_DELAY_MS
-    ) || null,
-  terminalRetentionLimit:
-    Number(
-      process.env.AGENT_LOFT_E2E_TERMINAL_RETENTION_LIMIT ??
-        process.env.ORCA_E2E_TERMINAL_RETENTION_LIMIT
-    ) || null
+  userDataDir: process.env.AGENT_LOFT_E2E_USER_DATA_DIR ?? null,
+  terminalParkingDelayMs: Number(process.env.AGENT_LOFT_E2E_TERMINAL_PARKING_DELAY_MS) || null,
+  terminalRetentionLimit: Number(process.env.AGENT_LOFT_E2E_TERMINAL_RETENTION_LIMIT) || null
 })

@@ -19,7 +19,7 @@ afterEach(async () => {
   }
 })
 
-it.skipIf(process.env.ORCA_JOURNAL_NATIVE_LOCK_TEST !== '1')(
+it.skipIf(process.env.AGENT_LOFT_JOURNAL_NATIVE_LOCK_TEST !== '1')(
   'excludes a real SQLite process without altering source bytes, then releases on EOF',
   async () => {
     expect(existsSync(await journalLegacyFileLockPath())).toBe(true)
@@ -103,7 +103,7 @@ it.skipIf(process.env.ORCA_JOURNAL_NATIVE_LOCK_TEST !== '1')(
   }
 )
 
-it.skipIf(process.env.ORCA_JOURNAL_NATIVE_LOCK_TEST !== '1')(
+it.skipIf(process.env.AGENT_LOFT_JOURNAL_NATIVE_LOCK_TEST !== '1')(
   'reports the native open error when the original disappears before lock acquisition',
   async () => {
     const root = mkdtempSync(join(tmpdir(), 'orca-journal-file-lock-missing-'))

@@ -100,7 +100,6 @@ async function runStartupPreflightChild(directory: string, identity: string): Pr
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     AGENT_LOFT_BACKGROUND_LAUNCH: '1',
-    ORCA_BACKGROUND_LAUNCH: '1',
     ...loftdCompileCacheEnv(directory)
   }
   if (compiled) {

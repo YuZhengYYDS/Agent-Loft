@@ -37,9 +37,7 @@ export async function launchProfileStateRecovery(
     env: {
       ...appLaunchEnv(),
       AGENT_LOFT_BACKGROUND_LAUNCH: '1',
-      ORCA_BACKGROUND_LAUNCH: '1',
-      AGENT_LOFT_USER_DATA_PATH: userDataPath,
-      ORCA_USER_DATA_PATH: userDataPath
+      AGENT_LOFT_USER_DATA_PATH: userDataPath
     },
     // Recovery may copy large backups; the lock owner must finish or be explicitly terminated.
     timeoutMs: null

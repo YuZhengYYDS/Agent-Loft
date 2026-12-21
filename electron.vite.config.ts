@@ -37,7 +37,7 @@ import { reactPluginOptions } from './config/build-plugins/react-compiler'
 import { BUNDLED_MAIN_DEPENDENCIES } from './config/build-plugins/bundled-main-dependencies'
 import { resolveBuildSourceCommit } from './config/scripts/build-identity/build-source-commit.mjs'
 
-// Official CI alone injects ORCA_BUILD_IDENTITY (stable|rc) and ORCA_POSTHOG_WRITE_KEY secrets; other builds substitute literal null.
+// Official CI alone injects AGENT_LOFT_BUILD_IDENTITY (stable|rc) and AGENT_LOFT_POSTHOG_WRITE_KEY secrets; other builds substitute literal null.
 // Compile-time substitution gates telemetry at module load without runtime env fallback; declarations live in src/types/build-constants.d.ts.
 const loftBuildIdentity = process.env.AGENT_LOFT_BUILD_IDENTITY ?? process.env.ORCA_BUILD_IDENTITY
 const LOFT_BUILD_IDENTITY_LITERAL =
@@ -233,10 +233,10 @@ export const electronViteConfig: UserConfig = {
       }
     },
     define: {
-      ORCA_BUILD_IDENTITY: LOFT_BUILD_IDENTITY_LITERAL,
-      ORCA_POSTHOG_WRITE_KEY: LOFT_POSTHOG_WRITE_KEY_LITERAL,
-      ORCA_DIAGNOSTICS_TOKEN_URL: LOFT_DIAGNOSTICS_TOKEN_URL_LITERAL,
-      ORCA_BUILD_COMMIT: LOFT_BUILD_COMMIT_LITERAL,
+      LOFT_BUILD_IDENTITY: LOFT_BUILD_IDENTITY_LITERAL,
+      LOFT_POSTHOG_WRITE_KEY: LOFT_POSTHOG_WRITE_KEY_LITERAL,
+      LOFT_DIAGNOSTICS_TOKEN_URL: LOFT_DIAGNOSTICS_TOKEN_URL_LITERAL,
+      LOFT_BUILD_COMMIT: LOFT_BUILD_COMMIT_LITERAL,
       LOFT_BUNDLE_ID: JSON.stringify(BUNDLE_ID),
       ...DARK_BUILD_DEFINES
     },
@@ -264,7 +264,7 @@ export const electronViteConfig: UserConfig = {
     // Shared node_modules installs must not share dependency optimization state across worktrees.
     cacheDir: resolve('.cache/vite/renderer'),
     define: {
-      ORCA_BUILD_COMMIT: LOFT_BUILD_COMMIT_LITERAL,
+      LOFT_BUILD_COMMIT: LOFT_BUILD_COMMIT_LITERAL,
       ...DARK_BUILD_DEFINES
     },
     resolve: {

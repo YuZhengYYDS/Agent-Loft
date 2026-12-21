@@ -1,7 +1,7 @@
 import { removalKeys } from '../../shared/loft-env'
 import {
-  ORCA_SCRUB_SAFE_LAUNCH_ENV,
-  ORCA_SCRUB_SAFE_PANE_ENV
+  AGENT_LOFT_SCRUB_SAFE_LAUNCH_ENV,
+  AGENT_LOFT_SCRUB_SAFE_PANE_ENV
 } from '../../shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
 import { getAppEnvironment, hasAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { toLinuxPath } from '../../shared/file-access/wsl-paths'
@@ -11,14 +11,14 @@ import { WSL_MANAGED_CLI_PATH_RESTORE } from '../wsl/execution/wsl-managed-cli-p
 
 // A hook isn't a pane: an Orca started from an Orca terminal must not lend that pane's identity.
 const INHERITED_PANE_IDENTITY_KEYS = removalKeys([
-  'ORCA_TERMINAL_HANDLE',
-  'ORCA_PANE_KEY',
-  ORCA_SCRUB_SAFE_PANE_ENV,
-  'ORCA_TAB_ID',
-  'ORCA_AGENT_LAUNCH_TOKEN',
-  ORCA_SCRUB_SAFE_LAUNCH_ENV,
-  'ORCA_WORKSPACE_ID',
-  'ORCA_WORKTREE_ID'
+  'AGENT_LOFT_TERMINAL_HANDLE',
+  'AGENT_LOFT_PANE_KEY',
+  AGENT_LOFT_SCRUB_SAFE_PANE_ENV,
+  'AGENT_LOFT_TAB_ID',
+  'AGENT_LOFT_AGENT_LAUNCH_TOKEN',
+  AGENT_LOFT_SCRUB_SAFE_LAUNCH_ENV,
+  'AGENT_LOFT_WORKSPACE_ID',
+  'AGENT_LOFT_WORKTREE_ID'
 ])
 
 /** Give an in-process hook this app's `orca` CLI, as terminals get it. */
@@ -34,7 +34,7 @@ export function applyHostHookLoftCliEnv(env: Record<string, string | undefined>)
   const childEnv = Object.fromEntries(
     Object.entries(env).filter((entry): entry is [string, string] => entry[1] !== undefined)
   )
-  childEnv.AGENT_LOFT_USER_DATA_PATH = childEnv.ORCA_USER_DATA_PATH = userDataPath
+  childEnv.AGENT_LOFT_USER_DATA_PATH = userDataPath
   prependLoftCliDirToChildPath(childEnv, {
     isPackaged: app.isPackaged(),
     userDataPath,
@@ -71,11 +71,8 @@ export function wslHookLoftCliEnv(): { env: Record<string, string>; scriptPrefix
     env: {
       ...blankedIdentity,
       AGENT_LOFT_WSL_CLI_DIR: toLinuxPath(managedCliDir),
-      ORCA_WSL_CLI_DIR: toLinuxPath(managedCliDir),
       AGENT_LOFT_CLI_COMMAND: getWslCliCommandName(app.isPackaged()),
-      ORCA_CLI_COMMAND: getWslCliCommandName(app.isPackaged()),
-      AGENT_LOFT_USER_DATA_PATH: toLinuxPath(userDataPath),
-      ORCA_USER_DATA_PATH: toLinuxPath(userDataPath)
+      AGENT_LOFT_USER_DATA_PATH: toLinuxPath(userDataPath)
     },
     scriptPrefix: `${WSL_MANAGED_CLI_PATH_RESTORE}\n`
   }

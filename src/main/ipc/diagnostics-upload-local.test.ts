@@ -60,9 +60,9 @@ describe('diagnostics upload in a packaged Agent Loft build', () => {
   beforeEach(() => {
     electronApp.isPackaged = true
     // Every way an endpoint can be named: the build constants and the environment.
-    vi.stubGlobal('ORCA_DIAGNOSTICS_TOKEN_URL', ENDPOINT)
-    vi.stubGlobal('ORCA_BUILD_IDENTITY', 'stable')
-    vi.stubEnv('ORCA_DIAGNOSTICS_TOKEN_URL', ENDPOINT)
+    vi.stubGlobal('LOFT_DIAGNOSTICS_TOKEN_URL', ENDPOINT)
+    vi.stubGlobal('LOFT_BUILD_IDENTITY', 'stable')
+    vi.stubEnv('LOFT_DIAGNOSTICS_TOKEN_URL', ENDPOINT)
     mocks.showMessageBox.mockReset().mockResolvedValue({ response: 0 })
     mocks.openPath.mockReset().mockResolvedValue('')
     mocks.collect.mockReset().mockReturnValue(bundle)
@@ -80,7 +80,7 @@ describe('diagnostics upload in a packaged Agent Loft build', () => {
 
   it('has no endpoint whatever the build or environment names', () => {
     expect(diagnosticUploadEndpoint(true)).toBeNull()
-    vi.stubGlobal('ORCA_BUILD_IDENTITY', undefined)
+    vi.stubGlobal('LOFT_BUILD_IDENTITY', undefined)
     expect(diagnosticUploadEndpoint(true)).toBeNull()
     expect(diagnosticUploadEndpoint()).toBeNull()
   })
@@ -113,7 +113,7 @@ describe('diagnostics upload in a packaged Agent Loft build', () => {
   })
 
   it('leaves an unpackaged development build to its configured endpoint', () => {
-    vi.stubGlobal('ORCA_BUILD_IDENTITY', undefined)
+    vi.stubGlobal('LOFT_BUILD_IDENTITY', undefined)
     expect(diagnosticUploadEndpoint(false)).toBe(ENDPOINT)
   })
 })

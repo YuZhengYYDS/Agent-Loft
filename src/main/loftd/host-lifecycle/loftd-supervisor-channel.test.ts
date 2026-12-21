@@ -89,8 +89,8 @@ describe('supervised server channel', () => {
   it('holds a candidate before the profile and before serving until its own cutover says so', async () => {
     const channel = await loadChannel()
     const { host, sent } = supervisedHost({
-      ORCA_SERVE_SUPERVISOR_IPC: '1',
-      ORCA_SERVE_CANDIDATE_TXN: TXN
+      AGENT_LOFT_SERVE_SUPERVISOR_IPC: '1',
+      AGENT_LOFT_SERVE_CANDIDATE_TXN: TXN
     })
     const taken = channel.takeLoftdSupervisorChannel(host)
     // Cleared so nothing this server launches inherits the supervisor.
@@ -102,7 +102,10 @@ describe('supervised server channel', () => {
     expect(await settled(armed)).toBe('resolved')
 
     const second = await loadChannel()
-    const next = supervisedHost({ ORCA_SERVE_SUPERVISOR_IPC: '1', ORCA_SERVE_CANDIDATE_TXN: TXN })
+    const next = supervisedHost({
+      AGENT_LOFT_SERVE_SUPERVISOR_IPC: '1',
+      AGENT_LOFT_SERVE_CANDIDATE_TXN: TXN
+    })
     second.takeLoftdSupervisorChannel(next.host)
     const { collect, readiness: committed } = commit(second)
     expect(await settled(committed)).toBe('pending')
@@ -123,7 +126,7 @@ describe('supervised server channel', () => {
     for (const lose of ['disconnect', 'stop', 'gone-before-start'] as const) {
       const channel = await loadChannel()
       const { host } = supervisedHost(
-        { ORCA_SERVE_SUPERVISOR_IPC: '1', ORCA_SERVE_CANDIDATE_TXN: TXN },
+        { AGENT_LOFT_SERVE_SUPERVISOR_IPC: '1', AGENT_LOFT_SERVE_CANDIDATE_TXN: TXN },
         lose !== 'gone-before-start'
       )
       const taken = channel.takeLoftdSupervisorChannel(host)
@@ -144,7 +147,7 @@ describe('supervised server channel', () => {
 
   it('stops a supervised server when its supervisor disconnects', async () => {
     const channel = await loadChannel()
-    const { host } = supervisedHost({ ORCA_SERVE_SUPERVISOR_IPC: '1' })
+    const { host } = supervisedHost({ AGENT_LOFT_SERVE_SUPERVISOR_IPC: '1' })
     expect(channel.takeLoftdSupervisorChannel(host).owned).toBe(true)
     const { installLoftdShutdownSignals } = await import('./loftd-lifecycle')
     const signals = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const

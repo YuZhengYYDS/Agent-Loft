@@ -485,7 +485,7 @@ describe('generateMainCompileCache', () => {
 })
 
 describe('runMainCompileCacheGenerationPreflight', () => {
-  it('is inert unless packaged and ORCA_GENERATE_COMPILE_CACHE=1', () => {
+  it('is inert unless packaged and AGENT_LOFT_GENERATE_COMPILE_CACHE=1', () => {
     const { mainDir } = makeTempAppTree()
     expect(runMainCompileCacheGenerationPreflight(mainDir, { env: {}, isPackaged: true })).toBe(
       false

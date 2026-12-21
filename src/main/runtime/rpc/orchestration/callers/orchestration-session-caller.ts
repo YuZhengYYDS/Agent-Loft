@@ -6,13 +6,13 @@ import {
   agentSessionLeaseIsReleased
 } from '../../../../../shared/agent-session/lifecycle/leases/agent-session-lease-adjudication'
 import type { AgentSessionRecord } from '../../../../../shared/agent-session/lifecycle/agent-session-record'
-import { ORCA_AGENT_SESSION_ID_ENV } from '../../../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import { AGENT_LOFT_AGENT_SESSION_ID_ENV } from '../../../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import {
   isLoftSessionId,
   type LoftSessionId,
   parseLoftSessionAddress
 } from '../../../../../shared/agent-session/identity/loft-session-address'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/loft-session-address-prefix'
+import { LOFT_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/loft-session-address-prefix'
 import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES as CODES } from '../../../../../shared/orchestration/orchestration-session-caller-codes'
 import type { LoftRuntimeService } from '../../../loft-runtime'
 import type {
@@ -198,7 +198,7 @@ async function readSessionRecord(
   if (found.kind === 'provider-id') {
     throw new OrchestrationError(
       CODES.providerId,
-      `${sessionId} is the provider's own session id, which changes on /clear. This session's Agent Loft session ID is ${ORCA_SESSION_ADDRESS_PREFIX}${found.loftSessionId}; set ${ORCA_AGENT_SESSION_ID_ENV}=${found.loftSessionId} instead. No effects were applied.`,
+      `${sessionId} is the provider's own session id, which changes on /clear. This session's Agent Loft session ID is ${LOFT_SESSION_ADDRESS_PREFIX}${found.loftSessionId}; set ${AGENT_LOFT_AGENT_SESSION_ID_ENV}=${found.loftSessionId} instead. No effects were applied.`,
       { ...NO_EFFECTS, loftSessionId: found.loftSessionId }
     )
   }

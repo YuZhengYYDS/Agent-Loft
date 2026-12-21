@@ -7,13 +7,13 @@
 /** Rolling the feature back is this one line. */
 export const PLUGIN_ISOLATED_FRAMES_DEFAULT = true
 
-export const PLUGIN_ISOLATED_FRAMES_ENV = 'ORCA_PLUGIN_ISOLATED_FRAMES'
+export const PLUGIN_ISOLATED_FRAMES_ENV = 'AGENT_LOFT_PLUGIN_ISOLATED_FRAMES'
 
 export function isPluginFrameIsolationEnabled(
   settings: { experimentalPluginIsolatedFrames?: boolean } | null | undefined,
   env: NodeJS.ProcessEnv = process.env
 ): boolean {
-  const override = env.AGENT_LOFT_PLUGIN_ISOLATED_FRAMES ?? env[PLUGIN_ISOLATED_FRAMES_ENV]
+  const override = env[PLUGIN_ISOLATED_FRAMES_ENV]
   if (override === '0') {
     return false
   }

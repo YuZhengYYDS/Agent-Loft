@@ -31,15 +31,9 @@ const defaultBeforeStart = (launch: LoftdLaunch): Promise<unknown> =>
       platform: process.platform,
       arch: process.arch,
       supervisorOwned: launch.supervisorOwned,
-      supervised:
-        (process.env.AGENT_LOFT_SERVE_SUPERVISED ?? process.env[LOFT_SERVE_SUPERVISED_ENV]) === '1',
-      managed: Boolean(
-        process.env.AGENT_LOFT_LOFTD_MANAGED_ACTIVATION_ROOT ??
-        process.env[LOFTD_MANAGED_ACTIVATION_ROOT_ENV]
-      ),
-      appImage: Boolean(
-        process.env.AGENT_LOFT_SERVE_APPIMAGE ?? process.env[LOFT_SERVE_APPIMAGE_ENV]
-      )
+      supervised: process.env[LOFT_SERVE_SUPERVISED_ENV] === '1',
+      managed: Boolean(process.env[LOFTD_MANAGED_ACTIVATION_ROOT_ENV]),
+      appImage: Boolean(process.env[LOFT_SERVE_APPIMAGE_ENV])
     },
     {
       userDataPath: resolveUserDataPath(),

@@ -69,9 +69,11 @@ export function loftdChildOutputFilename(entryPoint) {
 export const LOFTD_EXTERNAL_MODULES = ['electron', 'node-pty', '@parcel/watcher', 'fsevents']
 
 // Bundled ESM resolves from the deployed bundle, like CommonJS __filename.
-// Shipped orcad builds always fold e2e-only paths away; E2E builds pass ORCA_E2E_BUILD=1 without a release identity.
+// Shipped orcad builds always fold e2e-only paths away; E2E builds pass AGENT_LOFT_E2E_BUILD=1 without a release identity.
 const LOFTD_BUILD_MODE =
-  process.env.ORCA_E2E_BUILD === '1' && !process.env.ORCA_BUILD_IDENTITY ? 'e2e' : 'production'
+  process.env.AGENT_LOFT_E2E_BUILD === '1' && !process.env.LOFT_BUILD_IDENTITY
+    ? 'e2e'
+    : 'production'
 
 export const LOFTD_COMMONJS_MODULE_OPTIONS = {
   banner: {
@@ -81,7 +83,7 @@ export const LOFTD_COMMONJS_MODULE_OPTIONS = {
     'import.meta.url': '__orcadModuleUrl',
     'import.meta.env.MODE': JSON.stringify(LOFTD_BUILD_MODE),
     // Slot-only natives (the registry binding) fail closed instead of searching parent node_modules.
-    'process.env.ORCA_ORCAD_SLOT_BUNDLE': JSON.stringify('1'),
+    'process.env.AGENT_LOFT_LOFTD_SLOT_BUNDLE': JSON.stringify('1'),
     // Define every dark switch explicitly so shipped orcad builds fold dark-switch branches to false.
     ...darkBuildDefines()
   },

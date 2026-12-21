@@ -6,7 +6,6 @@ type CodexTerminalServerIsolationSettings =
   | undefined
 
 // Why this name: the codex shell wrapper (codex-shell-launch-preflight.ts) reads it to skip --no-daemon.
-const CODEX_ISOLATE_ENV = 'ORCA_CODEX_ISOLATE'
 
 export function isCodexTerminalServerIsolationEnabled(
   settings: CodexTerminalServerIsolationSettings
@@ -31,5 +30,5 @@ export function withCodexTerminalServerIsolationEnv(
   if (isCodexTerminalServerIsolationEnabled(settings)) {
     return env
   }
-  return { ...env, AGENT_LOFT_CODEX_ISOLATE: '0', [CODEX_ISOLATE_ENV]: '0' }
+  return { ...env, AGENT_LOFT_CODEX_ISOLATE: '0' }
 }

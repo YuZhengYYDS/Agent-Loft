@@ -16,7 +16,6 @@ import {
 } from '../bots/tool-relay/bot-tool-relay'
 import { relayProcessUrl } from '../bots/tool-relay/bot-tool-relay-grants'
 import type { ToolRelayKeep } from '../bots/tool-relay/bot-tool-relay-fronts'
-import { publishedEnvName } from '../../shared/loft-env'
 
 const LOOPBACK_HOSTS = ['127.0.0.1', 'localhost', '::1']
 
@@ -138,9 +137,7 @@ export class SessionMcpTools {
     // config carries it outright never gets it in env, where every command it runs would see it.
     const tokenEnv = launch.bot || referencesEnv ? { [tokenName]: token } : {}
     // The CLI's env is published (AGENT_LOFT_* outside Windows), so the header names that spelling.
-    const authorization = referencesEnv
-      ? `Bearer \${${publishedEnvName(tokenName)}}`
-      : `Bearer ${token}`
+    const authorization = referencesEnv ? `Bearer \${${tokenName}}` : `Bearer ${token}`
     const viaRelay = (server: BotToolServer, url: string): BotToolServer => ({
       name: server.name,
       url,

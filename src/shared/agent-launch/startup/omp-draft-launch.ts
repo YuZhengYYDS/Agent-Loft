@@ -4,10 +4,9 @@ import {
   quoteStartupArg,
   type AgentStartupShell
 } from './tui-agent-startup-shell'
-import { agentLoftEnvName } from '../../loft-env'
 
 const FUNCTION_NAME = '__orca_omp_draft'
-const PREFILL_NAMES = [agentLoftEnvName('ORCA_OMP_PREFILL'), 'ORCA_OMP_PREFILL'] as const
+const PREFILL_NAMES = ['AGENT_LOFT_OMP_PREFILL'] as const
 export const OMP_DRAFT_LAUNCH_PREFIX = `eval 'builtin --query set' 2>/dev/null && eval 'function ${FUNCTION_NAME}; `
 
 /** Clear the calling shell's prefill without replacing the agent's exit status. */

@@ -56,7 +56,7 @@ describe('an organization-policy refusal keeps its code on the way out', () => {
   it('through a code sign-in', async () => {
     commit.mockResolvedValue(refusal)
     const configState = actual.getLoftCloudAuthConfig(
-      { ORCA_CLOUD_API_URL: 'http://127.0.0.1:9', ORCA_CLOUD_CLIENT_ID: 'client' },
+      { AGENT_LOFT_CLOUD_API_URL: 'http://127.0.0.1:9', AGENT_LOFT_CLOUD_CLIENT_ID: 'client' },
       false,
       false
     )

@@ -23,8 +23,7 @@ export type LoftdManagedIdleExitConfig = { timeoutMs: number; activationRoot: st
 export function resolveLoftdManagedIdleExit(
   env: NodeJS.ProcessEnv
 ): LoftdManagedIdleExitConfig | null {
-  const activationRoot =
-    env.AGENT_LOFT_LOFTD_MANAGED_ACTIVATION_ROOT ?? env[LOFTD_MANAGED_ACTIVATION_ROOT_ENV]
+  const activationRoot = env[LOFTD_MANAGED_ACTIVATION_ROOT_ENV]
   if (!activationRoot) {
     return null
   }

@@ -1,7 +1,7 @@
 import { LOFT_LOCAL_ONLY } from '../../loft-local-only'
 import {
-  ORCA_CLOUD_OIDC_AUDIENCE,
-  ORCA_CLOUD_OIDC_ISSUER,
+  LOFT_CLOUD_OIDC_AUDIENCE,
+  LOFT_CLOUD_OIDC_ISSUER,
   buildAwsOidcTrustPolicyJson
 } from './project-cloud-oidc-contract'
 
@@ -90,8 +90,8 @@ export function buildAwsOidcCliSetupScript(args: {
   return [
     `# 1. Ensure Orca OIDC identity provider exists (safe to re-run)`,
     `aws iam create-open-id-connect-provider \\`,
-    `  --url "${ORCA_CLOUD_OIDC_ISSUER}" \\`,
-    `  --client-id-list "${ORCA_CLOUD_OIDC_AUDIENCE}" 2>/dev/null || true`,
+    `  --url "${LOFT_CLOUD_OIDC_ISSUER}" \\`,
+    `  --client-id-list "${LOFT_CLOUD_OIDC_AUDIENCE}" 2>/dev/null || true`,
     ``,
     `# 2. Create least-privilege IAM role scoped to this Orca project`,
     `aws iam create-role \\`,

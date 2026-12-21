@@ -1,7 +1,7 @@
 import type { SessionPartyReader } from '../../addressing/session-party-reader'
 import type { AgentSessionConversationView } from '../../../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import { parseLoftSessionAddress } from '../../../../../shared/agent-session/identity/loft-session-address'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/loft-session-address-prefix'
+import { LOFT_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/loft-session-address-prefix'
 
 import type { LoftSessionId } from '../../../../../shared/agent-session/identity/loft-session-address'
 import type { OrchestrationDb } from '../../db/orchestration-db'
@@ -94,7 +94,7 @@ export function closedChatWorkersForSession(
       `SELECT ${DISPATCH_CONTEXT_COLUMN_LIST} FROM dispatch_contexts
         WHERE status IN ('pending', 'dispatched') AND (substr(assignee_handle, 1, ?) = ? OR substr(assignee_handle, 1, ${LEGACY_SESSION_ADDRESS.length}) = '${LEGACY_SESSION_ADDRESS}')`
     )
-    .all(ORCA_SESSION_ADDRESS_PREFIX.length, ORCA_SESSION_ADDRESS_PREFIX)
+    .all(LOFT_SESSION_ADDRESS_PREFIX.length, LOFT_SESSION_ADDRESS_PREFIX)
   const closed: ClosedChatWorker[] = []
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: The schema-pinned complete Dispatch projection returns Dispatch rows; the adapter exposes unknown.
   for (const dispatch of rows as DispatchContextRow[]) {

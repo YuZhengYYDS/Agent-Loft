@@ -4,7 +4,7 @@ import * as tls from 'node:tls'
 import type { Agent as UndiciAgent } from 'undici'
 
 // Keep in sync with src/shared/network/os-ca-policy.ts (zero relative imports so Node 24 can import directly).
-const LOFT_OS_CA_POLICY_SET_ENV = 'ORCA_OS_CA_POLICY_SET'
+const LOFT_OS_CA_POLICY_SET_ENV = 'AGENT_LOFT_OS_CA_POLICY_SET'
 const CA_POLICY_FLAG_RE =
   /(?:^|[\s"'])--(?:(?:no[-_])?use[-_](?:system|bundled|openssl)[-_]ca|experimental[-_](?:default[-_])?config[-_]file)(?=$|[\s="'])/
 const UNDICI_GLOBAL_DISPATCHER_SYMBOLS = [
@@ -25,13 +25,13 @@ function hasExplicitCaPolicy(env: NodeJS.ProcessEnv): boolean {
   if (
     env.NODE_USE_SYSTEM_CA !== undefined ||
     Boolean(env.NODE_EXTRA_CA_CERTS) ||
-    (env.AGENT_LOFT_OS_CA_POLICY_SET ?? env[LOFT_OS_CA_POLICY_SET_ENV]) === '1'
+    env[LOFT_OS_CA_POLICY_SET_ENV] === '1'
   ) {
     return true
   }
   if (
-    [env.NODE_OPTIONS, env.AGENT_LOFT_NODE_OPTIONS ?? env.ORCA_NODE_OPTIONS, env.BUN_OPTIONS].some(
-      (v) => Boolean(v && CA_POLICY_FLAG_RE.test(v.replaceAll('"', '')))
+    [env.NODE_OPTIONS, env.AGENT_LOFT_NODE_OPTIONS, env.BUN_OPTIONS].some((v) =>
+      Boolean(v && CA_POLICY_FLAG_RE.test(v.replaceAll('"', '')))
     )
   ) {
     return true
