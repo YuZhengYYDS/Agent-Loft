@@ -117,7 +117,8 @@ afterEach(() => {
 
 /** What a crashed 1.8.0 crossing leaves: its journal in the new root, the old record retired, the old fence held. */
 async function interruptedCrossing(
-  phase: 'incumbent-stopped' | 'snapshot-captured' | 'candidate-ready'
+  phase: 'incumbent-stopped' | 'snapshot-captured' | 'candidate-ready',
+  recordBefore = oldRecord()
 ): Promise<void> {
   mkdirSync(legacyLockDir(), { recursive: true })
   const oldSlot = computeRemoteInstallDir(LEGACY_LOFTD_INSTALL_MODEL, home, OLD)
@@ -129,7 +130,7 @@ async function interruptedCrossing(
   const prepared = createLoftdActivationTransaction({
     transactionId: '22222222-2222-4222-8222-222222222222',
     candidateVersion: NEW,
-    recordBefore: oldRecord(),
+    recordBefore,
     snapshotDirName: 'pre-0.2.0-1',
     now: new Date(1000),
     crossing: {
@@ -240,12 +241,15 @@ describeOnPosix('moving a 1.7.x install to the new root', () => {
     expect(existsSync(legacyLockDir())).toBe(false)
   })
 
-  it('restores the 1.7.x root, not the new one, when recovery runs in the new layout', async () => {
+  it.each([
+    ['an active version', oldRecord()],
+    ['no active version', { ...oldRecord(), active: null }]
+  ])('restores the 1.7.x root of a record with %s, not the new root', async (_, recordBefore) => {
     // Recovery finds the journal in the new root, so its context names the new data root.
     const loftOptions = { ...options(), userDataDir: join(home, LOFT_DOT_DIR) }
     const legacyData = join(home, LEGACY_DOT_DIR)
     writeFileSync(join(legacyData, 'orchestration.db'), '1.7.x rows')
-    await interruptedCrossing('snapshot-captured')
+    await interruptedCrossing('snapshot-captured', recordBefore)
     mkdirSync(computeRemoteInstallDir(ORCAD_INSTALL_MODEL, home, NEW), { recursive: true })
     execFileSync('/bin/sh', [
       '-c',

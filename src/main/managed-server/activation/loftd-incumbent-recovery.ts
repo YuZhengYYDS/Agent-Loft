@@ -21,6 +21,7 @@ import {
   dataRootOwnerAdmission,
   ensureLoftdSlotServing,
   launchLoftdSlot,
+  loftdSlotDir,
   quiesceInterruptedLoftdSlot,
   type LoftdSlotIdentity,
   type LoftdSlotOptions
@@ -79,12 +80,19 @@ export async function recoverLoftdIncumbent(
       input.slotsProvenExited || !input.restoreState
         ? 'exited'
         : await quiesceInterruptedLoftdSlot(options, input.launchedVersion, input.incumbent)
-    // With no incumbent there is no older reader to protect; the record names nothing to serve.
-    if (quiescence === 'exited' && input.restoreState && input.incumbent) {
+    // With no incumbent there is no older reader to protect, except 1.7.x itself on its own root.
+    const ownerProbeDir =
+      input.incumbent?.remoteDir ??
+      (input.restoreState?.scope === 'data-root' && input.launchedVersion
+        ? loftdSlotDir(options, input.launchedVersion)
+        : null)
+    const reader = input.incumbent || input.restoreState?.scope === 'data-root'
+    if (quiescence === 'exited' && input.restoreState && reader) {
       // Slot PID files say nothing about a foreground server, so the profile's own owner records must be clear.
-      const owner = options.holdExclusiveState
-        ? await dataRootOwnerAdmission(options, input.incumbent.remoteDir)
-        : null
+      const owner =
+        options.holdExclusiveState && ownerProbeDir
+          ? await dataRootOwnerAdmission(options, ownerProbeDir)
+          : null
       if (owner && owner.decision !== 'proceed') {
         return {
           outcome: 'refused',
