@@ -56,7 +56,15 @@ const runIn =
     return { code: result.status, stdout: result.stdout }
   }
 
-function store(accounts: { codex: object[]; claude: object[] }) {
+type Saved = {
+  id: string
+  wslDistro: string | null
+  managedHomePath?: string
+  wslLinuxHomePath?: string
+  wslLinuxAuthPath?: string
+}
+
+function store(accounts: { codex: Saved[]; claude: Saved[] }) {
   const state = { codexManagedAccounts: accounts.codex, claudeManagedAccounts: accounts.claude }
   return {
     state,
