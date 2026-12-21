@@ -32,7 +32,7 @@ const longBot: Bot = {
   avatar: null
 }
 
-const URL = 'https://app.onorca.dev/bots/share/k7Qm2xR9vTb4'
+const URL = 'https://app.example.com/bots/share/k7Qm2xR9vTb4'
 
 function candidate(change: Partial<BotShareCandidateSummary> = {}): BotShareCandidateSummary {
   return {

@@ -83,3 +83,17 @@ export const narrowThreeLinksWithNotices = defineFixture({
     />
   )
 })
+
+export const legacyEncryptionRow = defineFixture({
+  width: NARROWEST_WIDTH,
+  render: () => (
+    <RuntimeAccessGrantList
+      className="border-t border-border/40 pt-3"
+      grants={links(2).map((grant, index) => ({ ...grant, usesLegacyEncryption: index === 1 }))}
+      currentGrantId="link-0"
+      isLoading={false}
+      revokingGrantId={null}
+      onRevoke={() => {}}
+    />
+  )
+})

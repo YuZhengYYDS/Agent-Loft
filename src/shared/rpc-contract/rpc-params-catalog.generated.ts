@@ -80,7 +80,6 @@ import { RegisterDeviceKeyParamsSchema } from '../remote-runtime/pairing/device-
 import { DeclareLoftAccountParamsSchema } from '../remote-runtime/pairing/paired-desktop-account-contract'
 import {
   DesktopOpenMobilePairingParamsSchema,
-  PairedDesktopCreateMobileOfferParamsSchema,
   PairedDesktopRevokeMobileParamsSchema
 } from '../remote-runtime/pairing/paired-desktop-mobile-offer-contract'
 import { PairingCreateOfferParamsSchema } from '../remote-runtime/pairing/pairing-create-offer-contract'
@@ -2255,7 +2254,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'pairing.getDirectEndpoints': PairingGetDirectEndpointsParamsSchema,
   'pairing.getEndpoints': PairingGetEndpointsParamsSchema,
   'pairing.listDevices': null,
-  'pairing.pairedDesktop.createMobileOffer': PairedDesktopCreateMobileOfferParamsSchema,
   'pairing.pairedDesktop.listMobile': null,
   'pairing.pairedDesktop.revokeMobile': PairedDesktopRevokeMobileParamsSchema,
   'pairing.provisionRelay': PairingProvisionRelayParamsSchema,

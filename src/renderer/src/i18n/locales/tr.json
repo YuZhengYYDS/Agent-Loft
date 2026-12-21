@@ -11233,39 +11233,6 @@
           "b1e5af97e9": "Mobil Emülatörü Etkinleştir",
           "fd698d2d47": "Ajan Mobil Emülatör Kontrolü"
         },
-        "MobileNetworkInterfaceSection": {
-          "b2c384cfd6": "Arayüz bulunamadı"
-        },
-        "MobilePane": {
-          "dd3cd78d04": "Mobil eşleştirme (devre dışı)",
-          "ee56f1c7e4": "Mobil uygulamadan çıktığınızda",
-          "3939fd062c": "Bir cihazı iptal etmek, o cihazın bağlantısını hemen keser.",
-          "254a6d09e4": "Eşleştirildi",
-          "e778ecb209": "Ya da bu kodu mobil uygulamaya yapıştırın:",
-          "310924ad2c": "Bu kodu Agent Loft mobil uygulamasıyla tarayın. Her kod benzersiz bir cihaz belirteci oluşturur.",
-          "870e1b5ca5": "Cihaz iptal edilemedi",
-          "2e3dd0bc29": "Cihaz iptal edildi",
-          "711231348f": "Eşleştirme kodu kopyalanamadı",
-          "e3c427e020": "QR kodu oluşturulamadı",
-          "d714614dbf": "Ağ arayüzleri yenilenemedi",
-          "ff865419dc": "30 dakika sonra",
-          "d4ba07d914": "5 dakika sonra",
-          "c474aa09d8": "1 dakika sonra",
-          "aa1263e881": "Telefon boyutunda tut (varsayılan)",
-          "6436e56546": "Mobil eşleştirme için QR Kod",
-          "1b1b70279a": "Henüz eşleştirilmiş cihaz yok.",
-          "1592afcc7a": "Henüz eşleştirilmiş cihaz yok. QR kodunu Agent Loft mobil uygulamasıyla tarayın.",
-          "pairingQrError": "Yerel Agent Loft içinde mobil eşleştirme devre dışıdır.",
-          "pairingCodeReady": "Eşleştirme kodu hazır",
-          "copyPairingCode": "Eşleştirme kodunu kopyala",
-          "diagnosticsCopied": "Tanılama bilgileri kopyalandı",
-          "diagnosticsCopyFailed": "Tanılama bilgileri kopyalanamadı",
-          "5e2c7a1f84": "Telefonunuzda terminal kullanırken Agent Loft, terminali telefon ekranına sığacak şekilde küçültür. Uygulamayı kapattığınızda veya başka bir uygulamaya geçtiğinizde bu ayar, terminalin telefon boyutunda kalmasını (etkileşimli CLI araçlarının düzeninin değişmemesi için) ya da masaüstü boyutuna geri dönmesini belirler. Boyutu elle değiştirmek için bildirim çubuğundaki Geri yükle veya Tümünü geri yükle seçeneklerini her zaman kullanabilirsiniz.",
-          "codeRefreshesAutomatically": "Kod otomatik olarak yenilenir. Kopyalanan kod en fazla 10 dakika çalışır.",
-          "legacyEncryption": "Eski şifreleme kullanıyor. Bu cihazdaki Agent Loft uygulamasını güncelleyin.",
-          "olderPairingMethod": "Eski bir eşleştirme yöntemi kullanıyor. Bu telefondaki Agent Loft uygulamasını güncelleyin.",
-          "5f539ff331": "Eşleştirilmiş Cihazlar"
-        },
         "MobileSettingsPane": {
           "b5a2ed83ff": "App Store",
           "installIntro": "Yerel Agent Loft içinde mobil eşleştirme devre dışıdır.",
@@ -13503,71 +13470,7 @@
           },
           "pane": {
             "search": {
-              "dbccde3a60": "kapat",
-              "9e16be01d6": "arka plan",
-              "3a5e31e84b": "ayrıl",
-              "8015fd9523": "tut",
-              "aa3f736042": "yeniden boyutlandır",
-              "356c31d6dc": "genişlik",
-              "fadcbfdd99": "sığdır",
-              "ad08035c5f": "telefon",
-              "6cd2bfdb0e": "geri yükle",
-              "b34ad5b3a7": "terminal",
-              "6db86f445f": "mobil",
-              "707fc78052": "Uygulamayı kapattıktan veya başka bir yere geçtikten sonra mobilde görüntülediğiniz terminallere ne olacağını seçin.",
-              "1e711aca11": "Mobil uygulamadan ayrıldığınızda",
-              "126afc5dbd": "remote",
-              "70f505f3c3": "lan",
-              "1802188b5d": "wifi",
-              "dd6e671aa9": "adres",
-              "1f70d63998": "ip",
-              "d0c89bc4a9": "overlay",
-              "87711f4b8f": "vpn",
-              "16bff559a0": "tailnet",
-              "c690e3ee38": "tailscale",
-              "a023683767": "arayüz",
-              "7b37c2e557": "ağ",
-              "3190ef67a4": "Mobil eşleştirme için hangi ağ adresinin kullanılacağını seçin.",
-              "7d01f93ec0": "bağlı",
-              "5e8fda4d7f": "eşleşmiş",
-              "905c65a308": "iptal et",
-              "82783d9b71": "cihazlar",
-              "13419718b3": "Eşleştirilmiş mobil cihazları yönetin.",
-              "2128a21096": "tara",
-              "e518cbd61c": "eşleştir",
-              "4a0c826f3d": "kod",
-              "3c1807a81a": "qr",
-              "7fb728fb2b": "QR kodu tarayarak bir mobil cihazı eşleştirin.",
-              "cb018bcc07": "Bağlı Cihazlar",
-              "1dcb1d1a11": "Mobil Eşleştirme",
-              "a068d70f7b": "Ağ Arayüzü"
-            }
-          },
-          "settings": {
-            "search": {
-              "b730ff7049": "uygulama",
-              "8d4ba0ef09": "beta",
-              "6bfa001752": "apk",
-              "a7eececc1d": "android",
-              "7e801801ac": "remote",
-              "0b7e585cb9": "tara",
-              "59b1d75fd1": "kod",
-              "87816d1c59": "qr",
-              "cf2c93b479": "eşleştir",
-              "f4ed142753": "telefon",
-              "f213400800": "mobil",
-              "671eb4173c": "Terminalleri ve ajanları telefonunuzdan kontrol edin.",
-              "ffd52a96e4": "Mobil",
-              "682293cadf": "Yerel Agent Loft içinde mobil eşleştirme devre dışıdır.",
-              "e4f4daea0e": "aktarım",
-              "5d5af8e041": "iphone",
-              "74618577c7": "mobil",
-              "5e5b8878bf": "telefon",
-              "5bff6a2ef0": "kenar çubuğu",
-              "6cf5f54ce1": "düğme",
-              "648eeada79": "gizle",
-              "ac79fe4a04": "göster",
-              "b305668a18": "Mobil eşleştirme (devre dışı)"
+              "5e8fda4d7f": "eşleşmiş"
             }
           }
         },
@@ -14783,25 +14686,10 @@
           "anywhereTitle": "Bulut rölesi (devre dışı)",
           "anywhereDescription": "Telefon mobil veri veya herhangi bir Wi-Fi üzerinde olabilir. Yalnızca Relay için oturum açma gerekir.",
           "relayUnavailable": "Yerel Agent Loft içinde bulut rölesi devre dışıdır.",
-          "signIn": "Relay için oturum aç",
-          "signInAgain": "Tekrar oturum aç",
           "localTitle": "LAN",
           "localDescription": "Telefon bu Wi-Fi'de olmalı veya Tailscale üzerinden bağlanmalıdır. Hesap gerekmez.",
           "retrying": "Yeniden deneniyor",
-          "relayCell": "Relay hücresi",
-          "relaySignInDetail": "Bu masaüstünde Agent Loft oturumu açar ve telefonu Agent Loft sunucuları üzerinden yönlendirir. LAN için hesap gerekmez."
-        },
-        "MobilePairingSetupSection": {
-          "title": "Bir telefonu eşleştir",
-          "overview": "Yerel Agent Loft içinde mobil eşleştirme devre dışıdır.",
-          "step1Title": "Bağlantı",
-          "step2Title": "Bu bilgisayarın adresi",
-          "step2LocalDescription": "Telefonun bu adrese Tailscale veya Wi-Fi üzerinden erişebilmesi gerekir.",
-          "regenerate": "QR kodunu yeniden oluştur",
-          "generate": "QR kodu oluştur",
-          "refresh": "Ağ arayüzlerini yenile",
-          "step2RelayDescription": "İsteğe bağlı. Telefonunuzun yakındayken kullanması gereken Wi-Fi veya Tailscale adresini seçin; genellikle Relay'den daha hızlıdır. Uzaktayken Relay yine çalışır.",
-          "step2RelayDisclosure": "Daha hızlı bir yerel yol da kullan"
+          "relayCell": "Relay hücresi"
         },
         "MachineNameField": {
           "label": "Makine adı",
@@ -14823,9 +14711,6 @@
           "howToUseDescription": "Bir istemi kopyalamak için karta tıklayın. Beceri yüklendikten sonra bunları Linear'a bağlı bir worktree'de kullanın.",
           "manageConnectionHint": "Bağlı Linear çalışma alanlarını ve API anahtarlarını şurada gözden geçirin:",
           "manageConnectionLink": "Entegrasyonlar"
-        },
-        "MobileRelayBetaNotice": {
-          "notice": "Yerel Agent Loft içinde bulut rölesi devre dışıdır."
         },
         "EditorFontFamilySetting": {
           "description": "Dosya düzenleyicilerinde ve diff görünümlerinde kullanılan yazı tipi. Terminal yazı tipini kullanmak için boş bırakın.",
@@ -18683,143 +18568,11 @@
         }
       },
       "mobile": {
-        "MobileHero": {
-          "a8fb43cf1c": "Devam Et",
-          "3f90dbd274": "Bitti",
-          "b622eba64d": "Geri",
-          "65b3f2e8bc": "Oluşturuluyor…",
-          "27735e5f4e": "Eşleştirme QR",
-          "010dddcf27": "Eşleştirme kodunu kopyala",
-          "4c1df4eba7": "Tarayamıyor musunuz?",
-          "85067b9e06": "Ağ arabirimlerini yenile",
-          "dfd2aa9d5d": "Ağ",
-          "3960f5c339": "Adım 2/2",
-          "3241f3c26a": "Kurulum QR",
-          "aa97420ba4": "Kurulum bağlantısını kopyala",
-          "ac1eb64952": "Android",
-          "711e6f4b47": "iOS",
-          "e75647ace0": "Yerel Agent Loft içinde mobil eşleştirme devre dışıdır.",
-          "0d9b33299e": "Uygulamayı indirin.",
-          "92ddfdfa1f": "Adım 1/2",
-          "ff48d9d520": "Başka bir cihaz eşleştir",
-          "f9cbf4bb53": "Cihazı iptal et",
-          "34f878d04f": "{{value0}} cihazını iptal et",
-          "94829abdb1": "Eşleştirildi",
-          "266c18c105": "Yerel Agent Loft içinde mobil eşleştirme devre dışıdır.",
-          "5410d55d79": "Mobil eşleştirme (devre dışı)",
-          "10d27b4cba": "Başlayın",
-          "da1d5e5ed0": "Şunlarda kullanılabilir",
-          "ec0607bf66": "Desteklenen mobil platformlar",
-          "b4ccce5cb7": "Agent Loft'yı telefonunuzdan kontrol edin. Masanızdan uzaktayken ajanlarınızı kontrol edin, değişiklikleri inceleyin ve görevler başlatın.",
-          "cd4e5e816f": "Çalışma alanlarınız, cebinizde.",
-          "a6cffbbb0b": "Kod oluştur",
-          "e59a252eca": "Kodu yeniden oluştur",
-          "d0b52871ce": "Telefonlarınız eşleştirildi.",
-          "051978a785": "Telefonunuz eşleştirildi.",
-          "pairingQrError": "Yerel Agent Loft içinde mobil eşleştirme devre dışıdır.",
-          "noRelayCode": "Kullanılabilir eşleştirme kodu yok",
-          "noPairingCode": "Kullanılabilir eşleştirme kodu yok",
-          "qrSignInRequired": "Relay eşleştirme kodu oluşturmak için oturum açın",
-          "qrRenderFailed": "QR kodu oluşturulamadı, aşağıdaki kodu kopyalayın",
-          "qrGeneratePrompt": "Devam etmek için bir eşleştirme kodu oluşturun",
-          "pairingCodeReady": "Eşleştirme kodu hazır",
-          "pairThisMac": "Bu Mac'i eşleştirin.",
-          "pairThisPc": "Bu PC'yi eşleştirin.",
-          "pairThisComputer": "Bu bilgisayarı eşleştirin.",
-          "directAddressDisclosure": "Yerel bağlantı",
-          "directAddressHint": "İsteğe bağlı. Telefonunuzun yakındayken kullanması gereken Wi-Fi veya Tailscale adresini seçin; genellikle Relay'den daha hızlıdır. Uzaktayken Relay yine çalışır.",
-          "androidHelp": {
-            "guide": "Kurulum kılavuzu"
-          },
-          "openAppAndScan": "Yerel Agent Loft içinde mobil eşleştirme devre dışıdır."
-        },
         "MobilePage": {
-          "e17393c6a3": "Telefon önizlemesi",
-          "baea63c445": "Bağlantı kopyalanamadı",
-          "fad833de8d": "Kurulum bağlantısı kopyalandı",
           "6a66e38943": "Eşleştirme kodu kopyalanamadı",
           "3c1f7168bb": "Eşleştirme kodu kopyalandı",
-          "4c8bd11c1a": "Eşleştirme kodu oluşturulamadı",
-          "4e1eb5d55c": "Cihaz iptal edilemedi",
-          "255372e6e8": "Cihaz iptal edildi",
           "diagnosticsCopied": "Tanılama bilgileri kopyalandı",
           "diagnosticsCopyFailed": "Tanılama bilgileri kopyalanamadı"
-        },
-        "MobilePageToolbar": {
-          "ad2284a9e2": "Kapat · Esc",
-          "9883b58693": "Mobil eşleştirme (devre dışı)",
-          "fb5f28330e": "Kenar çubuğunda göster",
-          "c669abcf8f": "Kenar çubuğundan gizle",
-          "e1c7b4a92d": "Ayarlar > Mobil bölümünden yapılandırın.",
-          "f3d8e5b71a": "Kısayolu kenar çubuğuna geri ekler."
-        },
-        "PhoneCarousel": {
-          "96d651cb87": "Terminal oturumu",
-          "93217b41c1": "Worktree listesi",
-          "89c7713645": "Mobil eşleştirme (devre dışı)"
-        },
-        "mobile": {
-          "platform": {
-            "copy": {
-              "downloadApk": "APK indir",
-              "openAppStore": "App Store'u aç"
-            }
-          }
-        },
-        "slides": {
-          "HomeSlide": {
-            "a4c3f7b7aa": "Görevler",
-            "cf3f98fa3f": "Bağlantı Kesildi",
-            "19c212e25e": "MacBook Pro",
-            "2f1a1d10c4": "Masaüstleri",
-            "af761a0c0d": "Ayarlar",
-            "5d94e8ddcc": "Agent Loft",
-            "dc1f3f5535": "Kaldığınız yerden devam edin",
-            "c2a0215163": "Girdi bekleniyor",
-            "0c14dac908": "2 dk",
-            "609517273b": "Çalışıyor",
-            "005afbad3d": "şimdi",
-            "04a94cadee": "40 worktree · 5 etkin",
-            "b5308d5e2c": "M1 Mini",
-            "aefd110ea5": "Bir bilgisayar eşleştir",
-            "d08ee9c466": "Yeni çalışma alanı",
-            "aa44b4a6b2": "Kayıtlarınıza ve incelemelerinize göz atın",
-            "eda5c8d01b": "Otomasyonlar",
-            "cd2ad5b641": "Ajanların çalışmalarını zamanlayın ve çalıştırma kayıtlarını görüntüleyin"
-          },
-          "TerminalSlide": {
-            "0bb39f8fe6": "Gönder",
-            "69334b4b10": "Sesli yazdırma",
-            "29f2d13839": "Bir komut yazın…",
-            "fa22927f13": "Yapıştır",
-            "985373052e": "Telefon moduna geç",
-            "606aa93192": "Dosyalar",
-            "94febb0976": "Kaynak kontrolü",
-            "8d6516312d": "2 terminal · claude etkin",
-            "8fd998acd3": "Geri"
-          },
-          "WorktreeListSlide": {
-            "357a519567": "Etkin",
-            "79a24ff530": "Sabitlenmiş",
-            "22971156df": "Repo",
-            "17f9e0d226": "Son",
-            "0e3e809a4b": "Filtrele",
-            "b4271864bd": "MacBook Pro",
-            "cefd048225": "Geri",
-            "previewAwaitingPermission": "izin bekleniyor · sudo apt install",
-            "previewInvestigatingQueue": "claude · macOS bildirim kuyruğu inceleniyor…",
-            "previewRefactorMock": "claude · v3 mock’u gerçek ekranları kullanacak şekilde yeniden düzenleniyor…"
-          }
-        },
-        "CustomNetworkAddressDialog": {
-          "title": "Özel ağ adresi",
-          "description": "Telefonunuzun ulaşabileceği bir adres duyurun, örneğin bir Tailscale ana bilgisayar adı, IP adresi veya ters proxy URL'si.",
-          "label": "Adres",
-          "placeholder": "home.example.com:8443 or https://example.com/agent-loft",
-          "hint": "Bir IPv4/IPv6 adresi, ana bilgisayar adı veya tam HTTP(S)/WebSocket URL'si girin. Bağlantı noktaları isteğe bağlıdır.",
-          "cancel": "İptal",
-          "use": "Adresi kullan",
-          "confirmationError": "Bu adres taranabilir bir eşleştirme kodu oluşturamadı. Adresi kontrol edip tekrar deneyin."
         },
         "NetworkInterfacePicker": {
           "no-address-selected": "Adres seçilmedi",
@@ -18837,34 +18590,10 @@
           "public-description": "Yerel Agent Loft içinde mobil eşleştirme devre dışıdır.",
           "missing-description": "Windows eşleştirme sunucusunu engelleyebilir. Özel ağlarda bu Agent Loft uygulaması ve TCP {{port}} bağlantı noktası için bir kural ekleyin.",
           "open-settings": "Ağ ayarlarını aç",
-          "waiting": "Windows bekleniyor…",
-          "allow": "Telefon bağlantılarına izin ver",
           "repair-unverified": "Windows Güvenlik Duvarı erişimi doğrulanamadı",
           "blocked-title": "Mobil eşleştirme (devre dışı)",
           "blocked-description": "Var olan bir gelen Engelle kuralı, eşleştirme istisnasını geçersiz kılabilir. Onarım, bu Agent Loft uygulaması için çakışan TCP kurallarını kaldırır ve ardından Özel ağlarda {{port}} bağlantı noktasına izin verir.",
-          "repair": "Güvenlik duvarı erişimini onar",
           "relay-note": "Yerel Agent Loft içinde bulut rölesi devre dışıdır."
-        },
-        "MobileRelayMintFailureNotice": {
-          "retryingTitle": "Bulut rölesi (devre dışı)",
-          "unavailableTitle": "Yerel Agent Loft içinde bulut rölesi devre dışıdır.",
-          "title": "Relay eşleştirme kodu oluşturulamadı.",
-          "retryingBody": "Yeni bir eşleştirme kodu oluşturuluyor. Uzak bir bağlantı üzerinden bu biraz zaman alabilir.",
-          "unavailableBody": "Tailscale veya aynı Wi-Fi üzerinden eşleştirmek için Yerel Ağı kullanın.",
-          "body": "Yeniden deneyin veya Tailscale ya da aynı Wi-Fi üzerinden eşleştirmek için Yerel Ağı kullanın.",
-          "useLan": "Yerel Ağı kullan",
-          "retrying": "Yeniden deneniyor…",
-          "retry": "Relay'i yeniden dene",
-          "copyDiagnostics": "Tanılama bilgilerini kopyala",
-          "reconnectTitle": "Yerel Agent Loft içinde bulut hesabı özellikleri devre dışıdır.",
-          "reconnectBody": "Yerel Agent Loft içinde bulut rölesi devre dışıdır.",
-          "notEntitledTitle": "Yerel Agent Loft içinde bulut rölesi devre dışıdır.",
-          "rateLimitedBody": "Yerel Agent Loft içinde bulut rölesi devre dışıdır.",
-          "signInTitle": "Yerel Agent Loft içinde bulut rölesi devre dışıdır.",
-          "signInBody": "Yerel Agent Loft içinde bulut rölesi devre dışıdır."
-        },
-        "relayClockSkewMessage": {
-          "message": "Bilgisayarınızın saati yaklaşık {{seconds}} saniye farklı. Otomatik saat ayarını açıp yeniden deneyin."
         },
         "DesktopPairingNotificationToast": {
           "dismiss": "Kapat",
@@ -18892,10 +18621,6 @@
           "tailnetBadge": "Tailnet",
           "pairedTailnetBody": "{{deviceName}}, Tailnet üzerinden bağlandı.",
           "okay": "Tamam"
-        },
-        "MobilePairingLocalPathSwitch": {
-          "label": "Yerel bağlantı",
-          "relayOnly": "Yalnızca Relay: eşleştirme bu bilgisayarı Wi‑Fi veya Tailscale ağınıza açmaz."
         }
       },
       "gitlab": {
@@ -22031,8 +21756,7 @@
         },
         "PluginListRow": {
           "official": "Resmi"
-        },
-        "PluginListGroup": {}
+        }
       },
       "terminalPane": {
         "useManualTerminalWorktreeParking": {
@@ -26188,9 +25912,6 @@
       },
       "mobile": {
         "remote": {
-          "localDescription": "Telefon, {{host}} ile aynı ağda veya Tailscale üzerinde olmalıdır.",
-          "offline": "{{host}} çevrimdışı. Telefon eşleştirmek için {{host}} ile yeniden bağlantı kurun.",
-          "overview": "Telefonunuz doğrudan {{host}} ile bağlanır.",
           "pathGroup": "Telefonun {{host}} ile nasıl bağlantı kuracağı",
           "relayDescription": "Yerel Agent Loft içinde {{host}} üzerindeki bulut hesabı özellikleri devre dışıdır.",
           "relayNotEntitled": "Yerel Agent Loft içinde {{host}} üzerindeki bulut hesabı özellikleri devre dışıdır.",
@@ -26199,8 +25920,6 @@
           "signInHost": "{{host}} için Agent Loft oturumu aç",
           "signInWaiting": "Tarayıcınızda oturum açmayı onaylayın. Onay kodu: {{code}}",
           "terminalFallback": "O zamana kadar {{host}} üzerindeki bir terminalde şunu çalıştırın:",
-          "title": "{{host}} ile telefon eşleştir",
-          "updateRequired": "Buradan telefon eşleştirmek için {{host}} üzerindeki Agent Loft'yı güncelleyin.",
           "useRelay": "Relay kullan"
         },
         "remoteHostDescription": "{{host}} üzerindeki terminalleri ve ajanları telefonunuzdan kontrol edin."
@@ -26215,7 +25934,6 @@
           "confirmCode": "Tarayıcınızda <userCode>{{code}}</userCode> kodunu onaylayın.",
           "signIn": "Oturum aç",
           "signInAgain": "Yeniden oturum aç",
-          "mobileGroupHeader": "Doğrudan telefon erişimi için WSL ana makinelerinde oturum açın.",
           "mobileSignedOutShort": "Oturum kapalı",
           "mobileExpiredShort": "Oturumun süresi doldu",
           "mobileUpdateFirstShort": "Önce Agent Loft'yı güncelleyin",
@@ -34813,13 +34531,6 @@
   "loft": {
     "google": {
       "personalAppDomain": "Kendi uygulamanızın ana sayfasını, gizlilik politikasını ve yetkilendirilmiş alan adını kullanın."
-    },
-    "mobile": {
-      "sidebar": "Yerel eşleştirme düğmesini göster",
-      "sidebarDescription": "Kenar çubuğunda cihazları yerel olarak eşleştirmek için bir kısayol gösterin."
-    },
-    "pairing": {
-      "directRoute": "Bu ağda doğrudan bağlantı kurulamıyor."
     }
   },
   "skills": {

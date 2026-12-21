@@ -19,7 +19,6 @@ import { RichMarkdownSpellcheckSetting } from '../editor/RichMarkdownSpellcheckS
 import { getGeneralWorkspaceSearchDescriptors } from '../general/general-search'
 import { GENERAL_SETTING_ANCHORS, GENERAL_SETTING_OWNERS } from '../general/general-setting-anchors'
 import { resolveGeneralSubPage } from '../general/general-sub-pages'
-import { getMobileSettingsPaneSearchEntries } from '../mobile/mobile-settings-search'
 import {
   getSettingsSectionSearchEntries,
   type SettingsSearchEntry
@@ -139,25 +138,26 @@ describe('SearchableSetting localized row filtering', () => {
     expect(titles).toContain(colorOverridesTitle)
   })
 
-  it('isolates cross-section homonyms so Mobile pairing code does not match Editor code rows', async () => {
+  it('isolates cross-section homonyms so Accounts "使用中" does not match Terminal "active" rows', async () => {
     await setRendererUiLanguage('zh-Hant')
-    // Populate both catalogs so both "程式碼" (Editor) and "配對碼" (Mobile) exist for English "code".
-    expect(getMobileSettingsPaneSearchEntries().length).toBeGreaterThan(0)
-    const editorEntries = getGeneralEditorSearchEntries()
-
-    const editorTitles = renderInSection(
-      '配對碼',
-      'general',
-      editorEntries,
+    // "active" is 使用中 in Accounts and 作用中 in Terminal; each catalog must resolve only inside its own section.
+    const accountsEntries = getAccountsPaneSearchEntries()
+    const terminalEntries = getTerminalPaneSearchEntries({ isMac: true, isWindows: false })
+    const row = (
       <SearchableSetting
-        title="Custom editor row"
-        description="Custom editor row description"
-        keywords={['code', 'editor']}
+        title="Custom row"
+        description="Custom row description"
+        keywords={['active', 'row']}
       >
-        <div>editor-row</div>
+        <div>row</div>
       </SearchableSetting>
     )
-    expect(editorTitles).toEqual([])
+
+    expect(renderInSection('作用中', 'terminal', terminalEntries, row)).toEqual(['Custom row'])
+    cleanup()
+    expect(renderInSection('使用中', 'terminal', terminalEntries, row)).toEqual([])
+    cleanup()
+    expect(renderInSection('使用中', 'accounts', accountsEntries, row)).toEqual(['Custom row'])
   })
 
   it('preserves localized keyword lookup across A -> B -> A language switches', async () => {

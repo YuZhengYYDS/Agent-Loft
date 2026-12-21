@@ -72,8 +72,7 @@ export class RuntimeRpcDeviceDispatch extends RuntimeRpcBotShareDevices {
   }
 
   protected pairedDesktopMobileOffers(
-    _device: DeviceEntry,
-    _authenticatedSocket: AuthenticatedMobileSocket | undefined
+    _device: DeviceEntry
   ): RpcDispatchStreamingOptions['pairedDesktopMobileOffers'] {
     return undefined
   }
@@ -133,7 +132,7 @@ export class RuntimeRpcDeviceDispatch extends RuntimeRpcBotShareDevices {
         })
       ),
       delegatedPhoneServerOffers: this.delegatedPhoneServerOffers(device),
-      pairedDesktopMobileOffers: this.pairedDesktopMobileOffers(device, authenticatedSocket)
+      pairedDesktopMobileOffers: this.pairedDesktopMobileOffers(device)
     }
   }
 

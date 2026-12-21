@@ -4,18 +4,14 @@
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { RemoteRuntimeSharedControlConnection } from '../../../../../shared/remote-runtime/control/remote-runtime-shared-control-connection'
 import {
-  PAIRED_DESKTOP_CREATE_MOBILE_OFFER_METHOD,
   PAIRED_DESKTOP_LIST_MOBILE_METHOD,
   PAIRED_DESKTOP_MOBILE_OFFER_RUNTIME_CAPABILITY,
   PAIRED_DESKTOP_REVOKE_MOBILE_METHOD
 } from '../../../../../shared/remote-runtime/pairing/paired-desktop-mobile-offer-contract'
-import {
-  decodePairingOffer,
-  parsePairingCode
-} from '../../../../../shared/remote-runtime/pairing/pairing'
+import { parsePairingCode } from '../../../../../shared/remote-runtime/pairing/pairing'
 import { pairedRuntimeConnectionFromOffer } from '../../../../../shared/remote-runtime/pairing/paired-runtime-connection'
 import { LoftRuntimeService } from '../../../loft-runtime'
 import type { RpcRequest } from '../../core'
@@ -25,7 +21,7 @@ import type { DeviceEntry } from './device-entry'
 
 class TestRpcServer extends LoftRuntimeRpcServer {
   inspectPairedDesktopGate(device: DeviceEntry) {
-    return this.pairedDesktopMobileOffers(device, undefined)
+    return this.pairedDesktopMobileOffers(device)
   }
 
   dispatchWithScope(request: RpcRequest, options: RpcDispatchStreamingOptions) {
@@ -33,55 +29,8 @@ class TestRpcServer extends LoftRuntimeRpcServer {
   }
 }
 
-const RELAY_HOST_ID = 'relayHostId00001'
-const NOW = 1_800_000_000_000
-const INVITE_EXPIRES_AT = NOW + 60_000
-
-function mockRelayProvider(mode: 'ok' | 'signed-out') {
-  return {
-    createPairingRelay: async (relayDeviceId: string) => {
-      if (mode === 'signed-out') {
-        throw Object.assign(new Error('Sign in to Agent Loft to use Relay.'), {
-          code: 'relay_signed_out'
-        })
-      }
-      return {
-        relay: {
-          v: 1 as const,
-          directorUrl: 'https://director.example.com',
-          cellUrl: 'https://cell.example.com',
-          assignmentEpoch: 1,
-          relayHostId: RELAY_HOST_ID,
-          inviteToken: 'A'.repeat(43),
-          e2eeFraming: 2 as const,
-          inviteExpiresAt: INVITE_EXPIRES_AT
-        },
-        binding: {
-          relayHostId: RELAY_HOST_ID,
-          relayDeviceId,
-          ownerIdentityKey: 'owner',
-          inviteExpiresAt: INVITE_EXPIRES_AT
-        }
-      }
-    },
-    onDeviceRevokeQueued: () => {},
-    getEndpoints: async () => {
-      throw new Error('unused')
-    },
-    provisionRelay: async () => {
-      throw new Error('unused')
-    }
-  }
-}
-
 describe('paired desktop mobile offers security boundary', () => {
-  afterEach(() => {
-    vi.useRealTimers()
-  })
-
   it('allows only top-level runtime pairings and isolates own-added mobile devices', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(NOW)
     const userDataPath = mkdtempSync(join(tmpdir(), 'loft-paired-desktop-mobile-offer-'))
     const server = new TestRpcServer({
       runtime: new LoftRuntimeService(),
@@ -90,7 +39,6 @@ describe('paired desktop mobile offers security boundary', () => {
       wsPort: 0
     })
     await server.start()
-    server.setMobileRelayPairingProvider(mockRelayProvider('ok'))
 
     const connections: RemoteRuntimeSharedControlConnection[] = []
     const connect = (offerUrl: string) => {
@@ -128,7 +76,6 @@ describe('paired desktop mobile offers security boundary', () => {
       }
 
       const desktopAConn = connect(desktopAOffer.pairingUrl)
-      const desktopBConn = connect(desktopBOffer.pairingUrl)
       const phoneConn = connect(phoneOffer.pairingUrl)
 
       const status = await desktopAConn.request<{ capabilities?: string[] }>(
@@ -141,50 +88,26 @@ describe('paired desktop mobile offers security boundary', () => {
         expect(status.result.capabilities).toContain(PAIRED_DESKTOP_MOBILE_OFFER_RUNTIME_CAPABILITY)
       }
 
-      // Loopback host: local-only refused without widening; automatic succeeds via Relay (direct: false).
-      const localOnly = await desktopAConn.request(
-        PAIRED_DESKTOP_CREATE_MOBILE_OFFER_METHOD,
-        { connectionMode: 'local-only' },
-        5000
-      )
-      expect(localOnly).toMatchObject({
-        ok: true,
-        result: { available: false, reason: 'no_route' }
+      const ownedPhoneOffer = server.createPairingOffer({
+        address: '127.0.0.1',
+        scope: 'mobile',
+        name: 'Desktop A phone',
+        createdByDeviceId: desktopAOffer.deviceId
       })
-      expect(new URL(server.getWebSocketEndpoint()!).hostname).toBe('127.0.0.1')
-
-      const autoOffer = await desktopAConn.request<{
-        available: true
-        pairingUrl: string
-        deviceId: string
-      }>(PAIRED_DESKTOP_CREATE_MOBILE_OFFER_METHOD, { connectionMode: 'automatic' }, 5000)
-      expect(autoOffer).toMatchObject({
-        ok: true,
-        result: {
-          available: true,
-          connectionMode: 'automatic',
-          direct: false,
-          offerExpiresAt: NOW + 10 * 60 * 1000
-        }
+      const otherPhoneOffer = server.createPairingOffer({
+        address: '127.0.0.1',
+        scope: 'mobile',
+        name: 'Desktop B phone',
+        createdByDeviceId: desktopBOffer.deviceId
       })
-      expect(new URL(server.getWebSocketEndpoint()!).hostname).toBe('127.0.0.1')
-
-      const offerResult = autoOffer.ok ? autoOffer.result : null
-      const decoded = decodePairingOffer(offerResult!.pairingUrl)
-      expect(decoded?.scope).toBe('mobile')
-      expect(decoded?.relay?.relayHostId).toBe(RELAY_HOST_ID)
+      if (!ownedPhoneOffer.available || !otherPhoneOffer.available) {
+        throw new Error('Expected chained phone offers')
+      }
 
       // Mark the phone paired and fork a device-key row (modern phone flow) to verify list/revoke.
-      registry.updateLastSeen(offerResult!.deviceId)
-      const forked = registry.forkDeviceKey(offerResult!.deviceId, 'B'.repeat(43), 'iPhone 16')
-      // Also create a phone owned by Desktop B.
-      const otherOffer = await desktopBConn.request<{ available: true; deviceId: string }>(
-        PAIRED_DESKTOP_CREATE_MOBILE_OFFER_METHOD,
-        { connectionMode: 'automatic' },
-        5000
-      )
-      expect(otherOffer).toMatchObject({ ok: true, result: { available: true } })
-      const otherDeviceId = otherOffer.ok ? otherOffer.result.deviceId : ''
+      registry.updateLastSeen(ownedPhoneOffer.deviceId)
+      const forked = registry.forkDeviceKey(ownedPhoneOffer.deviceId, 'B'.repeat(43), 'iPhone 16')
+      const otherDeviceId = otherPhoneOffer.deviceId
       registry.updateLastSeen(otherDeviceId)
 
       const listA = await desktopAConn.request(PAIRED_DESKTOP_LIST_MOBILE_METHOD, null, 5000)
@@ -218,27 +141,10 @@ describe('paired desktop mobile offers security boundary', () => {
         )
       ).toMatchObject({ ok: true, result: { status: 'revoked' } })
       expect(registry.getDevice(forked.deviceId)).toBeNull()
-      expect(registry.getDevice(offerResult!.deviceId)).toBeNull()
+      expect(registry.getDevice(ownedPhoneOffer.deviceId)).toBeNull()
 
-      // Signed-out Relay returns relay_signed_out (never silently falls back).
-      server.setMobileRelayPairingProvider(mockRelayProvider('signed-out'))
-      const signedOut = await desktopAConn.request(
-        PAIRED_DESKTOP_CREATE_MOBILE_OFFER_METHOD,
-        { connectionMode: 'automatic', rotate: true },
-        5000
-      )
-      expect(signedOut).toMatchObject({
-        ok: true,
-        result: {
-          available: false,
-          reason: 'relay_mint_failed',
-          relayFailure: { code: 'relay_signed_out' }
-        }
-      })
-
-      // Phone caller is refused on all three methods.
+      // Phone caller is refused on both methods.
       for (const [method, params] of [
-        [PAIRED_DESKTOP_CREATE_MOBILE_OFFER_METHOD, { connectionMode: 'automatic' }],
         [PAIRED_DESKTOP_LIST_MOBILE_METHOD, null],
         [PAIRED_DESKTOP_REVOKE_MOBILE_METHOD, { deviceId: otherDeviceId }]
       ] as const) {
@@ -270,8 +176,8 @@ describe('paired desktop mobile offers security boundary', () => {
           {
             id: 'teammate-req',
             authToken: '',
-            method: PAIRED_DESKTOP_CREATE_MOBILE_OFFER_METHOD,
-            params: { connectionMode: 'automatic' }
+            method: PAIRED_DESKTOP_LIST_MOBILE_METHOD,
+            params: null
           },
           {
             callerScope: {

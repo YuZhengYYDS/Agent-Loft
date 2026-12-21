@@ -11241,39 +11241,6 @@
           "b1e5af97e9": "啟用手機模擬器",
           "fd698d2d47": "代理程式控制手機模擬器"
         },
-        "MobileNetworkInterfaceSection": {
-          "b2c384cfd6": "沒有找到介面"
-        },
-        "MobilePane": {
-          "dd3cd78d04": "行動端配對（已停用）",
-          "ee56f1c7e4": "當你離開手機應用程式時",
-          "3939fd062c": "撤銷裝置授權會立即中斷其連線。",
-          "254a6d09e4": "已配對",
-          "e778ecb209": "或將此配對碼貼上至手機應用程式中：",
-          "310924ad2c": "使用 Agent Loft 手機應用程式掃描此配對碼。每個配對碼都會建立一個唯一的裝置權杖。",
-          "870e1b5ca5": "撤銷裝置失敗",
-          "2e3dd0bc29": "裝置已撤銷",
-          "711231348f": "複製配對碼失敗",
-          "e3c427e020": "產生 QR Code 失敗",
-          "d714614dbf": "重新整理網路介面失敗",
-          "ff865419dc": "30 分鐘後",
-          "d4ba07d914": "5 分鐘後",
-          "c474aa09d8": "1 分鐘後",
-          "aa1263e881": "保持手機尺寸（預設）",
-          "6436e56546": "用於手機配對的 QR Code",
-          "1b1b70279a": "尚未配對任何裝置。",
-          "1592afcc7a": "尚未配對任何裝置。使用 Agent Loft 手機應用程式掃描 QR Code。",
-          "pairingQrError": "本機版 Agent Loft 已停用行動端配對功能。",
-          "pairingCodeReady": "配對碼已準備就緒",
-          "copyPairingCode": "複製配對碼",
-          "diagnosticsCopied": "已複製診斷訊息",
-          "diagnosticsCopyFailed": "無法複製診斷訊息",
-          "5e2c7a1f84": "當你在手機上使用終端機時，Agent Loft 會將其縮小以適合你的手機螢幕。當你關閉應用程式或切換離開時，此設定可控制終端機要保持手機尺寸（讓互動式 CLI 工具不會重新排版），還是調整回桌面尺寸。你隨時可以使用橫幅上的「還原」或「全部還原」來手動調整大小。",
-          "codeRefreshesAutomatically": "配對碼會自動重新整理。複製的配對碼最多可使用 10 分鐘。",
-          "legacyEncryption": "使用舊版加密。請在此裝置上更新 Agent Loft 應用程式。",
-          "olderPairingMethod": "使用較舊的配對方式。請更新這支手機上的 Agent Loft App。",
-          "5f539ff331": "配對裝置"
-        },
         "MobileSettingsPane": {
           "b5a2ed83ff": "App Store",
           "installIntro": "本機版 Agent Loft 已停用行動端配對功能。",
@@ -13511,71 +13478,7 @@
           },
           "pane": {
             "search": {
-              "dbccde3a60": "關閉",
-              "9e16be01d6": "背景",
-              "3a5e31e84b": "離開",
-              "8015fd9523": "按住",
-              "aa3f736042": "調整大小",
-              "356c31d6dc": "寬度",
-              "fadcbfdd99": "符合大小",
-              "ad08035c5f": "手機",
-              "6cd2bfdb0e": "恢復",
-              "b34ad5b3a7": "終端機",
-              "6db86f445f": "行動版",
-              "707fc78052": "選擇關閉應用程式或切換離開後，你在手機裝置上檢視的終端機會發生什麼情況。",
-              "1e711aca11": "當你離開手機應用程式時",
-              "126afc5dbd": "遠端",
-              "70f505f3c3": "區域網路",
-              "1802188b5d": "Wi-Fi",
-              "dd6e671aa9": "位址",
-              "1f70d63998": "ip",
-              "d0c89bc4a9": "覆疊網路",
-              "87711f4b8f": "VPN",
-              "16bff559a0": "tailnet",
-              "c690e3ee38": "tailscale",
-              "a023683767": "介面",
-              "7b37c2e557": "網路",
-              "3190ef67a4": "選擇用於手機配對的網路位址。",
-              "7d01f93ec0": "已連線",
-              "5e8fda4d7f": "配對的",
-              "905c65a308": "撤銷",
-              "82783d9b71": "裝置",
-              "13419718b3": "管理配對的手機裝置。",
-              "2128a21096": "掃描",
-              "e518cbd61c": "配對",
-              "4a0c826f3d": "配對碼",
-              "3c1807a81a": "qr",
-              "7fb728fb2b": "透過掃描 QR Code 來配對手機裝置。",
-              "cb018bcc07": "連線裝置",
-              "1dcb1d1a11": "手機配對",
-              "a068d70f7b": "網路介面"
-            }
-          },
-          "settings": {
-            "search": {
-              "b730ff7049": "應用程式",
-              "8d4ba0ef09": "Beta",
-              "6bfa001752": "apk",
-              "a7eececc1d": "android",
-              "7e801801ac": "遠端",
-              "0b7e585cb9": "掃描",
-              "59b1d75fd1": "配對碼",
-              "87816d1c59": "qr",
-              "cf2c93b479": "配對",
-              "f4ed142753": "手機",
-              "f213400800": "行動版",
-              "671eb4173c": "透過手機控制終端機和代理程式。",
-              "ffd52a96e4": "行動版",
-              "682293cadf": "本機版 Agent Loft 已停用行動端配對功能。",
-              "e4f4daea0e": "中繼",
-              "5d5af8e041": "iPhone",
-              "74618577c7": "行動版",
-              "5e5b8878bf": "手機",
-              "5bff6a2ef0": "側邊欄",
-              "6cf5f54ce1": "按鈕",
-              "648eeada79": "隱藏",
-              "ac79fe4a04": "顯示",
-              "b305668a18": "行動端配對（已停用）"
+              "5e8fda4d7f": "配對的"
             }
           }
         },
@@ -14791,25 +14694,10 @@
           "anywhereTitle": "雲端中繼（已停用）",
           "anywhereDescription": "手機可透過行動網路或任意 Wi‑Fi 連線。僅 Relay 需要登入。",
           "relayUnavailable": "本機版 Agent Loft 已停用雲端中繼。",
-          "signIn": "登入以使用 Relay",
-          "signInAgain": "重新登入",
           "localTitle": "區域網路",
           "localDescription": "手機必須連線至此 Wi‑Fi 或透過 Tailscale 連線。無需帳戶。",
           "retrying": "重試",
-          "relayCell": "中繼單元",
-          "relaySignInDetail": "將這台電腦登入 Agent Loft，並透過 Agent Loft 的伺服器轉送手機連線。LAN 無需帳戶。"
-        },
-        "MobilePairingSetupSection": {
-          "title": "配對手機",
-          "overview": "本機版 Agent Loft 已停用行動端配對功能。",
-          "step1Title": "連線方式",
-          "step2Title": "此電腦的位址",
-          "step2LocalDescription": "手機必須能透過 Tailscale 或 Wi‑Fi 存取此位址。",
-          "regenerate": "重新產生 QR Code",
-          "generate": "產生 QR Code",
-          "refresh": "重新整理網路介面",
-          "step2RelayDescription": "可選。選擇手機在附近（同一 Wi‑Fi 或 Tailscale）時使用的位址，通常比 Relay 更快。外出時仍走 Relay。",
-          "step2RelayDisclosure": "也可使用更快的本機連線"
+          "relayCell": "中繼單元"
         },
         "MachineNameField": {
           "label": "機器名稱",
@@ -14831,9 +14719,6 @@
           "howToUseDescription": "點選卡片即可複製提示詞。安裝技能後，請在關聯 Linear 的工作樹中使用。",
           "manageConnectionHint": "檢視已連線的 Linear 工作區和 API 金鑰，請前往",
           "manageConnectionLink": "整合"
-        },
-        "MobileRelayBetaNotice": {
-          "notice": "本機版 Agent Loft 已停用雲端中繼。"
         },
         "EditorFontFamilySetting": {
           "description": "檔案編輯器和差異檢視使用的字型。留空則使用終端機字型。",
@@ -18694,143 +18579,11 @@
         }
       },
       "mobile": {
-        "MobileHero": {
-          "a8fb43cf1c": "繼續",
-          "3f90dbd274": "完成",
-          "b622eba64d": "返回",
-          "65b3f2e8bc": "產生…",
-          "27735e5f4e": "配對 QR Code",
-          "010dddcf27": "複製配對碼",
-          "4c1df4eba7": "無法掃描？",
-          "85067b9e06": "重新整理網路介面",
-          "dfd2aa9d5d": "網路",
-          "3960f5c339": "第 2 步（共 2 步）",
-          "3241f3c26a": "安裝 QR Code",
-          "aa97420ba4": "複製安裝連結",
-          "ac1eb64952": "Android",
-          "711e6f4b47": "iOS",
-          "e75647ace0": "本機版 Agent Loft 已停用行動端配對功能。",
-          "0d9b33299e": "下載 App。",
-          "92ddfdfa1f": "第 1 步（共 2 步）",
-          "ff48d9d520": "與另一台裝置配對",
-          "f9cbf4bb53": "撤銷裝置",
-          "34f878d04f": "撤銷 {{value0}}",
-          "94829abdb1": "已配對",
-          "266c18c105": "本機版 Agent Loft 已停用行動端配對功能。",
-          "5410d55d79": "行動端配對（已停用）",
-          "10d27b4cba": "開始使用",
-          "da1d5e5ed0": "可用於",
-          "ec0607bf66": "支援的手機平台",
-          "b4ccce5cb7": "透過手機控制 Agent Loft。離開辦公桌時，也能查看代理程式狀態、審查變更並啟動任務。",
-          "cd4e5e816f": "你的工作區就在你的口袋裡。",
-          "a6cffbbb0b": "產生配對碼",
-          "e59a252eca": "重新產生配對碼",
-          "d0b52871ce": "你的手機已配對。",
-          "051978a785": "你的手機已配對。",
-          "pairingQrError": "本機版 Agent Loft 已停用行動端配對功能。",
-          "noRelayCode": "沒有可用的配對碼",
-          "noPairingCode": "沒有可用的配對碼",
-          "qrSignInRequired": "登入以建立 Relay 配對碼",
-          "qrRenderFailed": "無法呈現 QR Code — 複製下面的配對碼",
-          "qrGeneratePrompt": "產生配對碼以繼續",
-          "pairingCodeReady": "配對碼已準備就緒",
-          "pairThisMac": "將此 Mac 配對。",
-          "pairThisPc": "與這台電腦配對。",
-          "pairThisComputer": "配對這台電腦。",
-          "directAddressDisclosure": "本機連線",
-          "directAddressHint": "可選。選擇手機在附近（同一 Wi‑Fi 或 Tailscale）時使用的位址，通常比 Relay 更快。外出時仍走 Relay。",
-          "androidHelp": {
-            "guide": "安裝指南"
-          },
-          "openAppAndScan": "本機版 Agent Loft 已停用行動端配對功能。"
-        },
         "MobilePage": {
-          "e17393c6a3": "手機預覽",
-          "baea63c445": "複製連結失敗",
-          "fad833de8d": "安裝連結已複製",
           "6a66e38943": "複製配對碼失敗",
           "3c1f7168bb": "配對碼已複製",
-          "4c8bd11c1a": "產生配對碼失敗",
-          "4e1eb5d55c": "撤銷裝置失敗",
-          "255372e6e8": "裝置已撤銷",
           "diagnosticsCopied": "已複製診斷資訊",
           "diagnosticsCopyFailed": "無法複製診斷資訊"
-        },
-        "MobilePageToolbar": {
-          "ad2284a9e2": "關閉 · Esc",
-          "9883b58693": "行動端配對（已停用）",
-          "fb5f28330e": "在側邊欄中顯示",
-          "c669abcf8f": "從側邊欄隱藏",
-          "e1c7b4a92d": "在設定 > 行動版中設定。",
-          "f3d8e5b71a": "將捷徑新增回左側邊欄。"
-        },
-        "PhoneCarousel": {
-          "96d651cb87": "終端機工作階段",
-          "93217b41c1": "工作樹清單",
-          "89c7713645": "行動端配對（已停用）"
-        },
-        "mobile": {
-          "platform": {
-            "copy": {
-              "downloadApk": "下載 APK",
-              "openAppStore": "開啟 App Store"
-            }
-          }
-        },
-        "slides": {
-          "HomeSlide": {
-            "a4c3f7b7aa": "任務",
-            "cf3f98fa3f": "已中斷連線",
-            "19c212e25e": "MacBook Pro",
-            "2f1a1d10c4": "電腦",
-            "af761a0c0d": "設定",
-            "5d94e8ddcc": "Agent Loft",
-            "dc1f3f5535": "繼續上次的工作",
-            "c2a0215163": "等待輸入",
-            "0c14dac908": "2 分鐘前",
-            "609517273b": "工作中",
-            "005afbad3d": "剛剛",
-            "04a94cadee": "40 個工作樹 · 5 個使用中",
-            "b5308d5e2c": "M1 Mini",
-            "aefd110ea5": "配對電腦",
-            "d08ee9c466": "新工作區",
-            "aa44b4a6b2": "瀏覽你的議題與審查",
-            "eda5c8d01b": "自動化",
-            "cd2ad5b641": "排程代理程式工作並檢視執行紀錄"
-          },
-          "TerminalSlide": {
-            "0bb39f8fe6": "傳送",
-            "69334b4b10": "語音聽寫",
-            "29f2d13839": "輸入命令…",
-            "fa22927f13": "貼上",
-            "985373052e": "切換到手機模式",
-            "606aa93192": "檔案",
-            "94febb0976": "原始碼控制",
-            "8d6516312d": "2 個終端機 · claude 使用中",
-            "8fd998acd3": "返回"
-          },
-          "WorktreeListSlide": {
-            "357a519567": "使用中",
-            "79a24ff530": "已固定",
-            "22971156df": "存放庫",
-            "17f9e0d226": "最近的",
-            "0e3e809a4b": "篩選",
-            "b4271864bd": "MacBook Pro",
-            "cefd048225": "返回",
-            "previewAwaitingPermission": "等待權限 · sudo apt install",
-            "previewInvestigatingQueue": "claude · 正在調查 macOS 通知佇列…",
-            "previewRefactorMock": "claude · 正在重構 v3 的模擬畫面，改用實際畫面…"
-          }
-        },
-        "CustomNetworkAddressDialog": {
-          "title": "自訂網路位址",
-          "description": "公告一個手機可存取的位址，例如 Tailscale 主機名稱、IP 位址或反向代理 URL。",
-          "label": "位址",
-          "placeholder": "home.example.com:8443 或 https://example.com/agent-loft",
-          "hint": "請輸入 IPv4/IPv6 位址、主機名稱或完整的 HTTP(S)/WebSocket URL。連接埠可選。",
-          "cancel": "取消",
-          "use": "使用位址",
-          "confirmationError": "此位址無法產生可掃描的配對碼。請檢查位址後重試。"
         },
         "NetworkInterfacePicker": {
           "no-address-selected": "未選擇位址",
@@ -18848,34 +18601,10 @@
           "public-description": "本機版 Agent Loft 已停用行動端配對功能。",
           "missing-description": "Windows 可能會封鎖配對伺服器。請為此 Agent Loft 應用程式和私人網路上的 TCP 連接埠 {{port}} 新增規則。",
           "open-settings": "開啟網路設定",
-          "waiting": "正在等待 Windows…",
-          "allow": "允許手機連線",
           "repair-unverified": "無法驗證 Windows 防火牆存取權限",
           "blocked-title": "行動端配對（已停用）",
           "blocked-description": "現有的連入封鎖規則可能會覆寫配對例外。修復將移除此 Agent Loft 應用程式的衝突 TCP 規則，然後在私人網路上允許連接埠 {{port}}。",
-          "repair": "修復防火牆存取權限",
           "relay-note": "本機版 Agent Loft 已停用雲端中繼。"
-        },
-        "MobileRelayMintFailureNotice": {
-          "retryingTitle": "雲端中繼（已停用）",
-          "unavailableTitle": "本機版 Agent Loft 已停用雲端中繼。",
-          "title": "無法建立 Relay 配對碼。",
-          "retryingBody": "正在建立新的配對碼。透過遠端連線時，可能需要一些時間。",
-          "unavailableBody": "使用 LAN 透過 Tailscale 或相同的 Wi-Fi 進行配對。",
-          "body": "重試，或使用 LAN 透過 Tailscale 或相同的 Wi-Fi 進行配對。",
-          "useLan": "使用區域網路",
-          "retrying": "正在重試…",
-          "retry": "重試 Relay",
-          "copyDiagnostics": "複製診斷",
-          "reconnectTitle": "本機版 Agent Loft 已停用雲端帳戶功能。",
-          "reconnectBody": "本機版 Agent Loft 已停用雲端中繼。",
-          "notEntitledTitle": "本機版 Agent Loft 已停用雲端中繼。",
-          "rateLimitedBody": "本機版 Agent Loft 已停用雲端中繼。",
-          "signInTitle": "本機版 Agent Loft 已停用雲端中繼。",
-          "signInBody": "本機版 Agent Loft 已停用雲端中繼。"
-        },
-        "relayClockSkewMessage": {
-          "message": "你的電腦時鐘偏差約 {{seconds}} 秒。請開啟自動設定時間，然後重試。"
         },
         "DesktopPairingNotificationToast": {
           "dismiss": "關閉",
@@ -18903,10 +18632,6 @@
           "tailnetBadge": "Tailnet",
           "pairedTailnetBody": "{{deviceName}} 已透過 Tailnet 連線。",
           "okay": "好"
-        },
-        "MobilePairingLocalPathSwitch": {
-          "label": "本機連線",
-          "relayOnly": "僅限 Relay：配對時不會向你的 Wi‑Fi 或 Tailscale 網路開放這台電腦。"
         }
       },
       "gitlab": {
@@ -22042,8 +21767,7 @@
         },
         "PluginListRow": {
           "official": "官方"
-        },
-        "PluginListGroup": {}
+        }
       },
       "terminalPane": {
         "useManualTerminalWorktreeParking": {
@@ -26199,9 +25923,6 @@
       },
       "mobile": {
         "remote": {
-          "localDescription": "手機必須與 {{host}} 位於相同網路或 Tailscale 上。",
-          "offline": "{{host}} 目前離線。請重新連線至 {{host}} 以配對手機。",
-          "overview": "你的手機會直接連線至 {{host}}。",
           "pathGroup": "手機連線至 {{host}} 的方式",
           "relayDescription": "本機版 Agent Loft 已停用 {{host}} 上的雲端帳戶功能。",
           "relayNotEntitled": "本機版 Agent Loft 已停用 {{host}} 上的雲端帳戶功能。",
@@ -26210,8 +25931,6 @@
           "signInHost": "為 {{host}} 登入 Agent Loft",
           "signInWaiting": "請在瀏覽器中核准登入。確認碼：{{code}}",
           "terminalFallback": "在此之前，請在 {{host}} 的終端機中執行以下指令：",
-          "title": "將手機配對至 {{host}}",
-          "updateRequired": "請先更新 {{host}} 上的 Agent Loft，再從這裡配對手機。",
           "useRelay": "使用 Relay"
         },
         "remoteHostDescription": "從手機控制 {{host}} 上的終端機與代理程式。"
@@ -26226,7 +25945,6 @@
           "confirmCode": "請在瀏覽器中確認 <userCode>{{code}}</userCode>。",
           "signIn": "登入",
           "signInAgain": "重新登入",
-          "mobileGroupHeader": "登入 WSL 主機以啟用直接從手機存取。",
           "mobileSignedOutShort": "已登出",
           "mobileExpiredShort": "登入已過期",
           "mobileUpdateFirstShort": "請先更新 Agent Loft",
@@ -34824,13 +34542,6 @@
   "loft": {
     "google": {
       "personalAppDomain": "請使用自己的應用程式首頁、隱私權政策和已授權網域。"
-    },
-    "mobile": {
-      "sidebar": "顯示本機配對按鈕",
-      "sidebarDescription": "在側邊欄顯示本機裝置配對的捷徑。"
-    },
-    "pairing": {
-      "directRoute": "目前的網路無法直接連線。"
     }
   },
   "skills": {

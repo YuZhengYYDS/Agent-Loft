@@ -1,58 +1,11 @@
 import type { DesktopPairingNotification } from '../../../shared/remote-runtime/pairing/desktop-pairing-notification'
-import type { MobileRelayStatusDetail } from '../../../shared/remote-runtime/relay/mobile-relay-status'
-import type { MobilePairingConnectionMode } from '../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
 import type { RuntimePairingReach } from '../../../shared/remote-runtime/pairing/runtime-pairing-reach'
-import type { MobileRelayMintFailure } from '../../../shared/remote-runtime/relay/mobile-relay-mint-failure'
 import type { RuntimeAccessGrant } from '../../../shared/remote-runtime/host-catalog/runtime-access-grants'
 
 export type MobileApi = {
   listNetworkInterfaces: () => Promise<{
     interfaces: { name: string; address: string; hasDefaultRoute?: boolean; tunnel?: boolean }[]
   }>
-  getPairingQR: (args?: {
-    address?: string
-    connectionMode?: MobilePairingConnectionMode
-    /** Relay only: false mints a code without a direct address; the listener stays on loopback. */
-    localPath?: boolean
-    rotate?: boolean
-  }) => Promise<
-    | {
-        available: false
-        reason?: string
-        guidance?: string
-        relayFailure?: MobileRelayMintFailure
-      }
-    | {
-        available: true
-        qrDataUrl: string | null
-        /** Natural bitmap width and height in pixels. */
-        qrSize: number | null
-        qrError?: 'encoding_failed'
-        pairingUrl: string
-        /** Null when no direct address was advertised — the QR pairs over Relay alone. */
-        endpoint: string | null
-        deviceId: string
-        connectionMode: MobilePairingConnectionMode
-        /** Null when the code stays valid until scanned. */
-        expiresAt: number | null
-      }
-  >
-  getWindowsFirewallStatus: (args?: { address?: string }) => Promise<
-    | { supported: false }
-    | {
-        supported: true
-        port: number
-        ruleAllowed: boolean
-        blockingRuleDetected: boolean
-        privateFirewallEnabled: boolean
-        networkCategory: 'private' | 'public' | 'domain' | 'unknown'
-        inspectionAvailable: boolean
-      }
-  >
-  repairWindowsFirewall: () => Promise<
-    { ok: true } | { ok: false; reason: 'cancelled' | 'failed' | 'unsupported' }
-  >
-  openWindowsNetworkSettings: () => Promise<boolean>
   getRuntimePairingUrl: (args?: {
     address?: string
     rotate?: boolean
@@ -90,8 +43,6 @@ export type MobileApi = {
   revokeRuntimeAccess: (args: {
     deviceId: string
   }) => Promise<{ revoked: boolean; alreadyRevoked?: boolean }>
-  getRelayStatus: () => Promise<MobileRelayStatusDetail>
-  onRelayStatusChanged: (callback: (detail: MobileRelayStatusDetail) => void) => () => void
   /** Fires when a paired phone or runtime grant changes so open lists can refetch. */
   onDevicesChanged: (callback: () => void) => () => void
   consumePendingUnpairedDeviceAuthFailure?: () => Promise<boolean>

@@ -27,7 +27,7 @@ const CONNECTED_AUTH_STATUS: LoftProfileAuthStatus = {
   capabilities: {
     flags: { 'account.selfDelete': true },
     refreshedAt: 1_700_000_000_000,
-    consoleOrigin: 'https://console.onorca.dev'
+    consoleOrigin: 'https://console.example.com'
   }
 }
 
