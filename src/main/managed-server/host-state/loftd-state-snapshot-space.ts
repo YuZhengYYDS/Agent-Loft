@@ -11,6 +11,8 @@ const SPACE_MARKER = 'SNAPSHOT_SPACE'
 const CAPTURE_PREFIX = 'pre-'
 // Allow tar overhead and state growth between measurement and server stop.
 const SPACE_FACTOR = 1.05
+// A whole-root restore extracts a second copy while the archive is still on disk.
+const DATA_ROOT_SPACE_FACTOR = 2.05
 const SPACE_SLACK_KB = 1024
 const SPACE_SCAN_DEADLINE_SECONDS = 12
 
@@ -88,11 +90,15 @@ export function parseLoftdSnapshotSpace(output: string): LoftdSnapshotSpace | nu
   }
 }
 
-export function loftdSnapshotShortfallKb(space: LoftdSnapshotSpace | null): number | null {
+export function loftdSnapshotShortfallKb(
+  space: LoftdSnapshotSpace | null,
+  scope: 'members' | 'data-root' = 'members'
+): number | null {
   if (!space || space.neededKb === 0) {
     return null
   }
-  const required = Math.ceil(space.neededKb * SPACE_FACTOR) + SPACE_SLACK_KB
+  const factor = scope === 'data-root' ? DATA_ROOT_SPACE_FACTOR : SPACE_FACTOR
+  const required = Math.ceil(space.neededKb * factor) + SPACE_SLACK_KB
   return space.availableKb >= required ? null : required - space.availableKb
 }
 

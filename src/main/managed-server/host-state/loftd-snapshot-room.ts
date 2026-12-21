@@ -25,7 +25,7 @@ export function loftdSnapshotsRoot(
   )
 }
 
-/** Unknown room proceeds to authoritative capture; return a refusal only for proven insufficient space. */
+/** Unknown room proceeds to authoritative capture, except for a whole root; refuse proven insufficient space. */
 export async function loftdSnapshotRoomRefusal(
   options: LoftdSlotOptions,
   record: LoftdActivationRecord,
@@ -45,7 +45,14 @@ export async function loftdSnapshotRoomRefusal(
     return null
   }
   const space = parseLoftdSnapshotSpace(await measureRoom(options, command))
-  const shortfall = loftdSnapshotShortfallKb(space)
+  if (!space && scope === 'data-root') {
+    // Capture would stop 1.7.x first, then copy a root of unknown size under a long deadline.
+    return (
+      `The size of ${options.userDataDir} could not be measured in time, so Agent Loft 1.8 did ` +
+      `not start moving it to ${fullVersion}. Nothing was stopped. Reconnect to try again.`
+    )
+  }
+  const shortfall = loftdSnapshotShortfallKb(space, scope)
   return space && shortfall !== null
     ? loftdSnapshotShortfallMessage(space, shortfall, {
         userDataDir: options.userDataDir,

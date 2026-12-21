@@ -1,6 +1,14 @@
 // Run the real fence, record and recovery scripts in /bin/sh against a home a 1.7.x desktop set up.
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -58,6 +66,7 @@ import {
 import { LEGACY_LOFTD_INSTALL_MODEL } from '../install/remote-install-model'
 import { computeRemoteInstallDir } from '../install/remote-versioned-install'
 import { LOFT_HOST_INSTALL_NAMES } from '../../../shared/loft-persisted-names'
+import { loftdSnapshotRoomRefusal } from '../host-state/loftd-snapshot-room'
 import { RELAY_INSTALL_LOCK_NAME } from '../../../shared/remote-runtime/relay/relay-install-lock-name'
 import {
   loftdMachineHomeProbeCommand,
@@ -147,6 +156,38 @@ describeOnPosix('moving a 1.7.x install to the new root', () => {
       () => undefined
     )
     await expect(lost).rejects.toBeInstanceOf(LoftdFenceLostError)
+  })
+
+  it('refuses a move before anything stops unless its root is measured and fits twice', async () => {
+    const bin = join(home, 'bin')
+    mkdirSync(bin)
+    mkdirSync(loftRoot())
+    writeFileSync(join(home, LEGACY_DOT_DIR, 'orchestration.db'), '1.7.x rows')
+    const du = (script: string) => {
+      writeFileSync(join(bin, 'du'), `#!/bin/sh\n${script}\n`)
+      chmodSync(join(bin, 'du'), 0o755)
+    }
+    const savedPath = process.env.PATH
+    process.env.PATH = `${bin}:${savedPath}`
+    try {
+      const room = (scope: 'members' | 'data-root') =>
+        loftdSnapshotRoomRefusal(options(), oldRecord(), NEW, scope)
+      du('exit 0')
+      expect(await room('data-root')).toBeNull()
+      // What a deadline that ran out reports.
+      du('exit 124')
+      expect(await room('data-root')).toContain('could not be measured in time')
+      expect(await room('members')).toBeNull()
+
+      // Room for the archive, but not for the second copy a restore extracts beside it.
+      const df = execFileSync('df', ['-Pk', home], { encoding: 'utf8' }).trim().split('\n')
+      const freeKb = Number(df.at(-1)?.split(/\s+/u)[3])
+      du(`printf '%s\\t%s\\n' ${Math.floor(freeKb * 0.6)} "$1"`)
+      expect(await room('members')).toBeNull()
+      expect(await room('data-root')).toContain('Not enough disk space')
+    } finally {
+      process.env.PATH = savedPath
+    }
   })
 
   it('retires the old record so a 1.7.x reader refuses it', async () => {
