@@ -763,7 +763,7 @@ export const LEGACY_BACKGROUND_LAUNCH_ENV = 'ORCA_BACKGROUND_LAUNCH'
 /** The Windows target recorded in WSL CLI launchers that 1.7.x installed (`# <name>_B64=` and `<name>=`). */
 export const LEGACY_WSL_LAUNCHER_TARGET_VAR = 'ORCA_WIN_LAUNCHER'
 
-// --- Git refs and commit text written into users' repositories (1.8.0 reads both, writes the new names)
+// --- Git refs and commit text written into users' repositories (checkpoints stay written under these until 1.9.0; review refs moved)
 /** Prefix of chat checkpoint refs (`<prefix>/<scope>/turn-<hash>`). */
 export const LEGACY_CHECKPOINT_REFS_PREFIX = 'refs/orca/checkpoints'
 /** First words of a checkpoint commit subject. */

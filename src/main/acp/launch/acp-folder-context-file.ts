@@ -22,15 +22,15 @@ import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesyste
 import { errnoCodeOrUnknown } from '../../../shared/errors/errno-code'
 import { realFolderUnderRoot } from '../../filesystem/real-folder-under-root'
 
-const header = (agentName: string) =>
-  `<!-- Agent Loft writes this file for ${agentName} chats in this folder; edits are replaced. -->`
+const headerEnd = (agentName: string) =>
+  `${agentName} chats in this folder; edits are replaced. -->`
+// 1.7.x recognizes only the old product name in this line, so it stays written until 1.9.0.
+const header = (agentName: string) => `${LEGACY_CONTEXT_FILE_HEADER_PREFIX}${headerEnd(agentName)}`
 
-// 1.7.x marked the files it wrote whole with the old product name; they are still ours.
+// A file marked with the new product name (a dev build) is still ours.
 const isOwnFile = (existing: string, agentName: string): boolean =>
   existing.startsWith(header(agentName)) ||
-  existing.startsWith(
-    `${LEGACY_CONTEXT_FILE_HEADER_PREFIX}${agentName} chats in this folder; edits are replaced. -->`
-  )
+  existing.startsWith(`<!-- Agent Loft writes this file for ${headerEnd(agentName)}`)
 
 // A 1.7.x that still runs here fences and strips only the old name, so it stays the one written until 1.9.0.
 const BLOCK_START = `<!-- ${LEGACY_CONTEXT_BLOCK_NAME}:begin -->`
@@ -54,20 +54,28 @@ function withLoftText(existing: string | null, rawText: string, agentName: strin
   return ranges.slice(0, -1).reduceRight((current, range) => cutBlock(current, range), replaced)
 }
 
+/** The blocks Agent Loft owns: every loft-named pair, plus the last pair of either name.
+ *  Earlier old-name pairs were kept by 1.7.x and may be the user's own text. */
 function loftBlockRanges(existing: string): { start: number; end: number }[] {
   // Only markers alone on their lines count, so text that quotes them is left alone; a begin
   // counts only when an end follows it directly, so a stray one cannot swallow the user's text.
   const marks = [
     ...existing.matchAll(new RegExp(`^<!-- ${BLOCK_NAMES}:(begin|end) -->\\r?$`, 'gm'))
   ]
-  const ranges: { start: number; end: number }[] = []
+  const pairs: { start: number; end: number; loft: boolean }[] = []
   marks.forEach((mark, i) => {
     const end = marks[i + 1]
     if (mark[1] === 'begin' && end?.[1] === 'end') {
-      ranges.push({ start: mark.index, end: end.index + end[0].length })
+      pairs.push({
+        start: mark.index,
+        end: end.index + end[0].length,
+        loft: mark[0].startsWith(`<!-- ${LOFT_CONTEXT_BLOCK_NAME}:`)
+      })
     }
   })
-  return ranges
+  return pairs
+    .filter((pair, i) => pair.loft || i === pairs.length - 1)
+    .map(({ start, end }) => ({ start, end }))
 }
 
 /** Cuts one block with the line break after it and the one blank line Orca put before it. */
