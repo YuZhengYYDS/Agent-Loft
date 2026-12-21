@@ -19,8 +19,7 @@ export const BROWSER_EXTENSION_API_SCHEME = 'agent-loft-extension-api'
 /** Pre-1.8.0 shims in extension copies a 1.7.x build prepared still call this scheme. */
 export const BROWSER_EXTENSION_API_SCHEMES = [
   BROWSER_EXTENSION_API_SCHEME,
-  LEGACY_BROWSER_EXTENSION_API_SCHEME,
-  LEGACY_BROWSER_EXTENSION_WORKER_SHIM_FILE
+  LEGACY_BROWSER_EXTENSION_API_SCHEME
 ] as const
 export const BROWSER_EXTENSION_API_CALL_URL = `${BROWSER_EXTENSION_API_SCHEME}://api/call`
 /** Long-lived NDJSON response carrying the worker's events; one per running worker. */
