@@ -56,7 +56,9 @@ function parseArgs(argv) {
 
 function withoutLoftEnvironment(extra = {}) {
   return {
-    ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('ORCA_'))),
+    ...Object.fromEntries(
+      Object.entries(process.env).filter(([key]) => !key.startsWith('AGENT_LOFT_'))
+    ),
     ...extra
   }
 }

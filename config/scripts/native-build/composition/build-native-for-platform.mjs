@@ -22,7 +22,7 @@ if (process.platform !== 'darwin') {
   process.exit(0)
 }
 
-if (process.env.ORCA_REUSE_MACOS_NATIVE_HELPERS === '1') {
+if (process.env.AGENT_LOFT_REUSE_MACOS_NATIVE_HELPERS === '1') {
   const repoRoot = path.resolve(import.meta.dirname, '../../../..')
   const cachedOutputs = [
     'native/computer-use-macos/.build/release/agent-loft-computer-use',

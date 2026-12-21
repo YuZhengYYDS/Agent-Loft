@@ -86,7 +86,7 @@ int main(void) {
 
         def invoke(*args, answers="", fail=False):
             # Always test launchd, including from terminals outside Agent Loft.
-            env = dict(os.environ, ORCA_TERMINAL_HANDLE="test", LOFT_INSTALL_TRASH=str(trash),
+            env = dict(os.environ, AGENT_LOFT_TERMINAL_HANDLE="test", LOFT_INSTALL_TRASH=str(trash),
                        LOFT_INSTALL_TIMEOUT="3", TMPDIR=str(base))
             result = subprocess.run([Path(__file__).with_name("install_app.py"), "--target", target,
                                      "--bundle-id", identifier, "--yes", *args],

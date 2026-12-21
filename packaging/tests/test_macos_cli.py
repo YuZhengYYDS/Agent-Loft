@@ -54,7 +54,7 @@ class MacLauncherTest(unittest.TestCase):
         return subprocess.run(
             ["/bin/zsh", "-f", "-c", 'exec agent-loft "$@"', "test", *args],
             env={"HOME": str(self.home), "PATH": f"{self.link.parent}:/usr/bin:/bin",
-                 "ORCA_BACKGROUND_LAUNCH": "1", **env},
+                 "AGENT_LOFT_BACKGROUND_LAUNCH": "1", **env},
             cwd=self.home, capture_output=True, text=True, timeout=10, check=False,
         )
 
@@ -74,7 +74,7 @@ class MacLauncherTest(unittest.TestCase):
         self.main.rename(self.main.with_name(name))
         self.plist.write_bytes(plistlib.dumps({"CFBundleExecutable": name}, fmt=plistlib.FMT_BINARY))
         self.assert_electron("repo", "list", "", "two words", "$HOME", "*", "--json",
-                             ORCA_CLI_COMMAND=str(self.launcher))
+                             AGENT_LOFT_CLI_COMMAND=str(self.launcher))
 
     def test_no_implicit_legacy_runtime_or_helper(self):
         for name in ("Orca", "orca"):
@@ -87,20 +87,20 @@ class MacLauncherTest(unittest.TestCase):
         profile = self.home / "explicit profile"
         self.runtime(self.support / "Agent Loft", "echo default")
         self.assertEqual(self.run_cli("status").stdout, "default\n")
-        self.assert_electron("status", ORCA_USER_DATA_PATH=str(profile))
-        self.runtime(profile, r'''printf '%s\0' "$ORCA_CLI_ELECTRON_EXECUTABLE" "$ORCA_CLI_APP_ROOT" "$@"''')
-        for variable in ("ORCA_USER_DATA_PATH", "AGENT_LOFT_USER_DATA_PATH"):
+        self.assert_electron("status", AGENT_LOFT_USER_DATA_PATH=str(profile))
+        self.runtime(profile, r'''printf '%s\0' "$AGENT_LOFT_CLI_ELECTRON_EXECUTABLE" "$AGENT_LOFT_CLI_APP_ROOT" "$@"''')
+        for variable in ("AGENT_LOFT_USER_DATA_PATH",):
             result = self.run_cli("repo", "list", **{variable: str(profile)})
             self.assertEqual(result.stdout.split("\0"), [
                 str(self.main), str(self.root), "--loft-internal-child", "cli", "repo", "list", ""
             ], result.stderr)
         self.assert_electron("profile", "list")
-        self.assert_electron("--version", ORCA_DISABLE_BUN_AOT_RUNTIME="1")
+        self.assert_electron("--version", AGENT_LOFT_DISABLE_BUN_AOT_RUNTIME="1")
 
     def test_explicit_session_handoff_preserves_arguments_and_exit(self):
         other = self.home / "session cli"
-        program(other, 'echo "$ORCA_CLI_HANDOFF|$1|$2"; exit 42')
-        result = self.run_cli("repo", "two words", ORCA_CLI_COMMAND=str(other))
+        program(other, 'echo "$AGENT_LOFT_CLI_HANDOFF|$1|$2"; exit 42')
+        result = self.run_cli("repo", "two words", AGENT_LOFT_CLI_COMMAND=str(other))
         self.assertEqual((result.returncode, result.stdout), (42, f"{other}|repo|two words\n"))
 
     def test_trial_ignores_a_different_installation(self):
@@ -109,8 +109,8 @@ class MacLauncherTest(unittest.TestCase):
         profile = bundle.profile_name(True)
         self.assertEqual(profile, "Agent Loft 1.6.0 Trial")
         (self.contents / "Resources/agent-loft-trial").write_text(profile + "\n")
-        program(self.main, 'echo "$ORCA_USER_DATA_PATH"')
-        result = self.run_cli("status", ORCA_CLI_COMMAND=str(other), ORCA_USER_DATA_PATH=str(self.home))
+        program(self.main, 'echo "$AGENT_LOFT_USER_DATA_PATH"')
+        result = self.run_cli("status", AGENT_LOFT_CLI_COMMAND=str(other), AGENT_LOFT_USER_DATA_PATH=str(self.home))
         self.assertEqual(result.stdout.strip(), str(self.support / profile), result.stderr)
 
     def test_reject_invalid_metadata_and_missing_or_external_executables(self):
@@ -134,7 +134,7 @@ class MacLauncherTest(unittest.TestCase):
         other = self.home / "external"
         program(other, f"echo {VERSION}")
         self.runtime(self.home, f"echo {VERSION}")
-        with patch.dict(os.environ, ORCA_CLI_COMMAND=str(other), ORCA_USER_DATA_PATH=str(self.home)):
+        with patch.dict(os.environ, AGENT_LOFT_CLI_COMMAND=str(other), AGENT_LOFT_USER_DATA_PATH=str(self.home)):
             program(self.main, f'echo "{VERSION} extra"')
             with self.assertRaises(ValueError):
                 bundle.verify_cli(self.launcher, self.home / "bad")
@@ -190,7 +190,7 @@ class PackagedTrialTest(unittest.TestCase):
                 directory = Path(home) / "Library/Application Support" / old / "runtime/bun-aot" / VERSION
                 program(directory / "orca-runtime", "exit 73")
                 (directory / ".cli-enabled").touch()
-            env = {"HOME": home, "PATH": f"{resources}/bin:/usr/bin:/bin", "ORCA_BACKGROUND_LAUNCH": "1"}
+            env = {"HOME": home, "PATH": f"{resources}/bin:/usr/bin:/bin", "AGENT_LOFT_BACKGROUND_LAUNCH": "1"}
 
             def invoke(*args):
                 return subprocess.check_output(

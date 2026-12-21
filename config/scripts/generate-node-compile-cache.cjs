@@ -91,7 +91,7 @@ function createGenerationEnv(scratchDir, parentEnv = process.env) {
   const env = {}
   for (const [key, value] of Object.entries(parentEnv)) {
     const upper = key.toUpperCase()
-    if (upper.startsWith('ORCA_') || SCRUBBED_ENV_KEYS.has(upper)) {
+    if (upper.startsWith('AGENT_LOFT_') || SCRUBBED_ENV_KEYS.has(upper)) {
       continue
     }
     env[key] = value

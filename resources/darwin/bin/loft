@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # A login shell can put this launcher ahead of the session's own CLI on PATH; run the one the
-# session names. ORCA_CLI_HANDOFF marks the hop so the named CLI never hands back.
+# session names. AGENT_LOFT_CLI_HANDOFF marks the hop so the named CLI never hands back.
 function real_file() {
 	local source=$1 dir
 	while [ -h "$source" ]; do
@@ -12,14 +12,14 @@ function real_file() {
 	done
 	echo "$(cd -P "$(dirname "$source")" >/dev/null 2>&1 && pwd)/$(basename "$source")"
 }
-SESSION_CLI="${ORCA_CLI_COMMAND:-}"
-if [[ $SESSION_CLI == /* ]] && [ "${ORCA_CLI_HANDOFF:-}" != "$SESSION_CLI" ] &&
+SESSION_CLI="${AGENT_LOFT_CLI_COMMAND:-}"
+if [[ $SESSION_CLI == /* ]] && [ "${AGENT_LOFT_CLI_HANDOFF:-}" != "$SESSION_CLI" ] &&
 	[ -f "$SESSION_CLI" ] && [ -x "$SESSION_CLI" ] &&
 	[ "$(real_file "$SESSION_CLI")" != "$(real_file "${BASH_SOURCE[0]}")" ]; then
-	export ORCA_CLI_HANDOFF="$SESSION_CLI"
+	export AGENT_LOFT_CLI_HANDOFF="$SESSION_CLI"
 	exec "$SESSION_CLI" "$@"
 fi
-unset ORCA_CLI_HANDOFF
+unset AGENT_LOFT_CLI_HANDOFF
 
 function app_realpath() {
 	SOURCE=$1
@@ -42,8 +42,8 @@ CONTENTS="$APP_PATH/Contents"
 ELECTRON="$CONTENTS/MacOS/Orca"
 CLI="$CONTENTS/Resources/app.asar.unpacked/out/cli/index.js"
 
-export ORCA_NODE_OPTIONS="${NODE_OPTIONS-}"
-export ORCA_NODE_REPL_EXTERNAL_MODULE="${NODE_REPL_EXTERNAL_MODULE-}"
+export AGENT_LOFT_NODE_OPTIONS="${NODE_OPTIONS-}"
+export AGENT_LOFT_NODE_REPL_EXTERNAL_MODULE="${NODE_REPL_EXTERNAL_MODULE-}"
 unset NODE_OPTIONS
 unset NODE_REPL_EXTERNAL_MODULE
 
@@ -108,8 +108,8 @@ function read_packaged_version() {
 	return 1
 }
 
-if [ "${ORCA_DISABLE_BUN_AOT_RUNTIME:-}" != "1" ]; then
-	AOT_CANDIDATES=("${ORCA_USER_DATA_PATH:-}")
+if [ "${AGENT_LOFT_DISABLE_BUN_AOT_RUNTIME:-}" != "1" ]; then
+	AOT_CANDIDATES=("${AGENT_LOFT_USER_DATA_PATH:-}")
 	if [ -n "${HOME:-}" ]; then
 		AOT_CANDIDATES+=("$HOME/Library/Application Support/Orca" "$HOME/Library/Application Support/orca")
 	fi
@@ -126,8 +126,8 @@ if [ "${ORCA_DISABLE_BUN_AOT_RUNTIME:-}" != "1" ]; then
 		for AOT_ROOT in "${AOT_ROOTS[@]}"; do
 			AOT_DIR="$AOT_ROOT/$REPLY"
 			if [ -f "$AOT_DIR/.cli-enabled" ] && [ -x "$AOT_DIR/orca-runtime" ]; then
-				export ORCA_CLI_ELECTRON_EXECUTABLE="$ELECTRON"
-				export ORCA_CLI_APP_ROOT="$CONTENTS/Resources/app.asar.unpacked"
+				export AGENT_LOFT_CLI_ELECTRON_EXECUTABLE="$ELECTRON"
+				export AGENT_LOFT_CLI_APP_ROOT="$CONTENTS/Resources/app.asar.unpacked"
 				unset ELECTRON_RUN_AS_NODE BUN_BE_BUN BUN_OPTIONS
 				exec "$AOT_DIR/orca-runtime" --orca-internal-child cli "$@"
 			fi
@@ -138,7 +138,7 @@ fi
 NODE_CONTENTS="$CONTENTS/Helpers/Orca Agents.app/Contents"
 NODE="$NODE_CONTENTS/MacOS/Orca Agents"
 if [ -x "$NODE" ] && supports_packaged_node; then
-	export ORCA_CLI_ELECTRON_EXECUTABLE="$ELECTRON"
+	export AGENT_LOFT_CLI_ELECTRON_EXECUTABLE="$ELECTRON"
 	unset ELECTRON_RUN_AS_NODE
 	exec "$NODE" "$CLI" "$@"
 fi

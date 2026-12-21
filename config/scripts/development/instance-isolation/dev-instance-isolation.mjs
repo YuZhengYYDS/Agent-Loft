@@ -113,7 +113,6 @@ export function dropInheritedDevInstanceEnv(
     return
   }
   for (const key of RUNNER_DERIVED_ENV_KEYS) {
-    delete env[key.replace(/^ORCA_/, 'AGENT_LOFT_')]
     delete env[key]
   }
 }

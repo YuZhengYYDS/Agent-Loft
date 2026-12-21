@@ -22,7 +22,6 @@ export function prependLoftCliDirToChildPath(
 ): string | null {
   const platform = opts.platform ?? process.platform
   delete env.AGENT_LOFT_CLI_BIN_DIR
-  delete env.ORCA_CLI_BIN_DIR
   // Honor injected Windows platforms when tests run on another host.
   const pathDelimiter = platform === 'win32' ? ';' : delimiter
   const hostLauncher = hasAppEnvironment() ? getAppEnvironment().getCliLauncherPath?.() : null
@@ -33,17 +32,17 @@ export function prependLoftCliDirToChildPath(
       .filter((entry) => entry.length > 0 && entry !== binDir)
     env[resolvePathEnvKey(env, platform)] = [binDir, ...inheritedEntries].join(pathDelimiter)
     if (platform !== 'win32') {
-      env.AGENT_LOFT_CLI_BIN_DIR = env.ORCA_CLI_BIN_DIR = binDir
+      env.AGENT_LOFT_CLI_BIN_DIR = binDir
     }
-    env.AGENT_LOFT_USER_DATA_PATH = env.ORCA_USER_DATA_PATH = opts.userDataPath
-    env.AGENT_LOFT_CLI_COMMAND = env.ORCA_CLI_COMMAND = hostLauncher
+    env.AGENT_LOFT_USER_DATA_PATH = opts.userDataPath
+    env.AGENT_LOFT_CLI_COMMAND = hostLauncher
     return hostLauncher
   }
   // Development children must reach their build rather than a globally installed release.
   if (!opts.isPackaged) {
     const devCliBin = join(opts.userDataPath, 'cli', 'bin')
     if (platform !== 'win32') {
-      env.AGENT_LOFT_CLI_BIN_DIR = env.ORCA_CLI_BIN_DIR = devCliBin
+      env.AGENT_LOFT_CLI_BIN_DIR = devCliBin
     }
     const inheritedPath = readInheritedPath(env, platform)
     // Empty PATH segments can execute commands from cwd; avoid a trailing delimiter.
@@ -55,20 +54,20 @@ export function prependLoftCliDirToChildPath(
     // Managed children need bare `orca` to reach the CLI instead of GNOME's screen reader.
     const shimDir = ensureLinuxTerminalLoftCliShimDir({ userDataPath: opts.userDataPath })
     if (shimDir) {
-      env.AGENT_LOFT_CLI_BIN_DIR = env.ORCA_CLI_BIN_DIR = shimDir
+      env.AGENT_LOFT_CLI_BIN_DIR = shimDir
       const inheritedEntries = readInheritedPath(env, platform)
         .split(pathDelimiter)
         .filter((entry) => entry.length > 0 && entry !== shimDir)
       env.PATH = [shimDir, ...inheritedEntries].join(pathDelimiter)
       const launcher = join(shimDir, 'orca')
-      env.AGENT_LOFT_CLI_COMMAND = env.ORCA_CLI_COMMAND = launcher
-      env.AGENT_LOFT_USER_DATA_PATH = env.ORCA_USER_DATA_PATH = opts.userDataPath
+      env.AGENT_LOFT_CLI_COMMAND = launcher
+      env.AGENT_LOFT_USER_DATA_PATH = opts.userDataPath
       return launcher
     }
   } else if (opts.resourcesPath && (platform === 'darwin' || platform === 'win32')) {
     const bundledCliBin = join(opts.resourcesPath, 'bin')
     if (platform === 'darwin') {
-      env.AGENT_LOFT_CLI_BIN_DIR = env.ORCA_CLI_BIN_DIR = bundledCliBin
+      env.AGENT_LOFT_CLI_BIN_DIR = bundledCliBin
     }
     const inheritedPath = readInheritedPath(env, platform)
     env[resolvePathEnvKey(env, platform)] = inheritedPath
@@ -77,8 +76,8 @@ export function prependLoftCliDirToChildPath(
     // Why the native launcher on Windows: `orca.cmd` refuses message bodies cmd.exe would mangle.
     const launcher = getBundledLauncherPath(platform, opts.resourcesPath)
     if (launcher && platform === 'darwin') {
-      env.AGENT_LOFT_CLI_COMMAND = env.ORCA_CLI_COMMAND = launcher
-      env.AGENT_LOFT_USER_DATA_PATH = env.ORCA_USER_DATA_PATH = opts.userDataPath
+      env.AGENT_LOFT_CLI_COMMAND = launcher
+      env.AGENT_LOFT_USER_DATA_PATH = opts.userDataPath
     }
     return launcher
   }
