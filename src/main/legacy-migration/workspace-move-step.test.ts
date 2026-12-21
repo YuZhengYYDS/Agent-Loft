@@ -6,6 +6,7 @@ import {
   readFileSync,
   realpathSync,
   rmSync,
+  symlinkSync,
   writeFileSync
 } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -181,6 +182,33 @@ describe('1.8.0/workspace-folders', () => {
       worktreeMeta: { [`repo1::${to}`]: { path: to } },
       sessions: [{ id: `repo1::${to}@@abc`, cwd: `${to}/src` }],
       sibling: `${from}-2`
+    })
+  })
+})
+
+describe('a home reached through a symlink', () => {
+  it('rewrites records that name the workspace by the path git reports', () => {
+    const f = fixture()
+    const alias = join(tmpdir(), `loft-workspace-alias-${process.pid}`)
+    symlinkSync(f.home, alias)
+    dirs.push(alias)
+    const context: WorkspaceMoveContext = {
+      root: f.root,
+      log: () => {},
+      workspaceHomeDir: alias,
+      workspaceMoveHooks: { openProcesses: () => [] }
+    }
+    expect(WORKSPACE_MOVE_STEP.run(context)).toEqual({ status: 'done' })
+    const next = withMovedWorkspacePaths(
+      {
+        cwd: join(f.oldRoot, 'app', 'idle'),
+        aliased: join(alias, 'orca', 'workspaces', 'app', 'idle')
+      },
+      { dataFile: join(f.root, 'agent-loft-data.json'), loadNeedsSave: false }
+    )
+    expect(next).toEqual({
+      cwd: join(f.newRoot, 'app', 'idle'),
+      aliased: join(alias, 'agent-loft', 'workspaces', 'app', 'idle')
     })
   })
 })

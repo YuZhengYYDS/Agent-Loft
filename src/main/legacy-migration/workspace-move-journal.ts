@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, realpathSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { durableWriteTempPath, writeFileDurableSync } from '../filesystem/durable-file-write'
 import type { WorkspaceMove } from './workspace-move-paths'
@@ -8,6 +8,8 @@ export const WORKSPACE_MOVE_JOURNAL_FILE = 'agent-loft-workspace-moves.json'
 export type JournaledMove = WorkspaceMove & {
   /** The repository that owns the worktree: `git worktree repair` runs from it. */
   mainRepo: string
+  /** The folder as git spells it when that differs from `from` (a symlinked home). */
+  realFrom?: string
   /** `planned`: the folder may or may not have moved yet. `moved`: it is at `to`. */
   state: 'planned' | 'moved'
 }
@@ -79,7 +81,17 @@ export function journalRootForProfileFolder(profileFolder: string): string {
 export function movedWorkspaces(journal: WorkspaceMoveJournal): WorkspaceMove[] {
   return journal.moves
     .filter((move) => move.state === 'moved')
-    .map(({ from, to }) => ({ from, to }))
+    .flatMap((move) => {
+      const moves = [{ from: move.from, to: move.to }]
+      if (move.realFrom && move.realFrom !== move.from) {
+        let realTo = move.to
+        try {
+          realTo = realpathSync(move.to)
+        } catch {}
+        moves.push({ from: move.realFrom, to: realTo })
+      }
+      return moves
+    })
 }
 
 export function readWorkspaceMoveNotices(

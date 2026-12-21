@@ -51,7 +51,9 @@ export function lsofOpenProcesses(dir: string): string[] | null {
     return []
   }
   try {
-    const output = execFileSync('lsof', ['-w', '-F', 'pc', '+D', dir], {
+    // A desktop app's PATH lacks /usr/sbin, where macOS keeps lsof.
+    const lsof = ['/usr/sbin/lsof', '/usr/bin/lsof'].find((path) => existsSync(path)) ?? 'lsof'
+    const output = execFileSync(lsof, ['-w', '-F', 'pc', '+D', dir], {
       encoding: 'utf8',
       timeout: 60_000,
       maxBuffer: 16 * 1024 * 1024,

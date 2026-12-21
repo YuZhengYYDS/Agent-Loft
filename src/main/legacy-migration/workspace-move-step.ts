@@ -27,7 +27,7 @@ export type WorkspaceMoveHooks = WorkspaceBusyHooks & {
 
 export type WorkspaceMoveContext = ProfileMigrationContext
 
-type Candidate = { mainRepo: string; from: string; to: string }
+type Candidate = { mainRepo: string; from: string; to: string; realFrom: string }
 
 function defaultGit(cwd: string, args: string[]): string {
   return execFileSync('git', ['-C', cwd, ...args], {
@@ -133,7 +133,7 @@ function discover(
         continue
       }
       const from = join(oldRoot, rel)
-      found.set(from, { mainRepo: repo, from, to: join(newRoot, rel) })
+      found.set(from, { mainRepo: repo, from, to: join(newRoot, rel), realFrom: real })
     }
   }
   return [...found.values()]
@@ -275,9 +275,13 @@ function moveWorkspaceFolders(context: WorkspaceMoveContext): MigrationStepResul
       }
     }
   }
+  const changed =
+    JSON.stringify([journal.waiting, journal.skipped]) !== JSON.stringify([waiting, skipped])
   journal.waiting = waiting
   journal.skipped = skipped
-  writeWorkspaceMoveJournal(context.root, journal)
+  if (changed || journal.moves.length > 0) {
+    writeWorkspaceMoveJournal(context.root, journal)
+  }
 
   rewriteWorkspaceStores(folders, movedWorkspaces(journal), log)
 
