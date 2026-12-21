@@ -22,6 +22,13 @@ import {
   findDocPropertyKeyRanges,
   findPropertyKeyEntries
 } from './property-positions.mjs'
+import {
+  computeC4HoldRanges,
+  dualCompatHoldFor,
+  isFrozenPrefixPattern,
+  isProse,
+  matchC4Hold
+} from './c4-hold-rules.mjs'
 
 // ---------------------------------------------------------------------------------------------
 // Per-file analysis.
@@ -94,25 +101,6 @@ function contexts(file, text) {
     pos += line.length + 1
   }
   return out
-}
-
-function isProse(text, s, e) {
-  const before = text[s - 1] ?? ' '
-  let end = e
-  if (text[end] === "'" && text[end + 1] === 's') {
-    end += 2
-  }
-  const after = text[end] ?? ' '
-  const edge = /[\s"'`([*_>“”]/
-  const tail = /[\s"'`)\]*_<“”]/
-  if (!edge.test(before)) {
-    return false
-  }
-  // Punctuation ends a word only before a space or the end: `orca:bots` and `orca.json` are names.
-  if (/[.,;:!?]/.test(after)) {
-    return /[\s"'`)\]]/.test(text[end + 1] ?? ' ')
-  }
-  return tail.test(after)
 }
 
 function typeKeyRanges(text) {
@@ -237,8 +225,16 @@ export function analyzeFile(file, text, ctx) {
     taken.push([m.start, m.end])
     matches.push(m)
   }
-  const fixed = (start, end, category, to = null) =>
-    add({ start, end, from: text.slice(start, end), to, stage: null, category })
+  const fixed = (start, end, category, to = null, extra = null) =>
+    add({
+      start,
+      end,
+      from: text.slice(start, end),
+      to,
+      stage: null,
+      category,
+      ...extra
+    })
 
   for (const seg of contexts(file, text)) {
     const body = text.slice(seg.start, seg.end)
@@ -334,32 +330,30 @@ export function analyzeFile(file, text, ctx) {
 
     const commentPropKeys =
       seg.ctx === 'comment' ? findCommentPropertyKeyRanges(body, seg.start) : []
+    const segC4Holds =
+      seg.ctx !== 'code' && seg.ctx !== 'comment' && seg.ctx !== 'doc'
+        ? computeC4HoldRanges(body, seg.start)
+        : []
 
     STEM_RE.lastIndex = 0
     for (const m of body.matchAll(STEM_RE)) {
       const s = seg.start + m.index
       const e = s + m[0].length
+      const isC5 = seg.ctx === 'comment' || seg.ctx === 'doc'
+      const isCode = seg.ctx === 'code'
       if (overlaps(keep, s, e)) {
-        fixed(s, e, 'keep')
+        fixed(s, e, 'keep', null, { c4Hold: !isCode && !isC5 })
         continue
       }
-      if (overlaps(seg.ctx === 'code' ? sdkCode : sdk, s, e)) {
-        fixed(s, e, 'plugin-sdk')
+      if (overlaps(isCode ? sdkCode : sdk, s, e)) {
+        fixed(s, e, 'plugin-sdk', null, { c4Hold: !isCode && !isC5 })
         continue
       }
       const word = wordAt(text, s, e)
-      const upper = word.text.toUpperCase()
-      if (
-        (upper.startsWith('ORCA_') || upper.startsWith('ORCAD_')) &&
-        (ctx.envNames.has(upper) ||
-          upper === 'ORCA_' ||
-          upper === 'ORCAD_' ||
-          /^ORCA_MCP_STDIO_TARGET_\d+$/.test(upper))
-      ) {
-        const target = upper.startsWith('ORCAD_')
-          ? `AGENT_LOFT_DAEMON_${upper.slice(6)}`
-          : `AGENT_LOFT_${upper.slice(5)}`
-        fixed(word.start, word.end, 'env', target)
+      const envWord = identWordAt(text, s, e)
+      const envHold = envHoldFor(word, envWord, isCode, isC5, overlaps(frozen, s, e), ctx)
+      if (envHold) {
+        fixed(envHold.start, envHold.end, 'env', envHold.target, envHold.extra)
         continue
       }
       if (
@@ -372,7 +366,7 @@ export function analyzeFile(file, text, ctx) {
           const keyName = text.slice(entry.start, entry.end)
           if (seg.ctx === 'code') {
             if (ctx.frozen.includes(keyName)) {
-              fixed(entry.start, entry.end, 'persisted-key')
+              fixed(entry.start, entry.end, 'persisted-key', null, { c4Hold: false })
               continue
             }
           } else if (
@@ -380,7 +374,7 @@ export function analyzeFile(file, text, ctx) {
             isExactFrozen(text, seg, ctx) ||
             ctx.frozen.includes(keyName)
           ) {
-            fixed(entry.start, entry.end, 'persisted')
+            fixed(entry.start, entry.end, 'persisted', null, { c4Hold: true })
             continue
           }
           if (allowlist.has(keyName)) {
@@ -396,27 +390,27 @@ export function analyzeFile(file, text, ctx) {
             })
             continue
           }
-          fixed(entry.start, entry.end, 'property-key')
+          fixed(entry.start, entry.end, 'property-key', null, { c4Hold: false })
           continue
         }
       }
-      if (seg.ctx === 'code') {
+      if (isCode) {
         // A bare `orca`/`orcad` is a manifest key, a record key or the plugin global as often as a variable.
         if (/^(?:orca|Orca|orcad|Orcad)$/.test(word.text)) {
-          fixed(word.start, word.end, 'bare-identifier', renameStem(word.text))
+          fixed(word.start, word.end, 'bare-identifier', renameStem(word.text), { c4Hold: false })
           continue
         }
         if (!isExactOnly(word.text) && ctx.frozen.includes(word.text)) {
-          fixed(word.start, word.end, 'persisted-key')
+          fixed(word.start, word.end, 'persisted-key', null, { c4Hold: false })
           continue
         }
         if (STRING_COUPLED_KEYS.has(word.text)) {
-          fixed(word.start, word.end, 'string-coupled-key')
+          fixed(word.start, word.end, 'string-coupled-key', null, { c4Hold: false })
           continue
         }
         const to = renameTokens(word.text)
         if (ctx.fileWords?.has(to) && to !== word.text) {
-          fixed(word.start, word.end, 'collision', to)
+          fixed(word.start, word.end, 'collision', to, { c4Hold: false })
           continue
         }
         add({
@@ -429,21 +423,55 @@ export function analyzeFile(file, text, ctx) {
         })
         continue
       }
-      if (overlaps(frozen, s, e) || isExactFrozen(text, seg, ctx)) {
-        fixed(s, e, 'persisted')
+      if (
+        overlaps(frozen, s, e) ||
+        isExactFrozen(text, seg, ctx) ||
+        isFrozenPrefixPattern(text, seg, s, e, ctx)
+      ) {
+        fixed(s, e, 'persisted', null, {
+          holdString: seg.kind === 'string' || seg.kind === 'template' ? body : envWord.text,
+          why: 'persisted value in orca-persisted-names.ts',
+          c4Hold: !isC5
+        })
         continue
       }
       // Regexes that match renamed strings move with them (a lock prefix and its name pattern).
       if (seg.ctx === 'regex') {
         // `/^orca:/` may scan item ids: a regex holding a short frozen value (orca:, orca;, orcad) stays.
         if (ctx.frozen.some((v) => isExactOnly(v) && v.length === 5 && body.includes(v))) {
-          fixed(s, e, 'persisted')
+          fixed(s, e, 'persisted', null, {
+            holdString: body,
+            why: 'regex holding exact frozen prefix in orca-persisted-names.ts'
+          })
           continue
         }
-        add({ start: s, end: e, from: m[0], to: renameStem(m[0]), stage: 'c4', category: 'regex' })
+        const dual = dualCompatHoldFor(text, seg, s, e)
+        if (dual) {
+          fixed(s, e, dual.category, null, { holdString: body, why: dual.why })
+          continue
+        }
+        const heldRule = segC4Holds.find((r) => s < r.end && e > r.start)
+        if (heldRule) {
+          fixed(heldRule.start, heldRule.end, heldRule.category, null, {
+            holdString: body,
+            why: heldRule.why
+          })
+          continue
+        }
+        const regexInner = body.slice(1, body.lastIndexOf('/'))
+        const regexProse =
+          m[0] === 'Orca' && isProse(regexInner, s - seg.start - 1, e - seg.start - 1)
+        add({
+          start: s,
+          end: e,
+          from: m[0],
+          to: regexProse ? 'Agent Loft' : renameStem(m[0]),
+          stage: 'c4',
+          category: regexProse ? 'prose' : 'regex'
+        })
         continue
       }
-      const stage = seg.ctx === 'comment' || seg.ctx === 'doc' ? 'c5' : 'c4'
+      const stage = isC5 ? 'c5' : 'c4'
       // Only rename string literals in C3 when they sit in a TypeScript type-key position
       // (Pick/Omit keys, PascalType['prop']) or spyOn(target, 'method'); runtime strings stay in C4.
       if (
@@ -465,21 +493,41 @@ export function analyzeFile(file, text, ctx) {
         continue
       }
       if (overlaps(propKeys, s, e) || overlaps(commentPropKeys, s, e)) {
-        fixed(s, e, 'property-key')
+        fixed(s, e, 'property-key', null, { c4Hold: false })
         continue
+      }
+      if (STRING_COUPLED_KEYS.has(envWord.text) && text[envWord.end] !== ':') {
+        fixed(envWord.start, envWord.end, 'string-coupled-key', null, {
+          why: 'string side of C3-held STRING_COUPLED_KEY',
+          c4Hold: !isC5
+        })
+        continue
+      }
+      if (!isC5) {
+        const c4Hold = matchC4Hold(text, seg, body, s, e, segC4Holds, ctx)
+        if (c4Hold) {
+          fixed(c4Hold.start, c4Hold.end, c4Hold.category, null, {
+            holdString: c4Hold.holdString,
+            why: c4Hold.why
+          })
+          continue
+        }
       }
       if (
         m[0] === 'orca' &&
         SCHEMES.some((x) => text.startsWith(x, s) && !/[\w-]/.test(text[s + x.length] ?? ''))
       ) {
-        add({ start: s, end: s + 4, from: 'orca', to: 'agent-loft', stage, category: 'scheme' })
+        fixed(s, e, 'url-scheme', null, {
+          why: 'custom URL scheme held in C4',
+          c4Hold: !isC5
+        })
         continue
       }
       if (
         (seg.kind === 'string' || seg.kind === 'template') &&
         (body === 'orca' || body === 'Orca')
       ) {
-        fixed(s, e, 'discriminant')
+        fixed(s, e, 'discriminant', null, { c4Hold: !isC5 })
         continue
       }
       if (m[0] === 'Orca' && isProse(text, s, e)) {
@@ -487,7 +535,7 @@ export function analyzeFile(file, text, ctx) {
         continue
       }
       if (m[0] === 'orca' && isProse(text, s, e)) {
-        fixed(s, e, 'bare-orca')
+        fixed(s, e, 'bare-orca', null, { c4Hold: !isC5 })
         continue
       }
       add({
@@ -501,6 +549,33 @@ export function analyzeFile(file, text, ctx) {
     }
   }
   return matches.sort((a, b) => a.start - b.start)
+}
+
+function envHoldFor(word, envWord, isCode, isC5, isFrozen, ctx) {
+  const tok = isCode ? word : envWord
+  const upper = tok.text.toUpperCase()
+  const isUppercaseEnv = !isCode && /^ORCAD?_[A-Z0-9_]*$/.test(tok.text)
+  const isKnownEnv =
+    (upper.startsWith('ORCA_') || upper.startsWith('ORCAD_')) &&
+    (isCode || !isFrozen) &&
+    (ctx.envNames.has(upper) ||
+      upper === 'ORCA_' ||
+      upper === 'ORCAD_' ||
+      /^ORCA_MCP_STDIO_TARGET_\d+$/.test(upper))
+  if (!isUppercaseEnv && !isKnownEnv) {
+    return null
+  }
+  const target = upper.startsWith('ORCAD_')
+    ? `AGENT_LOFT_DAEMON_${upper.slice(6)}`
+    : `AGENT_LOFT_${upper.slice(5)}`
+  return {
+    start: tok.start,
+    end: tok.end,
+    target,
+    extra: isCode
+      ? { c4Hold: false }
+      : { why: 'ORCA_*/ORCAD_* env name or prefix owned by M10', c4Hold: !isC5 }
+  }
 }
 
 function isExactFrozen(text, seg, ctx) {
@@ -518,6 +593,19 @@ function wordAt(text, s, e) {
     a--
   }
   while (b < text.length && /[\w$]/.test(text[b])) {
+    b++
+  }
+  return { start: a, end: b, text: text.slice(a, b) }
+}
+
+/** Word characters only (`[A-Za-z0-9_]`), excluding shell sigils like `$`. */
+function identWordAt(text, s, e) {
+  let a = s
+  let b = e
+  while (a > 0 && /\w/.test(text[a - 1])) {
+    a--
+  }
+  while (b < text.length && /\w/.test(text[b])) {
     b++
   }
   return { start: a, end: b, text: text.slice(a, b) }

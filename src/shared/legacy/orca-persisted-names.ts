@@ -498,6 +498,8 @@ export const LEGACY_BROWSER_COOKIE_SNAPSHOT_FORMAT = 'orca-browser-session-cooki
 export const LEGACY_CLOUD_SESSION_HOST_KEY_FORMAT = 'orcad-host-key-v1'
 // The reason in `.git/worktrees/<name>/locked` while a worktree is being prepared.
 export const LEGACY_WORKTREE_CREATE_PREPARATION_LOCK_PREFIX = 'orca-create-preparation:v1:'
+// Clipboard text
+export const LEGACY_COPIED_TAB_REFERENCE_LABEL = 'orcaTabId'
 
 // --- Persisted and cross-version enum values -------------------------------------------------------
 // Host lifecycle records that clients older than the writing slot read (M2b, M7).

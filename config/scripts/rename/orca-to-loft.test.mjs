@@ -5,6 +5,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
+import { LEGACY_WIRE_PROPERTY_KEYS } from '../../../src/shared/legacy/orca-persisted-names'
+import { CURRENT_BY_LEGACY_WIRE_KEY } from '../../../src/shared/loft-property-keys'
 import { analyzeFile, applyMatches } from './rename-match.mjs'
 import { FROZEN_FILE, STAGES, STEM_RE, frozenValuesFrom, renameTokens } from './rename-rules.mjs'
 import { main, parsePropertyAllowlist, treeContext } from './orca-to-loft.mjs'
@@ -104,7 +106,7 @@ describe('orca-to-loft matcher', () => {
     expect(pick('window.orca')).toEqual([null, 'plugin-sdk', null])
     expect(pick('ORCA_COMPUTER_USE_SCK_SCREENSHOTS')).toEqual([null, 'keep', null])
     expect(pick('stablyai/orca/issues')).toEqual([null, 'keep', null])
-    expect(pick('orca-preview://')).toEqual(['c4', 'scheme', 'agent-loft'])
+    expect(pick('orca-preview://')).toEqual([null, 'url-scheme', null])
     expect(pick('trustedOrcaHooks')).toEqual([null, 'persisted-key', null])
     expect(pick('/^orca:/')).toEqual([null, 'persisted', null])
     expect(pick('/^orca-tc-')).toEqual(['c4', 'regex', 'loft'])
@@ -122,7 +124,7 @@ describe('orca-to-loft matcher', () => {
     expect(text).toContain("localStorage.getItem('orca.web.ui.v1')")
     expect(text).toContain('`orca:${kind}`')
     expect(text).toContain("new Event('loft:bots-changed')")
-    expect(text).toContain("'agent-loft-preview://file'")
+    expect(text).toContain("'orca-preview://file'")
     const again = analyzeFile(file, text, { ...ctx, fileWords: new Set() })
     expect(again.filter((m) => m.stage)).toEqual([])
   })
@@ -152,7 +154,10 @@ describe('orca-to-loft matcher', () => {
       [file, FROZEN_FILE],
       new Map([
         [file, snippet],
-        [FROZEN_FILE, '']
+        [
+          FROZEN_FILE,
+          "export const LEGACY_IDENTITY_SESSION_COLUMN = 'orca_session_id'\nexport const LEGACY_COPIED_TAB_REFERENCE_LABEL = 'orcaTabId'\n"
+        ]
       ])
     )
     const matches = analyzeFile(file, snippet, { ...ctx, fileWords: new Set() })
@@ -161,15 +166,15 @@ describe('orca-to-loft matcher', () => {
       const m = matches.find((x) => x.start <= idx && x.end > idx)
       return m && [m.stage, m.category]
     }
-    // Runtime strings must NOT be moved to C3 (held as bare-orca or left for C4)
-    expect(byLine("type Col = 'orca_session_id'")).toEqual([null, 'bare-orca'])
-    expect(byLine("sqlFor('orca_session_id')")).toEqual([null, 'bare-orca'])
-    expect(byLine("'ORCA_MCP_STDIO_TARGET_'")).toEqual(['c4', 'string'])
-    expect(byLine("'ORCA_AGENT_HOOK_'")).toEqual(['c4', 'string'])
+    // Runtime strings must NOT be moved to C3 (held out of both C3 and C4 as persisted/env/i18n/coupled)
+    expect(byLine("type Col = 'orca_session_id'")).toEqual([null, 'persisted'])
+    expect(byLine("sqlFor('orca_session_id')")).toEqual([null, 'persisted'])
+    expect(byLine("'ORCA_MCP_STDIO_TARGET_'")).toEqual([null, 'env'])
+    expect(byLine("'ORCA_AGENT_HOOK_'")).toEqual([null, 'env'])
     expect(byLine("'orcad_migration_catalog_state_unsupported'")).toEqual(['c4', 'string'])
-    expect(byLine("t('updateOrca')")).toEqual(['c4', 'string'])
-    expect(byLine("copiedField(v, 'orcaTabId')")).toEqual(['c4', 'string'])
-    expect(byLine("const op = 'orcaComment'")).toEqual(['c4', 'string'])
+    expect(byLine("t('updateOrca')")).toEqual([null, 'i18n-key'])
+    expect(byLine("copiedField(v, 'orcaTabId')")).toEqual([null, 'persisted'])
+    expect(byLine("const op = 'orcaComment'")).toEqual([null, 'string-coupled-key'])
     // String-coupled code keys stay held out of C3 alongside their runtime strings
     expect(byLine('_orcaLifecycleRejection:')).toEqual([null, 'string-coupled-key'])
     expect(byLine('orcaComment: () =>')).toEqual([null, 'string-coupled-key'])
@@ -430,7 +435,11 @@ describe('orca-to-loft matcher', () => {
     const values = frozenValuesFrom(text)
     expect(values).toContain('orca.web.ui.v1')
     expect(values).toContain('orca_session_id:')
+    expect(values).toContain('orcaTabId')
     expect(values).toContain('persist:orca-browser-v1-')
+    // orcaTabId is clipboard text, never an RPC object key in LEGACY_WIRE_PROPERTY_KEYS.
+    expect(Object.values(LEGACY_WIRE_PROPERTY_KEYS)).not.toContain('orcaTabId')
+    expect(CURRENT_BY_LEGACY_WIRE_KEY.has('orcaTabId')).toBe(false)
   })
 })
 
