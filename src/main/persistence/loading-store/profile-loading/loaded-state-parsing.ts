@@ -38,6 +38,7 @@ import { normalizeLoadedProfileState } from './normalize-loaded-profile-state'
 
 import type { StoreRuntimeState } from '../store-runtime-state'
 import type { LoadedCohortMigrationOperations } from './loaded-cohort-migrations'
+import { withMovedWorkspacePaths } from './loaded-workspace-moves'
 import { applyLoftSettingsNames } from './loft-settings-names-migration'
 
 type LoadedProfileState = PersistedState & {
@@ -121,6 +122,7 @@ export class LoadedStateParsingOperations {
         applyLoftSettingsNames(parsed, () => {
           this.runtime.loadNeedsSave = true
         })
+        parsed = withMovedWorkspacePaths(parsed, this.runtime)
         rawSavedProfile = parsed
         parsed = this.cohorts.migrateCohortSeeds(parsed, true)
         // Freeze audience before defaults or migrations alter the saved Chat UI state.

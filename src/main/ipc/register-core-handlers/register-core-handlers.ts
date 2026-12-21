@@ -2,6 +2,7 @@ import { registerDesktopReceipts } from '../settings/desktop-cli-receipts'
 import { registerAgentCliAutoUpdate } from '../settings/agent-cli-auto-update'
 import { app, ipcMain } from 'electron'
 import { registerAppHandlers } from '../app'
+import { registerWorkspaceMoveHandlers } from '../workspace-move'
 import { registerBunAotRuntimeHandlers } from '../bun-aot-runtime'
 import { registerWslDistroUnregisteredHandler } from '../wsl/wsl-distro-unregistered-handler'
 import { canCreateWslHostService } from '../wsl/wsl-host-service-availability'
@@ -95,6 +96,7 @@ export async function registerCoreHandlers(
     throw new Error('Renderer shutdown checkpoint must be composed before core handlers')
   }
   return (registration ??= (async () => {
+    registerWorkspaceMoveHandlers()
     registerAppHandlers(store, {
       rendererCheckpoint,
       onBeforeRelaunch: lifecycleOptions.onBeforeRelaunch,

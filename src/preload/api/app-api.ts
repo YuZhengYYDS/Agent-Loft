@@ -17,6 +17,11 @@ import type { KeyboardLayoutSnapshot } from '../../shared/keybindings/keyboard-l
 import type { KeyboardLayoutChangeEvent } from '../../shared/keybindings/keyboard-layout-events'
 import type { BunAotRuntimeStatus } from '../../shared/runtime/bun-aot-runtime-contract'
 
+export type WorkspaceMoveNotices = {
+  waiting: { path: string; reason: string }[]
+  skipped: { path: string; reason: string }[]
+}
+
 export type AppApi = {
   getSystemLanguageDetection?: (
     browserPreferences?: readonly string[]
@@ -34,6 +39,8 @@ export type AppApi = {
   getFeatureWallAssetBaseUrl: () => Promise<string>
   /** Read per call: the OS may rename this machine while Agent Loft runs. Empty in the web client. */
   getLocalHostname: () => Promise<string>
+  /** Workspace folders the 1.8.0 move left in the old folder, or is waiting to move. */
+  getWorkspaceMoveNotices: () => Promise<WorkspaceMoveNotices>
   /** Drops macOS vibrancy while an opaque theme image covers it; no-op otherwise. */
   setWindowMaterialSuppressed: (suppressed: boolean) => Promise<void>
   /** Uses app.exit(0), bypassing normal quit handling. */

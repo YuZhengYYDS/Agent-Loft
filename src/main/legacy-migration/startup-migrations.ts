@@ -10,6 +10,7 @@ import { BROWSER_PARTITION_STEP } from './browser-partition-steps'
 import { EPHEMERAL_VM_VALUES_STEP } from './ephemeral-vm-values-step'
 import { PLUGIN_TREE_HASH_STEP } from './plugin-tree-hash-steps'
 import { PROPERTY_KEYS_STEP } from './property-keys-step'
+import { WORKSPACE_MOVE_STEP, type WorkspaceMoveHooks } from './workspace-move-step'
 import { isLegacyServerDataRoot } from './server-data-root-names'
 
 /** Files first: the database and partition steps find everything under its 1.8.0 name. */
@@ -20,7 +21,8 @@ const ALL_PROFILE_STEPS = [
   JOURNAL_NAMES_STEP,
   BROWSER_PARTITION_STEP,
   EPHEMERAL_VM_VALUES_STEP,
-  PROPERTY_KEYS_STEP
+  PROPERTY_KEYS_STEP,
+  WORKSPACE_MOVE_STEP
 ]
 
 export type StartupMigrationCaller = 'desktop' | 'loftd' | 'cli'
@@ -31,6 +33,7 @@ export type StartupMigrationOptions = {
   /** Only the desktop app and hosts on the user's machine move `~/.orca` entries. */
   homeDir?: string | null
   holders?: LegacyHolderHooks
+  workspaceMoveHooks?: WorkspaceMoveHooks
 }
 
 export type StartupMigrationResult = {
@@ -71,7 +74,11 @@ export function runStartupMigrations(options: StartupMigrationOptions): StartupM
     root: options.userDataPath,
     appVersion: PRODUCT_VERSION,
     steps: ALL_PROFILE_STEPS,
-    context: { holders: options.holders },
+    context: {
+      holders: options.holders,
+      workspaceHomeDir: options.caller === 'desktop' ? homeDir : null,
+      workspaceMoveHooks: options.workspaceMoveHooks
+    },
     caller: options.caller
   })
   return { home, profile, blocking: blockingOf(home) ?? blockingOf(profile) }

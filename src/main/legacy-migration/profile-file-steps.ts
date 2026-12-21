@@ -58,9 +58,15 @@ import {
   PROFILE_FILE_NAMES,
   type ProfileFileName
 } from '../../shared/loft-persisted-names'
+import type { WorkspaceMoveHooks } from './workspace-move-step'
 import { rekeyPluginMarketplaceSources } from '../plugins/catalog/plugin-marketplace-source-rekey'
 
-export type ProfileMigrationContext = MigrationStepContext & { holders?: LegacyHolderHooks }
+export type ProfileMigrationContext = MigrationStepContext & {
+  holders?: LegacyHolderHooks
+  /** Set for the desktop app only: it owns the user's workspace folders (`workspace-move-step.ts`). */
+  workspaceHomeDir?: string | null
+  workspaceMoveHooks?: WorkspaceMoveHooks
+}
 
 /** 1.7.1 copied these to their new names and kept the old copy for a rollback. */
 export const COPIED_BY_1_7_1: readonly (readonly [string, ProfileFileName])[] = [
