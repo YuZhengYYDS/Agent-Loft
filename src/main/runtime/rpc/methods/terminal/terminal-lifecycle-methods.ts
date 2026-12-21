@@ -1,3 +1,5 @@
+/* eslint-disable max-lines -- Why: the 1.7.x client command rewrite added an import; split separately. */
+import { rewriteClientCommand } from '../legacy/legacy-client-command'
 import { splitFocuses } from '../../../../bots/team-share/teammate-rules'
 import {
   windowTabCreateReply,
@@ -68,7 +70,7 @@ export const TERMINAL_LIFECYCLE_METHODS = [
           params.worktree.slice('id:'.length),
           { tabId: params.tabId, leafId: params.leafId },
           {
-            command: params.command,
+            command: rewriteClientCommand(params.command),
             ...(params.cwd ? { cwd: params.cwd } : {}),
             ...(params.shell ? { shellOverride: params.shell } : {}),
             startupCommandDelivery: params.startupCommandDelivery,
@@ -99,7 +101,7 @@ export const TERMINAL_LIFECYCLE_METHODS = [
           runtime.createTerminal(canonicalWorktreeSelector, {
             // A CLI command (typed or an agent's) or a window's create is the user's act.
             wslUserAct: true,
-            command: params.command,
+            command: rewriteClientCommand(params.command),
             terminalImageViewerSupported: terminalImageViewerSupported(context),
             ...(params.shell ? { shellOverride: params.shell } : {}),
             startupCommandDelivery: params.startupCommandDelivery,

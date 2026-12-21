@@ -6,7 +6,23 @@ import { resolvePathEnvKey } from '../../pty/environment/windows-path-segment-me
 import { ensureLinuxTerminalLoftCliShimDir } from './linux-terminal-orca-cli-shim'
 import { getBundledLauncherPath } from '../packaged-assets/bundled-cli-launcher-path'
 import { LOFT_CLI_COMMAND_NAME } from '../../../shared/cli/orca-cli-command-name'
+import {
+  LEGACY_DOT_DIR,
+  LEGACY_MACHINE_DIR_PREFIX
+} from '../../../shared/legacy/orca-persisted-names'
 import { DEV_COMMAND_NAME } from '../installation/cli-install-constants'
+
+// remove in 1.9.0: a server started inside a 1.7.x pane inherits that pane's folder of orca forwarders.
+const RETIRED_CLI_BIN_RE = new RegExp(
+  `/(?:${LEGACY_DOT_DIR}|${LEGACY_MACHINE_DIR_PREFIX}[a-f0-9]{8})/cli/bin$`.replaceAll('.', '\\.')
+)
+
+function isRetiredCliBinDir(entry: string, userDataPath: string): boolean {
+  const slashed = (value: string) => value.replaceAll('\\', '/').replace(/\/+$/, '')
+  return (
+    slashed(entry) === `${slashed(userDataPath)}/cli/bin` || RETIRED_CLI_BIN_RE.test(slashed(entry))
+  )
+}
 
 export type LoftCliChildPathOptions = {
   isPackaged: boolean
@@ -30,7 +46,10 @@ export function prependLoftCliDirToChildPath(
     const binDir = dirname(hostLauncher)
     const inheritedEntries = readInheritedPath(env, platform)
       .split(pathDelimiter)
-      .filter((entry) => entry.length > 0 && entry !== binDir)
+      .filter(
+        (entry) =>
+          entry.length > 0 && entry !== binDir && !isRetiredCliBinDir(entry, opts.userDataPath)
+      )
     env[resolvePathEnvKey(env, platform)] = [binDir, ...inheritedEntries].join(pathDelimiter)
     if (platform !== 'win32') {
       env.AGENT_LOFT_CLI_BIN_DIR = binDir

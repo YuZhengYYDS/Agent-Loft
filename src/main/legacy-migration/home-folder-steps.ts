@@ -9,7 +9,7 @@ import { findLiveLegacyHolder, type LegacyHolderHooks } from './legacy-holders'
 import { moveLegacyPath } from './legacy-moves'
 import { moveCodexHomeBookkeeping } from './codex-home-steps'
 import { moveAgentHooksFolder } from './agent-hooks-folder-step'
-import { removeLegacyCommandLinks } from './cli-command-links-step'
+import { CLI_COMMAND_LINKS_STEP_ID, removeLegacyCommandLinks } from './cli-command-links-step'
 import type { MigrationStep, MigrationStepContext, MigrationStepResult } from './migration-runner'
 
 export type HomeMigrationContext = MigrationStepContext & {
@@ -101,7 +101,7 @@ const STEPS: readonly MigrationStep<HomeMigrationContext>[] = [
     run: (context) => moveCodexHomeBookkeeping([join(context.homeDir, '.codex')])
   },
   { id: '1.8.0/agent-hooks-folder', run: (context) => moveAgentHooksFolder(context) },
-  { id: '1.8.0/cli-command-links', run: (context) => removeLegacyCommandLinks(context) }
+  { id: CLI_COMMAND_LINKS_STEP_ID, run: (context) => removeLegacyCommandLinks(context) }
 ]
 
 export const HOME_STEPS: readonly MigrationStep<HomeMigrationContext>[] = STEPS.map((step) => ({

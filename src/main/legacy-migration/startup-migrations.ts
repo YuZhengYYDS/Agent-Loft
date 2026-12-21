@@ -1,5 +1,6 @@
 import { homedir } from 'node:os'
 import { PRODUCT_VERSION } from '../../shared/loft-build'
+import { CLI_COMMAND_LINKS_STEP_ID } from './cli-command-links-step'
 import { HOME_STEPS, homeMigrationRoot, type HomeMigrationContext } from './home-folder-steps'
 import { findLiveLegacyHolder, type LegacyHolderHooks } from './legacy-holders'
 import { runLegacyMigrations, type MigrationRunOutcome } from './migration-runner'
@@ -55,7 +56,11 @@ export function runStartupMigrations(options: StartupMigrationOptions): StartupM
     ? runLegacyMigrations<HomeMigrationContext>({
         root: homeMigrationRoot(homeDir),
         appVersion: PRODUCT_VERSION,
-        steps: HOME_STEPS,
+        // A deferred link step would retake the lock on every CLI call; the app and servers retry it.
+        steps:
+          options.caller === 'cli'
+            ? HOME_STEPS.filter((step) => step.id !== CLI_COMMAND_LINKS_STEP_ID)
+            : HOME_STEPS,
         context: { homeDir, profileRoot: options.userDataPath, holders: options.holders },
         caller: options.caller
       })

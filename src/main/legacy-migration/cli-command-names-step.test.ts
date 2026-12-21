@@ -96,6 +96,8 @@ describe('shell command fields', () => {
       'grep -r orca src',
       'cat orca.txt',
       '/usr/bin/orca status',
+      '/opt/orca/orca job.inp',
+      '/opt/orca/resources/bin/orca job.inp',
       '/Applications/Orca.app/Contents/Resources/bin/orca status',
       'FOO=orca true',
       'orcaline run'

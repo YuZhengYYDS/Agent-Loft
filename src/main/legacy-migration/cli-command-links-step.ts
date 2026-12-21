@@ -1,4 +1,14 @@
-import { existsSync, lstatSync, readFileSync, readlinkSync, rmSync, symlinkSync } from 'node:fs'
+import {
+  accessSync,
+  constants,
+  existsSync,
+  lstatSync,
+  readFileSync,
+  readlinkSync,
+  rmSync,
+  statSync,
+  symlinkSync
+} from 'node:fs'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { ensureAppImageStableLauncher } from '../cli/appimage/appimage-stable-launcher'
 import { LOFT_CLI_COMMAND_NAME } from '../../shared/cli/orca-cli-command-name'
@@ -10,15 +20,20 @@ import {
 import type { HomeMigrationContext } from './home-folder-steps'
 import type { MigrationStepResult } from './migration-runner'
 
+export const CLI_COMMAND_LINKS_STEP_ID = '1.8.0/cli-command-links'
+
 const LEGACY_COMMAND_NAMES: readonly string[] = [LEGACY_CLI_COMMAND, LEGACY_IDE_CLI_COMMAND]
 // Agent Loft's own homes: its app bundle and install folders, never an upstream Orca install.
 const AGENT_LOFT_PATH_SEGMENT =
-  /(^|[\\/])(Agent Loft[^\\/]*\.app|Agent Loft[^\\/]*|\.agent-loft|agent-loft)([\\/]|$)|[\\/]orca[\\/]appimage([\\/]|$)|(^|[\\/])opt[\\/]Orca([\\/]|$)/i
+  /(^|[\\/])(Agent Loft[^\\/]*\.app|Agent Loft[^\\/]*|\.agent-loft|agent-loft)([\\/]|$)|[\\/]orca[\\/]appimage([\\/]|$)/i
+// The deb/rpm install root, case-sensitive: /opt/orca is the chemistry program's.
+const OPT_INSTALL_SEGMENT = /(^|[\\/])opt[\\/](Orca|orca-ide)[\\/]resources([\\/]|$)/
 
 /** Whether a link named `name` pointing at `target` is a launcher alias Agent Loft 1.7.x registered. */
 export function isAgentLoftLegacyLauncherTarget(target: string, name: string): boolean {
   const base = target.split(/[\\/]/).pop()
-  return base === name && AGENT_LOFT_PATH_SEGMENT.test(dirname(target))
+  const dir = dirname(target)
+  return base === name && (AGENT_LOFT_PATH_SEGMENT.test(dir) || OPT_INSTALL_SEGMENT.test(dir))
 }
 
 /** The target of an old link Agent Loft 1.7.x registered, or null for anything else. */
@@ -48,6 +63,15 @@ function findOrCreateLauncher(oldTarget: string): string | null {
   return null
 }
 
+function isWorkingExecutable(path: string): boolean {
+  try {
+    accessSync(path, constants.X_OK)
+    return statSync(path).isFile()
+  } catch {
+    return false
+  }
+}
+
 type LinkOutcome = 'migrated' | 'kept' | 'pending'
 
 /** Creates the new link first, so a failure never leaves the person without a working command. */
@@ -66,9 +90,19 @@ function migrateLink(
   }
   const replacement = join(dir, LOFT_CLI_COMMAND_NAME)
   try {
-    if (launcher && !lstatSync(replacement, { throwIfNoEntry: false })) {
-      symlinkSync(launcher, replacement)
-      log(`linked ${replacement} to ${launcher}`)
+    if (launcher && !isWorkingExecutable(replacement)) {
+      // A dangling agent-loft link would leave nothing working once the old one is gone.
+      if (lstatSync(replacement, { throwIfNoEntry: false })?.isSymbolicLink()) {
+        rmSync(replacement, { force: true })
+      }
+      if (!lstatSync(replacement, { throwIfNoEntry: false })) {
+        symlinkSync(launcher, replacement)
+        log(`linked ${replacement} to ${launcher}`)
+      }
+    }
+    if (launcher && !isWorkingExecutable(replacement)) {
+      log(`kept the old ${name} link ${linkPath}: ${replacement} does not run`)
+      return 'kept'
     }
     rmSync(linkPath, { force: true })
     log(`removed the old ${name} link ${linkPath}`)

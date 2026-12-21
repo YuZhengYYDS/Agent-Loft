@@ -28,7 +28,9 @@ const OLD_NAMES = [LEGACY_IDE_CLI_COMMAND, LEGACY_CLI_COMMAND].join('|')
 const SUBCOMMANDS = CLI_COMMAND_NAMES.join('|')
 // A path that names one of Agent Loft's own old launchers, never an upstream Orca install.
 const OWN_PATH_SEGMENT =
-  /(^|[\\/])(Agent Loft[^\\/]*|\.agent-loft|agent-loft|\.orca)([\\/]|$)|[\\/]orca[\\/](cli|appimage)|[\\/]opt[\\/]Orca[\\/]|(^|[\\/])\.local[\\/]bin[\\/]$|^[\\/]usr[\\/]local[\\/]bin[\\/]$/i
+  /(^|[\\/])(Agent Loft[^\\/]*|\.agent-loft|agent-loft|\.orca)([\\/]|$)|[\\/]orca[\\/](cli|appimage)|(^|[\\/])\.local[\\/]bin[\\/]$|^[\\/]usr[\\/]local[\\/]bin[\\/]$/i
+// The deb/rpm install root, case-sensitive: /opt/orca is the chemistry program's.
+const OPT_INSTALL_PATH = /^[\\/]opt[\\/](Orca|orca-ide)[\\/]resources[\\/]bin[\\/]$/
 // Words that take a command as their argument or lead into one.
 const WRAPPERS = String.raw`(?:sudo(?:[ \t]+-\S+)*|nohup|exec|env|command|time|nice(?:[ \t]+-n[ \t]*\d+)?|xargs(?:[ \t]+-[A-Za-z]\S*(?:[ \t]+(?:\d+|\{\}))?)*|timeout(?:[ \t]+-\S+)*[ \t]+\d+\S*|then|do|else|!)`
 const ENV_ASSIGNMENT = String.raw`[A-Za-z_][A-Za-z0-9_]*=(?:"[^"]*"|'[^']*'|\S*)`
@@ -46,7 +48,7 @@ function renameCommandWord(
   path: string,
   close: string
 ): string {
-  if (path && !OWN_PATH_SEGMENT.test(path)) {
+  if (path && !OWN_PATH_SEGMENT.test(path) && !OPT_INSTALL_PATH.test(path)) {
     return match
   }
   return `${lead}${middle}${open}${LOFT_CLI_COMMAND_NAME}${close}`
