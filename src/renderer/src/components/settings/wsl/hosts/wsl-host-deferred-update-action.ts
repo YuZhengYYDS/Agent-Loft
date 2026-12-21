@@ -30,7 +30,7 @@ export type WslHostDeferredUpdateAction =
 export function wslHostDeferredUpdateAction(
   deferred: WslHostDeferredUpdate | null | undefined
 ): WslHostDeferredUpdateAction {
-  // A newer Orca's host refuses Update; Force stays in the menu.
+  // A newer Agent Loft's host refuses Update; Force stays in the menu.
   if (!deferred || deferred.code === LOFTD_HOST_NEWER_DEFERRAL_CODE) {
     return null
   }
@@ -57,7 +57,7 @@ export type WslHostDeferredUpdateRequest = {
   pastLiveTerminals?: WslHostPastLiveTerminals
 }
 
-/** Always an Update, so its admission keeps refusing a newer Orca's host; never Force. */
+/** Always an Update, so its admission keeps refusing a newer Agent Loft's host; never Force. */
 export function wslHostDeferredUpdateRequest(
   deferred: WslHostDeferredUpdate | null | undefined
 ): WslHostDeferredUpdateRequest | null {

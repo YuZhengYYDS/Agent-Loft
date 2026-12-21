@@ -55,7 +55,7 @@ export class CdpDebuggerChannel {
         Record<string, unknown>,
         string | undefined
       ]
-      // Hide Orca-owned frame sessions that the client did not request.
+      // Hide Loft-owned frame sessions that the client did not request.
       if (isLoftFrameSessionTraffic(this.webContents, method, params, sessionId || undefined)) {
         return
       }

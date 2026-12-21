@@ -29,7 +29,7 @@ type AccountChoice = { id: string; names: readonly (string | null | undefined)[]
  */
 type ProviderAccounts = {
   label: string
-  /** Whether `system` (the provider's own sign-in, outside Orca's vault) can be selected. */
+  /** Whether `system` (the provider's own sign-in, outside Agent Loft's vault) can be selected. */
   hasSystemDefault: boolean
   choices: () => Promise<AccountChoice[]>
   list: () => Promise<void>

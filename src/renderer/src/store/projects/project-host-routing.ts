@@ -62,7 +62,7 @@ export function assertNotSshProjectHost(
   )
 }
 
-/** This computer's SSH host has no Orca server yet; Connect sets one up. */
+/** This computer's SSH host has no Agent Loft server yet; Connect sets one up. */
 export class SshProjectHostWithoutServerError extends Error {
   constructor(
     readonly targetId: string,

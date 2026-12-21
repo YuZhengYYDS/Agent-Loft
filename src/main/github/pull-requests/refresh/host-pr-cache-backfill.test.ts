@@ -60,7 +60,7 @@ function setup(
   const hostCache = createHostPRCache({
     store,
     listWorktrees: async () => ({ worktrees, repos: [repo] }),
-    // The served read records its own reply, as getRepoPRForBranch does on orcad.
+    // The served read records its own reply, as getRepoPRForBranch does on loftd.
     readPR: vi.fn(async (target: Repo, branch: string) => {
       hostCache.record(target, branch, { kind: 'found', pr: pr('merged'), fetchedAt: time })
     }),

@@ -289,7 +289,7 @@ export async function installLoftdBundle(
   }
 }
 
-/** A fenced install command found another Orca window now owns the install lock. */
+/** A fenced install command found another Agent Loft window now owns the install lock. */
 export class LoftdInstallTakenOverError extends Error {
   constructor(cause: unknown) {
     super(

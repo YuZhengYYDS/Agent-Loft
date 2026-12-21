@@ -102,7 +102,7 @@ export class SshConnectionStore {
     return next
   }
 
-  /** Exclusive managed-orcad ownership of a target; see ssh-target-orcad-claims. */
+  /** Exclusive managed-loftd ownership of a target; see ssh-target-loftd-claims. */
   getLoftdRuntimeClaims(): SshTargetLoftdClaims {
     return new SshTargetLoftdClaims(this.store)
   }
@@ -333,7 +333,7 @@ export class SshConnectionStore {
           changed.push(updated)
         }
       } else if (routeDuplicates.has(alias)) {
-        // Another name for a machine already in Orca; inserting it would show its sessions twice.
+        // Another name for a machine already in Agent Loft; inserting it would show its sessions twice.
         continue
       } else {
         const inserted: SshTarget = {

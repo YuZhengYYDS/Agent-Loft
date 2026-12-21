@@ -21,7 +21,7 @@ export function journalLegacySourcePending(
   )
 }
 
-/** Chats an older Orca saved that a later launch may still absorb into this store. */
+/** Chats an older Agent Loft saved that a later launch may still absorb into this store. */
 export async function readOlderLoftChatsPending(
   database: Pick<JournalSqlDatabase, 'readers' | 'stateDirectory'>
 ): Promise<boolean> {

@@ -37,7 +37,7 @@ export function requireTopic(
       `Missing skill topic. Available topics: ${availableTopics}`
     )
   }
-  // Aliases stay lookup keys so stale orca-* stubs get a rename hint instead of "unknown topic".
+  // Aliases stay lookup keys so stale loft-* stubs get a rename hint instead of "unknown topic".
   const guideByTopic = new Map<string, BundledSkillGuide>(
     guides.flatMap((guide) => [guide.name, ...guide.aliases].map((name) => [name, guide]))
   )

@@ -270,7 +270,7 @@ const MAIL: AgentMessageSource = {
   orchestration: { message: 'mail-notice', mailbox: 'term_b', dispatchId: null, messages: [] }
 }
 
-/** The room's turn as deliverTurn sends it, then a turn Orca's continue after a usage limit opened
+/** The room's turn as deliverTurn sends it, then a turn Agent Loft's continue after a usage limit opened
  *  (sent by the host, naming no sender), or with `person`, a send the room never made. */
 async function roomTurnThenContinue({ person = false } = {}) {
   const current = await createQueuedMessageTestRig({ sessionId: COORD })
@@ -366,7 +366,7 @@ async function mailTurnAfter(person: boolean) {
 
 it("scopes a peer send in a mail turn reading back to Agent Loft's continue to its room request", async () => {
   const { groups, owner, mailId, scope } = await mailTurnAfter(false)
-  // A worker report is no request, so the mail turn's acting turn reads back to Orca's continue.
+  // A worker report is no request, so the mail turn's acting turn reads back to Agent Loft's continue.
   await expect(scope()).resolves.toMatchObject({
     rootRequestId: owner.id,
     rootSequence: owner.sequence,

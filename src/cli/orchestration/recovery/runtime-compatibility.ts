@@ -78,7 +78,7 @@ export function isDevCliInvocation(): boolean {
 }
 
 // Linux desktop installs the app CLI as `orca-ide` (GNOME's screen reader owns `orca`), while
-// Orca terminals advertise their shim via AGENT_LOFT_CLI_COMMAND, dev launchers are `orca-dev`, and
+// Agent Loft terminals advertise their shim via AGENT_LOFT_CLI_COMMAND, dev launchers are `orca-dev`, and
 // SSH/headless Node CLIs stay `orca`.
 export function resolveInvokedCliCommand(): string {
   if (process.platform === 'darwin') {
@@ -97,7 +97,7 @@ export function resolveInvokedCliCommand(): string {
   return process.env.ELECTRON_RUN_AS_NODE === '1' ? LEGACY_IDE_CLI_COMMAND : LEGACY_CLI_COMMAND
 }
 
-// Command lines only: leaves `name:orca`, paths, `agent-loft://`, `orca-ide` and quoted `orca` names intact.
+// Command lines only: leaves `name:loft`, paths, `agent-loft://`, `orca-ide` and quoted `orca` names intact.
 const CLI_COMMAND_WORD = /(^|[\s`(])(?:orca|agent-loft)(?=\s|$)/gm
 // Recovery prose may embed arbitrary user selector values (e.g. `name:my orca project`); rewrite executable positions only.
 const NEXT_STEP_CLI_COMMAND_WORD = /(^|[`$']\s*|\b(?:Run|run)\s+)(?:orca|agent-loft)(?=\s|$)/gm

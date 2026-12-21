@@ -277,7 +277,7 @@ export const JA_PHRASE_FIXES = [
     whenEnIncludes: 'More PR actions'
   },
   { pattern: /アクション/g, replacement: '操作', whenEnIncludes: 'action' },
-  // Orca's host covers SSH hosts and this computer; skipped where the English also says server.
+  // Agent Loft's host covers SSH hosts and this computer; skipped where the English also says server.
   {
     pattern: /(ランタイム)?サーバー/g,
     replacement: 'ホスト',

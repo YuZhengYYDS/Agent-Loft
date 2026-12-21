@@ -153,7 +153,7 @@ async function installManagedHooksIntoWslRuntimeExclusively(
       }
     }
     if (grant.lane === 'fallback') {
-      // Upsert only Orca's entries to preserve user approvals not rebuilt here.
+      // Upsert only Agent Loft's entries to preserve user approvals not rebuilt here.
       upsertHookTrustEntries(plan.tomlPath, trustEntries)
     }
   } catch (error) {

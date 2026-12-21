@@ -65,7 +65,7 @@ function closeQuietly(channel: RemoteCommandChannel): void {
   } catch {}
 }
 
-/** Any sentinel proves the bridge executable, even if orcad refuses connection. Only reported command-not-found proves permanent unsupported status; other failures stay unverifiable. */
+/** Any sentinel proves the bridge executable, even if loftd refuses connection. Only reported command-not-found proves permanent unsupported status; other failures stay unverifiable. */
 export async function checkLoftdStdioBridge(
   conn: LoftdHostTransport,
   bridge: LoftdStdioBridge,

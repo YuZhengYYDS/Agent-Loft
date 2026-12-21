@@ -1,4 +1,4 @@
-/** Stop terminals by handle, then managed-decommission orcad/daemon. Claim stopped only with zero-session census, exact serving-orcad identity and retired daemon evidence. */
+/** Stop terminals by handle, then managed-decommission loftd/daemon. Claim stopped only with zero-session census, exact serving-loftd identity and retired daemon evidence. */
 import { loftdManagedRemotePort } from '../../managed-server/lifecycle/loftd-managed-remote-port'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
@@ -19,16 +19,16 @@ import { readWslHostPeerDesktops, type WslHostPeerDesktops } from './wsl-host-pe
 const CENSUS_ATTEMPTS = 20
 const CENSUS_INTERVAL_MS = 250
 
-/** A terminal Orca asked to close but that may still run, named so the user can find it. */
+/** A terminal Agent Loft asked to close but that may still run, named so the user can find it. */
 export type WslHostTerminalLeftover = { handle: string; worktreeId: string; reason: string }
 
 export type WslHostServerStopSteps = {
   /** Which other desktops share this server; throws when it can't say. */
   peerDesktops: () => Promise<WslHostPeerDesktops>
-  /** Closes every terminal orcad runs; returns the ones that refused instead of stopping. */
+  /** Closes every terminal loftd runs; returns the ones that refused instead of stopping. */
   endTerminals: () => Promise<WslHostTerminalLeftover[]>
   census: () => Promise<LoftdTerminalCensus>
-  /** The runtime id of the orcad the bridge is serving; read before the bridge closes. */
+  /** The runtime id of the loftd the bridge is serving; read before the bridge closes. */
   servingRuntimeId: () => Promise<string | null>
   /** After the bridge closed: liveness must not see this exit as a crash to recover. */
   closeBridge: () => Promise<void>
@@ -52,7 +52,7 @@ export async function stopWslHostServer(steps: WslHostServerStopSteps): Promise<
   const problems: string[] = []
   // Anything proven still running makes the stop `live`; only doubt leaves it `unverifiable`.
   let provenLive = false
-  // Another Orca using this server keeps it: only this desktop lets go (R39).
+  // Another Agent Loft using this server keeps it: only this desktop lets go (R39).
   let peers: WslHostPeerDesktops
   try {
     peers = await steps.peerDesktops()
@@ -139,7 +139,7 @@ const TerminalHandlesSchema = lazyZodSchema(
 
 const RuntimeIdSchema = lazyZodSchema(() => z.object({ runtimeId: z.string().min(1) }))
 
-/** Closing terminals, counting what is left and naming the serving orcad, all through its RPC. */
+/** Closing terminals, counting what is left and naming the serving loftd, all through its RPC. */
 export function wslHostRuntimeStopSteps(
   access: WslHostRuntimeAccess,
   environmentId: string
@@ -168,7 +168,7 @@ export function wslHostRuntimeStopSteps(
   }
 }
 
-/** After bridge close, decommission via wsl.exe only if recorded active orcad matches the previously serving runtime; re-add may have adopted another instance. */
+/** After bridge close, decommission via wsl.exe only if recorded active loftd matches the previously serving runtime; re-add may have adopted another instance. */
 export function decommissionWslHostLoftd(
   target: WslLoftdHostTarget,
   transport: LoftdHostTransport

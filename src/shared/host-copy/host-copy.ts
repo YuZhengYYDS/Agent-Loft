@@ -37,7 +37,7 @@ export function hostCopyEnglish(code: HostCopyCode, params: Record<string, strin
   )
 }
 
-/** Orca's own git refusals; git's output never carries a code. */
+/** Agent Loft's own git refusals; git's output never carries a code. */
 export type GitHostCopyCode = Extract<
   HostCopyCode,
   'gitAmInProgress' | 'noMergeInProgress' | 'rebaseStateChanged'
@@ -46,7 +46,7 @@ export type GitHostCopyCode = Extract<
 /** A commit or merge result: `error` stays English for older readers and logs. */
 export type GitCommitOutcome = { success: boolean; error?: string; errorCode?: string }
 
-/** Orca's fixed status-row sentences, matched only on the rows that carry them. */
+/** Agent Loft's fixed status-row sentences, matched only on the rows that carry them. */
 export type HostCopyStatusRowCode = Extract<
   HostCopyCode,
   'claudeUnrenderableContent' | 'piDialogTooLarge'

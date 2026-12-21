@@ -18,7 +18,7 @@ export type TabReference = {
   filePath?: string | null
   /** Terminal entity id (`parentTabId` in `session.tabs.listAll`) when it differs from `unifiedTabId`. */
   terminalTabId?: string | null
-  /** Orca session id for native chat tabs, needed when reopened tab ids do not embed it. */
+  /** Agent Loft session id for native chat tabs, needed when reopened tab ids do not embed it. */
   loftSessionId?: string | null
 }
 

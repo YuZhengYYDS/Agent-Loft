@@ -18,7 +18,7 @@ export type FolderWorkspaceRepoChoice = {
   path: string
 }
 
-/** The folder workspace whose terminal runs this command, from the env Orca sets on its terminals. */
+/** The folder workspace whose terminal runs this command, from the env Agent Loft sets on its terminals. */
 export function getCallerFolderWorkspaceKey(): WorkspaceKey | undefined {
   return [process.env.AGENT_LOFT_WORKSPACE_ID, process.env.AGENT_LOFT_WORKTREE_ID]
     .map((id) => id?.trim())

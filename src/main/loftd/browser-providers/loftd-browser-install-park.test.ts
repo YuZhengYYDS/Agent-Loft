@@ -48,7 +48,7 @@ describe('Windows orcad browser install lock', () => {
     const env = { LOCALAPPDATA: root }
 
     expect(windowsLocalAppDataRoot('C:\\Users\\alice', {})).toBe('C:\\Users\\alice\\AppData\\Local')
-    // %LOCALAPPDATA%\Orca belongs to an upstream Orca install beside Agent Loft.
+    // %LOCALAPPDATA%\Loft belongs to an upstream Orca install beside Agent Loft.
     expect(lockPath).toBe(join(root, 'Agent Loft', 'install.lock'))
     expect(openWindowsBrowserInstallPark({ platform: 'linux', env })).toBeNull()
     expect(openWindowsBrowserInstallPark({ platform: 'darwin', env })).toBeNull()

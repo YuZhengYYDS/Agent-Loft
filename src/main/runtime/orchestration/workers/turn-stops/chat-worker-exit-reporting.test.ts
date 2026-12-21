@@ -131,7 +131,7 @@ async function startWorker({
       await timer.run()
     }
   }
-  /** Orca quits: its timers go with it. */
+  /** Agent Loft quits: its timers go with it. */
   const quit = () => {
     timers.length = 0
   }
@@ -423,12 +423,12 @@ it('escalates a usage limit once while Agent Loft keeps continuing the worker, a
     { failureKind: 'usageLimitReached', resetsAt, continuesAt: resetsAt, loftContinues: true }
   ])
 
-  // The continued turn meets the same limit while Orca still continues it: no second escalation.
+  // The continued turn meets the same limit while Agent Loft still continues it: no second escalation.
   observeChatWorkerWorking(SESSION, worker.deps)
   await worker.finishAtUsageLimit('continued')
   expect(await worker.readReports()).toHaveLength(1)
 
-  // Orca no longer continues it: the next limit escalates once more, with the reset.
+  // Agent Loft no longer continues it: the next limit escalates once more, with the reset.
   autoContinue.enabled = false
   observeChatWorkerWorking(SESSION, worker.deps)
   await worker.finishAtUsageLimit('stopped')
@@ -438,13 +438,13 @@ it('escalates a usage limit once while Agent Loft keeps continuing the worker, a
   expect(reports[1]).not.toHaveProperty('loftContinues')
 })
 
-// Invariant: a coordinator whose worker Orca promised to continue is woken again within a bounded
+// Invariant: a coordinator whose worker Agent Loft promised to continue is woken again within a bounded
 // time if the hold never lifts, exactly once per limit, across a restart too.
 it('wakes the coordinator once when a usage-limit hold outlasts the continue Agent Loft promised', async () => {
   const worker = await startWorker({ autoContinue: { enabled: true } })
   await worker.finishAtUsageLimit()
   expect(await worker.readReports()).toHaveLength(1)
-  // Orca's continue meets the limit again with a later reset: quiet, and the promise still stands.
+  // Agent Loft's continue meets the limit again with a later reset: quiet, and the promise still stands.
   observeChatWorkerWorking(SESSION, worker.deps)
   const later = NOW + 3 * 60 * 60_000
   await worker.finishAtUsageLimit('continued', { resetsAt: later })
@@ -458,7 +458,7 @@ it('wakes the coordinator once when a usage-limit hold outlasts the continue Age
   await worker.advanceTo(due)
   const reports = await worker.readReports()
   expect(reports).toHaveLength(2)
-  // It names the later continue Orca now has scheduled, read from the turn it is held on now.
+  // It names the later continue Agent Loft now has scheduled, read from the turn it is held on now.
   expect(reports[1]).toMatchObject({
     failureKind: 'usageLimitReached',
     continuesAt: new Date(later).toISOString()
@@ -467,7 +467,7 @@ it('wakes the coordinator once when a usage-limit hold outlasts the continue Age
   expect(reports[1]).not.toHaveProperty('loftContinues')
 
   // That later continue is the next promise, armed as the reminder went out: if it never comes
-  // either, one last reminder, with Orca running throughout.
+  // either, one last reminder, with Agent Loft running throughout.
   await worker.advanceTo(later + USAGE_LIMIT_STALL_MARGIN_MS - 1)
   expect(await worker.readReports()).toHaveLength(2)
   await worker.advanceTo(later + USAGE_LIMIT_STALL_MARGIN_MS)
@@ -697,7 +697,7 @@ it('holds a deadline that passed while Agent Loft was down until its continue sw
   const back = NOW + 60_000 + USAGE_LIMIT_STALL_MARGIN_MS + 60 * 60_000
   await worker.advanceTo(back)
   worker.restart()
-  // Orca still has this continue due: the reminder waits for the sweep, then a bounded while more.
+  // Agent Loft still has this continue due: the reminder waits for the sweep, then a bounded while more.
   for (let at = back; at < back + USAGE_LIMIT_STALL_STARTUP_DEFER_MS; at += 30_000) {
     await worker.advanceTo(at)
   }

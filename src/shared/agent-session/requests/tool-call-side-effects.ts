@@ -171,7 +171,7 @@ function ghReads(args: readonly string[]): boolean {
   return group === 'search' || (sub !== undefined && GH_READS.has(sub))
 }
 
-/** Orca's own commands that only read, by their leading words. */
+/** Agent Loft's own commands that only read, by their leading words. */
 const LOFT_READS: readonly (readonly string[])[] = [
   ['slack', 'find'],
   ['slack', 'read'],

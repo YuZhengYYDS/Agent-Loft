@@ -44,8 +44,8 @@ export function validatePluginManifestV2Rules(manifest: V2RuleSubject, ctx: Refi
   })
 }
 
-/** Why authoring only: Orca before PLUGIN_DERIVED_PUBLISHER_SINCE requires `publisher`, so a
- *  manifest without it must say "requires Orca X" there instead of failing to parse. */
+/** Why authoring only: Agent Loft before PLUGIN_DERIVED_PUBLISHER_SINCE requires `publisher`, so a
+ *  manifest without it must say "requires Agent Loft X" there instead of failing to parse. */
 export function validateOmittedPublisherFloor(
   manifest: { publisher?: string; engines: { 'agent-loft': string } },
   ctx: RefinementCtx
@@ -71,7 +71,7 @@ const engineBelow = (range: string, version: string): boolean =>
   loftEngineRangeSchema.safeParse(range).success &&
   !satisfiesLoftEngineRange(range.slice(2), `>=${version}`)
 
-/** Why authoring only: older Orca serves a `.tsx` entry as raw bytes, so it must not install it. */
+/** Why authoring only: older Agent Loft serves a `.tsx` entry as raw bytes, so it must not install it. */
 export function validateSourceModuleEntryFloor(
   manifest: {
     engines: { 'agent-loft': string }

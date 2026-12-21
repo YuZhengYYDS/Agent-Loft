@@ -219,7 +219,7 @@ export function configureDevUserDataPath(isDev: boolean): void {
     return
   }
 
-  // Keep Chromium sessions and the desktop lock on the same profile, even from an Orca terminal.
+  // Keep Chromium sessions and the desktop lock on the same profile, even from an Agent Loft terminal.
   const appData = app.getPath('appData')
   const profile =
     process.env.AGENT_LOFT_USER_DATA_PATH || app.commandLine.getSwitchValue('user-data-dir')
@@ -255,13 +255,13 @@ export function configureLoftUserDataPathEnv(): void {
   }
   // Canonicalize stale inherited profile overrides before CLI modules derive runtime-home paths.
   process.env.AGENT_LOFT_USER_DATA_PATH = userDataPath
-  // An Orca launched from another Orca terminal must own its CLI children.
+  // An Agent Loft launched from another Agent Loft terminal must own its CLI children.
   stampRuntimeSourceEnv(process.env, null)
 }
 
 export function shouldInstallManagedHooks(isDev: boolean): boolean {
   void isDev
-  // Codex hooks now target Orca-owned homes; retain installation until every agent has its own seam.
+  // Codex hooks now target Loft-owned homes; retain installation until every agent has its own seam.
   return true
 }
 

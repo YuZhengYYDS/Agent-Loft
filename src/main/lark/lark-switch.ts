@@ -1,4 +1,4 @@
-// Feishu/Lark is on by default, signed in or not. Orca Cloud can still turn it off for an account
+// Feishu/Lark is on by default, signed in or not. Agent Loft Cloud can still turn it off for an account
 // by sending the flag as false, so the connector can be switched off without a release.
 import { LOFT_CLOUD_LARK_CONNECTOR_FLAG } from '../../shared/loft-profiles/loft-cloud-capabilities'
 import {

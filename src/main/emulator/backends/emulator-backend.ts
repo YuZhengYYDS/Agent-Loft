@@ -42,7 +42,7 @@ export type EmulatorTargetOpts = {
   worktreeId?: string
 }
 
-/** `onlyIfBootedByOrca` leaves a device the user booted running; backends that cannot tell ignore it. */
+/** `onlyIfBootedByLoft` leaves a device the user booted running; backends that cannot tell ignore it. */
 export type EmulatorShutdownOptions = { onlyIfBootedByLoft?: boolean }
 
 // The bridge owns active-workspace state; backends own device, helper, and input operations.

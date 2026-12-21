@@ -324,7 +324,7 @@ describe('structured chat selected CODEX_HOME (#63518)', () => {
     }
     await expect(desktopRuntime.prepareSelectedCodexHomeForChat()).resolves.toBeNull()
 
-    // WSL guest orcad (Linux, no local account services) reads the desktop-pushed Linux path.
+    // WSL guest loftd (Linux, no local account services) reads the desktop-pushed Linux path.
     vi.spyOn(process, 'platform', 'get').mockReturnValue('linux')
     const wslRuntime = new LoftRuntimeService(store)
     wslRuntime.setHostAccountLaunchEnv({

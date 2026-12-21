@@ -22,7 +22,7 @@ export function currentRunCoordinatorLoftSessionIdSql(row: string): string {
     THEN ${row}.coordinator_loft_session_id END)`
 }
 
-/** The coordinator's `agent_loft_session_id:<id>` address in SQL; NULL when it has no current Orca session id. */
+/** The coordinator's `agent_loft_session_id:<id>` address in SQL; NULL when it has no current Agent Loft session id. */
 export function currentRunCoordinatorSessionAddressSql(row: string): string {
   return loftSessionAddressSql(currentRunCoordinatorLoftSessionIdSql(row))
 }

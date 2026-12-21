@@ -8,7 +8,7 @@ type RunCoordinatorParams = {
   objective: string
   coordinatorHandle: string | null
   coordinatorPaneKey: string | null
-  /** The coordinator's bare Orca session id when it is a structured session; see orca-session-address. */
+  /** The coordinator's bare Agent Loft session id when it is a structured session; see loft-session-address. */
   coordinatorOrcaSessionId?: LoftSessionId | null
 }
 

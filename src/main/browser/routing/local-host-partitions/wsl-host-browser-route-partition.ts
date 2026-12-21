@@ -1,6 +1,6 @@
 /**
  * The route partition a WSL host's in-app browser pages will use, resolved from the environment
- * record alone so a caller can seed it while no page or orcad connection is live.
+ * record alone so a caller can seed it while no page or loftd connection is live.
  */
 import { classifyRuntimeEnvironmentHost } from '../../../../shared/remote-runtime/host-catalog/runtime-environment-host-kind'
 import {
@@ -34,7 +34,7 @@ export type WslHostBrowserRouteStorageResult =
   | { kind: 'stable'; storage: WslHostBrowserRouteStorage }
   | { kind: 'unavailable'; reason: 'destination-not-wsl-host' | 'no-stable-partition' }
 
-/** `stable` only for a WSL host whose partition survives every orcad relaunch and re-pair. */
+/** `stable` only for a WSL host whose partition survives every loftd relaunch and re-pair. */
 export function wslHostBrowserRouteStorage(
   loftProfileId: string,
   environment: KnownRuntimeEnvironment
@@ -53,7 +53,7 @@ export function wslHostBrowserRouteStorage(
     authorityRuntimeId: OFFLINE_AUTHORITY_RUNTIME_ID,
     connection: getPreferredPairedRuntimeConnection(environment)
   })
-  // Why: a pairing-scoped identity moves on the next orcad relaunch, stranding anything copied.
+  // Why: a pairing-scoped identity moves on the next loftd relaunch, stranding anything copied.
   if (identity.authorityConnectionIdentity === identity.pairingAuthorityConnectionIdentity) {
     return { kind: 'unavailable', reason: 'no-stable-partition' }
   }
@@ -90,8 +90,8 @@ export function bindWslHostBrowserRoutePartition(
   const bindings = currentBrowserRoutePartitionBindingStore({
     isPartitionRetained: isBrowserRoutePartitionRetainedByAnyOwner
   })
-  // Why no legacy identity: it hashes the live orcad's runtime id, so a jar bound to it is only
-  // adoptable by a page of that same orcad process.
+  // Why no legacy identity: it hashes the live loftd's runtime id, so a jar bound to it is only
+  // adoptable by a page of that same loftd process.
   const derived = resolveBrowserRoutePartitionBinding({
     bindings,
     identity: identity(storage.authorityConnectionIdentity),

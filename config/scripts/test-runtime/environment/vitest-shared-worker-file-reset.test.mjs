@@ -1,4 +1,4 @@
-// @orca-isolated-worker
+// @loft-isolated-worker
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const MODULE_PATH = './vitest-shared-worker-file-reset.mjs'

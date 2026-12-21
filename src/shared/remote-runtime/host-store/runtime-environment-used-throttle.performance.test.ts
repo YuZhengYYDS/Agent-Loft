@@ -1,4 +1,4 @@
-// Regression contract for the orca-environment-store 17,227 sends / 22m storm:
+// Regression contract for the loft-environment-store 17,227 sends / 22m storm:
 // every successful remote RPC response calls markEnvironmentUsedFromResponse -> markEnvironmentUsed.
 // Previously, the 60s LAST_USED_PERSIST_INTERVAL_MS throttle only ran inside the worker thread while
 // the main-thread client cleared all read caches and posted a worker IPC message on every call.

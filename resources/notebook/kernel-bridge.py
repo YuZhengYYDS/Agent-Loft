@@ -61,7 +61,7 @@ def forward(msg):
 def execute_all(client, codes):
     while True:
         code = codes.get()
-        # allow_stdin=False: input() raises a clear error instead of reading Orca's command pipe.
+        # allow_stdin=False: input() raises a clear error instead of reading Agent Loft's command pipe.
         reply = client.execute_interactive(code, allow_stdin=False, output_hook=forward)
         content = reply["content"]
         send(

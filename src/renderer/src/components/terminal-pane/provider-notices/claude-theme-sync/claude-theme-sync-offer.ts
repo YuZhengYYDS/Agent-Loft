@@ -72,7 +72,7 @@ function showClaudeThemeSyncOffer(): void {
   })
 }
 
-/** Offers theme sync once, when Claude Code runs in an Orca terminal after onboarding settles. */
+/** Offers theme sync once, when Claude Code runs in an Agent Loft terminal after onboarding settles. */
 export function useClaudeThemeSyncOffer(): void {
   const due = useAppStoreFields(['settings', 'persistedUIReady', 'onboardingSettled'], isOfferDue)
   const [deferred, setDeferred] = useState(false)

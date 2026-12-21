@@ -29,7 +29,7 @@ export const HISTORY_CLEANUP_MANIFEST = LOFT_CODEX_HOME_NAMES.historyCleanup
 export const SET_ASIDE_ROLLOUTS_DIR = LEGACY_CODEX_SET_ASIDE_ROLLOUTS_DIR
 /**
  * Where history copies wait between their rename and their delete; a launch cut short leaves them
- * for the next to put back. The merge suffix keeps it through an older Orca's account removal.
+ * for the next to put back. The merge suffix keeps it through an older Agent Loft's account removal.
  */
 export const COPIES_TRASH_DIR = LOFT_CODEX_HOME_NAMES.copiesTrash
 /** The account's own databases from before sharing stopped; kept, never read again. */

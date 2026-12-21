@@ -1,5 +1,5 @@
 // Test-only layout-owner and E2E seam symbols that must never appear in shipped production JS
-// (out/main, out/preload, out/renderer, and the orcad server bundle).
+// (out/main, out/preload, out/renderer, and the loftd server bundle).
 // Whenever you add a new test-only seam, oracle, observer, or E2E hook, add its identifier and
 // a distinctive string literal or global property name here so CI proves it stays folded out.
 //

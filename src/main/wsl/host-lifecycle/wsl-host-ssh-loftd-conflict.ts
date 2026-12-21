@@ -1,4 +1,4 @@
-/** R25: refuse WSL Add if a known paired server shares the distro orcad's public E2EE key; otherwise one install gets two desktop owners. Other desktops and data dirs outside ~/.orca are unobservable; C4 admission still guards them. */
+/** R25: refuse WSL Add if a known paired server shares the distro loftd's public E2EE key; otherwise one install gets two desktop owners. Other desktops and data dirs outside ~/.orca are unobservable; C4 admission still guards them. */
 import { errorMessage } from '../../../shared/errors/error-message'
 import { listEnvironments } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
 import { E2EE_KEYPAIR_FILENAME } from '../../../shared/remote-runtime/host-store/runtime-e2ee-keypair-file'
@@ -11,10 +11,10 @@ import type { LoftdHostTransport } from '../../managed-server/install/loftd-host
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import { wslHostAddRefusal } from './wsl-host-add-admission'
 
-/** Keeps only the `publicKeyB64` value of an orcad key file on stdin; pipe into `head -n 1`. */
+/** Keeps only the `publicKeyB64` value of an loftd key file on stdin; pipe into `head -n 1`. */
 export const ORCAD_PUBLIC_KEY_SED = `sed -n 's/.*"publicKeyB64"[[:space:]]*:[[:space:]]*"\\([A-Za-z0-9+/=]*\\)".*/\\1/p'`
 
-/** `home`'s orcad public key; the private key never leaves the distro. */
+/** `home`'s loftd public key; the private key never leaves the distro. */
 export function loftdPublicKeyCommand(home: string): string {
   // The redirect feeds sed, never head: head would print the file's raw first line.
   return `${ORCAD_PUBLIC_KEY_SED} < "${home}/.orca/${E2EE_KEYPAIR_FILENAME}" 2>/dev/null | head -n 1`
@@ -30,7 +30,7 @@ export async function readWslDistroLoftdPublicKey(
   return /^[A-Za-z0-9+/]+={0,2}$/.test(key) ? key : null
 }
 
-/** A non-WSL server this desktop pairs with that is the distro's own orcad, if any. */
+/** A non-WSL server this desktop pairs with that is the distro's own loftd, if any. */
 export function findServerSharingWslLoftd(
   environments: readonly KnownRuntimeEnvironment[],
   distroPublicKeyB64: string | null
@@ -47,7 +47,7 @@ export function findServerSharingWslLoftd(
   )
 }
 
-/** R25's refusal for adding `distro`, or null when no paired server shares its orcad. */
+/** R25's refusal for adding `distro`, or null when no paired server shares its loftd. */
 export async function wslHostSshManagedRefusal(
   distro: string,
   userDataPath: string,

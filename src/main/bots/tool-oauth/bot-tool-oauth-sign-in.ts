@@ -64,7 +64,7 @@ export type BotToolSignInAttempt = {
   completeFromCallback(query: URLSearchParams): Promise<void>
 }
 
-/** What Orca registers as: a public native client (RFC 8252) for one exact redirect. */
+/** What Agent Loft registers as: a public native client (RFC 8252) for one exact redirect. */
 function clientMetadata(redirectUri: string, metadata: AuthorizationServerMetadata) {
   const methods = metadata.token_endpoint_auth_methods_supported
   const method = methods?.includes('none')
@@ -91,7 +91,7 @@ function requestedScope(server: BotToolAuthServer): string | undefined {
 }
 
 /**
- * Registers Orca for `scope`. A server that answers a scoped registration with an OAuth error
+ * Registers Agent Loft for `scope`. A server that answers a scoped registration with an OAuth error
  * (e.g. `invalid_client_metadata`) is registered without one, as before scopes were sent.
  */
 async function registerLoftClient(

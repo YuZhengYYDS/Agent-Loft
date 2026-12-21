@@ -15,14 +15,14 @@ Add `"$schema": "urn:agent-loft:plugins:agent-loft-plugin.v2.schema.json"` to `a
 | `manifestVersion` | `2` | yes | 1.4.245 | Manifest format. Use 2 for new plugins. |
 | `execution` | `"data"` \| `"declarative"` \| `"sandboxed-ui"` \| `"trusted-worker"` | yes | 1.4.245 | Most authority the plugin needs, least first: `data` (themes, syntaxes, translations), `declarative` (commands, shortcuts, recipes), `sandboxed-ui` (panels), `trusted-worker` (`main`, events and hooks). Contributions beyond it fail validation. Example: `"data"` |
 | `id` | string | yes | 1.4.160 | Plugin id, kebab-case. The install identity is `<publisher>.<id>`, where Agent Loft derives the publisher from the repository owner. The reserved names `constructor` and `prototype` are refused. Example: `"gleam-syntax"` |
-| `publisher` | string | no | 1.4.160 | Deprecated: leave it out. Agent Loft derives the publisher from where the plugin comes from, the way a Go module is named by its repository path: the repository owner for the official and community catalogs and for Git URL installs (`acme` for `github.com/acme/gleam-syntax`), and `local` for a folder. A value here is ignored for catalog and Git installs. Leaving it out needs `engines["agent-loft"]` of at least `>=1.4.246`, because older Agent Loft requires it; if you keep it for older Agent Loft, it must equal the repository owner. Reserved owners (`stablyai`, `official`, `anthropic`, `openai`, `github` and any starting `orca`) and ids starting `orca-` install only from Agent Loft's official catalog. Example: `"acme"` |
+| `publisher` | string | no | 1.4.160 | Deprecated: leave it out. Agent Loft derives the publisher from where the plugin comes from, the way a Go module is named by its repository path: the repository owner for the official and community catalogs and for Git URL installs (`acme` for `github.com/acme/gleam-syntax`), and `local` for a folder. A value here is ignored for catalog and Git installs. Leaving it out needs `engines["agent-loft"]` of at least `>=1.4.246`, because older Agent Loft requires it; if you keep it for older Agent Loft, it must equal the repository owner. Reserved owners (`stablyai`, `official`, `anthropic`, `openai`, `github` and any starting `orca`) and ids starting `loft-` install only from Agent Loft's official catalog. Example: `"acme"` |
 | `name` | string | yes | 1.4.160 | Display name. Example: `"Gleam"` |
 | `version` | string | yes | 1.4.160 | Plugin version, semver. Example: `"1.2.0"` |
 | `description` | string | no | 1.4.160 | One or two sentences shown in the plugin list. |
 | `author` | object | no | 1.4.160 | Who maintains the plugin. |
 | `author.name` | string | yes | 1.4.160 | Author or organization name. Example: `"Acme"` |
 | `author.url` | string | no | 1.4.160 | Author homepage. Example: `"https://example.com"` |
-| `repository` | string | no | 1.4.160 | Source repository URL. Example: `"https://github.com/acme/orca-gleam-syntax"` |
+| `repository` | string | no | 1.4.160 | Source repository URL. Example: `"https://github.com/acme/loft-gleam-syntax"` |
 | `license` | string | no | 1.4.245 | SPDX license expression. Example: `"MIT"` |
 | `homepage` | string | no | 1.4.245 | Project homepage, https only. Example: `"https://example.com/gleam"` |
 | `icon` | string | no | 1.4.160 | Square image shown beside the plugin name. PNG, WEBP, static, at least 128×128, square, at most 256 KB. Relative to the plugin root; `..` segments and Windows device names such as `CON` are refused. Example: `"assets/icon.png"` |
@@ -266,17 +266,17 @@ One screenshot of the plugin in use.
 
 ## Versions and compatibility
 
-- **What runs is strict.** Orca refuses a manifest with any key it does not know, at every level, so an older Orca never silently ignores something a plugin relies on.
-- **`engines["agent-loft"]` is the only version gate.** It must be at least the newest `Since` of every field and every value (capability, event, built-in action) the manifest uses. `pnpm validate:plugin` and catalog CI enforce it, so an older Orca can always say "requires Orca >=X (this is Y)" instead of listing unknown fields.
-- **`pluginApi` is optional.** It names the major version of the host API ([reference](plugin-host-api.md)), which only grows within major 1; Orca refuses a major it does not implement. Only `sandboxed-ui` and `trusted-worker` plugins call that API, so `data` and `declarative` plugins must leave it out.
-- **`terminal:send` needs `trusted-worker`.** Panels get no host method that types into a terminal, so Orca refuses the capability on any other profile instead of asking the user to grant something the plugin can never use.
+- **What runs is strict.** Agent Loft refuses a manifest with any key it does not know, at every level, so an older Agent Loft never silently ignores something a plugin relies on.
+- **`engines["agent-loft"]` is the only version gate.** It must be at least the newest `Since` of every field and every value (capability, event, built-in action) the manifest uses. `pnpm validate:plugin` and catalog CI enforce it, so an older Agent Loft can always say "requires Agent Loft >=X (this is Y)" instead of listing unknown fields.
+- **`pluginApi` is optional.** It names the major version of the host API ([reference](plugin-host-api.md)), which only grows within major 1; Agent Loft refuses a major it does not implement. Only `sandboxed-ui` and `trusted-worker` plugins call that API, so `data` and `declarative` plugins must leave it out.
+- **`terminal:send` needs `trusted-worker`.** Panels get no host method that types into a terminal, so Agent Loft refuses the capability on any other profile instead of asking the user to grant something the plugin can never use.
 - **New fields, contribution points and values are additive.** They arrive with a `Since` version; nothing else changes. `manifestVersion` rises only if an existing field changes meaning.
 - **Deprecation.** A field to be removed is marked deprecated here and keeps working for at least one release; it is removed only together with a higher `engines["agent-loft"]` requirement, and its name is never reused.
 - **Reserved contribution points.** `contributes.agentHarnesses`, `skills`, `taskSources`, `connections` and `sidebarCards` are held for planned features and must stay empty until their format is defined. Each will arrive as an additive point with its own `Since`, without a new manifest format. `skills` keeps the meaning agent-plugin formats such as Claude Code's give it; `agents` stays unclaimed because those formats use it for subagent files.
 
 ## Planned contribution points
 
-Each reserved point is planned as declared data that Orca renders and enforces, never arbitrary plugin UI. The intended shapes, which may still change:
+Each reserved point is planned as declared data that Agent Loft renders and enforces, never arbitrary plugin UI. The intended shapes, which may still change:
 
 - `taskSources`: Issue and task providers such as Asana, Linear or Jira, declared as data that a worker fills with tasks.
 - `connections`: Account providers with a host-run sign-in, so a plugin never handles credentials itself.
@@ -286,8 +286,8 @@ Each reserved point is planned as declared data that Orca renders and enforces, 
 
 ## Legacy format 1
 
-Orca still loads `"manifestVersion": 1` manifests (read since 1.4.160), but new plugins should use format 2. Format 1 differs in three ways:
+Agent Loft still loads `"manifestVersion": 1` manifests (read since 1.4.160), but new plugins should use format 2. Format 1 differs in three ways:
 
-- It has no `execution` field. Orca derives the least profile that can run what the manifest declares.
+- It has no `execution` field. Agent Loft derives the least profile that can run what the manifest declares.
 - Unknown top-level keys are ignored instead of rejected.
 - The published JSON Schema does not describe it, so editors offer no completion for it.

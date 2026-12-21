@@ -1,5 +1,5 @@
 // What a bot request's sender reads while the request is still open: its receipt's note that delivery
-// is not reading, and the one notice Orca sends if the chat's agent never started for it or its chat
+// is not reading, and the one notice Agent Loft sends if the chat's agent never started for it or its chat
 // waits on its owner.
 import type { BotRequestRecord } from './bot-request-view'
 
@@ -7,8 +7,8 @@ import type { BotRequestRecord } from './bot-request-view'
 export const BOT_REQUEST_UNREAD_NOTE =
   "Delivered, not read yet: Agent Loft tells you if its chat's agent fails to start for it, and if that chat is stopped or closed, the message arrives on its next turn."
 
-/** The unread note on a receipt for another computer's bot: that computer's own Orca sends the
- *  notice, and an older one sends none, so it promises only what a current Orca does. */
+/** The unread note on a receipt for another computer's bot: that computer's own Agent Loft sends the
+ *  notice, and an older one sends none, so it promises only what a current Agent Loft does. */
 export const BOT_REQUEST_UNREAD_NOTE_PAIRED =
   "Delivered, not read yet: if that computer runs a current Agent Loft, it tells you if its chat's agent fails to start for it, and if that chat is stopped or closed, the message arrives on its next turn."
 

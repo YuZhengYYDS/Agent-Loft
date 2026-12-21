@@ -3,7 +3,7 @@ import { shouldCaptureFullFirstUserPrompt } from '../../prompts/session-scanner-
 import { throwIfAiVaultScanCancelled } from '../../scan-lifecycle/ai-vault-scan-cancellation'
 import { parseLoftJournalSessionViaWorker } from './session-scanner-loft-journal-worker'
 
-/** List metadata only; transcript consumers read journals through readOrcaJournalTranscript. */
+/** List metadata only; transcript consumers read journals through readLoftJournalTranscript. */
 export async function parseLoftJournalSession(args: {
   dbPath: string
   loftSessionId: string

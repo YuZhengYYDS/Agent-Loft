@@ -1,4 +1,4 @@
-// GC only orcad-owned slots; pin active, rollback, live-daemon and journal versions, skipping collection when recovery state is unreadable.
+// GC only loftd-owned slots; pin active, rollback, live-daemon and journal versions, skipping collection when recovery state is unreadable.
 import type { LoftdHostTransport } from './loftd-host-transport'
 import {
   execCommand,
@@ -101,7 +101,7 @@ export async function gcOldLoftdVersions(options: LoftdGcOptions): Promise<boole
   return versionsClean && !keptRecent
 }
 
-/** True unless the slot's orcad is proven not running from `dir`. */
+/** True unless the slot's loftd is proven not running from `dir`. */
 export async function isLoftdInstallDirLive(
   options: Pick<LoftdGcOptions, 'conn' | 'host' | 'signal'>,
   dir: string

@@ -266,7 +266,7 @@ const commonExtraResources = [
   emojiShortcodeDatasetResource
 ]
 // electron-builder replaces these defaults when `depends` is configured; retain
-// Electron's loader requirements alongside Orca's headless-host dependencies.
+// Electron's loader requirements alongside Agent Loft's headless-host dependencies.
 const debElectronRuntimeDependencies = [
   'libgtk-3-0',
   'libnotify4',
@@ -363,10 +363,10 @@ module.exports = {
     // Repo inputs already bundled/copied through extraResources would bloat app.asar.
     '!src{,/**/*}',
     '!out/orcad{,/**/*}',
-    // Never in app.asar: the template ships via orcadTemplateExtraResource; prebuilds are build inputs.
+    // Never in app.asar: the template ships via loftdTemplateExtraResource; prebuilds are build inputs.
     '!out/orcad-*{,/**/*}',
     '!out/.orcad-*{,/**/*}',
-    // Why: the pinned Node a local orcad build references (~120 MB) and its download cache.
+    // Why: the pinned Node a local loftd build references (~120 MB) and its download cache.
     '!out/runtimes{,/**/*}',
     '!out/node-runtime-cache{,/**/*}',
     '!config{,/**/*}',
@@ -747,7 +747,7 @@ module.exports = {
     for (const filename of agentBrowserDrivers) {
       // Upstream executable bits vary (notably darwin-x64); restore them so packaged execFile works.
       chmodSync(join(resourcesDir, filename), 0o755)
-      // The orcad template hashes this exact file next, so app signing must not rewrite it later.
+      // The loftd template hashes this exact file next, so app signing must not rewrite it later.
       if (context.electronPlatformName === 'darwin') {
         await signMacStandaloneHelper(
           join(resourcesDir, filename),
@@ -770,7 +770,7 @@ module.exports = {
           )
         )
     })
-    // Local builds without an orcad template still need signed darwin ripgrep (ignored by outer app signIgnore).
+    // Local builds without an loftd template still need signed darwin ripgrep (ignored by outer app signIgnore).
     if (context.electronPlatformName === 'darwin' && !signedDarwinRipgrep) {
       for (const rgArch of ['darwin-x64', 'darwin-arm64']) {
         const rgPath = join(resourcesDir, 'ripgrep', rgArch, 'rg')
@@ -947,7 +947,7 @@ module.exports = {
     signIgnore: [
       ...bundledRipgrepMacSignIgnore,
       ...loftdTemplateMacSignIgnore,
-      // afterPack signs it before the orcad template hashes it.
+      // afterPack signs it before the loftd template hashes it.
       '/Contents/Resources/agent-browser-darwin-[^/]+$',
       // afterPack signs this permission-free nested app before sealing the outer bundle.
       '/Contents/Resources/Agent Loft Menu Bar\\.app(?:/|$)',
@@ -1028,8 +1028,8 @@ module.exports = {
   },
   linux: {
     // No document MIME types: registering a handler for a subtype no other app claims (like text/markdown on stock GNOME)
-    // makes Orca the double-click default because GLib picks the first registered handler before parent-type defaults (#33916).
-    // The orca:// scheme still registers via `protocols`.
+    // makes Agent Loft the double-click default because GLib picks the first registered handler before parent-type defaults (#33916).
+    // The loft:// scheme still registers via `protocols`.
     // Avoid GNOME Orca’s orca package and /usr/bin/orca names.
     executableName: 'orca-ide',
     // Keep the desktop filename aligned with Electron's Wayland app_id and X11 WM_CLASS (#29171).
@@ -1038,7 +1038,7 @@ module.exports = {
     icon: 'resources/build/icon.icns',
     desktop: {
       entry: {
-        // Why: without GenericName/Keywords, searches like "coding" or "agent" miss Orca,
+        // Why: without GenericName/Keywords, searches like "coding" or "agent" miss Agent Loft,
         // and the bare name collides with the GNOME screen reader.
         GenericName: 'IDE',
         Keywords: 'IDE;agent;agents;AI;coding;terminal;git;worktree;'

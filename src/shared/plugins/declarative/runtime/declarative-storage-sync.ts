@@ -89,7 +89,7 @@ export function createDeclarativeStorageSync(options: {
   }
 }
 
-/** Persisted atoms that change: `storage` ones go to the plugin's storage, the rest to Orca. */
+/** Persisted atoms that change: `storage` ones go to the plugin's storage, the rest to Agent Loft. */
 export function createDeclarativePersistence(options: {
   bridge: LoftBridge | null
   report: (error: unknown) => void

@@ -25,7 +25,7 @@ export type RemoteOwnedRuntime = Pick<
   Partial<Pick<LoftRuntimeService, 'coordinatorApprovalsEnabled'>>
 
 /**
- * Every call this Orca makes about a Run it coordinates on a paired server: as that Run's
+ * Every call this Agent Loft makes about a Run it coordinates on a paired server: as that Run's
  * coordinator, only under the pairing the link was made with, and only while the link is still in
  * one of `whileLink` when the request reaches the socket, so nothing leaves after a reset.
  */

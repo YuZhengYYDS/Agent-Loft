@@ -8,7 +8,7 @@ import { parseExpectedSigners } from './verify-windows-inner-signature.mjs'
 // Smart App Control refuses to load any unsigned Windows binary, so every one we ship must be signed.
 
 const WINDOWS_BINARY_EXTENSION = /\.(exe|dll|node)$/iu
-// The orcad template's Linux/macOS addons are data for SSH hosts, not Windows binaries.
+// The loftd template's Linux/macOS addons are data for SSH hosts, not Windows binaries.
 const NON_WINDOWS_LOFTD_TEMPLATE = /^resources\/loftd-template\/targets\/(?!win32-)/iu
 
 const SCRIPT_PATH =

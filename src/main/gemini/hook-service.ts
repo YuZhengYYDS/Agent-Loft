@@ -38,7 +38,7 @@ import {
 import { buildPosixFormHookPostCommand } from '../agent-hooks/installation/scripts/hook-post-command'
 import { LOFT_AGENT_HOOKS_DIR } from '../../shared/loft-persisted-names'
 
-// Gemini has no permission-prompt hook, so approvals cannot produce an Orca waiting state.
+// Gemini has no permission-prompt hook, so approvals cannot produce an Agent Loft waiting state.
 // Gemini uses BeforeTool; remove stale Claude-style PreToolUse registrations below.
 const GEMINI_EVENTS = ['BeforeAgent', 'AfterAgent', 'AfterTool', 'BeforeTool'] as const
 
@@ -73,7 +73,7 @@ export function getManagedScript(target: 'local' | 'posix' = 'local'): string {
       ...buildWindowsHookSetlocalLines(),
       // Reply before guards can exit so Gemini always receives valid hook JSON.
       'echo {}',
-      // Refresh endpoint credentials for PTYs that outlive an Orca restart.
+      // Refresh endpoint credentials for PTYs that outlive an Agent Loft restart.
       WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
       ...buildWindowsHookEnvironmentGuardLines(),
       buildWindowsAgentHookPostCommand('gemini'),
@@ -88,7 +88,7 @@ export function getManagedScript(target: 'local' | 'posix' = 'local'): string {
     'printf "{}\\n"',
     ...buildPosixHookPayloadCapture(),
     ...buildPosixHookSpoolLines('gemini'),
-    // Refresh endpoint credentials for PTYs that outlive an Orca restart.
+    // Refresh endpoint credentials for PTYs that outlive an Agent Loft restart.
     'if [ -n "$AGENT_LOFT_AGENT_HOOK_ENDPOINT" ] && [ -r "$AGENT_LOFT_AGENT_HOOK_ENDPOINT" ]; then',
     '  . "$AGENT_LOFT_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
     'fi',
@@ -114,7 +114,7 @@ export function getManagedScript(target: 'local' | 'posix' = 'local'): string {
   ].join('\n')
 }
 
-/** Orca's Gemini hooks replace any it wrote earlier; the user's own hooks stay. */
+/** Agent Loft's Gemini hooks replace any it wrote earlier; the user's own hooks stay. */
 function withManagedGeminiHooks(
   config: HooksConfig,
   command: string,

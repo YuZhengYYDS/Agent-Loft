@@ -102,7 +102,7 @@ describe('relayed WSL host calls', () => {
       relaying([RUNTIME_CLIENT_RELAY_RUNTIME_CAPABILITY], 'checking'),
       /isn’t connected/
     ],
-    // Its Orca quit: the last answer still names the relay, but nothing answers now.
+    // Its Agent Loft quit: the last answer still names the relay, but nothing answers now.
     [
       'an offline machine',
       relaying([RUNTIME_CLIENT_RELAY_RUNTIME_CAPABILITY], 'unavailable'),

@@ -36,7 +36,7 @@ export type RemoteServerUpdateEntry = {
   error: string | null
   /** This desktop updates it over SSH, not through the host's own updater. */
   managedOverSsh?: boolean
-  /** True when the paired host reported Linux with no Electron desktop window (headless orcad). */
+  /** True when the paired host reported Linux with no Electron desktop window (headless loftd). */
   isLinuxLoftd?: boolean
   /** This app's version when it was compared; read through getRemoteServerNewerThanClientVersion. */
   clientVersion?: string | null

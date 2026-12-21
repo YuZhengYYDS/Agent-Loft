@@ -1,4 +1,4 @@
-// #54432: a WSL host Orca never dialed reads neutral "not connected", not the red "disconnected".
+// #54432: a WSL host Agent Loft never dialed reads neutral "not connected", not the red "disconnected".
 import { describe, expect, it } from 'vitest'
 import type { RuntimeHostStatusSnapshot } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'
 import type { RuntimeStatus } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'

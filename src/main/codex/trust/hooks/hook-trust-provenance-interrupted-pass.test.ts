@@ -207,7 +207,7 @@ describe.each(['refresh', 'install'] as const)('guarded %s pass', (mode) => {
     await runPass()
 
     const provenancePath = getProvenancePath(runtimeHome())
-    // Were it readable, this empty provenance would make the in-Orca approval below promotable.
+    // Were it readable, this empty provenance would make the in-Loft approval below promotable.
     writeFileSync(provenancePath, JSON.stringify({ version: 2, entries: {} }))
     writeFileSync(join(runtimeHome(), 'config.toml'), runtimeConfigWithInLoftApproval())
     unreadable.path = provenancePath

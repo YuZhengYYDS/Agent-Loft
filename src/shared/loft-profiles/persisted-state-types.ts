@@ -135,11 +135,11 @@ export type PersistedState = {
   /** Legacy forced 'ask' defaults have been removed; preserve later explicit overrides. */
   botsPermissionDefaultMigrated?: true
   botOfferDrafts?: Record<string, Bot>
-  /** Catalogs an orcad imported, so a retried commit returns the same receipt. */
+  /** Catalogs an loftd imported, so a retried commit returns the same receipt. */
   loftdMigrationImportReceipts?: LoftdMigrationImportReceipt[]
   /** Commits whose full receipt aged out of the list above; still answered as committed. */
   loftdMigrationEvictedReceipts?: LoftdMigrationEvictedReceipt[]
-  /** Catalogs staged on an orcad and not yet committed or aborted. */
+  /** Catalogs staged on an loftd and not yet committed or aborted. */
   loftdMigrationStagedCatalogs?: LoftdMigrationStagedCatalog[]
   onboarding: OnboardingState
   /** Main-owned telemetry de-dupe marker; never exposed through PersistedUIState. */

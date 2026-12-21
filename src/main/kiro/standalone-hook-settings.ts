@@ -74,7 +74,7 @@ export function readManagedKiroStandaloneTriggers(
   return present
 }
 
-/** Why `file` is not Orca's to rewrite, or null when every field and hook is Orca's. */
+/** Why `file` is not Agent Loft's to rewrite, or null when every field and hook is Agent Loft's. */
 export function getKiroStandaloneHooksFileConflict(file: Record<string, unknown>): string | null {
   const otherField = Object.keys(file).find((key) => key !== 'version' && key !== 'hooks')
   if (otherField !== undefined) {

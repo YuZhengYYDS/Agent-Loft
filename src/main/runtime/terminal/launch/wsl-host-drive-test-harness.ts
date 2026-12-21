@@ -1,4 +1,4 @@
-// Tests run the real Windows-drive checks as a WSL-host orcad sees them: the host marker, Linux,
+// Tests run the real Windows-drive checks as a WSL-host loftd sees them: the host marker, Linux,
 // and a mountinfo naming `mountPoint` as drive C:. Pair with a node:fs/promises mock that answers
 // /proc/self/mountinfo from `wslHostDriveMountInfo`.
 import { ORCAD_WSL_HOST_ENV } from '../../../../shared/remote-runtime/serve-supervisor/loftd-server-launch-env'
@@ -10,7 +10,7 @@ export function drvfsMountInfoLine(mountPoint: string): string {
   return `36 25 0:31 / ${mountPoint} rw,noatime - drvfs C: rw,uid=1000\n`
 }
 
-/** Makes this process read as a WSL-host orcad with `mountPoint` on drive C:; returns the undo. */
+/** Makes this process read as a WSL-host loftd with `mountPoint` on drive C:; returns the undo. */
 export function simulateWslHostDrive(mountPoint: string): () => void {
   const platform = Object.getOwnPropertyDescriptor(process, 'platform')
   const previous = {

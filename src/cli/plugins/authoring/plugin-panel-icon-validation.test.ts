@@ -177,7 +177,7 @@ it('requires the path icon release in engines["agent-loft"]', async () => {
 it(
   'requires the path icon release for icons it drops as well',
   async () => {
-    // Why: an older Orca refuses these outright, so the plugin would not load there at all.
+    // Why: an older Agent Loft refuses these outright, so the plugin would not load there at all.
     for (const icon of [{ path: 'nope' }, { color: 'red' }, 'icons/panel.svg']) {
       await writeManifest(icon, { engines: { 'agent-loft': '>=1.4.246' } })
       const report = await validatePluginTarget(dir)

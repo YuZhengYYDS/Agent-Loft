@@ -86,7 +86,7 @@ export function portsPanelForwardTargetId(
   return (environment && getLoftdSshDeployment(environment)?.sshTargetId) || null
 }
 
-/** Any other paired server forwards over the connection Orca already keeps to it. */
+/** Any other paired server forwards over the connection Agent Loft already keeps to it. */
 export function portsPanelForwardEnvironmentId(
   host: PortsPanelHost,
   sshForwardTargetId: string | null

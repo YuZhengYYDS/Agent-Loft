@@ -29,7 +29,7 @@ let setupGeneration = 0
 // Opens that arrive mid-reset wait for it, so reset's helper cleanup can't kill what they open.
 let resetInProgress: Promise<ComputerUsePermissionResetResult> | null = null
 
-/** `locale` comes from the desktop caller; orcad and CLI opens leave the helper on its default copy. */
+/** `locale` comes from the desktop caller; loftd and CLI opens leave the helper on its default copy. */
 export function openComputerUsePermissions(
   permissionId?: ComputerUsePermissionId,
   options: { locale?: string; skipGranted?: boolean } = {}

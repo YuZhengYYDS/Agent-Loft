@@ -1,6 +1,6 @@
-// `orca mcp connect <id> --agent <agent>`: the entry Orca keeps in Grok's, Cursor's and Droid's own
-// MCP file. It asks the Orca its entry pins (AGENT_LOFT_USER_DATA_PATH) which server that is for this
-// session and bridges the agent's stdio to it. It never opens Orca, and never writes to stdout
+// `orca mcp connect <id> --agent <agent>`: the entry Agent Loft keeps in Grok's, Cursor's and Droid's own
+// MCP file. It asks the Agent Loft its entry pins (AGENT_LOFT_USER_DATA_PATH) which server that is for this
+// session and bridges the agent's stdio to it. It never opens Agent Loft, and never writes to stdout
 // anything but the protocol: a failure is one line on stderr.
 import type { McpServerConnection } from '../../shared/mcp-servers/mcp-servers'
 import {
@@ -39,8 +39,8 @@ async function readConnection(
   }
 ): Promise<McpServerConnection> {
   if (isLaunchedByAnotherRuntime(process.env, client.userDataPath)) {
-    // Another Orca's session (its pane, chat or bot) also loads this Orca's entries from the shared
-    // file; its workspace and caller ids mean nothing here, so it gets that Orca's servers only.
+    // Another Agent Loft's session (its pane, chat or bot) also loads this Agent Loft's entries from the shared
+    // file; its workspace and caller ids mean nothing here, so it gets that Agent Loft's servers only.
     return { on: false }
   }
   const botToken = readInjectedBotToken()
@@ -79,7 +79,7 @@ const connect: CommandHandler = async ({ flags, client, cwd }) => {
   try {
     process.exitCode = await bridgeMcpServer(
       () => {
-        // Reconnects after an Orca restart use a fresh local client so ambient remote selectors don't redirect them.
+        // Reconnects after an Agent Loft restart use a fresh local client so ambient remote selectors don't redirect them.
         const current =
           initial || client.isRemote
             ? client
@@ -93,7 +93,7 @@ const connect: CommandHandler = async ({ flags, client, cwd }) => {
       { normalizeForAntigravity: agent === 'antigravity' }
     )
   } catch (error) {
-    // Orca isn't running (or can't be reached): the agent shows this server as failed to start.
+    // Agent Loft isn't running (or can't be reached): the agent shows this server as failed to start.
     const reason = error instanceof Error ? error.message : String(error)
     process.stderr.write(`agent-loft mcp connect: ${reason}\n`)
     process.exitCode = 1

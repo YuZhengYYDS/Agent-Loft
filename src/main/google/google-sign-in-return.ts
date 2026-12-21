@@ -33,7 +33,7 @@ export const GOOGLE_RETURN_PAGES = {
       )
     })
   },
-  /** Says why, in the same words Orca and the CLI show. */
+  /** Says why, in the same words Agent Loft and the CLI show. */
   notSignedIn: (reason: string): string => {
     const translate = returnTranslate()
     return loftCallbackOutcome({
@@ -55,7 +55,7 @@ export const GOOGLE_RETURN_PAGES = {
     })
   }
 } as const
-/** A tab whose sign-in ended without an account says what Orca and the CLI say: a silent stop wins over the step that failed. */
+/** A tab whose sign-in ended without an account says what Agent Loft and the CLI say: a silent stop wins over the step that failed. */
 export function googleFailedReturnPage(stopped: SignInFlowStop | null, error: unknown): string {
   if (stopped === 'cancelled') {
     return GOOGLE_RETURN_PAGES.cancelled

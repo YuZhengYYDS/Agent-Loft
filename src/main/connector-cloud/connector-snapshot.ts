@@ -27,7 +27,7 @@ export const wirePrompt = (prompt: ConnectorPrompt): ConnectorPrompt => {
       }
 }
 
-/** A prompt too large to carry, offered as one only Orca can answer. Who raised it stays: without it
+/** A prompt too large to carry, offered as one only Agent Loft can answer. Who raised it stays: without it
  *  the cloud would read it as its conversation's. */
 export const unsupported = ({
   promptId,

@@ -185,7 +185,7 @@ export const pluginManifestV2Object = z
       )
     ),
     ...pluginManifestFields,
-    // Why optional: Orca derives the publisher (plugin-publisher-derivation.ts), so a value is ignored.
+    // Why optional: Agent Loft derives the publisher (plugin-publisher-derivation.ts), so a value is ignored.
     publisher: pluginIdSchema.optional().meta({
       deprecated: true,
       ...pluginFieldDoc(

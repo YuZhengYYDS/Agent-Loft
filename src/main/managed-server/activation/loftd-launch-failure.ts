@@ -8,7 +8,7 @@ export function isLoftdLaunchFailure(error: unknown): error is Error {
   )
 }
 
-/** Only a readiness failure had a running orcad, whose death the next orcad will report. */
+/** Only a readiness failure had a running loftd, whose death the next loftd will report. */
 export function loftdLaunchFailureRanProcess(error: Error): boolean {
   return error instanceof LoftdLaunchReadinessError
 }

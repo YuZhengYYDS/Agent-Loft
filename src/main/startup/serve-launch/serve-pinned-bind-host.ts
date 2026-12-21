@@ -6,7 +6,7 @@ export function resolveServePinnedBindHost(input: {
   loftdSidecar: boolean
   serveOptions: Pick<ServeOptions, 'bind'> | null | undefined
 }): string | undefined {
-  // orcad reaches its browser sidecar only over the Unix socket / named pipe; keep its WS off the network (#31895).
+  // loftd reaches its browser sidecar only over the Unix socket / named pipe; keep its WS off the network (#31895).
   if (input.loftdSidecar) {
     return WS_BIND_HOST_LOOPBACK
   }

@@ -1,4 +1,4 @@
-// Run app-side to keep materializers out of the CLI bundle. Prefer a userData orcad slot;
+// Run app-side to keep materializers out of the CLI bundle. Prefer a userData loftd slot;
 // unsupported packaging/runtime/native conditions fall back to Electron with a diagnostic.
 import { chmodSync, copyFileSync, existsSync, linkSync, mkdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -76,7 +76,7 @@ export async function selectServeRuntime(
       `${SERVE_RUNTIME_ENV}=${requested} is neither ${SERVE_RUNTIME_DAEMON} nor ${SERVE_RUNTIME_ELECTRON}`
     )
   }
-  // Default to Electron for SSH targets until orcad supports them; explicit orcad selection overrides.
+  // Default to Electron for SSH targets until loftd supports them; explicit loftd selection overrides.
   const sshReason = requested ? null : profileSshReason(input)
   if (sshReason) {
     return electron(sshReason)

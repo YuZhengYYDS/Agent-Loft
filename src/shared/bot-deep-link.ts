@@ -2,7 +2,7 @@ import { isExternalLinkProtocol } from './external-link-scheme'
 import { ACCESS_REQUEST_TOKEN_PATTERN } from './connector-bot-access-contract'
 import { CONNECTOR_SOURCES, type ConnectorSource } from './connectors/external-conversation-link'
 
-/** `agent-loft://bot/<botId>?conversation=<source>:<externalId>`, the "Open in Orca" link on bot thread posts; bare `agent-loft://bot/<botId>` opens the bot's Home. `&botItem=<n>` opens that item instead. */
+/** `agent-loft://bot/<botId>?conversation=<source>:<externalId>`, the "Open in Agent Loft" link on bot thread posts; bare `agent-loft://bot/<botId>` opens the bot's Home. `&botItem=<n>` opens that item instead. */
 export type BotDeepLink = {
   botId: string
   conversation?: { source: ConnectorSource; externalId: string }
@@ -13,7 +13,7 @@ export type BotDeepLink = {
   botItem?: number
 }
 
-/** `agent-loft://bot/access-request?t=<token>`, the owner's "Review in Orca" on a request for access to a bot. */
+/** `agent-loft://bot/access-request?t=<token>`, the owner's "Review in Agent Loft" on a request for access to a bot. */
 export type BotAccessRequestDeepLink = { token: string }
 
 /** A pulled bot link: main focused its terminal, the renderer opens its chat, or it is gone. */

@@ -252,7 +252,7 @@ export function isReservedPluginIdentity(pluginKey: string): boolean {
   )
 }
 
-/** Orca's own publisher; reserved, so only the official catalog and bundled content carry it. */
+/** Agent Loft's own publisher; reserved, so only the official catalog and bundled content carry it. */
 export function hasOfficialPluginPublisher(pluginKey: string): boolean {
   return splitQualifiedPluginKey(pluginKey)?.publisher === OFFICIAL_PLUGIN_PUBLISHER
 }

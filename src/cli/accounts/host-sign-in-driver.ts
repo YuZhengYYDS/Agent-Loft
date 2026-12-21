@@ -18,7 +18,7 @@ export type HostSignInFlow = {
   error?: string
 }
 
-/** Refuses a host whose Orca predates the sign-in this command drives. */
+/** Refuses a host whose Agent Loft predates the sign-in this command drives. */
 export async function assertHostCapability(
   { client }: HandlerContext,
   capability: string,

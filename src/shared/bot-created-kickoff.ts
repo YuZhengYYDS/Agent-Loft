@@ -1,6 +1,6 @@
 import { LEGACY_BOT_KICKOFF } from './legacy/orca-persisted-names'
 
-/** Orca's turn to a bot it just created; the chat shows a notice row in its place. */
+/** Agent Loft's turn to a bot it just created; the chat shows a notice row in its place. */
 // legacy-read: data written by Agent Loft <=1.6.5
 export const LEGACY_KICKOFF = LEGACY_BOT_KICKOFF
 

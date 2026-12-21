@@ -136,7 +136,7 @@ export class WslLoftdLivenessSupervisor {
     this.deps.manager.publish(entry.distro, status)
   }
 
-  /** Records who this orcad is and holds the watch; that identity anchors every later verdict. */
+  /** Records who this loftd is and holds the watch; that identity anchors every later verdict. */
   private async arm(entry: Supervised, connection: WslLoftdConnection): Promise<void> {
     const generation = entry.generation
     const identity = await this.deps.readIdentity(entry.distro, connection.pid)
@@ -156,7 +156,7 @@ export class WslLoftdLivenessSupervisor {
       }
       return
     }
-    // A holder that took the previous orcad's idle release just before this launch is gone now.
+    // A holder that took the previous loftd's idle release just before this launch is gone now.
     await ensureHolderQuietly(this.deps.ensureHolder, entry.distro)
     // Do not overwrite the timer owned by a superseding connect.
     if (entry.generation === generation) {
@@ -169,7 +169,7 @@ export class WslLoftdLivenessSupervisor {
       entry,
       () => this.deps.openWatch(connection),
       (code) => this.trigger(entry, { source: 'bridge', code }),
-      // Nothing proves orcad now: bring the next full check forward to the idle period.
+      // Nothing proves loftd now: bring the next full check forward to the idle period.
       () => this.scheduleHeartbeat(entry)
     )
   }
@@ -278,7 +278,7 @@ export class WslLoftdLivenessSupervisor {
         return
       case 'distro-stopped':
         return this.onDistroStopped(entry)
-      // A restarted distro, like an exited orcad, relaunches only for visible work and never after an idle stop.
+      // A restarted distro, like an exited loftd, relaunches only for visible work and never after an idle stop.
       case 'distro-restarted':
       case 'loftd-exited': {
         disarmSupervised(entry)
@@ -288,7 +288,7 @@ export class WslLoftdLivenessSupervisor {
           return
         }
         if (!visible) {
-          // Relaunch without visible demand would defeat managed orcad idle exit.
+          // Relaunch without visible demand would defeat managed loftd idle exit.
           this.publish(entry, { state: 'idle', terminals: 'unverifiable' })
           return this.deps.manager.retireListener(entry.distro)
         }

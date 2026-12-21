@@ -43,7 +43,7 @@ export function botSettingsServerDetail(
   const host = computer.name
   const machine = relayed?.pairedName
   if (relayedWslHostAwaitsWake(computer, relayed, machineConnected)) {
-    // Orca on its machine stopped it idle: a person's Wake or opening its work wakes it, nothing
+    // Agent Loft on its machine stopped it idle: a person's Wake or opening its work wakes it, nothing
     // automatic does.
     return t(
       'settings.bots.group.relayedWslIdle',

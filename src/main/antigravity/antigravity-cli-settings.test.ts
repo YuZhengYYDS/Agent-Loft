@@ -244,7 +244,7 @@ describe('Antigravity CLI settings and ACP user launch args', () => {
     expect(hostAsk.fullAccess).toBe(false)
     expect(hostAsk.args).toEqual(['acp', '--add-dir', '/extra'])
 
-    // Orca-owned home (API key / Enterprise / Agent Platform) also honors host toolPermission and --add-dir.
+    // Loft-owned home (API key / Enterprise / Agent Platform) also honors host toolPermission and --add-dir.
     const loftOwn = await resolveLaunch(
       antigravityAgyLoftAccountHome(stateDir),
       ['--add-dir', '/extra'],

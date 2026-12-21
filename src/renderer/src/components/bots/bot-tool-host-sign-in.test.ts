@@ -248,7 +248,7 @@ it('returns browser choices on waiting face and routes openAgain(destination)', 
   expect(openUrl).toHaveBeenCalledWith(url)
   expect(rpc).not.toHaveBeenCalled()
 
-  // Picking local restarts the owned sign-in in Orca's browser.
+  // Picking local restarts the owned sign-in in Agent Loft's browser.
   act(() => result.current.action?.run('local'))
   await vi.waitFor(() => {
     expect(openConnectorPageIn).toHaveBeenCalledWith(

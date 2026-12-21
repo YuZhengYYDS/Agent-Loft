@@ -135,7 +135,7 @@ export async function ensureLoftdSlotServing(
   return await launchLoftdSlot(options, identity)
 }
 
-/** orcad refused the data root to a live owner that still holds it, so retrying cannot succeed. Usually one this app didn't start; an orphan of ours is stopped the same way. */
+/** loftd refused the data root to a live owner that still holds it, so retrying cannot succeed. Usually one this app didn't start; an orphan of ours is stopped the same way. */
 async function withHeldDataRootCode(
   options: LoftdSlotOptions,
   identity: LoftdSlotIdentity,

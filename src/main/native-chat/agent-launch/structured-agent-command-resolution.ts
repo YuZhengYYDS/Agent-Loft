@@ -172,7 +172,7 @@ function finalizeStockCommand(
   resolved: string | null,
   options: CommandOptions
 ): StructuredAgentCommand {
-  // The user's own install wins; Orca's copy serves hosts that have none (and precedes desktop-app fallbacks).
+  // The user's own install wins; Agent Loft's copy serves hosts that have none (and precedes desktop-app fallbacks).
   const managed =
     resolved === null ||
     !isAbsolute(resolved) ||

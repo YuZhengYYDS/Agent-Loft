@@ -379,7 +379,7 @@ it.each<Case>([
   const from = peer?.address ?? (scenario.caller === 'terminal' ? 'term_coord' : ADDRESS)
   // Only the first start of a paired lineage carries its claim; a retry or follow-up does not.
   const claimed = peer && scenario.caller !== 'peer' ? { chatLineage: true as const } : {}
-  // A paired Orca has no workspace here to call current; it names one.
+  // A paired Agent Loft has no workspace here to call current; it names one.
   const placed = peer ? { worktree: `id:${WORKSPACE}` } : {}
   try {
     const started = startWorker(

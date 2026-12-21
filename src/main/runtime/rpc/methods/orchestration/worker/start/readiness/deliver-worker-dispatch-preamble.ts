@@ -59,7 +59,7 @@ export async function deliverWorkerDispatchPreamble(args: {
   structuredTurnStart?: WorkerTurnStartObservation
 }> {
   const { runtime, structuredSession, terminalHandle } = args
-  // A reused structured worker is a chat too, though its handle is not an Orca session ID.
+  // A reused structured worker is a chat too, though its handle is not an Agent Loft session ID.
   const chat = structuredSession
     ? null
     : chatAssigneeOf(resolveDispatchAssigneeParty(terminalHandle, args.db))
@@ -76,7 +76,7 @@ export async function deliverWorkerDispatchPreamble(args: {
     taskSpec: args.taskSpec,
     coordinatorHandle: loftSessionIdOrHandle(args.coordinatorHandle, args.db),
     coordinatedFrom: args.db.getPeerRun(args.runId)?.home_label,
-    // Its mailbox stays keyed by the handle; its commands name its Orca session ID, which binds to it.
+    // Its mailbox stays keyed by the handle; its commands name its Agent Loft session ID, which binds to it.
     workerHandle:
       structuredSession && isLoftSessionId(structuredSession.identity.sessionId)
         ? formatLoftSessionAddress(canonicalLoftSessionId(structuredSession.identity.sessionId))
@@ -188,7 +188,7 @@ export async function deliverWorkerDispatchPreamble(args: {
   }
 }
 
-/** The startup ceiling after which Orca fails a structured agent's start, as a person reads it. */
+/** The startup ceiling after which Agent Loft fails a structured agent's start, as a person reads it. */
 export function agentStartCeilingText(): string {
   const minutes = STRUCTURED_AGENT_SESSION_STARTUP_CEILING_MS / 60_000
   return Number.isInteger(minutes)

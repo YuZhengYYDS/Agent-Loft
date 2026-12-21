@@ -37,7 +37,7 @@ export const isPluginModuleSpecifier = (specifier: string): boolean =>
 export const isOldPluginModuleSpecifier = (specifier: string): boolean =>
   specifier === LEGACY_PLUGIN_SDK_NAME || specifier.startsWith(`${LEGACY_PLUGIN_SDK_NAME}/`)
 
-/** `orca/testing` → `agent-loft/testing`. */
+/** `loft/testing` → `agent-loft/testing`. */
 export function oldPluginModuleMessage(specifier: string): string {
   return oldPluginApiMessage(
     `import "${specifier}"`,

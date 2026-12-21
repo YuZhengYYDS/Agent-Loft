@@ -64,7 +64,7 @@ export async function reclaimStaleLoftdInstanceLock(
   },
   hooks: LoftdStaleLockReclaimHooks = {}
 ): Promise<LoftdStaleLockReclaimResult> {
-  // A 1.7.0 or older orcad leaves only orcad.lock; both names are checked and reclaimed together.
+  // A 1.7.0 or older loftd leaves only orcad.lock; both names are checked and reclaimed together.
   const lockPaths = LOFTD_LOCK_FILE_NAMES.map((name) => join(dataRoot, name))
   const present = lockPaths.flatMap((path) => {
     const contents = readBoundedLockFile(path)

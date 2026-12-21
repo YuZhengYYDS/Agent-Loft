@@ -184,7 +184,7 @@ function spawnShellAndReadEnvironment(
   })
 }
 
-/** Shell PATH order first, then Orca's own entries the shell lacks, so nothing reachable before goes missing. */
+/** Shell PATH order first, then Agent Loft's own entries the shell lacks, so nothing reachable before goes missing. */
 function keepLoftPathEntries(
   captured: NodeJS.ProcessEnv,
   loftEnv: NodeJS.ProcessEnv

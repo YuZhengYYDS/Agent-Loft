@@ -3,7 +3,7 @@ import { getRepoIdFromWorktreeId } from '../../worktree/id'
 import { parseWorkspaceKey } from '../../workspace/identity/workspace-scope'
 import { BROWSER_UNMINTED_PARTITION_PREFIX } from '../loft-partition-names'
 
-/** Which browser profile new tabs in a workspace use: the shared Default, or one Orca manages per repo or per workspace. */
+/** Which browser profile new tabs in a workspace use: the shared Default, or one Agent Loft manages per repo or per workspace. */
 export type BrowserProfileScope = 'shared' | 'repo' | 'worktree'
 
 export type ManagedBrowserProfileOwner = { kind: 'repo' | 'worktree'; id: string }

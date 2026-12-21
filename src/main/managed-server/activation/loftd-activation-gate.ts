@@ -1,4 +1,4 @@
-// A listening orcad can have a dead terminal daemon; activation needs candidate identity and cross-process health.
+// A listening loftd can have a dead terminal daemon; activation needs candidate identity and cross-process health.
 import type { ServeReadiness } from '../../server/serve-readiness'
 
 type LoftdActivationRejectCode =

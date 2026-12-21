@@ -14,7 +14,7 @@ import type { LoftChatHistoryDiskUsage } from '../../../../../../shared/workspac
 
 const DISK_USAGE_TIMEOUT_MS = 10_000
 
-/** What the host's Orca chat history takes; null until read, or when the host can't say. */
+/** What the host's Agent Loft chat history takes; null until read, or when the host can't say. */
 export function useLoftChatHistoryDiskUsage(
   owner: RuntimeClientTarget,
   /** False while settings search hides the row: skips the RPC until visible. */

@@ -1,4 +1,4 @@
-// Uninstall only: end each running WSL host's terminals and orcad, so its distro can stop.
+// Uninstall only: end each running WSL host's terminals and loftd, so its distro can stop.
 // No paired connection exists by then, so the server's own CLI inside the distro stands in for RPC.
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
@@ -21,7 +21,7 @@ import type { WslLoftdHostTarget } from '../loftd/wsl-loftd-host-target'
  * handful of wsl.exe calls whatever the terminal count, leaving most of this for decommission. */
 export const WSL_HOST_UNINSTALL_STOP_TIMEOUT_MS = 30_000
 
-/** orcad writes this launcher into its data root; older slots without a CLI have none. */
+/** loftd writes this launcher into its data root; older slots without a CLI have none. */
 const GUEST_CLI = '"$HOME/.orca/cli/bin/orca"'
 
 const TerminalListSchema = lazyZodSchema(() =>

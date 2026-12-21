@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 
-/** The previous orcad on this data root died on this boot without releasing its instance lock. */
+/** The previous loftd on this data root died on this boot without releasing its instance lock. */
 export const LoftdUnexpectedExitSchema = lazyZodSchema(() =>
   z.object({
     pid: z.number().int().positive(),

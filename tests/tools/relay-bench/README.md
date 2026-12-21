@@ -67,7 +67,7 @@ Start a relay-enabled dev app hidden, with remote debugging on:
 AGENT_LOFT_BACKGROUND_LAUNCH=1 \
 REMOTE_DEBUGGING_PORT=9222 \
 AGENT_LOFT_CLOUD_API_URL=https://login.onorca.dev \
-AGENT_LOFT_CLOUD_CLIENT_ID=orca-desktop \
+AGENT_LOFT_CLOUD_CLIENT_ID=loft-desktop \
 AGENT_LOFT_DEV_USER_DATA_PATH=/tmp/orca-relay-bench-profile \
 AGENT_LOFT_RELAY_REGION_OVERRIDE=us-central1 \
 pnpm run dev
@@ -83,7 +83,7 @@ Sign in, then read the pairing offer out of the hidden renderer:
 node tests/tools/relay-bench/cdp-eval.mjs 9222 'window.api.mobile.getPairingQR({})'
 ```
 
-The `orca://pair?code=...` value in that output is the pairing link.
+The `loft://pair?code=...` value in that output is the pairing link.
 
 ## Commands
 
@@ -96,7 +96,7 @@ BENCH=tests/tools/relay-bench/relay-phone-connect-bench.mjs
 pbpaste | node $BENCH pair /tmp/relay-bench/state.json
 
 # Or from a file you protect yourself, which `pair` requires to be mode 0600:
-umask 077 && printf '%s' '<orca://pair?code=...>' > /tmp/relay-bench/pair.txt
+umask 077 && printf '%s' '<loft://pair?code=...>' > /tmp/relay-bench/pair.txt
 node $BENCH pair /tmp/relay-bench/state.json --pairing-url-file=/tmp/relay-bench/pair.txt
 rm /tmp/relay-bench/pair.txt
 

@@ -22,7 +22,7 @@ export function logProviderChildExit(
     scope: 'provider-exit',
     sessionId,
     generation: child.generation,
-    // A close Orca made after its own failure still reads as unexpected to the turn.
+    // A close Agent Loft made after its own failure still reads as unexpected to the turn.
     endedBy:
       end.expected || close || end.exit.closedByLoft || end.failure?.kind === 'hostFault'
         ? 'orca'

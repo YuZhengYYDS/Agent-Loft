@@ -35,7 +35,7 @@ async function externallyLinkedHome(text: string) {
   return { home, library }
 }
 
-/** Orca's released copy under the skill's former name in `root`, and sources that know that name. */
+/** Agent Loft's released copy under the skill's former name in `root`, and sources that know that name. */
 async function formerNameCopy(root: string) {
   const text = OLD_TEXT.replace(`name: ${NAME}`, 'name: former-skill')
   const former = join(root, 'former-skill')

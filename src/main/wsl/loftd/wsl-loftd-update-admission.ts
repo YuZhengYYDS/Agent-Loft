@@ -194,7 +194,7 @@ export function wslLoftdDeferralFailure(deployed: {
     : { code: deployed.code, reason: deployed.reason }
 }
 
-/** A policy refusal over a host a newer Orca runs gets its own code: an Update cannot pass it. */
+/** A policy refusal over a host a newer Agent Loft runs gets its own code: an Update cannot pass it. */
 export async function wslLoftdDeferralCode(
   slot: LoftdSlotOptions,
   deployed: { code: string; fullVersion: string },
@@ -223,7 +223,7 @@ export async function readRestoredWslLoftdRecord(
 }
 
 /**
- * Passing live terminals stays an Update (its admission keeps refusing a newer Orca's host) and
+ * Passing live terminals stays an Update (its admission keeps refusing a newer Agent Loft's host) and
  * passes only a counted census; only a confirmed Update anyway passes an uncounted one, and plain
  * Force defers that back to the confirm.
  */

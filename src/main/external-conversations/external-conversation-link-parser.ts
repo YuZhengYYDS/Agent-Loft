@@ -13,7 +13,7 @@ import { LOFT_STORED_VALUES } from '../../shared/loft-persisted-names'
 
 const LOFT_TURN = LOFT_STORED_VALUES.externalConversationTurn
 
-// A terminal pane's link from an older Orca has no session and is skipped.
+// A terminal pane's link from an older Agent Loft has no session and is skipped.
 const ExternalConversationLinkSchema = lazyZodSchema(() =>
   z.object({
     source: z.enum(CONNECTOR_SOURCES),

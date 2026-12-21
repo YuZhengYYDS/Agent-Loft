@@ -1,4 +1,4 @@
-/** How this copy of Orca was installed; decides the last step the user takes to delete the app. */
+/** How this copy of Agent Loft was installed; decides the last step the user takes to delete the app. */
 export type LoftUninstallInstallKind =
   | 'mac-app'
   | 'mac-homebrew'
@@ -27,12 +27,12 @@ export const LOFT_UNINSTALL_STEPS: readonly LoftUninstallStep[] = [
 ]
 
 /**
- * `kept-shared`: another Orca build still uses it, so it stays.
- * `needs-user`: Orca can't do it from here (an offline SSH host); the entry names what to run.
+ * `kept-shared`: another Agent Loft build still uses it, so it stays.
+ * `needs-user`: Agent Loft can't do it from here (an offline SSH host); the entry names what to run.
  */
 export type LoftUninstallEntryState = 'present' | 'removed' | 'kept-shared' | 'needs-user' | 'error'
 
-/** A file Orca changes; `orcaData` is set when it sits in Orca's own data folder. */
+/** A file Agent Loft changes; `loftData` is set when it sits in Agent Loft's own data folder. */
 export type LoftUninstallPath = {
   /** The full path, with the home folder shown as `~`. */
   path: string
@@ -42,7 +42,7 @@ export type LoftUninstallPath = {
 
 export type LoftUninstallAgentEntry = {
   agent: string
-  /** Every file Orca changes or deletes for this agent. */
+  /** Every file Agent Loft changes or deletes for this agent. */
   paths: LoftUninstallPath[]
   state: LoftUninstallEntryState
   /** One short line, e.g. "Permission denied". */
@@ -76,7 +76,7 @@ export type LoftUninstallPlan = {
   hosts: LoftUninstallHostEntry[]
   /** This machine's terminal daemon, present only while one is running; stopping it ends open terminals. */
   terminalDaemon: LoftUninstallSimpleEntry | null
-  /** Set when another Orca build (stable, RC or dev) still uses the shared hooks. */
+  /** Set when another Agent Loft build (stable, RC or dev) still uses the shared hooks. */
   otherLoftBuildName: string | null
   /** The app bundle, AppImage or install folder to reveal, when there is one. */
   appPath: string | null

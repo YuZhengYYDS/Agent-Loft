@@ -3,7 +3,7 @@ import { checkAgentLaunchModelPreferences } from './agent-launch-model-preferenc
 import { resolveAgentSessionOptionLaunch } from '../../agent-session/options/launch/agent-session-option-launch'
 import { getAgentSessionOptionLaunchCatalog } from '../../agent-session/options/agent-session-option-catalog'
 
-// Codex advertises these for gpt-6.3-astra; Orca's seed lists no such model, so its ladder is the whole vocabulary.
+// Codex advertises these for gpt-6.3-astra; Agent Loft's seed lists no such model, so its ladder is the whole vocabulary.
 const ADVERTISED_EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max', 'ultra', 'persistent']
 
 describe('checkAgentLaunchModelPreferences for the Codex effort ladder', () => {

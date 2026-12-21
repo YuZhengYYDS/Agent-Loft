@@ -1,4 +1,4 @@
-// `orca slack find|check|read|post|react|edit|delete|attach`: a bot's Slack verbs, as its own app, through its host and Orca Cloud.
+// `orca slack find|check|read|post|react|edit|delete|attach`: a bot's Slack verbs, as its own app, through its host and Agent Loft Cloud.
 import { readInjectedAgentSessionId } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
 import {

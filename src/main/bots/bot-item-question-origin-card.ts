@@ -129,7 +129,7 @@ export function botItemQuestionChoices(item: Pick<AskedItem, 'question'>): strin
   return labels
 }
 
-/** The 2-line Slack card body plus Open in Orca link; `--comment` context and option details stay in Orca. */
+/** The 2-line Slack card body plus Open in Agent Loft link; `--comment` context and option details stay in Agent Loft. */
 export function botItemQuestionCardText(item: AskedItem): string {
   const head = `❓ ${formatBotItemNumber(item.number)} ${singleLine(item.title)}`
   const decisions = item.question?.decisions ?? []
@@ -141,7 +141,7 @@ export function botItemQuestionCardText(item: AskedItem): string {
   return questionLine ? `${head}\n${questionLine}\n${link}` : `${head}\n${link}`
 }
 
-/** Replacement line when an open ask is settled in Orca before a Slack button press. */
+/** Replacement line when an open ask is settled in Agent Loft before a Slack button press. */
 export function botItemQuestionSettledText(
   item: Pick<BotItem, 'number' | 'title'>,
   resolution: BotItemQuestionOriginResolution

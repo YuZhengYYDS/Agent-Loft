@@ -215,7 +215,7 @@ stageLoftdWindowsRegistry(ROOT, OUT_DIR, BUILD_TARGET)
 const emojiDatasetOutput = join(OUT_DIR, LOFTD_EMOJI_SHORTCODE_DATASET)
 mkdirSync(dirname(emojiDatasetOutput), { recursive: true })
 copyFileSync(join(ROOT, 'src/shared/text/emojibase-en-shortcodes.json'), emojiDatasetOutput)
-// The desktop template omits it: ~10 MB per target, and orcad already treats it as optional.
+// The desktop template omits it: ~10 MB per target, and loftd already treats it as optional.
 if (existsSync(AGENT_BROWSER_SOURCE) && process.env.ORCAD_OMIT_AGENT_BROWSER !== '1') {
   copyFileSync(AGENT_BROWSER_SOURCE, AGENT_BROWSER_OUTPUT)
   if (!targetIsWindows) {
@@ -347,7 +347,7 @@ if (umdInputs.length > 0) {
 
 if (graphErrors.length > 0) {
   console.error(`[build-loftd] ${graphErrors.join('\n')}`)
-  // Entry directly imports ipc/pty beyond runtime ratchet graph; add orcad as ratchet entry to prevent the measurements drifting.
+  // Entry directly imports ipc/pty beyond runtime ratchet graph; add loftd as ratchet entry to prevent the measurements drifting.
   process.exitCode = 1
 } else {
   // Smoke plain-Node resolution beyond Electron-name scans: dynamic requires/natives/top-level throws can still fail.
@@ -377,7 +377,7 @@ if (graphErrors.length > 0) {
     )
     process.exitCode = 1
   }
-  // Load the shipped entry and check arguments through their defining owner; PTY lifecycle belongs to smoke:orcad-terminal.
+  // Load the shipped entry and check arguments through their defining owner; PTY lifecycle belongs to smoke:loftd-terminal.
   // Assert exit code because minified exception text includes unrelated bundle strings.
   const daemonSmoke = spawnSync(
     process.execPath,

@@ -126,7 +126,7 @@ function createRequireTargets(file, contents, sources) {
   return targets
 }
 
-/** Electron main, CLI, orcad and preload entries: guarded even when a worker happens to import one. */
+/** Electron main, CLI, loftd and preload entries: guarded even when a worker happens to import one. */
 export function eventLoopEntryFiles(root) {
   // Fixtures lack build config; a renamed main entry must not disable root validation in the real repo.
   const realRepo =

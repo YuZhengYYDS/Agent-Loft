@@ -27,7 +27,7 @@ export async function openLocalLoft(
         throwDesktopActivationBlocked()
       }
       if (!requested) {
-        // Relaunching a running Orca would hand it the foreground, so ask it to show its own window.
+        // Relaunching a running Agent Loft would hand it the foreground, so ask it to show its own window.
         const asked =
           status?.result.runtime.reachable === true &&
           (await askToOpenWindow(openWindowInBackground))

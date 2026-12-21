@@ -58,7 +58,7 @@ export async function hasOpenAiSpeechApiKey(): Promise<boolean> {
   )
 }
 
-/** Check host decryption: orcad may not open a desktop safeStorage key even when its file exists. */
+/** Check host decryption: loftd may not open a desktop safeStorage key even when its file exists. */
 export async function canReadOpenAiSpeechApiKey(): Promise<boolean> {
   if (!(await hasOpenAiSpeechApiKey())) {
     return false

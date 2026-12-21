@@ -299,7 +299,7 @@ export abstract class LoftRuntimeWithGetWorktreePs extends RuntimeChatWorkerEven
         // Gives installed bots' older background chats their rows once the chat host is up.
         backfillBotBackgroundChats: () =>
           backfillInstalledBotBackgroundChats(() => this.wiredBots()),
-        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: OrcaRuntimeService is the concrete subclass of OrcaRuntimeWithGetWorktreePs.
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: LoftRuntimeService is the concrete subclass of LoftRuntimeWithGetWorktreePs.
         ...structuredHostBotChatSweeps(this as unknown as LoftRuntimeService),
         redriveRestoredStructuredMail: () => this.redriveRestoredStructuredMail()
       },

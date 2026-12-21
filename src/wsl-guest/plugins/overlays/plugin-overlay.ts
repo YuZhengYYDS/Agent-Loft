@@ -174,7 +174,7 @@ export class PluginOverlayManager {
         if (!existsSync(existingConfigDir)) {
           return null
         }
-        // Mirror the remote user config before adding Orca: replacing OpenCode’s single config root must not hide auth/models/keybinds/plugins.
+        // Mirror the remote user config before adding Agent Loft: replacing OpenCode’s single config root must not hide auth/models/keybinds/plugins.
         mirrorOpenCodeConfig(existingConfigDir, dir, LOFT_OPENCODE_PLUGIN_ENTRIES)
       }
       if (source) {

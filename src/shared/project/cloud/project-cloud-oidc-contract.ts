@@ -54,7 +54,7 @@ export function buildProjectOidcClaims(args: {
   }
 }
 
-/** Generates a least-privilege AWS IAM OIDC trust policy scoped to a single Orca Project. */
+/** Generates a least-privilege AWS IAM OIDC trust policy scoped to a single Agent Loft Project. */
 export function buildAwsOidcTrustPolicyJson(args: {
   projectId: string
   orgId?: string

@@ -175,7 +175,7 @@ export abstract class LoftRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
     if (capabilities === null || capabilitiesMask !== this.cachedCapabilitiesMask) {
       capabilities = RUNTIME_CAPABILITIES.filter(
         (capability) =>
-          // The browser engine (an orcad's sidecar app may be older) holds the profiles these clear.
+          // The browser engine (an loftd's sidecar app may be older) holds the profiles these clear.
           (capability !== BROWSER_GOOGLE_COOKIE_CLEAR_CAPABILITY || supportsGoogleCookieClear) &&
           (capability !== BROWSER_PROFILE_COOKIE_CLEAR_CAPABILITY || supportsProfileCookieClear) &&
           (capability !== BROWSER_SCREENCAST_RUNTIME_CAPABILITY ||
@@ -211,7 +211,7 @@ export abstract class LoftRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
         ...(autoUpdate ? [host.AGENT_CLI_AUTO_UPDATE_CAPABILITY] : []),
         BOTS_ITEM_SET_VERSION_RUNTIME_CAPABILITY,
         ...(hasOffscreen || hasHeadlessCommands ? [BROWSER_HEADLESS_RUNTIME_CAPABILITY] : []),
-        // Only initialized identity stores can serve this process-wide, pre-ready mode; orcad serves its engine's.
+        // Only initialized identity stores can serve this process-wide, pre-ready mode; loftd serves its engine's.
         ...(hasBrowserIdentity ? [BROWSER_IDENTITY_RUNTIME_CAPABILITY] : []),
         // Only the daemon inside a distro can receive that distro's projects.
         ...(localWslSource ? [LOFTD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY] : []),

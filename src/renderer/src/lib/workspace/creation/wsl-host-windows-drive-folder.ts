@@ -1,4 +1,4 @@
-// An agents-only folder project on a WSL host's Windows drive (/mnt/<letter>/…): Orca runs no Git
+// An agents-only folder project on a WSL host's Windows drive (/mnt/<letter>/…): Agent Loft runs no Git
 // there, so the Windows entry keeps Source Control, worktrees and branches.
 import { toast } from 'sonner'
 import type { Repo } from '../../../../../shared/repository/repo-types'

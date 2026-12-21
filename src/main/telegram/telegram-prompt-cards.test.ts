@@ -177,7 +177,7 @@ it('closes Telegram prompt cards when answered elsewhere, superseded, or their t
   h.emit(DM, { kind: 'turn-started', at: 200 })
   h.emit(DM, { kind: 'turn-ended', turnId: 100, stopReason: 'success', at: 210 })
   await vi.waitFor(() => expect(h.sent('second summary')).toHaveLength(1))
-  // Once posted, a tap still reaches Orca, so the old end left the card open.
+  // Once posted, a tap still reaches Agent Loft, so the old end left the card open.
   h.setNextAnswer({ outcome: 'refused', reason: 'agent_not_reachable' })
   await vi.waitFor(async () => {
     await h.tap('second summary')

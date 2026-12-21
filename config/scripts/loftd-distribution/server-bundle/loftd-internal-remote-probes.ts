@@ -49,7 +49,7 @@ export function runLoftdInternalStdioBridge(portArg: string | undefined): void {
   })
 }
 
-/** Mirrors `readRuntimePid` in `orcad-remote-process-control.ts` without `BUN_BE_BUN=1`. */
+/** Mirrors `readRuntimePid` in `loftd-remote-process-control.ts` without `BUN_BE_BUN=1`. */
 export function runLoftdInternalReadReadinessPid(readinessPath: string | undefined): void {
   if (!readinessPath) {
     process.exit(1)

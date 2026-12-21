@@ -88,7 +88,7 @@ function recordAnchorCandidate(
   }
 }
 
-/** Resolve the managed Orca server serving an SSH host and a local workspace anchor on it; null if unserved. */
+/** Resolve the managed Agent Loft server serving an SSH host and a local workspace anchor on it; null if unserved. */
 export function resolveServedSshRuntimeChannel(
   state: ServedSshRuntimeChannelState | undefined,
   connectionId: string,

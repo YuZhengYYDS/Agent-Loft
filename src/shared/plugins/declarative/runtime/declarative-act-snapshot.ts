@@ -4,7 +4,7 @@ import { readHostMessage } from './declarative-host-messages'
 import type { LoftBridge, LoftDisposable } from './declarative-runtime-types'
 
 /**
- * `agent-loft plugin shot --act` changes the live panel; Orca asks this guest to remember its atoms
+ * `agent-loft plugin shot --act` changes the live panel; Agent Loft asks this guest to remember its atoms
  * before acting (`ui.snapshot`) and to put them back after the capture (`ui.restore`). Only this
  * guest's atoms: what handlers did elsewhere (worker requests, storage writes) stays.
  */

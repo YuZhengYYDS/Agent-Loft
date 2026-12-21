@@ -1,4 +1,4 @@
-// How `orca gmail|calendar|contacts` print their answers: Orca's own lines plain, everything a
+// How `orca gmail|calendar|contacts` print their answers: Agent Loft's own lines plain, everything a
 // sender, organizer or author wrote fenced as content, the content capped, and paging lines after it.
 import type {
   CalendarEventSummary,
@@ -100,7 +100,7 @@ export function eventLine(event: CalendarEventSummary, timeZone: string): string
   ].join(' · ')
 }
 
-/** Fenced content, cut at the cap with Orca's note outside the fence. */
+/** Fenced content, cut at the cap with Agent Loft's note outside the fence. */
 function cappedUntrusted(label: string, text: string, hint: string): string {
   if (text.length <= TOOL_OUTPUT_MAX_CHARS) {
     return untrustedContent(label, text)

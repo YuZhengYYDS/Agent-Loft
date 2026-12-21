@@ -5,7 +5,7 @@ import { LEGACY_CLAUDE_PROMPT_UUID_DOMAIN } from '../../../../shared/legacy/orca
 const SESSION_UUID_PREFIX = 'agent-loft-claude:'
 const PROMPT_UUID_DOMAIN = 'agent-loft-claude:prompt'
 
-/** A stable UUID (v4 layout) for the Claude conversation behind an Orca chat. */
+/** A stable UUID (v4 layout) for the Claude conversation behind an Agent Loft chat. */
 export function claudeSessionIdForLoftSession(
   sessionId: string,
   clearOperationId?: string

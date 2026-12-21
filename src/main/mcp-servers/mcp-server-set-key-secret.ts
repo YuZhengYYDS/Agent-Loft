@@ -23,10 +23,10 @@ let inFlightDaemonKey: Promise<Buffer> | null = null
 
 /**
  * This install's key for `mcpServerSetKey`: 32 random bytes kept in userData sealed by the OS
- * keychain through Orca's secret store, so the file itself needs no privacy. Where nothing can seal
+ * keychain through Agent Loft's secret store, so the file itself needs no privacy. Where nothing can seal
  * it (a host with no keychain, such as an SSH host or a keyring-less Linux desktop), the key belongs
  * to the daemon start new chats go to: derived in memory from that authenticated start's private
- * token and its launch nonce, so an agent it kept still matches after the app or orcad restarts, a
+ * token and its launch nonce, so an agent it kept still matches after the app or loftd restarts, a
  * new daemon start gets a new key, and nothing is written. With no daemon either, it lives in memory
  * for this run alone: a kept agent's next launch then reads as changed and gets a fresh agent, which
  * is safe.

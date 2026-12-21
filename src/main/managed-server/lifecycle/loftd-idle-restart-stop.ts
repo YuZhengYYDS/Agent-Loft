@@ -1,5 +1,5 @@
 /**
- * The stop half of restarting an idle orcad in place: under the host lock, recount with terminal
+ * The stop half of restarting an idle loftd in place: under the host lock, recount with terminal
  * admission closed, and stop only at zero terminals, retiring the idle daemon with it. The caller
  * wakes the slot again over its own transport (an SSH restart, or a WSL host relaunch).
  */
@@ -38,7 +38,7 @@ type RestartCounts = Pick<
   refuseOtherWork?: (census: LoftdTerminalCensus) => string | null
 }
 
-/** Stops the active orcad only if a fenced recount proves zero terminals. */
+/** Stops the active loftd only if a fenced recount proves zero terminals. */
 export async function stopIdleLoftdForRestart(
   slot: LoftdSlotOptions,
   counts: RestartCounts
@@ -160,7 +160,7 @@ async function stopRetiringIdleDaemon(
       }
     }
     case 'unsettled':
-      // Recovery must retain the fence while orcad may still be stopping.
+      // Recovery must retain the fence while loftd may still be stopping.
       lock.retain()
       return { state: 'kept', reason: barrier.reason, mayBeStopping: true }
     case 'withdrawn':

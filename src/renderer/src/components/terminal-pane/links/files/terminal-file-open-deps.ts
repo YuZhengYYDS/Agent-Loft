@@ -33,7 +33,7 @@ export type TerminalFileOpenDeps = {
   openInSourceGroupSurface?: 'internal' | 'browser'
   /** An explicit open button's destination: skips link routing and never falls back silently. */
   explicitDestination?: ExplicitFileOpenDestination
-  /** An explicit 'orca-browser' open that showed no page (refused, unsupported, failed or unroutable). */
+  /** An explicit 'loft-browser' open that showed no page (refused, unsupported, failed or unroutable). */
   onBrowserOpenFailure?: () => void
   /** Require the resolved file to stay inside worktreePath (no cross-workspace fallback, host grant, symlink escape, or directory). */
   confineToWorktree?: boolean
@@ -49,7 +49,7 @@ type OwnerWindowFileOpen = {
   destination?: ExplicitFileOpenDestination
 }
 
-/** Hands an Orca-surface open to deps.openInOwnerWindow, keeping where it would have opened here. */
+/** Hands an Loft-surface open to deps.openInOwnerWindow, keeping where it would have opened here. */
 export function routeFileOpenToOwnerWindow(
   deps: TerminalFileOpenDeps,
   open: Omit<OwnerWindowFileOpen, 'destination'> & {

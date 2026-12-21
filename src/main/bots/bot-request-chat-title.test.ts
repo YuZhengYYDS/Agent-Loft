@@ -83,7 +83,7 @@ describe('paired senders saved before one field named them', () => {
     expect(botRequestSenderName(local, 'unknown on call')).toBe('unknown on call')
     const paired = { ...local, fromPairedComputer: 'Build Box' }
     expect(botRequestSenderName(paired, 'qa-gate on Build Box')).toBe('qa-gate on Build Box')
-    // An id Orca gave its own agent names no one, so the bot still reads whose agent it is.
+    // An id Agent Loft gave its own agent names no one, so the bot still reads whose agent it is.
     expect(botRequestSenderName(local, FROM)).toBe("your owner's agent")
     expect(botRequestSenderName(local, 'term_9f3c')).toBe("your owner's agent")
     expect(botRequestSenderName(local, 'unknown')).toBe("your owner's agent")

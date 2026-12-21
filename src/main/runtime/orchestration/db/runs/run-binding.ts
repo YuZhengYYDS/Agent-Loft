@@ -19,7 +19,7 @@ export function bindRun(
     runId: string
     coordinatorHandle: string | null
     coordinatorPaneKey: string | null
-    /** The coordinator's bare Orca session id when it is a structured session; see orca-session-address. */
+    /** The coordinator's bare Agent Loft session id when it is a structured session; see loft-session-address. */
     coordinatorOrcaSessionId?: LoftSessionId | null
     takeoverLegacy?: boolean
     legacyCoordinatorAuthority?: {
@@ -62,7 +62,7 @@ export function bindRun(
     }
     const peerRun = this.getPeerRun(params.runId)
     if (peerRun && !sameBinding) {
-      // A paired Orca's Run has that Orca as its only consumer; it never binds anything here.
+      // A paired Agent Loft's Run has that Agent Loft as its only consumer; it never binds anything here.
       throw new OrchestrationError(
         'consumer_fenced',
         `Run ${params.runId} is coordinated from ${peerRun.home_label}, which stays its only coordinator. No effects were applied.`,

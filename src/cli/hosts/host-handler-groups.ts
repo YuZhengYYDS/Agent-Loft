@@ -1,6 +1,6 @@
 import type { HandlerGroup } from '../dispatch/handler-group-manifest'
 
-// The machines Orca reaches: saved hosts and paired environments, the Orca servers it manages on
+// The machines Agent Loft reaches: saved hosts and paired environments, the Agent Loft servers it manages on
 // them, and recipe VMs.
 export const HOST_HANDLER_GROUPS: readonly HandlerGroup[] = [
   {

@@ -1,6 +1,6 @@
 # Development Environment
 
-Inherited from Orca. Packaged Agent Loft builds use [`packaging/build.py`](../packaging/README.md) instead of the release steps below.
+Inherited from Agent Loft. Packaged Agent Loft builds use [`packaging/build.py`](../packaging/README.md) instead of the release steps below.
 
 ## Prerequisites
 
@@ -44,7 +44,7 @@ Re-run `pnpm -C mobile install --frozen-lockfile` whenever `mobile/pnpm-lock.yam
 
 After a worktree is removed and no process still uses its profile, a later `pnpm dev` can automatically delete that profile and its saved state. Back up any state you need before removing the worktree; the `userData` field in `AGENT_LOFT_DEV_INSTANCE` or `out/dev-instance.json` gives the profile directory.
 
-Seeding copies projects, workspaces, settings, SSH targets, and the Orca account session from another profile (default `orca-dev`, else the installed app's). Seed from `orca-dev` if you need to stay signed in: dev builds cannot decrypt secrets the installed app encrypted.
+Seeding copies projects, workspaces, settings, SSH targets, and the Agent Loft account session from another profile (default `orca-dev`, else the installed app's). Seed from `orca-dev` if you need to stay signed in: dev builds cannot decrypt secrets the installed app encrypted.
 
 ```bash
 pnpm dev:seed-profile [--from=<profile dir>] [--to=<profile dir>] [--reset]
@@ -61,5 +61,5 @@ pnpm dev:fresh [--keep] [--seed-from[=<profile dir>]]   # temporary profile, rem
 
 - Main-process source maps are off in local builds and `pnpm dev` to save disk space and build time; set `AGENT_LOFT_DEV_MAIN_SOURCEMAPS=1` (or `AGENT_LOFT_MAIN_SOURCEMAPS=1` for `pnpm build`) when you need them.
 - Renderer misbehaving in dev: set `AGENT_LOFT_DEV_BUNDLED=0` to turn off bundled dev mode, and report it.
-- Test passes alone but fails after others: add `// @orca-isolated-worker` to the file; `AGENT_LOFT_VITEST_ISOLATE_EVERY_FILE=1` isolates every file to confirm a leak. Windows always isolates every file, because native addons kept across files corrupt the heap.
+- Test passes alone but fails after others: add `// @loft-isolated-worker` to the file; `AGENT_LOFT_VITEST_ISOLATE_EVERY_FILE=1` isolates every file to confirm a leak. Windows always isolates every file, because native addons kept across files corrupt the heap.
 - Slow typechecks: where supported, `pnpm tc` keeps incremental caches in `.cache/typecheck/`; delete it to force a fresh check.

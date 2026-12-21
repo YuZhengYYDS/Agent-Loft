@@ -31,14 +31,14 @@ export function loftdWsPortOptions(
     return { wsPort: port, preferPinnedWsPort: true, requirePinnedWsPort: true }
   }
   // Clients follow a managed server's published port, but desktop pairings and tunnels are pinned to
-  // the desktop's ports; an orcad started while the desktop is closed must not keep them (#41799).
+  // the desktop's ports; an loftd started while the desktop is closed must not keep them (#41799).
   return {
     wsPort: isDesktopRuntimePort(port) ? MANAGED_LOFTD_PREFERRED_WS_PORT : port,
     preferPinnedWsPort: true
   }
 }
 
-/** Older managed orcads saved desktop ports as their fallback; drop one so a busy preferred port cannot pull orcad back. */
+/** Older managed orcads saved desktop ports as their fallback; drop one so a busy preferred port cannot pull loftd back. */
 export function clearDesktopRuntimeFallbackPort(
   userDataPath: string,
   env: NodeJS.ProcessEnv = process.env

@@ -6,7 +6,7 @@
  *
  * A project an earlier move took and an older build has since changed is listed, not taken: the
  * host already holds it under the same ids and refuses a second copy, so the change stays in the
- * retained row (as SSH's delta does; see `planOrcadDeltaMove`). The same goes for a project the
+ * retained row (as SSH's delta does; see `planLoftdDeltaMove`). The same goes for a project the
  * host still holds after its move was dropped from the journal.
  */
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'

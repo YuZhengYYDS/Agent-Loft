@@ -1,4 +1,4 @@
-// Orca's note after a delivered message: a bare mention's or a mention's and its thread's, and the
+// Agent Loft's note after a delivered message: a bare mention's or a mention's and its thread's, and the
 // turn's automations.
 import { isThreadPost } from '../../shared/connector-asker-prompt'
 import type { RequestDelivery } from './connector-deliveries'
@@ -31,7 +31,7 @@ function bareMentionNote(delivery: NoteFacts, thread: string | null): string | n
   return BARE_MENTION_NOTE
 }
 
-/** Orca's note after the message: a bare mention's, or else a person's mention (in it or a later
+/** Agent Loft's note after the message: a bare mention's, or else a person's mention (in it or a later
  *  message read with it) and where its thread is, then the automations the turn takes. Their earlier
  *  messages decide it even without the flag, so a delivery rebuilt without it still acts. */
 export function deliveryNote(

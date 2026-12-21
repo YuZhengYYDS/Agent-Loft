@@ -18,7 +18,7 @@ const ROLLOUT_FILE = /^rollout-.*\.jsonl(?:\.zst)?$/
 
 function realDirectory(path: string): boolean {
   const stats = lstatOrNull(path)
-  // Never a link: a junction or symlink here is not Orca's copy.
+  // Never a link: a junction or symlink here is not Agent Loft's copy.
   return stats !== null && stats.isDirectory() && !stats.isSymbolicLink()
 }
 

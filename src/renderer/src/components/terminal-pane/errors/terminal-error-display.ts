@@ -146,7 +146,7 @@ export function isPaneOwnerUnverifiedError(error: string): boolean {
   return lines.length > 0 && lines.every((line) => line.includes(PANE_OWNER_UNVERIFIED_MARKER))
 }
 
-/** Held while a daemon this host never asked may still run the pane; quitting Orca releases it. */
+/** Held while a daemon this host never asked may still run the pane; quitting Agent Loft releases it. */
 export function isPaneOwnerUnaskedDaemonError(error: string): boolean {
   return error.includes(PANE_OWNER_UNASKED_DAEMON_ERROR)
 }

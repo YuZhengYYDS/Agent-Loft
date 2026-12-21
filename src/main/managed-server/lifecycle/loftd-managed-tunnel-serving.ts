@@ -1,4 +1,4 @@
-// Reread readiness after unanswered tunnels: another desktop may have restarted orcad on a new port.
+// Reread readiness after unanswered tunnels: another desktop may have restarted loftd on a new port.
 import type { KnownRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { LoftdManagedServing } from './loftd-managed-serving'
 import type { LoftdManagedServingCheck } from './loftd-managed-tunnel-resume'

@@ -23,7 +23,7 @@ export function beginChatJournalStartup(
   >,
   serveMode: boolean
 ): void {
-  // Detection counts Orca's copies from launch, before the release reclaim in chatJournalHostServing.
+  // Detection counts Agent Loft's copies from launch, before the release reclaim in chatJournalHostServing.
   provideManagedAgentDetection()
   if (serveMode) {
     bindLoftdStopTerminalAdmission(runtime.terminalUpdateAdmission)

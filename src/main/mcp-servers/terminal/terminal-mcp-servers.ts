@@ -1,6 +1,6 @@
 // The servers a terminal pane of an agent gets from the host list, shaped for its CLI before relay
 // addresses are filled in: saved env behind `orca mcp exec` on this host, and in WSL everything that
-// needs Orca behind the guest's `orca`.
+// needs Agent Loft behind the guest's `orca`.
 import { access } from 'node:fs/promises'
 import type { BotToolServer } from '../../../shared/bot-tools'
 import { mcpServerWorkspaceKeyOf } from '../../../shared/mcp-servers/mcp-servers'
@@ -20,7 +20,7 @@ import {
   wslSavedEnvServer
 } from './terminal-mcp-wsl-servers'
 
-/** The `orca` launcher this host's terminals run, and the user data it names its Orca by; null when
+/** The `orca` launcher this host's terminals run, and the user data it names its Agent Loft by; null when
  *  this host has none to run (a dev serve never installs one). */
 async function loftCliLauncher(): Promise<{ launcher: string; userDataPath: string } | null> {
   if (!hasAppEnvironment()) {
@@ -39,7 +39,7 @@ async function loftCliLauncher(): Promise<{ launcher: string; userDataPath: stri
 
 /**
  * A command server with saved env as `orca mcp exec <id>`: the CLI fetches the env from the running
- * Orca and execs the real command, so no saved value sits in the agent's config, argv or env.
+ * Agent Loft and execs the real command, so no saved value sits in the agent's config, argv or env.
  * `AGENT_LOFT_USER_DATA_PATH` is named outright since agents start servers with a trimmed environment.
  */
 function throughLoftExec(
@@ -75,9 +75,9 @@ function throughLoftExec(
 export type WslLaunch = { distro: string | null } | null
 
 /**
- * The servers a pane of `agent` gets, shaped for a terminal. A command server Orca runs once for
+ * The servers a pane of `agent` gets, shaped for a terminal. A command server Agent Loft runs once for
  * every session stays as it is here: SessionMcpTools points the agent at it through the relay. In
- * WSL, every server that needs Orca goes through the guest's `orca` (terminal-mcp-wsl-servers.ts).
+ * WSL, every server that needs Agent Loft goes through the guest's `orca` (terminal-mcp-wsl-servers.ts).
  */
 export async function terminalServers(
   agent: string,

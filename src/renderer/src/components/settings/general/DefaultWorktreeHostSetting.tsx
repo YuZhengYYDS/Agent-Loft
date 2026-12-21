@@ -64,7 +64,7 @@ export function selectHasDefaultWorktreeHostChoice(state: AppState): boolean {
   })
 }
 
-/** Only managed-orcad relay fallback affects which route row is shown; ignore all other SSH status updates. */
+/** Only managed-loftd relay fallback affects which route row is shown; ignore all other SSH status updates. */
 function selectRelayManagedSshTargetKey(state: AppState): string {
   const relayTargetIds: string[] = []
   for (const environment of state.runtimeEnvironments) {

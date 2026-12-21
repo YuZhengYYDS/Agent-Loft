@@ -51,7 +51,7 @@ Chromium resolution order: `AGENT_LOFT_FIXTURES_BROWSER` (an executable path), t
 
 ## MCP
 
-`.mcp.json` registers `orca-component-fixtures`, a stdio server at `config/scripts/component-fixtures/fixtures-mcp-server.mjs`. It has two tools:
+`.mcp.json` registers `loft-component-fixtures`, a stdio server at `config/scripts/component-fixtures/fixtures-mcp-server.mjs`. It has two tools:
 
 - `list_fixtures({ filter? })`
 - `screenshot_fixture({ id, theme?, scale? })`: returns the PNGs inline (up to 6) along with their paths.

@@ -217,7 +217,7 @@ it('shows the one-time manual update tip only for old Linux orcad servers', () =
     ...overrides
   })
 
-  // Old Linux orcad (too old to have remote updater): shows the plain one-time manual update tip.
+  // Old Linux loftd (too old to have remote updater): shows the plain one-time manual update tip.
   expect(
     getRemoteServerManualUpdateHelp(
       manualEntry({
@@ -233,7 +233,7 @@ it('shows the one-time manual update tip only for old Linux orcad servers', () =
     "This server is on an older version that doesn't support cross-machine updates. Update it once on the server itself, then you can update it from here."
   )
 
-  // Supervised-but-ineligible Linux orcad (arm64, Bun, AppImage): keeps Node server copy, no tip, no apt/dnf, no "Remote updates are off:".
+  // Supervised-but-ineligible Linux loftd (arm64, Bun, AppImage): keeps Node server copy, no tip, no apt/dnf, no "Remote updates are off:".
   const manualOnlyText = getRemoteServerManualUpdateHelp(
     manualEntry({
       isLinuxLoftd: true,
@@ -251,7 +251,7 @@ it('shows the one-time manual update tip only for old Linux orcad servers', () =
   expect(manualOnlyText).not.toContain('Remote updates are off')
   expect(manualOnlyText).not.toContain('apt or dnf')
 
-  // Unsupervised Linux orcad: keeps headless serve copy, no tip, no "Remote updates are off:".
+  // Unsupervised Linux loftd: keeps headless serve copy, no tip, no "Remote updates are off:".
   const unsupText = getRemoteServerManualUpdateHelp(
     manualEntry({
       isLinuxLoftd: true,

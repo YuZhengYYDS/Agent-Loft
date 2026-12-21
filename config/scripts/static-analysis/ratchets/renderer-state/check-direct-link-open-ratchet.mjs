@@ -5,7 +5,7 @@ import {
   runCountRatchet
 } from '../../ratchet-baseline/ratchet-baseline.mjs'
 
-// Web links from Orca's UI go through openAppHttpLink so they honour the link setting (#28692).
+// Web links from Agent Loft's UI go through openAppHttpLink so they honour the link setting (#28692).
 
 const BASELINE_PATH = 'config/direct-link-open-baseline.txt'
 const SCAN_ROOTS = ['src/renderer/src']

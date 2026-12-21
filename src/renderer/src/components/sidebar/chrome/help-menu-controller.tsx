@@ -65,7 +65,7 @@ export function useHelpMenuController(
   const mountedRef = useMountedRef()
 
   // Owned here, not by the menu items: selecting Restart closes the menu and unmounts the items,
-  // so a failure handled there would never clear isRestartingOrca or show the error.
+  // so a failure handled there would never clear isRestartingLoft or show the error.
   const handleRestartLoft = (): void => {
     if (isRestartingLoft) {
       return

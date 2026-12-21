@@ -18,7 +18,7 @@ import { mailboxAddressOf } from './orchestration-caller-identity'
 import type { OrchestrationPartyIdentity as OrchestrationParty } from '../../../../shared/orchestration/mailbox/orchestration-party-identity'
 import { OrchestrationError } from '../orchestration-error'
 
-/** A party named by an Orca session id: a structured worker, or a chat. */
+/** A party named by an Agent Loft session id: a structured worker, or a chat. */
 export type OrchestrationSessionParty = OrchestrationParty &
   Readonly<{ loftSessionId: LoftSessionId }>
 
@@ -38,7 +38,7 @@ export const ORCHESTRATION_TARGET_PARAM: Readonly<
   'orchestration.workerStart': 'terminal'
 }
 
-/** The party an Orca session id names. Throws when it is a worker this host lost the identity of. */
+/** The party an Agent Loft session id names. Throws when it is a worker this host lost the identity of. */
 export function resolveLoftSessionParty(
   loftSessionId: LoftSessionId,
   db: SessionPartyReader | null | undefined,
@@ -97,7 +97,7 @@ export function resolveOrchestrationParty(
   }
 }
 
-/** How a preamble names a party: a session by its Orca session ID (its `/clear` root), else its handle. */
+/** How a preamble names a party: a session by its Agent Loft session ID (its `/clear` root), else its handle. */
 export function loftSessionIdOrHandle(
   address: string,
   db: OrchestrationDb | null | undefined

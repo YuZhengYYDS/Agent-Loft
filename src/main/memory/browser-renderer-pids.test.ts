@@ -35,7 +35,7 @@ describe('collectBrowserRendererPids', () => {
 
     const pids = collectBrowserRendererPids(
       [
-        makeWc(defaultSession, 100), // Orca main window
+        makeWc(defaultSession, 100), // Agent Loft main window
         makeWc(pluginSession, 101), // Plugin frame <webview>
         makeWc(docPreviewSession, 102), // Doc preview <webview>
         makeWc(browserDefaultSession, 200, { subframePids: [200, 201] }), // Local tab + OOPIF

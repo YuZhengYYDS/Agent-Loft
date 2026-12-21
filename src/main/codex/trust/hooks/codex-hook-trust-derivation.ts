@@ -162,7 +162,7 @@ async function listScratchHomeHooks(
 }
 
 /**
- * 'inconsistent': copies hash differently; null: dummy listed without Orca; 'unloaded': neither listed.
+ * 'inconsistent': copies hash differently; null: dummy listed without Agent Loft; 'unloaded': neither listed.
  * Only scratch files count; absent events stay absent.
  */
 export function readCodexHookHashes(

@@ -58,7 +58,7 @@ function connection(distro: string, pid: number): WslLoftdConnection {
   }
 }
 
-/** A connected host whose distro then stops (or reboots) while Orca sleeps; resume re-verifies it. */
+/** A connected host whose distro then stops (or reboots) while Agent Loft sleeps; resume re-verifies it. */
 async function hostAfterResume(
   distro: string,
   options: { idleStopped: boolean; boot: string; visible?: boolean }

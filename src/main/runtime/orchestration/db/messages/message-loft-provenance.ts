@@ -13,7 +13,7 @@ export function isSideChatNoticeSender(from: string | undefined): boolean {
 
 export type LoftAuthoredMail = 'item-mail' | 'bot-request' | 'side-chat-notice'
 
-/** The sender and payload of mail some caller wrote: it may not pose as Orca's own item mail or
+/** The sender and payload of mail some caller wrote: it may not pose as Agent Loft's own item mail or
  *  carry a bot request's field, which make a receiver admit the payload's image paths. */
 export function callerMailProvenance(msg: {
   from: string

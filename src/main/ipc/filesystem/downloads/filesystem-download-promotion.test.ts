@@ -135,7 +135,7 @@ const stoppedPartway = (destinationPath: string, reason: string): string =>
 async function anotherAppSaves(destinationPath: string): Promise<void> {
   const theirs = path.join(path.dirname(destinationPath), 'their-save')
   await fs.writeFile(theirs, 'theirs')
-  // Windows can't rename over a file Orca still holds open, but the name can be removed first.
+  // Windows can't rename over a file Agent Loft still holds open, but the name can be removed first.
   await fs.rm(destinationPath, { force: true })
   await fs.rename(theirs, destinationPath)
 }
@@ -170,7 +170,7 @@ describe('moving a download into Downloads on a volume without hard links', () =
         }
       }
       const { dir, destinationPath, outcome } = await copyWithTrouble(trouble, { [moment]: save })
-      // Orca never looked at the name: the app saves now, after Orca stopped.
+      // Agent Loft never looked at the name: the app saves now, after Agent Loft stopped.
       await save(destinationPath)
 
       // Custody first, whatever the error says.

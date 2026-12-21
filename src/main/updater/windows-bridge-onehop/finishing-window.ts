@@ -126,7 +126,7 @@ function getCenteredNsisBounds(): { x?: number; y?: number } {
 
 export function createFinishingUpdateWindow(): FinishingUpdateWindowHandle {
   const position = getCenteredNsisBounds()
-  // Match NSIS "Orca Setup" dialog: 383x154 light frame, minimize enabled, maximize/close disabled,
+  // Match NSIS "Agent Loft Setup" dialog: 383x154 light frame, minimize enabled, maximize/close disabled,
   // and omit `icon` so Windows uses Orca.exe's native multi-res resources/build/icon.ico resource.
   const win = new BrowserWindow({
     width: WINDOW_WIDTH,

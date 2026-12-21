@@ -15,7 +15,7 @@ export async function startLoftd(options: LoftdOptions = {}): Promise<LoftdHandl
   trackManagedProviderRelayOwnership()
   // Worker-row writers read the boot id synchronously; prime it before any worker starts.
   void import('../../system/system-boot').then(({ readSystemBootId }) => readSystemBootId())
-  // Inherited terminal identity must not fence orcad’s CLI children to the launching desktop.
+  // Inherited terminal identity must not fence loftd’s CLI children to the launching desktop.
   stampRuntimeSourceEnv(process.env, null)
   const userDataPath = resolveUserDataPath()
   // Override inherited data roots so CLI-shared Codex homes resolve on this host.

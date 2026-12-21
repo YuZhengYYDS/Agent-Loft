@@ -1,8 +1,8 @@
 import type { EmulatorShutdownOptions } from './backends/emulator-backend'
 import { ensureSimulatorBooted, shutdownSimulatorDevice } from './simctl-simulator-devices'
 
-/** The one record of which simulators Orca booted, kept per device rather than per session: a
- *  re-attach or an overlapping attach finds the simulator already Booted, yet Orca still owns it. */
+/** The one record of which simulators Agent Loft booted, kept per device rather than per session: a
+ *  re-attach or an overlapping attach finds the simulator already Booted, yet Agent Loft still owns it. */
 export class SimulatorBootOwnership {
   private readonly bootedByLoft = new Set<string>()
 

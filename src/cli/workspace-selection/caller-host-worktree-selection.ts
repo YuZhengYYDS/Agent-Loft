@@ -21,7 +21,7 @@ function isFolderRow(row: CatalogRow): boolean {
   return parseWorkspaceKey(row.id)?.type === 'folder'
 }
 
-/** The workspace this Orca terminal belongs to: a repo-backed id or a folder key. */
+/** The workspace this Agent Loft terminal belongs to: a repo-backed id or a folder key. */
 export function getCallerWorkspaceIds(
   env: Readonly<Record<string, string | undefined>> = process.env
 ): string[] {
@@ -281,7 +281,7 @@ export function selectWorktreeIdOnHost(
   return match ? worktreeSelections([match], catalog)[0]!.selector : undefined
 }
 
-/** The workspace this Orca terminal names; native folders and the floating terminal have no catalog row. */
+/** The workspace this Agent Loft terminal names; native folders and the floating terminal have no catalog row. */
 export function selectCallerTerminalWorkspace(
   catalog: readonly CatalogRow[],
   hostId: ExecutionHostId

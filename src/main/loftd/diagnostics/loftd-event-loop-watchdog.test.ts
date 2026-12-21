@@ -11,7 +11,7 @@ describe('orcad event loop watchdog', () => {
     const lines: string[] = []
     const workerModules: Record<string, unknown> = {
       'node:worker_threads': {
-        // The beat never advances, as when orcad's main thread is blocked.
+        // The beat never advances, as when loftd's main thread is blocked.
         workerData: {
           beat: new SharedArrayBuffer(4),
           checkIntervalMs: 5_000,

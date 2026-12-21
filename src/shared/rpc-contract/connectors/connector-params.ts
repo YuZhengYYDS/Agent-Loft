@@ -77,12 +77,12 @@ export const ConnectorLeaveThread = lazyZodSchema(() =>
 
 const createMirrorChat = () => ({ sessionId: z.string().min(1, 'Missing session id') })
 
-/** A bot's Slack thread chat: post the owner's next messages there too, or keep them in Orca. */
+/** A bot's Slack thread chat: post the owner's next messages there too, or keep them in Agent Loft. */
 export const ConnectorSlackMirrorSet = lazyZodSchema(() =>
   z.object({ ...createMirrorChat(), on: z.boolean() })
 )
 
-/** One Orca-typed message's post to the thread: Retry, Dismiss or Delete from Slack. */
+/** One Loft-typed message's post to the thread: Retry, Dismiss or Delete from Slack. */
 export const ConnectorSlackMirrorPost = lazyZodSchema(() =>
   z.object({
     ...createMirrorChat(),

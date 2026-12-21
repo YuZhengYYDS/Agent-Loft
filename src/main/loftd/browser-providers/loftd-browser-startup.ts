@@ -73,7 +73,7 @@ export function startLoftdBrowserProvider(options: LoftdBrowserProviderOptions):
       identity: () => provider?.identity?.() ?? null,
       headless: true,
       clientHostingWithoutEngine: true,
-      // orcad lists its engine's profiles, but a desktop-hosted page can only take Default (orcadBrowserProfileId refuses the rest).
+      // loftd lists its engine's profiles, but a desktop-hosted page can only take Default (loftdBrowserProfileId refuses the rest).
       limitsClientPagesToDefaultProfile: true,
       isAvailable: engineAvailable
     }

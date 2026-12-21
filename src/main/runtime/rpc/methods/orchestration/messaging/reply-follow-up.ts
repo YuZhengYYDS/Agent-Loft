@@ -49,7 +49,7 @@ export function chatReplyFollowUp(runtime: LoftRuntimeService): StructuredMailFo
   return (db, message, sessionId) => replyFollowUp(runtime, db, message, chatReader(db, sessionId))
 }
 
-/** The reader a chat is, for `replyFollowUp`; undefined when Orca can no longer name its party. */
+/** The reader a chat is, for `replyFollowUp`; undefined when Agent Loft can no longer name its party. */
 export function chatReader(
   db: OrchestrationDb,
   sessionId: string
@@ -122,7 +122,7 @@ export function hintReplier(
       }
 }
 
-/** Where a reply goes, once Orca knows `refusedReplyFollowUp` accepts the replier. */
+/** Where a reply goes, once Agent Loft knows `refusedReplyFollowUp` accepts the replier. */
 export function resolveCheckedReplyRecipient(
   runtime: LoftRuntimeService,
   db: OrchestrationDb,

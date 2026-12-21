@@ -17,7 +17,7 @@ const { darkBuildDefines } = require('../../../dark-build-switches.cjs')
 export const LOFTD_ENTRY_POINT = 'src/main/loftd/main.ts'
 export const LOFTD_LAUNCHER_ENTRY_POINT = 'src/main/loftd/launcher.ts'
 export const LOFTD_SERVER_BUILD_TARGET = 'node24'
-// Host entry points must load before Orca selects its bundled runtime.
+// Host entry points must load before Agent Loft selects its bundled runtime.
 const LOFTD_COMPAT_BUILD_TARGET = 'node18'
 export const LOFTD_CHILD_ENTRY_POINTS = {
   environmentStore:
@@ -69,7 +69,7 @@ export function loftdChildOutputFilename(entryPoint) {
 export const LOFTD_EXTERNAL_MODULES = ['electron', 'node-pty', '@parcel/watcher', 'fsevents']
 
 // Bundled ESM resolves from the deployed bundle, like CommonJS __filename.
-// Shipped orcad builds always fold e2e-only paths away; E2E builds pass AGENT_LOFT_E2E_BUILD=1 without a release identity.
+// Shipped loftd builds always fold e2e-only paths away; E2E builds pass AGENT_LOFT_E2E_BUILD=1 without a release identity.
 const LOFTD_BUILD_MODE =
   process.env.AGENT_LOFT_E2E_BUILD === '1' && !process.env.LOFT_BUILD_IDENTITY
     ? 'e2e'
@@ -84,7 +84,7 @@ export const LOFTD_COMMONJS_MODULE_OPTIONS = {
     'import.meta.env.MODE': JSON.stringify(LOFTD_BUILD_MODE),
     // Slot-only natives (the registry binding) fail closed instead of searching parent node_modules.
     'process.env.AGENT_LOFT_LOFTD_SLOT_BUNDLE': JSON.stringify('1'),
-    // Define every dark switch explicitly so shipped orcad builds fold dark-switch branches to false.
+    // Define every dark switch explicitly so shipped loftd builds fold dark-switch branches to false.
     ...darkBuildDefines()
   },
   logOverride: { 'empty-import-meta': 'error' }
@@ -171,7 +171,7 @@ const localTelemetry = {
   }
 }
 
-// Every orcad bundle (server, children, CLI) must share these, or one ships a UMD build that cannot load (#33592).
+// Every loftd bundle (server, children, CLI) must share these, or one ships a UMD build that cannot load (#33592).
 export const LOFTD_BUNDLE_PLUGINS = [
   localTelemetry,
   jsoncParserEsm,

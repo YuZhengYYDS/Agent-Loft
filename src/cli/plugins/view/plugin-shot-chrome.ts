@@ -61,7 +61,7 @@ export function formatPluginChromeShot(shot: PluginChromeShotSaved, requested?: 
   ].join('\n')
 }
 
-/** Captures Orca's status bar or whole window on the host and writes the PNG here. */
+/** Captures Agent Loft's status bar or whole window on the host and writes the PNG here. */
 export async function runPluginChromeShot(
   ctx: HandlerContext,
   request: {

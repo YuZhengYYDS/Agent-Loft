@@ -58,7 +58,7 @@ export function loftdNodeSlotRuntimeCommand(host: RemoteHostPlatform, directory:
 }
 
 /** Keeps address space small under RLIMIT_AS: undici's WASM memory otherwise reserves 4-9 GiB (#37538).
- * Caps any WASM memory in orcad at 64 MiB. Pinned Node only: older host Node rejects the flag. */
+ * Caps any WASM memory in loftd at 64 MiB. Pinned Node only: older host Node rejects the flag. */
 const LOFTD_PINNED_NODE_FLAGS = '--disable-wasm-trap-handler --wasm-max-mem-pages=1024'
 
 /** Also sets $loftd_runtime_flags. Legacy host Node fallback must never hide an incomplete Node or Bun slot. */

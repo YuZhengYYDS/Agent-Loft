@@ -222,7 +222,7 @@ describe('Lark prompt lifecycle', () => {
       ).toBe(true)
     )
 
-    // Group prompt raised in Orca is masked without leaking tool/summary/options.
+    // Group prompt raised in Agent Loft is masked without leaking tool/summary/options.
     fake.emit({
       kind: 'prompt',
       conversation: { source: 'lark', externalId: groupExternalId },
@@ -267,7 +267,7 @@ describe('Lark prompt lifecycle', () => {
       paneKey: 'pane:dm'
     }
 
-    // 1) Answered in Orca (approval with option label).
+    // 1) Answered in Agent Loft (approval with option label).
     const approval: ConnectorPrompt = {
       promptId: 'prompt_loft_ans',
       kind: 'approval',

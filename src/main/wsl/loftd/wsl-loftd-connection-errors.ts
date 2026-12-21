@@ -5,7 +5,7 @@ import { confirmsRunning } from './wsl-loftd-liveness-evidence'
 
 type WslLoftdDeferredLaunch = Extract<WslLoftdLaunch, { outcome: 'deferred' }>
 
-/** orcad installed an update it may not activate yet (live terminals); nothing is listening. */
+/** loftd installed an update it may not activate yet (live terminals); nothing is listening. */
 export class WslLoftdLaunchDeferredError extends Error {
   constructor(readonly launch: WslLoftdDeferredLaunch) {
     super(launch.reason)

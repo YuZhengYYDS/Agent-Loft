@@ -1,4 +1,4 @@
-// Type-only contract for the retired Orca Cloud connector client (always null in local Agent Loft).
+// Type-only contract for the retired Agent Loft Cloud connector client (always null in local Agent Loft).
 import type { z } from 'zod'
 import type { ConnectorCloudStatus } from '../../shared/bots/connector-cloud-status'
 import type { ConnectorConversation } from '../../shared/connectors/connector-cloud-contract'

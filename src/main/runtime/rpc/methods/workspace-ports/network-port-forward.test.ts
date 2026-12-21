@@ -10,7 +10,7 @@ import {
 } from './network-port-forward'
 
 function runtime(): LoftRuntimeService {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the method reads only these accessors; OrcaRuntimeService is a class, so a structural double cannot satisfy it without the cast.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the method reads only these accessors; LoftRuntimeService is a class, so a structural double cannot satisfy it without the cast.
   return {
     getRuntimeId: () => 'runtime-a',
     registerSubscriptionCleanup: () => {}

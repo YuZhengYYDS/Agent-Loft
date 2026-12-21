@@ -31,7 +31,7 @@ export const NOT_HOST_TWINNED_PARAMS = new Map([
 ])
 
 // The store keeps one row per id: minted UUIDs, de-duplicated on load, and a conflicting
-// migration import is refused (orcad-catalog-row-identity.ts `selectNewRows`).
+// migration import is refused (loftd-catalog-row-identity.ts `selectNewRows`).
 const UNIQUE_GROUP_ID = 'group ids are minted UUIDs, one row per id in the store'
 const UNIQUE_FOLDER_ID = 'folder workspace ids are minted UUIDs, one row per id in the store'
 

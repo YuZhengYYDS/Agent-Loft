@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Seeds an empty dev profile with a slim copy of another Orca profile's durable configuration.
+// Seeds an empty dev profile with a slim copy of another Agent Loft profile's durable configuration.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import {
@@ -35,7 +35,7 @@ export const SEEDED_PROFILE_STATE_DOMAINS = [
   'deletedSshConfigAliases',
   'removedSshTargetTombstones'
 ]
-// Orca account session (encrypted with the app's safeStorage key).
+// Agent Loft account session (encrypted with the app's safeStorage key).
 const SEEDED_PROFILE_FILES = ['account-session.json.enc']
 // Why Local State: on Windows it holds the DPAPI-wrapped key that decrypts safeStorage secrets.
 const SEEDED_ROOT_FILES = ['Local State']
@@ -64,7 +64,7 @@ export function getDefaultSeedSource(env = process.env, platform = process.platf
 
 async function readProfileStateDatabaseDomains(databasePath) {
   const { DatabaseSync } = await import('node:sqlite')
-  // Why readOnly: the source may belong to a running Orca; a reader never writes its pages.
+  // Why readOnly: the source may belong to a running Agent Loft; a reader never writes its pages.
   const db = new DatabaseSync(databasePath, { readOnly: true })
   try {
     const domains = {}
@@ -153,7 +153,7 @@ export async function seedDevProfile({ sourceDir, targetDir, report = console.er
     }
     writePrivateJson(path.join(targetDir, PROFILE_INDEX_FILE), index)
   } else {
-    // Pre-profile layout: Orca migrates a root orca-data.json itself.
+    // Pre-profile layout: Agent Loft migrates a root orca-data.json itself.
     const domains = JSON.parse(readFileSync(path.join(sourceDir, LEGACY_DATA_FILE), 'utf8'))
     writePrivateJson(path.join(targetDir, LEGACY_DATA_FILE), pickSeededDomains(domains))
   }

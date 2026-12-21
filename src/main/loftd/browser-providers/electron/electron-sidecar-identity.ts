@@ -6,7 +6,7 @@ import type {
 import type { ElectronServeBrowserProcess } from './electron-serve-browser-process'
 import type { RuntimeBrowserIdentity } from '../../../runtime/browser/installation/runtime-browser-commands-factory'
 
-/** The sidecar's own setting fixes its pages' identity at launch, so orcad serves that one. */
+/** The sidecar's own setting fixes its pages' identity at launch, so loftd serves that one. */
 export function electronSidecarIdentity(
   sidecar: Pick<ElectronServeBrowserProcess, 'sidecarWith'>
 ): RuntimeBrowserIdentity | null {

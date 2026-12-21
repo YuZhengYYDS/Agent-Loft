@@ -266,7 +266,7 @@ export function parseLoftdSupervisorMessage(
     txn,
     {
       kind: 'bound',
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: evaluateOrcadActivation validates every health field it trusts before a commit.
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: evaluateLoftdActivation validates every health field it trusts before a commit.
       bound: { pid, runtimeId, boundEndpoint, health: health as LoftdHealth }
     },
     type

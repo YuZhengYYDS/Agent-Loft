@@ -46,7 +46,7 @@ export type WorkerFollowUp = {
   earlierWork?: string
 }
 
-/** `userOpened`: the user's own tab, which stays theirs and is never closed by Orca. */
+/** `userOpened`: the user's own tab, which stays theirs and is never closed by Agent Loft. */
 export type ReopenedWorker = {
   handle: string
   chat: boolean
@@ -153,7 +153,7 @@ export async function reopenWorkerChat(
   // A `/clear` moved the conversation on; reopen the session that runs it now.
   const running = structuredWorkerSession(identity)
   const sessionId = running.kind === 'here' ? running.sessionId : identity.sessionId
-  // A chat Orca's release left asleep stays Orca's; an external chat or a tab the user brought back stays theirs.
+  // A chat Agent Loft's release left asleep stays Agent Loft's; an external chat or a tab the user brought back stays theirs.
   const userOpened =
     externalCustody ||
     (host.isSessionTabVisible(sessionId) &&

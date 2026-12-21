@@ -152,7 +152,7 @@ export class LoftdManagedTunnelTransportProvider implements SshPortForwardProvid
   }
 }
 
-/** Cancel only Orca's persisted forward spec, preserving the user's ControlMaster and other forwards. */
+/** Cancel only Agent Loft's persisted forward spec, preserving the user's ControlMaster and other forwards. */
 export function reserveManagedTunnelLocalPort(
   conn: SshConnection,
   options: PortForwardStartOptions

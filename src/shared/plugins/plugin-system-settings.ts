@@ -18,7 +18,7 @@ export type PluginSystemSettings = {
   devPluginPaths: string[]
   /** Dev paths stored when 1.7.0 first loaded; only these may still use agent-loft-plugin.json. */
   legacyDevPluginPaths?: string[]
-  /** Built-in action ids the person keeps for Orca: no plugin command runs in their place. */
+  /** Built-in action ids the person keeps for Agent Loft: no plugin command runs in their place. */
   pluginReplacementsOff?: string[]
   /** Qualified plugin key → hosts the person always allows its frames to open. Main-only. */
   pluginExternalHostGrants?: Record<string, string[]>

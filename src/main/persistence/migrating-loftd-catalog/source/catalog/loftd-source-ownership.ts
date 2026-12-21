@@ -59,7 +59,7 @@ export function projectGroupBelongsToAnyLoftdSource(
   return host?.kind === 'ssh' && targetIds.has(host.targetId)
 }
 
-/** One row's possible source owners (the predicate `orcadSourceFolderWorkspaceIds` applies per target). */
+/** One row's possible source owners (the predicate `loftdSourceFolderWorkspaceIds` applies per target). */
 export function loftdSourceTargetIdsForFolder(
   state: FolderWorkspaceHostState,
   workspace: FolderWorkspace,

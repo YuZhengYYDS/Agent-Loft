@@ -1,4 +1,4 @@
-// @orca-isolated-worker -- Suite hooks own the temporary SQL worker bundle.
+// @loft-isolated-worker -- Suite hooks own the temporary SQL worker bundle.
 import {
   existsSync,
   mkdirSync,

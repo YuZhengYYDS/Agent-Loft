@@ -804,7 +804,7 @@ function assertPackagedNativeVariantsInstalled(electronPlatformName, electronArc
   if (electronPlatformName === 'win32' && !isInstalled('@vscode/windows-process-tree')) {
     missingWindowsAddons.push('@vscode/windows-process-tree')
   }
-  // Check actual target binary, not universal workspace link, or packaged secure-file/orcad failures appear only at runtime.
+  // Check actual target binary, not universal workspace link, or packaged secure-file/loftd failures appear only at runtime.
   if (electronPlatformName === 'win32') {
     for (const [name, binary] of WORKSPACE_WINDOWS_ADDON_BINARIES) {
       const addon = join(nodeModulesDir, name, binary)

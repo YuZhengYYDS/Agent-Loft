@@ -84,7 +84,7 @@ export function isGitIndexLockedError(error: unknown): boolean {
   )
 }
 
-/** Run Git through Orca's command runner so admission, WSL routing, and timeouts apply uniformly. */
+/** Run Git through Agent Loft's command runner so admission, WSL routing, and timeouts apply uniformly. */
 export async function runCheckpointGit(
   target: CheckpointGitTarget,
   args: readonly string[],

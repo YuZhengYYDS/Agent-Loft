@@ -1,4 +1,4 @@
-// Shared wording and identity for Orca's automatic-switch journal notes so main and renderer stay in sync.
+// Shared wording and identity for Agent Loft's automatic-switch journal notes so main and renderer stay in sync.
 
 import { parseAgentJournalItemKey } from './agent-session-journal-item-key'
 import type { AgentJournalRenderItem } from './agent-session-journal-types'
@@ -18,7 +18,7 @@ export type AutomaticSwitchMove = { from?: string; to: string }
 
 const ONWARD_MOVED = /^(.+) isn't signed in\. Switched to (.+)\.$/
 
-/** The move an Orca automatic-switch note reports; its notes on why a chat stayed are not moves. */
+/** The move an Agent Loft automatic-switch note reports; its notes on why a chat stayed are not moves. */
 export function readAutomaticSwitchMove(
   itemId: string | undefined,
   text: string
@@ -57,7 +57,7 @@ export function automaticSwitchMovedTurnItemIds(
   return moved
 }
 
-/** True when this chat's latest Orca automatic-switch note moved it to `accountLabel`. */
+/** True when this chat's latest Agent Loft automatic-switch note moved it to `accountLabel`. */
 export function didLatestAutomaticSwitchMoveTo(
   items: readonly AgentJournalRenderItem[] | undefined,
   accountLabel: string | undefined

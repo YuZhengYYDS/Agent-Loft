@@ -37,7 +37,7 @@ type WslHostAgentCommandArgs = {
 }
 
 /**
- * On a WSL-host orcad, launch the stock agent by its distro path, or refuse when only a Windows copy
+ * On a WSL-host loftd, launch the stock agent by its distro path, or refuse when only a Windows copy
  * exists, as chat does; a bare name would reach the Windows shim through PATH interop. The PTY env is
  * untouched. Unchanged off a WSL host, for remote launches, and under an explicit Command setting.
  */
@@ -112,7 +112,7 @@ function resolveWslHostStockProgram(
       throw windowsOnlyRefusal(required, name, agent)
     }
   }
-  // Wrapper launches (Agent Teams runs Orca's CLI as `orca` or `orca-ide`) keep their command.
+  // Wrapper launches (Agent Teams runs Agent Loft's CLI as `orca` or `orca-ide`) keep their command.
   if (
     program !== config.detectCmd ||
     getTuiAgentDetectCommands(config).includes(getLoftCliCommandNameForPlatform(platform))

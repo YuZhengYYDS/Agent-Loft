@@ -4,7 +4,7 @@ import { createGatedCallCollector } from '../../process-boundaries/gated-call-us
 import { readTrackedSources, runCountRatchet } from '../../ratchet-baseline/ratchet-baseline.mjs'
 import { isTestOnlySourcePath } from '../../process-boundaries/test-only-source-path.mjs'
 
-// The terminal daemon and orcad serve every pane from one event loop; a blocking call there freezes all of them (#34410).
+// The terminal daemon and loftd serve every pane from one event loop; a blocking call there freezes all of them (#34410).
 
 const BASELINE_PATH = 'config/daemon-blocking-call-baseline.txt'
 const SCAN_ROOTS = ['src/main/daemon', 'src/main/pty', 'src/main/runtime', 'src/main/loftd']

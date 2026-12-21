@@ -32,7 +32,7 @@ export type LocalBaseBranchSyncFailureReason =
   | 'changed'
   /** A checkout, rebase or bisect owns the branch. */
   | 'checked_out'
-  /** Orca could not tell whether a checkout owns the branch, so it did not write. */
+  /** Agent Loft could not tell whether a checkout owns the branch, so it did not write. */
   | 'unverifiable'
   /** The repo or refs no longer qualify (shallow, symbolic branch, nothing local-only, bad ids). */
   | 'not_eligible'
@@ -227,7 +227,7 @@ async function synced(
     : { status: 'synced', backupBranch }
 }
 
-/** Why a write was refused at the post-admission recheck: a known owner, or an answer Orca could not get. */
+/** Why a write was refused at the post-admission recheck: a known owner, or an answer Agent Loft could not get. */
 async function refusedAsInUse(
   git: LocalBaseBranchGit,
   repoPath: string,

@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { normalizeRuntimePathForComparison } from '../../shared/file-access/cross-platform-path'
 import { LEGACY_CODEX_DEFAULT_HOME_SENTINEL } from '../../shared/legacy/orca-persisted-names'
 
-// Serialize Orca-owned spawns per home to prevent refresh-token rotation races; terminals are exempt.
+// Serialize Loft-owned spawns per home to prevent refresh-token rotation races; terminals are exempt.
 const lockTails = new Map<string, Promise<unknown>>()
 
 export function resolveCodexHomeProcessLockKey(codexHomePath?: string | null): string {

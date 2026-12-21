@@ -1,7 +1,7 @@
 import { isCommandToolName } from '../native-chat/tools/native-chat-tool-activity'
 import { escapeRegex } from '../text/regex-escaping'
 
-/** How bot prompts launch this session's Orca CLI on POSIX shells; a login shell's PATH can name another install. */
+/** How bot prompts launch this session's Agent Loft CLI on POSIX shells; a login shell's PATH can name another install. */
 export const LOFT_CLI_SHELL_LAUNCHER = '"${AGENT_LOFT_CLI_COMMAND:-agent-loft}"'
 // legacy-read: data written by Agent Loft <=1.6.5
 export const LEGACY_CLI_SHELL_LAUNCHER = '"${AGENT_LOFT_CLI_COMMAND:-orca}"'

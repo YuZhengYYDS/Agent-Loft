@@ -156,7 +156,7 @@ function AgentCapabilitiesSetupForRuntime(
           { description: firstWarning.message }
         )
       }
-      // COMPAT(wsl-bridge): removed when WSL runs as an orcad host.
+      // COMPAT(wsl-bridge): removed when WSL runs as an loftd host.
       if (legacyWsl) {
         const command = await copyWslCapabilitySkillCommand(
           result.skillNames,
@@ -208,7 +208,7 @@ function AgentCapabilitiesSetupForRuntime(
 
   return (
     <div className="space-y-5">
-      {/* COMPAT(wsl-bridge): removed when WSL runs as an orcad host. */}
+      {/* COMPAT(wsl-bridge): removed when WSL runs as an loftd host. */}
       {wslSetup ? (
         <FeatureSetupInlineTerminal
           command={wslSetup.command}

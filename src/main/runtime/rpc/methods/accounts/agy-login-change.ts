@@ -45,7 +45,7 @@ export function forgetAgyLogin(
     }
   }
   const launchHome = sharedAgyLaunchHome(runtime)
-  // Orca's homes list with agy's Google login too (Enterprise, the retired server's chats).
+  // Agent Loft's homes list with agy's Google login too (Enterprise, the retired server's chats).
   const own = [...antigravityHostCatalogFingerprints(), ...antigravityLoftHomeCatalogFingerprints()]
   agentModelCatalogStore.forgetSeenRows(own)
   agentModelCatalogStore.clearAgentUnavailable('antigravity', 'notSignedIn')
@@ -89,7 +89,7 @@ export async function refreshAntigravityUsageAfterSignIn(
     .catch(() => {})
 }
 
-/** Orca's sign-in had agy rewrite its keychain item in place, so the login read before it no
+/** Agent Loft's sign-in had agy rewrite its keychain item in place, so the login read before it no
  *  longer names it. Pre-spawn clears pass `strict: true` so sign-in never runs with stale cache. */
 export async function forgetAgyLoginRead(strict = false): Promise<void> {
   try {

@@ -1,4 +1,4 @@
-/** Standalone compiled `orcad` executable names used by zero-Node distribution slots. */
+/** Standalone compiled `loftd` executable names used by zero-Node distribution slots. */
 export const ORCAD_STANDALONE_POSIX_EXECUTABLE = 'orcad'
 export const LOFTD_STANDALONE_WINDOWS_EXECUTABLE = 'orcad.exe'
 

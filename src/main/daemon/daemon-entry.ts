@@ -308,7 +308,7 @@ async function main(): Promise<void> {
   }
 }
 
-// Tests and build-orcad.mjs load checks import this module without starting a daemon.
+// Tests and build-loftd.mjs load checks import this module without starting a daemon.
 const isDirectExecution = !process.env.VITEST && !process.env.AGENT_LOFT_DAEMON_ENTRY_LOAD_CHECK
 if (isDirectExecution) {
   main().catch((err) => {

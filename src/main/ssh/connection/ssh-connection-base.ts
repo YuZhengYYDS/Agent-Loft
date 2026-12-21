@@ -37,7 +37,7 @@ export abstract class SshConnectionBase {
     generation: number
     sources: Promise<HostKeyTrustSources>
   } | null = null
-  /** Generation whose ssh2 attempt found an Orca-stored key for this endpoint. */
+  /** Generation whose ssh2 attempt found an Loft-stored key for this endpoint. */
   protected loftStorePinnedGeneration: number | null = null
   protected systemSshControlMasterDisabledForSession = false
   protected systemSshGssapiOnlyForSession = false

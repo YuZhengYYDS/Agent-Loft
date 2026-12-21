@@ -3,7 +3,7 @@ import type { LoftCloudAuthConfig } from './cloud-auth/profile-cloud-auth-config
 
 const PROBE_TIMEOUT_MS = 10_000
 
-/** Whether Orca Cloud accepts server sign-ins; checked before any browser opens because a
+/** Whether Agent Loft Cloud accepts server sign-ins; checked before any browser opens because a
  * browser-side `unauthorized_client` never reaches the host. */
 export type LoftServerSignInProbe = (
   config: Pick<LoftCloudAuthConfig, 'apiBaseUrl'>,

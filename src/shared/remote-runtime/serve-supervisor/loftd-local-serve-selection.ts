@@ -1,6 +1,6 @@
 /** The CLI runs the packaged selection entry under ELECTRON_RUN_AS_NODE and reads one line, avoiding app-side imports. */
 export const SERVE_RUNTIME_ENV = 'AGENT_LOFT_SERVE_RUNTIME'
-/** `AGENT_LOFT_SERVE_RUNTIME=electron` keeps `orca serve` on Electron; orcad is the default. */
+/** `AGENT_LOFT_SERVE_RUNTIME=electron` keeps `orca serve` on Electron; loftd is the default. */
 export const SERVE_RUNTIME_ELECTRON = 'electron'
 export const SERVE_RUNTIME_DAEMON = 'agent-loft-daemon'
 /** The value 1.7.0 documented; still accepted. */

@@ -21,7 +21,7 @@ export function resetRustSidecarStateForTest(): void {
 }
 
 export function disableRustSidecarAfterFailure(): void {
-  // Standalone Bun orcad excludes @parcel/watcher, so orca-sidecar is its sole watcher backend.
+  // Standalone Bun loftd excludes @parcel/watcher, so orca-sidecar is its sole watcher backend.
   if (isBunStandaloneRuntime()) {
     return
   }
@@ -45,7 +45,7 @@ export function rustSidecarCandidates(
   const binName =
     process.platform === 'win32' ? `${LEGACY_SIDECAR_BINARY}.exe` : LEGACY_SIDECAR_BINARY
   const execDir = dirname(process.execPath)
-  // Electron's argv[1] is a user argument, not a script: only plain-Node hosts (orcad) get a script dir.
+  // Electron's argv[1] is a user argument, not a script: only plain-Node hosts (loftd) get a script dir.
   const scriptDir = resolveEntryScriptDir()
   // Never resolve relative to process.cwd(): a cloned repo could plant native/orca-sidecar/... and run at startup.
   const checkoutRoot = resolveDevCheckoutRoot(layout)

@@ -20,7 +20,7 @@ const spawnJournalSqlReaderThread: JournalSqlReaderSpawner = (workerPath, worker
 
 let spawner = spawnJournalSqlReaderThread
 
-/** Electron main hosts readers in a utility process; orcad and tests keep them as threads. */
+/** Electron main hosts readers in a utility process; loftd and tests keep them as threads. */
 export function setJournalSqlReaderSpawner(next: JournalSqlReaderSpawner): void {
   spawner = next
 }

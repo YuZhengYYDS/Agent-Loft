@@ -13,7 +13,7 @@ export function hasCustomCodexHomeOverride(env: NodeJS.ProcessEnv = process.env)
   const normalizedLoftCodexHome = loftCodexHome
     ? normalizePathForComparison(loftCodexHome)
     : undefined
-  // Custom native homes need ownership tracking before Orca can safely mutate and clean them.
+  // Custom native homes need ownership tracking before Agent Loft can safely mutate and clean them.
   return Boolean(
     normalizedCodexHome &&
     normalizedCodexHome !== normalizedLoftCodexHome &&

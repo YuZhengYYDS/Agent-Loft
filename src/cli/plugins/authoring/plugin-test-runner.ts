@@ -32,7 +32,7 @@ const SKIPPED_DIRS = new Set([
 export const pluginAppRoot = (): string =>
   getPackagedAppRoot() ?? join(__dirname, '..', '..', '..', '..')
 
-/** The files Orca ships for testing components panels, from the app this CLI belongs to. */
+/** The files Agent Loft ships for testing components panels, from the app this CLI belongs to. */
 export function pluginTestingFiles(appRoot = pluginAppRoot()) {
   const dir = join(appRoot, 'resources', 'plugins', 'declarative')
   return {
@@ -82,7 +82,7 @@ export function pluginTestRunner(dir: string): { runner: PluginTestRunner; entry
   return existsSync(vitest) ? { runner: 'vitest', entry: vitest } : { runner: 'node' }
 }
 
-/** A Vite config that resolves `orca` like the guest's import map and transpiles like Orca. */
+/** A Vite config that resolves `orca` like the guest's import map and transpiles like Agent Loft. */
 export function pluginVitestConfig(files: ReturnType<typeof pluginTestingFiles>): string {
   const url = (path: string): string => JSON.stringify(pathToFileURL(path).href)
   const path = (value: string): string => JSON.stringify(value)

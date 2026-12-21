@@ -127,7 +127,7 @@ export type CachedPluginAppTheme = {
   tokens: Record<string, string>
 }
 
-/** What an app theme paint needs: a plugin theme, or one Orca synthesizes (Match Terminal). */
+/** What an app theme paint needs: a plugin theme, or one Agent Loft synthesizes (Match Terminal). */
 export type AppThemePaint = Pick<PluginThemeRegistration, 'base' | 'tokens'> & {
   id: string
   revision: string
@@ -188,7 +188,7 @@ function withFloatingSurfaces(tokens: Record<string, string>): Record<string, st
 const MAX_WARNED_TOKENS = 8
 let lastUnpaintableWarning = ''
 
-/** One dev warning per theme that sets colors Orca won't paint; names only, values are the
+/** One dev warning per theme that sets colors Agent Loft won't paint; names only, values are the
  *  plugin's own text. */
 function warnUnpaintableTokens(themeId: string, tokens: Readonly<Record<string, string>>): void {
   const names = Object.keys(tokens).filter((token) => !isPaintableThemeColorValue(tokens[token]))

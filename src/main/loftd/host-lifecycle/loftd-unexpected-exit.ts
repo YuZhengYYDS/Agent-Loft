@@ -2,7 +2,7 @@ import { uptime } from 'node:os'
 import type { LoftdUnexpectedExit } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-unexpected-exit'
 import type { LoftdLockRecord } from '../instance-lock/loftd-instance-lock-record'
 
-/** A reclaimed orcad lock from this boot means that run died; without boot evidence a reboot cannot be ruled out. */
+/** A reclaimed loftd lock from this boot means that run died; without boot evidence a reboot cannot be ruled out. */
 export function reclaimedUnexpectedExit(
   holder: LoftdLockRecord,
   self: Pick<LoftdLockRecord, 'bootId'>,

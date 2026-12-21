@@ -69,7 +69,7 @@ function AccountBenefit({
   )
 }
 
-/** An Orca account's row: who it is, Connected, its status line, then the row's actions. */
+/** An Agent Loft account's row: who it is, Connected, its status line, then the row's actions. */
 export function LoftAccountHeader({
   name,
   connected,

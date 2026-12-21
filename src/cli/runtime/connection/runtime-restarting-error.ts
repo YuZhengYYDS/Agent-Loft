@@ -12,7 +12,7 @@ export function runtimeRestartingError(
 ): RuntimeClientError {
   const command = resolveInvokedCliCommand()
   if (isRuntimeRestartOverdue(restart, now)) {
-    // A restart this late may have failed; the user decides whether to reopen Orca.
+    // A restart this late may have failed; the user decides whether to reopen Agent Loft.
     const seconds = Math.round((now - restart.writtenAt) / 1000)
     return new RuntimeClientError(
       'runtime_unavailable',
@@ -37,7 +37,7 @@ export function runtimeRestartingError(
   )
 }
 
-/** The `restarting` field of errors and `orca status`; `overdue` means Orca may be down. */
+/** The `restarting` field of errors and `orca status`; `overdue` means Agent Loft may be down. */
 export function runtimeRestartingData(
   restart: RuntimeRestartMarker,
   now: number
@@ -60,7 +60,7 @@ export function runtimeRestartedSincePreflightError(): RuntimeClientError {
   )
 }
 
-/** No nextSteps, so the CLI adds its plain "Orca isn't running right now" guidance. */
+/** No nextSteps, so the CLI adds its plain "Agent Loft isn't running right now" guidance. */
 export function runtimeNotRunningError(): RuntimeClientError {
   return new RuntimeClientError(
     'runtime_unavailable',

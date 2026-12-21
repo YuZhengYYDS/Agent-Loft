@@ -8,7 +8,7 @@ const RESET_WARNING =
   'paired device. Desktops and phones paired with it must pair again.'
 
 export async function resetServeHostIdentity(userDataPath: string): Promise<void> {
-  // Lazy: only this command needs orcad's lock code.
+  // Lazy: only this command needs loftd's lock code.
   const { resetHostIdentityUnderLock } =
     await import('../../main/loftd/profile-state/loftd-host-identity-reset.js')
   const result = resetHostIdentityUnderLock(userDataPath)

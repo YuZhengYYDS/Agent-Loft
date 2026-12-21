@@ -1,7 +1,7 @@
-// Who an Orca child is: its terminal, pane, chat session, launch, hook channel, bot, agent team, host
-// stamp and remote target. Each child gets these from the Orca that starts it. A host process (the
-// desktop app, Electron serve, orcad, the terminal daemon) is never such a child itself, so any copy it
-// inherited names a terminal or agent of whichever Orca launched it, and a child holding it could pass
+// Who an Agent Loft child is: its terminal, pane, chat session, launch, hook channel, bot, agent team, host
+// stamp and remote target. Each child gets these from the Agent Loft that starts it. A host process (the
+// desktop app, Electron serve, loftd, the terminal daemon) is never such a child itself, so any copy it
+// inherited names a terminal or agent of whichever Agent Loft launched it, and a child holding it could pass
 // as that owner terminal.
 import { removalKeys } from '../../../../shared/loft-env'
 import {
@@ -48,7 +48,7 @@ export const INHERITED_LOFT_IDENTITY_ENV_KEYS = removalKeys([
   'AGENT_LOFT_AGENT_TEAMS_TOKEN',
   'AGENT_LOFT_AGENT_TEAMS_LEADER_PANE',
   'AGENT_LOFT_AGENT_TEAMS_SHIM_DIR',
-  // A WSL pane's host stamp (wsl-orca-env.ts).
+  // A WSL pane's host stamp (wsl-loft-env.ts).
   ORCHESTRATION_COMPATIBILITY_HOST_KIND_ENV,
   ORCHESTRATION_COMPATIBILITY_HOST_ID_ENV,
   ORCHESTRATION_COMPATIBILITY_HOST_INCARNATION_ENV,

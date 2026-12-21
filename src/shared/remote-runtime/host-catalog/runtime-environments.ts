@@ -46,7 +46,7 @@ export {
   type RuntimeEnvironmentStore
 } from './runtime-environment-schemas'
 
-/** The managed deployment Orca owns over SSH; undefined for none or a WSL one. */
+/** The managed deployment Agent Loft owns over SSH; undefined for none or a WSL one. */
 export function getLoftdSshDeployment(environment: {
   loftdDeployment?: LoftdDeploymentLink | null
 }): LoftdSshDeploymentLink | undefined {
@@ -127,14 +127,14 @@ export function isUserManagedRuntimeEnvironment(
   return !isEphemeralVmRuntimeEnvironment(environment)
 }
 
-/** Only the user re-pairs these, with an access link; Orca pairs managed and cloud servers itself. */
+/** Only the user re-pairs these, with an access link; Agent Loft pairs managed and cloud servers itself. */
 export function isRepairableWithAccessLink(
   environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'loftdDeployment'>
 ): boolean {
   return !environment.loftdDeployment && isUserManagedRuntimeEnvironment(environment)
 }
 
-/** Who pairs a server that refused this desktop: the user with a link, Orca over SSH, or Orca on Connect. */
+/** Who pairs a server that refused this desktop: the user with a link, Agent Loft over SSH, or Agent Loft on Connect. */
 export type RuntimePairingRepairRoute = 'access-link' | 'ssh' | 'connect'
 
 export function runtimePairingRepairRoute(

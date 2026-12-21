@@ -1,7 +1,7 @@
 import { waitForStartupPhases } from './startup-phase-wait'
 
 /**
- * Startup phases an orcad host finishes after its first RPC could arrive. A method that needs one
+ * Startup phases an loftd host finishes after its first RPC could arrive. A method that needs one
  * declares it (`requires`); the dispatcher waits a bounded time, then refuses retryably. Hosts that
  * never install a readiness (the desktop) have every feature open.
  */
@@ -53,14 +53,14 @@ export class LoftdFeatureReadiness {
   }
 }
 
-// One runtime per orcad process; the desktop's never installs one, so all features read open.
+// One runtime per loftd process; the desktop's never installs one, so all features read open.
 let current = new LoftdFeatureReadiness()
 
 export function loftdFeatureReadiness(): LoftdFeatureReadiness {
   return current
 }
 
-/** orcad startup: every feature starts closed and opens where its phase finishes. */
+/** loftd startup: every feature starts closed and opens where its phase finishes. */
 export function installLoftdFeatureReadiness(): LoftdFeatureReadiness {
   current = new LoftdFeatureReadiness(LOFTD_FEATURES)
   return current

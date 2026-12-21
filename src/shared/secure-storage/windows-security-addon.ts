@@ -53,7 +53,7 @@ const requireFromHere = createRequire(
 
 let loaded: WindowsSecurity | { error: string } | null = null
 
-/** Load orcad’s staged binary at its slot root; desktop/CLI packages must resolve inside the app.
+/** Load loftd’s staged binary at its slot root; desktop/CLI packages must resolve inside the app.
  * Bare package lookup could escape to C:\node_modules, which another local user can create. */
 export function loadWindowsSecurity(): WindowsSecurity | { error: string } {
   loaded ??= loadOnce()
@@ -235,7 +235,7 @@ function prepare(raw: RawWindowsSecurityBinding): WindowsSecurity {
         }
         return raw.dpapiProtectData(data)
       },
-      // Staged orcad binaries are loaded directly (.node) without index.js's hasNativeExport wrapper.
+      // Staged loftd binaries are loaded directly (.node) without index.js's hasNativeExport wrapper.
       hasNativeExport: (name) =>
         typeof raw.hasNativeExport === 'function'
           ? raw.hasNativeExport(name)

@@ -169,7 +169,7 @@ export const pluginCatalogSchema = lazyZodSchema(() =>
           return []
         }
         seen.add(id)
-        // Why dropped: listings are cached in a strict shape that older Orca reads back after a downgrade.
+        // Why dropped: listings are cached in a strict shape that older Agent Loft reads back after a downgrade.
         const { ownerId: _ownerId, ...entry } = parsed.data
         return [entry]
       })
@@ -190,7 +190,7 @@ export function pluginCatalogVersionError(raw: unknown): string | null {
 }
 
 /** The release this host should offer: the first (newest) it can install, else the one needing
- *  the least newer Orca, so the listing can say "Needs Orca X" with the smallest X. */
+ *  the least newer Agent Loft, so the listing can say "Needs Agent Loft X" with the smallest X. */
 export function selectPluginCatalogRelease(
   releases: readonly PluginCatalogRelease[],
   hostVersion: string

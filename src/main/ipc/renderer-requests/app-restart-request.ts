@@ -2,7 +2,7 @@ import type { WebContents } from 'electron'
 import { mainWindowWebContents, senderIs, windowOfSender } from '../../window/app-window-registry'
 import { isFullTrustRendererSender } from './main-renderer-sender-trust'
 
-/** Orca's own app windows; webviews, guests and other windows never qualify. */
+/** Agent Loft's own app windows; webviews, guests and other windows never qualify. */
 export function isLoftAppWindowRenderer(sender: WebContents): boolean {
   if (sender.isDestroyed() || sender.getType() !== 'window') {
     return false

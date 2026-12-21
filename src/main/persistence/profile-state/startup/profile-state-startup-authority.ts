@@ -46,7 +46,7 @@ export class ProfileStateStartupAuthorityError extends Error {
   }
 }
 
-/** Desktop and orcad share the validated authority boundary. */
+/** Desktop and loftd share the validated authority boundary. */
 export async function createProfileStateStoreForStartup(
   options: ProfileStateStartupAuthorityOptions
 ): Promise<ProfileStateStoreFactoryResult> {

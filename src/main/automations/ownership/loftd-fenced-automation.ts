@@ -9,7 +9,7 @@ import { listLoftdMigrationCutoverChainForTarget } from '../../persistence/migra
 export const LOFTD_FENCED_AUTOMATION =
   "This automation now runs on its SSH host's Agent Loft server."
 
-/** While a move is in flight, or once it took this row, any desktop write would break or duplicate it. Rows Move anyway left behind stay listed, skipped by managedOrcadHostOf. */
+/** While a move is in flight, or once it took this row, any desktop write would break or duplicate it. Rows Move anyway left behind stay listed, skipped by managedLoftdHostOf. */
 export function isLoftdFencedAutomation(
   store: Pick<Store, 'getSshTarget'>,
   automation: Pick<Automation, 'id' | 'executionTargetType' | 'executionTargetId'>,
@@ -38,7 +38,7 @@ export function isLoftdFencedAutomation(
   )
 }
 
-/** A desktop row on a host its managed Orca server now serves: it can never run here (#27499). */
+/** A desktop row on a host its managed Agent Loft server now serves: it can never run here (#27499). */
 export function managedLoftdHostOf(
   store: Pick<Store, 'getSshTarget' | 'automationOwnerPrecondition'>,
   automation: Pick<Automation, 'id' | 'executionTargetType' | 'executionTargetId'>

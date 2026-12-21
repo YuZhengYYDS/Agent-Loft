@@ -6,7 +6,7 @@ import { STORAGE_FEEDBACK_DRAFT_ACROSS_UPDATE } from '../../../../../shared/brow
 
 type KnownNewerUpdate = Extract<UpdateStatus, { state: 'available' | 'downloading' | 'downloaded' }>
 
-/** A newer release the updater already found on the user's channel that Orca can install itself. */
+/** A newer release the updater already found on the user's channel that Agent Loft can install itself. */
 export function getKnownNewerUpdate(status: UpdateStatus): KnownNewerUpdate | null {
   // Local and dedicated-repo builds are not ordinary releases.
   if (status.source !== undefined) {

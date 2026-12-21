@@ -1,5 +1,5 @@
 // Pure parsing and integrity checks for Windows ARM64 release sets
-// (orca-windows-setup-arm64.exe, orca-windows-setup-arm64.exe.blockmap, latest-arm64.yml, stable-arm64.yml).
+// (loft-windows-setup-arm64.exe, loft-windows-setup-arm64.exe.blockmap, latest-arm64.yml, stable-arm64.yml).
 // Uses only Node built-ins so workflow jobs without pnpm install can import it directly.
 
 import { createHash } from 'node:crypto'

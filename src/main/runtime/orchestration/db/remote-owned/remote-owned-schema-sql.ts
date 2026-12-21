@@ -1,4 +1,4 @@
-// What this Orca placed on paired servers that own the workers. New tables only, so an older build
+// What this Agent Loft placed on paired servers that own the workers. New tables only, so an older build
 // opens the file and ignores them. Facts in them change only from the server's queue, in its order.
 export const REMOTE_OWNED_SCHEMA_SQL = `
 -- One per (Run, server) while open; an A reset turns it into a cancel owed and the Run's next start

@@ -151,7 +151,7 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
           `--data-root expects a directory. Usage: ${resolveInvokedCliCommand()} serve --reclaim-stale-lock [--data-root <dir>] [--yes] [--json]`
         )
       }
-      // Why lazy: only this mode needs orcad's lock code, and every other command skips loading it.
+      // Why lazy: only this mode needs loftd's lock code, and every other command skips loading it.
       const { printLoftdStaleLockReclaimResult, reclaimStaleLoftdInstanceLock } =
         await import('../../../main/loftd/instance-lock/loftd-stale-lock-reclaim.js')
       const result = await reclaimStaleLoftdInstanceLock(

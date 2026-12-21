@@ -22,7 +22,7 @@ function candidatePluginDirs(): string[] {
   }
   const packaged = hasAppEnvironment() && getAppEnvironment().isPackaged()
   if (packaged) {
-    // Plain-Node orcad uses its app root; packaged installs must never fall back to launch-directory checkouts.
+    // Plain-Node loftd uses its app root; packaged installs must never fall back to launch-directory checkouts.
     candidates.push(join(getAppEnvironment().getAppPath(), PLUGIN_DIR_NAME))
     return candidates
   }

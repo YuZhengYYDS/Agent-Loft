@@ -23,7 +23,7 @@ export function resolveFencedRuntimeSource(
   platformDefaultPath: string | null,
   platform: NodeJS.Platform = process.platform
 ): RuntimeSourceStamp | null {
-  // A Windows-stamped pane's WSL child cannot reach that runtime from a guest CLI; its own Orca is another one.
+  // A Windows-stamped pane's WSL child cannot reach that runtime from a guest CLI; its own Agent Loft is another one.
   if (stamp?.profilePath && platform !== 'win32' && isWindowsAbsolutePathLike(stamp.profilePath)) {
     return null
   }

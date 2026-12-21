@@ -6,7 +6,7 @@ import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/
 import { wslSetVersion2Command } from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
 import { WslBridgeOfflineIndicator } from '@/components/wsl-move/WslBridgeOfflineIndicator'
 
-/** A repo header's offline bridge state: Move preselects this repo, Remove removes it from Orca. */
+/** A repo header's offline bridge state: Move preselects this repo, Remove removes it from Agent Loft. */
 export function RepoWslBridgeOfflineIndicator({
   repo,
   distro

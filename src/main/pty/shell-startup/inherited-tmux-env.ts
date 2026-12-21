@@ -1,6 +1,6 @@
 export const LOFT_INHERITED_TMUX_ENV = 'AGENT_LOFT_INHERITED_TMUX'
 
-/** Names the tmux pane Orca itself runs in, so hooks don't take it for a tmux started in the pane. */
+/** Names the tmux pane Agent Loft itself runs in, so hooks don't take it for a tmux started in the pane. */
 export function stampInheritedTmuxEnv(
   env: Record<string, string | undefined>,
   explicitEnv: Record<string, string> | undefined

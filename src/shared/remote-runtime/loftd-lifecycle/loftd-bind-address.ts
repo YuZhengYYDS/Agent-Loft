@@ -40,7 +40,7 @@ export function resolveLoftdBindHost(raw?: string): string {
 
 /** BlockList canonicalizes literals, so expanded IPv6 and IPv4-mapped spellings of loopback match too. */
 export function isLoopbackBindHost(host: string): boolean {
-  // orcad validates the raw flag before resolveOrcadBindHost maps 'localhost' to 127.0.0.1.
+  // loftd validates the raw flag before resolveLoftdBindHost maps 'localhost' to 127.0.0.1.
   const value = host.trim()
   if (value.toLowerCase() === 'localhost') {
     return true

@@ -67,7 +67,7 @@ export type JournalWriterStep =
       kind: 'creation-fact'
       epoch: string
       reservedBytes: number
-      /** Orca's own cards and status lines; each named once by its identity. */
+      /** Agent Loft's own cards and status lines; each named once by its identity. */
       body: AgentJournalLoftCardItem | AgentJournalPlainStatusItem
     })
   | {

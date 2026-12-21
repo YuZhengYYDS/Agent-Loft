@@ -122,10 +122,10 @@ export function createWslLoftdHostTransport(
       // The base transport owns the loops; a fenced one shares them.
       dispose: () => (fence ? undefined : loops?.dispose()),
       withCommandFence: (next) => build(next),
-      // Without systemd, nohup children die with wsl.exe; launch orcad in a new session.
+      // Without systemd, nohup children die with wsl.exe; launch loftd in a new session.
       loftdLaunchDetach: 'setsid',
       // D1b-2: bind launches to the registration the guest cannot read itself.
-      // An idle orcad alone keeps the distro running, so it exits sooner here than on SSH.
+      // An idle loftd alone keeps the distro running, so it exits sooner here than on SSH.
       loftdLaunchEnv: async () => {
         const id = await (options.readDistroRegistryId ?? readWslDistroRegistryIdShared)(
           target.distro

@@ -79,7 +79,7 @@ function prebuiltSlotsDir() {
   return process.env.ORCAD_PREBUILT_SLOTS_DIR ? resolve(process.env.ORCAD_PREBUILT_SLOTS_DIR) : null
 }
 
-/** One full package per target; Node mode needs out/orcad-prebuilds, standalone Bun mode compiles via Bun or reuses prebuilt slots. */
+/** One full package per target; Node mode needs out/loftd-prebuilds, standalone Bun mode compiles via Bun or reuses prebuilt slots. */
 async function buildTargetPackage(target) {
   const prebuiltRoot = prebuiltSlotsDir()
   if (isStandaloneBunMode && prebuiltRoot) {

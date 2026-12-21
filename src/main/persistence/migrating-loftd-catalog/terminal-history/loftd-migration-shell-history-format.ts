@@ -4,7 +4,7 @@ import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import { LOFTD_MIGRATION_BLOB_KIND_CONTRACTS } from '../../../../shared/loftd-migration/loftd-migration-blob-transfer'
 import { hashWorktreeId } from '../../../pty/history/terminal-history-id'
 
-// fish history lives outside Orca's store and cannot migrate.
+// fish history lives outside Agent Loft's store and cannot migrate.
 export const LOFTD_MIGRATION_SHELL_HISTORY_SHELLS = ['zsh', 'bash'] as const
 
 export type LoftdMigrationShellHistoryShell = (typeof LOFTD_MIGRATION_SHELL_HISTORY_SHELLS)[number]

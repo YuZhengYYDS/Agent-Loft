@@ -3,7 +3,7 @@ import { pluginRepositoryOrigin } from '../catalog/plugin-repository-link'
 import { PLUGIN_APPROVAL_REQUIRED_CODE, PLUGIN_APPROVAL_STALE_CODE } from './plugin-cli-approval'
 import { LEGACY_PLUGIN_CATALOG_APPROVAL_DOMAIN } from '../../legacy/orca-persisted-names'
 
-/** Adding a catalog widens what Orca installs by name and auto-updates, so it needs `--approve` too. */
+/** Adding a catalog widens what Agent Loft installs by name and auto-updates, so it needs `--approve` too. */
 
 export type PluginCatalogApprovalRequest = {
   kind: 'catalog'

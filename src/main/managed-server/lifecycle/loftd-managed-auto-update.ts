@@ -111,7 +111,7 @@ type LoftdTarget = Parameters<typeof materializeLoftdArtifact>[0]
 // Packaged templates cannot change during this session; avoid repeated hashing.
 const bundledVersions = new Map<LoftdTarget, Promise<string | null>>()
 
-/** This build's orcad version for `target`; null when the build bundles none for it. */
+/** This build's loftd version for `target`; null when the build bundles none for it. */
 export function bundledManagedLoftdVersion(target: LoftdTarget): Promise<string | null> {
   let version = bundledVersions.get(target)
   if (!version) {

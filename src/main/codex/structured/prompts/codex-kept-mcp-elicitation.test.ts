@@ -521,7 +521,7 @@ async function createRig(server: FakeCodexServer, sessionId: string) {
     )
   }
 
-  /** Simulates Orca quitting while the daemon keeps the Codex process alive, then relaunching. */
+  /** Simulates Agent Loft quitting while the daemon keeps the Codex process alive, then relaunching. */
   async function restartLoftKeepingRelay(options?: {
     nextServer?: FakeCodexServer
     beforeReopen?: () => Promise<void>

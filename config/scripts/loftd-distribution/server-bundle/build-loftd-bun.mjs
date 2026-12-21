@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Compile a standalone Bun `orcad` binary backed by Rust `orca-terminal-host` and `orca-sidecar`
+// Compile a standalone Bun `loftd` binary backed by Rust `orca-terminal-host` and `orca-sidecar`
 // so remote hosts need zero Node.js runtime or N-API (`node-pty` / `@parcel/watcher`) compatibility.
 import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -211,7 +211,7 @@ assertSafeLoftdBunOutDir(outDir, {
 rmSync(outDir, { recursive: true, force: true })
 mkdirSync(join(outDir, 'bin'), { recursive: true })
 
-// 1. Compile the main `orcad` executable via `bun build --compile`.
+// 1. Compile the main `loftd` executable via `bun build --compile`.
 // Disable CWD `.env` and `bunfig.toml` autoloading so an untrusted working directory cannot inject preload scripts or env vars.
 const LOFTD_BUN_ENTRY_POINT = 'config/scripts/loftd-distribution/server-bundle/loftd-bun-entry.ts'
 const bunExternalModules = [...LOFTD_EXTERNAL_MODULES, 'cpu-features']
@@ -287,7 +287,7 @@ for (const [crateName, binName, required] of [
   verifyNativeBinaryFormat(dest, targetPlatform, targetArch, formatOptions)
 }
 
-// 3. Build child worker scripts flat beside `orcad` and the bundled `orca` CLI entry.
+// 3. Build child worker scripts flat beside `loftd` and the bundled `orca` CLI entry.
 await Promise.all([
   ...Object.values(LOFTD_CHILD_ENTRY_POINTS).map((entry) =>
     build({

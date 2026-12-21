@@ -34,7 +34,7 @@ import {
 import { LEGACY_AGENT_HOOK_ENV_PREFIX } from '../../../shared/legacy/orca-persisted-names'
 import { LOFT_AGENT_CONFIG_NAMES } from '../../../shared/loft-persisted-names'
 
-/** OpenCode and Pi load Orca's status code as plugin files, outside the hook registry. */
+/** OpenCode and Pi load Agent Loft's status code as plugin files, outside the hook registry. */
 export type PluginHookAgent = 'opencode' | 'pi' | 'omp' | 'prime-agent'
 
 export type PluginHookFiles = { agent: PluginHookAgent; paths: string[] }
@@ -86,7 +86,7 @@ function openCodeCandidates(configDir: string): string[] {
   ])
 }
 
-/** Only files carrying Orca's marker; a user's file with the same name is never listed. */
+/** Only files carrying Agent Loft's marker; a user's file with the same name is never listed. */
 export async function findPluginHookFiles(locations: Locations = {}): Promise<PluginHookFiles[]> {
   const home = locations.homeDir ?? homedir()
   const configDir = locations.openCodeConfigDir ?? resolveOpenCodeConfigDirectory()

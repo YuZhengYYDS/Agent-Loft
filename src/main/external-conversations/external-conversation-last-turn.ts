@@ -34,7 +34,7 @@ export function recordLastTurn(
 
 /**
  * A message a chat took, as its host admitted it: the turn it opens is its conversation's when the
- * message is a delivery or mail finishing its ask, else Orca's (typed, other mail, an automation). One
+ * message is a delivery or mail finishing its ask, else Agent Loft's (typed, other mail, an automation). One
  * joining a running turn only ever makes it the conversation's. Recovery sends are not triggers.
  * Returns whether this session is linked.
  */

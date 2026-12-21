@@ -91,7 +91,7 @@ export abstract class LoftRuntimeWithWindowlessTerminalActivity extends LoftRunt
     this.notifyWorktreesChanged(getRepoIdFromWorktreeId(worktreeId), { invalidateGitScans: false })
   }
 
-  // Switch point: main's sort stamps own Recent. Only a headless host (serve, orcad) stamps here: a
+  // Switch point: main's sort stamps own Recent. Only a headless host (serve, loftd) stamps here: a
   // window stamps its own, and a desktop between windows (null) stays unstamped, as before.
   private stampsTerminalActivity(): boolean {
     return !LOFT_SIDEBAR_INPUTS_IS_MAIN && this.authoritativeWindowId === HEADLESS_RUNTIME_WINDOW_ID

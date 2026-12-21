@@ -18,7 +18,7 @@ import type { LoftCloudSession } from '../cloud-session/profile-cloud-session-st
 import { runWithFreshLoftCloudSession } from '../cloud-session/profile-cloud-session-refresh'
 import { ensureActiveLoftProfile, type ActiveLoftProfileState } from '../profile-index-store'
 
-// Body `{ page?, orgId? }`, answer `{ url, expiresAt }` (orca-cloud apps/auth console-ticket-route.ts).
+// Body `{ page?, orgId? }`, answer `{ url, expiresAt }` (loft-cloud apps/auth console-ticket-route.ts).
 export const CLOUD_CONSOLE_TICKET_PATH = '/v1/desktop/console/ticket'
 const CLOUD_CONSOLE_TICKET_TIMEOUT_MS = 8_000
 

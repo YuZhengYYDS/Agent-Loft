@@ -159,7 +159,7 @@ export function proposalCreateParams(
 
 const oneLine = (text: string): string => text.replace(/\s+/g, ' ').trim()
 
-// Names that keep their capital mid-sentence ("Watches Linear projects", "Watches your Orca workspaces").
+// Names that keep their capital mid-sentence ("Watches Linear projects", "Watches your Agent Loft workspaces").
 const PROPER_NAMES = new Set([...Object.values(BOT_CONNECTOR_NAMES), 'Agent Loft', 'Orca'])
 const midSentence = (text: string): string =>
   PROPER_NAMES.has(text.split(' ', 1)[0] ?? '')

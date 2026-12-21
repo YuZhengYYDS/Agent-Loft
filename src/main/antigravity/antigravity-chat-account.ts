@@ -23,7 +23,7 @@ type AntigravityOwnedSignIn = Omit<AntigravityChatSignInState, 'flowId'> & {
   owner: string
 }
 
-/** agy's sign-in as Orca last saw it, and the one in-app sign-in running on this host; its
+/** agy's sign-in as Agent Loft last saw it, and the one in-app sign-in running on this host; its
  *  revision tells every surface to read again. */
 export const antigravityChatSignIn = new RevisionedState<{
   auth: AntigravityChatAuth

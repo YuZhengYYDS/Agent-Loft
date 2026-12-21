@@ -49,7 +49,7 @@ export type ResolvedSlotRuntime = {
   nodeSha256: string | null
 }
 
-/** Resolves either a standalone Bun `orcad` binary or a Node slot's pinned Node runtime. */
+/** Resolves either a standalone Bun `loftd` binary or a Node slot's pinned Node runtime. */
 export async function resolveLoftdSlotRuntime(
   options: { host: RemoteHostPlatform },
   dir: string

@@ -1,4 +1,4 @@
-// How a bot request named by a card in the chat that sent it has ended, and its answer, from Orca's record.
+// How a bot request named by a card in the chat that sent it has ended, and its answer, from Agent Loft's record.
 import { BotRequestOutcomeParams } from '../../../../shared/rpc-contract/bots-look-around-params'
 import type { BotRequestCardReading } from '../../../../shared/bots/bot-request-card'
 import { parseLoftSessionAddress } from '../../../../shared/agent-session/identity/loft-session-address'

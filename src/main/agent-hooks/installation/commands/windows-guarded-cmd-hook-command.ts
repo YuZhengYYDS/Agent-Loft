@@ -75,7 +75,7 @@ export function wrapWindowsGuardedBatchHookCommand(
   )
 }
 
-/** Recovers the guarded script path only when the entire command is Orca's guarded cmd wrapper. */
+/** Recovers the guarded script path only when the entire command is Agent Loft's guarded cmd wrapper. */
 export function parseWindowsGuardedCmdHookCommand(command: string): string | null {
   const match = command.trim().match(GUARDED_CMD_PATTERN)
   if (!match) {

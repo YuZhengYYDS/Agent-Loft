@@ -1,4 +1,4 @@
-/** Managed orcad servers over SSH; desktop-only, so web clients leave it undefined. */
+/** Managed loftd servers over SSH; desktop-only, so web clients leave it undefined. */
 import { ipcRenderer } from 'electron'
 import type {
   LoftdDeltaMovePreview,

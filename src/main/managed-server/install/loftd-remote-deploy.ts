@@ -54,9 +54,9 @@ export type LoftdDeployOptions = {
   loftUserDataDir?: string
   /** An already assembled bundle; otherwise materialize the packaged template for this host. */
   localLoftdDir?: string
-  /** The bundle's runtime target; read from `localOrcadDir` or probed when absent. */
+  /** The bundle's runtime target; read from `localLoftdDir` or probed when absent. */
   target?: NodeRuntimeTarget
-  /** Where the pinned runtime archive is cached; defaults beside the orcad artifact cache. */
+  /** Where the pinned runtime archive is cached; defaults beside the loftd artifact cache. */
   runtimeCacheRoot?: string
   nodePath: string
   userDataDir: string
@@ -75,16 +75,16 @@ export type LoftdDeployOptions = {
   /** Best-effort reopen when incumbent keeps serving; admission also expires server-side. */
   releaseIncumbentAdmission: () => Promise<void>
   force?: LoftdUpdateForce
-  /** The Orca app version activating, recorded so an older client never downgrades the host. */
+  /** The Agent Loft app version activating, recorded so an older client never downgrades the host. */
   appVersion?: string
   /** Reapply version policy under lock because peer activation/stop may land during upload. */
   admitRecord?: (record: LoftdActivationRecord, candidateVersion: string) => string | null
   readinessTimeoutMs?: number
-  /** WSL only; SSH hosts always re-hash the runtime (see `installOrcadBundle`). */
+  /** WSL only; SSH hosts always re-hash the runtime (see `installLoftdBundle`). */
   recordedNodeRuntimeProbe?: boolean
   /** WSL only: bounded Node runtime downloads; SSH keeps the default timing. */
   nodeRuntimeDownload?: NodeRuntimeDownloadBudget
-  /** WSL only: the host is a distro on this machine (see `installOrcadBundle`). */
+  /** WSL only: the host is a distro on this machine (see `installLoftdBundle`). */
   localWslHost?: boolean
   /** Another install holds this version's lock; lets the UI say what the connect waits for. */
   onInstallLockWait?: (wait: InstallLockWait | null) => void

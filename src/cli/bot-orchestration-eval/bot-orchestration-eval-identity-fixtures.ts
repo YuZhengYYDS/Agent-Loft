@@ -1,5 +1,5 @@
 // The worlds the connector-identity scenarios play out in (design v3): the owner's GitHub, read and
-// written through their own `gh`, and the wakes Orca hands a bot on a GitHub issue or pull request.
+// written through their own `gh`, and the wakes Agent Loft hands a bot on a GitHub issue or pull request.
 import { connectorAskerPrompt } from '../../shared/connector-asker-prompt'
 import type { ConnectorAsker } from '../../shared/connectors/connector-cloud-contract'
 import { EVAL_BOT, type EvalHostState } from '../bot-automation-eval/bot-automation-eval-host'
@@ -130,8 +130,8 @@ const OWNER_GH: Pick<ConnectorAsker, 'userId' | 'name' | 'role'> = {
   role: 'owner'
 }
 
-/** A GitHub mention as Orca hands it to the bot: the asker's words, then the cloud's pointers as
- *  Orca's note (github-ingress.ts withPointers). */
+/** A GitHub mention as Agent Loft hands it to the bot: the asker's words, then the cloud's pointers as
+ *  Agent Loft's note (github-ingress.ts withPointers). */
 export function githubWake(repo: string, thread: EvalGithubThread, text: string): string {
   const thing = thread.pull ? 'pull request' : 'issue'
   const url = `https://github.com/${repo}/${thread.pull ? 'pull' : 'issues'}/${thread.number}`

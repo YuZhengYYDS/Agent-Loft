@@ -115,7 +115,7 @@ export function loftdBashStdioBridgeCommand(port: number): string {
     // POSIXLY_CORRECT would make a failed `exec` redirection exit the shell before the fallback.
     'set +o posix; relay_cat=cat;',
     // uutils cat 0.8 and 0.9 splice the socket into stdout and hold the pipe lock while they
-    // wait for more data, so the desktop never reads orcad's reply.
+    // wait for more data, so the desktop never reads loftd's reply.
     'case $(cat --version 2>/dev/null </dev/null) in',
     '*"(uutils coreutils) 0."[89].*) relay_cat=$(command -v gnucat);; esac;',
     'if [ -n "$relay_cat" ] && ((BASH_VERSINFO[0] > 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] >= 3))) &&',

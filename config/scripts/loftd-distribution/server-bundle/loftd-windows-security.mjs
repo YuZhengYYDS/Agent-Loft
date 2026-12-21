@@ -9,7 +9,7 @@ const { PE_MACHINE, describePeMachine, readPeMachine } = createRequire(import.me
   '../../native-build/windows/windows-pe-machine.cjs'
 )
 
-// ACL addon is required: missing it makes orcad’s data-root privacy check fail closed before Windows startup.
+// ACL addon is required: missing it makes loftd’s data-root privacy check fail closed before Windows startup.
 export function stageLoftdWindowsSecurity(
   root,
   outputDir,

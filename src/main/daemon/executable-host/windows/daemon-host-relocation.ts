@@ -45,7 +45,7 @@ export type RelocatedDaemonHost = {
 
 const HOST_SUBDIR = 'daemon-host'
 // Keep runtimes out of roaming storage; match the NSIS uninstall root in config/nsis/orca-installer-hooks.nsh.
-// %LOCALAPPDATA%\Orca belongs to an upstream Orca install; Windows builds already used this folder (patch 81).
+// %LOCALAPPDATA%\Loft belongs to an upstream Orca install; Windows builds already used this folder (patch 81).
 const LOCAL_HOST_ROOT_NAME = LOFT_WINDOWS_LOCAL_APP_DATA_FOLDER
 
 // Match getDaemonEntryPath() so relocation copies the same entry the install runtime would fork.
@@ -59,7 +59,7 @@ function resolveEntrySourcePath(resourcesPath: string, observedEntryPath?: strin
   return existsSync(nested) ? nested : (observedEntryPath ?? nested)
 }
 
-/** orcad is packaged plain Node; require an Electron asar root before attempting relocation. */
+/** loftd is packaged plain Node; require an Electron asar root before attempting relocation. */
 export function isPackagedElectronWin32(): boolean {
   const environment = getAppEnvironment()
   return (

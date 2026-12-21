@@ -26,7 +26,7 @@ type Step =
 
 /**
  * Git row of a WSL-runtime project on a Windows drive: WSL Git there is ~300x slower and misses
- * Windows-side edits, so Orca offers Windows Git while terminals and agents stay in WSL.
+ * Windows-side edits, so Agent Loft offers Windows Git while terminals and agents stay in WSL.
  */
 export function WslDriveProjectGitRow({
   projectId,

@@ -1,4 +1,4 @@
-// @orca-isolated-worker -- uses inline environment store and closes process-wide store owner.
+// @loft-isolated-worker -- uses inline environment store and closes process-wide store owner.
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

@@ -66,11 +66,11 @@ export function planLoftdUpdateForIntent(
   return planManagedLoftdAutoUpdate({ ...input, record, failedBefore: false })
 }
 
-/** Full force over an uncounted census ends terminals orcad runs itself, so it needs a confirmation, never a bare force. */
+/** Full force over an uncounted census ends terminals loftd runs itself, so it needs a confirmation, never a bare force. */
 export function managedLoftdUpdateForce(input: {
   force?: boolean
   pastLiveTerminals?: LoftdManagedPastLiveTerminals
-  /** The caller confirmed terminals orcad runs itself end, as CLI `--force --yes` does. */
+  /** The caller confirmed terminals loftd runs itself end, as CLI `--force --yes` does. */
   endInProcessTerminals?: boolean
 }): LoftdUpdateForce | undefined {
   if (input.pastLiveTerminals) {
@@ -116,7 +116,7 @@ export function loftdUpdateSkipRefusal(
         `bundled runtime (${appVersion}). Update Agent Loft to start it.`
 }
 
-/** Content hashes cannot order updates: compare Orca versions, or for legacy hosts offer only this desktop's previously deferred build. */
+/** Content hashes cannot order updates: compare Agent Loft versions, or for legacy hosts offer only this desktop's previously deferred build. */
 export function availableManagedLoftdUpdate(input: {
   record: LoftdActivationRecord
   candidateVersion: string | null

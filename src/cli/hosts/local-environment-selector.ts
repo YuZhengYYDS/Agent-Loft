@@ -3,7 +3,7 @@ import type { RuntimeClient } from '../runtime/client'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { quoteCliCommandArgument } from '../arguments/shell-command-quote'
 
-/** `--environment local`: the caller's own Orca, even over an ambient AGENT_LOFT_ENVIRONMENT or pairing code. */
+/** `--environment local`: the caller's own Agent Loft, even over an ambient AGENT_LOFT_ENVIRONMENT or pairing code. */
 export const LOCAL_ENVIRONMENT = 'local'
 
 export function isLocalEnvironmentSelector(value: unknown): value is string {
@@ -53,7 +53,7 @@ export function refuseReservedEnvironmentName(name: string): void {
   }
 }
 
-/** cwd shortcuts (current, active) resolve only on the caller's own Orca. */
+/** cwd shortcuts (current, active) resolve only on the caller's own Agent Loft. */
 export function assertLocalCwdWorktreeSelector(selector: string, client: RuntimeClient): void {
   if (!client.isRemote) {
     return

@@ -186,7 +186,7 @@ function attentionLineFixture(language: BuiltInUiLanguage = 'en') {
   })
 }
 
-/** Settings' line for a copy Orca won't replace (a former skill name). */
+/** Settings' line for a copy Agent Loft won't replace (a former skill name). */
 export const attentionLine = attentionLineFixture()
 /** The longest locales beside Retry at the Settings row width. */
 export const attentionLineGerman = attentionLineFixture('de')

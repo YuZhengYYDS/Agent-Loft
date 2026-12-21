@@ -117,7 +117,7 @@ type FrameAsset = {
 
 /**
  * Serves `agent-loft-plugin-frame://<key>/<path>` from the plugin root with the same containment and
- * content-integrity checks as panel entries. Anything else, including `__orca/`, is 404.
+ * content-integrity checks as panel entries. Anything else, including `__loft/`, is 404.
  */
 export function createPluginFrameRequestHandler(
   dependencies: PluginFrameProtocolDependencies,
@@ -280,7 +280,7 @@ export function createPluginFrameRequestHandler(
   }
 }
 
-/** `__orca/*`: only files Orca ships, never the plugin's own files under that name. */
+/** `__loft/*`: only files Agent Loft ships, never the plugin's own files under that name. */
 async function readLoftFile(
   dependencies: PluginFrameProtocolDependencies,
   plugin: ValidDiscoveredPlugin,

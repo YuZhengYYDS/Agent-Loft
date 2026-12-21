@@ -90,7 +90,7 @@ export function prepareWorkerStartCard(
   runtime: LoftRuntimeService,
   caller: OrchestrationEntryCaller | undefined
 ): (args: WorkerStarted) => void {
-  // A paired Orca has no chat here to show the card in, and is no bot here.
+  // A paired Agent Loft has no chat here to show the card in, and is no bot here.
   const callerSession = sessionCallerOf(caller)
   const publish = prepareAgentCreationCard(callerSession?.sessionId)
   const groupWork =

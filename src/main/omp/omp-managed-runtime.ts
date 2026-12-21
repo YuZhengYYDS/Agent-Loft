@@ -1,4 +1,4 @@
-// Orca's own OMP follows OMP's latest GitHub release, the build its own installer downloads.
+// Agent Loft's own OMP follows OMP's latest GitHub release, the build its own installer downloads.
 
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'

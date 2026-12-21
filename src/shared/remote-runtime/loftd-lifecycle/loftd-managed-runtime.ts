@@ -113,7 +113,7 @@ export type LoftdManagedStopResult =
     }
   | LoftdManagedRefusal
 
-/** Refuse restart with live or unverifiable terminals: the daemon outlives orcad and retains its inherited environment. */
+/** Refuse restart with live or unverifiable terminals: the daemon outlives loftd and retains its inherited environment. */
 export type LoftdManagedRestartResult =
   | { outcome: 'restarted'; environmentId: string }
   | { outcome: 'terminals-running'; liveSessions: number | null; liveRelays?: number | null }
@@ -124,7 +124,7 @@ export type LoftdManagedStaleLockReclaimRequest =
   | { yes: false }
   | { yes: true; expectNonce: string }
 
-/** `orcad --reclaim-stale-lock` run on a managed host's active slot (#32177). */
+/** `loftd --reclaim-stale-lock` run on a managed host's active slot (#32177). */
 export type LoftdManagedStaleLockReclaimResult =
   | {
       status: 'none' | 'eligible' | 'refused'
@@ -156,16 +156,16 @@ export type LoftdManagedForgetResult =
       outcome: 'forgotten'
       verdict: 'unverifiable'
       environmentId: string
-      /** Absent for a WSL host, which Orca reaches without SSH. */
+      /** Absent for a WSL host, which Agent Loft reaches without SSH. */
       sshTargetId?: string
     }
   | LoftdManagedRefusal
 
 export type LoftdManagedCancelStopResult =
   | { outcome: 'none' }
-  /** The stop was withdrawn before orcad acted on it; the server keeps serving. */
+  /** The stop was withdrawn before loftd acted on it; the server keeps serving. */
   | { outcome: 'canceled'; activeVersion: string }
-  /** orcad had already exited; finish with stop to unlink the server. */
+  /** loftd had already exited; finish with stop to unlink the server. */
   | { outcome: 'already-stopped' }
   | LoftdManagedRefusal
 
@@ -211,7 +211,7 @@ export type LoftdManagedRuntimeStatus = {
   } | null
   /** The last update this client deferred for this server, cleared once one goes through. */
   deferredUpdate: (LoftdManagedDeferral & { deferredAt: string }) | null
-  /** The Orca release that activated `activeVersion`; absent when unknown or from older desktops. */
+  /** The Agent Loft release that activated `activeVersion`; absent when unknown or from older desktops. */
   activeAppVersion?: string | null
   /** This desktop's bundled build when Update would move the host to it; absent from older desktops. */
   availableUpdate?: string | null

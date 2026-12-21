@@ -1,4 +1,4 @@
-// Detached terminal daemons must outlive orcad; shutting them down here would kill terminals on restart.
+// Detached terminal daemons must outlive loftd; shutting them down here would kill terminals on restart.
 import {
   disconnectDaemon,
   daemonOwnsFreshPersistentPtys,

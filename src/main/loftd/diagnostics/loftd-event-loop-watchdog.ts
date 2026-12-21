@@ -1,4 +1,4 @@
-// A blocked orcad event loop keeps its process and listener alive while it accepts nothing (#34410).
+// A blocked loftd event loop keeps its process and listener alive while it accepts nothing (#34410).
 // The check runs on a worker thread, which a blocked main thread cannot starve.
 import inspector from 'node:inspector'
 import type { Worker } from 'node:worker_threads'

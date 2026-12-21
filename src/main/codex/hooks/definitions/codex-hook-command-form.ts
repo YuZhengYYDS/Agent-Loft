@@ -28,8 +28,8 @@ function buildPosixCommand(): string {
   const rootSet = posixLoftEnvPresence(['AGENT_LOFT_AGENT_HOOK_ROOT'])
   const rootScript = `"${posixLoftEnvValue('AGENT_LOFT_AGENT_HOOK_ROOT')}/agent-hooks/codex-hook.sh"`
   const sharedScript = `"\${HOME-}/${LOFT_DOT_DIR}/${LOFT_AGENT_HOOKS_FOLDER}/codex-hook.sh"`
-  // The root branch stays dormant until Orca sets its root; shared hooks require a pane and port.
-  // Outside Orca or with hooks off, only drain stdin, preserving the frozen command bytes.
+  // The root branch stays dormant until Agent Loft sets its root; shared hooks require a pane and port.
+  // Outside Agent Loft or with hooks off, only drain stdin, preserving the frozen command bytes.
   return [
     `: ${LEGACY_CODEX_HOOK_FORM_MARKER}${CODEX_HOOK_COMMAND_FORM};`,
     `if [ -n "${posixLoftEnvPresence(['AGENT_LOFT_PANE_KEY'])}" ] && [ -n "${rootSet}" ] && [ -f ${rootScript} ]; then /bin/sh ${rootScript} || :;`,

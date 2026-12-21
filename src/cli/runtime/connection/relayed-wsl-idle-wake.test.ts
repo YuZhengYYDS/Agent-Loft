@@ -1,5 +1,5 @@
 // The relay judges each link by the request that opens it (wsl-host-phone-reach.ts): a status read
-// may wake a host Orca stopped idle only once per interval, a person's call always may. An explicit
+// may wake a host Agent Loft stopped idle only once per interval, a person's call always may. An explicit
 // CLI call must still wake the host after a status-only wake used up that allowance.
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'

@@ -232,7 +232,7 @@ export function botGroupTurnContinued(
     : []
 }
 
-/** Any host send naming no sender and not a queued card: in a group seat, Orca's own continue of
+/** Any host send naming no sender and not a queued card: in a group seat, Agent Loft's own continue of
  *  the work before it (after a usage limit or a restart, an idle compaction). Room deliveries name
  *  the person and mail its sender, so neither matches. */
 export const botGroupLoftContinue = (
@@ -243,7 +243,7 @@ export const botGroupLoftContinue = (
   submission.queuedMessageId === undefined
 
 /** The group operation of the newest turn through this one that a message opened: a turn the agent
- *  opened on its own, as a background task's end wakes it, or Orca's continue opened, continues
+ *  opened on its own, as a background task's end wakes it, or Agent Loft's continue opened, continues
  *  the one before it. */
 export function botGroupLatestOperation(
   snapshot: GroupJournal,

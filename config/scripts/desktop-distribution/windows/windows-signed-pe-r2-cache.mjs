@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 // Durable Cloudflare R2 cache for verified SignPath-signed Windows inner PEs.
-// Keyed by `<sha256-of-unsigned-PE><ext>` under a private prefix/bucket (never the public orca-downloads bucket).
+// Keyed by `<sha256-of-unsigned-PE><ext>` under a private prefix/bucket (never the public loft-downloads bucket).
 // Every cache error degrades cleanly to a cache miss so releases fall back to normal SignPath signing.
 
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'

@@ -1,5 +1,5 @@
-// Daemons outlive orcad; retire only after their atomic cross-generation census proves no live sessions.
-// Busy/unresponsive daemons stay up, and orcad shutdown does not wait indefinitely.
+// Daemons outlive loftd; retire only after their atomic cross-generation census proves no live sessions.
+// Busy/unresponsive daemons stay up, and loftd shutdown does not wait indefinitely.
 import {
   getDaemonProvider,
   releaseDaemonRetirementFence,

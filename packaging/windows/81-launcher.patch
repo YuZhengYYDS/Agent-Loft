@@ -113,7 +113,7 @@ index 783fef5..5d09b1e 100644
      }
  }
 diff --git a/src/main/cli/installation/cli-install-location.ts b/src/main/cli/installation/cli-install-location.ts
-index 38da7c9..0f24fbe 100644
+index 34ce3b6..4505501 100644
 --- a/src/main/cli/installation/cli-install-location.ts
 +++ b/src/main/cli/installation/cli-install-location.ts
 @@ -72,5 +72,5 @@ export abstract class CliInstallLocation {
@@ -135,7 +135,7 @@ index 25287da..0426033 100644
    }
    return null
 diff --git a/src/shared/cli/orca-cli-command-name.ts b/src/shared/cli/orca-cli-command-name.ts
-index 672e7f3..056ed9c 100644
+index 8439c96..934c74a 100644
 --- a/src/shared/cli/orca-cli-command-name.ts
 +++ b/src/shared/cli/orca-cli-command-name.ts
 @@ -6,5 +6,5 @@ export function getLoftCliCommandNameForPlatform(platform: NodeJS.Platform): str

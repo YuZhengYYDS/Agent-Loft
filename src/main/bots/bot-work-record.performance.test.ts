@@ -1,4 +1,4 @@
-// Incident (1.4.283-hourly): `orca-bots-db` hit 88,698 sends in 22m (67-140/sec) on a bot with
+// Incident (1.4.283-hourly): `loft-bots-db` hit 88,698 sends in 22m (67-140/sec) on a bot with
 // 2,269 open `bot_work` rows (1,982 local + 287 remote): `BotWorkRecord.checkAll` ran N serial
 // `isOpen` worker RPCs, `workspaceReader` did not share an `exists` map (thousands of `existsSync`
 // calls), `readBotActiveWork` probed remote/failed/non-PR completed workspaces that

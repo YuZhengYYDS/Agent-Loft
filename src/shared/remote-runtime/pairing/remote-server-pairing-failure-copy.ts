@@ -1,4 +1,4 @@
-// One English table for Remote Orca Server pairing save failures: main builds the wire `message`, the renderer translates by code.
+// One English table for Remote Agent Loft Server pairing save failures: main builds the wire `message`, the renderer translates by code.
 export const REMOTE_SERVER_PAIRING_FAILURE_COPY = {
   invalidPairingCode:
     'Invalid pairing code. Expected an agent-loft://pair?... URL or bare pairing payload.',

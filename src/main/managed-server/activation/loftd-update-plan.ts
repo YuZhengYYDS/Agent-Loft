@@ -185,7 +185,7 @@ export function planLoftdUpdate(input: {
       ]
     }
   }
-  // A chat's provider runs inside orcad, so the restart ends its turn though terminals survive;
+  // A chat's provider runs inside loftd, so the restart ends its turn though terminals survive;
   // passing live terminals never covers that. Only full force (which accepts losses) goes on.
   const chats = input.census.chatSessions
   if (liveSessions > 0 && typeof chats === 'number' && chats > 0 && input.force !== true) {

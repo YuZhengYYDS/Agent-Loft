@@ -1,4 +1,4 @@
-// This window's Orca account, signed in or out, for tests and screenshots of what waits on sign-in.
+// This window's Agent Loft account, signed in or out, for tests and screenshots of what waits on sign-in.
 import { useAppStore } from '@/store'
 import type { AppState } from '@/store/types'
 import type { LoftProfileAuthStatus } from '../../../../shared/loft-profiles/loft-profiles'

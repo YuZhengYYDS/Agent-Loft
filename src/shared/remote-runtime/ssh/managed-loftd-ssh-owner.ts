@@ -4,7 +4,7 @@ import { LEGACY_MANAGED_RUNTIME_ID_PREFIX } from '../../legacy/orca-persisted-na
 /** The runtime id phase-3 builds wrote into `owner` before the fence moved to `orcadFence`. */
 const LEGACY_MANAGED_LOFTD_RUNTIME_ID_PREFIX = LEGACY_MANAGED_RUNTIME_ID_PREFIX
 
-/** The managed Orca server this host serves, or null for a direct SSH host. */
+/** The managed Agent Loft server this host serves, or null for a direct SSH host. */
 export function getManagedLoftdFenceEnvironmentId(
   target: Pick<SshTarget, 'loftdFence'> | undefined
 ): string | null {
@@ -42,7 +42,7 @@ export function managedLoftdServerName(target: Pick<SshTarget, 'label' | 'owner'
   return runtimeId ? `${target.label} VM ${runtimeId.slice(-8)}` : target.label
 }
 
-/** Refusal for a new desktop automation on a host whose managed Orca server owns its automations. */
+/** Refusal for a new desktop automation on a host whose managed Agent Loft server owns its automations. */
 export function moveProjectToManagedHostFirst(host: string): string {
   return `Move this project to ${host} first.`
 }

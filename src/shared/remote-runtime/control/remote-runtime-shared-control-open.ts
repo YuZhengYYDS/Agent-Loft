@@ -183,7 +183,7 @@ export async function openPreparedSharedControlChannel(
       ...args.events,
       onClosed: (error, cause, close) => {
         // Before the close is handled, so the retry it schedules already sees the hold. A 1012
-        // "orcad stopping" is the same idle stop with a request still running: its requests fail
+        // "loftd stopping" is the same idle stop with a request still running: its requests fail
         // as possibly run (above), but the host is held down all the same.
         if (isLoftdIdleStopClose(close?.code, close?.reason)) {
           options.onIdleStop?.()

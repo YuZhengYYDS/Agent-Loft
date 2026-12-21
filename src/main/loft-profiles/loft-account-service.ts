@@ -51,7 +51,7 @@ export type LoftAccountLifecycleHooks = {
 }
 
 export type LoftAccountServicePorts = {
-  /** Hosts without a browser (orcad) never start the loopback flow, so they pass a refusing opener. */
+  /** Hosts without a browser (loftd) never start the loopback flow, so they pass a refusing opener. */
   openBrowser: (url: string) => Promise<void>
   userDataPath?: () => string
   hooks?: LoftAccountLifecycleHooks
@@ -70,7 +70,7 @@ export type AccountBoundLinks = {
   holders?: (profileUserId: string | null) => { ownerUserIds: string[]; botNames: string[] }
 }
 
-/** One Orca account per host; Electron-free so desktop and orcad share it. */
+/** One Agent Loft account per host; Electron-free so desktop and loftd share it. */
 export class LoftAccountService {
   private readonly openBrowser: (url: string) => Promise<void>
   private readonly userDataPath: () => string

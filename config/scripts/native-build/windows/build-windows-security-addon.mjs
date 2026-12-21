@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Compile N-API privacy addon for pinned-Node orcad; missing addon fails startup closed.
+// Compile N-API privacy addon for pinned-Node loftd; missing addon fails startup closed.
 // Build a private copy to preserve desktop host addon; Windows x64 cross-compiles arm64. Usage: --arch=arm64.
 import { copyFileSync, cpSync, existsSync, mkdirSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module'

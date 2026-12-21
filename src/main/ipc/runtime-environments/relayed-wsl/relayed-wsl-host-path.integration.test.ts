@@ -29,7 +29,7 @@ import {
 } from './relayed-wsl-host-connection'
 import { subscribeRelayedWslHost } from './relayed-wsl-host-calls'
 
-// The host is the desktop's own WSL orcad, so it mints this client's runtime child.
+// The host is the desktop's own WSL loftd, so it mints this client's runtime child.
 vi.mock('../../../runtime/rpc/server/pairing/wsl-loftd-runtime-children', () => ({
   hostsRuntimeChildren: () => true
 }))

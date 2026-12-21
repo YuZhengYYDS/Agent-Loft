@@ -48,7 +48,7 @@ function legacyClaudeHookPluginDir(userDataPath: string): string {
   return join(userDataPath, 'claude-hook-plugin', LEGACY_CLAUDE_HOOK_PLUGIN)
 }
 
-/** A Claude started with a config folder Orca never hooked loads these through its pane's shell function. */
+/** A Claude started with a config folder Agent Loft never hooked loads these through its pane's shell function. */
 export function publishClaudeHookPlugin(
   agent: AgentHookInstallStatus['agent'],
   buildHooks: () => HooksConfig['hooks']

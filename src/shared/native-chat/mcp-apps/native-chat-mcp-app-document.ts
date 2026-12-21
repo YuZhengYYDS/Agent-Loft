@@ -4,7 +4,7 @@ import type { McpAppCsp } from './native-chat-mcp-app'
 
 export const MCP_APP_DOCUMENT_HANDSHAKE = 'loft-mcp-app-document'
 
-/** Only declared origins; never Orca's own, and no nested frames, which the host frame guard blocks. */
+/** Only declared origins; never Agent Loft's own, and no nested frames, which the host frame guard blocks. */
 export function mcpAppContentSecurityPolicy(csp: McpAppCsp | undefined): string {
   const resources = csp?.resourceDomains?.join(' ') ?? ''
   const listOr = (domains: string[] | undefined, fallback: string): string =>

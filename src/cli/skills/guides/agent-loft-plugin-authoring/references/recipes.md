@@ -120,7 +120,7 @@ There is no bundler or network: copy the library's ESM build into the plugin and
 `<script type="importmap">{ "imports": { "lib": "./vendor/lib.js" } }</script>` (16 MiB a script,
 1 MiB a `.ts` file; no `eval`). For types, write a small declaration beside the copied file
 (`vendor/lib.d.ts` for `lib.js`, `.d.mts` for `.mjs`) with only the exports you use, and import
-it by relative path; a package's split `.d.ts` files rarely resolve once copied. Style from the `--orca-*` variables in `references/host-api.md`
+it by relative path; a package's split `.d.ts` files rarely resolve once copied. Style from the `--loft-*` variables in `references/host-api.md`
 and redo it on `loft.on('theme', ...)`. Agent Loft keeps no undo for editors: the library's own undo
 gets Cmd/Ctrl+Z.
 

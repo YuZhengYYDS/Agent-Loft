@@ -63,7 +63,7 @@ import {
 describe('worktree scan coalescing & catalog head-patching contract', () => {
   beforeEach(() => {
     _resetWorktreeScanCacheForTests()
-    // An earlier OrcaRuntime in this worker may leave its route resolver installed, which skips the scans.
+    // An earlier LoftRuntime in this worker may leave its route resolver installed, which skips the scans.
     setWorktreeCatalogRouteResolver(null)
     readTranslatedWorktreeGraph.mockReset()
     annotateSparseCheckoutStatus.mockClear()

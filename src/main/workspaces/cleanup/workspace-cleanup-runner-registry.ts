@@ -1,7 +1,7 @@
 import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import type { WorkspaceCleanupRunner } from './workspace-cleanup-runner'
 
-// Keyed by runtime: desktop main and orcad each own one runner for their own repos.
+// Keyed by runtime: desktop main and loftd each own one runner for their own repos.
 const runners = new WeakMap<LoftRuntimeService, WorkspaceCleanupRunner>()
 const runnerLoaders = new WeakMap<
   LoftRuntimeService,

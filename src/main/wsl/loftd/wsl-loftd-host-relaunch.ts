@@ -1,5 +1,5 @@
 /**
- * #43632: before WSL hosts, users reached a distro through an SSH host, which starts orcad without
+ * #43632: before WSL hosts, users reached a distro through an SSH host, which starts loftd without
  * the WSL host marker. A same-version connect reuses that server, which then refuses project
  * moves. Restart it as a WSL host only when a fenced recount proves no terminal and no native chat
  * runs on it; an SSH client still attached reconnects to the new server. Otherwise nothing stops,
@@ -84,7 +84,7 @@ export async function relaunchAsWslHost(args: {
     paired: args.paired
   })
   const { census } = incumbent
-  // An unanswered count is unknown, never zero; in-process terminals end with orcad itself.
+  // An unanswered count is unknown, never zero; in-process terminals end with loftd itself.
   if (census.liveSessions !== 0 || (census.inProcessSessions ?? 0) !== 0) {
     return deferred(terminalsRunning(census.liveSessions, census.liveRelays))
   }
@@ -145,7 +145,7 @@ function terminalsRunning(liveSessions: number | null, liveRelays?: number | nul
   )
 }
 
-/** A chat's provider runs inside orcad, so the stop would end its turn; an unreported count is unknown. */
+/** A chat's provider runs inside loftd, so the stop would end its turn; an unreported count is unknown. */
 function chatsRunning(census: LoftdTerminalCensus): string | null {
   const chats = census.chatSessions
   if (chats === 0) {

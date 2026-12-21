@@ -18,7 +18,7 @@ import type { LoftdMigrationBlobUploadState } from './loftd-migration-blob-trans
 
 import { isRecord } from './loftd-migration-manifest-fields'
 
-/** The relay-era SSH source: on the wire it never carries `kind` (see orcad-migration-source-kind). */
+/** The relay-era SSH source: on the wire it never carries `kind` (see loftd-migration-source-kind). */
 export type LoftdMigrationSshManifestSource = {
   sshTargetId: string
   sshTargetGeneration: number | null

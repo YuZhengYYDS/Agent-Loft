@@ -26,7 +26,7 @@ export type WslLoftdRecoveryContext = {
   publish: (status: WslLoftdConnectionStatus) => void
   ensure: (options: WslLoftdConnectOptions) => Promise<WslLoftdConnection>
   collectCensus: (connection: WslLoftdConnection) => Promise<LoftdTerminalCensus>
-  /** Records the new orcad's identity and holds a fresh watch. */
+  /** Records the new loftd's identity and holds a fresh watch. */
   arm: (connection: WslLoftdConnection) => Promise<void>
   readRunning: () => Promise<WslRunningDistrosRead>
 }
@@ -78,7 +78,7 @@ export async function recoverWslLoftd(
       if (!context.current()) {
         return null
       }
-      // Recount before marking terminals; the daemon may have preserved all sessions across orcad loss.
+      // Recount before marking terminals; the daemon may have preserved all sessions across loftd loss.
       const census = await context.collectCensus(connection)
       await context.arm(connection)
       if (context.current()) {

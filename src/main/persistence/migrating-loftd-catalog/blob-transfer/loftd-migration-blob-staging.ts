@@ -154,7 +154,7 @@ export function assertLoftdMigrationBlobsReady(
   }
 }
 
-/** Verified staged files; call after assertOrcadMigrationBlobsReady in the same synchronous turn. */
+/** Verified staged files; call after assertLoftdMigrationBlobsReady in the same synchronous turn. */
 export function stagedLoftdMigrationBlobFiles(
   manifest: LoftdMigrationManifest,
   root: string
@@ -214,7 +214,7 @@ export function assertLoftdMigrationBlobSetMatches(
   }
 }
 
-/** Call assertOrcadMigrationBlobsReady in the same synchronous turn so no chunk can change verified bytes. */
+/** Call assertLoftdMigrationBlobsReady in the same synchronous turn so no chunk can change verified bytes. */
 export function commitLoftdMigrationBlobs(manifest: LoftdMigrationManifest, root: string): void {
   const directories = new Set<string>()
   for (const descriptor of stagedBlobDescriptors(root, manifest)) {

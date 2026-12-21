@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds one orcad package for a server target and, for the build host's own target, places the
+// Builds one loftd package for a server target and, for the build host's own target, places the
 // pinned Node it references at `<out>/../runtimes/node-<sha256>/` (design D2).
 import { chmodSync, copyFileSync, existsSync, mkdirSync, rmSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -50,7 +50,7 @@ async function placeRuntime(outputDir, target) {
   return destination
 }
 
-/** A missing host slot is built here, so `pnpm build:orcad` needs no separate prebuild step. */
+/** A missing host slot is built here, so `pnpm build:loftd` needs no separate prebuild step. */
 function ensurePrebuildSlot(target, isCurrent) {
   if (findSlotProblems(readManifest(ORCAD_PREBUILDS_DIR), ORCAD_PREBUILDS_DIR, [target]).length) {
     if (!isCurrent) {

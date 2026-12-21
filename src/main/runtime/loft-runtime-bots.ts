@@ -48,7 +48,7 @@ import {
 } from '../bots/bot-project-session-context'
 
 export abstract class LoftRuntimeWithBots extends LoftRuntimeWithBotTeamShare {
-  /** Set at construction (orcad: as its account installs); a profile switch publishes another
+  /** Set at construction (loftd: as its account installs); a profile switch publishes another
    *  active profile while this store lives on. */
   protected servedLoftProfileId: string | null = null
 
@@ -157,7 +157,7 @@ export abstract class LoftRuntimeWithBots extends LoftRuntimeWithBotTeamShare {
     return this.shareServices.picks()
   }
 
-  /** The desktop app hands in its Orca Cloud client and where shared bots download; the headless
+  /** The desktop app hands in its Agent Loft Cloud client and where shared bots download; the headless
    *  runtime has none. */
   setBotShareClient(client: BotShareClientSource, download: BotShareDownloadPolicy): void {
     this.shareServices.setClient(client, download)
