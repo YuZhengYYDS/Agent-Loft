@@ -36,7 +36,6 @@ import { stageLoftdWindowsProcessTree } from './loftd-windows-process-tree.mjs'
 import { stageLoftdWindowsCliLauncher } from './loftd-windows-cli-launcher.mjs'
 import { stageLoftdWindowsSecurity } from './loftd-windows-security.mjs'
 import { stageLoftdWindowsRegistry } from './loftd-windows-registry.mjs'
-import { stageLoftdMobileWebBundle } from './loftd-mobile-web-bundle.mjs'
 import {
   LOFTD_EMOJI_SHORTCODE_DATASET,
   ORCAD_CLI_ENTRY_FILENAME,
@@ -246,7 +245,6 @@ for (const artifact of LOFTD_COMPUTER_USE_RUNTIME_ARTIFACTS) {
   mkdirSync(dirname(join(OUT_DIR, artifact)), { recursive: true })
   copyFileSync(join(ROOT, 'native', ...artifact.split('/')), join(OUT_DIR, ...artifact.split('/')))
 }
-stageLoftdMobileWebBundle(OUT_DIR)
 
 // Build children individually to land flat beside orcad.js; multi-entry outdir mirrors source directories and breaks runtime resolution.
 function buildForkedChild(entryPoint, outfile) {

@@ -88,6 +88,8 @@ async function main() {
     program: process.execPath,
     args: [
       '--disable-warning=MODULE_TYPELESS_PACKAGE_JSON',
+      // The raw .ts it loads may import without an extension (the frozen 1.7.x names).
+      '--import=tsx',
       join(root, 'config/scripts/loftd-distribution/server-bundle/build-loftd.mjs')
     ],
     cwd: root,
