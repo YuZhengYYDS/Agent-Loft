@@ -19,15 +19,15 @@ async function showReopenLoftNotice(
   }
   const title =
     notice === 'profile-switched'
-      ? translateMain('orcaProfiles.reopenNotice.switchedTitle', 'Profile switched')
-      : translateMain('orcaProfiles.reopenNotice.movedTitle', 'Project moved')
+      ? translateMain('loftProfiles.reopenNotice.switchedTitle', 'Profile switched')
+      : translateMain('loftProfiles.reopenNotice.movedTitle', 'Project moved')
   await dialog.showMessageBox(window, {
     type: 'info',
-    buttons: [translateMain('orcaProfiles.reopenNotice.okButton', 'OK')],
+    buttons: [translateMain('loftProfiles.reopenNotice.okButton', 'OK')],
     defaultId: 0,
     title,
     message: title,
-    detail: translateMain('orcaProfiles.reopenNotice.detail', 'Reopen Agent Loft to finish.')
+    detail: translateMain('loftProfiles.reopenNotice.detail', 'Reopen Agent Loft to finish.')
   })
 }
 

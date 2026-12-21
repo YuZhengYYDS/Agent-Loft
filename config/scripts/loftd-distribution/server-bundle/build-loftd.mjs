@@ -352,7 +352,7 @@ if (graphErrors.length > 0) {
 } else {
   // Smoke plain-Node resolution beyond Electron-name scans: dynamic requires/natives/top-level throws can still fail.
   // Assert exit code: minified crash reports echo the whole bundle line, falsely matching any expected message.
-  const smoke = spawnSync(process.execPath, [SERVER_OUT_FILE, '--orcad-smoke-load-check'], {
+  const smoke = spawnSync(process.execPath, [SERVER_OUT_FILE, '--loftd-smoke-load-check'], {
     encoding: 'utf8',
     timeout: 60_000
   })
@@ -368,7 +368,7 @@ if (graphErrors.length > 0) {
   }
   const providerSmoke = runProcessSync({
     program: process.execPath,
-    args: [SERVER_OUT_FILE, '--orcad-structured-provider-load-check'],
+    args: [SERVER_OUT_FILE, '--loftd-structured-provider-load-check'],
     timeoutMs: 60_000
   })
   if (providerSmoke.code !== 0 || providerSmoke.timedOut || providerSmoke.outputTruncated) {

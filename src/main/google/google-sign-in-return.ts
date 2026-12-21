@@ -28,7 +28,7 @@ export const GOOGLE_RETURN_PAGES = {
       ok: true,
       heading: translate('bots.google.callback.signedIn', 'Signed in to Google'),
       line: translate(
-        'auth.callback.closeTabReturnOrca',
+        'auth.callback.closeTabReturnLoft',
         'You can close this tab and return to Agent Loft.'
       )
     })

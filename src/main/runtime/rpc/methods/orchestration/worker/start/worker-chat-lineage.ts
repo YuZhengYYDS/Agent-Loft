@@ -95,7 +95,7 @@ export async function noteTerminalFallbackOnItem(
   }
   const text = `Worker dispatch:${parsed.data.dispatchId} started in a terminal. ${parsed.data.mode.detail}`
   const store = runtime.botItems.store()
-  await store.orcaComment(start.itemUid, text, 'worker-start')
+  await store.loftComment(start.itemUid, text, 'worker-start')
   // Open item views re-read on change, as for any other item write.
   const record = await store.get(start.itemUid)
   if (record) {

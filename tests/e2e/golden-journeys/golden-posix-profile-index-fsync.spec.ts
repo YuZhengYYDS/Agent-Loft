@@ -20,7 +20,7 @@ test('recreates a fresh profile index on disk with a restrictive umask @posix-pr
     rmSync(`${indexPath}.bak`, { force: true })
     // Listing a missing index drives the real create/fsync/rename path.
     const listed = await loftPage.evaluate(async () => {
-      const result = await window.api.orcaProfiles.list()
+      const result = await window.api.loftProfiles.list()
       window.__store!.getState().openSettingsPage()
       return result
     })

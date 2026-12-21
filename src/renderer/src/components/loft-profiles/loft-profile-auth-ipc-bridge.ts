@@ -4,11 +4,11 @@ import { SIGN_IN_FAILED_TOAST_ID } from '../../store/slices/loft-profiles/loft-p
 import { subscribeAppStoreKeys } from '../../store/use-app-store-keys'
 
 export function registerLoftProfileAuthIpcBridge(unsubs: (() => void)[]): void {
-  const api = window.api.orcaProfiles
-  let wasConnected = useAppStore.getState().orcaProfileAuthStatus?.state === 'connected'
+  const api = window.api.loftProfiles
+  let wasConnected = useAppStore.getState().loftProfileAuthStatus?.state === 'connected'
   unsubs.push(
-    subscribeAppStoreKeys(['orcaProfileAuthStatus'], () => {
-      const connected = useAppStore.getState().orcaProfileAuthStatus?.state === 'connected'
+    subscribeAppStoreKeys(['loftProfileAuthStatus'], () => {
+      const connected = useAppStore.getState().loftProfileAuthStatus?.state === 'connected'
       // Why: the failed sign-in toast has no timeout, so any route that signs in must clear it.
       if (connected && !wasConnected) {
         toast.dismiss(SIGN_IN_FAILED_TOAST_ID)
@@ -28,7 +28,7 @@ export function registerLoftProfileAuthIpcBridge(unsubs: (() => void)[]): void {
     let ignoreSnapshot = false
     const unsubscribe = api.onSignInProgressChanged((progress) => {
       ignoreSnapshot = true
-      useAppStore.setState({ orcaProfileSignInProgress: progress })
+      useAppStore.setState({ loftProfileSignInProgress: progress })
     })
     unsubs.push(() => {
       ignoreSnapshot = true
@@ -38,7 +38,7 @@ export function registerLoftProfileAuthIpcBridge(unsubs: (() => void)[]): void {
       .then(() => api.signInProgress())
       .then((progress) => {
         if (!ignoreSnapshot) {
-          useAppStore.setState({ orcaProfileSignInProgress: progress ?? null })
+          useAppStore.setState({ loftProfileSignInProgress: progress ?? null })
         }
       })
       .catch(() => {})

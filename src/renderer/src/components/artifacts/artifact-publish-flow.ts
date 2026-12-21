@@ -119,7 +119,7 @@ export async function publishArtifactFromSurface(
 
 async function ensureArtifactAccountConnected(): Promise<boolean> {
   const state = useAppStore.getState()
-  if (state.orcaProfileAuthStatus?.state === 'connected') {
+  if (state.loftProfileAuthStatus?.state === 'connected') {
     return true
   }
   return (await state.connectCurrentLoftProfile())?.status === 'connected'

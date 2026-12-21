@@ -121,7 +121,7 @@ export function deferSupervisedUntilRunning(
 ): void {
   entry.cancelDeferral = deps.wasIdleStopped?.(entry.distro)
     ? null
-    : (deps.deferUntilRunning(entry.distro, `wsl-orcad-liveness:${entry.key}`, verify) ?? null)
+    : (deps.deferUntilRunning(entry.distro, `wsl-loftd-liveness:${entry.key}`, verify) ?? null)
 }
 
 // Covers the exit settle and the re-read after it, with room for a slow running-list read.

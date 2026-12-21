@@ -39,7 +39,7 @@ export function listenWslLoftdStdioBridge(
   return startLoftdStdioBridge(
     transport,
     {
-      id: `wsl-orcad:${options.environmentId}`,
+      id: `wsl-loftd:${options.environmentId}`,
       connectionId: options.environmentId,
       localHost: '127.0.0.1',
       localPort: options.localPort,

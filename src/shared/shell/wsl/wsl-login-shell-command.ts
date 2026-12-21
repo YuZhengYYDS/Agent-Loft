@@ -1,3 +1,4 @@
+import { LEGACY_OSC_SHELL_READY_NAME } from '../../legacy/orca-persisted-names'
 import { getFishClaudeShellFunction } from '../launch/agents/claude-shell-function'
 import { getFishCodexShellLaunchPreflight } from '../launch/agents/codex-shell-function'
 import { FISH_CWD_REPORT_BLOCK } from '../fish-cwd-report'
@@ -80,8 +81,9 @@ const WSL_FISH_SHELL_EXIT_MARKER = `if set -q fish_pid; and not functions -q exi
     end
 end`
 
-// Mirrors the host scanner's OSC 777 ready marker; shared code cannot import the main-process constant.
-const WSL_SHELL_READY_MARKER_PRINTF = 'printf "\\033]777;orca-shell-ready\\007"'
+// Mirrors the host scanner's OSC 777 ready marker. The guest's own relay ships older bytes, so this
+// keeps the legacy name until 1.9.0; the host scanner reads both.
+const WSL_SHELL_READY_MARKER_PRINTF = `printf "\\033]777;${LEGACY_OSC_SHELL_READY_NAME}\\007"`
 
 /**
  * When the host asks for readiness (AGENT_LOFT_SHELL_FEATURES has `ready`), the bash/zsh wrapper emits the

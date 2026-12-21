@@ -1,12 +1,10 @@
-import {
-  OMP_PLAN_REVIEW_ANSWER_PREFIX,
-  OMP_PLAN_REVIEW_DISMISS
-} from '../../../../shared/native-chat/input/questions/omp-plan-review-prompt'
+import { PLAN_REVIEW_ANSWER_PREFIXES } from '../../../../shared/shell/osc-wire-markers'
+import { OMP_PLAN_REVIEW_DISMISS } from '../../../../shared/native-chat/input/questions/omp-plan-review-prompt'
 
 /** OMP 18.12+ reports its plan review overlay; older builds never fire these events. */
 export function getOmpPlanReviewHandlerSourceLines(): string[] {
   return [
-    `  const OMP_PLAN_REVIEW_ANSWER_PREFIX = ${JSON.stringify(OMP_PLAN_REVIEW_ANSWER_PREFIX)}`,
+    `  const OMP_PLAN_REVIEW_ANSWER_PREFIXES = ${JSON.stringify(PLAN_REVIEW_ANSWER_PREFIXES)}`,
     `  const OMP_PLAN_REVIEW_DISMISS = ${JSON.stringify(OMP_PLAN_REVIEW_DISMISS)}`,
     '  let ompPlanReview: { reviewId: string; stopInput: () => void } | null = null',
     '',
@@ -18,8 +16,9 @@ export function getOmpPlanReviewHandlerSourceLines(): string[] {
     '    const reviewId = event.reviewId',
     // Why: the overlay owns the keyboard; input listeners see each whole OSC before it does.
     '    const stopInput = ctx.ui.onTerminalInput((data) => {',
-    "      if (typeof data !== 'string' || !data.startsWith(OMP_PLAN_REVIEW_ANSWER_PREFIX)) return undefined",
-    "      const [answerId, choice] = data.slice(OMP_PLAN_REVIEW_ANSWER_PREFIX.length).replace(/\\x07$/, '').split(';')",
+    "      const answerPrefix = typeof data === 'string' ? OMP_PLAN_REVIEW_ANSWER_PREFIXES.find((prefix) => data.startsWith(prefix)) : undefined",
+    '      if (!answerPrefix) return undefined',
+    "      const [answerId, choice] = data.slice(answerPrefix.length).replace(/\\x07$/, '').split(';')",
     // Why: a card drawn for a replaced review must not answer or dismiss this one.
     '      if (answerId !== reviewId) return { consume: true }',
     // Why: OMP has no dismiss API; the overlay closes on its own cancel key.

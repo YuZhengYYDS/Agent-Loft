@@ -162,7 +162,7 @@ it('keeps presence tied to the originally picked node and refuses a pick the tru
   window.dispatchEvent(new MouseEvent('click', { clientX: 5, clientY: 5 }))
   await expect(requestGrabExecution(guest, 'pick', { capturePick: 'held' })).resolves.toEqual({
     ok: true,
-    value: { __orcaCancelled: true }
+    value: { __loftCancelled: true }
   })
 })
 

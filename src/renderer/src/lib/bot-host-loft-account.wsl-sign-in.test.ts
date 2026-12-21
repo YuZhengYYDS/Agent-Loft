@@ -10,7 +10,7 @@ import {
 
 afterEach(() => {
   vi.unstubAllGlobals()
-  useAppStore.setState({ orcaProfileAuthStatus: null })
+  useAppStore.setState({ loftProfileAuthStatus: null })
 })
 
 describe('validateBotHostApprovalUrl', () => {

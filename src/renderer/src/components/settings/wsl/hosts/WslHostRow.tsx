@@ -113,7 +113,7 @@ export function WslHostRow({
 }: WslHostRowProps): React.JSX.Element {
   const t = useTranslate()
   const desktopSignedIn = useAppStoreKey(
-    'orcaProfileAuthStatus',
+    'loftProfileAuthStatus',
     (orcaProfileAuthStatus) => orcaProfileAuthStatus?.state === 'connected'
   )
   const moveRecords = useWslMoveOrchestratorStatus((s) => s.records)

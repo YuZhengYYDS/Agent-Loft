@@ -36,7 +36,7 @@ function readPreviewFlag(): boolean {
 }
 
 export function UnexpectedSignoutCard(): React.JSX.Element | null {
-  const authStatus = useAppStoreKey('orcaProfileAuthStatus')
+  const authStatus = useAppStoreKey('loftProfileAuthStatus')
   const persistedUIReady = useAppStoreKey('persistedUIReady')
   const persistedDismissedEventId = useAppStoreKey('dismissedUnexpectedSignoutVersion')
   const dismissedEventIds = useAppStoreKey('unexpectedSignoutDismissedVersions')

@@ -15,7 +15,7 @@ export function createWebLoftProfilesApi(): Partial<PreloadApi> {
       setupMessage: 'Cloud account sign-in is not available in the browser fallback.'
     })
   return {
-    orcaProfiles: {
+    loftProfiles: {
       list: () =>
         Promise.resolve({
           activeProfileId: DEFAULT_LOCAL_LOFT_PROFILE_ID,

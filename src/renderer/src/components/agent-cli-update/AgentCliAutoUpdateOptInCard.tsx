@@ -35,7 +35,7 @@ export function AgentCliAutoUpdateOptInCard({
     let active = true
     onClaim(offerKey)
     const request = () => {
-      if (agentCliPolicy(useAppStore.getState().orcaProfileAuthStatus) !== 'member') {
+      if (agentCliPolicy(useAppStore.getState().loftProfileAuthStatus) !== 'member') {
         onFinish()
         return
       }
@@ -61,7 +61,7 @@ export function AgentCliAutoUpdateOptInCard({
           }
           if (
             !claimed ||
-            agentCliPolicy(useAppStore.getState().orcaProfileAuthStatus) !== 'member'
+            agentCliPolicy(useAppStore.getState().loftProfileAuthStatus) !== 'member'
           ) {
             onFinish()
             return
@@ -97,7 +97,7 @@ export function AgentCliAutoUpdateOptInCard({
     return null
   }
   async function save(mode: AgentCliUpdateMode) {
-    if (agentCliPolicy(useAppStore.getState().orcaProfileAuthStatus) !== 'member') {
+    if (agentCliPolicy(useAppStore.getState().loftProfileAuthStatus) !== 'member') {
       onFinish()
       return
     }

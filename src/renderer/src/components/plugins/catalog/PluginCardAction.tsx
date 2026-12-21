@@ -95,7 +95,7 @@ export function PluginCardAction({
   if (needsLoft) {
     return (
       <span className="text-xs whitespace-nowrap text-status-warning-text">
-        {t('auto.components.settings.PluginManagerRows.needsOrca', 'Needs Agent Loft {{value0}}', {
+        {t('auto.components.settings.PluginManagerRows.needsLoft', 'Needs Agent Loft {{value0}}', {
           value0: needsLoft
         })}
       </span>

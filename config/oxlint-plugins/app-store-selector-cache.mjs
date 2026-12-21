@@ -29,7 +29,7 @@ export const ARRAY_STORE_FIELDS = new Set([
   'hiddenWslMovedProjectKeys',
   'manualRepoOrder',
   'openFiles',
-  'orcaProfiles',
+  'loftProfiles',
   'projectGroups',
   'repos',
   'runtimeEnvironments',

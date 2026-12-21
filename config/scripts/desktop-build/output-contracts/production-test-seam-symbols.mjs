@@ -33,7 +33,7 @@ export const PRODUCTION_TEST_SEAM_SYMBOLS = [
   // Renderer cache oracle gate, globals, openFiles/unshown checks, and frame-apply observer
   // (renderer-open-files-oracle-harness.ts, renderer-layout-cache-oracle-harness.ts,
   //  workspace-layout-frame-apply-observer.ts)
-  '__orcaLayoutCacheOracleErrors',
+  '__loftLayoutCacheOracleErrors',
   'isRendererLayoutCacheOracleEnabled',
   'failRendererLayoutCacheOracle',
   'verifyOpenFilesLazyScan',

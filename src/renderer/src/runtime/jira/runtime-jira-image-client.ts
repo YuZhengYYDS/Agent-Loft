@@ -1,5 +1,6 @@
 import {
   JIRA_IMAGE_MAX_BYTES,
+  JIRA_IMAGE_SCHEME,
   jiraImageReference,
   isJiraImageMimeType
 } from '../../../../shared/jira/jira-attachment-image'
@@ -147,7 +148,7 @@ export async function readRuntimeJiraImage(
 }
 
 export function jiraImageProtocolUrl(reference: string): string {
-  const url = `orca-jira-image://attachment/${reference}`
+  const url = `${JIRA_IMAGE_SCHEME}://attachment/${reference}`
   if (!jiraImageReference(url)) {
     throw new Error('Invalid Jira image reference.')
   }

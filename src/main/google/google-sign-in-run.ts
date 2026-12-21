@@ -203,7 +203,7 @@ export async function runGoogleSignIn(
             return {
               kind: 'stray',
               message: translate(
-                'bots.google.callback.notForThisOrca',
+                'bots.google.callback.notForThisLoft',
                 'This sign-in isn’t for this Agent Loft. Return to Agent Loft and try again.'
               )
             }

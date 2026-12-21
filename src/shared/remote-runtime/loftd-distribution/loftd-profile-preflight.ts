@@ -1,10 +1,23 @@
 // Build scripts load this file under Node with `--import=tsx`; it imports only zod and the persisted names.
 import { LOFT_LOFTD_LIFECYCLE_NAMES } from '../../loft-persisted-names'
 import { z } from 'zod'
-import { LEGACY_LOFTD_PROFILE_STATE_READY } from '../../legacy/orca-persisted-names'
+import {
+  LEGACY_LOFTD_PROFILE_PREFLIGHT_FLAG,
+  LEGACY_LOFTD_PROFILE_STATE_READY,
+  LEGACY_LOFTD_STARTUP_PREFLIGHT_FLAG
+} from '../../legacy/orca-persisted-names'
 
-export const LOFTD_PROFILE_PREFLIGHT_FLAG = '--orcad-profile-state-preflight'
-export const LOFTD_STARTUP_PREFLIGHT_FLAG = '--orcad-startup-preflight'
+// Preflights run the bundle this desktop staged, so they send the new flag; launches may reach a 1.7.x server and keep the old one. The entry point accepts both.
+export const LOFTD_PROFILE_PREFLIGHT_FLAG = '--loftd-profile-state-preflight'
+export const LOFTD_STARTUP_PREFLIGHT_FLAG = '--loftd-startup-preflight'
+export const LOFTD_PROFILE_PREFLIGHT_FLAGS: readonly string[] = [
+  LOFTD_PROFILE_PREFLIGHT_FLAG,
+  LEGACY_LOFTD_PROFILE_PREFLIGHT_FLAG
+]
+export const LOFTD_STARTUP_PREFLIGHT_FLAGS: readonly string[] = [
+  LOFTD_STARTUP_PREFLIGHT_FLAG,
+  LEGACY_LOFTD_STARTUP_PREFLIGHT_FLAG
+]
 /** Asks a profile preflight to record the slot's startup qualification; a build that predates it ignores the variable. */
 export const ORCAD_RECORD_STARTUP_QUALIFICATION_ENV = 'ORCAD_RECORD_STARTUP_QUALIFICATION'
 export const LOFTD_PROFILE_PREFLIGHT_TIMEOUT_MS = 90_000

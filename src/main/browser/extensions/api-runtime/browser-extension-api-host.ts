@@ -7,7 +7,7 @@ import {
   getChromeExtensionOrigin,
   parseChromeExtensionUrl
 } from '../../../../shared/browser/extensions/browser-extension-url'
-import { BROWSER_EXTENSION_API_SCHEME } from '../../../../shared/browser/extensions/browser-extension-worker-api'
+import { BROWSER_EXTENSION_API_SCHEMES } from '../../../../shared/browser/extensions/browser-extension-worker-api'
 import type { BrowserExtensionCaller } from './browser-extension-namespace-registry'
 import { detachWorkerEventStream } from './browser-extension-worker-event-stream'
 import {
@@ -176,19 +176,23 @@ export function attachBrowserExtensionApiHostToSession(
   }
   const state = ensureHostSessionState(sess, browserProfileId)
   listenToSession(sess)
-  sess.protocol.handle(BROWSER_EXTENSION_API_SCHEME, (request) =>
-    getHostSessionState(sess) === state
-      ? handleBrowserExtensionWorkerRequest(sess, state, request)
-      : Promise.resolve(new Response(null, { status: 403 }))
-  )
+  for (const scheme of BROWSER_EXTENSION_API_SCHEMES) {
+    sess.protocol.handle(scheme, (request) =>
+      getHostSessionState(sess) === state
+        ? handleBrowserExtensionWorkerRequest(sess, state, request)
+        : Promise.resolve(new Response(null, { status: 403 }))
+    )
+  }
   sweepRunningWorkers(sess, state)
 }
 
 export function forgetBrowserExtensionContexts(sess: Electron.Session): void {
   forgetHostSession(sess)
   // Why: profile delete forgets this host twice, and Electron throws if the scheme is already gone.
-  if (sess.protocol.isProtocolHandled(BROWSER_EXTENSION_API_SCHEME)) {
-    sess.protocol.unhandle(BROWSER_EXTENSION_API_SCHEME)
+  for (const scheme of BROWSER_EXTENSION_API_SCHEMES) {
+    if (sess.protocol.isProtocolHandled(scheme)) {
+      sess.protocol.unhandle(scheme)
+    }
   }
 }
 

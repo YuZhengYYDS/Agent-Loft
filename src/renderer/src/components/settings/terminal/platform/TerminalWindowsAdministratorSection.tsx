@@ -134,7 +134,7 @@ export function TerminalWindowsAdministratorSection(): React.JSX.Element {
             <DialogTitle>
               {showConfirmation
                 ? t(
-                    'settings.terminal.windows.confirmOrcaAdministratorRestart',
+                    'settings.terminal.windows.confirmLoftAdministratorRestart',
                     'Restart Agent Loft as administrator?'
                   )
                 : helpLabel}
@@ -182,7 +182,7 @@ export function TerminalWindowsAdministratorSection(): React.JSX.Element {
           )}
           {restartError ? (
             <DialogError onRetry={() => void restartAsAdministrator()}>
-              {t('settings.terminal.windows.orcaCouldNotRestart', 'Agent Loft couldn’t restart.')}
+              {t('settings.terminal.windows.loftCouldNotRestart', 'Agent Loft couldn’t restart.')}
             </DialogError>
           ) : null}
           <DialogFooter
@@ -228,7 +228,7 @@ export function TerminalWindowsAdministratorSection(): React.JSX.Element {
               >
                 {restarting
                   ? t('settings.terminal.windows.restartingAdministrator', 'Restarting…')
-                  : t('settings.terminal.windows.restartOrca', 'Restart')}
+                  : t('settings.terminal.windows.restartLoft', 'Restart')}
               </Button>
             ) : (
               <Button size="sm" onClick={openManageSessions}>

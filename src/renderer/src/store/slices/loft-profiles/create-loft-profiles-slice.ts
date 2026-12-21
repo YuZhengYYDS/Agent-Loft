@@ -17,12 +17,12 @@ import {
 } from './loft-profiles-auth-actions'
 
 export type LoftProfilesSlice = LoftProfilesAuthActions & {
-  orcaProfiles: LoftProfileSummary[]
-  activeOrcaProfileId: string | null
-  orcaProfileAuthStatus: LoftProfileAuthStatus | null
-  orcaProfileAuthStatusError: string | null
-  orcaProfileAuthStatusLoading: boolean
-  orcaProfileSignInProgress: LoftCloudSignInProgress | null
+  loftProfiles: LoftProfileSummary[]
+  activeLoftProfileId: string | null
+  loftProfileAuthStatus: LoftProfileAuthStatus | null
+  loftProfileAuthStatusError: string | null
+  loftProfileAuthStatusLoading: boolean
+  loftProfileSignInProgress: LoftCloudSignInProgress | null
   loftProfilesMultiProfileUi: boolean
   loftProfilesLoading: boolean
   loftProfileSwitching: boolean
@@ -41,7 +41,7 @@ function formatAuthStatusError(err: unknown): string {
   return (
     readIpcErrorDetail(err) ??
     translate(
-      'auto.store.slices.orca.profiles.authStatusFailed',
+      'auto.store.slices.loft.profiles.authStatusFailed',
       'Could not verify your organization sign-in status.'
     )
   )
@@ -56,7 +56,10 @@ const createAuthStatusReader: StateCreator<
   let pending: Promise<LoftProfileAuthStatus | null> | null = null
 
   return (reason = 'refresh') => {
-    const { orcaProfileAuthStatus, orcaProfileAuthStatusError } = get()
+    const {
+      loftProfileAuthStatus: orcaProfileAuthStatus,
+      loftProfileAuthStatusError: orcaProfileAuthStatusError
+    } = get()
     if (reason === 'initial' && (orcaProfileAuthStatus || orcaProfileAuthStatusError)) {
       return Promise.resolve(orcaProfileAuthStatus)
     }
@@ -65,28 +68,28 @@ const createAuthStatusReader: StateCreator<
       return pending
     }
     const request = Promise.resolve()
-      .then(() => window.api.orcaProfiles.authStatus())
+      .then(() => window.api.loftProfiles.authStatus())
       .then((status) => {
         if (pending === request) {
-          set({ orcaProfileAuthStatus: status, orcaProfileAuthStatusError: null })
+          set({ loftProfileAuthStatus: status, loftProfileAuthStatusError: null })
         }
         return status
       })
       .catch((err: unknown) => {
         if (pending === request) {
           console.error('Failed to fetch Agent Loft profile auth status:', err)
-          set({ orcaProfileAuthStatusError: formatAuthStatusError(err) })
+          set({ loftProfileAuthStatusError: formatAuthStatusError(err) })
         }
         return null
       })
       .finally(() => {
         if (pending === request) {
           pending = null
-          set({ orcaProfileAuthStatusLoading: false })
+          set({ loftProfileAuthStatusLoading: false })
         }
       })
     pending = request
-    set({ orcaProfileAuthStatusLoading: true })
+    set({ loftProfileAuthStatusLoading: true })
     return request
   }
 }
@@ -96,12 +99,12 @@ export const createLoftProfilesSlice: StateCreator<AppState, [], [], LoftProfile
   get,
   api
 ) => ({
-  orcaProfiles: [],
-  activeOrcaProfileId: null,
-  orcaProfileAuthStatus: null,
-  orcaProfileAuthStatusError: null,
-  orcaProfileAuthStatusLoading: false,
-  orcaProfileSignInProgress: null,
+  loftProfiles: [],
+  activeLoftProfileId: null,
+  loftProfileAuthStatus: null,
+  loftProfileAuthStatusError: null,
+  loftProfileAuthStatusLoading: false,
+  loftProfileSignInProgress: null,
   loftProfilesMultiProfileUi: false,
   loftProfilesLoading: false,
   loftProfileSwitching: false,
@@ -110,12 +113,12 @@ export const createLoftProfilesSlice: StateCreator<AppState, [], [], LoftProfile
     set({ loftProfilesLoading: true })
     try {
       const [state] = await Promise.all([
-        window.api.orcaProfiles.list(),
+        window.api.loftProfiles.list(),
         get().fetchLoftProfileAuthStatus('initial')
       ])
       set({
-        activeOrcaProfileId: state.activeProfileId,
-        orcaProfiles: state.profiles,
+        activeLoftProfileId: state.activeProfileId,
+        loftProfiles: state.profiles,
         loftProfilesMultiProfileUi: state.multiProfileUi
       })
     } catch (err) {
@@ -129,17 +132,17 @@ export const createLoftProfilesSlice: StateCreator<AppState, [], [], LoftProfile
 
   createLocalLoftProfile: async (name) => {
     try {
-      const state = await window.api.orcaProfiles.createLocal({ name })
+      const state = await window.api.loftProfiles.createLocal({ name })
       set({
-        activeOrcaProfileId: state.activeProfileId,
-        orcaProfiles: state.profiles
+        activeLoftProfileId: state.activeProfileId,
+        loftProfiles: state.profiles
       })
       void get().fetchLoftProfileAuthStatus()
       return state.profile
     } catch (err) {
       console.error('Failed to create Agent Loft profile:', err)
       toast.error(
-        translate('auto.store.slices.orca.profiles.612f7f6861', 'Failed to create profile'),
+        translate('auto.store.slices.loft.profiles.612f7f6861', 'Failed to create profile'),
         {
           description: readIpcErrorDetail(err) ?? String(err)
         }
@@ -151,12 +154,12 @@ export const createLoftProfilesSlice: StateCreator<AppState, [], [], LoftProfile
   ...createLoftProfilesAuthActions(set, get, api),
 
   switchLoftProfile: async (profileId) => {
-    if (!profileId || profileId === get().activeOrcaProfileId) {
+    if (!profileId || profileId === get().activeLoftProfileId) {
       return { status: 'already-active' }
     }
     set({ loftProfileSwitching: true })
     try {
-      const result = await window.api.orcaProfiles.switchProfile({ profileId })
+      const result = await window.api.loftProfiles.switchProfile({ profileId })
       if (result?.status !== 'relaunching' && result?.status !== 'relaunch-failed') {
         // Only a committed switch locks the switcher; stale already-active answers must unlock it.
         set({ loftProfileSwitching: false })
@@ -166,7 +169,7 @@ export const createLoftProfilesSlice: StateCreator<AppState, [], [], LoftProfile
       console.error('Failed to switch Agent Loft profile:', err)
       set({ loftProfileSwitching: false })
       toast.error(
-        translate('auto.store.slices.orca.profiles.7d4bc516ee', 'Failed to switch profile'),
+        translate('auto.store.slices.loft.profiles.7d4bc516ee', 'Failed to switch profile'),
         {
           description: readIpcErrorDetail(err) ?? String(err)
         }
@@ -177,11 +180,11 @@ export const createLoftProfilesSlice: StateCreator<AppState, [], [], LoftProfile
 
   transferLoftProfileProject: async (args) => {
     try {
-      const result = await window.api.orcaProfiles.transferProject(args)
+      const result = await window.api.loftProfiles.transferProject(args)
       if (result.status === 'duplicate-target') {
         toast.error(
           translate(
-            'auto.store.slices.orca.profiles.f518e89aa5',
+            'auto.store.slices.loft.profiles.f518e89aa5',
             'Project already exists in that profile'
           )
         )
@@ -193,7 +196,7 @@ export const createLoftProfilesSlice: StateCreator<AppState, [], [], LoftProfile
     } catch (err) {
       console.error('Failed to transfer Agent Loft profile project:', err)
       toast.error(
-        translate('auto.store.slices.orca.profiles.f03ae7f27b', 'Failed to transfer project'),
+        translate('auto.store.slices.loft.profiles.f03ae7f27b', 'Failed to transfer project'),
         {
           description: readIpcErrorDetail(err) ?? String(err)
         }

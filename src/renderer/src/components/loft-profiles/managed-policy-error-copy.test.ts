@@ -3,7 +3,7 @@ import type { Translate } from '@/i18n/use-translate'
 import { managedPolicyErrorText } from './managed-policy-error-copy'
 
 const zhHant: Record<string, string> = {
-  'orcaProfiles.managedPolicy.errors.invalidOfflineGraceHours':
+  'loftProfiles.managedPolicy.errors.invalidOfflineGraceHours':
     'offlineGraceHours 必須是介於 1 到 {{max}} 之間的整數。'
 }
 const t: Translate = (key, fallback, options) =>

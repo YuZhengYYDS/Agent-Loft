@@ -73,7 +73,7 @@ function buildPreviewMenuActions({
     )
     if (shouldOpenTerminalFileWithSystemDefault(fileContext)) {
       const loftLabel = t(
-        'components.native-chat.textAttachmentPreview.openInOrcaBrowser',
+        'components.native-chat.textAttachmentPreview.openInLoftBrowser',
         'Open in Agent Loft browser'
       )
       const systemLabel = t(

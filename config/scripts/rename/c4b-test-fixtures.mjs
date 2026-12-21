@@ -48,6 +48,7 @@ export const C4B_SCRIPT_PAIRS = [
   ["  'orca-other': 1,", null],
   ['  "orcaQuoted": 2,', '  "loftQuoted": 2,'],
   ["  ['orcaComputed']: 3,", "  ['loftComputed']: 3,"],
+  ["  ['orca-key' as string]: 3,", "  ['loft-key' as string]: 3,"],
   ['  [`orcaCompTpl`]: 4,', '  [`loftCompTpl`]: 4,'],
   ['  orcaMethod() {},', '  loftMethod() {},'],
   ["  'orca-method'() {},", "  'loft-method'() {},"],
@@ -115,6 +116,14 @@ export const C4B_SCRIPT_PAIRS = [
   [
     "function take({ orcaY, 'orca-key': pk }: Bar) { return [orcaY, pk] }",
     "function take({ loftY: orcaY, 'loft-key': pk }: Bar) { return [orcaY, pk] }"
+  ],
+  [
+    'function withInlineType(deps: {\n  first: string\n  orcaY: (id: string) => boolean\n}) { return deps.orcaY }',
+    'function withInlineType(deps: {\n  first: string\n  loftY: (id: string) => boolean\n}) { return deps.loftY }'
+  ],
+  [
+    'const ternaryObj = cond ? { a: 1 } : { orcaY }',
+    'const ternaryObj = cond ? { a: 1 } : { loftY: orcaY }'
   ],
   [
     'const el = <Comp prop={orcaY} read={x.orcaY} nested={{ orcaY }} />',

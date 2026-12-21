@@ -133,11 +133,11 @@ function installApi(
   listSettles: boolean,
   web: boolean
 ): () => void {
-  const previousWeb = Object.getOwnPropertyDescriptor(window, '__ORCA_WEB_CLIENT__')
+  const previousWeb = Object.getOwnPropertyDescriptor(window, '__LOFT_WEB_CLIENT__')
   const previousApi = window.api
   runtimeServersLog = []
   Reflect.set(window, '__runtimeServersLog', runtimeServersLog)
-  Reflect.set(window, '__ORCA_WEB_CLIENT__', web)
+  Reflect.set(window, '__LOFT_WEB_CLIENT__', web)
   const baseManagedLoftd = previousApi.runtimeEnvironments.managedLoftd
   const runtimeEnvironments: typeof window.api.runtimeEnvironments = {
     ...previousApi.runtimeEnvironments,
@@ -168,9 +168,9 @@ function installApi(
   return () => {
     window.api = previousApi
     if (previousWeb) {
-      Object.defineProperty(window, '__ORCA_WEB_CLIENT__', previousWeb)
+      Object.defineProperty(window, '__LOFT_WEB_CLIENT__', previousWeb)
     } else {
-      Reflect.deleteProperty(window, '__ORCA_WEB_CLIENT__')
+      Reflect.deleteProperty(window, '__LOFT_WEB_CLIENT__')
     }
   }
 }

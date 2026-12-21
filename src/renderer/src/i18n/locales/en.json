@@ -1185,11 +1185,11 @@
         "restartingAdministrator": "Restarting…",
         "administratorSearchDescription": "See Agent Loft’s Windows permissions or restart with administrator approval.",
         "10aafff216": "Open manage sessions",
-        "confirmOrcaAdministratorRestart": "Restart Agent Loft as administrator?",
+        "confirmLoftAdministratorRestart": "Restart Agent Loft as administrator?",
         "administratorRestartSummary": "Local terminals and agents will close. Windows will ask you to approve.",
-        "orcaCouldNotRestart": "Agent Loft couldn’t restart.",
+        "loftCouldNotRestart": "Agent Loft couldn’t restart.",
         "manualAdministratorSteps": "Manual steps",
-        "restartOrca": "Restart"
+        "restartLoft": "Restart"
       },
       "limit": {
         "label": "Maximum running terminals",
@@ -1939,7 +1939,7 @@
           "about": "about",
           "aboutTitle": "About",
           "nest": "nest",
-          "nonOrca": "non-Agent Loft",
+          "nonLoft": "non-Agent Loft",
           "force_push": "force push"
         }
       },
@@ -2608,7 +2608,7 @@
           "chat": "chat",
           "history": "history"
         },
-        "orcaChatHistory": {
+        "loftChatHistory": {
           "label": "Large chat history",
           "description": "Suggest deleting Agent Loft chats with their workspace when chat history grows large."
         }
@@ -3324,7 +3324,7 @@
   "menu": {
     "checkForUpdates": "Check for Updates...",
     "settings": "Settings",
-    "exploreOrca": "Explore Agent Loft",
+    "exploreLoft": "Explore Agent Loft",
     "gettingStarted": "Getting Started with Agent Loft",
     "reportCrash": "Report Crash...",
     "file": "File",
@@ -3373,7 +3373,7 @@
     "windowTitleFormat": "{{title}} — Agent Loft"
   },
   "tray": {
-    "openOrca": "Open Agent Loft",
+    "openLoft": "Open Agent Loft",
     "quit": "Quit",
     "minimizeNotice": {
       "body": "Agent Loft is still running in the system tray"
@@ -3728,7 +3728,7 @@
         "jira": {
           "856083302c": "Jira connection was superseded by a newer request."
         },
-        "orca": {
+        "loft": {
           "profiles": {
             "612f7f6861": "Failed to create profile",
             "319d7cf39b": "Cloud profile created",
@@ -4382,8 +4382,8 @@
           "differentLauncher": "{{path}} points to a different launcher.",
           "launcherMissing": "The bundled CLI launcher is missing from this Agent Loft build.",
           "noWslDistro": "No WSL distribution is available.",
-          "notOrcaLauncherScript": "{{path}} exists but is not an Agent Loft launcher script.",
-          "notOrcaSymlink": "{{path}} exists but is not an Agent Loft symlink.",
+          "notLoftLauncherScript": "{{path}} exists but is not an Agent Loft launcher script.",
+          "notLoftSymlink": "{{path}} exists but is not an Agent Loft symlink.",
           "olderLauncher": "{{path}} contains an older Agent Loft launcher.",
           "platformUnsupported": "CLI registration is not implemented on this platform.",
           "readlinkPermissionDenied": "Agent Loft does not have permission to inspect {{path}}. Check the path and its parent directory permissions, then try again.",
@@ -5295,8 +5295,8 @@
         "addHost": "Add host",
         "addSshHost": "Add SSH host",
         "addSshHostHint": "Connect over SSH",
-        "addRemoteOrcaServer": "Add Remote Agent Loft Server",
-        "addRemoteOrcaServerHint": "Agent Loft on another computer",
+        "addRemoteLoftServer": "Add Remote Agent Loft Server",
+        "addRemoteLoftServerHint": "Agent Loft on another computer",
         "hostConnectionFailed": "Connection failed",
         "connect": "Connect",
         "reconnect": "Reconnect",
@@ -6709,7 +6709,7 @@
             "switchTerminal": "Switch terminal",
             "openTaskTerminal": "Open task terminal",
             "systemBrowser": "System Browser",
-            "orcaBrowser": "Agent Loft Browser",
+            "loftBrowser": "Agent Loft Browser",
             "terminalLinkSettings": "Terminal link settings",
             "copyLink": "Copy link",
             "copyFilePath": "Copy file path",
@@ -6941,16 +6941,16 @@
             "handleMacActions": "Click for actions or ⌘+click to switch terminal",
             "handleOther": "Ctrl+click to switch terminal",
             "handleOtherActions": "Click for actions or Ctrl+click to switch terminal",
-            "orcaFileMac": "⌘+click to open in Agent Loft",
-            "orcaFileMacActions": "Click for actions or ⌘+click to open in Agent Loft",
-            "orcaFileOther": "Ctrl+click to open in Agent Loft",
-            "orcaFileOtherActions": "Click for actions or Ctrl+click to open in Agent Loft",
-            "urlInvertOrcaMac": "⌘+click to open, or ⇧⌘+click to open in Agent Loft",
-            "urlInvertOrcaMacActions": "Click for actions, ⌘+click to open, or ⇧⌘+click to open in Agent Loft",
-            "urlInvertOrcaOther": "Ctrl+click to open, or Shift+Ctrl+click to open in Agent Loft",
-            "urlInvertOrcaOtherActions": "Click for actions, Ctrl+click to open, or Shift+Ctrl+click to open in Agent Loft",
-            "urlOrcaOnlyMac": "⇧⌘+click to open in Agent Loft",
-            "urlOrcaOnlyOther": "Shift+Ctrl+click to open in Agent Loft",
+            "loftFileMac": "⌘+click to open in Agent Loft",
+            "loftFileMacActions": "Click for actions or ⌘+click to open in Agent Loft",
+            "loftFileOther": "Ctrl+click to open in Agent Loft",
+            "loftFileOtherActions": "Click for actions or Ctrl+click to open in Agent Loft",
+            "urlInvertLoftMac": "⌘+click to open, or ⇧⌘+click to open in Agent Loft",
+            "urlInvertLoftMacActions": "Click for actions, ⌘+click to open, or ⇧⌘+click to open in Agent Loft",
+            "urlInvertLoftOther": "Ctrl+click to open, or Shift+Ctrl+click to open in Agent Loft",
+            "urlInvertLoftOtherActions": "Click for actions, Ctrl+click to open, or Shift+Ctrl+click to open in Agent Loft",
+            "urlLoftOnlyMac": "⇧⌘+click to open in Agent Loft",
+            "urlLoftOnlyOther": "Shift+Ctrl+click to open in Agent Loft",
             "urlSystemMac": "⌘+click to open, or ⇧⌘+click for system browser",
             "urlSystemMacActions": "Click for actions, ⌘+click to open, or ⇧⌘+click for system browser",
             "urlSystemOnlyMac": "⇧⌘+click for system browser",
@@ -8304,7 +8304,7 @@
           "upToDate_one": "{{count}} skill is up to date."
         },
         "SkillUpdateRow": {
-          "replaceWithOrca": "Replace with Agent Loft's copy (keeps a backup)"
+          "replaceWithLoft": "Replace with Agent Loft's copy (keeps a backup)"
         },
         "SkillFreshnessStatusPill": {
           "updateAvailable": "Update available",
@@ -8684,7 +8684,7 @@
           "installAvailable": "Install available",
           "otherBuild": "Installed by another Agent Loft version",
           "otherBuildKept": "Kept: written by another Agent Loft version",
-          "differsFromOrca": "This copy differs from Agent Loft's",
+          "differsFromLoft": "This copy differs from Agent Loft's",
           "replaceMovesFolder": "Replacing moves the whole folder, including any extra files, to {{folder}}.",
           "replaceMovesFolderOnHost": "Replacing moves the whole folder, including any extra files, to {{folder}} on {{host}}.",
           "replaceMovesLink": "Replacing moves this link to {{folder}}.",
@@ -8920,7 +8920,7 @@
           "removeWithChildrenMixed_other": "Removes this workspace and {{count}} children from Agent Loft. Git worktrees and merged branches are deleted from disk; folder workspaces stay on disk.",
           "removeWithChildrenGit_one": "Deletes this workspace and {{count}} child from disk. Merged branches are deleted too.",
           "removeWithChildrenGit_other": "Deletes this workspace and {{count}} children from disk. Merged branches are deleted too.",
-          "removeSingleFolderFromOrca": "Removes it from Agent Loft. The folder on disk is kept.",
+          "removeSingleFolderFromLoft": "Removes it from Agent Loft. The folder on disk is kept.",
           "deleteSingleWorktreeAndBranch": "Deletes this workspace from disk. Merged branches are deleted too."
         },
         "DeleteWorktreeDirtyChangeHint": {
@@ -8964,7 +8964,7 @@
           "8851b77327": "This path was checked locally.",
           "sshConnectionUnavailable": "SSH connection \"{{connection}}\" not found or not connected"
         },
-        "OrcaYamlTrustDialog": {
+        "LoftYamlTrustDialog": {
           "f3e2b868fb": "Run hooks",
           "43b7bec4cd": "Don't run",
           "setupChangedTitle": "{{repo}}'s setup script changed — run the new version?",
@@ -9377,7 +9377,7 @@
           "c7fa72ead0": "Edit notes",
           "93cbea12c2": "Notes",
           "dbe2d18972": "More {{value0}} actions",
-          "openInOrcaBrowser": "Open in Agent Loft browser",
+          "openInLoftBrowser": "Open in Agent Loft browser",
           "2c67730e07": "Open in Agent Loft",
           "807b13b9ec": "Edit issue",
           "moreIssueActions": "More issue actions",
@@ -9937,7 +9937,7 @@
           "port": "Port",
           "identityFile": "Identity file",
           "identityFilePlaceholder": "~/.ssh/id_ed25519 (optional)",
-          "nameInOrca": "Name in Agent Loft",
+          "nameInLoft": "Name in Agent Loft",
           "serverNamePlaceholder": "Dev box",
           "accessLink": "Access link",
           "pairingCodePlaceholder": "agent-loft://pair?code=...",
@@ -9963,7 +9963,7 @@
           "sshConfigPickerEmptyHint": "Add a Host entry there, or go back and type the details manually.",
           "sshConfigPickerNoMatchHint": "Try another filter, or go back and type manually.",
           "sshConfigPickerMoreResults": "Showing the first {{value0}} matches. Narrow your filter to find more.",
-          "sshConfigPickerInOrca": "In Agent Loft",
+          "sshConfigPickerInLoft": "In Agent Loft",
           "sshConfigPickerPreviouslyRemoved": "Removed from Agent Loft",
           "sshConfigPickerBack": "Back",
           "fillFromSshConfig": "Fill from ~/.ssh/config…",
@@ -10179,7 +10179,7 @@
           "showError": "Could not show discovered worktrees. Try again."
         },
         "repoHeaderProjectActions": {
-          "hideNonOrcaWorktrees": "Hide non-Agent Loft worktrees",
+          "hideNonLoftWorktrees": "Hide non-Agent Loft worktrees",
           "showHiddenWorktrees": "Show hidden worktrees"
         },
         "useWorktreeCardLinkedDetails": {
@@ -10523,7 +10523,7 @@
           "retrySetup": "Retry",
           "installing": "Installing...",
           "hostUnavailable": "Agent Loft can't install skills on this workspace's machine yet.",
-          "replaceWithOrcaCopy": "Replace with Agent Loft’s",
+          "replaceWithLoftCopy": "Replace with Agent Loft’s",
           "copyCommandAria": "Copy command",
           "ed197f59a2": "Copy command",
           "failedToCopyCommand": "Failed to copy command.",
@@ -12041,7 +12041,7 @@
           "removing": "Removing…",
           "testing": "Testing…",
           "select": "Select {{label}}",
-          "orcaServer": "Agent Loft server",
+          "loftServer": "Agent Loft server",
           "moreActions": "More actions for {{label}}",
           "testConnection": "Test connection",
           "edit": "Edit…",
@@ -14655,13 +14655,13 @@
           "notificationPlayground": "Notification playground",
           "notificationPlaygroundDescription": "Dev-only triggers for checking toast layout, recovery actions, and long-copy wrapping.",
           "devOnly": "Dev only",
-          "orcaCloud": "Cloud features (disabled)",
+          "loftCloud": "Cloud features (disabled)",
           "orcaCloudDescription": "Cloud account features are disabled in local Agent Loft.",
-          "orcaCloudStatus": "Status",
-          "orcaCloudSignOut": "Sign out",
-          "orcaCloudConnect": "Connect profile",
-          "orcaCloudRefresh": "Refresh status",
-          "orcaCloudNotConfigured": "Cloud account features are disabled in local Agent Loft.",
+          "loftCloudStatus": "Status",
+          "loftCloudSignOut": "Sign out",
+          "loftCloudConnect": "Connect profile",
+          "loftCloudRefresh": "Refresh status",
+          "loftCloudNotConfigured": "Cloud account features are disabled in local Agent Loft.",
           "deleteAnywayClicked": "Delete Anyway clicked"
         },
         "EphemeralVmRecipeRow": {
@@ -14769,7 +14769,7 @@
                 "tickets": "tickets",
                 "issues": "issues",
                 "skill": "skill",
-                "orcaLinear": "agent-loft-linear"
+                "loftLinear": "agent-loft-linear"
               }
             }
           }
@@ -14906,7 +14906,7 @@
           "updated": "Updated",
           "failed": "Update failed",
           "nodeServerHelp": "Install the newer Agent Loft release on the server, then restart agent-loft serve.",
-          "oldOrcadUpdateHelp": "This server is on an older version that doesn't support cross-machine updates. Update it once on the server itself, then you can update it from here.",
+          "oldLoftdUpdateHelp": "This server is on an older version that doesn't support cross-machine updates. Update it once on the server itself, then you can update it from here.",
           "updaterNotStartedHelp": "Agent Loft on this server has not started its updater. Restart Agent Loft there and check again, or update it on the server.",
           "headlessServeHelp": "This server runs agent-loft serve without an update supervisor. Update Agent Loft on the server, then restart its service.",
           "systemPackageHelp": "Update Agent Loft on the server with its package manager, for example apt or dnf for a .deb or .rpm.",
@@ -14926,9 +14926,9 @@
         },
         "BrowserLinkRoutingModifierSetting": {
           "titleSystem": "Hold Shift to open in your web browser",
-          "titleOrca": "Hold Shift to open in Agent Loft",
+          "titleLoft": "Hold Shift to open in Agent Loft",
           "descriptionSystem": "Links open in Agent Loft, so {{chord}}+click sends one to your system browser instead.",
-          "descriptionOrca": "Links open in your system browser. When enabled, {{chord}}+click opens one in Agent Loft's built-in browser instead."
+          "descriptionLoft": "Links open in your system browser. When enabled, {{chord}}+click opens one in Agent Loft's built-in browser instead."
         },
         "BrowserLinkRoutingBackgroundSetting": {
           "title": "Open links in the background",
@@ -15333,7 +15333,7 @@
           "09f41ce46c": "Show artifacts button",
           "7b2b114099": "Open artifacts"
         },
-        "orcaAccount": {
+        "loftAccount": {
           "connected": "Connected",
           "reconnectRequired": "Your session expired. Sign in again to use cloud features.",
           "unavailable": "Agent Loft sign-in is unavailable in this build.",
@@ -15588,9 +15588,9 @@
             "confirmForget": "Forget on this desktop",
             "keepLinked": "Keep linked",
             "forgetDescription": "Unlinks this server here without contacting its host. If the host comes back, the server may still be running there.",
-            "orcaVersion": "Agent Loft on this host: {{version}}",
-            "stopOrcaDescription": "Stops Agent Loft on the SSH host and removes it from this list.",
-            "updateOrcaOnHost": "Update Agent Loft on this host",
+            "loftVersion": "Agent Loft on this host: {{version}}",
+            "stopLoftDescription": "Stops Agent Loft on the SSH host and removes it from this list.",
+            "updateLoftOnHost": "Update Agent Loft on this host",
             "updateAnyway": "Update anyway",
             "notNow": "Not now",
             "forceUpdate": "Terminals are running on this host. They keep running through the update, and their panes reconnect when Agent Loft’s server restarts.",
@@ -15964,7 +15964,7 @@
           "confirm": "Restore"
         },
         "SshTargetList": {
-          "addedInOrca": "Added in Agent Loft",
+          "addedInLoft": "Added in Agent Loft",
           "fromConfig": "From ~/.ssh/config",
           "filteredCount": "{{count}} of {{total}}",
           "selectManualGroup": "Select all hosts added in Agent Loft",
@@ -16099,7 +16099,7 @@
           "attentionSharedNotCurrent": "Needs attention · The shared copy this folder uses is not Agent Loft’s",
           "resultUpdateSkippedPlaces": "{{result}} · Update skipped in {{places}} places: {{reason}}",
           "resultUpdateSkippedAgent": "{{result}} · Update skipped in {{agent}}: {{reason}}",
-          "attentionDiffersFromOrca": "Needs attention · This copy differs from Agent Loft's",
+          "attentionDiffersFromLoft": "Needs attention · This copy differs from Agent Loft's",
           "replaceMovesCopyToBackup": "Replacing moves the current copy, including any extra files, to a backup.",
           "replaceMovesCopyToFolder": "Replacing moves the current copy, including any extra files, to {{folder}}.",
           "replaceMovesCopyToFolderOnHost": "Replacing moves the current copy, including any extra files, to {{folder}} on {{host}}."
@@ -16201,8 +16201,8 @@
           "stoppedTitle": "Stopped after an error",
           "stoppedBody": "It kept crashing. Restart to try again.",
           "invalidTitle": "Agent Loft can’t load this plugin",
-          "needsOrcaTitle": "Needs Agent Loft {{value0}} or later",
-          "needsOrcaBody": "You have Agent Loft {{value0}}.",
+          "needsLoftTitle": "Needs Agent Loft {{value0}} or later",
+          "needsLoftBody": "You have Agent Loft {{value0}}.",
           "back": "Plugins",
           "backToPlugin": "Back",
           "info": "Info",
@@ -16255,7 +16255,7 @@
           "viewError": "View error",
           "copyId": "Copy plugin ID",
           "checkUpdate": "Check for update",
-          "bundledWithOrca": "Bundled with Agent Loft",
+          "bundledWithLoft": "Bundled with Agent Loft",
           "installName": "Install {{value0}}",
           "copied": "Plugin ID copied",
           "copyFailed": "Couldn't copy the plugin ID.",
@@ -16265,7 +16265,7 @@
           "updateAvailable": "update {{value0}} available",
           "updateLabel": "Update {{value0}} to {{value1}}",
           "update": "Update {{value0}}",
-          "needsOrca": "Needs Agent Loft {{value0}}",
+          "needsLoft": "Needs Agent Loft {{value0}}",
           "rollbackTo": "Roll back to {{value0}}…",
           "copyContentHash": "Copy content hash",
           "reviewUpdate": "Review update",
@@ -16303,7 +16303,7 @@
           "close": "Close",
           "retry": "Try again",
           "updated": "Updated",
-          "needsOrca": "Needs Agent Loft {{value0}} or later",
+          "needsLoft": "Needs Agent Loft {{value0}} or later",
           "current": "Already installed",
           "newShortcuts": "Keyboard shortcuts",
           "newCommands": "Commands",
@@ -16769,7 +16769,7 @@
           "customizedForRepo": "Customized for this repository",
           "usingGlobalSettings": "Using global settings",
           "repoCustomPrompt": "Repository custom prompt",
-          "orcaDefaultPrompt": "Agent Loft default prompt",
+          "loftDefaultPrompt": "Agent Loft default prompt",
           "globalCustomPrompt": "Global custom prompt",
           "noArgs": "No args",
           "repoCustomArgs": "Repository custom args",
@@ -19215,7 +19215,7 @@
                   "6d2b0a84e1": "Unavailable in this build",
                   "notInstalled": "Not installed",
                   "needsMacAccess": "Needs macOS access",
-                  "requiresOrcaDesktop": "Requires Agent Loft Desktop"
+                  "requiresLoftDesktop": "Requires Agent Loft Desktop"
                 }
               }
             }
@@ -20915,7 +20915,7 @@
             "zoomIn": "Zoom in",
             "resetZoom": "Reset zoom",
             "appearance": "Appearance",
-            "appearanceMatchOrca": "Match Agent Loft",
+            "appearanceMatchLoft": "Match Agent Loft",
             "appearanceLight": "Light",
             "appearanceDark": "Dark",
             "fitWidth": "Fit to Width",
@@ -21882,11 +21882,11 @@
           "preference": {
             "dialog": {
               "keep": {
-                "orca": {
+                "loft": {
                   "button": "Keep Agent Loft"
                 }
               },
-              "orca": {
+              "loft": {
                 "button": "Open in Agent Loft"
               },
               "system": {
@@ -21986,7 +21986,7 @@
           "copy": "Copy"
         }
       },
-      "orca": {
+      "loft": {
         "profiles": {
           "signout": {
             "confirm": {
@@ -22412,7 +22412,7 @@
         "c77189bc0c": "Update filter",
         "19af906d12": "Save filter"
       },
-      "OrcaSignInProgress": {
+      "LoftSignInProgress": {
         "waiting": "Waiting for sign-in in your browser",
         "copyLink": "Copy sign-in link",
         "copied": "Sign-in link copied",
@@ -22886,8 +22886,8 @@
           "lightLook": "Light look",
           "lightLooks": "Light looks",
           "next": "More looks",
-          "orcaDark": "Studio Loft Dark",
-          "orcaLight": "Studio Loft Light",
+          "loftDark": "Studio Loft Dark",
+          "loftLight": "Studio Loft Light",
           "previous": "Previous looks",
           "showsWhenDark": "Shows when your system is dark",
           "showsWhenLight": "Shows when your system is light",
@@ -23156,10 +23156,10 @@
         "diskFull": "The disk on the computer running this chat is full.",
         "freeDiskSpace": "Free up space on that disk, then try again.",
         "savedInOtherFolder": "This conversation was saved in another folder.",
-        "savedByNewerOrca": "Chats were saved by a newer Agent Loft.",
-        "updateOrcaToKeepUsing": "Update Agent Loft to keep using them.",
-        "chatSavedByNewerOrca": "This chat was saved by a newer Agent Loft.",
-        "updateOrcaToOpenChat": "Update Agent Loft to open it.",
+        "savedByNewerLoft": "Chats were saved by a newer Agent Loft.",
+        "updateLoftToKeepUsing": "Update Agent Loft to keep using them.",
+        "chatSavedByNewerLoft": "This chat was saved by a newer Agent Loft.",
+        "updateLoftToOpenChat": "Update Agent Loft to open it.",
         "unsupported": "This needs a newer Agent Loft on the computer running this chat. Update Agent Loft there, then try again.",
         "notAvailable": "This isn't available in this chat.",
         "cannotRunHere": "Agent Loft can't run this agent in a chat here.",
@@ -23275,12 +23275,12 @@
         "stoppedBeforeStart": "Stopped manually",
         "dismiss": "Dismiss",
         "copyError": "Copy error",
-        "orcaStopUpdate": "Agent Loft on {{machine}} restarted for an update while this response was in progress.",
-        "orcaStopQuit": "Agent Loft on {{machine}} was closed while this response was in progress.",
-        "orcaStopCrash": "Agent Loft on {{machine}} stopped unexpectedly while this response was in progress.",
-        "orcaStopRemote": "Agent Loft on {{machine}} stopped while this response was in progress.",
-        "orcaStopCanContinue": "You can continue in this conversation.",
-        "orcaStopUnnamedServer": "the remote server",
+        "loftStopUpdate": "Agent Loft on {{machine}} restarted for an update while this response was in progress.",
+        "loftStopQuit": "Agent Loft on {{machine}} was closed while this response was in progress.",
+        "loftStopCrash": "Agent Loft on {{machine}} stopped unexpectedly while this response was in progress.",
+        "loftStopRemote": "Agent Loft on {{machine}} stopped while this response was in progress.",
+        "loftStopCanContinue": "You can continue in this conversation.",
+        "loftStopUnnamedServer": "the remote server",
         "restartContinued": "Agent Loft asked this agent to continue after a restart. Your own prompt was not re-sent.",
         "restartContinueRefused": "Agent Loft couldn't continue this chat after the restart. Send a message to continue it.",
         "restartContinueUnconfirmed": "Agent Loft asked this agent to continue after the restart but couldn't confirm it did. Check its latest reply before sending another message.",
@@ -23307,8 +23307,8 @@
         "forkedFromUnknown": "Forked from another chat",
         "antigravityOutdated": "Your Antigravity CLI is older than 1.5.15. A background subagent can be stopped when this chat goes idle, and a finished background command may not show until your next message. Run \"agy update\", then start a new chat.",
         "antigravityUpdated": "Antigravity CLI updated. Start a new chat to use the new version.",
-        "orcaStopReboot": "{{machine}} restarted while this response was in progress.",
-        "orcaStopRebootUnnamed": "The remote server restarted while this response was in progress.",
+        "loftStopReboot": "{{machine}} restarted while this response was in progress.",
+        "loftStopRebootUnnamed": "The remote server restarted while this response was in progress.",
         "harnessSwitched": "Switched from {{from}} to {{to}}",
         "compactionTokens": "{{before}} → {{after}} tokens",
         "compactionTokensBefore": "from {{before}} tokens",
@@ -23797,7 +23797,7 @@
         "reason": "Reason",
         "reasonSentAsMessage": "Reason, sent as a message",
         "needsAccess": "Needs access to",
-        "needsNewerOrca": "This request needs a newer version of Agent Loft.",
+        "needsNewerLoft": "This request needs a newer version of Agent Loft.",
         "denyAndSend": "Deny and send",
         "sendAndKeepPlanning": "Send and keep planning",
         "declineWords": "Or tell {{agent}} what to do instead…",
@@ -24047,7 +24047,7 @@
         "unverifiable": "Couldn't check {{value0}}: {{value1}}",
         "unresolved": "Couldn't resolve {{value0}} in this workspace",
         "folderUnavailable": "This computer can't open the folder {{value0}}",
-        "orcaBrowserFailed": "Couldn't open {{value0}} in the Agent Loft Browser"
+        "loftBrowserFailed": "Couldn't open {{value0}} in the Agent Loft Browser"
       },
       "contextUsage": {
         "label": "Context {{used}} of {{window}} tokens, {{percent}}% used",
@@ -24057,10 +24057,10 @@
         "deferredNote": "Loaded on demand. Not counted in the used total."
       },
       "contextMenu": {
-        "copyOrcaSessionId": "Copy Agent Loft Session ID",
-        "orcaSessionIdCopied": "Agent Loft session ID copied",
-        "orcaSessionIdCopyFailed": "Unable to copy Agent Loft session ID",
-        "orcaSessionIdTooltip": "Agent Loft's ID for this chat, separate from the agent CLI's own session ID. Agents use it to refer to each other through Agent Loft.",
+        "copyLoftSessionId": "Copy Agent Loft Session ID",
+        "loftSessionIdCopied": "Agent Loft session ID copied",
+        "loftSessionIdCopyFailed": "Unable to copy Agent Loft session ID",
+        "loftSessionIdTooltip": "Agent Loft's ID for this chat, separate from the agent CLI's own session ID. Agents use it to refer to each other through Agent Loft.",
         "noSessionContext": "No chat context is available."
       },
       "dismissDeliveryNotice": "Dismiss",
@@ -24483,7 +24483,7 @@
         "saveFile": "Save file",
         "tooLargeToCopy": "Too large to copy",
         "moreActions": "More actions",
-        "openInOrcaBrowser": "Open in Agent Loft browser",
+        "openInLoftBrowser": "Open in Agent Loft browser",
         "openInSystemBrowser": "Open in system browser",
         "openInEditor": "Open in editor",
         "copyTooLarge": "This file is too large to copy. Save it instead.",
@@ -24668,8 +24668,8 @@
           "disabled": "Disabled",
           "notStarted": "Not started",
           "needsAuthAfterSend": "Needs sign-in. Send a message to sign in here.",
-          "orcaRemoved": "Removed: restarts on next message",
-          "orcaChanged": "Changed: restarts on next message"
+          "loftRemoved": "Removed: restarts on next message",
+          "loftChanged": "Changed: restarts on next message"
         },
         "signIn": {
           "action": "Sign in",
@@ -25546,10 +25546,10 @@
         "copySessionIdSuccess": "Session ID copied",
         "copySessionIdError": "Unable to copy session ID",
         "copySessionIdUnavailable": "No session ID to copy",
-        "copyOrcaSessionId": "Copy Agent Loft Session ID",
-        "orcaSessionIdTooltip": "Agent Loft's ID for this agent, separate from the agent CLI's own session ID. Agents use it to refer to each other through Agent Loft.",
-        "orcaSessionIdCopied": "Agent Loft session ID copied",
-        "orcaSessionIdCopyFailed": "Unable to copy Agent Loft session ID"
+        "copyLoftSessionId": "Copy Agent Loft Session ID",
+        "loftSessionIdTooltip": "Agent Loft's ID for this agent, separate from the agent CLI's own session ID. Agents use it to refer to each other through Agent Loft.",
+        "loftSessionIdCopied": "Agent Loft session ID copied",
+        "loftSessionIdCopyFailed": "Unable to copy Agent Loft session ID"
       },
       "hostFile": {
         "updateHostForOutsideFiles": "Update Agent Loft on {{value0}} to open files outside its workspaces"
@@ -25935,19 +25935,19 @@
         "folderArchiveDescription": "Local and shared scripts that run before a workspace is removed.",
         "folderSetupFieldDescription": "Runs after a new workspace is created; create child worktrees, install deps, copy env files.",
         "folderArchiveFieldDescription": "Runs before a workspace is removed.",
-        "orcaYamlApprovalTitle": "agent-loft.yaml scripts",
-        "orcaYamlApprovalDescription": "Approve shared repository scripts to run without prompting.",
-        "orcaYamlApproved": "Approved",
-        "orcaYamlNeedsApproval": "Needs approval",
-        "approveOrcaYaml": "Approve",
-        "approveOrcaYamlAria": "Approve agent-loft.yaml scripts",
-        "revokeOrcaYamlApproval": "Revoke",
-        "revokeOrcaYamlApprovalAria": "Revoke approval of agent-loft.yaml scripts",
+        "loftYamlApprovalTitle": "agent-loft.yaml scripts",
+        "loftYamlApprovalDescription": "Approve shared repository scripts to run without prompting.",
+        "loftYamlApproved": "Approved",
+        "loftYamlNeedsApproval": "Needs approval",
+        "approveLoftYaml": "Approve",
+        "approveLoftYamlAria": "Approve agent-loft.yaml scripts",
+        "revokeLoftYamlApproval": "Revoke",
+        "revokeLoftYamlApprovalAria": "Revoke approval of agent-loft.yaml scripts",
         "keywordApprove": "approve",
         "keywordApproval": "approval",
         "keywordTrust": "trust",
         "keywordRevoke": "revoke",
-        "unreadOrcaYamlNotice": "orca.yaml is no longer read. Run git mv orca.yaml agent-loft.yaml."
+        "unreadLoftYamlNotice": "orca.yaml is no longer read. Run git mv orca.yaml agent-loft.yaml."
       },
       "workspaceCleanup": {
         "title": "Workspace Cleanup",
@@ -26235,20 +26235,20 @@
           "diskSpace": "disk space",
           "cleanup": "cleanup",
           "chatHistory": "delete chat history",
-          "orcaConfirmTitle": "Delete Agent Loft chats from deleted workspaces?",
-          "orcaConfirmDescription": "Agent Loft will delete its chats from workspaces that no longer exist, including ones deleted before today. Chats from workspaces you still have are kept. Deleted chats can't be recovered.",
+          "loftConfirmTitle": "Delete Agent Loft chats from deleted workspaces?",
+          "loftConfirmDescription": "Agent Loft will delete its chats from workspaces that no longer exist, including ones deleted before today. Chats from workspaces you still have are kept. Deleted chats can't be recovered.",
           "cliConfirmTitle": "Delete Claude Code and Codex history from deleted workspaces?",
           "cliConfirmDescription": "Agent Loft will delete Claude Code and Codex chats from workspaces that no longer exist, including ones deleted before today. Chats from workspaces you still have are kept. Deleted chats can't be recovered.",
           "cliTitle": "Delete Claude Code and Codex history when a workspace is deleted",
           "cliDescription": "Claude Code and Codex transcripts from deleted workspaces are removed automatically to free disk space. They can't be recovered.",
-          "orcaTitle": "Delete Agent Loft chats when a workspace is deleted",
-          "orcaDescription": "Agent Loft chats from deleted workspaces are removed automatically to free disk space. They can't be recovered.",
+          "loftTitle": "Delete Agent Loft chats when a workspace is deleted",
+          "loftDescription": "Agent Loft chats from deleted workspaces are removed automatically to free disk space. They can't be recovered.",
           "legacyTitle": "Delete agent history when a workspace is deleted",
           "legacyDescription": "Agent Loft, Claude Code and Codex chats from deleted workspaces are removed automatically to free disk space. They can't be recovered.",
           "legacyConfirmTitle": "Delete agent history from deleted workspaces?",
           "legacyConfirmDescription": "Agent Loft will delete Agent Loft, Claude Code and Codex chats from workspaces that no longer exist, including ones deleted before today. Chats from workspaces you still have are kept. Deleted chats can't be recovered.",
-          "orcaChatHistoryBadge": "Chat history: {{size}}",
-          "orcaChatHistoryTooltip": "Space Agent Loft uses for its chat history on {{host}}, including chats from workspaces you still have."
+          "loftChatHistoryBadge": "Chat history: {{size}}",
+          "loftChatHistoryTooltip": "Space Agent Loft uses for its chat history on {{host}}, including chats from workspaces you still have."
         }
       },
       "notifications": {
@@ -26262,7 +26262,7 @@
           "retry": "Try again"
         }
       },
-      "orcaAccount": {
+      "loftAccount": {
         "server": {
           "sectionDescription": "Cloud account features are disabled on {{host}} in local Agent Loft.",
           "unread": "Cloud account features are disabled on {{host}} in local Agent Loft.",
@@ -26437,7 +26437,7 @@
       "failed": "Installation failed. Try again.",
       "cancelFailed": "Couldn't cancel the installation. Try again.",
       "install": "Install {{agent}}",
-      "installedByOrca": "Installed by Agent Loft · {{version}}",
+      "installedByLoft": "Installed by Agent Loft · {{version}}",
       "notInstalled": "Not installed.",
       "progress": "{{agent}} download",
       "readFailed": "Could not check {{agent}} on this host. Retrying.",
@@ -26650,8 +26650,8 @@
       "routing": {
         "preference": {
           "dialog": {
-            "keepInOrcaTitle": "Keep terminal links in Agent Loft?",
-            "openInOrcaTitle": "Open terminal links in Agent Loft?",
+            "keepInLoftTitle": "Keep terminal links in Agent Loft?",
+            "openInLoftTitle": "Open terminal links in Agent Loft?",
             "shortcutSummary": "{{shortcut}}-click opens your system browser once. Change this in Settings."
           }
         }
@@ -26696,7 +26696,7 @@
         "copyId": "Copy ID"
       },
       "ForgetSshWorkspaceDialog": {
-        "removeFromOrcaTitle": "Remove {{name}} from Agent Loft?",
+        "removeFromLoftTitle": "Remove {{name}} from Agent Loft?",
         "ghostHostLine": "{{host}} is no longer a saved host. Its files stay on it.",
         "disconnectedHostLine": "{{host}} isn’t connected. Its files stay on the host.",
         "filesStayLine": "Its files stay on {{host}}.",
@@ -26913,7 +26913,7 @@
     },
     "eyebrowNew": "New",
     "eyebrowTip": "Tip",
-    "orcaCli": {
+    "loftCli": {
       "title": "Let agents drive Agent Loft with the Agent Loft CLI",
       "description": "Enable agents to coordinate child worktrees and communicate between worktrees.",
       "cta": "Install CLI & Skills"
@@ -29283,7 +29283,7 @@
       "observedTime": "Last observed {{time}}",
       "retry": "Retry",
       "loading": "Loading terminals…",
-      "noLocalOrcaPtys": "No local Agent Loft PTYs",
+      "noLocalLoftPtys": "No local Agent Loft PTYs",
       "openNamed": "Open {{terminal}}",
       "endNamed": "End {{terminal}}",
       "endShort": "End",
@@ -29325,7 +29325,7 @@
     "refresh": "Refresh",
     "killFailed": "The terminal could not be ended. Last-observed sessions are retained.",
     "owner": {
-      "orca": "Agent Loft",
+      "loft": "Agent Loft",
       "browser": "Browser",
       "agents": "Agents",
       "otherTerminals": "Other terminals",
@@ -30628,10 +30628,10 @@
       "openIn": "Open in…",
       "regularBrowser": "Regular browser on this computer",
       "regularSignIn": "{{service}} sign-in in your regular browser.",
-      "localOrcaBrowser": "Agent Loft browser on this computer",
-      "localOrcaSignIn": "{{service}} sign-in in Agent Loft on this computer.",
-      "pairedOrcaBrowser": "Agent Loft browser on {{host}}",
-      "pairedOrcaSignIn": "{{service}} sign-in in Agent Loft for {{host}}.",
+      "localLoftBrowser": "Agent Loft browser on this computer",
+      "localLoftSignIn": "{{service}} sign-in in Agent Loft on this computer.",
+      "pairedLoftBrowser": "Agent Loft browser on {{host}}",
+      "pairedLoftSignIn": "{{service}} sign-in in Agent Loft for {{host}}.",
       "copyLink": "Copy link",
       "copyLinkDetail": "Open it in another browser or on another device."
     },
@@ -30745,7 +30745,7 @@
         "noAgents": "No agents",
         "noAgentsAvailable": "No agents available",
         "pictureLoading": "Picture loading…",
-        "updateOrca": "Update Agent Loft"
+        "updateLoft": "Update Agent Loft"
       },
       "parts": {
         "olderHost": "{{host}} needs an Agent Loft update to add skills and schedules",
@@ -31546,9 +31546,9 @@
       "importSetupFile": "Import file",
       "hostChoice": {
         "description": "Choose how {{bot}} signs in to your Gmail, Calendar and Drive.",
-        "orca": "Agent Loft hosted",
+        "loft": "Agent Loft hosted",
         "soon": "Soon",
-        "orcaNote": "Sign in with Google.",
+        "loftNote": "Sign in with Google.",
         "self": "Self hosted",
         "selfNote": "Your own Google app.",
         "continue": "Continue"
@@ -31648,7 +31648,7 @@
         "refusedOrgInternal": "This Google app is limited to its own company. Sign in with an account from that company.",
         "pasteWholeAddress": "That address isn't from the Google sign-in Agent Loft just started on this computer. Start again in Agent Loft. Paste the whole address from the browser.",
         "refusedOther": "Google refused the sign-in ({{reason}}).",
-        "notForThisOrca": "This sign-in isn’t for this Agent Loft. Return to Agent Loft and try again."
+        "notForThisLoft": "This sign-in isn’t for this Agent Loft. Return to Agent Loft and try again."
       }
     },
     "googleSetup": {
@@ -32790,7 +32790,7 @@
       "wontStart": "Won’t start",
       "finishInBrowser": "Finish in browser",
       "cantReach": "Can’t reach",
-      "signInOrca": "Works with Claude and Codex",
+      "signInLoft": "Works with Claude and Codex",
       "finishing": "Finishing sign-in…",
       "updateHost": "Update Agent Loft on {{host}} to sign in to apps",
       "updateServer": "Update Agent Loft on the server to sign in to apps",
@@ -33002,7 +33002,7 @@
       "computerFoot": "Its connectors, tools and files live on this computer.",
       "pairedServer": "Paired server · runs this bot’s chats, tools and automations",
       "thisComputerDetail": "This computer",
-      "orcaAccount": "Cloud account (disabled)",
+      "loftAccount": "Cloud account (disabled)",
       "folder": "Folder",
       "copyPath": "Copy path",
       "topicFiles": "Topic files",
@@ -33591,7 +33591,7 @@
         "body": "{{firstName}} loses access to {{agent}} and their devices are disconnected from it. Their workspace on your computer closes, including its terminals, and automations made for them are paused. Their chats stay.",
         "confirm": "Remove access"
       },
-      "addPlaceholderOrca": "Cloud account sharing is disabled",
+      "addPlaceholderLoft": "Cloud account sharing is disabled",
       "namesAnd": " and ",
       "namesAndOneOther": "{{first}}, {{second}} and 1 other",
       "namesAndOthers": "{{first}}, {{second}} and {{count}} others",
@@ -34448,7 +34448,7 @@
       "reviewAutoCleanup": "Review auto-cleanup"
     },
     "dontShowAgain": "Don't show again",
-    "orcaChatHistory": {
+    "loftChatHistory": {
       "review": "Review setting",
       "deleting": "Deleting old chats…",
       "changeSetting": "Change setting",
@@ -34612,7 +34612,7 @@
       "resumeAll": "Resume all",
       "retry": "Retry",
       "open": "Open",
-      "orca": "Agent Loft",
+      "loft": "Agent Loft",
       "servers": "Servers",
       "skills": "Skills",
       "wslHosts": "WSL hosts",
@@ -34651,7 +34651,7 @@
   },
   "files": {
     "changedFile": {
-      "openInOrcaBrowserToSide": "Open in Agent Loft Browser to the Side",
+      "openInLoftBrowserToSide": "Open in Agent Loft Browser to the Side",
       "openMarkdownPreviewToSide": "Open Markdown Preview to the Side"
     },
     "fileMutationOwnership": {
@@ -34791,7 +34791,7 @@
       "cancel": "Cancel"
     }
   },
-  "orcaProfiles": {
+  "loftProfiles": {
     "reopenNotice": {
       "okButton": "OK",
       "detail": "Reopen Agent Loft to finish.",
@@ -34831,21 +34831,21 @@
     "callback": {
       "couldNotSignIn": "Couldn’t sign in",
       "returnAndTryAgain": "Return to Agent Loft and try again.",
-      "closeTabReturnOrca": "You can close this tab and return to Agent Loft.",
+      "closeTabReturnLoft": "You can close this tab and return to Agent Loft.",
       "nothingToFinish": "Nothing to finish here. Return to Agent Loft.",
-      "notForThisOrca": "This sign-in is not for this Agent Loft. Return to Agent Loft and try again.",
+      "notForThisLoft": "This sign-in is not for this Agent Loft. Return to Agent Loft and try again.",
       "stoppedWaiting": "Agent Loft stopped waiting for this sign-in. Return to Agent Loft to sign in again.",
       "alreadyReturned": "This sign-in already came back. Return to Agent Loft.",
       "htmlLang": "en",
       "closeTabReturnApp": "You can close this tab and return to the app.",
-      "orcaCancelled": "Agent Loft sign-in was cancelled",
-      "orcaFailed": "Agent Loft could not finish signing in",
+      "loftCancelled": "Agent Loft sign-in was cancelled",
+      "loftFailed": "Agent Loft could not finish signing in",
       "tryAgainWithError": "Return to Agent Loft and try again. ({{error}})",
-      "invalidOrcaResponse": "Invalid Agent Loft sign-in response.",
-      "orcaCancelledMessage": "Agent Loft sign-in was cancelled.",
-      "orcaFailedTryAgain": "Agent Loft sign-in failed. Return to Agent Loft and try again.",
-      "checkInOrca": "Return to Agent Loft to check whether sign-in completed.",
-      "finishingInOrca": "Finishing in Agent Loft"
+      "invalidLoftResponse": "Invalid Agent Loft sign-in response.",
+      "loftCancelledMessage": "Agent Loft sign-in was cancelled.",
+      "loftFailedTryAgain": "Agent Loft sign-in failed. Return to Agent Loft and try again.",
+      "checkInLoft": "Return to Agent Loft to check whether sign-in completed.",
+      "finishingInLoft": "Finishing in Agent Loft"
     }
   },
   "crashReporting": {
@@ -34867,7 +34867,7 @@
     "avail": "Agent Loft update",
     "details": "Details",
     "dl": "Downloading {{p}}%",
-    "orcaFail": "Agent Loft failed",
+    "loftFail": "Agent Loft failed",
     "prep": "Preparing…",
     "ready": "Agent Loft ready",
     "readyTitle": "Agent Loft v{{v}} ready",

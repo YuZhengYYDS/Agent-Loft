@@ -1,3 +1,4 @@
+import { LOFTD_PROFILE_PREFLIGHT_FLAG } from '../../../shared/remote-runtime/loftd-distribution/loftd-profile-preflight'
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
 import { createServer } from 'node:net'
 import { createHash } from 'node:crypto'
@@ -628,7 +629,7 @@ async function extractedRelease(
   const stagingDir = await mkdtemp(join(profile.remoteRoot, '.staging-'))
   const loftdDir = join(stagingDir, 'orca-server', 'orcad')
   const node = join(stagingDir, 'node')
-  const script = `#!/bin/sh\n# ${fullVersion}\nif [ "$2" != --orcad-profile-state-preflight ]; then echo v${NODE_VERSION}; exit 0; fi\n${preflightBody}\n`
+  const script = `#!/bin/sh\n# ${fullVersion}\nif [ "$2" != ${LOFTD_PROFILE_PREFLIGHT_FLAG} ]; then echo v${NODE_VERSION}; exit 0; fi\n${preflightBody}\n`
   await writeFile(node, script, { mode: 0o755 })
   const nodeSha256 = createHash('sha256').update(script).digest('hex')
   for (const artifact of LOFTD_TARBALL_CORE_ARTIFACTS) {

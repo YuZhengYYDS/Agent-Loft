@@ -20,8 +20,8 @@ function createPartitionResolver(
   const defaultPartition =
     profiles.get('default')?.partition ??
     (hostId === LOCAL_EXECUTION_HOST_ID
-      ? ((state.activeOrcaProfileId
-          ? getLoftProfileBrowserDefaultPartition(state.activeOrcaProfileId)
+      ? ((state.activeLoftProfileId
+          ? getLoftProfileBrowserDefaultPartition(state.activeLoftProfileId)
           : null) ?? LOFT_BROWSER_PARTITION)
       : null)
   return (id, explicit) => {

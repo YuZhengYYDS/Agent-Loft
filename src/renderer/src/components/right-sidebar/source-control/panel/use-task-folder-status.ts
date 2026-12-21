@@ -109,7 +109,7 @@ export function useTaskFolderStatus(
         }
       }, delay)
     }
-    const fileChange = (event: WindowEventMap['orca:worktree-file-change']): void => {
+    const fileChange = (event: WindowEventMap['loft:worktree-file-change']): void => {
       const { payload, runtimeEnvironmentId } = event.detail
       if (
         environment === runtimeEnvironmentId &&

@@ -1,3 +1,4 @@
+import { SHELL_START_OSC_NAME } from '../../../shared/shell/osc-marker-names'
 import { FISH_CWD_REPORT_BLOCK } from '../../../shared/shell/fish-cwd-report'
 import { LOFT_CLI_FISH_PATH_RESTORE } from '../../../shared/shell/launch/orca-cli-shell-path'
 import { SHELL_STARTUP_FEATURE_ENV } from './shell-startup-features'
@@ -28,7 +29,7 @@ export const BASH_FEATURE_CHANNEL_BLOCK = `_orca_shell_features=",\${${LOFT_SHEL
 builtin unset ${LOFT_SHELL_FEATURES} ${SHELL_STARTUP_FEATURE_ENV}
 __orca_has_feature() { [[ "$_orca_shell_features" == *",$1,"* ]]; }`
 
-export const SHELL_STARTUP_IDENTITY_MARKER_BLOCK = `__orca_has_feature identity && printf "\\033]777;orca-shell-start:%s\\007" "$$"`
+export const SHELL_STARTUP_IDENTITY_MARKER_BLOCK = `__orca_has_feature identity && printf "\\033]777;${SHELL_START_OSC_NAME}%s\\007" "$$"`
 
 // Restore and consume ZDOTDIR before user startup files; reject stale Orca wrapper paths.
 export const ZSH_ZDOTDIR_HANDBACK_BLOCK = `__orca_usable_zdotdir() {

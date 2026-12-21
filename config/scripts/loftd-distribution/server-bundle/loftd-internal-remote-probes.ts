@@ -3,16 +3,16 @@ import { createConnection } from 'node:net'
 import process from 'node:process'
 import { ORCAD_STOP_REQUESTS_CAPABILITY } from '../../../../src/shared/remote-runtime/loftd-lifecycle/loftd-stop-request'
 import {
-  ORCAD_STDIO_BRIDGE_READY,
-  ORCAD_STDIO_BRIDGE_REFUSED
-} from '../../../../src/main/managed-server/lifecycle/loftd-stdio-bridge-script'
+  LEGACY_STDIO_BRIDGE_READY,
+  LEGACY_STDIO_BRIDGE_REFUSED
+} from '../../../../src/shared/legacy/orca-persisted-names'
 
 const OWNER_RECORD_MAX_BYTES = 64 * 1024
 const HALF_CLOSE_GRACE_MS = 30_000
 const LINUX_MACHINE_ID_PATH = '/etc/machine-id'
 const LINUX_BOOT_ID_PATH = '/proc/sys/kernel/random/boot_id'
 
-/** Mirrors `orcadStdioBridge(port, 'raw')` for AOT `orcad` binaries without `BUN_BE_BUN=1`. */
+/** Mirrors `loftdStdioBridge(port, 'raw')` for AOT loftd binaries without `BUN_BE_BUN=1`; prints the legacy lines (see loftd-stdio-bridge-script.ts). */
 export function runLoftdInternalStdioBridge(portArg: string | undefined): void {
   const port = Number(portArg)
   if (!Number.isInteger(port) || port <= 0 || port > 65535) {
@@ -26,7 +26,7 @@ export function runLoftdInternalStdioBridge(portArg: string | undefined): void {
   const socket = createConnection({ host: '127.0.0.1', port, noDelay: true })
   socket.on('error', (error: NodeJS.ErrnoException) => {
     if (!connected) {
-      out.write(`${ORCAD_STDIO_BRIDGE_REFUSED} ${String(error.code || 'ERROR')}\n`, () =>
+      out.write(`${LEGACY_STDIO_BRIDGE_REFUSED} ${String(error.code || 'ERROR')}\n`, () =>
         process.exit(0)
       )
     }
@@ -38,7 +38,7 @@ export function runLoftdInternalStdioBridge(portArg: string | undefined): void {
   })
   socket.on('connect', () => {
     connected = true
-    out.write(`${ORCAD_STDIO_BRIDGE_READY}\n`)
+    out.write(`${LEGACY_STDIO_BRIDGE_READY}\n`)
     const input = process.stdin
     input.on('end', () => {
       socket.end()

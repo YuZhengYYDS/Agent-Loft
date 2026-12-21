@@ -1,6 +1,12 @@
+import { LEGACY_LOFTD_NATIVE_PREFLIGHT_FLAG } from '../../legacy/orca-persisted-names'
+
 /** orca serve probes node-pty separately to choose Electron before handing off to an orcad that cannot start.
  * Print one JSON line and exit 0 for every verdict. */
-export const LOFTD_NATIVE_PREFLIGHT_FLAG = '--orcad-native-preflight'
+export const LOFTD_NATIVE_PREFLIGHT_FLAG = '--loftd-native-preflight'
+export const LOFTD_NATIVE_PREFLIGHT_FLAGS: readonly string[] = [
+  LOFTD_NATIVE_PREFLIGHT_FLAG,
+  LEGACY_LOFTD_NATIVE_PREFLIGHT_FLAG
+]
 const REPORT_TYPE = 'loftd_native_preflight'
 
 export type LoftdNativePreflightReport = {

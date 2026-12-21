@@ -1,6 +1,6 @@
 import { protocol } from 'electron'
 import {
-  PLUGIN_IMAGE_SCHEME,
+  PLUGIN_IMAGE_SCHEMES,
   parsePluginImageUrl
 } from '../../../shared/plugins/images/plugin-image-url'
 import { pluginThemeBackgroundFile } from '../contributions/plugin-theme-background-image'
@@ -117,5 +117,8 @@ export function createPluginImageRequestHandler(
 export function installPluginImageProtocolHandler(
   dependencies: PluginImageProtocolDependencies
 ): void {
-  protocol.handle(PLUGIN_IMAGE_SCHEME, createPluginImageRequestHandler(dependencies))
+  const handler = createPluginImageRequestHandler(dependencies)
+  for (const scheme of PLUGIN_IMAGE_SCHEMES) {
+    protocol.handle(scheme, handler)
+  }
 }

@@ -2,7 +2,10 @@ import { randomUUID } from 'node:crypto'
 import type { WebContents } from 'electron'
 import type { Store } from '../persistence/loading-store/store'
 import type { LocalFileAccess } from '../../shared/file-access/local-file-access'
-import { MEDIA_PREVIEW_SCHEME } from '../../shared/file-preview/media-preview-scheme'
+import {
+  isMediaPreviewProtocol,
+  MEDIA_PREVIEW_SCHEME
+} from '../../shared/file-preview/media-preview-scheme'
 import { isDocumentPreview, type FilePreview } from '../../shared/file-preview/file-preview-kind'
 import type { RemoteFilePreviewAddress } from '../../shared/file-preview/remote-file-preview-address'
 import { abortWhenRendererGone } from '../ipc/renderer-requests/renderer-lifetime-abort'
@@ -158,7 +161,7 @@ export function previewGrantForSender(
     return null
   }
   const token =
-    parsed.protocol === `${MEDIA_PREVIEW_SCHEME}:` && parsed.hostname === 'file'
+    isMediaPreviewProtocol(parsed.protocol) && parsed.hostname === 'file'
       ? parsed.pathname.slice(1)
       : ''
   const grant = grants.get(token)

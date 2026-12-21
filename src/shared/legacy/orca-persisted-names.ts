@@ -521,6 +521,17 @@ export const LEGACY_CLOUD_SESSION_HOST_KEY_FORMAT = 'orcad-host-key-v1'
 export const LEGACY_WORKTREE_CREATE_PREPARATION_LOCK_PREFIX = 'orca-create-preparation:v1:'
 // Clipboard text
 export const LEGACY_COPIED_TAB_REFERENCE_LABEL = 'orcaTabId'
+export const LEGACY_COPIED_SESSION_REFERENCE_LABEL = 'orcaSessionId'
+
+// --- Custom URL schemes (M11a) ------------------------------------------------------------------
+// Saved chats, pages and installed extension shims can hold URLs in these schemes, so 1.8.0 still
+// registers and handles them next to the agent-loft-* schemes it mints. Remove with the aliases in 1.9.0.
+export const LEGACY_DOC_PREVIEW_SCHEME = 'orca-preview'
+export const LEGACY_MEDIA_PREVIEW_SCHEME = 'orca-media'
+export const LEGACY_JIRA_IMAGE_SCHEME = 'orca-jira-image'
+export const LEGACY_PLUGIN_IMAGE_SCHEME = 'orca-plugin-image'
+export const LEGACY_CONNECTOR_AVATAR_SCHEME = 'orca-connector-avatar'
+export const LEGACY_BROWSER_EXTENSION_API_SCHEME = 'orca-extension-api'
 
 // --- Persisted and cross-version enum values -------------------------------------------------------
 // Host lifecycle records that clients older than the writing slot read (M2b, M7).
@@ -625,6 +636,38 @@ export const LEGACY_WIRE_SERVE_SUPERVISOR_MESSAGE = 'orca:serve-supervisor'
 export const LEGACY_WIRE_INTERNAL_CHILD_FLAG = '--orca-internal-child'
 /** Ready line of a WSL browser network relay a 1.7.x desktop deployed. */
 export const LEGACY_WIRE_BROWSER_NETWORK_RELAY_SENTINEL = 'ORCA-BROWSER-NETWORK-RELAY v2 READY\n'
+
+// --- Wire markers between processes of different builds (M11a) ------------------------------------
+// A 1.8.0 receiver accepts both spellings. A sender uses the old one only where the receiver can be
+// a 1.7.x build or upstream bytes (see each constant's note); remove with the aliases in 1.9.0.
+/** one-shot argv flags of a loftd binary a 1.7.x desktop, host script or packaging smoke test starts. */
+export const LEGACY_LOFTD_ARGS_FLAG = '--orcad-args'
+/** Launch report line a 1.7.x loftd launcher prints and a 1.7.x desktop reads. */
+export const LEGACY_LOFTD_LAUNCH_REPORT_MARKER = 'ORCA_ORCAD_LAUNCH'
+export const LEGACY_LOFTD_NATIVE_PREFLIGHT_FLAG = '--orcad-native-preflight'
+export const LEGACY_LOFTD_PROFILE_PREFLIGHT_FLAG = '--orcad-profile-state-preflight'
+export const LEGACY_LOFTD_STARTUP_PREFLIGHT_FLAG = '--orcad-startup-preflight'
+export const LEGACY_LOFTD_SMOKE_LOAD_CHECK_FLAG = '--orcad-smoke-load-check'
+export const LEGACY_LOFTD_STRUCTURED_PROVIDER_LOAD_CHECK_FLAG =
+  '--orcad-structured-provider-load-check'
+/** Lines an installed 1.7.x loftd slot's stdio bridge prints, and the old binary mirror keeps printing. */
+export const LEGACY_STDIO_BRIDGE_READY = 'ORCA-STDIO-BRIDGE READY'
+export const LEGACY_STDIO_BRIDGE_REFUSED = 'ORCA-STDIO-BRIDGE REFUSED'
+export const LEGACY_STDIO_BRIDGE_NO_NODE = 'ORCA-STDIO-BRIDGE NO_NODE'
+
+/** OSC `777;<name>` (and `7503;<name>`) markers a shell, a WSL guest or an agent extension of a 1.7.x build prints or reads. */
+export const LEGACY_OSC_SHELL_READY_NAME = 'orca-shell-ready'
+export const LEGACY_OSC_SHELL_START_NAME = 'orca-shell-start:'
+export const LEGACY_OSC_SHELL_EXIT_NAME = 'orca-shell-exit:'
+export const LEGACY_OSC_WSL_ROOT_NAME = 'orca-wsl-root:'
+export const LEGACY_OSC_PLAN_REVIEW_NAME = 'orca-plan-review;'
+
+/** Lines a 1.7.x desktop wrote into a Codex relay's buffer or a structured-session journal. */
+export const LEGACY_CODEX_RELAY_ITEM_CUT = 'orca/relayItemCut'
+export const LEGACY_CODEX_RELAY_CONTINUATION_RETIRED = 'orca/relayContinuationRetired'
+
+/** Prefix of the HTTP headers (`x-orca-agent-hook-token`, `…-meta`, `…-pane-key`, `x-orca-tool-hooks`, …) that hook scripts and agent plugins a 1.7.x build installed send to the hook listener. */
+export const LEGACY_AGENT_HOOK_HEADER_PREFIX = 'x-orca-'
 
 // --- Property keys 1.8.0 renamed (C3 code rename, M7) --------------------------------------------
 // Keyed by the 1.8.0 name. See src/main/legacy-migration/property-keys-step.ts and
@@ -782,3 +825,8 @@ export const LEGACY_LINUX_MANAGED_POLICY_PATH = '/etc/orca/managed-policy.json'
 export const LEGACY_CONTEXT_BLOCK_NAME = 'orca'
 /** First words of the line that marks a whole instructions file as Agent Loft's (`<prefix><agent> chats in this folder; edits are replaced. -->`). */
 export const LEGACY_CONTEXT_FILE_HEADER_PREFIX = '<!-- Orca writes this file for '
+
+/** Non-matching relay request method kept as the launch-note keep anchor so a relay a 1.7.x desktop left running keeps an equal keep spec. */
+export const LEGACY_CODEX_LAUNCH_NOTE_KEEP_ANCHOR = 'orca/launch-note'
+/** Bundled shim script name; the file is renamed with the native names in M11b. */
+export const LEGACY_BROWSER_EXTENSION_WORKER_SHIM_FILE = 'orca-extension-api.js'
