@@ -58,7 +58,9 @@ it("shows Agent Loft's own status move as a plain row, not an avatar card", () =
       />
     </TooltipProvider>
   )
-  expect(screen.getByText('Orca').parentElement?.textContent).toBe('Agent Loft moved this to Waiting')
+  expect(screen.getByText('Orca').parentElement?.textContent).toBe(
+    'Agent Loft moved this to Waiting'
+  )
   expect(container.querySelector('[data-item-activity-card]')).toBeNull()
 })
 

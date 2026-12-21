@@ -73,7 +73,9 @@ export async function syncMcpAgentFiles(deps: McpAgentFileSyncDeps): Promise<voi
   const agentFiles = agentFilesOf(file)
   for (const agent of MCP_FILE_AGENTS) {
     if (agentFiles[agent] && deps.launcher === null) {
-      deps.log(`[mcp-servers] Agent Loft's CLI wasn't found, so ${agent}'s MCP file is left as it is`)
+      deps.log(
+        `[mcp-servers] Agent Loft's CLI wasn't found, so ${agent}'s MCP file is left as it is`
+      )
       continue
     }
     const { launcher, userDataPath, context } = deps
@@ -250,7 +252,9 @@ async function syncFileOnce(
     return true
   }
   if (adding.size > 0 && added === null) {
-    deps.log(`[mcp-servers] ${path} has no object to hold Agent Loft's entries, so it's left as it is`)
+    deps.log(
+      `[mcp-servers] ${path} has no object to hold Agent Loft's entries, so it's left as it is`
+    )
     return true
   }
   // A file Orca made goes once nothing of the user's is in it.

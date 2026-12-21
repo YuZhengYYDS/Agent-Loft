@@ -358,7 +358,9 @@ it('says why a relayed WSL host cannot list its agents instead of the generic fa
     </DropdownMenu>
   )
 
-  expect(screen.getByText('This WSL host is stopped. Start it in Agent Loft on hostbox.')).toBeTruthy()
+  expect(
+    screen.getByText('This WSL host is stopped. Start it in Agent Loft on hostbox.')
+  ).toBeTruthy()
   expect(screen.queryByText('Couldn’t list terminal agents for this workspace')).toBeNull()
 })
 

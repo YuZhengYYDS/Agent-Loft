@@ -52,7 +52,9 @@ describe('device registry saves over an externally edited file', () => {
     registry.setOnPairedDevicesChanged(notify)
     new DeviceRegistry(dir).addDevice('Remote Agent Loft', 'runtime')
 
-    expect(registry.listDevices({ fresh: true }).map(({ name }) => name)).toEqual(['Remote Agent Loft'])
+    expect(registry.listDevices({ fresh: true }).map(({ name }) => name)).toEqual([
+      'Remote Agent Loft'
+    ])
     expect(notify).toHaveBeenCalled()
   })
 

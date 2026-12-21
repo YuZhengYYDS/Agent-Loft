@@ -57,11 +57,14 @@ describe('managed agent copies in text tasks', () => {
   it.each([
     ['opencode2', process.platform === 'win32' ? 'opencode.exe' : 'opencode'],
     ['claude', process.platform === 'win32' ? 'claude.exe' : 'claude']
-  ] as const)("runs Agent Loft's %s when the user has none of their own", async (agent, executable) => {
-    rememberManagedAgentRelease(agent, release)
-    lookup.mockImplementation(async (name) => name)
-    expect(await spawnedBinary(agent)).toBe(join(release, executable))
-  })
+  ] as const)(
+    "runs Agent Loft's %s when the user has none of their own",
+    async (agent, executable) => {
+      rememberManagedAgentRelease(agent, release)
+      lookup.mockImplementation(async (name) => name)
+      expect(await spawnedBinary(agent)).toBe(join(release, executable))
+    }
+  )
 
   it("keeps the user's own install", async () => {
     rememberManagedAgentRelease('claude', release)

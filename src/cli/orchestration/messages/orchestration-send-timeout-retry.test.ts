@@ -100,14 +100,20 @@ function keyed(error: RuntimeClientError, requestId: string, unsent = false): ne
 
 function sentTimeout({ requestId }: SentAttempt): never {
   keyed(
-    new RuntimeClientError('runtime_timeout', 'Timed out waiting for the Agent Loft runtime to respond.'),
+    new RuntimeClientError(
+      'runtime_timeout',
+      'Timed out waiting for the Agent Loft runtime to respond.'
+    ),
     requestId
   )
 }
 
 function sentUnavailable({ requestId }: SentAttempt): never {
   keyed(
-    new RuntimeClientError('runtime_unavailable', 'Agent Loft closed the connection before responding.'),
+    new RuntimeClientError(
+      'runtime_unavailable',
+      'Agent Loft closed the connection before responding.'
+    ),
     requestId
   )
 }
@@ -122,7 +128,10 @@ function unsentUnavailable({ requestId }: SentAttempt): never {
 
 function unsentPreflightTimeout({ requestId }: SentAttempt): never {
   keyed(
-    new RuntimeClientError('runtime_timeout', 'Timed out waiting for the Agent Loft runtime to respond.'),
+    new RuntimeClientError(
+      'runtime_timeout',
+      'Timed out waiting for the Agent Loft runtime to respond.'
+    ),
     requestId,
     true
   )

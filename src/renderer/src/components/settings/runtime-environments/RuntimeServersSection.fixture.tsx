@@ -134,7 +134,9 @@ function Section({
       id="servers"
       forceVisible
       title="Remote Agent Loft servers"
-      description={web ? 'Connect to a saved Agent Loft server.' : 'Work on another machine from here.'}
+      description={
+        web ? 'Connect to a saved Agent Loft server.' : 'Work on another machine from here.'
+      }
       fullWidthDescriptionOnNarrow
     >
       <div className="space-y-6">

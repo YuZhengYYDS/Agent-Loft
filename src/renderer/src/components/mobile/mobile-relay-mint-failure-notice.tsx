@@ -48,7 +48,10 @@ export function MobileRelayMintFailureNotice({
   }, [busy])
   const visibleBusy = busy && showBusyFeedback
   const title = visibleBusy
-    ? t('auto.components.mobile.MobileRelayMintFailureNotice.retryingTitle', 'Retrying Agent Loft Relay…')
+    ? t(
+        'auto.components.mobile.MobileRelayMintFailureNotice.retryingTitle',
+        'Retrying Agent Loft Relay…'
+      )
     : providerMissing
       ? t(
           'auto.components.mobile.MobileRelayMintFailureNotice.unavailableTitle',

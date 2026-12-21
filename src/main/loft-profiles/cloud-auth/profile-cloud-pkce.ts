@@ -89,7 +89,10 @@ export function beginLoftCloudPkceFlow(
       const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
       const invalid = {
         kind: 'stray',
-        message: translate('auth.callback.invalidOrcaResponse', 'Invalid Agent Loft sign-in response.')
+        message: translate(
+          'auth.callback.invalidOrcaResponse',
+          'Invalid Agent Loft sign-in response.'
+        )
       } as const
       // Stray loopback probes must not cancel the user’s login.
       if (url.searchParams.get('state') !== state) {

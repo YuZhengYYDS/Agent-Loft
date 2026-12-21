@@ -64,12 +64,14 @@ const KNOWN_CLI_DETAILS: {
   {
     test: 'WSL Windows interop is unavailable; Agent Loft cannot launch the Windows CLI from WSL.',
     key: 'auto.lib.cli.detail.wslInteropUnavailable',
-    fallback: 'WSL Windows interop is unavailable; Agent Loft cannot launch the Windows CLI from WSL.'
+    fallback:
+      'WSL Windows interop is unavailable; Agent Loft cannot launch the Windows CLI from WSL.'
   },
   {
     test: 'The Agent Loft launcher exists, but Agent Loft could not check your Windows user PATH.',
     key: 'auto.lib.cli.detail.windowsPathCheckFailed',
-    fallback: 'The Agent Loft launcher exists, but Agent Loft could not check your Windows user PATH.'
+    fallback:
+      'The Agent Loft launcher exists, but Agent Loft could not check your Windows user PATH.'
   },
   {
     test: /WSL command timed out after (\d+)ms\.?/i,

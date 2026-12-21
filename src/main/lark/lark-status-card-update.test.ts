@@ -246,7 +246,11 @@ describe('LarkHostService in-place status card updates against FakeLarkServer', 
 
     // 2) Stop pressed, turn error, and no_answer update their status cards in place with no recall.
     const outcomes = [
-      { msgId: 'om_dm_stop', outcome: 'cancelled' as const, expectedText: 'Stopped on Agent Loft.' },
+      {
+        msgId: 'om_dm_stop',
+        outcome: 'cancelled' as const,
+        expectedText: 'Stopped on Agent Loft.'
+      },
       {
         msgId: 'om_dm_err',
         outcome: 'failed' as const,

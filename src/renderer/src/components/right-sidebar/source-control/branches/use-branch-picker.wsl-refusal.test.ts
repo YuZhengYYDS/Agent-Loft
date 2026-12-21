@@ -68,6 +68,8 @@ it('keeps the generic message for any other failure', async () => {
   client.listRuntimeGitBranches.mockRejectedValue(new Error('git exited with 128.'))
   client.searchRuntimeRemoteBranches.mockRejectedValue(new Error('git exited with 128.'))
   const { result } = await openPicker()
-  expect(result.current.error).toBe("Agent Loft couldn't list local branches. Try reopening the picker.")
+  expect(result.current.error).toBe(
+    "Agent Loft couldn't list local branches. Try reopening the picker."
+  )
   expect(result.current.discoveryError).toMatch(/^Loft couldn't find remote branches/)
 })

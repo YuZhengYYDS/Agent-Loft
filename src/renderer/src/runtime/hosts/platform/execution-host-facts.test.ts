@@ -102,8 +102,18 @@ describe('resolveRepoExecutionHostPlatform for a paired machine’s relayed WSL 
   })
 
   it.each([
-    ['stopped', { stopped: true as const }, 'reconnectServer', /Start it in Agent Loft on Windows PC/],
-    ['outdated', { needsUpdate: true as const }, 'updateServer', /Update Agent Loft .* on Windows PC/],
+    [
+      'stopped',
+      { stopped: true as const },
+      'reconnectServer',
+      /Start it in Agent Loft on Windows PC/
+    ],
+    [
+      'outdated',
+      { needsUpdate: true as const },
+      'updateServer',
+      /Update Agent Loft .* on Windows PC/
+    ],
     [
       'unreachable',
       { relay: 'unavailable' as const },

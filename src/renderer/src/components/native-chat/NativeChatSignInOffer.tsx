@@ -71,7 +71,13 @@ function SignedInRow({
 }
 
 function tellBot(answering: ReturnType<typeof useNativeChatOffer>): void {
-  answering.send(translate('bots.cloudSignIn.toldBot', 'Cloud account features are disabled in local Agent Loft.'), [])
+  answering.send(
+    translate(
+      'bots.cloudSignIn.toldBot',
+      'Cloud account features are disabled in local Agent Loft.'
+    ),
+    []
+  )
 }
 
 // This computer's sign-in as far as its link goes: who, and whether signed in. A change starts the

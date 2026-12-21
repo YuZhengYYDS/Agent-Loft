@@ -97,7 +97,10 @@ export const pluginCatalogEntrySchema = lazyZodSchema(() =>
         .transform((releases) =>
           releases.filter((release) => release !== undefined).slice(0, PLUGIN_CATALOG_RELEASE_LIMIT)
         )
-        .refine((releases) => releases.length > 0, 'needs at least one release this Agent Loft can read')
+        .refine(
+          (releases) => releases.length > 0,
+          'needs at least one release this Agent Loft can read'
+        )
         .meta({
           ...pluginFieldDoc(
             `Installable releases, newest first. Agent Loft installs the first one whose \`minimumOrca\` it meets, so keep older releases listed when you raise \`engines["agent-loft"]\`. At most ${PLUGIN_CATALOG_RELEASE_LIMIT}.`,

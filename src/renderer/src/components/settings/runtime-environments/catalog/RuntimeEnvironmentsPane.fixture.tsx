@@ -197,7 +197,9 @@ function Harness({
         id="servers"
         forceVisible
         title="Remote Agent Loft servers"
-        description={web ? 'Connect to a saved Agent Loft server.' : 'Work on another machine from here.'}
+        description={
+          web ? 'Connect to a saved Agent Loft server.' : 'Work on another machine from here.'
+        }
         fullWidthDescriptionOnNarrow
       >
         <RuntimeEnvironmentsPane

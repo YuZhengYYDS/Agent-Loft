@@ -828,7 +828,11 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
     expected.push('[Scout] Worker report green')
     await vi.waitFor(() => expect(sentTexts).toEqual(expected))
     imNow += 3_000
-    h.runLoftTypedTurn(migrated.sessionId, 'local Agent Loft question', 'Private iMessage Agent Loft note')
+    h.runLoftTypedTurn(
+      migrated.sessionId,
+      'local Agent Loft question',
+      'Private iMessage Agent Loft note'
+    )
     // 3) Restart between turn end and delivery: send fails -> stop & reopen -> delivers once after restart.
     failSend = true
     imNow += 3_000

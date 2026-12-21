@@ -51,7 +51,9 @@ export async function wslHostChatRecovery(
   }
   const move = `choose “Move to ${distro} host…” on the project in the sidebar, then launch the chat there.`
   const setup = [
-    ...(facts.settingOn ? [] : ['turn on Settings → Remote Agent Loft servers → WSL distros as hosts']),
+    ...(facts.settingOn
+      ? []
+      : ['turn on Settings → Remote Agent Loft servers → WSL distros as hosts']),
     ...(facts.hostAdded
       ? []
       : [`add ${distro} as a host (Add a project → Add remote host → Add WSL distro)`])

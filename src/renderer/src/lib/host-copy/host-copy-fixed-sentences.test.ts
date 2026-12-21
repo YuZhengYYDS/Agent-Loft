@@ -11,7 +11,9 @@ describe('fixed journal and command sentences', () => {
   })
 
   it('keeps the English hosts stored and sent before', () => {
-    expect(HOST_COPY.claudeUnrenderableContent).toBe('Claude sent content Agent Loft cannot display yet')
+    expect(HOST_COPY.claudeUnrenderableContent).toBe(
+      'Claude sent content Agent Loft cannot display yet'
+    )
     expect(HOST_COPY.commandNotStarted).toBe('The command has not started yet.')
     expect(HOST_COPY.piDialogTooLarge).toBe(
       'Pi requested a dialog that was too large or exceeded the open dialog limit, so Agent Loft cancelled it.'

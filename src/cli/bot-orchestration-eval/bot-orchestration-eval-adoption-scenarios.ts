@@ -59,7 +59,8 @@ function firstLook(
   }
 }
 
-const BOTS_PURPOSE = 'You’re for the Agent Loft bots work: the bot runtime, bot chats and connectors.'
+const BOTS_PURPOSE =
+  'You’re for the Agent Loft bots work: the bot runtime, bot chats and connectors.'
 const AUTOMATIONS_PURPOSE = 'You’re for the automations work in Agent Loft. Keep it moving.'
 
 export const ADOPTION_SCENARIOS: OrchestrationScenario[] = [

@@ -81,11 +81,15 @@ export function resolveManagedTunnelBinding(
   const targetStore = dependencies.getTargetStore()
   const connectionManager = dependencies.getConnectionManager()
   if (!targetStore || !connectionManager) {
-    throw new Error('SSH is unavailable on this client; this host’s Agent Loft server is unverifiable.')
+    throw new Error(
+      'SSH is unavailable on this client; this host’s Agent Loft server is unverifiable.'
+    )
   }
   const target = targetStore.getTarget(deployment.sshTargetId)
   if (!target || target.generation !== deployment.sshTargetGeneration) {
-    throw new Error('The SSH registration for this host’s Agent Loft server was removed or re-created.')
+    throw new Error(
+      'The SSH registration for this host’s Agent Loft server was removed or re-created.'
+    )
   }
   if (getManagedLoftdFenceEnvironmentId(target) !== environment.id) {
     throw new Error('The SSH target is no longer owned by this host’s Agent Loft server.')

@@ -1,13 +1,41 @@
 // Chinese phrase fixes from high-visibility UI audit round 5.
 export const ZH_PHRASE_FIXES_ROUND5 = [
-  { pattern: /Agent Loft集成开发环境/g, replacement: 'Agent Loft IDE', whenEnIncludes: 'Agent Loft IDE' },
-  { pattern: /Agent Loft第一/g, replacement: 'Agent Loft 优先', whenEnIncludes: 'Agent Loft first' },
-  { pattern: /Agent Loft移动/g, replacement: 'Agent Loft Mobile', whenEnIncludes: 'Agent Loft Mobile' },
+  {
+    pattern: /Agent Loft集成开发环境/g,
+    replacement: 'Agent Loft IDE',
+    whenEnIncludes: 'Agent Loft IDE'
+  },
+  {
+    pattern: /Agent Loft第一/g,
+    replacement: 'Agent Loft 优先',
+    whenEnIncludes: 'Agent Loft first'
+  },
+  {
+    pattern: /Agent Loft移动/g,
+    replacement: 'Agent Loft Mobile',
+    whenEnIncludes: 'Agent Loft Mobile'
+  },
   { pattern: /Agent Loft标志/g, replacement: 'Agent Loft 标志', whenEnIncludes: 'Agent Loft logo' },
-  { pattern: /喜欢Agent Loft/g, replacement: '喜欢 Agent Loft', whenEnIncludes: 'Enjoying Agent Loft' },
-  { pattern: /认识Agent Loft/g, replacement: '了解 Agent Loft', whenEnIncludes: 'Get to know Agent Loft' },
-  { pattern: /支持Agent Loft/g, replacement: '支持 Agent Loft', whenEnIncludes: 'Support Agent Loft' },
-  { pattern: /展开Agent Loft/g, replacement: '展开 Agent Loft', whenEnIncludes: 'Expand Agent Loft' },
+  {
+    pattern: /喜欢Agent Loft/g,
+    replacement: '喜欢 Agent Loft',
+    whenEnIncludes: 'Enjoying Agent Loft'
+  },
+  {
+    pattern: /认识Agent Loft/g,
+    replacement: '了解 Agent Loft',
+    whenEnIncludes: 'Get to know Agent Loft'
+  },
+  {
+    pattern: /支持Agent Loft/g,
+    replacement: '支持 Agent Loft',
+    whenEnIncludes: 'Support Agent Loft'
+  },
+  {
+    pattern: /展开Agent Loft/g,
+    replacement: '展开 Agent Loft',
+    whenEnIncludes: 'Expand Agent Loft'
+  },
   { pattern: /来自Agent Loft/g, replacement: '来自 Agent Loft', whenEnIncludes: 'from Agent Loft' },
   {
     pattern: /正在重新启动Agent Loft/g,

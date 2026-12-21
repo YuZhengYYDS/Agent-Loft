@@ -43,7 +43,9 @@ export function createInheritedLoftIdentityFirstGuardPlugin(): Plugin {
       for (const fileName of HOST_ENTRY_FILE_NAMES) {
         const chunk = bundle[fileName]
         if (chunk?.type === 'chunk' && !runsInheritedLoftIdentityDropFirst(chunk.code)) {
-          throw new Error(`${fileName} must drop inherited Agent Loft identity env before anything else`)
+          throw new Error(
+            `${fileName} must drop inherited Agent Loft identity env before anything else`
+          )
         }
       }
     }

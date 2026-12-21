@@ -197,7 +197,11 @@ async function fenceOrResume(
     (environment) => getLoftdSshDeployment(environment)?.sshTargetId === target.id
   )
   if (converted) {
-    return refuse('live', 'loftd_migration_already_managed', 'Agent Loft already runs on this SSH host.')
+    return refuse(
+      'live',
+      'loftd_migration_already_managed',
+      'Agent Loft already runs on this SSH host.'
+    )
   }
   // Source fencing rechecks leases after acquisition.
   const terminalProof = await source.assessTerminals()

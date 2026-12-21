@@ -55,7 +55,8 @@ describe('Antigravity session scanner parser', () => {
       step({
         source: 'USER_EXPLICIT',
         type: 'USER_INPUT',
-        content: '<USER_REQUEST>[Agent Loft: workspace context updated for this session]</USER_REQUEST>',
+        content:
+          '<USER_REQUEST>[Agent Loft: workspace context updated for this session]</USER_REQUEST>',
         created_at: '2026-12-01T10:00:00.000Z'
       }),
       step({

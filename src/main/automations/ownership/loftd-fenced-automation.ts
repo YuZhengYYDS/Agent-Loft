@@ -6,7 +6,8 @@ import { isManagedLoftdSshTarget } from '../../ssh/targets/ssh-target-runtime-ow
 import { moveProjectToManagedHostFirst } from '../../../shared/remote-runtime/ssh/managed-loftd-ssh-owner'
 import { listLoftdMigrationCutoverChainForTarget } from '../../persistence/migrating-loftd-catalog/cutover-journals/loftd-migration-cutover-journal'
 
-export const LOFTD_FENCED_AUTOMATION = "This automation now runs on its SSH host's Agent Loft server."
+export const LOFTD_FENCED_AUTOMATION =
+  "This automation now runs on its SSH host's Agent Loft server."
 
 /** While a move is in flight, or once it took this row, any desktop write would break or duplicate it. Rows Move anyway left behind stay listed, skipped by managedOrcadHostOf. */
 export function isLoftdFencedAutomation(

@@ -158,7 +158,9 @@ describe('bot own skills on Windows Antigravity', () => {
 
     expect(await lstat(join(home, '.agents/skills/triage')).catch(() => null)).toBeNull()
     expect(await readFile(join(home, '.agents/skills/notes/._notes.md'), 'utf8')).toBe('keep me')
-    expect(await lstat(join(home, '.agent-loft/bot-skill-copies.json')).catch(() => null)).toBeNull()
+    expect(
+      await lstat(join(home, '.agent-loft/bot-skill-copies.json')).catch(() => null)
+    ).toBeNull()
   })
 
   it('refuses untracked publication when manifest is unavailable, then recovers cleanly', async () => {
@@ -362,7 +364,9 @@ describe('bot own skills on Windows Antigravity', () => {
       'Steps.'
     )
     // Tracking is retained on over-limit destinations so removing the oversized folder reconciles cleanly.
-    expect(await lstat(join(home, '.agent-loft/bot-skill-copies.json')).catch(() => null)).not.toBeNull()
+    expect(
+      await lstat(join(home, '.agent-loft/bot-skill-copies.json')).catch(() => null)
+    ).not.toBeNull()
     await rm(join(home, '.agents/skills/ok-skill/node_modules'), { recursive: true, force: true })
     await linkBotOwnSkills(home, { agent: 'antigravity', platform: 'win32' })
     expect(await readFile(join(home, '.agents/skills/ok-skill/SKILL.md'), 'utf8')).toContain('v2')

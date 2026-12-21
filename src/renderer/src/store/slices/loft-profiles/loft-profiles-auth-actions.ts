@@ -208,7 +208,10 @@ export const createLoftProfilesAuthActions: StateCreator<
         })
         if (!options?.suppressSuccessToast && result.auth.state !== 'connected') {
           toast.success(
-            translate('auto.store.slices.orca.profiles.a37b5e6d37', 'Cloud account features are disabled in local Agent Loft.')
+            translate(
+              'auto.store.slices.orca.profiles.a37b5e6d37',
+              'Cloud account features are disabled in local Agent Loft.'
+            )
           )
         }
         return result

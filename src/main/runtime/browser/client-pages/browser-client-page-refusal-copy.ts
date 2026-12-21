@@ -40,6 +40,8 @@ export function readableBrowserClientPageRefusal(error: unknown): unknown {
 }
 
 export function unresponsiveHostMessage(deviceName: string | null | undefined): string {
-  const desktop = deviceName ? `The Agent Loft desktop "${deviceName}"` : 'The paired Agent Loft desktop'
+  const desktop = deviceName
+    ? `The Agent Loft desktop "${deviceName}"`
+    : 'The paired Agent Loft desktop'
   return `${desktop} didn't respond when this server asked it to host browser pages; it may be asleep or disconnected. Wake it and retry, or open a browser tab in one of this server's workspaces on the desktop you want to use.`
 }

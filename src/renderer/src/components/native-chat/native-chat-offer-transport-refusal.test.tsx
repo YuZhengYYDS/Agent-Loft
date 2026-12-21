@@ -156,7 +156,10 @@ it("gives the card back when the server's compatibility check fails before the a
 
 it.each([
   ['a socket error', failed('runtime_error', 'read ECONNRESET')],
-  ['a lost reply', failed('runtime_timeout', 'Timed out waiting for the remote Agent Loft runtime.')],
+  [
+    'a lost reply',
+    failed('runtime_timeout', 'Timed out waiting for the remote Agent Loft runtime.')
+  ],
   [
     'a thrown disconnect',
     async () => {

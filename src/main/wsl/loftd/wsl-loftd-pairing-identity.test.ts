@@ -59,7 +59,9 @@ describe("a pinned WSL host's foreign answer after its key file changed", () => 
     expect(sealed).toMatchObject({ sealed: true })
     expect(sealed).toHaveProperty(
       'message',
-      expect.stringMatching(/^(?!.*another Agent Loft may be using).*Remove the WSL host and add it/s)
+      expect.stringMatching(
+        /^(?!.*another Agent Loft may be using).*Remove the WSL host and add it/s
+      )
     )
     // Without the key fact it may be a restart: unsealed, so liveness still backs off.
     expect(await refusal(launch)).toMatchObject({ sealed: false })

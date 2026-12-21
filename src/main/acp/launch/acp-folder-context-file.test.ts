@@ -170,15 +170,18 @@ it("leaves a file that isn't UTF-8 as it is", async () => {
 it.each([
   ['a file Agent Loft wrote', null],
   ['a file the user wrote', 'My own rules.\n']
-])("never replaces a save that lands while Agent Loft's text is taken out of %s", async (_, user) => {
-  const path = join(dir, 'GEMINI.md')
-  if (user !== null) {
-    await writeFile(path, user)
+])(
+  "never replaces a save that lands while Agent Loft's text is taken out of %s",
+  async (_, user) => {
+    const path = join(dir, 'GEMINI.md')
+    if (user !== null) {
+      await writeFile(path, user)
+    }
+    await writeFolderContextFile(dir, 'GEMINI.md', 'Gemini', 'bot preamble')
+    const saved = 'Rules saved meanwhile.\n'
+    saveAfterNextRead = () => writeFile(path, saved)
+    await removeFolderContextFile(dir, 'GEMINI.md', 'Gemini')
+    expect(await readFile(path, 'utf8')).toBe(saved)
+    expect(await readdir(dir)).toEqual(['GEMINI.md'])
   }
-  await writeFolderContextFile(dir, 'GEMINI.md', 'Gemini', 'bot preamble')
-  const saved = 'Rules saved meanwhile.\n'
-  saveAfterNextRead = () => writeFile(path, saved)
-  await removeFolderContextFile(dir, 'GEMINI.md', 'Gemini')
-  expect(await readFile(path, 'utf8')).toBe(saved)
-  expect(await readdir(dir)).toEqual(['GEMINI.md'])
-})
+)

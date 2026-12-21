@@ -189,13 +189,14 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
         toast.success(
           t('settings.deleteAccount.toast.title', 'Cloud account deletion is disabled'),
           {
-          description: signedOut
-            ? t('settings.deleteAccount.toast.description', 'You’re signed out.')
-            : t(
-                'settings.deleteAccount.toast.descriptionSignOutFailed',
-                'Sign out manually to clear this device.'
-              )
-        })
+            description: signedOut
+              ? t('settings.deleteAccount.toast.description', 'You’re signed out.')
+              : t(
+                  'settings.deleteAccount.toast.descriptionSignOutFailed',
+                  'Sign out manually to clear this device.'
+                )
+          }
+        )
         return
       }
       if (result.status === 'started_with_problem') {

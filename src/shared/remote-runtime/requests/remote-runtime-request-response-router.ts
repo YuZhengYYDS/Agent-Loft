@@ -124,9 +124,13 @@ export class RemoteRuntimeRequestResponseRouter<TResult> {
       const code =
         authenticated.errorCode === 'unauthorized' ? 'unauthorized' : 'invalid_runtime_response'
       this.options.finishError(
-        new RemoteRuntimeClientError(code, 'Remote Agent Loft runtime rejected the pairing token.', {
-          pairingStage: code === 'unauthorized' ? 'access-grant' : 'host-identity'
-        })
+        new RemoteRuntimeClientError(
+          code,
+          'Remote Agent Loft runtime rejected the pairing token.',
+          {
+            pairingStage: code === 'unauthorized' ? 'access-grant' : 'host-identity'
+          }
+        )
       )
       return
     }

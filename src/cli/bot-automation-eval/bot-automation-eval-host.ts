@@ -206,7 +206,9 @@ export function childEnv(standIn: string, home: string): Record<string, string> 
     if (
       value !== undefined &&
       !key.startsWith(LEGACY_ENV_PREFIX) &&
-      !/^(AGENT_LOFT_|CLAUDECODE$|CLAUDE_CODE_|CODEX_THREAD|VITEST|GIT_CONFIG|GH_|GITHUB_)/.test(key)
+      !/^(AGENT_LOFT_|CLAUDECODE$|CLAUDE_CODE_|CODEX_THREAD|VITEST|GIT_CONFIG|GH_|GITHUB_)/.test(
+        key
+      )
     ) {
       env[key] = value
     }

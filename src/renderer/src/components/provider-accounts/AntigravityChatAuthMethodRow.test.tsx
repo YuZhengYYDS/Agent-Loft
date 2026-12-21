@@ -94,7 +94,9 @@ it('offers Edit settings for a project method, a Retry after a failed read, noth
   open('More actions for Gemini Enterprise')
   expect(screen.getByText('Edit settings…')).toBeTruthy()
   cleanup()
-  const failed = auth(null, { error: "Agent Loft couldn't load your Antigravity sign-in settings." })
+  const failed = auth(null, {
+    error: "Agent Loft couldn't load your Antigravity sign-in settings."
+  })
   renderRow(failed)
   fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
   expect(failed.retry).toHaveBeenCalled()

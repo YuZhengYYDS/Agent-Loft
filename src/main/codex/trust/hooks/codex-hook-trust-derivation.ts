@@ -82,7 +82,9 @@ export async function deriveCodexHookHashes(
       }
     }
     if (!hashes) {
-      return refused(`${describeCodexVersion(codexVersion)} did not recognize Agent Loft's status hook`)
+      return refused(
+        `${describeCodexVersion(codexVersion)} did not recognize Agent Loft's status hook`
+      )
     }
     return { kind: 'hashes', codexVersion, hashes }
   } catch (error) {

@@ -39,7 +39,10 @@ export async function buildWithPairingRepair(
     if (!(error instanceof LoftdManagedPairingRejectedError)) {
       throw error
     }
-    console.warn('[managed-loftd] The Agent Loft server refused this desktop; pairing again:', error)
+    console.warn(
+      '[managed-loftd] The Agent Loft server refused this desktop; pairing again:',
+      error
+    )
   }
   // Revision matching joins already-completed repairs instead of repeating host work.
   const repaired = await recovery.repairs.repair(environmentId, pairingRevisionOf(refused))

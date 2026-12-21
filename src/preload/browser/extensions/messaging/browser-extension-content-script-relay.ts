@@ -178,7 +178,9 @@ export function createContentScriptRelayBridge(
     call: async (_namespace, method, args) => {
       try {
         const reply = await sendMessage({ [CONTENT_SCRIPT_RELAY_KEY]: { method, args, from } })
-        return isReply(reply) ? reply : { ok: false, error: 'Agent Loft could not reach the extension' }
+        return isReply(reply)
+          ? reply
+          : { ok: false, error: 'Agent Loft could not reach the extension' }
       } catch (error) {
         return { ok: false, error: error instanceof Error ? error.message : String(error) }
       }

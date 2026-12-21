@@ -146,7 +146,11 @@ export async function reclaimStaleLoftdInstanceLock(
   } catch (error) {
     return result('refused', error instanceof Error ? error.message : String(error), evidence)
   }
-  return result('reclaimed', `${found}\nReclaimed ${reclaimedPaths}. Agent Loft can start now.`, evidence)
+  return result(
+    'reclaimed',
+    `${found}\nReclaimed ${reclaimedPaths}. Agent Loft can start now.`,
+    evidence
+  )
 }
 
 async function checkStaleLock(

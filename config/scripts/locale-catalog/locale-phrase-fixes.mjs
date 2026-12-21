@@ -195,7 +195,11 @@ export const LOCALE_PHRASE_FIXES = {
       whenEnIncludes: 'Listening for shortcut'
     },
     { pattern: /寻找捷径/g, replacement: '搜索快捷键', whenEnIncludes: 'Find shortcuts' },
-    { pattern: /连接到Agent Loft/g, replacement: '连接到 Agent Loft', whenEnIncludes: 'Connect to Agent Loft' },
+    {
+      pattern: /连接到Agent Loft/g,
+      replacement: '连接到 Agent Loft',
+      whenEnIncludes: 'Connect to Agent Loft'
+    },
     {
       pattern: /开始使用Agent Loft/g,
       replacement: '开始使用 Agent Loft',

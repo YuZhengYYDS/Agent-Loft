@@ -39,6 +39,7 @@ describe('loftCliDisplayToolInput', () => {
 
 it('reads the old launcher only in executable positions', () => {
   const old = '"${AGENT_LOFT_CLI_COMMAND:-orca}"'
-  expect(loftCliDisplayToolInput('Bash', `echo '${old}'; ${old} bot list`))
-    .toBe(`echo '${old}'; agent-loft bot list`)
+  expect(loftCliDisplayToolInput('Bash', `echo '${old}'; ${old} bot list`)).toBe(
+    `echo '${old}'; agent-loft bot list`
+  )
 })

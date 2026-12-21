@@ -207,7 +207,10 @@ function absorbChats(
         db.isTransaction
       ) {
         retainEnumeratedClaims(db, adoption.claims)
-        console.warn('[agent-session-journal] keeping chats an older Agent Loft saved paused', error)
+        console.warn(
+          '[agent-session-journal] keeping chats an older Agent Loft saved paused',
+          error
+        )
         return false
       }
       const failure: JournalLegacyFailure = {

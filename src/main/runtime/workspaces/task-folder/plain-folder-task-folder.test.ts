@@ -23,7 +23,10 @@ function initGitRepo(repoPath: string): void {
     cwd: repoPath,
     stdio: 'ignore'
   })
-  execFileSync('git', ['config', 'user.name', 'Agent Loft Test'], { cwd: repoPath, stdio: 'ignore' })
+  execFileSync('git', ['config', 'user.name', 'Agent Loft Test'], {
+    cwd: repoPath,
+    stdio: 'ignore'
+  })
   execFileSync('git', ['commit', '--allow-empty', '-m', 'init'], { cwd: repoPath, stdio: 'ignore' })
 }
 

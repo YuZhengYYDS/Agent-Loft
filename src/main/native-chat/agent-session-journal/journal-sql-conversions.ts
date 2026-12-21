@@ -77,7 +77,10 @@ export class JournalSqlConversions {
       () => this.closed,
       (error, sessionId) => warnLegacy('comparing', sessionId, error)
     ).catch((error: unknown) =>
-      console.warn('[agent-session-journal] comparing chats an older Agent Loft saved stopped', error)
+      console.warn(
+        '[agent-session-journal] comparing chats an older Agent Loft saved stopped',
+        error
+      )
     )
   }
 

@@ -502,7 +502,11 @@ it('skips reconciliation while a pending Agent Loft submission exists and protec
     clientMessageId: 'msg-pending',
     fence: 1,
     origin: 'client',
-    body: { kind: 'message', role: 'user', blocks: [{ type: 'text', text: 'Pending in Agent Loft' }] },
+    body: {
+      kind: 'message',
+      role: 'user',
+      blocks: [{ type: 'text', text: 'Pending in Agent Loft' }]
+    },
     payloadFingerprint: 'fp-pending-1'
   })
   await harness.writeTranscript(

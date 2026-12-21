@@ -95,7 +95,8 @@ describe('Agent Loft 25-agent bot prompts and runtime hints', () => {
 })
 
 it('emits the exact launcher and current CLI guide in built-in rules', () => {
-  const cli = process.platform === 'win32' ? 'agent-loft' : '"${AGENT_LOFT_CLI_COMMAND:-agent-loft}"'
+  const cli =
+    process.platform === 'win32' ? 'agent-loft' : '"${AGENT_LOFT_CLI_COMMAND:-agent-loft}"'
   for (const agent of BOT_AGENTS) {
     const rules = botRulesBlock(agent)
     expect(rules).toContain(cli + ' skills get agent-loft-cli --reference bots')

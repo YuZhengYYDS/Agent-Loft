@@ -128,7 +128,11 @@ export async function collectAutomationRunUsage({
         unavailable('codex', 'scan_failed', 'Codex usage was unavailable when this run finished.')
       )
   }
-  return unavailable(null, 'provider_unsupported', 'This agent does not report usage to Agent Loft yet.')
+  return unavailable(
+    null,
+    'provider_unsupported',
+    'This agent does not report usage to Agent Loft yet.'
+  )
 }
 
 export async function writeAutomationRunUsage(input: {
