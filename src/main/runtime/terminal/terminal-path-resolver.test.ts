@@ -18,7 +18,7 @@ describe('RuntimeTerminalPathResolver', () => {
   let missingFile: string
 
   beforeEach(async () => {
-    rootDir = await realpath(await mkdtemp(join(tmpdir(), 'orca-terminal-path-resolver-')))
+    rootDir = await realpath(await mkdtemp(join(tmpdir(), 'loft-terminal-path-resolver-')))
     workspaceDir = join(rootDir, 'workspace')
     outsideDir = join(rootDir, 'outside')
     outsideFile = join(outsideDir, 'report.html')
@@ -194,7 +194,7 @@ describe('RuntimeTerminalPathResolver taskFolderRoot fallback', () => {
 
   beforeEach(() => {
     invalidateAuthorizedRootsCache()
-    rootDir = realpathSync(mkdtempSync(join(tmpdir(), 'orca-terminal-path-resolver-')))
+    rootDir = realpathSync(mkdtempSync(join(tmpdir(), 'loft-terminal-path-resolver-')))
     installFakeAppEnvironment({ getPath: (name) => join(rootDir, '.orca-app', name) })
     taskRoot = join(rootDir, 'improve-mobile-chat-ui')
     repoDir = join(taskRoot, 'orca')

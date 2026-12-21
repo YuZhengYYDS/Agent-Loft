@@ -61,7 +61,7 @@ function isolateProcessGitConfig(): void {
   vi.stubEnv('GIT_CONFIG_NOSYSTEM', '1')
 }
 
-async function createTempRepo(prefix = 'orca-ckpt-meta-'): Promise<string> {
+async function createTempRepo(prefix = 'loft-ckpt-meta-'): Promise<string> {
   const dir = await mkdtemp(path.join(tmpdir(), prefix))
   cleanupDirs.push(dir)
   await git(dir, ['init', '-b', 'main'])
@@ -140,8 +140,8 @@ describe('git-checkpoint capture-time LFS filter metadata (STA-23556)', () => {
 
     const signedCommit = [
       'tree 4b825dc642cb6eb9a060e54bf8d69288fbee4904',
-      'author Orca <orca@users.noreply.github.com> 1700000000 +0000',
-      'committer Orca <orca@users.noreply.github.com> 1700000000 +0000',
+      'author Agent Loft <orca@users.noreply.github.com> 1700000000 +0000',
+      'committer Agent Loft <orca@users.noreply.github.com> 1700000000 +0000',
       'gpgsig -----BEGIN PGP SIGNATURE-----',
       ' ',
       ' iQIzBAABCAAdFiEEexample',
@@ -229,7 +229,7 @@ describe('git-checkpoint capture-time LFS filter metadata (STA-23556)', () => {
       isolateProcessGitConfig()
 
       for (const cleanHead of [false, true]) {
-        const repo = await createTempRepo('orca-ckpt-wsl-meta-')
+        const repo = await createTempRepo('loft-ckpt-wsl-meta-')
         await installMockLfsFilter(repo)
         await writeFile(path.join(repo, '.gitattributes'), '*.bin filter=lfs\n', 'utf8')
         await writeFile(path.join(repo, 'code.ts'), 'v1\n', 'utf8')
@@ -341,13 +341,13 @@ describe('git-checkpoint capture-time LFS filter metadata (STA-23556)', () => {
   it('protects submodule untracked LFS files independently when the submodule filter is removed and .git/lfs is absent', async () => {
     isolateProcessGitConfig()
 
-    const subOrigin = await createTempRepo('orca-ckpt-sub-origin-')
+    const subOrigin = await createTempRepo('loft-ckpt-sub-origin-')
     await writeFile(path.join(subOrigin, '.gitattributes'), '*.bin filter=lfs\n', 'utf8')
     await writeFile(path.join(subOrigin, 'sub.ts'), 'sub-v1\n', 'utf8')
     await git(subOrigin, ['add', '.'])
     await git(subOrigin, ['commit', '-m', 'sub init'])
 
-    const superRepo = await createTempRepo('orca-ckpt-super-')
+    const superRepo = await createTempRepo('loft-ckpt-super-')
     await writeFile(path.join(superRepo, 'root.ts'), 'root-v1\n', 'utf8')
     await git(superRepo, ['add', '.'])
     await git(superRepo, ['commit', '-m', 'root init'])

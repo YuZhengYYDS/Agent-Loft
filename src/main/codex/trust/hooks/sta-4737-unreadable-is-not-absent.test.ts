@@ -107,8 +107,8 @@ const runtimeConfigPath = (): string => join(runtimeHome(), 'config.toml')
 
 beforeEach(() => {
   denials.reset()
-  fakeHomeDir = realFs.mkdtempSync(join(tmpdir(), 'orca-sta4737-home-'))
-  userDataDir = realFs.mkdtempSync(join(tmpdir(), 'orca-sta4737-data-'))
+  fakeHomeDir = realFs.mkdtempSync(join(tmpdir(), 'loft-sta4737-home-'))
+  userDataDir = realFs.mkdtempSync(join(tmpdir(), 'loft-sta4737-data-'))
   previousUserDataPath = process.env.AGENT_LOFT_USER_DATA_PATH
   process.env.AGENT_LOFT_USER_DATA_PATH = userDataDir
   homedirMock.mockReturnValue(fakeHomeDir)
@@ -218,7 +218,7 @@ describe('STA-4737 promotion must not rebuild a system config it could not read'
 
 describe('STA-4737 the resource sync must not delete a mirror whose source it could not read', () => {
   const AGENTS_ENTRY = 'AGENTS.md'
-  const MIRRORED = '# instructions Orca copied for the distro\n'
+  const MIRRORED = '# instructions Agent Loft copied for the distro\n'
 
   function seedOwnedMirrorCopy(): { sourcePath: string; targetPath: string } {
     const sourcePath = join(systemHome(), AGENTS_ENTRY)

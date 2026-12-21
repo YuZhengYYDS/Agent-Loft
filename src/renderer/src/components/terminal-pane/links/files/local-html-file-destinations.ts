@@ -34,7 +34,7 @@ export function htmlPageDestination(
   ) {
     return null
   }
-  if (deps.explicitDestination === 'orca-browser') {
+  if (deps.explicitDestination === 'loft-browser') {
     return 'orca'
   }
   return (

@@ -63,7 +63,7 @@ describe('session cookie snapshot across keychains', () => {
       }
     ]
     for (const { store: secretStore, opensFreshSlot } of cases) {
-      const dir = mkdtempSync(join(tmpdir(), 'orca-session-cookie-snapshot-'))
+      const dir = mkdtempSync(join(tmpdir(), 'loft-session-cookie-snapshot-'))
       dirs.push(dir)
       const file = join(dir, 'default.json')
       const theirs = Buffer.from('theirs:[]').toString('base64')
@@ -82,7 +82,7 @@ describe('session cookie snapshot across keychains', () => {
   })
 
   it('preserves and restores both keychains across switches, empty saves, and bounds alternates', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-session-cookie-snapshot-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loft-session-cookie-snapshot-'))
     dirs.push(dir)
     const file = join(dir, 'default.json')
 

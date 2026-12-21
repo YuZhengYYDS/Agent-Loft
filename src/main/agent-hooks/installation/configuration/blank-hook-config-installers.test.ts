@@ -68,7 +68,7 @@ setAppEnvironment({
   getAppMetrics: () => []
 })
 beforeEach(() => {
-  home = mkdtempSync(join(tmpdir(), 'orca-blank-hook-installers-'))
+  home = mkdtempSync(join(tmpdir(), 'loft-blank-hook-installers-'))
   homedirMock.mockReturnValue(home)
   vi.stubEnv('APPDATA', join(home, 'AppData', 'Roaming'))
   vi.stubEnv('CLAUDE_CONFIG_DIR', '')

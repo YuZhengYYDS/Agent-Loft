@@ -67,7 +67,7 @@ describe('bots.telegram.* RPCs', () => {
 
   beforeEach(async () => {
     clearActiveTelegramPairings()
-    dir = await mkdtemp(join(tmpdir(), 'orca-tg-rpc-'))
+    dir = await mkdtemp(join(tmpdir(), 'loft-tg-rpc-'))
     fake = new FakeTelegramServer()
     fake.registerBot(TOKEN, {
       id: 777001,

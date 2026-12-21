@@ -14,7 +14,7 @@ afterEach(() => {
 })
 
 describe('validateBotHostApprovalUrl', () => {
-  it('refuses non-Orca or spoofed URLs under both default and configured origins', () => {
+  it('refuses non-Loft or spoofed URLs under both default and configured origins', () => {
     for (const configuredOrigin of [undefined, 'https://auth-staging.onorca.dev']) {
       for (const hostileUrl of [
         'http://login.onorca.dev/device?code=ABCD-1234',

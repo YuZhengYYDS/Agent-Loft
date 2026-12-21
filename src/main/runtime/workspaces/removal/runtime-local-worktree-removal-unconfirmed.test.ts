@@ -85,7 +85,7 @@ function failingListing(): Promise<{ stdout: Buffer }> {
 }
 
 beforeEach(async () => {
-  scratchDir = await realpath(await mkdtemp(join(tmpdir(), 'orca-removal-unconfirmed-')))
+  scratchDir = await realpath(await mkdtemp(join(tmpdir(), 'loft-removal-unconfirmed-')))
 })
 
 afterEach(async () => {

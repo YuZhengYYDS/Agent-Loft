@@ -92,7 +92,7 @@ describe('Antigravity CLI settings and ACP user launch args', () => {
     })
   })
 
-  it('allowlists agy acp flags, drops unknown/TUI/Orca-owned flags, expands ~, and reports missing values', () => {
+  it('allowlists agy acp flags, drops unknown/TUI/Loft-owned flags, expands ~, and reports missing values', () => {
     const home = '/Users/tester'
     const mixed = [
       '--mode',

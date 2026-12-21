@@ -187,7 +187,7 @@ async function assertLiveHomeTerminal(electronApp: ElectronApplication, loftPage
   await loftPage.keyboard.press('Enter')
   await waitForTerminalOutput(loftPage, GOLDEN_STUB_EXIT_MARKER, 30_000)
 
-  const marker = `orca-e2e-fresh-${Date.now()}`
+  const marker = `loft-e2e-fresh-${Date.now()}`
   await focusActiveTerminalInput(loftPage)
   await loftPage.keyboard.type(`echo ${marker}`)
   await loftPage.keyboard.press('Enter')
@@ -197,8 +197,8 @@ async function assertLiveHomeTerminal(electronApp: ElectronApplication, loftPage
     })
     .toBeGreaterThanOrEqual(2)
 
-  const begin = `orca-cwd-begin-${Date.now()}`
-  const end = `orca-cwd-end-${Date.now()}`
+  const begin = `loft-cwd-begin-${Date.now()}`
+  const end = `loft-cwd-end-${Date.now()}`
   const normalizePath = (value: string): string => {
     const normalized = value.trim().replaceAll('\\', '/')
     const withoutTrailingSeparator =

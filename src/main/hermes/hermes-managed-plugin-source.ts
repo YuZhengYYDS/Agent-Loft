@@ -101,14 +101,14 @@ except ImportError:
     _bound_session_value = None
 
 EVENTS = ${JSON.stringify(HERMES_EVENTS)}
-# Why: the gateway runs every chat's tools, so its own environment names no chat. Orca writes each
+# Why: the gateway runs every chat's tools, so its own environment names no chat. Agent Loft writes each
 # chat's here, by Hermes session id; only these names go through Hermes' bash wrapper (Windows'
-# bash -c caps at ~8 KiB), and \`orca\` loads the rest from the session file before connecting.
+# bash -c caps at ~8 KiB), and \`loft\` loads the rest from the session file before connecting.
 SESSION_ENV_NAMES = ${JSON.stringify(HERMES_SESSION_ENV_NAMES)}
 # <home>/plugins/orca-status/__init__.py -> <home>/<sessions dir>
 SESSION_ENV_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "${HERMES_SESSION_ENV_DIR}")
 # Why: under \`plugins.isolation: host\` Hermes loads plugins in a child, so the mark name pairs the
-# served gateway pid with this writer's pid; Orca filters by served pid without reading other marks.
+# served gateway pid with this writer's pid; Agent Loft filters by served pid without reading other marks.
 _LOADED_SUFFIX = (
     "%d-%d" % (os.getppid(), os.getpid())
     if os.environ.get("HERMES_PLUGIN_HOST_PROCESS") == "1"
@@ -281,10 +281,10 @@ def _make_hook(event_name: str) -> Callable[..., None]:
 def register(ctx: Any) -> None:
     for event_name in EVENTS:
         ctx.register_hook(event_name, _make_hook(event_name))
-    # Hermes before 0.23.1 has no per-session env: its chats' tools keep no Orca identity.
+    # Hermes before 0.23.1 has no per-session env: its chats' tools keep no Agent Loft identity.
     if not hasattr(ctx, "register_session_env"):
         return
-    # Orca reads this process's mark to know its tools get this plugin's session env, so the mark
+    # Agent Loft reads this process's mark to know its tools get this plugin's session env, so the mark
     # exists only while the env is registered: gone before a retry, and when Hermes unloads it.
     _unmark_loaded()
     try:

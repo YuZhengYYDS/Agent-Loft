@@ -38,14 +38,14 @@ describe('adoptSessionToolCaller', () => {
   })
 
   it("refuses a bot's tool whose token never arrived, and only a bot's", async () => {
-    const home = await mkdtemp(join(tmpdir(), 'orca-tool-caller-'))
+    const home = await mkdtemp(join(tmpdir(), 'loft-tool-caller-'))
     try {
-      await mkdir(join(home, 'orca-sessions'))
+      await mkdir(join(home, 'loft-sessions'))
       await writeFile(
-        join(home, 'orca-sessions', 'local-bot.json'),
+        join(home, 'loft-sessions', 'local-bot.json'),
         JSON.stringify({ orcaBot: '1' })
       )
-      await writeFile(join(home, 'orca-sessions', 'local-chat.json'), JSON.stringify({}))
+      await writeFile(join(home, 'loft-sessions', 'local-chat.json'), JSON.stringify({}))
       const noTrade = async () => {
         throw new Error('no token to trade')
       }
@@ -68,20 +68,20 @@ describe('adoptSessionToolCaller', () => {
   })
 
   it('applies CLI routing env from the matching session file before trading the token', async () => {
-    const home = await mkdtemp(join(tmpdir(), 'orca-tool-caller-'))
+    const home = await mkdtemp(join(tmpdir(), 'loft-tool-caller-'))
     try {
-      await mkdir(join(home, 'orca-sessions'))
+      await mkdir(join(home, 'loft-sessions'))
       await writeFile(
-        join(home, 'orca-sessions', 'local-b.json'),
+        join(home, 'loft-sessions', 'local-b.json'),
         JSON.stringify({
           AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN: 'token-b',
-          AGENT_LOFT_USER_DATA_PATH: '/orca-b',
+          AGENT_LOFT_USER_DATA_PATH: '/loft-b',
           AGENT_LOFT_STRUCTURED_SESSION: '1',
           AGENT_LOFT_ENVIRONMENT: '',
           AGENT_LOFT_PAIRING_CODE: null,
           AGENT_LOFT_RUNTIME_SOURCE_ID: 'src-b',
           AGENT_LOFT_RUNTIME_SOURCE_INCARNATION: 'inc-b',
-          AGENT_LOFT_RUNTIME_SOURCE_PROFILE_PATH: '/orca-b',
+          AGENT_LOFT_RUNTIME_SOURCE_PROFILE_PATH: '/loft-b',
           UNRELATED_KEY: 'ignored'
         })
       )
@@ -108,7 +108,7 @@ describe('adoptSessionToolCaller', () => {
           : { env: null }
       })
       expect(seenDuringTrade).toEqual({
-        AGENT_LOFT_USER_DATA_PATH: '/orca-b',
+        AGENT_LOFT_USER_DATA_PATH: '/loft-b',
         AGENT_LOFT_ENVIRONMENT: '',
         AGENT_LOFT_PAIRING_CODE: undefined,
         AGENT_LOFT_RUNTIME_SOURCE_ID: 'src-b',
@@ -117,12 +117,12 @@ describe('adoptSessionToolCaller', () => {
       expect(env).toMatchObject({
         AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN: 'token-b',
         AGENT_LOFT_AGENT_SESSION_ID: 'chat-b',
-        AGENT_LOFT_USER_DATA_PATH: '/orca-b',
+        AGENT_LOFT_USER_DATA_PATH: '/loft-b',
         AGENT_LOFT_STRUCTURED_SESSION: '1',
         AGENT_LOFT_ENVIRONMENT: '',
         AGENT_LOFT_RUNTIME_SOURCE_ID: 'src-b',
         AGENT_LOFT_RUNTIME_SOURCE_INCARNATION: 'inc-b',
-        AGENT_LOFT_RUNTIME_SOURCE_PROFILE_PATH: '/orca-b'
+        AGENT_LOFT_RUNTIME_SOURCE_PROFILE_PATH: '/loft-b'
       })
       expect(env.AGENT_LOFT_PAIRING_CODE).toBeUndefined()
       expect(env.UNRELATED_KEY).toBeUndefined()
@@ -132,20 +132,20 @@ describe('adoptSessionToolCaller', () => {
   })
 
   it('adopts Antigravity file tokens only under AGENT_LOFT_SHARED_TOOL_PROCESS_PROVIDER=antigravity and fails closed on missing or unreadable files', async () => {
-    const appDataDir = await mkdtemp(join(tmpdir(), 'orca-agy-caller-'))
-    const lockedFile = join(appDataDir, 'orca-sessions', 'conv-sandboxed.json')
+    const appDataDir = await mkdtemp(join(tmpdir(), 'loft-agy-caller-'))
+    const lockedFile = join(appDataDir, 'loft-sessions', 'conv-sandboxed.json')
     try {
-      await mkdir(join(appDataDir, 'orca-sessions'))
+      await mkdir(join(appDataDir, 'loft-sessions'))
       await writeFile(
-        join(appDataDir, 'orca-sessions', 'conv-1.json'),
+        join(appDataDir, 'loft-sessions', 'conv-1.json'),
         JSON.stringify({
           AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN: 'agy-token-1',
-          AGENT_LOFT_USER_DATA_PATH: '/orca-agy',
+          AGENT_LOFT_USER_DATA_PATH: '/loft-agy',
           AGENT_LOFT_STRUCTURED_SESSION: '1'
         })
       )
       await writeFile(
-        join(appDataDir, 'orca-sessions', 'conv-bot-closed.json'),
+        join(appDataDir, 'loft-sessions', 'conv-bot-closed.json'),
         JSON.stringify({ orcaBot: '1' })
       )
       await writeFile(lockedFile, JSON.stringify({ AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN: 'locked' }))
@@ -164,7 +164,7 @@ describe('adoptSessionToolCaller', () => {
           : { env: null }
       )
       expect(sharedEnv.AGENT_LOFT_AGENT_SESSION_ID).toBe('agy-chat-1')
-      expect(sharedEnv.AGENT_LOFT_USER_DATA_PATH).toBe('/orca-agy')
+      expect(sharedEnv.AGENT_LOFT_USER_DATA_PATH).toBe('/loft-agy')
 
       // Standalone terminal or nested non-Antigravity structured session ignores Antigravity's file.
       for (const extra of [{}, { AGENT_LOFT_STRUCTURED_SESSION: '1' }]) {
@@ -235,18 +235,18 @@ describe('adoptSessionToolCaller', () => {
   })
 
   it('preserves AGENT_LOFT_CLI_COMMAND under the packaged Windows launcher even when published as a path or null', async () => {
-    const appDataDir = await mkdtemp(join(tmpdir(), 'orca-win-launcher-'))
+    const appDataDir = await mkdtemp(join(tmpdir(), 'loft-win-launcher-'))
     try {
-      await mkdir(join(appDataDir, 'orca-sessions'))
+      await mkdir(join(appDataDir, 'loft-sessions'))
       for (const [id, publishedCommand] of [
         ['conv-path', 'C:\\Users\\alice\\AppData\\Local\\Programs\\orca\\resources\\bin\\orca.exe'],
         ['conv-null', null]
       ] as const) {
         await writeFile(
-          join(appDataDir, 'orca-sessions', `${id}.json`),
+          join(appDataDir, 'loft-sessions', `${id}.json`),
           JSON.stringify({
             AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN: `tok-${id}`,
-            AGENT_LOFT_USER_DATA_PATH: '/orca-win',
+            AGENT_LOFT_USER_DATA_PATH: '/loft-win',
             AGENT_LOFT_CLI_COMMAND: publishedCommand
           })
         )
@@ -261,7 +261,7 @@ describe('adoptSessionToolCaller', () => {
           env: { AGENT_LOFT_AGENT_SESSION_ID: id }
         }))
         expect(env.AGENT_LOFT_CLI_COMMAND).toBe('orca')
-        expect(env.AGENT_LOFT_USER_DATA_PATH).toBe('/orca-win')
+        expect(env.AGENT_LOFT_USER_DATA_PATH).toBe('/loft-win')
       }
     } finally {
       await rm(appDataDir, { recursive: true, force: true })

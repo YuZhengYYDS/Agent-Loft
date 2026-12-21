@@ -102,7 +102,7 @@ console.log(
 )
 
 if (shouldSmoke) {
-  const isolatedCwd = mkdtempSync(join(tmpdir(), 'orca-desktop-bun-aot-smoke-'))
+  const isolatedCwd = mkdtempSync(join(tmpdir(), 'loft-desktop-bun-aot-smoke-'))
   try {
     const runProbe = (label, args, extraEnv = {}) => {
       const start = performance.now()

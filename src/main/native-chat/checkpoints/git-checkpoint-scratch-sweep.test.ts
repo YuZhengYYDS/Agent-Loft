@@ -16,7 +16,7 @@ afterEach(async () => {
 })
 
 async function createGitCommonDir(): Promise<string> {
-  const gitCommonDir = await mkdtemp(path.join(tmpdir(), 'orca-ckpt-sweep-'))
+  const gitCommonDir = await mkdtemp(path.join(tmpdir(), 'loft-ckpt-sweep-'))
   tempDirs.push(gitCommonDir)
   return gitCommonDir
 }

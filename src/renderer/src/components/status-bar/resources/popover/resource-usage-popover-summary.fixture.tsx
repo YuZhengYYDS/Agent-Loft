@@ -30,7 +30,7 @@ const overRamOwnerSplit = {
 
 const longLabelOverrides: Record<string, string> = {
   'resourceManager.memory': 'Speicherauslastung',
-  'resourceManager.owner.orca': 'Orca-App',
+  'resourceManager.owner.orca': 'Loft-App',
   'resourceManager.owner.browser': 'Browser-Tabs',
   'resourceManager.owner.agents': 'KI-Agenten',
   'resourceManager.owner.otherTerminals': 'Weitere Terminalprozesse'
@@ -145,7 +145,7 @@ const typicalPopoverSnapshot: MemorySnapshot = {
   },
   worktrees: [
     {
-      worktreeId: 'ws-orca',
+      worktreeId: 'ws-loft',
       worktreeName: 'orca',
       repoId: 'repo-orca',
       repoName: 'orca',

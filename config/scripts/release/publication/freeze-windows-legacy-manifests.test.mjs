@@ -133,7 +133,7 @@ describe('freeze-windows-legacy-manifests', () => {
   })
 
   it('freezes both latest.yml and latest-arm64.yml from a local dir and from GitHub', async () => {
-    rootDir = mkdtempSync(join(tmpdir(), 'orca-freeze-legacy-'))
+    rootDir = mkdtempSync(join(tmpdir(), 'loft-freeze-legacy-'))
     const fromDir = join(rootDir, 'in')
     const outLocalDir = join(rootDir, 'out-local')
     const outGhDir = join(rootDir, 'out-gh')
@@ -238,7 +238,7 @@ describe('freeze-windows-legacy-manifests', () => {
     expect(CANONICAL_RELEASE_REPO).toBe('stablyai/orca')
     expect(() =>
       buildFrozenWindowsInstallerUrl({
-        repo: 'stablyai/orca-private',
+        repo: 'stablyai/loft-private',
         bridgeTag: 'v1.4.310',
         installerName: 'orca-windows-setup.exe'
       })
@@ -246,7 +246,7 @@ describe('freeze-windows-legacy-manifests', () => {
 
     expect(() => assertBridgeClientRef(process.cwd())).not.toThrow()
 
-    rootDir = mkdtempSync(join(tmpdir(), 'orca-old-ref-'))
+    rootDir = mkdtempSync(join(tmpdir(), 'loft-old-ref-'))
     mkdirSync(join(rootDir, 'config'), { recursive: true })
     mkdirSync(join(rootDir, 'src', 'shared', 'updater'), { recursive: true })
     writeFileSync(

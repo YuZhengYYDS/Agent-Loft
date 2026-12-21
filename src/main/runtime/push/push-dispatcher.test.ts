@@ -121,7 +121,7 @@ describe('PushDispatcher', () => {
     expect(sent).toHaveLength(1)
     expect(sent[0]).toMatchObject({
       title: 'Orca',
-      body: 'An agent finished. Open Orca to view.'
+      body: 'An agent finished. Open Agent Loft to view.'
     })
     expect(sent[0]).not.toHaveProperty('worktreeId')
     expect(sent[0]).not.toHaveProperty('paneKey')
@@ -205,17 +205,17 @@ describe('PushDispatcher', () => {
       {
         source: 'agent-task-complete',
         agentState: 'needs-input',
-        body: 'An agent needs your attention. Open Orca to view.'
+        body: 'An agent needs your attention. Open Agent Loft to view.'
       },
       {
         source: 'terminal-bell',
         agentState: null,
-        body: 'New notification. Open Orca to view.'
+        body: 'New notification. Open Agent Loft to view.'
       },
       {
         source: 'plugin',
         agentState: null,
-        body: 'New notification. Open Orca to view.'
+        body: 'New notification. Open Agent Loft to view.'
       }
     ])
   })

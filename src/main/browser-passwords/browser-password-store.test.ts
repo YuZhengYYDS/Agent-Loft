@@ -33,7 +33,7 @@ describe('BrowserPasswordStore', () => {
     new BrowserPasswordStore(filePath, { now: () => clock })
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'orca-browser-passwords-test-'))
+    dir = mkdtempSync(join(tmpdir(), 'loft-browser-passwords-test-'))
     filePath = join(dir, 'vault.json')
     clock = 1000
     installFakeSecretStore()

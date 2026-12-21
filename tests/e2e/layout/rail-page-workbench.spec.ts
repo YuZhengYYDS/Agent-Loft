@@ -469,7 +469,7 @@ test('Artifacts keeps the sign-in and Retry states reachable', async ({ loftPage
     theme: 'light'
   })
   await expect(root.getByRole('heading', { name: 'Sign in to share artifacts' })).toBeVisible()
-  await expect(root.getByRole('button', { name: 'Sign in to Orca' })).toBeVisible()
+  await expect(root.getByRole('button', { name: 'Sign in to Agent Loft' })).toBeVisible()
   await expect(toolbar).toBeHidden()
 
   inventory.artifactsUnavailable = true
@@ -755,7 +755,7 @@ test('The floating terminal and editor keep Find when Tasks is open', async ({ l
     state.openSettingsTarget({ pane: 'shortcuts', repoId: null })
     state.openSettingsPage()
   })
-  await loftPage.getByRole('button', { name: 'Edit file in Orca', exact: true }).click()
+  await loftPage.getByRole('button', { name: 'Edit file in Agent Loft', exact: true }).click()
   const editor = panel.locator('.monaco-editor').first()
   await expect(editor).toBeVisible()
   await rail(loftPage, 'tasks').click()

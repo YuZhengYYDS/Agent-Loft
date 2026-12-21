@@ -50,7 +50,7 @@ it('refuses retired in-chat answer parameters instead of converting them into it
 })
 
 it('claims an item answer for the chat it actually mails and replays the same answer after restart', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'orca-item-answer-'))
+  const dir = await mkdtemp(join(tmpdir(), 'loft-item-answer-'))
   const itemDb = join(dir, 'items.sqlite')
   let items = BotItemsStore.open(itemDb)
   const journal = openTestJournalHostDatabase(dir)
@@ -348,7 +348,7 @@ it('claims an item answer for the chat it actually mails and replays the same an
     const delivered = mail.getMessageById(botItemMailId(legacy!.id))!
     expect(JSON.parse(delivered.payload!)).toMatchObject({ images: [surviving] })
     expect(delivered.body).toContain(
-      'Use [Orca: image expired]. [Image #1] is the rejected design.'
+      'Use [Agent Loft: image expired]. [Image #1] is the rejected design.'
     )
     expect(delivered.body).toContain('attachments expired before delivery')
     expect(
@@ -367,7 +367,7 @@ it('claims an item answer for the chat it actually mails and replays the same an
 })
 
 it('admits bot --file attachments to Home Chat when the item chat is closed or deleted', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'orca-item-bot-files-'))
+  const dir = await mkdtemp(join(tmpdir(), 'loft-item-bot-files-'))
   const itemDb = join(dir, 'items.sqlite')
   const items = BotItemsStore.open(itemDb)
   const journal = openTestJournalHostDatabase(dir)

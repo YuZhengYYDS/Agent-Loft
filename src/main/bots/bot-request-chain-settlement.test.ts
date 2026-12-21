@@ -71,7 +71,7 @@ let now = 1_800_000_000_000
 let ordinal = 0
 
 beforeEach(() => {
-  directory = mkdtempSync(join(tmpdir(), 'orca-bot-chain-settlement-'))
+  directory = mkdtempSync(join(tmpdir(), 'loft-bot-chain-settlement-'))
   journalDb = new Database(join(directory, 'journal.sqlite'))
   migrateJournalDomainSchema(journalDb)
   ensureAgentSessionAttachmentClaimTables(journalDb)

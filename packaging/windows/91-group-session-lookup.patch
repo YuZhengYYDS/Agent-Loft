@@ -1,3 +1,6 @@
+diff --git a/src/main/bots/bot-group-session-lookup.test.ts b/src/main/bots/bot-group-session-lookup.test.ts
+new file mode 100644
+index 0000000..27b4efe
 --- /dev/null
 +++ b/src/main/bots/bot-group-session-lookup.test.ts
 @@ -0,0 +1,54 @@
@@ -55,19 +58,18 @@
 +    db.close()
 +  }
 +})
+diff --git a/src/main/bots/bot-group-store.ts b/src/main/bots/bot-group-store.ts
+index 00741cc..e55ccb4 100644
 --- a/src/main/bots/bot-group-store.ts
 +++ b/src/main/bots/bot-group-store.ts
-@@ -101,7 +101,7 @@
-   return {
+@@ -102,5 +102,5 @@ function createRawDatabaseBackend(db: Database): BotGroupStoreBackend {
      ...conn,
      ensureBotGroupTables: () => ensureBotGroupTables.call(conn),
 -    listBotGroups: () => listBotGroups.call(conn),
 +    listBotGroups: (session) => listBotGroups.call(conn, session),
      listBotGroupListing: () => listBotGroupListing.call(conn),
      setBotGroupSidebarOrder: (groupId, sidebarOrder) =>
-       setBotGroupSidebarOrder.call(conn, groupId, sidebarOrder),
-@@ -214,7 +214,8 @@
-   memberOf(
+@@ -215,5 +215,6 @@ export class BotGroupStore {
      sessionId: string
    ): { group: BotGroup; member: BotGroupMember; threadId: string | undefined } | null {
 -    for (const group of this.list()) {
@@ -75,11 +77,11 @@
 +    for (const group of this.backend.listBotGroups(sessionId)) {
        for (const threadId of [undefined, ...(group.threads ?? []).map((thread) => thread.id)]) {
          const room = botGroupRoom(group, threadId)
-         const member = room.members.find((member) => member.sessionId === sessionId)
+diff --git a/src/main/runtime/orchestration/db/bot-groups/bot-group-store-db.ts b/src/main/runtime/orchestration/db/bot-groups/bot-group-store-db.ts
+index 3578214..35c65c4 100644
 --- a/src/main/runtime/orchestration/db/bot-groups/bot-group-store-db.ts
 +++ b/src/main/runtime/orchestration/db/bot-groups/bot-group-store-db.ts
-@@ -124,11 +124,18 @@
-   return indexRemoteAsks(this)
+@@ -125,9 +125,16 @@ export function ensureBotGroupTables(this: OrchestrationDbConnection): boolean {
  }
  
 -function readRecords(conn: OrchestrationDbConnection): unknown[] {
@@ -101,9 +103,7 @@
 +  return rows.map((row) => JSON.parse(String(row.record)))
  }
  
- function isBotGroupSidebarRow(
-@@ -143,8 +150,8 @@
-   )
+@@ -144,6 +151,6 @@ function isBotGroupSidebarRow(
  }
  
 -export function listBotGroups(this: OrchestrationDbConnection): BotGroup[] {
@@ -112,4 +112,3 @@
 +  return readRecords(this, candidateSession).flatMap((record) => {
      const group = BotGroupSchema.safeParse(record).data
      return group ? [withoutClearedRoster(group)] : []
-   })

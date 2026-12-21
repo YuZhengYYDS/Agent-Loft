@@ -23,7 +23,7 @@ it.skipIf(process.env.AGENT_LOFT_JOURNAL_NATIVE_LOCK_TEST !== '1')(
   'excludes a real SQLite process without altering source bytes, then releases on EOF',
   async () => {
     expect(existsSync(await journalLegacyFileLockPath())).toBe(true)
-    const root = mkdtempSync(join(tmpdir(), 'orca-journal-file-lock-'))
+    const root = mkdtempSync(join(tmpdir(), 'loft-journal-file-lock-'))
     cleanups.push(() => rmSync(root, { recursive: true, force: true }))
     const filename = join(root, 'source.db')
     const { db } = openJournalDatabase(filename)
@@ -106,7 +106,7 @@ it.skipIf(process.env.AGENT_LOFT_JOURNAL_NATIVE_LOCK_TEST !== '1')(
 it.skipIf(process.env.AGENT_LOFT_JOURNAL_NATIVE_LOCK_TEST !== '1')(
   'reports the native open error when the original disappears before lock acquisition',
   async () => {
-    const root = mkdtempSync(join(tmpdir(), 'orca-journal-file-lock-missing-'))
+    const root = mkdtempSync(join(tmpdir(), 'loft-journal-file-lock-missing-'))
     cleanups.push(() => rmSync(root, { recursive: true, force: true }))
     const failed = await acquireJournalLegacyFileLock(
       join(root, 'missing.db'),

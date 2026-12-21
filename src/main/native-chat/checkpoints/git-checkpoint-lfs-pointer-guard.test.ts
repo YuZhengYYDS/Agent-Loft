@@ -79,7 +79,7 @@ async function createTempDir(prefix: string): Promise<string> {
 }
 
 async function createTempRepo(): Promise<string> {
-  const dir = await createTempDir('orca-ckpt-lfs-ptr-')
+  const dir = await createTempDir('loft-ckpt-lfs-ptr-')
   await git(dir, ['init', '-b', 'main'])
   return dir
 }
@@ -144,7 +144,7 @@ describe('git-checkpoint LFS pointer blob restore guard (STA-23516)', () => {
     async () => {
       // Variant 1: off-tree symlink core.attributesFile retargeted away from worktree/LFS rules after capture
       const v1Repo = await createTempRepo()
-      const extDir = await createTempDir('orca-ckpt-lfs-ext-')
+      const extDir = await createTempDir('loft-ckpt-lfs-ext-')
       const v1Filter = await installMockLfsFilter(v1Repo)
       const extLink = path.join(extDir, 'ext-link')
       const extEmpty = path.join(extDir, 'empty.attrs')
@@ -257,7 +257,7 @@ describe('git-checkpoint LFS pointer blob restore guard (STA-23516)', () => {
 
   it('guards CRLF and space-padded LFS pointers across unset core.attributesFile and edited .git/info/attributes while restoring non-pointer files', async () => {
     const repo = await createTempRepo()
-    const extDir = await createTempDir('orca-ckpt-lfs-crlf-')
+    const extDir = await createTempDir('loft-ckpt-lfs-crlf-')
     const { filterLogPath } = await installMockLfsFilter(repo, {
       crlf: true,
       trailingPadSpaces: 1000
@@ -340,7 +340,7 @@ describe('git-checkpoint LFS pointer blob restore guard (STA-23516)', () => {
 
   it('guards sparse skip-worktree manual entries, legacy modes, and fails closed on unknown modes', async () => {
     const repo = await createTempRepo()
-    const extDir = await createTempDir('orca-ckpt-lfs-sparse-')
+    const extDir = await createTempDir('loft-ckpt-lfs-sparse-')
     const { filterLogPath } = await installMockLfsFilter(repo)
     const extAttrs = path.join(extDir, 'sparse.attrs')
     await writeFile(extAttrs, '*.bin filter=lfs\n', 'utf8')
@@ -512,7 +512,7 @@ describe('git-checkpoint uninstalled LFS filter guard (STA-23544)', () => {
       let targetDir = repo
       if (mode === 'git-lfs-dir-linked-worktree') {
         await mkdir(path.join(repo, '.git', 'lfs'), { recursive: true })
-        const wtParent = await createTempDir('orca-ckpt-lfs-wt-')
+        const wtParent = await createTempDir('loft-ckpt-lfs-wt-')
         targetDir = path.join(wtParent, 'linked')
         await git(repo, ['worktree', 'add', '-b', 'wt-branch', targetDir, 'HEAD'])
       }

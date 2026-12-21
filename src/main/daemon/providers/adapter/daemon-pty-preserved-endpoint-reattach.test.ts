@@ -54,7 +54,7 @@ describe('daemon endpoint loss', () => {
   })
 
   it('reports host loss only for panes absent from the replacement daemon', async () => {
-    dir = mkdtempSync(join(tmpdir(), 'orca-respawn-'))
+    dir = mkdtempSync(join(tmpdir(), 'loft-respawn-'))
     const endpoint = { socketPath: getDaemonSocketPath(dir), tokenPath: join(dir, 'daemon.token') }
     const options = {
       ...endpoint,

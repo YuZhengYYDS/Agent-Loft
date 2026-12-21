@@ -21,7 +21,7 @@ let dir: string
 let manifest: Record<string, unknown>
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), 'orca-panel-icon-check-'))
+  root = await mkdtemp(join(tmpdir(), 'loft-panel-icon-check-'))
   dir = join(root, 'plugin')
   await createPluginFromTemplate({ dir, template: 'panel', publisher: 'acme' })
   manifest = JSON.parse(await readFile(join(dir, 'agent-loft-plugin.json'), 'utf8'))
@@ -77,7 +77,7 @@ it(
 )
 
 it(
-  'falls back to puzzle with a warning for icons Orca cannot draw',
+  'falls back to puzzle with a warning for icons Agent Loft cannot draw',
   async () => {
     for (const [icon, reason] of [
       [{ path: 'M0 0<script>' }, 'icon.path must be SVG path data'],

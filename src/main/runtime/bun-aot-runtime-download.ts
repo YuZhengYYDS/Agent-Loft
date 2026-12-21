@@ -179,7 +179,7 @@ export async function downloadAndVerifyBunAotBinary(options: {
       throw new BunAotDownloadError(
         'http_error',
         response.status === 404
-          ? 'Bun AOT runtime binary is not available for this Orca release and platform (HTTP 404). Update to the latest release or continue using the standard runtime.'
+          ? 'Bun AOT runtime binary is not available for this Agent Loft release and platform (HTTP 404). Update to the latest release or continue using the standard runtime.'
           : `HTTP ${String(response.status)} downloading Bun AOT runtime.`,
         response.status
       )

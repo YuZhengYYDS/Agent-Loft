@@ -17,7 +17,7 @@ afterEach(() => {
 })
 
 function fixture() {
-  const root = mkdtempSync(join(tmpdir(), 'orca-git-baseline-sources-'))
+  const root = mkdtempSync(join(tmpdir(), 'loft-git-baseline-sources-'))
   roots.push(root)
   vi.stubEnv('GIT_CONFIG_GLOBAL', join(root, 'no-global-config'))
   vi.stubEnv('GIT_CONFIG_NOSYSTEM', '1')

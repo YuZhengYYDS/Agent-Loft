@@ -21,7 +21,7 @@ vi.mock('../../provider-relay/app-provider-relays', () => ({
 
 import { stopLoftdStructuredAgentSessions } from './loftd-lifecycle'
 
-describe('stopOrcadStructuredAgentSessions', () => {
+describe('stopLoftdStructuredAgentSessions', () => {
   it('begins relay quit before stopping the runtime and drains detaches even if runtime shutdown throws', async () => {
     const order: string[] = []
     setTrigger.mockImplementation((trigger: string) => order.push(`trigger:${trigger}`))

@@ -57,7 +57,7 @@ export function scheduleTeamPolicyRefresh(
       schedule()
       return
     }
-    void refresh().catch((error) => console.warn('[orca-account] Team refresh failed:', error))
+    void refresh().catch((error) => console.warn('[loft-account] Team refresh failed:', error))
   }
   const unsubscribe = onTeamCapabilitiesInvalidated(schedule)
   schedule()

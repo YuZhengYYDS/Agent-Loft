@@ -53,7 +53,7 @@ async function setupFixture() {
   vi.stubEnv('AGENT_LOFT_PANE_KEY', '')
   vi.stubEnv('AGENT_LOFT_SESSION_ID', '')
 
-  testState.dir = await realpath(await mkdtemp(join(tmpdir(), 'orca-stale-dispatch-rm-')))
+  testState.dir = await realpath(await mkdtemp(join(tmpdir(), 'loft-stale-dispatch-rm-')))
   const repoPath = join(testState.dir, 'repo')
   await mkdir(repoPath)
   const git = (...args: string[]): string =>

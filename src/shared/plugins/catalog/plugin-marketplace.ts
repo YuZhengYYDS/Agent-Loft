@@ -54,7 +54,7 @@ const gitSourceFields = {
     .refine(isAllowedPluginGitUrl, 'git URL must use HTTPS or SSH')
     .meta(
       pluginFieldDoc('HTTPS or SSH URL of the plugin repository.', NEXT, [
-        'https://github.com/acme/orca-gleam-syntax.git'
+        'https://github.com/acme/loft-gleam-syntax.git'
       ])
     ),
   // Why: marketplace installs must first resolve a named ref to an exact

@@ -14,7 +14,7 @@ import {
   botsBlockedByTeam
 } from './bot-team-policy'
 
-const ROOT = '/orca-bots-policy-test'
+const ROOT = '/loft-bots-policy-test'
 
 function setTeamBotsFlag(allowed: boolean | undefined): void {
   const cloud = {

@@ -39,7 +39,7 @@ export type BotConnectors = Pick<Bot, 'name'> &
 
 type EventRule = Pick<AutomationEventTrigger, 'source' | 'event'>
 
-const WEBHOOKS_OFF = "Orca Cloud doesn't support webhooks yet"
+const WEBHOOKS_OFF = "Agent Loft Cloud doesn't support webhooks yet"
 
 /** The sources whose events can start this bot's automations. */
 export function botEventSources(bot: BotConnectors): AutomationEventSource[] {
@@ -102,7 +102,7 @@ function cloudEventNames(rules: readonly EventRule[]): string {
 function signedOutRefusal(bot: BotConnectors, rules: readonly EventRule[]): string {
   return withServerSignInSteps(
     [
-      `${hostNotSignedIn(bot.signInServer)}, and ${cloudEventNames(rules)} reach ${bot.name} through Orca Cloud, so nothing was saved.`,
+      `${hostNotSignedIn(bot.signInServer)}, and ${cloudEventNames(rules)} reach ${bot.name} through Agent Loft Cloud, so nothing was saved.`,
       'Cloud event connectors are unavailable in local Agent Loft; offer a schedule or one-shot `--once --by` reminder instead, or check local connectors in Settings › Bots.',
       unknownHostSignInHint(bot.signInServer)
     ]
@@ -176,7 +176,7 @@ export function botEventTriggerRefusal(
 export function wontFireNote(bot: BotConnectors, triggers: readonly EventRule[]): string | null {
   const cloud = bot.cloudSignedOut ? cloudEventRules(triggers) : []
   if (cloud.length > 0) {
-    return `won't fire until ${bot.signInServer ?? 'this computer'} signs in to Orca Cloud (${cloud.map(({ source, event }) => `${source}.${event}`).join(', ')})`
+    return `won't fire until ${bot.signInServer ?? 'this computer'} signs in to Agent Loft Cloud (${cloud.map(({ source, event }) => `${source}.${event}`).join(', ')})`
   }
   // Only a host that says its cloud stopped taking webhooks; an older one doesn't say.
   const unheard = unheardEventTriggers({ ...bot, webhooks: bot.webhooks ?? true }, triggers)

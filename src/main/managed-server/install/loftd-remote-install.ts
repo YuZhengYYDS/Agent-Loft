@@ -293,10 +293,10 @@ export async function installLoftdBundle(
 export class LoftdInstallTakenOverError extends Error {
   constructor(cause: unknown) {
     super(
-      'Another Orca window took over installing the Orca server in this distro, so this window stopped its own install. Try connecting again.',
+      'Another Agent Loft window took over installing the Agent Loft server in this distro, so this window stopped its own install. Try connecting again.',
       { cause }
     )
-    this.name = 'OrcadInstallTakenOverError'
+    this.name = 'LoftdInstallTakenOverError'
   }
 }
 
@@ -304,9 +304,9 @@ export class LoftdInstallTakenOverError extends Error {
 export class LoftdInstallHolderLostError extends Error {
   constructor(cause: unknown) {
     super(
-      'Orca lost track of its own install in this distro, so it stopped. Try connecting again.',
+      'Agent Loft lost track of its own install in this distro, so it stopped. Try connecting again.',
       { cause }
     )
-    this.name = 'OrcadInstallHolderLostError'
+    this.name = 'LoftdInstallHolderLostError'
   }
 }

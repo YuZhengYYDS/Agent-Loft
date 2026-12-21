@@ -31,7 +31,7 @@ import {
 
 const tempDirs: string[] = []
 async function makeTempDir(): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), 'orca-onehop-test-'))
+  const dir = await mkdtemp(join(tmpdir(), 'loft-onehop-test-'))
   tempDirs.push(dir)
   return dir
 }
@@ -341,7 +341,7 @@ describe('runWindowsBridgeOneHop', () => {
         { detail: 'Downloading update, please wait...', percent: null },
         { detail: 'Downloading update, please wait...', percent: null },
         { detail: 'Downloading update, please wait...', percent: 42 },
-        { detail: 'Installing… Orca will reopen in a moment', percent: null }
+        { detail: 'Installing… Agent Loft will reopen in a moment', percent: null }
       ])
       expect(h.setStartupUpdateInstallInProgress).toHaveBeenCalledWith(true)
       expect(h.armExitWatchdog).toHaveBeenCalledTimes(1)

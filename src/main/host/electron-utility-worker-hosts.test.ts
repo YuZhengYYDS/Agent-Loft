@@ -216,7 +216,7 @@ describe('installElectronHeavyWorkerHost worktree catalog folding', () => {
 
     // Start a heavy worker and a catalog listing; both share the single heavy utility process.
     const scanWorker = spawnHeavyWorker('/tmp/workspace-space-scan-worker-entry.js', {
-      name: 'orca-workspace-space-scan'
+      name: 'loft-workspace-space-scan'
     })
     const firstRows = makeWorktrees(750)
     const firstListing = buildDetectedGitWorktreesAsync(store, sampleRepo, firstRows, {
@@ -233,7 +233,7 @@ describe('installElectronHeavyWorkerHost worktree catalog folding', () => {
 
     const spawns = child0.posted.filter((msg) => msg.type === 'spawn')
     expect(spawns).toHaveLength(2)
-    expect(spawns[0]).toMatchObject({ name: 'orca-workspace-space-scan' })
+    expect(spawns[0]).toMatchObject({ name: 'loft-workspace-space-scan' })
     expect(spawns[0]?.relayBudgetBytes).toBeUndefined()
     expect(spawns[1]).toMatchObject({
       name: 'orca-worktree-catalog',
@@ -299,7 +299,7 @@ describe('installElectronHeavyWorkerHost worktree catalog folding', () => {
     } satisfies UtilityWorkerPortEvent)
     for (let i = 0; i < 2; i += 1) {
       const heavy = spawnHeavyWorker('/tmp/claude-conversation-fork-worker-entry.js', {
-        name: 'orca-claude-rewind-transcript'
+        name: 'loft-claude-rewind-transcript'
       })
       heavy.on('error', () => {})
       const pair = mocks.portPairs.at(-1)!
@@ -385,7 +385,7 @@ describe('installElectronHeavyWorkerHost worktree catalog folding', () => {
     installElectronHeavyWorkerHost()
     const result = await readWorktreeStats({
       type: 'directory',
-      path: '/nonexistent-orca-item-702-stat-path'
+      path: '/nonexistent-loft-item-702-stat-path'
     })
     expect(result).toEqual({ type: 'directory', exists: false })
     expect(mocks.children).toHaveLength(0)

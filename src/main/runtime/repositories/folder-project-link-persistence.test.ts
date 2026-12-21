@@ -12,7 +12,7 @@ import { addLocalRepoFromPath } from '../../ipc/repos/local-repo-registration'
 import { isFolderRepoGitUpgradeCandidate } from '../../ipc/worktrees/listing/lazy-folder-repo-git-upgrade'
 
 it('retains folder ownership through linking and reload', async () => {
-  const path = await mkdtemp(join(tmpdir(), 'orca-folder-link-'))
+  const path = await mkdtemp(join(tmpdir(), 'loft-folder-link-'))
   try {
     const dataFile = join(path, 'profile', 'data.json')
     const store = createSqliteTestStore(Store, { dataFile })
@@ -53,7 +53,7 @@ it('retains folder ownership through linking and reload', async () => {
 })
 
 it('keeps a source folder bound after a Git conversion and refuses to reassign it', async () => {
-  const path = await mkdtemp(join(tmpdir(), 'orca-folder-source-'))
+  const path = await mkdtemp(join(tmpdir(), 'loft-folder-source-'))
   try {
     const dataFile = join(path, 'profile', 'data.json')
     const store = createSqliteTestStore(Store, { dataFile })

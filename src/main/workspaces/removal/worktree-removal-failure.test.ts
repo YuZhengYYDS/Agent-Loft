@@ -13,11 +13,11 @@ const execFileAsync = promisify(execFile)
 installRealWorkerThreadChildProcesses()
 
 const hostPlatform = Object.getOwnPropertyDescriptor(process, 'platform')
-const worktreePath = join(tmpdir(), 'orca-missing-worktree-removal-failure')
+const worktreePath = join(tmpdir(), 'loft-missing-worktree-removal-failure')
 const record = {
   worktreeId: 'repo::wt',
   repoId: 'repo',
-  repoPath: join(tmpdir(), 'orca-missing-repo'),
+  repoPath: join(tmpdir(), 'loft-missing-repo'),
   worktreePath,
   branch: 'feature',
   head: '',
@@ -63,7 +63,7 @@ describe('failureLeftByGit', () => {
   })
 
   it('keeps unregistered markerless leftovers tracked while dropping replacement checkouts', async () => {
-    const scratch = await realpath(await mkdtemp(join(tmpdir(), 'orca-failure-leftover-')))
+    const scratch = await realpath(await mkdtemp(join(tmpdir(), 'loft-failure-leftover-')))
     try {
       const [repoPath, otherRepoPath, wtPath] = ['repo', 'other', 'wt'].map((n) => join(scratch, n))
       for (const dir of [repoPath, otherRepoPath]) {

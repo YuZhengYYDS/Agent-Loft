@@ -164,10 +164,10 @@ describe('redactor — server-mode path redaction', () => {
         cwd: '/Users/alice/work/secret-repo',
         'worktree.path': 'C:\\Users\\alice\\orca\\private-app',
         targetPath: '\\\\wsl$\\Ubuntu\\home\\alice\\repo',
-        socketPath: '/tmp/orca-alice/daemon.sock',
+        socketPath: '/tmp/loft-alice/daemon.sock',
         'git.common_dir_hash': 'a1b2c3d4e5f67890',
-        endpoint: 'https://orca.dev/v1/feedback',
-        note: "ENOENT '/Users/alice/My Projects/secret-repo/file.ts' via file:///Users/alice/repo and ~/secrets/key and C:/Users/alice/repo and %USERPROFILE%\\orca"
+        endpoint: 'https://loft.dev/v1/feedback',
+        note: "ENOENT '/Users/alice/My Projects/secret-repo/file.ts' via file:///Users/alice/repo and ~/secrets/key and C:/Users/alice/repo and %USERPROFILE%\\loft"
       }
     }
 
@@ -188,7 +188,7 @@ describe('redactor — server-mode path redaction', () => {
         targetPath: '[redacted:path]',
         socketPath: '[redacted:path]',
         'git.common_dir_hash': 'a1b2c3d4e5f67890',
-        endpoint: 'https://orca.dev/v1/feedback'
+        endpoint: 'https://loft.dev/v1/feedback'
       }
     })
     const serializedServer = JSON.stringify(serverOut)
@@ -227,7 +227,7 @@ describe('redactor — server-mode path redaction', () => {
       expected: 'open [redacted:path] and [redacted:path] now'
     },
     {
-      name: "Orca's own //wsl/<distro> alias",
+      name: "Agent Loft's own //wsl/<distro> alias",
       input: 'remap //wsl/ubuntu/home/alice/repo done',
       expected: 'remap [redacted:path] done'
     },

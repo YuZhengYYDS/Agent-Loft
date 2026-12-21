@@ -33,7 +33,7 @@ afterEach(async () => {
 })
 
 async function setupSeededHomes(overrides: Partial<GlobalSettings> = {}) {
-  const root = await mkdtemp(join(tmpdir(), 'orca-r1490-'))
+  const root = await mkdtemp(join(tmpdir(), 'loft-r1490-'))
   dirsToClean.push(root)
   vi.stubEnv('AGENT_LOFT_USER_DATA_PATH', root)
   const systemHome = join(root, 'system-codex')

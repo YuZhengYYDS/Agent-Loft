@@ -66,7 +66,7 @@ const discovered = (census, listed = [10, 11]) =>
     .map(({ pid }) => pid)
     .sort()
 
-describe('LinuxOrcaCensus', () => {
+describe('LinuxLoftCensus', () => {
   it("counts this copy's daemon, provider supervisor and watcher, and no other copy or program", () => {
     expect(discovered(new LinuxLoftCensus(fakeProc()))).toEqual([20, 30, 50])
   })
@@ -170,7 +170,7 @@ describe('measureSample', () => {
 
   it('counts provider processes when a directory on the launch path is a symlink', () => {
     const proc = fakeProc()
-    const linked = '/home/me/orca-link/native/provider-exec/.build/orca-provider-exec'
+    const linked = '/home/me/loft-link/native/provider-exec/.build/orca-provider-exec'
     proc.links.set(linked, PROVIDER_EXEC)
     const result = measureSample({
       proc,

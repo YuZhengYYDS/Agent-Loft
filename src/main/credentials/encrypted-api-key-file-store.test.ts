@@ -35,7 +35,7 @@ describe('createEncryptedApiKeyFileStore cross-process invalidation', () => {
   let decryptCalls = 0
 
   beforeEach(() => {
-    homeState.dir = mkdtempSync(join(tmpdir(), 'orca-key-store-'))
+    homeState.dir = mkdtempSync(join(tmpdir(), 'loft-key-store-'))
     decryptCalls = 0
     setSecretStore({
       isEncryptionAvailable: () => true,

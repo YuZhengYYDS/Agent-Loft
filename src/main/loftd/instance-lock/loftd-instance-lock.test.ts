@@ -64,7 +64,7 @@ vi.mock('node:fs/promises', async (importOriginal) => {
 const roots: string[] = []
 
 function makeRoot(): string {
-  const root = mkdtempSync(join(tmpdir(), 'orcad-lock-'))
+  const root = mkdtempSync(join(tmpdir(), 'loftd-lock-'))
   roots.push(root)
   return root
 }
@@ -103,7 +103,7 @@ afterEach(() => {
   }
 })
 
-describe('acquireOrcadInstanceLock', () => {
+describe('acquireLoftdInstanceLock', () => {
   it('refuses while a live 1.7.0 host holds orcad.lock, and takes neither lock', () => {
     const root = makeRoot()
     const legacy = JSON.stringify(persistedRecord())

@@ -1,7 +1,7 @@
 import { jsEnvRead } from '../../../../shared/loft-env'
 export function getStatusPluginEndpointSource(): string[] {
   return [
-    "// Warn once per plugin process; Orca's own warning guards live in a different process.",
+    "// Warn once per plugin process; Agent Loft's own warning guards live in a different process.",
     'let warnedBadEndpoint = false;',
     '',
     '// Stat before parsing each post: streaming parts are frequent, endpoint rewrites are rare.',
@@ -40,14 +40,14 @@ export function getStatusPluginEndpointSource(): string[] {
     '    // Warn on malformed/unreadable files; absence is normal before installation.',
     '    if (err && err.code !== "ENOENT" && !warnedBadEndpoint) {',
     '      warnedBadEndpoint = true;',
-    '      console.warn("[orca-hook] failed to parse endpoint file:", err.message);',
+    '      console.warn("[loft-hook] failed to parse endpoint file:", err.message);',
     '    }',
     '    return null;',
     '  }',
     '}',
     '',
     'function resolveHookCoords() {',
-    '  // Prefer endpoint files: inherited environment coordinates become stale after Orca restarts.',
+    '  // Prefer endpoint files: inherited environment coordinates become stale after Agent Loft restarts.',
     '  const fileEnv = readEndpointFile() || {};',
     '  return {',
     `    port: fileEnv.AGENT_LOFT_AGENT_HOOK_PORT || ${jsEnvRead('AGENT_LOFT_AGENT_HOOK_PORT')},`,

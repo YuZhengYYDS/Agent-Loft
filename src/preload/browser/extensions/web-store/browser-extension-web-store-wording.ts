@@ -11,7 +11,7 @@ export function adaptChromeWebStoreWordingForLoft(): void {
     [/ has been removed from Chrome\./g, ' has been removed from Agent Loft.']
   ]
   const SWITCH_BANNER_TEXT = 'Switch to Chrome to install extensions and themes'
-  const HIDDEN_BANNER_ATTRIBUTE = 'data-orca-hidden-switch-banner'
+  const HIDDEN_BANNER_ATTRIBUTE = 'data-loft-hidden-switch-banner'
   const rewrite = (value: string): string =>
     replacements.reduce((text, [pattern, next]) => text.replace(pattern, next), value)
   // Why the climb: the banner's box also holds its "Install Chrome" button, and the store reuses

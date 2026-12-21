@@ -12,7 +12,7 @@ import type {
 } from '../../../../../shared/loft-profiles/loft-profiles'
 import type { AppState } from '../../types'
 
-export const SIGN_IN_FAILED_TOAST_ID = 'orca-sign-in-failed'
+export const SIGN_IN_FAILED_TOAST_ID = 'loft-sign-in-failed'
 
 function showSignInFailedToast(description: string): void {
   toast.error(
@@ -208,7 +208,10 @@ export const createLoftProfilesAuthActions: StateCreator<
         })
         if (!options?.suppressSuccessToast && result.auth.state !== 'connected') {
           toast.success(
-            translate('auto.store.slices.orca.profiles.a37b5e6d37', 'Cloud account features are disabled in local Agent Loft.')
+            translate(
+              'auto.store.slices.orca.profiles.a37b5e6d37',
+              'Cloud account features are disabled in local Agent Loft.'
+            )
           )
         }
         return result

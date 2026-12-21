@@ -188,7 +188,7 @@ describe('handleBotItemAskPress', () => {
     const { store, uid, ask, acts, deps } = makeFixture()
     const firstAskId = ask('First question?')
     // Answered in Orca before Slack button press arrives.
-    store.ownerComment(uid, 'Merge now', { kind: 'owner' }, [], NOW + 10, 'orca-1', firstAskId)
+    store.ownerComment(uid, 'Merge now', { kind: 'owner' }, [], NOW + 10, 'loft-1', firstAskId)
 
     const result = await handleBotItemAskPress(deps, {
       botId: 'b1',

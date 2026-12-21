@@ -43,7 +43,7 @@ describe('route partition storage retirement ownership', () => {
   let registry: BrowserRouteSessionRegistry
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'orca-route-retirement-'))
+    dir = mkdtempSync(join(tmpdir(), 'loft-route-retirement-'))
     storageData = new Map()
     let retainCheck = (_partition: string) => false
     bindingStore = new BrowserRoutePartitionBindingStore({

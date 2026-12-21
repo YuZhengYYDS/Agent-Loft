@@ -84,7 +84,7 @@ describe('opening a v51-v55 database from main or an earlier sharing build', () 
   /** A live database: a real Run, a Dispatch with every v51+ value set, and two outstanding
    *  deliveries for one mailbox (a read-but-unacked batch beside a new one, allowed since v41). */
   function seed(): { path: string; dispatchId: string; runId: string } {
-    const directory = mkdtempSync(join(tmpdir(), 'orca-v52-fork-'))
+    const directory = mkdtempSync(join(tmpdir(), 'loft-v52-fork-'))
     directories.push(directory)
     const path = join(directory, 'orchestration.db')
     const db = new OrchestrationDb(path)
@@ -136,7 +136,7 @@ describe('opening a v51-v55 database from main or an earlier sharing build', () 
   }
 
   it('initializes a fresh database at v55 with both main brief and sharing columns', () => {
-    const directory = mkdtempSync(join(tmpdir(), 'orca-v55-fresh-'))
+    const directory = mkdtempSync(join(tmpdir(), 'loft-v55-fresh-'))
     directories.push(directory)
     const db = new OrchestrationDb(join(directory, 'orchestration.db'))
     try {

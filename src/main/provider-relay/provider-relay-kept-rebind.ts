@@ -1,17 +1,17 @@
 import { providerDiagnostic } from '../../shared/agent-session/failures/agent-session-failure'
 import type { ProviderRelayPlacementLogFields } from './provider-relay-placed-records'
 const KEPT_UNREACHABLE_START_DETAIL =
-  "Orca can't reach this chat's agent, which may still be running, so it won't start a second one. Send again once Orca reconnects to it."
+  "Agent Loft can't reach this chat's agent, which may still be running, so it won't start a second one. Send again once Agent Loft reconnects to it."
 const KEPT_UNDER_NEWER_LOFT_START_DETAIL =
-  "This chat's agent may still be running under a newer version of Orca, so this version won't start a second one. Update Orca to reconnect to it."
+  "This chat's agent may still be running under a newer version of Agent Loft, so this version won't start a second one. Update Agent Loft to reconnect to it."
 const KEPT_UNROUTED_START_DETAIL =
   "This chat's agent may still be running from an earlier session. Send again once it stops."
 const KEPT_TREE_CLOSE_UNPROVEN_START_DETAIL =
-  "This chat's previous agent exited, but Orca couldn't confirm all of its subprocesses stopped, so it won't start a second one yet. Send again in a moment. If it keeps happening, restart the terminal daemon on the computer running this chat."
+  "This chat's previous agent exited, but Agent Loft couldn't confirm all of its subprocesses stopped, so it won't start a second one yet. Send again in a moment. If it keeps happening, restart the terminal daemon on the computer running this chat."
 
 export type KeptProviderRelayUnreachableReason =
   | 'unreachable'
-  | 'newer-orca'
+  | 'newer-loft'
   | 'unrouted'
   | 'tree-close-unproven'
   | 'held-by-other'
@@ -45,13 +45,13 @@ export class KeptProviderRelayUnreachableError extends Error {
     this.code =
       reason === 'unrouted'
         ? 'unrouted'
-        : reason === 'newer-orca' || underNewerLoft.has(chatKey)
-          ? 'newer-orca'
+        : reason === 'newer-loft' || underNewerLoft.has(chatKey)
+          ? 'newer-loft'
           : reason
     this.providerDiagnostic = providerDiagnostic(
       this.code === 'unrouted'
         ? KEPT_UNROUTED_START_DETAIL
-        : this.code === 'newer-orca'
+        : this.code === 'newer-loft'
           ? KEPT_UNDER_NEWER_LOFT_START_DETAIL
           : this.code === 'tree-close-unproven'
             ? KEPT_TREE_CLOSE_UNPROVEN_START_DETAIL

@@ -15,7 +15,7 @@ export class LoftdRemoteLaunchUnsupportedError extends Error {
       `This orcad command does not run on a ${hostLabel} host. The install transaction is ` +
         'host-agnostic, but this step is a POSIX command with a separate Windows path.'
     )
-    this.name = 'OrcadRemoteLaunchUnsupportedError'
+    this.name = 'LoftdRemoteLaunchUnsupportedError'
   }
 }
 

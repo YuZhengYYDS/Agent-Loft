@@ -79,7 +79,7 @@ export function installElectronJournalReaderHost(): void {
   setJournalSqlReaderSpawner((filename, workerData, inProcessWorkerData) =>
     host.spawn({
       filename,
-      name: 'orca-journal-sql-reader',
+      name: 'loft-journal-sql-reader',
       workerData,
       ...(inProcessWorkerData ? { inProcessWorkerData } : {}),
       ...largeSendLog()

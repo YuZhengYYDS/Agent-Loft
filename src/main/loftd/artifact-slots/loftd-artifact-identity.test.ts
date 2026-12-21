@@ -15,7 +15,7 @@ afterEach(() => {
 })
 
 function seedStandaloneSlot(target: string): string {
-  const dir = mkdtempSync(join(tmpdir(), 'orcad-standalone-identity-'))
+  const dir = mkdtempSync(join(tmpdir(), 'loftd-standalone-identity-'))
   dirs.push(dir)
   for (const filename of loftdStandaloneArtifactFilenames(target, null)) {
     const filePath = join(dir, filename)
@@ -56,7 +56,7 @@ describe('standalone orcad artifact identity without mobile-web/manifest.json', 
     expect(filenames).toContain('bin/conpty/OpenConsole.exe')
   })
 
-  it('matches computeOrcadFullVersion and changes when a worker or CLI file changes', async () => {
+  it('matches computeLoftdFullVersion and changes when a worker or CLI file changes', async () => {
     const dir = seedStandaloneSlot('darwin-arm64')
     const builtVersion = computeLoftdFullVersion(dir, {
       target: 'darwin-arm64',

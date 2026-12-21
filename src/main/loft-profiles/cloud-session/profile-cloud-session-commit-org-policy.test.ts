@@ -36,7 +36,7 @@ function commitUnder(state: LoftManagedPolicyLoadState) {
     false
   )
   if (!configState.configured) {
-    throw new Error('expected a configured Orca Cloud')
+    throw new Error('expected a configured Agent Loft Cloud')
   }
   return commitExchangedCloudSession({
     config: configState.config,

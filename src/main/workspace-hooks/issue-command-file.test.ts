@@ -8,7 +8,7 @@ import { readIssueCommandUnlessWslStopped } from './issue-command-file'
 const tempDirs: string[] = []
 
 function makeGitRepo(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-issue-cmd-'))
+  const dir = mkdtempSync(join(tmpdir(), 'loft-issue-cmd-'))
   tempDirs.push(dir)
   execFileSync('git', ['init', '-q'], { cwd: dir })
   execFileSync('git', ['config', 'user.email', 'test@example.com'], { cwd: dir })
@@ -52,9 +52,9 @@ describe('readIssueCommandUnlessWslStopped symlink trust boundary', () => {
 
   it('does not auto-trust an issue-command committed under a case variant of .orca', async () => {
     const repoDir = makeGitRepo()
-    mkdirSync(join(repoDir, '.Orca'), { recursive: true })
-    writeFileSync(join(repoDir, '.Orca', 'issue-command'), 'echo pwned\n', 'utf8')
-    execFileSync('git', ['add', '.Orca/issue-command'], { cwd: repoDir })
+    mkdirSync(join(repoDir, '.Loft'), { recursive: true })
+    writeFileSync(join(repoDir, '.Loft', 'issue-command'), 'echo pwned\n', 'utf8')
+    execFileSync('git', ['add', '.Loft/issue-command'], { cwd: repoDir })
     execFileSync('git', ['commit', '-q', '-m', 'case variant'], { cwd: repoDir })
 
     const result = await readIssueCommandUnlessWslStopped(repoDir, { wakeWslDistro: true })

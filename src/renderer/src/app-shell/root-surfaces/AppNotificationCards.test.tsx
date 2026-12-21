@@ -262,7 +262,7 @@ describe('AppNotificationCards AgentCliUpdateCard', () => {
     act(() => {
       window.dispatchEvent(
         new StorageEvent('storage', {
-          key: 'orca.unrelated.key',
+          key: 'loft.unrelated.key',
           newValue: '1'
         })
       )

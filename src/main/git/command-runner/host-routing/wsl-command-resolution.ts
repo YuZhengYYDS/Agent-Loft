@@ -338,7 +338,7 @@ export function withWslPreparation(
       '/bin/sh',
       '-c',
       preparation.script,
-      'orca-generation',
+      'loft-generation',
       ...preparation.args,
       ...tail
     ]

@@ -242,7 +242,7 @@ describe('account-deletion-service', () => {
       startCurrentLoftAccountDeletion('/tmp/orca', 'jane@example.com', 'usr_1', infra502Fetch)
     ).resolves.toEqual({
       status: 'failed',
-      error: 'orca_cloud_request_failed_502',
+      error: 'loft_cloud_request_failed_502',
       errorCode: 'unknown_outcome'
     })
 

@@ -81,7 +81,7 @@ describe('skills installed without the cloud skill-sharing module', () => {
     await expect(remote).rejects.toThrow(
       'skills installed lists the skills on the machine it runs on.'
     )
-    await expect(remote).rejects.not.toThrow(/Orca|sign in|account|cloud/i)
+    await expect(remote).rejects.not.toThrow(/Agent Loft|sign in|account|cloud/i)
   })
 
   it.each([
@@ -99,8 +99,8 @@ describe('skills installed without the cloud skill-sharing module', () => {
     await expect(run(true)).rejects.toThrow(message)
   })
 
-  it('leaves no Orca-account copy in the CLI skills sources', () => {
+  it('leaves no Loft-account copy in the CLI skills sources', () => {
     const source = readFileSync(resolve(__dirname, 'skills-installed.ts'), 'utf8')
-    expect(source).not.toMatch(/Sign in to Orca|Orca runtime|skills\.share|SkillCloud/)
+    expect(source).not.toMatch(/Sign in to Agent Loft|Agent Loft runtime|skills\.share|SkillCloud/)
   })
 })

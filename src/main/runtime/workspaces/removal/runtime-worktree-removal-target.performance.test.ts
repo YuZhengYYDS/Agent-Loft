@@ -129,7 +129,7 @@ it.each([750, 7_500])(
 )
 
 it('retains selector spelling rules and returns the listed checkout path', async () => {
-  const distro = 'OrcaScopedRemovalTest'
+  const distro = 'LoftScopedRemovalTest'
   await settleWslAutomountRoot(distro, { read: async () => '/custom-drives/' })
   const mounted = translateWslOutputPath('/custom-drives/c/dev/Topic', 'C:\\dev\\project', {
     wslDistro: distro

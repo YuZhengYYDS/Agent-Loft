@@ -72,7 +72,7 @@ it('reaches old-history retirement at serving on empty profiles through both hos
     }
   ]
   const withProfile = async (run: (filename: string) => Promise<void>) => {
-    const root = mkdtempSync(join(tmpdir(), 'orca-old-history-serving-'))
+    const root = mkdtempSync(join(tmpdir(), 'loft-old-history-serving-'))
     profile.directory = root
     const lock = acquireLoftdInstanceLock(root, {
       machineIdentity: () => 'temporary-test-machine',
@@ -145,7 +145,7 @@ it('reaches old-history retirement at serving on empty profiles through both hos
     expect(existsSync(filename)).toBe(true)
   })
 
-  const shutdownRoot = mkdtempSync(join(tmpdir(), 'orca-old-history-shutdown-'))
+  const shutdownRoot = mkdtempSync(join(tmpdir(), 'loft-old-history-shutdown-'))
   profile.directory = shutdownRoot
   try {
     markHostShuttingDown()

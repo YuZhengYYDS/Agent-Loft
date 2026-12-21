@@ -24,7 +24,7 @@ async function seedStampedCheckout(dir, commit, format, ageDays) {
 }
 
 it('reclaims legacy pre-format release-source entries and removes empty superseded format directories when tests are stopped', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'orca-release-reclaim-'))
+  const root = await mkdtemp(join(tmpdir(), 'loft-release-reclaim-'))
   roots.push(root)
   const commonDirectory = join(root, 'common')
   const shared = join(commonDirectory, 'orca-cache', 'release-source')
@@ -86,7 +86,7 @@ it('reclaims legacy pre-format release-source entries and removes empty supersed
 })
 
 it('preserves legacy entries with missing, wrong-commit, or wrong-format stamps and unexpected non-empty lock siblings', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'orca-release-reclaim-invalid-'))
+  const root = await mkdtemp(join(tmpdir(), 'loft-release-reclaim-invalid-'))
   roots.push(root)
   const commonDirectory = join(root, 'common')
   const shared = join(commonDirectory, 'orca-cache', 'release-source')

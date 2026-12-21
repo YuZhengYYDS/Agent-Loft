@@ -15,7 +15,7 @@ describe.skipIf(process.platform === 'win32')('remote Gemini hook install', () =
   })
   afterEach(() => rmSync(home, { recursive: true, force: true }))
 
-  it('re-merges onto a settings save that lands while Orca installs its hooks', async () => {
+  it('re-merges onto a settings save that lands while Agent Loft installs its hooks', async () => {
     writeFileSync(settingsPath, JSON.stringify({ theme: 'Default' }))
     let saved = false
     const racingSftp = localDiskSftp({

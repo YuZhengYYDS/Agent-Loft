@@ -14,9 +14,9 @@ afterEach(() => {
   }
 })
 
-describe('removeOrcaCreatedAntigravityTrust', () => {
+describe('removeLoftCreatedAntigravityTrust', () => {
   it('removes the entry from a settings.json that starts with a UTF-8 BOM', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-antigravity-trust-removal-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loft-antigravity-trust-removal-'))
     tempDirs.push(dir)
     const settingsPath = join(dir, 'settings.json')
     const ledgerPath = join(dir, 'ledger.json')

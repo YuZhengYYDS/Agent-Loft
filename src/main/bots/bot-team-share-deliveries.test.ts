@@ -114,7 +114,7 @@ describe('share accept on the host', () => {
     let listed = shares
     const bots = { list: () => [{ id: 'bot-1', shares: listed }] }
     const store = new BotShareDeviceStore(
-      mkdtempSync(join(tmpdir(), 'orca-share-race-')),
+      mkdtempSync(join(tmpdir(), 'loft-share-race-')),
       (grant) => botSharedWithAccount(bots.list(), grant)
     )
     let deviceId = ''

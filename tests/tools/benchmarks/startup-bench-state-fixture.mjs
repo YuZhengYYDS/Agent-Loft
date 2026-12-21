@@ -27,7 +27,7 @@ function buildGithubRepoFixtures(fixtureDir, githubRepos) {
         'remote',
         'add',
         'origin',
-        `https://github.com/orca-bench/bench-gh-repo-${i}.git`
+        `https://github.com/loft-bench/bench-gh-repo-${i}.git`
       ],
       { stdio: 'ignore' }
     )

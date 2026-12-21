@@ -61,7 +61,7 @@ const branches = [
 ]
 
 function stageFrom(branch, omit) {
-  const root = mkdtempSync(join(tmpdir(), 'orcad-process-tree-'))
+  const root = mkdtempSync(join(tmpdir(), 'loftd-process-tree-'))
   roots.push(root)
   const out = join(root, 'out')
   mkdirSync(out)

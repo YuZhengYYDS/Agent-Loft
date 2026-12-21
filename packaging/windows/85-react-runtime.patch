@@ -1,11 +1,11 @@
+diff --git a/electron.vite.config.ts b/electron.vite.config.ts
+index ed57994..f0b3d47 100644
 --- a/electron.vite.config.ts
 +++ b/electron.vite.config.ts
-@@ -263,6 +263,8 @@
-     resolve: {
+@@ -271,4 +271,6 @@ export const electronViteConfig: UserConfig = {
        alias: {
          ...markdownParserAliases,
 +        // Resolve React and its JSX and compiler runtimes outside pnpm's Windows junction.
 +        react: resolve(createRequire(import.meta.url).resolve('react'), '..'),
          // Pin the browser-safe UMD entry so an unpatched package.json cannot bundle lib/addon-ligatures.mjs (which imports node:diagnostics_channel).
          '@xterm/addon-ligatures': resolve(
-           'node_modules/@xterm/addon-ligatures/lib/addon-ligatures.js'

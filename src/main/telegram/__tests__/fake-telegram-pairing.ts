@@ -51,7 +51,7 @@ export class FakeTelegramPairingStore {
         .replace(/[^a-z0-9]+/g, '_')
         .replace(/^_|_$/g, '') || 'orca'
     const suggestedUsername = `${slug.slice(0, 14)}_${pairingId}_bot`
-    const deepLink = `https://t.me/newbot/OrcaSetupBot/${suggestedUsername}?name=${encodeURIComponent(cleanName)}`
+    const deepLink = `https://t.me/newbot/LoftSetupBot/${suggestedUsername}?name=${encodeURIComponent(cleanName)}`
     const record: FakeTelegramPairingRecord = {
       pairingId,
       suggestedUsername,

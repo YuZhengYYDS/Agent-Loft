@@ -677,7 +677,7 @@ describe('RuntimeAgentSenderAssociations revision fast path', () => {
   })
 
   it('notices commits from a second SQLite connection while on the fast path', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-sender-ext-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loft-sender-ext-'))
     tempDirs.push(dir)
     const dbPath = join(dir, 'orchestration.db')
     const db1 = openDb(dbPath)
@@ -759,7 +759,7 @@ describe('RuntimeAgentSenderAssociations revision fast path', () => {
     ])
   })
 
-  it('publishes live terminal sender associations through a real OrcaRuntimeService across title updates', async () => {
+  it('publishes live terminal sender associations through a real LoftRuntimeService across title updates', async () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const runtime = new LoftRuntimeService(null)
     const deliveredFrames: RuntimeMobileSessionTabsResult[] = []

@@ -43,7 +43,7 @@ let root: string
 let command: string
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), 'orca-hook-lookup-'))
+  root = await mkdtemp(join(tmpdir(), 'loft-hook-lookup-'))
   const home = join(root, 'home')
   const codexHome = join(root, 'codex-home')
   await Promise.all([mkdir(home), mkdir(codexHome)])

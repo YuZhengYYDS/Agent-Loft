@@ -49,7 +49,7 @@ class Cua:
         self.nid = 0
         threading.Thread(target=self._reader, daemon=True).start()
         init = self.rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
-                                       "clientInfo": {"name": "orca-bench", "version": "0"}}, timeout=60)
+                                       "clientInfo": {"name": "loft-bench", "version": "0"}}, timeout=60)
         self._send({"jsonrpc": "2.0", "method": "notifications/initialized"})
         self.startup_ms = round(now() - t0, 1)
         self.server_info = (init or {}).get("serverInfo")
@@ -107,7 +107,7 @@ def cua_sc(r):
     return r.get("structuredContent") or {}
 
 
-class OrcaWin:
+class LoftWin:
     """runtime.ps1 -Serve over NDJSON, as DesktopScriptRuntimeHost runs it."""
 
     def __init__(self, root, logf, processes):
@@ -147,7 +147,7 @@ class OrcaWin:
 
 
 
-class OrcaLinux:
+class LoftLinux:
     """One subprocess per operation, matching the Linux production transport."""
 
     def __init__(self, root, logf, processes):
@@ -225,7 +225,7 @@ class CuaEngine:
 
 
 
-class OrcaEngine:
+class LoftEngine:
     name = "orca"
 
     def __init__(self, o, pid):

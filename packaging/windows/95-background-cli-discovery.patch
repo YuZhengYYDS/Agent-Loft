@@ -1,7 +1,8 @@
+diff --git a/src/main/agent-cli-update/agent-cli-installed-version.ts b/src/main/agent-cli-update/agent-cli-installed-version.ts
+index 7b7cf19..0c004ce 100644
 --- a/src/main/agent-cli-update/agent-cli-installed-version.ts
 +++ b/src/main/agent-cli-update/agent-cli-installed-version.ts
-@@ -4,6 +4,10 @@
- import type { OwnAgentCli } from './agent-cli-own-install'
+@@ -5,4 +5,8 @@ import type { OwnAgentCli } from './agent-cli-own-install'
  import { agentCliUpdateDefinition } from './agent-cli-update-agents'
  import { readAgentCliVersion } from '../agent-launch/preflight/agent-cli-version-probe'
 +import {
@@ -10,9 +11,7 @@
 +} from '../agent-launch/preflight/background-agy-version'
  import { agentModelCatalogInputStamp } from '../native-chat/agent-model-catalog/agent-model-catalog-input-stamp'
  // An unread version (e.g. a slow first start) is asked again after this, not on every check.
- const UNREAD_RETRY_MS = 10 * 60_000
-@@ -40,9 +44,13 @@
-   const release = await versionReads.acquire(0)
+@@ -41,7 +45,11 @@ export async function installedVersion(
    let read: Awaited<ReturnType<typeof readAgentCliVersion>>
    try {
 -    read = parseVersion
@@ -27,9 +26,7 @@
 +    }
    } finally {
      release()
-   }
-@@ -53,5 +61,8 @@
- }
+@@ -54,4 +62,7 @@ export async function installedVersion(
  
  export function forgetInstalledVersion(cli: OwnAgentCli): void {
 +  if (cli.command === 'agy') {
@@ -37,6 +34,9 @@
 +  }
    versions.delete(cli.program)
  }
+diff --git a/src/main/agent-launch/preflight/background-agy-version.test.ts b/src/main/agent-launch/preflight/background-agy-version.test.ts
+new file mode 100644
+index 0000000..3517b0f
 --- /dev/null
 +++ b/src/main/agent-launch/preflight/background-agy-version.test.ts
 @@ -0,0 +1,39 @@
@@ -79,6 +79,9 @@
 +    }
 +  }
 +)
+diff --git a/src/main/agent-launch/preflight/background-agy-version.ts b/src/main/agent-launch/preflight/background-agy-version.ts
+new file mode 100644
+index 0000000..c093507
 --- /dev/null
 +++ b/src/main/agent-launch/preflight/background-agy-version.ts
 @@ -0,0 +1,71 @@
@@ -153,19 +156,18 @@
 +    }
 +  }
 +}
+diff --git a/src/main/claude/cli-capabilities/claude-cli-flag-prewarm.ts b/src/main/claude/cli-capabilities/claude-cli-flag-prewarm.ts
+index c6fd638..5aeefd0 100644
 --- a/src/main/claude/cli-capabilities/claude-cli-flag-prewarm.ts
 +++ b/src/main/claude/cli-capabilities/claude-cli-flag-prewarm.ts
-@@ -10,7 +10,7 @@
- 
+@@ -11,5 +11,5 @@ import {
  const MAX_PREWARMED_FOLDERS = 4
  
 -// Probe home and stored local chat folders; cwd-specific shims may select different CLIs.
 +// Windows CLI probes start a full runtime. Warm only actual local chats there.
  export async function prewarmClaudeCliFlags(
    deps: ClaudeEnvDeps & {
-     cliFlags: Pick<ClaudeCliFlagSupport, 'prewarm'>
-@@ -18,8 +18,7 @@
-   }
+@@ -19,6 +19,5 @@ export async function prewarmClaudeCliFlags(
  ): Promise<void> {
    try {
 -    const sources = await resolveClaudeChildEnvSources(deps)
@@ -173,9 +175,7 @@
 +    const folders = new Set(process.platform === 'win32' ? [] : [homedir()])
      for (const sessionId of deps.store.listVisibleSessionIds()) {
        if (folders.size >= MAX_PREWARMED_FOLDERS) {
-         break
-@@ -34,6 +33,10 @@
-         folders.add(record.launchDirectory)
+@@ -35,4 +34,8 @@ export async function prewarmClaudeCliFlags(
        }
      }
 +    if (folders.size === 0) {
@@ -184,19 +184,17 @@
 +    const sources = await resolveClaudeChildEnvSources(deps)
      const env = await claudeProbeEnvAsync(sources)
      for (const cwd of folders) {
-       deps.cliFlags.prewarm({ command: sources.command, prefixArgs: sources.prefixArgs, cwd, env })
+diff --git a/src/main/runtime/agent-session/launch/structured-agent-launch-support.ts b/src/main/runtime/agent-session/launch/structured-agent-launch-support.ts
+index 39e4fd3..2710155 100644
 --- a/src/main/runtime/agent-session/launch/structured-agent-launch-support.ts
 +++ b/src/main/runtime/agent-session/launch/structured-agent-launch-support.ts
-@@ -9,6 +9,7 @@
-   launchableRelease,
+@@ -10,4 +10,5 @@ import {
    type AgentCliVersionCheck
  } from '../../../agent-launch/preflight/agent-cli-version-probe'
 +import { readBackgroundAgyVersion } from '../../../agent-launch/preflight/background-agy-version'
  import {
    resolveStructuredAgentSessionCreateSupport,
-   warnStructuredAgentSessionCreateUnsupported,
-@@ -82,7 +83,8 @@
-       cwd: await once(),
+@@ -83,5 +84,6 @@ export async function observeStructuredAgentLaunch(
        env: launch.env
      },
 -    check.minimumVersions
@@ -204,19 +202,30 @@
 +    !refreshShellOnMiss && agent === 'antigravity' ? readBackgroundAgyVersion : undefined
    )
  }
- 
+diff --git a/src/renderer/src/components/bots/AvatarGenerateFace.tsx b/src/renderer/src/components/bots/AvatarGenerateFace.tsx
+index 94c8232..5872499 100644
+--- a/src/renderer/src/components/bots/AvatarGenerateFace.tsx
++++ b/src/renderer/src/components/bots/AvatarGenerateFace.tsx
+@@ -295,5 +295,7 @@ export function GenerateField({
+       {face.agents.length === 0 ? (
+         <p className="mt-1.5 text-xs text-muted-foreground">
+-          {t('bots.avatar.generate.needsAgent', 'Needs Codex or Grok signed in.')}
++          {face.checkingAgents
++            ? t('bots.settingsView.accountChecking', 'Checking…')
++            : t('bots.avatar.generate.needsAgent', 'Needs Codex or Grok signed in.')}
+         </p>
+       ) : null}
+diff --git a/src/renderer/src/components/bots/avatar-generation-capability-store.ts b/src/renderer/src/components/bots/avatar-generation-capability-store.ts
+index d03c11f..0cbd5eb 100644
 --- a/src/renderer/src/components/bots/avatar-generation-capability-store.ts
 +++ b/src/renderer/src/components/bots/avatar-generation-capability-store.ts
-@@ -2,6 +2,7 @@
- // render whether it has a Generate face. Fetched after startup settles and again on each open.
+@@ -3,4 +3,5 @@
  import { useEffect, useSyncExternalStore } from 'react'
  import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 +import { isWindowsUserAgent } from '@/app-shell/platform/user-agent-platform'
  import { useAppStore } from '@/store'
  import { scheduleAfterInputQuiet } from '@/lib/window-activity/input-quiet-scheduler'
- import type {
-@@ -56,7 +57,11 @@
-         // A bridge without this namespace (web fallbacks) answers undefined: no Generate.
+@@ -57,5 +58,9 @@ export function refreshAvatarCapability(): void {
          publish(Array.isArray(found?.agents) ? found.agents : [])
        },
 -      () => {}
@@ -227,9 +236,7 @@
 +      }
      )
      .finally(() => {
-       checking = null
-@@ -94,12 +99,16 @@
-  *  and again whenever the launcher detects a different set of installed agents. */
+@@ -95,10 +100,14 @@ function detectedAgentsKey(ids: readonly string[] | null): string | null {
  export function usePrefetchAvatarCapability(): void {
    useEffect(() => {
 -    const cancel = scheduleAfterInputQuiet(refreshAvatarCapability, {
@@ -250,9 +257,7 @@
 +        })
      let seenIds = useAppStore.getState().detectedAgentIds
      let seen = detectedAgentsKey(seenIds)
-     const unsubscribe = useAppStore.subscribe((state) => {
-@@ -114,12 +123,12 @@
-       const first = seen === null
+@@ -115,10 +124,10 @@ export function usePrefetchAvatarCapability(): void {
        seen = key
        // The first detection only confirms what the startup check will ask anyway.
 -      if (!first && key !== null) {
@@ -265,32 +270,17 @@
 +      cancel?.()
        unsubscribe()
      }
-   }, [])
---- a/src/renderer/src/components/bots/AvatarGenerateFace.tsx
-+++ b/src/renderer/src/components/bots/AvatarGenerateFace.tsx
-@@ -294,7 +294,9 @@
-       <DescriptionField face={face} onClose={onClose} onSignIn={signIn} />
-       {face.agents.length === 0 ? (
-         <p className="mt-1.5 text-xs text-muted-foreground">
--          {t('bots.avatar.generate.needsAgent', 'Needs Codex or Grok signed in.')}
-+          {face.checkingAgents
-+            ? t('bots.settingsView.accountChecking', 'Checking…')
-+            : t('bots.avatar.generate.needsAgent', 'Needs Codex or Grok signed in.')}
-         </p>
-       ) : null}
-       <BotPictureRowFold open={note !== null}>
+diff --git a/src/renderer/src/components/bots/use-avatar-generation.ts b/src/renderer/src/components/bots/use-avatar-generation.ts
+index ab3f40c..f760a9d 100644
 --- a/src/renderer/src/components/bots/use-avatar-generation.ts
 +++ b/src/renderer/src/components/bots/use-avatar-generation.ts
-@@ -61,6 +61,7 @@
-   { owner, onFailed }: AvatarGenerationOptions = {}
+@@ -62,4 +62,5 @@ export function useAvatarGeneration(
  ): {
    agents: readonly AvatarImageAgentStatus[]
 +  checkingAgents: boolean
    /** null while no ready capable agent was found. */
    agent: AvatarImageAgent | null
-   selectAgent: (agent: AvatarImageAgent) => void
-@@ -79,7 +80,8 @@
-   /** Names this host's picture choices for a bot not yet made, for `noteBotPictureChoice`. */
+@@ -80,5 +81,6 @@ export function useAvatarGeneration(
    choiceKey: string
  } {
 -  const agents = useAvatarCapability() ?? NO_AGENTS
@@ -298,12 +288,9 @@
 +  const agents = capability ?? NO_AGENTS
    const remembered = useAppStoreKey('settings', (settings) => settings?.avatarGenerationAgent)
    const [chosen, setChosen] = useState<AvatarImageAgent | null>(null)
-   const agent = pickAvatarAgent(agents, chosen, remembered)
-@@ -194,6 +196,7 @@
- 
+@@ -195,4 +197,5 @@ export function useAvatarGeneration(
    return {
      agents,
 +    checkingAgents: capability === null,
      agent,
      selectAgent,
-     run,

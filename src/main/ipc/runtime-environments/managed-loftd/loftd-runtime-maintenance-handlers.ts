@@ -17,7 +17,7 @@ export function registerLoftdRuntimeMaintenanceHandlers(
   // CLI runtime RPC uses these same managedServer actions.
   registerManagedServerActions(actions)
   ipc.handle(
-    'runtimeEnvironments:updateOrcad',
+    'runtimeEnvironments:updateLoftd',
     async (
       _event,
       args: {
@@ -42,19 +42,19 @@ export function registerLoftdRuntimeMaintenanceHandlers(
       )
     }
   )
-  ipc.handle('runtimeEnvironments:rollbackOrcad', async (_event, args: { selector: string }) =>
+  ipc.handle('runtimeEnvironments:rollbackLoftd', async (_event, args: { selector: string }) =>
     actions.rollback(requiredString(args?.selector, 'Server'))
   )
   ipc.handle(
-    'runtimeEnvironments:recoverOrcad',
+    'runtimeEnvironments:recoverLoftd',
     async (_event, args: { selector: string; acceptChangedState?: boolean }) =>
       actions.recover(requiredString(args?.selector, 'Server'), args?.acceptChangedState === true)
   )
-  ipc.handle('runtimeEnvironments:restartOrcad', async (_event, args: { selector: string }) =>
+  ipc.handle('runtimeEnvironments:restartLoftd', async (_event, args: { selector: string }) =>
     restartManagedLoftd(options, requiredString(args?.selector, 'Server'))
   )
   ipc.handle(
-    'runtimeEnvironments:reclaimOrcadStaleLock',
+    'runtimeEnvironments:reclaimLoftdStaleLock',
     async (_event, args: { selector: string; yes?: boolean; expectNonce?: string }) =>
       reclaimManagedLoftdStaleLock(
         options,
@@ -65,13 +65,13 @@ export function registerLoftdRuntimeMaintenanceHandlers(
           : { yes: false }
       )
   )
-  ipc.handle('runtimeEnvironments:stopOrcad', async (_event, args: { selector: string }) =>
+  ipc.handle('runtimeEnvironments:stopLoftd', async (_event, args: { selector: string }) =>
     actions.stop(requiredString(args?.selector, 'Server'))
   )
-  ipc.handle('runtimeEnvironments:cancelOrcadStop', async (_event, args: { selector: string }) =>
+  ipc.handle('runtimeEnvironments:cancelLoftdStop', async (_event, args: { selector: string }) =>
     actions.cancelStop(requiredString(args?.selector, 'Server'))
   )
-  ipc.handle('runtimeEnvironments:forgetOrcad', async (_event, args: { selector: string }) =>
+  ipc.handle('runtimeEnvironments:forgetLoftd', async (_event, args: { selector: string }) =>
     actions.forget(requiredString(args?.selector, 'Server'))
   )
 }

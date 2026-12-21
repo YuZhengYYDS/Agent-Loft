@@ -25,7 +25,7 @@ function createContext(isRemote: boolean, cwd: string, rootPath: string): Handle
 }
 
 it('resolves ./ against the physical cwd when the worktree root is a symlinked spelling', async () => {
-  base = realpathSync(mkdtempSync(join(tmpdir(), 'orca-file-open-')))
+  base = realpathSync(mkdtempSync(join(tmpdir(), 'loft-file-open-')))
   mkdirSync(join(base, 'real', 'repo', 'src'), { recursive: true })
   symlinkSync(join(base, 'real'), join(base, 'alias'), 'junction')
   const ctx = createContext(false, join(base, 'real', 'repo', 'src'), join(base, 'alias', 'repo'))
@@ -45,7 +45,7 @@ it.each([
 ])(
   'resolves $typedPath from <root>/src (remote: $isRemote)',
   async ({ isRemote, typedPath, expected }) => {
-    const root = join(tmpdir(), 'orca-file-open-root')
+    const root = join(tmpdir(), 'loft-file-open-root')
     const ctx = createContext(isRemote, join(root, 'src'), root)
 
     const result = await resolveFilePath(ctx, 'id:wt-1', typedPath).catch(

@@ -243,7 +243,7 @@ async function run(): Promise<void> {
   const selectionDeadline = Date.now() + 10_000
   while (
     !(await evalPage(
-      "Boolean(document.getElementById('__orca-grab-host')?.hasAttribute('data-orca-grab-awaiting'))"
+      "Boolean(document.getElementById('__loft-grab-host')?.hasAttribute('data-loft-grab-awaiting'))"
     ))
   ) {
     if (Date.now() > selectionDeadline) {

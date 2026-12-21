@@ -44,7 +44,7 @@ const installers = {
 }
 const outDir = arg('--out') ?? 'artifacts/scenarios'
 const only = arg('--only')?.split(',')
-const work = mkdtempSync(path.join(tmpdir(), 'orca-update-scenarios-'))
+const work = mkdtempSync(path.join(tmpdir(), 'loft-update-scenarios-'))
 const rows = []
 const owned = new Set()
 
@@ -291,7 +291,7 @@ function cleanSlate() {
   rmSync(INSTALL_DIR, { recursive: true, force: true })
   runCommandSync(
     "Get-ChildItem 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall' | " +
-      "Where-Object { (Get-ItemProperty $_.PSPath).DisplayName -like 'Orca*' } | Remove-Item -Recurse -Force"
+      "Where-Object { (Get-ItemProperty $_.PSPath).DisplayName -like 'Agent Loft*' } | Remove-Item -Recurse -Force"
   )
 }
 
@@ -485,7 +485,7 @@ const scenarios = {
       freshInstall(installers.prN)
       const leftover = startLeftover()
       await step(
-        '7 manual install, Orca running',
+        '7 manual install, Agent Loft running',
         `interactive, press ${press}`,
         installers.prTrace,
         [],
@@ -503,7 +503,7 @@ const scenarios = {
     freshInstall(installers.prN)
     const leftover = startLeftover()
     await step(
-      '7 manual install, Orca running',
+      '7 manual install, Agent Loft running',
       'silent (/S, prompt auto-accepted), traced',
       installers.prTrace,
       ['/S'],

@@ -13,10 +13,10 @@ const HELPER_URL = pathToFileURL(join(import.meta.dirname, 'node-system-ca.ts'))
 
 const PROBE_SCRIPT = `
 import * as tls from 'node:tls'
-import { enableOsTrustForOrcaRequests, getOsTrustCa } from ${JSON.stringify(HELPER_URL)}
+import { enableOsTrustForLoftRequests, getOsTrustCa } from ${JSON.stringify(HELPER_URL)}
 const before = [...tls.getCACertificates('default')]
 const system = [...tls.getCACertificates('system')]
-enableOsTrustForOrcaRequests()
+enableOsTrustForLoftRequests()
 const ca = await getOsTrustCa()
 const after = [...tls.getCACertificates('default')]
 process.stdout.write(JSON.stringify({ ca: ca ?? null, before, after, systemCount: system.length }))
@@ -27,7 +27,7 @@ import { createRequire } from 'node:module'
 import * as tls from 'node:tls'
 import {
   directFetchWithOsTrust,
-  enableOsTrustForOrcaRequests,
+  enableOsTrustForLoftRequests,
   getOsTrustCa
 } from ${JSON.stringify(HELPER_URL)}
 
@@ -35,7 +35,7 @@ const mode = process.argv[2]
 const url = process.argv[3]
 const certB = process.env.TEST_CERT_B ?? ''
 if (mode !== 'sync-throwing-fetch' && mode !== 'async-rejecting-fetch') {
-  enableOsTrustForOrcaRequests()
+  enableOsTrustForLoftRequests()
 }
 
 if (mode === 'global-dispatcher') {
@@ -77,7 +77,7 @@ if (mode === 'global-dispatcher') {
   }
   let threw = false
   try {
-    enableOsTrustForOrcaRequests()
+    enableOsTrustForLoftRequests()
   } catch {
     threw = true
   }
@@ -85,7 +85,7 @@ if (mode === 'global-dispatcher') {
   process.stdout.write(JSON.stringify({ threw, ca: ca ?? null }))
 } else if (mode === 'async-rejecting-fetch') {
   globalThis.fetch = () => Promise.reject(new Error('custom fetch async rejection'))
-  enableOsTrustForOrcaRequests()
+  enableOsTrustForLoftRequests()
   await new Promise((resolve) => setTimeout(resolve, 10))
   const ca = await getOsTrustCa()
   process.stdout.write(JSON.stringify({ ca: ca ?? null }))
@@ -138,7 +138,7 @@ describe('node-system-ca security boundary', () => {
   let httpsPort: number
 
   beforeAll(async () => {
-    workDir = mkdtempSync(join(tmpdir(), 'orca-system-ca-'))
+    workDir = mkdtempSync(join(tmpdir(), 'loft-system-ca-'))
     const fixture = createSelfSignedCertForHost('127.0.0.1')
     const fixtureB = createSelfSignedCertForHost('127.0.0.1')
     fixtureCert = fixture.cert

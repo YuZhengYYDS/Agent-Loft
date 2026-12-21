@@ -23,7 +23,7 @@ const detects = (command: string): boolean =>
   )
 
 describe('CLAUDE_MANAGED_HOOK_COMMAND_PATTERN', () => {
-  it('recognizes every command form Orca writes for Claude', () => {
+  it('recognizes every command form Agent Loft writes for Claude', () => {
     const posix = '/home/u/.orca/agent-hooks/claude-hook.sh'
     const nativeExe = 'C:\\Users\\u\\.orca\\agent-hooks\\orca-agent-hook.exe'
     const encoded = getWindowsManagedLifecycleHook(

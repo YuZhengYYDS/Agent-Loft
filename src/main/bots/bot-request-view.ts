@@ -91,7 +91,7 @@ export function botRequestAskerLabel(asker: BotRequestAsker): string {
   }
   return asker.kind === 'person'
     ? `${asker.name ?? 'someone'} on ${SOURCE_NAMES[asker.source] ?? asker.source}`
-    : 'someone Orca cannot name'
+    : 'someone Agent Loft cannot name'
 }
 
 const askersOf = (record: BotRequestRecord): string =>
@@ -217,7 +217,8 @@ export function botRequestView(
       next: `Use it in your own work if it bears on it. If it needs nothing from you, stay silent with ${BOT_QUIET_MARKER}.`
     }
   }
-  const reply = (body: string) => `agent-loft orchestration reply --id ${messageId} --body '${body}'`
+  const reply = (body: string) =>
+    `agent-loft orchestration reply --id ${messageId} --body '${body}'`
   const kind =
     record.purpose === 'handoff'
       ? 'handoff: the job is yours now'

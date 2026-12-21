@@ -41,7 +41,7 @@ function assertAvailableOffer(value: unknown): {
 
 describe('desktop pairing notifications', () => {
   it('emits cli-offer-created for owner RPC offers and device-paired once on first sighting', async () => {
-    const userDataPath = mkdtempSync(join(tmpdir(), 'orca-desktop-pairing-notice-'))
+    const userDataPath = mkdtempSync(join(tmpdir(), 'loft-desktop-pairing-notice-'))
     const server = new LoftRuntimeRpcServer({
       runtime: new LoftRuntimeService(),
       userDataPath,

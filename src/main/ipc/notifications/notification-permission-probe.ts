@@ -41,7 +41,7 @@ export function probeNotificationDelivery(): Promise<NotificationDeliveryProbeRe
     title: translateMain('notifications.test.title', 'Agent Loft notifications are on'),
     body: translateMain(
       'notifications.permissionProbe.body',
-      'Orca will alert you when agents finish or terminals need attention.'
+      'Agent Loft will alert you when agents finish or terminals need attention.'
     ),
     silent: true
   })

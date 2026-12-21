@@ -121,7 +121,7 @@ export function turnRecordItem(input: {
 }
 
 export function openReportContinuationStore() {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-report-continue-'))
+  const dir = mkdtempSync(join(tmpdir(), 'loft-report-continue-'))
   const journalDb = new Database(join(dir, 'journal.db'))
   migrateJournalDomainSchema(journalDb)
   ensureAgentSessionAttachmentClaimTables(journalDb)

@@ -45,7 +45,7 @@ export function getWslLoftdAccountEnvDependencies(): WslLoftdAccountEnvDependenc
 export class WslLoftdAccountEnvError extends Error {
   constructor(message: string) {
     super(message)
-    this.name = 'WslOrcadAccountEnvError'
+    this.name = 'WslLoftdAccountEnvError'
   }
 }
 

@@ -18,7 +18,7 @@ const { createUpdateInfoTasks, writeUpdateInfoFiles } = requireFromLib(
   './out/publish/updateInfoBuilder'
 )
 
-const workDir = mkdtempSync(join(tmpdir(), 'orca-update-manifest-'))
+const workDir = mkdtempSync(join(tmpdir(), 'loft-update-manifest-'))
 afterAll(() => rmSync(workDir, { recursive: true, force: true }))
 
 const LEGS = [

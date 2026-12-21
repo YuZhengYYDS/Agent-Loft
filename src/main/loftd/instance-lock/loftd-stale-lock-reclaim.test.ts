@@ -33,7 +33,7 @@ afterEach(() => {
 
 // Short roots keep macOS Unix sockets below the 104-byte limit.
 function makeRoot(): string {
-  const root = mkdtempSync('/tmp/orcad-reclaim-')
+  const root = mkdtempSync('/tmp/loftd-reclaim-')
   roots.push(root)
   return root
 }
@@ -82,7 +82,7 @@ function writeLock(root: string, record: LoftdLockRecord, name = ORCAD_LOCK_FILE
 }
 
 // Reclamation is Linux-only; these fixtures need POSIX modes and sockets.
-describe.skipIf(process.platform === 'win32')('reclaimStaleOrcadInstanceLock (#32177)', () => {
+describe.skipIf(process.platform === 'win32')('reclaimStaleLoftdInstanceLock (#32177)', () => {
   it('clears a lock from an earlier boot on this host once every check passes and --yes', async () => {
     const root = makeRoot()
     const lockPath = writeLock(root, holderRecord())
@@ -172,7 +172,7 @@ describe.skipIf(process.platform === 'win32')('reclaimStaleOrcadInstanceLock (#3
     }
     expect(result.message).toContain('nothing answers on this machine')
     expect(result.message).toContain('cannot rule out another machine with the same host name')
-    expect(result.message).toContain('no other machine sharing this home runs Orca')
+    expect(result.message).toContain('no other machine sharing this home runs Agent Loft')
     expect(readLoftdInstanceLockRecord(join(root, ORCAD_LOCK_FILE_NAME))?.nonce).toBe(
       'stale-holder'
     )

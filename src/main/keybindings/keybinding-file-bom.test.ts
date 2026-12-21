@@ -7,7 +7,7 @@ import { getUserKeybindingsPath, readKeybindingFile } from './keybinding-file'
 let homePath = ''
 
 beforeEach(() => {
-  homePath = mkdtempSync(join(tmpdir(), 'orca-keybindings-bom-'))
+  homePath = mkdtempSync(join(tmpdir(), 'loft-keybindings-bom-'))
 })
 
 afterEach(() => {

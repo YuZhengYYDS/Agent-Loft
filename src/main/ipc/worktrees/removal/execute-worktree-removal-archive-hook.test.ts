@@ -108,7 +108,7 @@ const finishWt = async (wt: string, opts?: RmOpts) =>
   finishAcceptedWorktreeRemoval(await removeWt(wt, opts), `repo::${wt}`, 'local')
 
 beforeEach(async () => {
-  scratchDir = await realpath(await mkdtemp(join(tmpdir(), 'orca-archive-hook-removal-')))
+  scratchDir = await realpath(await mkdtemp(join(tmpdir(), 'loft-archive-hook-removal-')))
   await mkdir(join(scratchDir, 'records'), { recursive: true })
   await loadWorktreeRemovalRecords(join(scratchDir, 'records'))
 })

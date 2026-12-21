@@ -87,11 +87,11 @@ async function failedStart(): Promise<unknown> {
   )
 }
 
-describe('ensureOrcadSlotServing', () => {
+describe('ensureLoftdSlotServing', () => {
   let heldStartedAt = ''
 
   beforeEach(() => {
-    dataRoot = mkdtempSync(join(tmpdir(), 'orcad-recovery-slot-'))
+    dataRoot = mkdtempSync(join(tmpdir(), 'loftd-recovery-slot-'))
     host.log = heldLockStartupFailure()
     heldStartedAt = heldDataRootOwnerFromLoftdLog(host.log)?.startedAt ?? ''
     host.exec = ['DEAD', `LIVE ${ORCAD_LOCK_FILE_NAME} ${process.pid} ${heldStartedAt}`]
@@ -114,11 +114,11 @@ describe('ensureOrcadSlotServing', () => {
     expect(setupFailure(await failedStart()).code).toBeUndefined()
   })
 
-  it('applies held-data-root attribution to direct launchOrcadSlot rollback callers', async () => {
+  it('applies held-data-root attribution to direct launchLoftdSlot rollback callers', async () => {
     host.exec = [`LIVE ${ORCAD_LOCK_FILE_NAME} ${process.pid} ${heldStartedAt}`]
     const error = await launchLoftdSlot(options, identity).then(
       () => {
-        throw new Error('expected launchOrcadSlot to fail')
+        throw new Error('expected launchLoftdSlot to fail')
       },
       (err: unknown) => err
     )

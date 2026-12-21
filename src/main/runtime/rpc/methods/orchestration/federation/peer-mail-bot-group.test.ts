@@ -85,7 +85,7 @@ describe('cross-machine peer replies for bot group members', () => {
   }
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'orca-peer-mail-group-'))
+    dir = mkdtempSync(join(tmpdir(), 'loft-peer-mail-group-'))
     b = openSide('b', 'Build Box')
     a = openSide('a', "Jinwoo's Mac", transport)
   })

@@ -91,7 +91,7 @@ export async function postTelegramPrompt(
   // Outside a private chat an Orca-raised prompt shows neither its text nor its option labels.
   const masked = prompt.raisedBy === 'orca' && !isPrivateTelegramChatId(target.chatId)
   const text = masked
-    ? 'Needs attention in Orca.'
+    ? 'Needs attention in Agent Loft.'
     : isApproval
       ? prompt.summary
         ? `${prompt.tool}\n\n${prompt.summary}`
@@ -214,8 +214,8 @@ export async function retireTelegramPrompts(
         ? 'This prompt is no longer pending.'
         : `✓ ${
             why.answeredWith
-              ? `${entry.isApproval ? '' : 'Selected: '}${why.answeredWith} in Orca`
-              : 'Answered in Orca'
+              ? `${entry.isApproval ? '' : 'Selected: '}${why.answeredWith} in Agent Loft`
+              : 'Answered in Agent Loft'
           }`
     await client
       .editMessageText({

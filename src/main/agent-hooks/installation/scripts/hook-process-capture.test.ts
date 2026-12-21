@@ -15,7 +15,7 @@ describe('Claude hook process capture cache', () => {
   it.skipIf(process.platform !== 'darwin')(
     'reuses the pane cache on tool events for the same agent and launch, and asks ps again on any other event',
     async () => {
-      const home = await mkdtemp(join(tmpdir(), 'orca-presence-cache-'))
+      const home = await mkdtemp(join(tmpdir(), 'loft-presence-cache-'))
       try {
         const scriptPath = join(home, 'claude-hook.sh')
         await writeFile(

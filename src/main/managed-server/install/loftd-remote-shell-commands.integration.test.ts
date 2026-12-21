@@ -75,7 +75,7 @@ function sh(command: string): string {
 }
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), 'orcad-shell-'))
+  root = mkdtempSync(join(tmpdir(), 'loftd-shell-'))
   dataDir = join(root, '.orca')
   snapshotDir = join(root, 'snapshots', 'pre-0.2.0+bb01-1000')
   versionDir = join(root, '.agent-loft-remote', 'loftd-0.2.0+bb01')
@@ -473,7 +473,7 @@ describeOnPosix('commands on a distro without awk or ps (#65477)', () => {
     for (const name of [
       'loftd-0.1.0+aa01',
       'loftd-0.2.0+bb01.gc-tombstone.1.2',
-      'orcad-junk',
+      'loftd-junk',
       'relay-0.1.0'
     ]) {
       mkdirSync(join(base, name), { recursive: true })

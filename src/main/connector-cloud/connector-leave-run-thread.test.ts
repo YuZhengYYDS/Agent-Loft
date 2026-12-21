@@ -33,7 +33,7 @@ const RUN: ConnectorConversation = { source: 'slack', externalId: 'trigger:run-h
 const TURN_ID = 1_800_000_000_300
 
 beforeEach(() => {
-  testState.dir = mkdtempSync(join(tmpdir(), 'orca-leave-run-thread-'))
+  testState.dir = mkdtempSync(join(tmpdir(), 'loft-leave-run-thread-'))
 })
 
 afterEach(async () => {

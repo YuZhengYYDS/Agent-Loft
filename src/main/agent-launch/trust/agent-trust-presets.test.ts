@@ -16,7 +16,7 @@ afterEach(() => {
 
 describe('markAntigravityWorkspaceTrusted', () => {
   it('records trust when the settings.json starts with a UTF-8 BOM', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-antigravity-trust-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loft-antigravity-trust-'))
     tempDirs.push(dir)
     const workspace = join(dir, 'workspace')
     const configDir = join(dir, 'home', '.gemini', 'antigravity-cli')

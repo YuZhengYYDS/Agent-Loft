@@ -90,7 +90,7 @@ function running(opener: unknown, steered: unknown[] = [], sent?: Sent) {
 const cases: [string, ReturnType<typeof running>, ReturnType<typeof leaveThreadRefusal>][] = [
   ['a member asking in this thread', running(fromThread(person())), null],
   ['the owner asking in this thread', running(fromThread(person('owner'))), null],
-  ['the owner typing in Orca', running(typedInLoft, [], PERSON), null],
+  ['the owner typing in Agent Loft', running(typedInLoft, [], PERSON), null],
   // Handed over from the queue: its card, not the send, says who queued it, so it fails safe.
   [
     'a queued message handed over',
@@ -103,8 +103,8 @@ const cases: [string, ReturnType<typeof running>, ReturnType<typeof leaveThreadR
     'leave_refused_mixed'
   ],
   // Orca's continue opens the next turn: it never inherits the cut turn's request, or its refusal.
-  ['Orca continuing a cut-short turn', running(typedInLoft, [], LOFT), 'leave_refused_mixed'],
-  ['a message Orca has no send for', running(typedInLoft), 'leave_refused_mixed'],
+  ['Agent Loft continuing a cut-short turn', running(typedInLoft, [], LOFT), 'leave_refused_mixed'],
+  ['a message Agent Loft has no send for', running(typedInLoft), 'leave_refused_mixed'],
   ['two people in this thread', running(fromThread(person()), [fromThread(person('owner'))]), null],
   [
     'another Slack app',
@@ -112,11 +112,11 @@ const cases: [string, ReturnType<typeof running>, ReturnType<typeof leaveThreadR
     'leave_refused_mixed'
   ],
   [
-    'an Orca bot writing for someone',
+    'an Agent Loft bot writing for someone',
     running(fromThread(person('member', { via: { userId: 'U0TWO' } }))),
     'leave_refused_mixed'
   ],
-  ['someone Orca can’t name', running(fromThread(person('unknown'))), 'leave_refused_mixed'],
+  ['someone Agent Loft can’t name', running(fromThread(person('unknown'))), 'leave_refused_mixed'],
   [
     'a message from another thread',
     running(
@@ -143,7 +143,7 @@ const cases: [string, ReturnType<typeof running>, ReturnType<typeof leaveThreadR
   ],
   // Another agent's send through Orca's CLI reads as a user send; its stamp says it was an agent.
   [
-    'an agent’s send through Orca',
+    'an agent’s send through Agent Loft',
     running({ ...typedInLoft, typedBy: { by: 'agent' } }, [], PERSON),
     'leave_refused_mixed'
   ],
@@ -162,7 +162,7 @@ const cases: [string, ReturnType<typeof running>, ReturnType<typeof leaveThreadR
     null
   ],
   [
-    'an automation run Orca has no record of',
+    'an automation run Agent Loft has no record of',
     running({ ...automationRun, automationRun: { runId: 'r1' } }),
     'leave_refused_mixed'
   ],

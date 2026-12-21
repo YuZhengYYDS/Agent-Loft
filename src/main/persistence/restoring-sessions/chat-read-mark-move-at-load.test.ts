@@ -41,7 +41,7 @@ const WORKTREE = 'repo::/a|b'
 
 function seed(): string {
   const dataFile = join(
-    realpathSync(mkdtempSync(join(tmpdir(), 'orca-read-mark-move-'))),
+    realpathSync(mkdtempSync(join(tmpdir(), 'loft-read-mark-move-'))),
     'state.json'
   )
   const state = getDefaultPersistedState(tmpdir())

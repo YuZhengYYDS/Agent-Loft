@@ -31,7 +31,7 @@ let workerPath: string
 const roots: string[] = []
 
 beforeAll(async () => {
-  bundleRoot = mkdtempSync(join(tmpdir(), 'orca-live-store-bundle-'))
+  bundleRoot = mkdtempSync(join(tmpdir(), 'loft-live-store-bundle-'))
   workerPath = join(bundleRoot, 'profile-state-writer-worker-entry.js')
   await build({
     entryPoints: [
@@ -59,7 +59,7 @@ function profileFixture(
     schemaVersion?: number
   } = {}
 ) {
-  const root = mkdtempSync(join(tmpdir(), 'orca-live-corrupt-'))
+  const root = mkdtempSync(join(tmpdir(), 'loft-live-corrupt-'))
   roots.push(root)
   const databaseFile = join(root, 'profile-state.db')
   const dataFile = join(root, 'orca-data.json')
@@ -138,7 +138,7 @@ describe('live profile state store deferred integrity verification', () => {
     expect(error.cause.code).toBe('unreadable')
     expect(profileStateStartupFailureClass(error)).toBe('recovery-required')
     expect(formatProfileStateStartupFailure(error)).toContain(
-      'Orca cannot safely open the active profile because its SQLite state is unreadable.'
+      'Agent Loft cannot safely open the active profile because its SQLite state is unreadable.'
     )
     expect(hasProfileStateAuthorityMarker(databaseFile)).toBe(false)
   })

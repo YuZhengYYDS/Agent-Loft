@@ -26,7 +26,7 @@ vi.mock('electron', () => ({
 // The test Store opens profile state as 'persistence-test', so the target uses that id.
 const SOURCE = 'source'
 const TARGET = 'persistence-test'
-const REPO = makeRepo({ id: 'repo-1', path: '/tmp/orca-transfer-repo' })
+const REPO = makeRepo({ id: 'repo-1', path: '/tmp/loft-transfer-repo' })
 
 function profile(id: string): LoftProfileSummary {
   return {
@@ -82,7 +82,7 @@ async function transferThenLoad(targetRoot: unknown) {
 
 describe('project transfer into a profile keeps its floating workspace choice', () => {
   beforeEach(() => {
-    testState.dir = mkdtempSync(join(tmpdir(), 'orca-floating-transfer-'))
+    testState.dir = mkdtempSync(join(tmpdir(), 'loft-floating-transfer-'))
   })
 
   afterEach(async () => {
@@ -124,7 +124,7 @@ describe('project transfer into a profile keeps its floating workspace choice', 
       true
     ])
     rmSync(testState.dir, { recursive: true, force: true })
-    testState.dir = mkdtempSync(join(tmpdir(), 'orca-floating-transfer-'))
+    testState.dir = mkdtempSync(join(tmpdir(), 'loft-floating-transfer-'))
     const off = await transferThenLoad(existingTarget({ floatingTerminalEnabled: false }))
     expect([off.loaded.floatingWorkspaceInSettings, off.loaded.floatingTerminalEnabled]).toEqual([
       true,

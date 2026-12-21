@@ -103,7 +103,7 @@ describe('bot_work open-row storm performance contract', () => {
     return { store: client.work(botWorkStoreFile(dir)), ops }
   }
 
-  it('lists 200 open bot_work rows in O(1) (<= 3) orca-bots-db store calls instead of N+1 isOpen RPCs', async () => {
+  it('lists 200 open bot_work rows in O(1) (<= 3) loft-bots-db store calls instead of N+1 isOpen RPCs', async () => {
     const { store, ops } = openCountedWorkerStore()
     for (let i = 0; i < 200; i += 1) {
       await store.makeCurrent(

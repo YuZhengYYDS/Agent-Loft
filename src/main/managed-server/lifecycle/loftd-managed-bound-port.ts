@@ -85,7 +85,7 @@ export async function resolveManagedLoftdTunnelPort(input: LoftdTunnelPortInput)
   } catch (error) {
     // Post-forward identity validation still detects a wrong server when falling back.
     console.warn(
-      '[ssh] Could not read the managed Orca server port; trying the preferred one:',
+      '[ssh] Could not read the managed Agent Loft server port; trying the preferred one:',
       error
     )
     return access.remotePort

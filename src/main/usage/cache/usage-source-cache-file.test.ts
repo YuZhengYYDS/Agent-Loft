@@ -14,7 +14,7 @@ describe('usage source cache file', () => {
   let directory: string
 
   beforeEach(() => {
-    directory = mkdtempSync(join(tmpdir(), 'orca-usage-source-cache-'))
+    directory = mkdtempSync(join(tmpdir(), 'loft-usage-source-cache-'))
   })
 
   afterEach(() => {

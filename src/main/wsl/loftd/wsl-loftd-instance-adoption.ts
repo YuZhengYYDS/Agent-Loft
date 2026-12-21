@@ -51,7 +51,7 @@ export class WslLoftdUnrecordedInstanceError extends Error {
   readonly code = UNRECORDED_LOFTD_CODE
   constructor(message: string) {
     super(message)
-    this.name = 'WslOrcadUnrecordedInstanceError'
+    this.name = 'WslLoftdUnrecordedInstanceError'
   }
 }
 

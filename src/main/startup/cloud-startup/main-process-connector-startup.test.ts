@@ -205,7 +205,7 @@ vi.mock('../../ports/paired-forwards/paired-port-forwards', () => ({
 
 beforeEach(() => {
   vi.resetModules()
-  fixture.userDataPath = mkdtempSync(join(tmpdir(), 'orca-cloud-quit-'))
+  fixture.userDataPath = mkdtempSync(join(tmpdir(), 'loft-cloud-quit-'))
   fixture.account = 'ada'
   fixture.pollSignal = null
   fixture.sharesStopped = false
@@ -356,7 +356,7 @@ it('keeps a switched profile fenced when unload is vetoed after restart-committe
     )
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the handler only reads sender.isDestroyed and sender.send.
     const event = { sender: webContents } as unknown as IpcMainInvokeEvent
-    await fixture.handlers.get('orcaProfiles:switch')!(event, { profileId: 'next' })
+    await fixture.handlers.get('loftProfiles:switch')!(event, { profileId: 'next' })
     expect(profileAtPreservation).toBe('next')
     expect(accountAtPreservation).toBeNull()
     expect(webContents.send).toHaveBeenCalledWith('app:restart-committed')

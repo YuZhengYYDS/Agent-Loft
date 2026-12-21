@@ -19,7 +19,7 @@ export async function startOneLinkHostBehindCell(
   methods: readonly RpcAnyMethodDeclaration[],
   cleanups: (() => Promise<void> | void)[]
 ) {
-  const userDataPath = await mkdtemp(join(tmpdir(), 'orca-one-link-'))
+  const userDataPath = await mkdtemp(join(tmpdir(), 'loft-one-link-'))
   const server = new LoftRuntimeRpcServer({
     runtime: new LoftRuntimeService(),
     userDataPath,

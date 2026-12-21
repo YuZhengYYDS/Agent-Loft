@@ -40,7 +40,7 @@ async function storeWithTeammateTab() {
 }
 
 beforeEach(() => {
-  testState.dir = mkdtempSync(join(tmpdir(), 'orca-teammate-homes-'))
+  testState.dir = mkdtempSync(join(tmpdir(), 'loft-teammate-homes-'))
 })
 
 afterEach(async () => {

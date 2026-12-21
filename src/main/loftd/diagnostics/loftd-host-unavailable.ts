@@ -3,21 +3,21 @@
 export class LoftdHostUnsupportedError extends Error {
   constructor(message: string) {
     super(message)
-    this.name = 'OrcadHostUnsupportedError'
+    this.name = 'LoftdHostUnsupportedError'
   }
 }
 
 export class LoftdArtifactsUnavailableError extends Error {
   constructor(message: string) {
     super(message)
-    this.name = 'OrcadArtifactsUnavailableError'
+    this.name = 'LoftdArtifactsUnavailableError'
   }
 }
 
 export class LoftdStdioBridgeUnavailableError extends Error {
   constructor(message: string) {
     super(message)
-    this.name = 'OrcadStdioBridgeUnavailableError'
+    this.name = 'LoftdStdioBridgeUnavailableError'
   }
 }
 

@@ -16,8 +16,8 @@ let root = ''
 let home = ''
 
 beforeAll(() => {
-  root = mkdtempSync(join(tmpdir(), 'orca-exit-hooks-'))
-  home = mkdtempSync(join(tmpdir(), 'orca-exit-home-'))
+  root = mkdtempSync(join(tmpdir(), 'loft-exit-hooks-'))
+  home = mkdtempSync(join(tmpdir(), 'loft-exit-home-'))
   for (const [path, content] of buildLocalShellReadyWrapperFiles(root)) {
     mkdirSync(dirname(path), { recursive: true })
     writeFileSync(path, content)

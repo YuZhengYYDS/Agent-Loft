@@ -24,7 +24,7 @@ let scratch: string
 
 beforeAll(async () => {
   echo = await startEchoServer()
-  scratch = mkdtempSync(join(tmpdir(), 'orcad-stdio-bridge-'))
+  scratch = mkdtempSync(join(tmpdir(), 'loftd-stdio-bridge-'))
 })
 
 afterAll(() => {

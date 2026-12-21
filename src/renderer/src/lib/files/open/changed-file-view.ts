@@ -6,7 +6,7 @@ import type { Translate } from '@/i18n/use-translate'
 export type ChangedFileView = 'page' | 'markdown' | 'source'
 
 /** Where an explicit open action puts a changed file; each destination has one name and icon on every surface. */
-export type ChangedFileOpenTarget = 'orca-browser' | 'markdown-preview' | 'editor'
+export type ChangedFileOpenTarget = 'loft-browser' | 'markdown-preview' | 'editor'
 
 export function editorChangedFileView(path: string): ChangedFileView {
   const language = detectLanguage(path)
@@ -21,7 +21,7 @@ export function changedFileOpenLabel(
   t: Translate,
   placement: 'tab' | 'side' = 'tab'
 ): string {
-  if (target === 'orca-browser') {
+  if (target === 'loft-browser') {
     return placement === 'side'
       ? t('files.changedFile.openInOrcaBrowserToSide', 'Open in Agent Loft Browser to the Side')
       : t('auto.components.right.sidebar.FileExplorerRow.dd112c81d2', 'Open in Agent Loft Browser')

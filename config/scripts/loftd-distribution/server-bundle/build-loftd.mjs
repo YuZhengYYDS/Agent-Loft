@@ -131,7 +131,7 @@ async function stageParcelWatcher(target) {
         `const {createWrapper}=require(${JSON.stringify(wrapperSource)});` +
         `module.exports=createWrapper(require('./watcher.node'));`,
       resolveDir: ROOT,
-      sourcefile: 'orcad-parcel-watcher-entry.js'
+      sourcefile: 'loftd-parcel-watcher-entry.js'
     },
     bundle: true,
     platform: 'node',
@@ -151,7 +151,7 @@ async function stageParcelWatcher(target) {
 function stagePrebuildSlot(target) {
   const problems = findSlotProblems(readManifest(PREBUILDS_DIR), PREBUILDS_DIR, [target])
   if (problems.length > 0) {
-    throw new Error(`[build-orcad] node-pty prebuild for ${target}: ${problems.join('; ')}`)
+    throw new Error(`[build-loftd] node-pty prebuild for ${target}: ${problems.join('; ')}`)
   }
   const slotFiles = Object.keys(readManifest(PREBUILDS_DIR).slots[target].files).sort()
   const expected = loftdNodePtySlotFiles(target).sort()
@@ -160,7 +160,7 @@ function stagePrebuildSlot(target) {
   const expectedAll = [...expected, ...providerExec, ...terminalHost].sort()
   if (slotFiles.join('\0') !== expectedAll.join('\0')) {
     throw new Error(
-      `[build-orcad] ${target} prebuild ships ${slotFiles.join(', ')}; orcad-artifacts.ts expects ${expectedAll.join(', ')}`
+      `[build-loftd] ${target} prebuild ships ${slotFiles.join(', ')}; orcad-artifacts.ts expects ${expectedAll.join(', ')}`
     )
   }
   const sourceDir = dirname(createRequire(import.meta.url).resolve('node-pty/package.json'))
@@ -346,7 +346,7 @@ if (umdInputs.length > 0) {
 }
 
 if (graphErrors.length > 0) {
-  console.error(`[build-orcad] ${graphErrors.join('\n')}`)
+  console.error(`[build-loftd] ${graphErrors.join('\n')}`)
   // Entry directly imports ipc/pty beyond runtime ratchet graph; add orcad as ratchet entry to prevent the measurements drifting.
   process.exitCode = 1
 } else {
@@ -359,7 +359,7 @@ if (graphErrors.length > 0) {
   const smokeOutput = `${smoke.stdout ?? ''}${smoke.stderr ?? ''}`
   if (smoke.error || smoke.signal || smoke.status !== 0) {
     console.error(
-      `[build-orcad] the bundle lost Node load compatibility.\n` +
+      `[build-loftd] the bundle lost Node load compatibility.\n` +
         `Expected a clean load-check exit, got status=${smoke.status ?? 'none'} ` +
         `signal=${smoke.signal ?? 'none'} ` +
         `error=${smoke.error?.message ?? 'none'}\n${smokeOutput.slice(0, 2000)}`
@@ -373,7 +373,7 @@ if (graphErrors.length > 0) {
   })
   if (providerSmoke.code !== 0 || providerSmoke.timedOut || providerSmoke.outputTruncated) {
     console.error(
-      `[build-orcad] the packaged structured provider failed to load.\n${describeProcessFailure(providerSmoke)}`
+      `[build-loftd] the packaged structured provider failed to load.\n${describeProcessFailure(providerSmoke)}`
     )
     process.exitCode = 1
   }
@@ -397,7 +397,7 @@ if (graphErrors.length > 0) {
   const daemonSmokeOutput = `${daemonSmoke.stdout ?? ''}${daemonSmoke.stderr ?? ''}`
   if (daemonSmoke.error || daemonSmoke.signal || daemonSmoke.status !== 0) {
     console.error(
-      `[build-orcad] the daemon child lost Node load compatibility.\n` +
+      `[build-loftd] the daemon child lost Node load compatibility.\n` +
         `Expected a clean load check, got status=${daemonSmoke.status ?? 'none'} ` +
         `signal=${daemonSmoke.signal ?? 'none'} ` +
         `error=${daemonSmoke.error?.message ?? 'none'}\n${daemonSmokeOutput.slice(0, 2000)}`
@@ -407,7 +407,7 @@ if (graphErrors.length > 0) {
   const watcherFailure = nodeRuntimePath ? await smokeLoadWatcherChild(nodeRuntimePath) : null
   if (watcherFailure) {
     console.error(
-      `[build-orcad] the watcher child failed under the bundled runtime.\n${watcherFailure}`
+      `[build-loftd] the watcher child failed under the bundled runtime.\n${watcherFailure}`
     )
     process.exitCode = 1
   }
@@ -427,7 +427,7 @@ for (const { label, smoke } of workerSmokes) {
       await smoke(OUT_DIR, { runtimePath: nodeRuntimePath })
     }
   } catch (error) {
-    console.error(`[build-orcad] ${label} check failed:`, error)
+    console.error(`[build-loftd] ${label} check failed:`, error)
     process.exitCode = 1
   }
 }
@@ -440,13 +440,13 @@ if (process.exitCode !== 1) {
   })
   writeFileSync(join(OUT_DIR, LOFTD_VERSION_FILENAME), fullVersion)
   console.log(
-    `[build-orcad] ok — ${fullVersion}, ${(output.bytes / 1024 / 1024).toFixed(2)} MB, ${Object.keys(output.inputs).length} modules, zero electron and node:sqlite imports, Node ${NODE_RUNTIME_PIN.version} referenced.`
+    `[build-loftd] ok — ${fullVersion}, ${(output.bytes / 1024 / 1024).toFixed(2)} MB, ${Object.keys(output.inputs).length} modules, zero electron and node:sqlite imports, Node ${NODE_RUNTIME_PIN.version} referenced.`
   )
 }
 
 // Verify the shipped native watcher actually subscribes under the bundled runtime.
 async function smokeLoadWatcherChild(runtimePath) {
-  const probeDir = mkdtempSync(join(tmpdir(), 'orcad-watcher-smoke-'))
+  const probeDir = mkdtempSync(join(tmpdir(), 'loftd-watcher-smoke-'))
   const child = fork(WATCHER_OUT_FILE, [], {
     execPath: runtimePath,
     stdio: ['ignore', 'ignore', 'pipe', 'ipc'],

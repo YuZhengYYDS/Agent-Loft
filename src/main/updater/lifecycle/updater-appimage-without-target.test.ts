@@ -59,7 +59,7 @@ await import('./updater-setup')
 
 beforeEach(() => {
   vi.useFakeTimers({ now: NOW })
-  root = mkdtempSync(join(tmpdir(), 'orca-appimage-target-'))
+  root = mkdtempSync(join(tmpdir(), 'loft-appimage-target-'))
   defineProcessValue('platform', 'linux')
   jsUpdater.checkForUpdates.mockClear()
 })

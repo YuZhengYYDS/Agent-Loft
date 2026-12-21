@@ -50,7 +50,7 @@ describe('hidden-probe-cwd cache and recovery', () => {
 
   beforeEach(() => {
     previousUserDataPath = process.env.AGENT_LOFT_USER_DATA_PATH
-    tempDir = actualFs.mkdtempSync(join(tmpdir(), 'orca-hidden-probe-cwd-test-'))
+    tempDir = actualFs.mkdtempSync(join(tmpdir(), 'loft-hidden-probe-cwd-test-'))
     invalidateHiddenProbeCwd()
   })
 

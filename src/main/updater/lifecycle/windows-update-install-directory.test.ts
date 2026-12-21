@@ -23,7 +23,7 @@ describe('resolveWindowsUpdateInstallDirectory', () => {
 
   // Pinning the uninstaller's staging copy registers a Temp folder as InstallLocation (#54220).
   it('pins a moved install but not the uninstaller staging copy', () => {
-    const root = mkdtempSync(join(tmpdir(), 'orca-install-directory-'))
+    const root = mkdtempSync(join(tmpdir(), 'loft-install-directory-'))
     roots.push(root)
     expect(
       resolveWindowsUpdateInstallDirectory(
@@ -46,7 +46,7 @@ describe('resolveWindowsUpdateInstallDirectory', () => {
   it.skipIf(process.platform === 'win32')(
     'pins a moved install matching ns*.tmp/old-install when outside Windows Temp roots',
     () => {
-      const root = mkdtempSync(join(tmpdir(), 'orca-install-directory-'))
+      const root = mkdtempSync(join(tmpdir(), 'loft-install-directory-'))
       roots.push(root)
       const movedInstall = installLayout(join(root, 'nsa98FB.tmp', 'old-install'))
       // Simulate Windows Temp pointing elsewhere so this directory represents a non-Temp moved install.
@@ -60,7 +60,7 @@ describe('resolveWindowsUpdateInstallDirectory', () => {
   )
 
   it('rejects staging copies under well-known Windows Temp paths even without matching env roots', () => {
-    const root = mkdtempSync(join(tmpdir(), 'orca-install-directory-'))
+    const root = mkdtempSync(join(tmpdir(), 'loft-install-directory-'))
     roots.push(root)
     for (const segments of [
       ['AppData', 'Local', 'Temp', 'nsa98FB.tmp', 'old-install'],

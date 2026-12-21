@@ -89,7 +89,7 @@ afterEach(() => {
 })
 
 async function fixture() {
-  const root = mkdtempSync(join(tmpdir(), 'orca-recovery-admission-'))
+  const root = mkdtempSync(join(tmpdir(), 'loft-recovery-admission-'))
   roots.push(root)
   const directory = join(root, 'profiles', profileId)
   mkdirSync(directory, { recursive: true })

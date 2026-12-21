@@ -27,7 +27,7 @@ async function showReopenLoftNotice(
     defaultId: 0,
     title,
     message: title,
-    detail: translateMain('orcaProfiles.reopenNotice.detail', 'Reopen Orca to finish.')
+    detail: translateMain('orcaProfiles.reopenNotice.detail', 'Reopen Agent Loft to finish.')
   })
 }
 

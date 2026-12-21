@@ -2,7 +2,7 @@
 export const ZSH_DEFERRED_LINE_INIT_BLOCK = `__orca_deferred_line_init() {
   builtin emulate -L zsh
   if [[ "\${CONTEXT-}" != start ]]; then
-    (( \${+widgets[__orca_saved_line_init]} )) && zle __orca_saved_line_init "$@"
+    (( \${+widgets[__loft_saved_line_init]} )) && zle __loft_saved_line_init "$@"
     return 0
   fi
   (( \${+functions[__orca_deferred_init]} )) || return 0
@@ -29,7 +29,7 @@ __orca_arm_deferred_line_init() {
   builtin emulate -L zsh
   if [[ "\${widgets[zle-line-init]:-}" != user:__orca_deferred_line_init ]]; then
     if (( \${+widgets[zle-line-init]} )); then
-      zle -A zle-line-init __orca_saved_line_init
+      zle -A zle-line-init __loft_saved_line_init
     fi
     zle -N zle-line-init __orca_deferred_line_init
   fi
@@ -39,11 +39,11 @@ __orca_arm_deferred_line_init() {
 }`
 
 // Restore the prior widget before the readiness hook captures it.
-export const ZSH_DEFERRED_LINE_INIT_RETIRE_BLOCK = `  if (( \${+widgets[__orca_saved_line_init]} )); then
+export const ZSH_DEFERRED_LINE_INIT_RETIRE_BLOCK = `  if (( \${+widgets[__loft_saved_line_init]} )); then
     if [[ "\${widgets[zle-line-init]:-}" == user:__orca_deferred_line_init ]]; then
-      zle -A __orca_saved_line_init zle-line-init
+      zle -A __loft_saved_line_init zle-line-init
     fi
-    zle -D __orca_saved_line_init
+    zle -D __loft_saved_line_init
   elif [[ "\${widgets[zle-line-init]:-}" == user:__orca_deferred_line_init ]]; then
     zle -D zle-line-init
   fi`

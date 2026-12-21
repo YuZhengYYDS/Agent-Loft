@@ -181,7 +181,7 @@ async function writeEndpoint(distro, path, endpoint) {
       '/bin/sh',
       '-c',
       'umask 077; mkdir -p "$(dirname "$1")"; cat > "$1"',
-      'orca-wsl-benchmark',
+      'loft-wsl-benchmark',
       path
     ]),
     { input: contents }
@@ -271,7 +271,7 @@ async function main() {
     { allowFailure: true }
   )
   if (nodeVersion.status !== 0 || Number(nodeVersion.stdout.trim().split('.')[0]) < 18) {
-    throw new Error(`WSL distro '${distro}' needs Node.js 18 or newer to run Orca's relay`)
+    throw new Error(`WSL distro '${distro}' needs Node.js 18 or newer to run Agent Loft's relay`)
   }
 
   const bundleDir = join(process.cwd(), 'out', 'relay', 'wsl')
@@ -295,7 +295,7 @@ async function main() {
   let manager = null
   let staller = null
   try {
-    userDataDir = mkdtempSync(join(tmpdir(), 'orca-wsl-relay-bench-'))
+    userDataDir = mkdtempSync(join(tmpdir(), 'loft-wsl-relay-bench-'))
     process.env.AGENT_LOFT_USER_DATA_PATH = userDataDir
     const jiti = createJiti(import.meta.url, {
       alias: {
@@ -385,7 +385,7 @@ async function main() {
     if (typeof ptyController?.spawn !== 'function') {
       throw new Error('registerPtyHandlers did not install a runtime PTY controller')
     }
-    const survivingSessionId = `orca-wsl-relay-bench-${instanceKey}`
+    const survivingSessionId = `loft-wsl-relay-bench-${instanceKey}`
     const spawnSurvivingPty = () =>
       ptyController.spawn({
         cols: TERMINAL_COLS,

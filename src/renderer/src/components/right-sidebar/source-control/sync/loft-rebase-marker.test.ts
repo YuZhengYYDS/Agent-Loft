@@ -6,7 +6,7 @@ import {
   loftRebaseMarkerMatchesCollisionHead
 } from './loft-rebase-marker'
 
-describe('orcaRebaseMarkerIsRetired', () => {
+describe('loftRebaseMarkerIsRetired', () => {
   const marker = { branch: 'feature', upstreamOid: 'u1', state: 'done' as const }
   const noUpstreamOid = { hasUpstream: true, ahead: 0, behind: 0 }
 
@@ -25,7 +25,7 @@ describe('orcaRebaseMarkerIsRetired', () => {
   })
 })
 
-describe('orcaRebaseMarkerMatches', () => {
+describe('loftRebaseMarkerMatches', () => {
   const diverged = { hasUpstream: true, ahead: 3, behind: 3, upstreamOid: 'u1' }
   const active = { branch: 'feature', upstreamOid: 'u1', state: 'active' as const, behind: 3 }
 
@@ -42,7 +42,7 @@ describe('orcaRebaseMarkerMatches', () => {
   })
 })
 
-describe('orcaRebaseMarkerMatchesCollisionHead', () => {
+describe('loftRebaseMarkerMatchesCollisionHead', () => {
   const marker = loftRebaseMarkerFromResult('feature', {
     integratedUpstreamOid: 'u1',
     headOid: 'h1'

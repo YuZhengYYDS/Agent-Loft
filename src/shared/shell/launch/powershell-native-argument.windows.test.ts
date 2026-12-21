@@ -109,10 +109,10 @@ const POWERSHELLS = [
 ]
 
 describe.each(POWERSHELLS)(
-  '__OrcaEscapeNativeArgs under $name',
+  '__LoftEscapeNativeArgs under $name',
   ({ powershell, prelude, available }) => {
     it.skipIf(!available)('delivers embedded quotes and backslashes exactly', async () => {
-      const root = await mkdtemp(join(tmpdir(), 'orca-ps-native-args-'))
+      const root = await mkdtemp(join(tmpdir(), 'loft-ps-native-args-'))
       try {
         for (const value of [
           'say "hi" to "bob"',
@@ -139,7 +139,7 @@ describe.each(POWERSHELLS)(
             powershell,
             (native) =>
               `${prelude}\n${getPowerShellEscapeNativeArgsFunction()}\n` +
-              `function agent { $a = @(__OrcaEscapeNativeArgs 'node.exe' $args); ${native} @a }\n` +
+              `function agent { $a = @(__LoftEscapeNativeArgs 'node.exe' $args); ${native} @a }\n` +
               `agent ${quotePowerShellLiteral(value)}`
           )
           expect(argv).toEqual([value])

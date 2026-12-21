@@ -150,7 +150,7 @@ export function registerPluginWorkerSourceHooks(pluginRoot: string): void {
     return
   }
   bunApi.plugin({
-    name: 'orca-plugin-worker-source-hooks',
+    name: 'loft-plugin-worker-source-hooks',
     setup(build) {
       build.onResolve({ filter: /^orca(\/|$)/ }, (args) => {
         throw new Error(pluginWorkerLoftImportMessage(args.path))

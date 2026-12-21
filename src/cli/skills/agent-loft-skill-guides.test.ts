@@ -17,7 +17,7 @@ const FORBIDDEN_CLOUD_OR_STALE_PATTERNS: ReadonlyArray<readonly [string, RegExp]
   ['legacy onorca.dev URL', /onorca\.dev/i],
   ['legacy github.com/stablyai/orca URL', /github\.com\/stablyai\/orca/i],
   ['PropelAuth cloud auth', /PropelAuth/i],
-  ['Orca Cloud / Agent Loft Cloud', /\b(?:Orca|Agent Loft) Cloud\b/i],
+  ['Agent Loft Cloud / Agent Loft Cloud', /\b(?:Orca|Agent Loft) Cloud\b/i],
   ['disabled plugin catalog CLI', /\bplugin catalog\b/i],
   ['disabled plugin update CLI', /\bplugin update\b/i],
   ['disabled artifacts share CLI', /\bartifacts share\b/i],
@@ -208,7 +208,13 @@ describe('Agent Loft bundled skill guides, host gate, and digests', () => {
     expect(googleSetup).toContain("your owner's own app home page URL")
     expect(googleSetup).not.toContain('onorca.dev')
 
-    const pluginsRef = await runSkillsCli(['skills', 'get', 'agent-loft-cli', '--reference', 'plugins'])
+    const pluginsRef = await runSkillsCli([
+      'skills',
+      'get',
+      'agent-loft-cli',
+      '--reference',
+      'plugins'
+    ])
     expect(pluginsRef).toContain('AGENT_LOFT plugin install <dir>')
     expect(pluginsRef).not.toContain('plugin catalog')
     expect(pluginsRef).not.toContain('plugin update')
@@ -265,9 +271,7 @@ describe('Agent Loft bundled skill guides, host gate, and digests', () => {
       expect(skillFile).toContain(
         'If the `AGENT_LOFT_CLI_COMMAND` environment variable is set, use its value.'
       )
-      expect(skillFile).toContain(
-        'Otherwise, use `agent-loft` if it is available on `PATH`'
-      )
+      expect(skillFile).toContain('Otherwise, use `agent-loft` if it is available on `PATH`')
       expect(skillFile).toContain('command -v agent-loft')
       expect(skillFile).toContain('Get-Command agent-loft')
       expect(skillFile).toContain('fall back to `orca`')
@@ -280,7 +284,16 @@ it('rejects the eight pre-1.7.0 names with a rename hint and ships no orca-* she
   const list = JSON.parse(await runSkillsCli(['skills', 'list', '--json']))
   const names = list.topics.map((entry: { name: string }) => entry.name)
   const guides = await loadCanonicalGuides()
-  for (const suffix of ['cli', 'computer-use', 'emulator', 'emulator-android', 'jira', 'linear', 'per-workspace-env', 'plugin-authoring']) {
+  for (const suffix of [
+    'cli',
+    'computer-use',
+    'emulator',
+    'emulator-android',
+    'jira',
+    'linear',
+    'per-workspace-env',
+    'plugin-authoring'
+  ]) {
     const old = 'orca-' + suffix
     const name = 'agent-loft-' + suffix
     expect(names.filter((key: string) => key === name)).toEqual([name])

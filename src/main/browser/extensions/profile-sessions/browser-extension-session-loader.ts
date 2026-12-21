@@ -80,7 +80,7 @@ const profileIdByPartition = new Map<string, string>()
 const unloadingByProfileId = new Map<string, Promise<void>>()
 const reattachRequestedProfileIds = new Set<string>()
 const PRELOAD_FILE_NAME = 'browser-extension-preload.js'
-const PRELOAD_ID = 'orca-browser-extension-frame'
+const PRELOAD_ID = 'loft-browser-extension-frame'
 
 /** Session setup hook for a profile (local, or an SSH or This-device page's): wire the host, register the preload, load what's enabled. */
 export function attachBrowserExtensionsToProfileSession(

@@ -72,7 +72,7 @@ const RATCHET = {
   ],
   collect: collectCurrentSuppressions,
   fix: [
-    'An `inline` entry added an eslint/oxlint-disable max-lines comment. Orca caps file size (300',
+    'An `inline` entry added an eslint/oxlint-disable max-lines comment. Agent Loft caps file size (300',
     '.ts/.mts/.cts / 400 .tsx / 600 .mjs / 800 test — non-blank, non-comment lines).',
     'Fix it: SPLIT the file into focused modules — do NOT suppress the rule.'
   ]

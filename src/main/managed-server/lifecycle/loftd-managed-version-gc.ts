@@ -51,7 +51,7 @@ export async function pruneManagedLoftdVersions(args: ManagedLoftdPruneArgs): Pr
     })
   } catch (error) {
     // Cleanup must not fail completed deploys; later connects retry.
-    console.warn('[orcad-gc] Pruning old orcad versions failed:', error)
+    console.warn('[loftd-gc] Pruning old orcad versions failed:', error)
     return false
   }
 }
@@ -71,7 +71,7 @@ export async function pruneSupersededLoftdCandidates(
     readiness = await probeLoftdSlotReadiness(slot, active)
   } catch (error) {
     // Without the incumbent's daemon version a staged tree may still be executing.
-    console.warn('[orcad-gc] Skipped pruning staged orcad versions:', error)
+    console.warn('[loftd-gc] Skipped pruning staged orcad versions:', error)
     return
   }
   await pruneManagedLoftdVersions({

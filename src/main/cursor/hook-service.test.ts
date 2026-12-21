@@ -90,7 +90,7 @@ describe('CursorHookService Windows upgrade, refresh, and cleanup', () => {
   let homeDir: string
 
   beforeEach(() => {
-    homeDir = mkdtempSync(join(tmpdir(), 'orca-cursor-win-'))
+    homeDir = mkdtempSync(join(tmpdir(), 'loft-cursor-win-'))
     homedirMock.mockReturnValue(homeDir)
     vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
   })
@@ -202,7 +202,7 @@ describe.skipIf(process.platform === 'win32')('CursorHookService remote install'
   let remoteHome: string
 
   beforeEach(() => {
-    remoteHome = mkdtempSync(join(tmpdir(), 'orca-cursor-remote-'))
+    remoteHome = mkdtempSync(join(tmpdir(), 'loft-cursor-remote-'))
   })
 
   afterEach(() => {

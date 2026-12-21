@@ -41,7 +41,7 @@ describe('runtime host mark state', () => {
     expect(wslMark(snapshot(), 'distro-stopped')).toBe('distro-stopped')
   })
 
-  it('shows a distro that stopped after Orca connected as stopped, not red', () => {
+  it('shows a distro that stopped after Agent Loft connected as stopped, not red', () => {
     // Asked before (it connected), now disconnected: main's confirmed stop is no failure.
     expect(runtimeHostMarkState('disconnected', false, { state: 'distro-stopped' })).toBe(
       'distro-stopped'

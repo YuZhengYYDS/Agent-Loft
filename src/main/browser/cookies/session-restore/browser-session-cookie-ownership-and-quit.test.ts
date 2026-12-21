@@ -159,7 +159,7 @@ async function launchProfiles(
 }
 
 beforeEach(() => {
-  directory = mkdtempSync(join(tmpdir(), 'orca-cookie-ownership-quit-'))
+  directory = mkdtempSync(join(tmpdir(), 'loft-cookie-ownership-quit-'))
   decryptFails = false
   Object.assign(io, {
     rmFailures: 0,

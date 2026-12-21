@@ -42,8 +42,8 @@ export type ObservabilityConsent = {
   readonly bundleEnabled: boolean
   readonly disabledReason?:
     | 'do_not_track'
-    | 'orca_telemetry_disabled'
-    | 'orca_diagnostics_disabled'
+    | 'loft_telemetry_disabled'
+    | 'loft_diagnostics_disabled'
     | 'ci'
 }
 
@@ -77,7 +77,7 @@ export function resolveObservabilityConsent(): ObservabilityConsent {
     return {
       localFileEnabled: false,
       bundleEnabled: false,
-      disabledReason: 'orca_diagnostics_disabled'
+      disabledReason: 'loft_diagnostics_disabled'
     }
   }
   if (dnt || loftDisabled) {
@@ -85,7 +85,7 @@ export function resolveObservabilityConsent(): ObservabilityConsent {
     return {
       localFileEnabled: true,
       bundleEnabled: false,
-      disabledReason: dnt ? 'do_not_track' : 'orca_telemetry_disabled'
+      disabledReason: dnt ? 'do_not_track' : 'loft_telemetry_disabled'
     }
   }
 

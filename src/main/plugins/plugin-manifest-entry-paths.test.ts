@@ -33,7 +33,7 @@ const manifest = parsed.manifest
 
 let rootDir: string
 beforeEach(async () => {
-  rootDir = await mkdtemp(join(tmpdir(), 'orca-plugin-entry-paths-'))
+  rootDir = await mkdtemp(join(tmpdir(), 'loft-plugin-entry-paths-'))
 })
 afterEach(async () => {
   await rm(rootDir, { recursive: true, force: true })

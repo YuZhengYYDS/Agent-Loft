@@ -36,7 +36,7 @@ function serveOverSsh(variant: 'ssh' | 'simple'): void {
 }
 
 const BLOBLESS_INPUT = {
-  url: 'ssh://git@orca.test/catalog.git',
+  url: 'ssh://git@loft.test/catalog.git',
   ref: '',
   maxDownloadBytes: 64 * 1024 * 1024,
   blobless: true
@@ -110,7 +110,7 @@ describe('blobless plugin Git reads', () => {
     for (const key of ENV_KEYS) {
       savedEnv.set(key, process.env[key])
     }
-    root = await mkdtemp(join(tmpdir(), 'orca-blobless-read-'))
+    root = await mkdtemp(join(tmpdir(), 'loft-blobless-read-'))
     const server = join(root, 'server')
     const git = (...args: string[]): string =>
       execFileSync('git', ['-C', server, ...args], { encoding: 'utf8' }).trim()
@@ -266,12 +266,12 @@ describe('blobless plugin Git reads', () => {
   })
 
   it('reads blobless only when insteadOf leaves the URL on HTTPS', async () => {
-    const url = 'https://orca.test/catalog.git'
+    const url = 'https://loft.test/catalog.git'
     expect(await pluginGitUrlResolvesToHttps(url)).toBe(true)
 
     process.env.GIT_CONFIG_COUNT = '1'
-    process.env.GIT_CONFIG_KEY_0 = 'url.ssh://git@orca.test/.insteadOf'
-    process.env.GIT_CONFIG_VALUE_0 = 'https://orca.test/'
+    process.env.GIT_CONFIG_KEY_0 = 'url.ssh://git@loft.test/.insteadOf'
+    process.env.GIT_CONFIG_VALUE_0 = 'https://loft.test/'
 
     expect(await pluginGitUrlResolvesToHttps(url)).toBe(false)
   })

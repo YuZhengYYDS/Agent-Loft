@@ -15,7 +15,7 @@ import {
 } from '../../main/runtime/host-instance-identity'
 
 function pairedProfile() {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-reset-identity-'))
+  const dir = mkdtempSync(join(tmpdir(), 'loft-reset-identity-'))
   chmodSync(dir, 0o700)
   const registry = new DeviceRegistry(dir)
   const { token } = registry.addDevice('Phone')
@@ -61,11 +61,11 @@ describe('resetServeHostIdentity', () => {
     }
   })
 
-  it('refuses while an Orca holds the profile lock and changes nothing', async () => {
+  it('refuses while an Agent Loft holds the profile lock and changes nothing', async () => {
     const before = pairedProfile()
     const lock = acquireLoftdInstanceLock(before.dir)
     try {
-      await expect(resetServeHostIdentity(before.dir)).rejects.toThrow(/Stop Orca/)
+      await expect(resetServeHostIdentity(before.dir)).rejects.toThrow(/Stop Agent Loft/)
     } finally {
       lock.release()
     }
@@ -80,7 +80,7 @@ describe('resetServeHostIdentity', () => {
       chmodSync(before.dir, 0o755)
       const lock = acquireLoftdInstanceLock(before.dir, { role: 'desktop' })
       try {
-        await expect(resetServeHostIdentity(before.dir)).rejects.toThrow(/Stop Orca/)
+        await expect(resetServeHostIdentity(before.dir)).rejects.toThrow(/Stop Agent Loft/)
       } finally {
         lock.release()
       }

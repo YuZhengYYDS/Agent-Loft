@@ -14,7 +14,7 @@ import {
 const execFileAsync = promisify(execFile)
 
 let home: string
-const file = () => join(home, 'orca-sessions', 'local-abc.json')
+const file = () => join(home, 'loft-sessions', 'local-abc.json')
 const publish = (token: string, live: () => boolean, bot?: { agentVersion?: string }) =>
   publishHermesSessionToolEnv({
     env: { HERMES_HOME: home },
@@ -24,7 +24,7 @@ const publish = (token: string, live: () => boolean, bot?: { agentVersion?: stri
     mustReach: bot !== undefined,
     ...(bot?.agentVersion ? { agentVersion: bot.agentVersion } : {})
   })
-const sessionsDir = () => join(home, 'orca-sessions')
+const sessionsDir = () => join(home, 'loft-sessions')
 // This test process stands in for the gateway: alive, and named by the profile's pid file.
 const markGateway = async (generation: string) => {
   await writeFile(join(home, 'gateway.pid'), JSON.stringify({ pid: process.pid }))
@@ -73,7 +73,7 @@ const writeMark = (name: string, generation: string) =>
   writeFile(join(sessionsDir(), `.loaded-${name}`), generation)
 
 beforeEach(async () => {
-  home = await mkdtemp(join(tmpdir(), 'orca-hermes-session-env-'))
+  home = await mkdtemp(join(tmpdir(), 'loft-hermes-session-env-'))
   await mkdir(join(home, 'plugins', 'orca-status'), { recursive: true })
   await writeFile(join(home, 'plugins', 'orca-status', '__init__.py'), getPluginInitSource())
   await writeFile(join(home, 'config.yaml'), 'plugins:\n  enabled: [orca-status]\n')
@@ -222,7 +222,7 @@ describe('publishHermesSessionToolEnv', () => {
       const pluginFile = join(home, 'plugins', 'orca-status', '__init__.py')
       const script = [
         'import importlib.util, json, os, sys, types',
-        'spec = importlib.util.spec_from_file_location("orca_status", sys.argv[1])',
+        'spec = importlib.util.spec_from_file_location("loft_status", sys.argv[1])',
         'mod = importlib.util.module_from_spec(spec)',
         'spec.loader.exec_module(mod)',
         'state = {}',

@@ -82,7 +82,7 @@
       },
       "author": {
         "__typename": "Bot",
-        "login": "orca-discord-issues",
+        "login": "loft-discord-issues",
         "avatarUrl": "https://avatars.githubusercontent.com/u/127256420?v=4"
       },
       "assignees": {
@@ -105,7 +105,7 @@
         }
       ],
       "user": {
-        "login": "orca-discord-issues[bot]",
+        "login": "loft-discord-issues[bot]",
         "avatar_url": "https://avatars.githubusercontent.com/u/127256420?v=4"
       },
       "assignees": []

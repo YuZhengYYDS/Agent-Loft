@@ -299,7 +299,7 @@ export function setActiveLoftProfile(
     }
   })
   if (!found) {
-    throw new Error('unknown_orca_profile')
+    throw new Error('unknown_loft_profile')
   }
   const nextIndex: LoftProfileIndex = {
     ...index,

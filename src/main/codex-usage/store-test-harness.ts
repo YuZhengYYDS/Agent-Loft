@@ -91,7 +91,7 @@ export function setupCodexUsageStoreEnv(): { tempUserData: string } {
   const env = { tempUserData: '' }
 
   beforeEach(() => {
-    env.tempUserData = mkdtempSync(join(tmpdir(), 'orca-codex-usage-store-'))
+    env.tempUserData = mkdtempSync(join(tmpdir(), 'loft-codex-usage-store-'))
     activeUserData = env.tempUserData
     vi.mocked(scanCodexUsageFilesViaWorker).mockReset()
     vi.mocked(scanCodexUsageFilesViaWorker).mockResolvedValue(createEmptyScanResult())

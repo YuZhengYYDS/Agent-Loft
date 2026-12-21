@@ -33,7 +33,7 @@ function modeConfig(value: string) {
 
 it('auto-approves only unclaimed agy permissions while running in full-access', async () => {
   const loftHomeSpec = ANTIGRAVITY_LAUNCH_SPEC.hostBackend.specFor(
-    antigravityAgyLoftAccountHome('/tmp/orca-state')
+    antigravityAgyLoftAccountHome('/tmp/loft-state')
   )!
   for (const spec of [ANTIGRAVITY_LAUNCH_SPEC, loftHomeSpec]) {
     const options = new AcpStructuredOptions(spec.dialect)

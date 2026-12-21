@@ -129,7 +129,7 @@ it('counts old unanswered items on the host and refreshes at the next snooze exp
 
 it('keeps item-mail attachment retention unknown only while an existing store cannot read', async () => {
   const read = vi.fn<() => Promise<string[]>>()
-  state.directory = await mkdtemp(join(tmpdir(), 'orca-item-retention-'))
+  state.directory = await mkdtemp(join(tmpdir(), 'loft-item-retention-'))
   directories.push(state.directory)
   const remote = { owedCommentAttachmentUploads: read }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the retention path reads only this method of the store.
@@ -172,7 +172,7 @@ it('shows an item from a replaced Home Chat as a plain chat, under its own title
 })
 
 it('opens an unopened on-disk items store for waitEnded and startup recovery, and skips when absent', async () => {
-  state.directory = await mkdtemp(join(tmpdir(), 'orca-item-wait-ended-host-'))
+  state.directory = await mkdtemp(join(tmpdir(), 'loft-item-wait-ended-host-'))
   directories.push(state.directory)
 
   const ended = {

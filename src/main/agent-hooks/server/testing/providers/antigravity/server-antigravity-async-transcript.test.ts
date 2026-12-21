@@ -90,7 +90,7 @@ let workerTranscript: string
 let server: AgentHookServer
 
 beforeEach(async () => {
-  root = mkdtempSync(join(tmpdir(), 'orca-agy-async-'))
+  root = mkdtempSync(join(tmpdir(), 'loft-agy-async-'))
   const rootTranscriptDir = join(root, 'transcripts')
   transcriptsDir = rootTranscriptDir
   rootTranscript = join(transcriptsDir, 'transcript_full.jsonl')

@@ -100,7 +100,12 @@ export function getProviderUsageStatusLabel(
   p: UsageStatusCopySource,
   t: UsageCopyTranslate
 ): string {
-  if (p.error?.startsWith('Manual access required.')) { return t('auto.components.status.bar.tooltip.manualAccessRequired.label', 'Manual access required') }
+  if (p.error?.startsWith('Manual access required.')) {
+    return t(
+      'auto.components.status.bar.tooltip.manualAccessRequired.label',
+      'Manual access required'
+    )
+  }
   if (p.usageMetadata?.ownerNotSetUp) {
     return getOwnerNotSetUpLabel(p.usageMetadata.ownerNotSetUp, t)
   }
@@ -203,7 +208,9 @@ export function getProviderUsageErrorMessage(
   p: UsageStatusCopySource,
   t: UsageCopyTranslate
 ): string {
-  if (p.error?.startsWith('Manual access required.')) { return formatRateLimitUserFacingError(p.error, t) || p.error }
+  if (p.error?.startsWith('Manual access required.')) {
+    return formatRateLimitUserFacingError(p.error, t) || p.error
+  }
   const fallback = t('auto.components.status.bar.tooltip.2c35eca8d4', 'Unable to fetch usage')
   if (!p.error) {
     return fallback
@@ -219,7 +226,7 @@ export function getProviderUsageErrorMessage(
   if (delegatedCliProvider === 'grok') {
     return t(
       'auto.components.status.bar.tooltip.d1b7f509ac',
-      'Run grok in a terminal on the computer running Orca and wait for it to start. If prompted, complete sign-in, then retry usage. You do not need to send a chat message.'
+      'Run grok in a terminal on the computer running Agent Loft and wait for it to start. If prompted, complete sign-in, then retry usage. You do not need to send a chat message.'
     )
   }
   if (delegatedCliProvider === 'kimi') {
@@ -227,7 +234,7 @@ export function getProviderUsageErrorMessage(
       formatKimiSessionExpired(p, t) ??
       t(
         'auto.components.status.bar.tooltip.a37e8c15d4',
-        'Run kimi in a terminal on the computer running Orca and wait for it to start, then retry usage.'
+        'Run kimi in a terminal on the computer running Agent Loft and wait for it to start, then retry usage.'
       )
     )
   }
@@ -240,7 +247,7 @@ export function getProviderUsageErrorMessage(
   if (p.provider === 'cursor' && p.usageMetadata?.failureKind === 'stale-token') {
     return t(
       'auto.components.status.bar.tooltip.cursor.expired.message',
-      'Run cursor-agent login in a terminal on the computer running Orca, then retry usage.'
+      'Run cursor-agent login in a terminal on the computer running Agent Loft, then retry usage.'
     )
   }
   if (p.provider === 'claude') {

@@ -10,7 +10,7 @@ import * as Protocol from './agent-identity-worker-protocol'
 import { installWorkerSendLedger } from '../../worker-threads/worker-send-ledger'
 import { renameLegacySessionColumn } from './agent-identity-legacy-column'
 
-installWorkerSendLedger('orca-agent-identity')
+installWorkerSendLedger('loft-agent-identity')
 
 /** Bump only with additive DDL below; a newer file opens read-only, never rebuilt. v2 (1.8.0) renamed
  *  the session id column, so 1.7.x opens a v2 file read-only. */

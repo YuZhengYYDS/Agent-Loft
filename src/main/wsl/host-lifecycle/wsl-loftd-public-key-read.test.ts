@@ -23,7 +23,7 @@ describe.skipIf(process.platform === 'win32')('reading an orcad key file in the 
   afterEach(async () => await removeTempDirs(dirs.splice(0)))
 
   function home(contents: string): string {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-wsl-key-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loft-wsl-key-'))
     dirs.push(dir)
     mkdirSync(join(dir, '.orca'))
     writeFileSync(join(dir, '.orca', E2EE_KEYPAIR_FILENAME), contents)

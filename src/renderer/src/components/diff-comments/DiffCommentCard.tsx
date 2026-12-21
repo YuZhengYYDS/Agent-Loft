@@ -242,7 +242,7 @@ export function DiffCommentCard({
               {onDelete && (
                 <button
                   type="button"
-                  className="orca-diff-comment-pill-btn orca-diff-comment-pill-btn-danger"
+                  className="orca-diff-comment-pill-btn loft-diff-comment-pill-btn-danger"
                   title={t(
                     'auto.components.diff.comments.DiffCommentCard.cce596969e',
                     'Delete note'

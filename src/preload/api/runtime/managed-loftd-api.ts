@@ -65,25 +65,25 @@ export type ManagedLoftdPreloadApi = {
 }
 
 export const managedLoftdApi: ManagedLoftdPreloadApi = {
-  deploy: (args) => ipcRenderer.invoke('runtimeEnvironments:deployOrcad', args),
-  getStatus: (args) => ipcRenderer.invoke('runtimeEnvironments:getOrcadStatus', args),
-  update: (args) => ipcRenderer.invoke('runtimeEnvironments:updateOrcad', args),
-  rollback: (args) => ipcRenderer.invoke('runtimeEnvironments:rollbackOrcad', args),
-  recover: (args) => ipcRenderer.invoke('runtimeEnvironments:recoverOrcad', args),
-  restart: (args) => ipcRenderer.invoke('runtimeEnvironments:restartOrcad', args),
-  reclaimStaleLock: (args) => ipcRenderer.invoke('runtimeEnvironments:reclaimOrcadStaleLock', args),
-  stop: (args) => ipcRenderer.invoke('runtimeEnvironments:stopOrcad', args),
-  cancelStop: (args) => ipcRenderer.invoke('runtimeEnvironments:cancelOrcadStop', args),
-  forget: (args) => ipcRenderer.invoke('runtimeEnvironments:forgetOrcad', args),
+  deploy: (args) => ipcRenderer.invoke('runtimeEnvironments:deployLoftd', args),
+  getStatus: (args) => ipcRenderer.invoke('runtimeEnvironments:getLoftdStatus', args),
+  update: (args) => ipcRenderer.invoke('runtimeEnvironments:updateLoftd', args),
+  rollback: (args) => ipcRenderer.invoke('runtimeEnvironments:rollbackLoftd', args),
+  recover: (args) => ipcRenderer.invoke('runtimeEnvironments:recoverLoftd', args),
+  restart: (args) => ipcRenderer.invoke('runtimeEnvironments:restartLoftd', args),
+  reclaimStaleLock: (args) => ipcRenderer.invoke('runtimeEnvironments:reclaimLoftdStaleLock', args),
+  stop: (args) => ipcRenderer.invoke('runtimeEnvironments:stopLoftd', args),
+  cancelStop: (args) => ipcRenderer.invoke('runtimeEnvironments:cancelLoftdStop', args),
+  forget: (args) => ipcRenderer.invoke('runtimeEnvironments:forgetLoftd', args),
   linkSshAccess: (args) => ipcRenderer.invoke('runtimeEnvironments:linkSshAccess', args),
   unlinkSshAccess: (args) => ipcRenderer.invoke('runtimeEnvironments:unlinkSshAccess', args),
   convertSshHost: (args) =>
-    ipcRenderer.invoke('runtimeEnvironments:convertSshHostToManagedOrcad', args),
-  listPendingMigrations: () => ipcRenderer.invoke('runtimeEnvironments:listPendingOrcadMigrations'),
-  previewDeltaMove: (args) => ipcRenderer.invoke('runtimeEnvironments:previewOrcadDeltaMove', args),
-  moveDelta: (args) => ipcRenderer.invoke('runtimeEnvironments:moveOrcadDelta', args),
+    ipcRenderer.invoke('runtimeEnvironments:convertSshHostToManagedLoftd', args),
+  listPendingMigrations: () => ipcRenderer.invoke('runtimeEnvironments:listPendingLoftdMigrations'),
+  previewDeltaMove: (args) => ipcRenderer.invoke('runtimeEnvironments:previewLoftdDeltaMove', args),
+  moveDelta: (args) => ipcRenderer.invoke('runtimeEnvironments:moveLoftdDelta', args),
   keepServerVersion: (args) =>
-    ipcRenderer.invoke('runtimeEnvironments:keepOrcadServerVersion', args),
+    ipcRenderer.invoke('runtimeEnvironments:keepLoftdServerVersion', args),
   allowMoveLeavingBehind: (args) =>
-    ipcRenderer.invoke('runtimeEnvironments:allowOrcadMoveLeavingBehind', args)
+    ipcRenderer.invoke('runtimeEnvironments:allowLoftdMoveLeavingBehind', args)
 }

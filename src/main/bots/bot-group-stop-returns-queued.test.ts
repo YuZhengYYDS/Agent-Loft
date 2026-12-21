@@ -35,7 +35,7 @@ afterEach(async () => {
 })
 
 it('a Stop returns the queued card of a stopped turn and shows its room turn as not started', async () => {
-  dir = mkdtempSync(join(tmpdir(), 'orca-stop-return-'))
+  dir = mkdtempSync(join(tmpdir(), 'loft-stop-return-'))
   const db = new OrchestrationDb(join(dir, 'o.db'))
   const bot = {
     id: 'bot-0',

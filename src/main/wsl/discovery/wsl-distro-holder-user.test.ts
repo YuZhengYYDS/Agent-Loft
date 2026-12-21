@@ -26,7 +26,7 @@ describe('WSL distro holder account', () => {
 
   // First in the file: no records read has happened yet in this module.
   it('keeps a holder until pins load, then replaces one running as another account', async () => {
-    const userDataPath = mkdtempSync(join(tmpdir(), 'orca-wsl-holder-user-'))
+    const userDataPath = mkdtempSync(join(tmpdir(), 'loft-wsl-holder-user-'))
     dirs.push(userDataPath)
     await writeWslDistroHolderRecord(userDataPath, {
       version: 1,

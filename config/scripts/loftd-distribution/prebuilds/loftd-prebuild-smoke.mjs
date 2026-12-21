@@ -52,7 +52,7 @@ export async function runLoftdPrebuildSmoke({ slot, prebuildsDir }) {
     throw new Error(`[orcad-prebuilds] cannot smoke ${slot}: ${problems.join('; ')}`)
   }
   const node = await ensurePinnedNodeExecutable({ target: slot })
-  const stageDir = join(prebuildsDir, '..', 'orcad-prebuild-smoke', slot)
+  const stageDir = join(prebuildsDir, '..', 'loftd-prebuild-smoke', slot)
   const nodePtyDir = stageSmokeNodePty({
     slotDir: join(prebuildsDir, slot),
     stageDir

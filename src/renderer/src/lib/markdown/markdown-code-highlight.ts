@@ -42,10 +42,10 @@ function buildTokenStyle(
   }
   const parts: string[] = []
   if (light) {
-    parts.push(`--orca-hl-light:${light}`)
+    parts.push(`--loft-hl-light:${light}`)
   }
   if (dark) {
-    parts.push(`--orca-hl-dark:${dark}`)
+    parts.push(`--loft-hl-dark:${dark}`)
   }
   if (htmlStyle['font-style']) {
     parts.push(`font-style:${htmlStyle['font-style']}`)

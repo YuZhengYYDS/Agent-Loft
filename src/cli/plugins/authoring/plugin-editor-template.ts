@@ -20,7 +20,7 @@ const text = document.createElement('textarea')
 text.spellcheck = false
 text.style.cssText =
   'box-sizing:border-box;width:100%;height:100vh;margin:0;padding:12px;border:0;resize:none;' +
-  'font:13px ui-monospace,monospace;color:var(--orca-foreground);background:var(--orca-background)'
+  'font:13px ui-monospace,monospace;color:var(--loft-foreground);background:var(--loft-background)'
 document.body.style.margin = '0'
 document.body.append(text)
 

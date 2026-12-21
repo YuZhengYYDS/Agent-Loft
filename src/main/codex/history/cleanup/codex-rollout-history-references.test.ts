@@ -162,7 +162,7 @@ describe('codex-rollout-history-references edge cases', () => {
     'unrelated chat'
   ] as const)('checks for a late fork before unlinking an ancestor (%s)', async (child) => {
     vi.setSystemTime(LATE_FORK_SWEEP_TIME)
-    root = mkdtempSync(join(tmpdir(), 'orca-codex-late-fork-'))
+    root = mkdtempSync(join(tmpdir(), 'loft-codex-late-fork-'))
     vi.stubEnv('AGENT_LOFT_USER_DATA_PATH', join(root, 'user-data'))
     const home = join(root, 'codex')
     mkdirSync(join(home, 'thread-writer-locks'), { recursive: true })
@@ -214,7 +214,7 @@ describe('codex-rollout-history-references edge cases', () => {
     'keeps the last ancestor copy when a fork appears during the final workspace check (%i copies)',
     async (copies) => {
       vi.setSystemTime(LATE_FORK_SWEEP_TIME)
-      root = mkdtempSync(join(tmpdir(), 'orca-codex-late-fork-copy-'))
+      root = mkdtempSync(join(tmpdir(), 'loft-codex-late-fork-copy-'))
       vi.stubEnv('AGENT_LOFT_USER_DATA_PATH', join(root, 'user-data'))
       const home = join(root, 'codex')
       mkdirSync(join(home, 'thread-writer-locks'), { recursive: true })
@@ -249,7 +249,7 @@ describe('codex-rollout-history-references edge cases', () => {
   )
 
   it('discovers a fork moved into a newly created archived_sessions dir during the sessions walk', async () => {
-    root = mkdtempSync(join(tmpdir(), 'orca-codex-new-archive-'))
+    root = mkdtempSync(join(tmpdir(), 'loft-codex-new-archive-'))
     vi.stubEnv('AGENT_LOFT_USER_DATA_PATH', join(root, 'user-data'))
     const home = join(root, 'codex')
     mkdirSync(join(home, 'thread-writer-locks'), { recursive: true })
@@ -291,7 +291,7 @@ describe('codex-rollout-history-references edge cases', () => {
   })
 
   it('keeps rolloutStem scoped to sessions/ and rejects archive-only paths', () => {
-    const home = join(tmpdir(), 'orca-stem-home')
+    const home = join(tmpdir(), 'loft-stem-home')
     const archivedOnly = join(home, 'archived_sessions', NAMED(309))
     const dated = join(home, ...DATED, NAMED(309))
     expect(rolloutStem([home], archivedOnly)).toBeNull()
@@ -299,7 +299,7 @@ describe('codex-rollout-history-references edge cases', () => {
   })
 
   it('skips 100 mid-scan vanished files without serial retry sleeps', async () => {
-    root = mkdtempSync(join(tmpdir(), 'orca-codex-vanish-burst-'))
+    root = mkdtempSync(join(tmpdir(), 'loft-codex-vanish-burst-'))
     vi.stubEnv('AGENT_LOFT_USER_DATA_PATH', join(root, 'user-data'))
     const home = join(root, 'codex')
     mkdirSync(join(home, 'thread-writer-locks'), { recursive: true })
@@ -346,7 +346,7 @@ describe('codex-rollout-history-references edge cases', () => {
   it.skipIf(process.platform === 'win32')(
     'marks the scan incomplete and keeps parents when a rollout header hits a read error',
     async () => {
-      root = mkdtempSync(join(tmpdir(), 'orca-codex-read-err-'))
+      root = mkdtempSync(join(tmpdir(), 'loft-codex-read-err-'))
       vi.stubEnv('AGENT_LOFT_USER_DATA_PATH', join(root, 'user-data'))
       const home = join(root, 'codex')
       mkdirSync(join(home, 'thread-writer-locks'), { recursive: true })
@@ -379,7 +379,7 @@ describe('codex-rollout-history-references edge cases', () => {
   )
 
   it('deletes all 50 old rollouts alongside 25 empty/partial rollouts without caching unsettled ones', async () => {
-    root = mkdtempSync(join(tmpdir(), 'orca-codex-unfinished-'))
+    root = mkdtempSync(join(tmpdir(), 'loft-codex-unfinished-'))
     vi.stubEnv('AGENT_LOFT_USER_DATA_PATH', join(root, 'user-data'))
     const home = join(root, 'codex')
     mkdirSync(join(home, 'thread-writer-locks'), { recursive: true })
@@ -425,7 +425,7 @@ describe('codex-rollout-history-references edge cases', () => {
   })
 
   it('re-checks newly created archived_sessions dirs across repeated client.scan calls', async () => {
-    root = mkdtempSync(join(tmpdir(), 'orca-codex-client-new-archive-'))
+    root = mkdtempSync(join(tmpdir(), 'loft-codex-client-new-archive-'))
     vi.stubEnv('AGENT_LOFT_USER_DATA_PATH', join(root, 'user-data'))
     const home = join(root, 'codex')
     mkdirSync(join(home, 'thread-writer-locks'), { recursive: true })
@@ -461,7 +461,7 @@ describe('codex-rollout-history-references edge cases', () => {
   })
 
   it('keeps an empty plain rollout and its parent beside a compressed copy and logs the reason in sweep summary', async () => {
-    root = mkdtempSync(join(tmpdir(), 'orca-codex-empty-plain-zst-'))
+    root = mkdtempSync(join(tmpdir(), 'loft-codex-empty-plain-zst-'))
     vi.stubEnv('AGENT_LOFT_USER_DATA_PATH', join(root, 'user-data'))
     const home = join(root, 'codex')
     mkdirSync(join(home, 'thread-writer-locks'), { recursive: true })
@@ -505,7 +505,7 @@ describe('codex-rollout-history-references edge cases', () => {
   })
 
   it('keeps the file and parent when an archived fork is restored after archived_sessions readdir and before header read', async () => {
-    root = mkdtempSync(join(tmpdir(), 'orca-codex-restore-after-readdir-'))
+    root = mkdtempSync(join(tmpdir(), 'loft-codex-restore-after-readdir-'))
     vi.stubEnv('AGENT_LOFT_USER_DATA_PATH', join(root, 'user-data'))
     const home = join(root, 'codex')
     mkdirSync(join(home, 'thread-writer-locks'), { recursive: true })
@@ -567,7 +567,7 @@ describe('codex-rollout-history-references edge cases', () => {
   })
 
   it('keeps rollouts and propagates archiveRestoredDuringScan over worker IPC when restored before archived_sessions readdir', async () => {
-    root = mkdtempSync(join(tmpdir(), 'orca-codex-restore-before-archive-walk-'))
+    root = mkdtempSync(join(tmpdir(), 'loft-codex-restore-before-archive-walk-'))
     vi.stubEnv('AGENT_LOFT_USER_DATA_PATH', join(root, 'user-data'))
     const home = join(root, 'codex')
     mkdirSync(join(home, 'thread-writer-locks'), { recursive: true })
@@ -657,7 +657,7 @@ describe('codex-rollout-history-references edge cases', () => {
   it.skipIf(process.platform === 'win32')(
     'does not falsely trigger archiveRestoredDuringScan on in-place archive compression or symlinks',
     async () => {
-      root = mkdtempSync(join(tmpdir(), 'orca-codex-archive-no-fp-'))
+      root = mkdtempSync(join(tmpdir(), 'loft-codex-archive-no-fp-'))
       vi.stubEnv('AGENT_LOFT_USER_DATA_PATH', join(root, 'user-data'))
       const home = join(root, 'codex')
       mkdirSync(join(home, 'thread-writer-locks'), { recursive: true })
@@ -706,7 +706,7 @@ describe('codex-rollout-history-references edge cases', () => {
   it.skipIf(process.platform === 'win32')(
     'follows an archived_sessions symlink switched during the sessions walk and keeps referenced parents',
     async () => {
-      root = mkdtempSync(join(tmpdir(), 'orca-codex-archive-symlink-switch-'))
+      root = mkdtempSync(join(tmpdir(), 'loft-codex-archive-symlink-switch-'))
       vi.stubEnv('AGENT_LOFT_USER_DATA_PATH', join(root, 'user-data'))
       const home = join(root, 'codex')
       mkdirSync(join(home, 'thread-writer-locks'), { recursive: true })
@@ -755,7 +755,7 @@ describe('codex-rollout-history-references edge cases', () => {
   it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
     'keeps rollouts when pre-scan archived_sessions listing fails with a read error (never fails open)',
     async () => {
-      root = mkdtempSync(join(tmpdir(), 'orca-codex-archive-unreadable-'))
+      root = mkdtempSync(join(tmpdir(), 'loft-codex-archive-unreadable-'))
       vi.stubEnv('AGENT_LOFT_USER_DATA_PATH', join(root, 'user-data'))
       const home = join(root, 'codex')
       mkdirSync(join(home, 'thread-writer-locks'), { recursive: true })
@@ -792,7 +792,7 @@ describe('codex-rollout-history-references edge cases', () => {
   )
 
   it('does not falsely trigger archiveRestoredDuringScan when compression removes a plain sibling whose compressed copy stays', async () => {
-    root = mkdtempSync(join(tmpdir(), 'orca-codex-complete-compression-'))
+    root = mkdtempSync(join(tmpdir(), 'loft-codex-complete-compression-'))
     vi.stubEnv('AGENT_LOFT_USER_DATA_PATH', join(root, 'user-data'))
     const home = join(root, 'codex')
     mkdirSync(join(home, 'thread-writer-locks'), { recursive: true })

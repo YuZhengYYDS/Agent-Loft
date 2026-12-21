@@ -15,7 +15,7 @@ import { sendRequest } from './runtime-rpc-test-harness'
 
 describe('revoking a paired client', () => {
   it('reports an unavailable pairing registry without implying access was removed', async () => {
-    const userDataPath = mkdtempSync(join(tmpdir(), 'orca-unavailable-pairings-'))
+    const userDataPath = mkdtempSync(join(tmpdir(), 'loft-unavailable-pairings-'))
     const server = new LoftRuntimeRpcServer({
       runtime: new LoftRuntimeService(),
       userDataPath,
@@ -47,7 +47,7 @@ describe('revoking a paired client', () => {
   })
 
   it('allows only the owner to list safe metadata and revoke a client and the links it minted', async () => {
-    const userDataPath = mkdtempSync(join(tmpdir(), 'orca-offer-creator-revoke-'))
+    const userDataPath = mkdtempSync(join(tmpdir(), 'loft-offer-creator-revoke-'))
     const server = new LoftRuntimeRpcServer({
       runtime: new LoftRuntimeService(),
       userDataPath,

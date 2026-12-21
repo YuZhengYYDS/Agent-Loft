@@ -153,7 +153,7 @@ async function launch(
 }
 
 beforeEach(() => {
-  directory = mkdtempSync(join(tmpdir(), 'orca-session-cookie-restore-'))
+  directory = mkdtempSync(join(tmpdir(), 'loft-session-cookie-restore-'))
   decryptFails = false
   sealing = true
   Object.assign(io, {
@@ -537,7 +537,7 @@ describe('session cookie snapshot that a launch read', () => {
 
   it('a file that is not JSON is replaced by the next save of live cookies', async () => {
     await saveSnapshot([sessionCookie('sid', 'example.com')])
-    writeFileSync(snapshotFile(), '{"format":"orca-browser-session-cook')
+    writeFileSync(snapshotFile(), '{"format":"loft-browser-session-cook')
     const { jar } = await launch()
     expect(jar.names()).toEqual([])
 

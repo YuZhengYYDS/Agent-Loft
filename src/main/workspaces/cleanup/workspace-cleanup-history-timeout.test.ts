@@ -29,7 +29,7 @@ vi.mock(import('../../worker-threads/worker-thread-spawn'), async (original) => 
 
 it('releases the hourly cleanup schedule when a Codex fork check never replies', async () => {
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout', 'performance'] })
-  const root = mkdtempSync(join(tmpdir(), 'orca-cleanup-history-timeout-'))
+  const root = mkdtempSync(join(tmpdir(), 'loft-cleanup-history-timeout-'))
   vi.stubEnv('AGENT_LOFT_USER_DATA_PATH', root)
   const workspaces = join(root, 'workspaces')
   const repoPath = join(root, 'repos', 'app')
@@ -183,7 +183,7 @@ it('releases the hourly cleanup schedule when a Codex fork check never replies',
 
 it('pauses a budgeted chat history sweep cleanly, resumes after the cursor, and advances once done', async () => {
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout', 'performance'] })
-  const root = mkdtempSync(join(tmpdir(), 'orca-cleanup-history-budget-'))
+  const root = mkdtempSync(join(tmpdir(), 'loft-cleanup-history-budget-'))
   vi.stubEnv('AGENT_LOFT_USER_DATA_PATH', root)
   const workspaces = join(root, 'workspaces')
   const repoPath = join(root, 'repos', 'app')

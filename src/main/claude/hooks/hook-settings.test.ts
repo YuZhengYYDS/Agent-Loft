@@ -41,7 +41,7 @@ describe('Windows Claude-compatible hook ownership', () => {
   afterEach(() => hostPlatform && Object.defineProperty(process, 'platform', hostPlatform))
 
   it.each(FORMS.flatMap((form) => PROFILES.map((profile) => ({ ...form, profile }))))(
-    'keeps one Orca entry per event across installs and removes it: $name, $profile',
+    'keeps one Agent Loft entry per event across installs and removes it: $name, $profile',
     ({ settings, exe, execForm, profile }) => {
       const agentHooks = win32.join(profile, '.orca', 'agent-hooks')
       const scriptFileName = `${settings.scriptBaseName}.cmd`

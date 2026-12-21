@@ -26,7 +26,7 @@ const WAKE_OWNER = HOST.fenceOwner
 const SLOT_VERSION = new RegExp(`/${HOST.slotPrefix}-(\\d+\\.\\d+\\.\\d+\\+[0-9a-f]+)`, 'u')
 const SNAPSHOT_DIR = new RegExp(`${HOST.stateSnapshots}/([A-Za-z0-9][A-Za-z0-9.+-]*)`, 'u')
 const FENCE_GUARD =
-  /^\[ "\$\(cat '[^']*' 2>\/dev\/null\)" = '([^']*)' \] \|\| \{ echo (__ORCAD_FENCE_LOST__; exit 75|SUPERSEDED; exit 0); \};\s*/u
+  /^\[ "\$\(cat '[^']*' 2>\/dev\/null\)" = '([^']*)' \] \|\| \{ echo (__LOFTD_FENCE_LOST__; exit 75|SUPERSEDED; exit 0); \};\s*/u
 
 export class FakeLoftdHost {
   record: string | null = null
@@ -149,7 +149,7 @@ export class FakeLoftdHost {
           : 'SUPERSEDED'
       }
       if (!owned) {
-        throw sshCommandExitError(command, 75, '__ORCAD_FENCE_LOST__\n')
+        throw sshCommandExitError(command, 75, '__LOFTD_FENCE_LOST__\n')
       }
       return this.execInner(command.slice(guard[0].length))
     }
@@ -160,26 +160,26 @@ export class FakeLoftdHost {
     // Fence release removes its owner token; mutation heartbeats only inspect it.
     if (command.includes(WAKE_OWNER) && !command.includes('orcad-state-mutation.lock')) {
       return this.wakeOwner === null || !this.fence
-        ? '__ORCAD_RECORD_ABSENT__\n'
-        : `__ORCAD_RECORD_PRESENT__\n${this.wakeOwner}`
+        ? '__LOFTD_RECORD_ABSENT__\n'
+        : `__LOFTD_RECORD_PRESENT__\n${this.wakeOwner}`
     }
     const version = SLOT_VERSION.exec(command)?.[1] ?? null
     const snapshot = SNAPSHOT_DIR.exec(command)?.[1]
     if (
-      command.includes('__ORCAD_RECORD_PRESENT__') &&
+      command.includes('__LOFTD_RECORD_PRESENT__') &&
       command.includes('agent-loft-daemon.lock')
     ) {
       const owner = [...this.alive][0]
       return owner
-        ? `__ORCAD_RECORD_PRESENT__\n${JSON.stringify(lockRecord(owner))}`
-        : '__ORCAD_RECORD_ABSENT__\n'
+        ? `__LOFTD_RECORD_PRESENT__\n${JSON.stringify(lockRecord(owner))}`
+        : '__LOFTD_RECORD_ABSENT__\n'
     }
     if (command.includes('-managed-stop ') && version) {
       return this.runManagedStopCommand(command, version)
     }
-    if (command.includes('__ORCAD_RECORD_PRESENT__')) {
+    if (command.includes('__LOFTD_RECORD_PRESENT__')) {
       const value = command.includes('transaction.json') ? this.journal : this.record
-      return value === null ? '__ORCAD_RECORD_ABSENT__\n' : `__ORCAD_RECORD_PRESENT__\n${value}`
+      return value === null ? '__LOFTD_RECORD_ABSENT__\n' : `__LOFTD_RECORD_PRESENT__\n${value}`
     }
     if (command.includes('echo LOCKED || echo OPEN')) {
       return this.fence ? 'LOCKED' : 'OPEN'
@@ -191,8 +191,8 @@ export class FakeLoftdHost {
         return ''
       })
     }
-    if (command.includes('__ORCAD_BUILD_HASH__')) {
-      return `__ORCAD_BUILD_HASH__ ${BUILD_HASH}\n`
+    if (command.includes('__LOFTD_BUILD_HASH__')) {
+      return `__LOFTD_BUILD_HASH__ ${BUILD_HASH}\n`
     }
     if (command.includes('agent-loft-runtime.json')) {
       return this.alive.size > 0 ? 'LIVE agent-loft-daemon.lock 1' : 'CLEAR'

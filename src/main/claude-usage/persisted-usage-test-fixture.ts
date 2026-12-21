@@ -23,7 +23,7 @@ import {
 } from '../usage/scan-worker/usage-scan-worker-spawn'
 
 export async function createPersistedUsageTestFixture() {
-  const directory = await mkdtemp(join(tmpdir(), 'orca-claude-persisted-usage-'))
+  const directory = await mkdtemp(join(tmpdir(), 'loft-claude-persisted-usage-'))
   const transcript = join(directory, 'session.jsonl')
   const reportPath = join(directory, 'agent-loft-claude-usage.json')
   const sourceRef = {

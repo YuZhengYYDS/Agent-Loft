@@ -118,7 +118,7 @@ describe('plugin catalog re-registered under another URL spelling', () => {
       )
       return commit
     })
-    const root = await mkdtemp(join(tmpdir(), 'orca-catalog-spelling-install-'))
+    const root = await mkdtemp(join(tmpdir(), 'loft-catalog-spelling-install-'))
     roots.push(root)
     const pluginsDir = join(root, 'plugins')
     const install = (url: string, requireInstalled: boolean) =>
@@ -208,7 +208,7 @@ describe('plugin catalog re-registered under another URL spelling', () => {
   })
 
   it('does not revoke consent when a moved self-hosted Git replacement is rejected by guards or checkout', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'orca-catalog-consent-guard-'))
+    const root = await mkdtemp(join(tmpdir(), 'loft-catalog-consent-guard-'))
     roots.push(root)
     const pluginsDir = join(root, 'plugins')
     const store = new PluginMarketplaceStore(join(root, 'plugins-data'))
@@ -351,7 +351,7 @@ async function setUp(installed: typeof installedSource = installedSource): Promi
   hostUpdateSourceId: () => Promise<string | null>
   previewUpdate: () => Promise<unknown>
 }> {
-  const root = await mkdtemp(join(tmpdir(), 'orca-catalog-spelling-'))
+  const root = await mkdtemp(join(tmpdir(), 'loft-catalog-spelling-'))
   roots.push(root)
   const store = new PluginMarketplaceStore(join(root, 'plugins-data'))
   const marketplace = new PluginMarketplaceService({

@@ -42,7 +42,7 @@ describe('prepared checkout identity guard when .git is missing', () => {
   })
 
   async function setupRepo() {
-    const root = await realpath(await mkdtemp(join(tmpdir(), 'orca-prep-identity-')))
+    const root = await realpath(await mkdtemp(join(tmpdir(), 'loft-prep-identity-')))
     tempDirs.push(root)
     const repo = join(root, 'repo')
     await mkdir(join(repo, 'src'), { recursive: true })

@@ -14,7 +14,7 @@ export function realLoftJournalWorker(actual: typeof LoftJournalWorker): typeof 
     client ??= new actual.LoftJournalSqliteWorkerClient({
       workerFactory: () =>
         spawnWorkerThread(`require(${JSON.stringify(loader)}); require(${JSON.stringify(entry)})`, {
-          name: 'orca-foreign-sqlite-reader',
+          name: 'loft-foreign-sqlite-reader',
           eval: true,
           execArgv: ['--conditions=orca-source']
         })

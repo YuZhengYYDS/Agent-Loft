@@ -94,7 +94,7 @@ function stubAccountDeletionApi(
 
 async function typeEmailInDialog(value: string): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 60))
-  const input = document.querySelector<HTMLInputElement>('#orca-delete-account-form input')
+  const input = document.querySelector<HTMLInputElement>('#loft-delete-account-form input')
   if (!input) {
     return
   }
@@ -119,7 +119,7 @@ export const advancedSection = defineFixture({
       <SettingsGroup title="Uninstall">
         <LoftUninstallPanel model={UNINSTALL_PREVIEW_MODEL} />
       </SettingsGroup>
-      <SettingsGroup title="Orca account">
+      <SettingsGroup title="Agent Loft account">
         <DeleteAccountSection />
       </SettingsGroup>
     </div>

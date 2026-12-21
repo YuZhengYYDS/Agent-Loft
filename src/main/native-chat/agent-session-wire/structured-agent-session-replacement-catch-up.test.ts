@@ -28,7 +28,7 @@ import { StructuredAgentSessionInputNotAdmitted } from './delivery/structured-ag
 import { structuredAgentSessionRideAlong } from './structured-agent-session-ride-along'
 
 it('carries the earlier journal once for a replacement, including after it has been resumed', async () => {
-  const stateDirectory = await mkdtemp(join(tmpdir(), 'orca-replacement-context-'))
+  const stateDirectory = await mkdtemp(join(tmpdir(), 'loft-replacement-context-'))
   const record = agentSessionRecordFixture()
   const { sessionId } = record
   const replacement: AgentSessionProviderHandleLink = {
@@ -315,7 +315,7 @@ it('carries the earlier journal once for a replacement, including after it has b
         kind: 'status',
         tone: 'warning',
         presentation: AGENT_SESSION_TURN_NOTICE_PRESENTATION,
-        text: 'Earlier messages could not be included right now. Restart Orca to retry loading them.'
+        text: 'Earlier messages could not be included right now. Restart Agent Loft to retry loading them.'
       })
       // Fresh in-memory tracker (simulating Orca restart) retries cleanly and delivers catch-up on recovery.
       readerRecovered = true
@@ -396,7 +396,7 @@ it('carries the earlier journal once for a replacement, including after it has b
 })
 
 it('prepares replacement catch-up outside continueInput rebind serialization', async () => {
-  const stateDirectory = await mkdtemp(join(tmpdir(), 'orca-replacement-handover-'))
+  const stateDirectory = await mkdtemp(join(tmpdir(), 'loft-replacement-handover-'))
   const record = agentSessionRecordFixture()
   const { sessionId } = record
   record.provider = 'antigravity'
@@ -523,7 +523,7 @@ it('prepares replacement catch-up outside continueInput rebind serialization', a
 })
 
 it('describes truncated snapshots as recent excerpts and non-truncated snapshots as complete records', async () => {
-  const stateDirectory = await mkdtemp(join(tmpdir(), 'orca-replacement-truncated-'))
+  const stateDirectory = await mkdtemp(join(tmpdir(), 'loft-replacement-truncated-'))
   try {
     const database = await openTestAgentSessionDatabase(stateDirectory)
     const journal = await AgentSessionJournal.open({
@@ -621,7 +621,7 @@ it('withdraws queued catch-up exports before reader admission when aborted and r
     'chat-abort'
   )
 
-  const stateDirectory = await mkdtemp(join(tmpdir(), 'orca-replacement-abort-'))
+  const stateDirectory = await mkdtemp(join(tmpdir(), 'loft-replacement-abort-'))
   try {
     const journal = { stateDirectory, reads }
     const cancelledOne = new AbortController()
@@ -679,7 +679,7 @@ it('withdraws queued catch-up exports before reader admission when aborted and r
 })
 
 it('hands a portable rewind its kept history once, and nothing when none was kept', async () => {
-  const stateDirectory = await mkdtemp(join(tmpdir(), 'orca-portable-catch-up-'))
+  const stateDirectory = await mkdtemp(join(tmpdir(), 'loft-portable-catch-up-'))
   const record = agentSessionRecordFixture()
   const { sessionId } = record
   record.provider = 'pi'

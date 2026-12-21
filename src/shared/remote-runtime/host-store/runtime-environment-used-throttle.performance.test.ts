@@ -99,7 +99,7 @@ describe('markEnvironmentUsed main-thread throttle performance contract', () => 
     failNextMarkUsed = false
     clearEnvironmentListCache()
     clearMarkEnvironmentUsedThrottle()
-    userDataPath = mkdtempSync(join(tmpdir(), 'orca-env-used-throttle-'))
+    userDataPath = mkdtempSync(join(tmpdir(), 'loft-env-used-throttle-'))
     tempDirs.push(userDataPath)
     // Start fake clock ahead of real OS file mtimes so list-cache stamp settlement (>3s) is deterministic.
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
@@ -261,7 +261,7 @@ describe('markEnvironmentUsed main-thread throttle performance contract', () => 
     )
     expect(countDispatchedCommands('markEnvironmentUsed')).toBe(2)
 
-    const secondStorePath = mkdtempSync(join(tmpdir(), 'orca-env-used-throttle-second-'))
+    const secondStorePath = mkdtempSync(join(tmpdir(), 'loft-env-used-throttle-second-'))
     tempDirs.push(secondStorePath)
     const envA = await addEnvironmentFromPairingCode(userDataPath, {
       name: 'Shared',

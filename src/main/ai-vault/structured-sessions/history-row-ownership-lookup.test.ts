@@ -43,7 +43,7 @@ describe('parseResumeInvocations at the `--` terminator', () => {
     ['claude', '--continue'],
     ['grok', '-c'],
     ['devin', '--resume']
-  ] as const)('reads an Orca-launched %s prompt %s as the prompt', (agent, prompt) => {
+  ] as const)('reads an Loft-launched %s prompt %s as the prompt', (agent, prompt) => {
     for (const shell of ['posix', 'powershell', 'cmd'] as const) {
       const plan = buildAgentStartupPlan({
         agent,
@@ -231,7 +231,7 @@ describe('parseResumeInvocations through resource and lock wrappers', () => {
     expect(targets('chrt -f 50 echo claude --resume sess-1')).toEqual([])
     expect(targets('chrt -i echo claude --resume sess-1')).toEqual([])
     expect(targets('flock /tmp/orca.lock echo claude --resume sess-1')).toEqual([])
-    expect(targets('flock orca=lock echo claude --resume sess-1')).toEqual([])
+    expect(targets('flock loft=lock echo claude --resume sess-1')).toEqual([])
   })
 })
 

@@ -58,7 +58,7 @@ async function importCollector() {
 
 describe('StatsCollector async debounced save', () => {
   beforeEach(() => {
-    userDataDir = mkdtempSync(join(tmpdir(), 'orca-stats-test-'))
+    userDataDir = mkdtempSync(join(tmpdir(), 'loft-stats-test-'))
     gate.blocked = false
     gate.blockRename = false
     gate.waiters = []

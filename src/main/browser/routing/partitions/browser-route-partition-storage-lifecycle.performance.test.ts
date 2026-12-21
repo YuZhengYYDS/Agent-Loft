@@ -46,7 +46,7 @@ describe('route partition lifecycle binding-store I/O perf contract', () => {
   let bindingStore: BrowserRoutePartitionBindingStore
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'orca-route-retirement-perf-'))
+    dir = mkdtempSync(join(tmpdir(), 'loft-route-retirement-perf-'))
     bindingStore = new BrowserRoutePartitionBindingStore({
       filePath: join(dir, 'bindings.json'),
       isPartitionRetained: () => false

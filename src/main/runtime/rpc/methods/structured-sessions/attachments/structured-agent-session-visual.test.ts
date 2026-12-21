@@ -45,7 +45,7 @@ vi.mock('../../../../../loft-profiles/profile-storage-paths', () => ({
 let records: Map<string, AgentSessionRecord>
 
 beforeEach(async () => {
-  stateDirectory = await mkdtemp(join(tmpdir(), 'orca-visual-rpc-'))
+  stateDirectory = await mkdtemp(join(tmpdir(), 'loft-visual-rpc-'))
   records = new Map([
     [SESSION, agentSessionRecordFixture(agentSessionLeaseFixture({ sessionId: SESSION }))]
   ])

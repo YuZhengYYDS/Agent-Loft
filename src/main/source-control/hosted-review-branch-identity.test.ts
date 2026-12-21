@@ -16,7 +16,7 @@ let remotePath: string
 let submissions: unknown[]
 
 beforeAll(() => {
-  root = mkdtempSync(join(tmpdir(), 'orca-review-refs-'))
+  root = mkdtempSync(join(tmpdir(), 'loft-review-refs-'))
   repoPath = join(root, 'worktree')
   remotePath = join(root, 'published.git')
   const hooks = join(root, 'empty-hooks')

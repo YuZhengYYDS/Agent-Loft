@@ -28,7 +28,7 @@ export function resolveInstaller({ localPath, releaseTag, assetPattern }) {
   if (!releaseTag) {
     throw new Error('resolveInstaller: neither localPath nor releaseTag provided')
   }
-  const outDir = mkdtempSync(path.join(tmpdir(), 'orca-e2e-installer-'))
+  const outDir = mkdtempSync(path.join(tmpdir(), 'loft-e2e-installer-'))
   const result = spawnSync(
     'gh',
     ['release', 'download', releaseTag, '--pattern', assetPattern, '--dir', outDir],
@@ -189,7 +189,7 @@ export function silentUninstall(installDir, { allowDefaultLocation = false } = {
   if (!allowDefaultLocation && pathsEqual(resolved, path.join(programsRoot(), PRODUCT_NAME))) {
     throw new Error(
       `Refusing to uninstall the default install location "${resolved}" — this is where a ` +
-        `developer's REAL Orca lives. Isolated mode must target a separate --install-dir.`
+        `developer's REAL Agent Loft lives. Isolated mode must target a separate --install-dir.`
     )
   }
   const exe = path.join(resolved, EXE_NAME)

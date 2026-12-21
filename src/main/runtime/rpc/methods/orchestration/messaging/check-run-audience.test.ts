@@ -217,7 +217,7 @@ describe('orchestration.check audience isolation on bound external conversations
     return { db, runtime, ctx, run, mailbox, addRunMessage, pointerOpenerFor }
   }
 
-  it('keeps unread Orca-audience sibling out of an external-audience split pointer check --run (STA-21286)', async () => {
+  it('keeps unread Loft-audience sibling out of an external-audience split pointer check --run (STA-21286)', async () => {
     const { db, ctx, run, mailbox, addRunMessage, pointerOpenerFor } = setupBoundEnv()
     const connectorMsg = addRunMessage('connector', 0, {
       alreadyOffered: true,
@@ -225,7 +225,7 @@ describe('orchestration.check audience isolation on bound external conversations
     })
     const loftMsg = addRunMessage('orca', 1, {
       alreadyOffered: true,
-      reserveOpId: 'op-card-orca'
+      reserveOpId: 'op-card-loft'
     })
 
     const card1Opener = pointerOpenerFor(connectorMsg, 'item-card-1')
@@ -259,11 +259,11 @@ describe('orchestration.check audience isolation on bound external conversations
     expect(db.getMessageById(loftMsg.id)?.read).toBe(1)
   })
 
-  it('keeps unread connector-audience sibling out of an Orca-only turn check --run (orca then connector)', async () => {
+  it('keeps unread connector-audience sibling out of an Loft-only turn check --run (orca then connector)', async () => {
     const { db, ctx, run, addRunMessage, pointerOpenerFor } = setupBoundEnv()
     const loftMsg = addRunMessage('orca', 0, {
       alreadyOffered: true,
-      reserveOpId: 'op-card-orca'
+      reserveOpId: 'op-card-loft'
     })
     const connectorMsg = addRunMessage('connector', 1, {
       alreadyOffered: true,
@@ -353,7 +353,7 @@ describe('orchestration.check audience isolation on bound external conversations
       from: 'term_other_bot',
       to: SESSION_HANDLE,
       subject: 'private peer note',
-      body: 'orca-only secret',
+      body: 'loft-only secret',
       type: 'handoff'
     })
 
@@ -397,7 +397,7 @@ describe('orchestration.check audience isolation on bound external conversations
     expect(db.getMessageById(loftMsg.id)?.read).toBe(0)
     expect(db.getDeliveryRaw(stale!.delivery.id)?.status).toBe('fenced')
 
-    activeOpener = pointerOpenerFor(loftMsg, 'item-card-orca')
+    activeOpener = pointerOpenerFor(loftMsg, 'item-card-loft')
     const loftCheck = await callCheck({ run: run.id, terminal: SESSION_HANDLE }, ctx)
     expect(loftCheck.messages.map((m) => m.id)).toEqual([loftMsg.id])
     expect(db.getMessageById(loftMsg.id)?.read).toBe(1)
@@ -535,13 +535,13 @@ describe('orchestration.check audience isolation on bound external conversations
       const t = db.createTask({ runId: run.id, spec: `orca q ${i}` })
       const d = db.createDispatchContext({
         taskId: t.id,
-        assigneeHandle: `term_orca_q_${i}`,
+        assigneeHandle: `term_loft_q_${i}`,
         creator: { kind: 'terminal', handle: SESSION_HANDLE },
         maxDepth: Number.MAX_SAFE_INTEGER
       })
       db.insertMessage({
         runId: run.id,
-        from: `term_orca_q_${i}`,
+        from: `term_loft_q_${i}`,
         to: `run:${run.id}`,
         subject: `orca q ${i}`,
         body: 'private',

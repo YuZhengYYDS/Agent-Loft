@@ -26,7 +26,7 @@ export class LoftdActiveReadinessError extends Error {
     message: string
   ) {
     super(message)
-    this.name = 'OrcadActiveReadinessError'
+    this.name = 'LoftdActiveReadinessError'
   }
 }
 
@@ -39,7 +39,7 @@ export class LoftdLaunchReadinessError extends LoftdActiveReadinessError {
     readonly code?: string
   ) {
     super(verdict, message)
-    this.name = 'OrcadLaunchReadinessError'
+    this.name = 'LoftdLaunchReadinessError'
   }
 }
 

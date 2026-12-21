@@ -19,7 +19,7 @@ describeOnWindows('Windows barrier with a taskkill slower than its caller', () =
   let burners: ChildProcess[] = []
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'orca-late-taskkill-'))
+    dir = mkdtempSync(join(tmpdir(), 'loft-late-taskkill-'))
     writeFileSync(
       join(dir, 'hang.js'),
       `require('node:fs').writeFileSync(require('node:path').join(__dirname, 'grandchild.pid'), String(process.pid)); setInterval(function () {}, 60000);`

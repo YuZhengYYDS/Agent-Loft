@@ -141,7 +141,7 @@ export async function runServerSignIn(
         : 'The sign-in was stopped. Start it again.'
     )
   }
-  console.info('[orca-account] Signed in')
+  console.info('[loft-account] Signed in')
   return { account: publish() }
 }
 
@@ -223,7 +223,7 @@ export function intentOf(provider: SignInProvider): LoftAccountSignInIntent {
 
 function describeExchangeFailure(error: string): string {
   // The cloud spends the code on first use and expires it after five minutes.
-  return /^orca_cloud_request_failed_4\d\d$/.test(error)
+  return /^loft_cloud_request_failed_4\d\d$/.test(error)
     ? "The cloud service didn't accept that code. It may have expired or already been used. Start again."
     : error
 }

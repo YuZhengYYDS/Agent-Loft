@@ -144,7 +144,7 @@ export function evaluateLoftTree(
   ): LoftWireNode {
     if (!/^[A-Z]/.test(type)) {
       throw new TypeError(
-        `<${sliceAtCodeUnitLimit(type, 64)}> is not an Orca component; panels never render DOM`
+        `<${sliceAtCodeUnitLimit(type, 64)}> is not an Agent Loft component; panels never render DOM`
       )
     }
     const path = `${parentPath}/${key}`

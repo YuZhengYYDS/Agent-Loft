@@ -34,7 +34,7 @@ function unitTask(unitTests, transitive = false) {
 }
 
 beforeEach(() => {
-  root = mkdtempSync(path.join(tmpdir(), 'orca-changed-test-'))
+  root = mkdtempSync(path.join(tmpdir(), 'loft-changed-test-'))
 })
 
 afterEach(() => rmSync(root, { recursive: true, force: true }))

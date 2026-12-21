@@ -24,13 +24,13 @@ it('notes only a missing file of the app bundle itself, once, through a real wor
   onInstalledBundleLoadFailure(listener)
 
   // A missing file elsewhere (a user's plugin, a temp folder) says nothing about the bundle.
-  const elsewhere = spawnWorkerThread(join(outside, 'gone.js'), { name: 'orca-usage-scan' })
+  const elsewhere = spawnWorkerThread(join(outside, 'gone.js'), { name: 'loft-usage-scan' })
   expect((await failure(elsewhere)).code).toMatch(/MODULE_NOT_FOUND/)
   expect(installedBundleReplacedSeen()).toBe(false)
 
   const entry = join(resources, 'app.asar', 'out', 'main', 'chunk-gone.js')
   for (let i = 0; i < 2; i += 1) {
-    const gone = spawnWorkerThread(entry, { name: 'orca-usage-scan' })
+    const gone = spawnWorkerThread(entry, { name: 'loft-usage-scan' })
     expect((await failure(gone)).code).toMatch(/MODULE_NOT_FOUND/)
   }
   expect(installedBundleReplacedSeen()).toBe(true)

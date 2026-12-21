@@ -74,7 +74,7 @@ describe('mid-session rechecks', () => {
     lastKnown.seedWslMappedDriveAnswers([{ letter: 'D', share: null, at: 1, lookup: 'read' }])
     classifierSays(`D||${SHARE}`)
     const startup = await import('./wsl-mapped-drive-startup')
-    await startup.loadWslMappedDriveStartup('/nonexistent/orca-user-data')
+    await startup.loadWslMappedDriveStartup('/nonexistent/loft-user-data')
     const gate = await import('./wsl-unc-access-gate')
     expect(gate.wslDistroForPath('D:\\src\\app')).toBeNull()
     await vi.waitFor(() => expect(gate.wslDistroForPath('D:\\src\\app')).toBe('orca-qa-own'))

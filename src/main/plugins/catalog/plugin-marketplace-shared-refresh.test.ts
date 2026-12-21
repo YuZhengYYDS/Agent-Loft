@@ -183,7 +183,7 @@ describe('refreshInstalledPluginCatalog', () => {
     return { services, findPlugin, refreshSourceShared, settle: () => settle() }
   }
 
-  it('previews a cached newer release this Orca can install without fetching', async () => {
+  it('previews a cached newer release this Agent Loft can install without fetching', async () => {
     const { services, refreshSourceShared } = setup({
       offered: { version: '1.1.0', minimumLoft: '1.0.0' }
     })
@@ -195,7 +195,7 @@ describe('refreshInstalledPluginCatalog', () => {
     ['no cached listing', { offered: 'no-listing' }],
     ['an unreadable cached listing', { lookupFails: true }],
     [
-      'a newer release needing a newer Orca',
+      'a newer release needing a newer Agent Loft',
       { offered: { version: '1.1.0', minimumLoft: '9.0.0' } }
     ],
     ['an older cached release', { offered: { version: '0.9.0', minimumLoft: '1.0.0' } }],

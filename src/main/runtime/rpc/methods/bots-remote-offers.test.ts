@@ -63,7 +63,7 @@ const template = { ...create, fromTemplate: { id: 'ci-failures', skills: ['ci-fa
 
 let root: string
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), 'orca-paired-offer-'))
+  root = mkdtempSync(join(tmpdir(), 'loft-paired-offer-'))
   installFakeAppEnvironment({ getPath: () => root })
   sendToChat.mockReset().mockResolvedValue(admitted)
 })
@@ -425,7 +425,7 @@ describe('paired bot offer acceptance', () => {
     const reservation = await reserve()
     const submit = { reservation, create }
     await expect(source.call('bots.offer.create', submit)).rejects.toThrow(
-      'different Orca installation'
+      'different Agent Loft installation'
     )
     await expect(
       destination.call('bots.offer.create', { reservation, create: { ...create, name: 'Edited' } })

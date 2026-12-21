@@ -23,7 +23,7 @@ import {
 } from './testing/structured-agent-session-restart-resume.test-fixture'
 
 async function seedRunningRoot(cleanup: (close: () => Promise<void>) => void, limited = false) {
-  const root = await mkdtemp(join(tmpdir(), 'orca-unopened-root-'))
+  const root = await mkdtemp(join(tmpdir(), 'loft-unopened-root-'))
   cleanup(async () => {
     await closeTestAgentSessionDatabase(root)
     await rm(root, { recursive: true, force: true })

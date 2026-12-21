@@ -84,7 +84,7 @@ async function uncachedImageCache(): Promise<{
   cache: PluginImageCache
   has: ReturnType<typeof vi.spyOn>
 }> {
-  const dir = await mkdtemp(join(tmpdir(), 'orca-fetch-unchanged-'))
+  const dir = await mkdtemp(join(tmpdir(), 'loft-fetch-unchanged-'))
   dirs.push(dir)
   const cache = new PluginImageCache(dir)
   return { cache, has: vi.spyOn(cache, 'has') }

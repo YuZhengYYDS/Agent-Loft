@@ -40,7 +40,7 @@ describe('acceptedTicketUrl', () => {
   })
 })
 
-describe('openOrcaCloudConsole', () => {
+describe('openLoftCloudConsole', () => {
   afterEach(() => {
     setMainHttpClient(null)
     installFakeAppEnvironment()

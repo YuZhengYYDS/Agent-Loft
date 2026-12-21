@@ -93,7 +93,7 @@ const pendingCreation: PendingWorktreeCreation = {
 
 const projects: Project[] = [
   {
-    id: 'p-orca',
+    id: 'p-loft',
     displayName: 'orca',
     badgeColor: '#737373',
     sourceRepoIds: [orca.id, loftSsh.id],
@@ -105,7 +105,7 @@ const projects: Project[] = [
 function setup(repoValue: Repo, hostId: ProjectHostSetup['hostId']): ProjectHostSetup {
   return {
     id: repoValue.id,
-    projectId: 'p-orca',
+    projectId: 'p-loft',
     hostId,
     repoId: repoValue.id,
     path: repoValue.path,

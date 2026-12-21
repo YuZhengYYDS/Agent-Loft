@@ -167,7 +167,7 @@ function runCases(baseImage) {
     '-c',
     [
       'systemctl start systemd-logind.service',
-      'loginctl enable-linger orca-repro',
+      'loginctl enable-linger loft-repro',
       'systemctl start user@1100.service',
       'test -S /run/user/1100/bus'
     ].join(' && ')
@@ -182,7 +182,7 @@ function runCases(baseImage) {
         '240s',
         'runuser',
         '-u',
-        'orca-repro',
+        'loft-repro',
         '--',
         'env',
         'XDG_RUNTIME_DIR=/run/user/1100',

@@ -53,7 +53,7 @@ describe('computer-use CLI screenshot output I/O', () => {
     vi.useFakeTimers()
     vi.setSystemTime(now)
 
-    const dir = mkdtempSync(join(tmpdir(), 'orca-computer-perf-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loft-computer-perf-'))
     tempDirs.push(dir)
     process.env.AGENT_LOFT_COMPUTER_SCREENSHOT_TMPDIR = dir
 

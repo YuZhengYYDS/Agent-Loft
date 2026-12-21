@@ -59,7 +59,7 @@ async function git(cwd: string, args: string[], envOverrides?: NodeJS.ProcessEnv
 }
 
 async function createTempRepo(): Promise<string> {
-  const dir = await mkdtemp(path.join(tmpdir(), 'orca-ckpt-symlink-attrs-'))
+  const dir = await mkdtemp(path.join(tmpdir(), 'loft-ckpt-symlink-attrs-'))
   cleanupDirs.push(dir)
   await git(dir, ['init', '-b', 'main'])
   return dir
@@ -262,7 +262,7 @@ describe('git-checkpoint symlinked core.attributesFile rewind safety (STA-23486)
       // Case 2: chained symlinks in checkpoint + external symlink into worktree + external dir symlink into worktree
       const chainRepo = await createTempRepo()
       await installMockLfsFilter(chainRepo)
-      const extDir = await mkdtemp(path.join(tmpdir(), 'orca-sta23486-ext-'))
+      const extDir = await mkdtemp(path.join(tmpdir(), 'loft-sta23486-ext-'))
       cleanupDirs.push(extDir)
       const extLink = path.join(extDir, 'ext-link')
       await writeFile(path.join(chainRepo, 'rules-lfs.attrs'), '*.bin filter=lfs\n', 'utf8')
@@ -346,7 +346,7 @@ describe('git-checkpoint symlinked core.attributesFile rewind safety (STA-23486)
     'follows checkpoint symlinks escaping to external files, re-entering worktree, or targeting gitignored files, and fails closed on loops and submodule boundaries',
     async () => {
       // Case 1: checkpoint symlink escapes to external regular attributes file (../external-lfs.attrs)
-      const parentDir = await mkdtemp(path.join(tmpdir(), 'orca-sta23486-escape-'))
+      const parentDir = await mkdtemp(path.join(tmpdir(), 'loft-sta23486-escape-'))
       cleanupDirs.push(parentDir)
       const extAttrs = path.join(parentDir, 'external-lfs.attrs')
       await writeFile(extAttrs, '*.bin filter=lfs\n', 'utf8')

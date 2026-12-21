@@ -12,7 +12,7 @@ vi.mock('../../antigravity/antigravity-chat-route', () => ({
 let directory: string
 
 beforeEach(async () => {
-  directory = await mkdtemp(join(tmpdir(), 'orca-antigravity-plugins-'))
+  directory = await mkdtemp(join(tmpdir(), 'loft-antigravity-plugins-'))
 })
 
 afterEach(async () => {
@@ -138,7 +138,7 @@ describe('Antigravity plugin skill discovery', () => {
   })
 
   // Orca's server and agy on Orca's home get skill folders linked in, not `~/.gemini`'s plugins.
-  it('lists none while chats run in a home Orca owns', async () => {
+  it('lists none while chats run in a home Agent Loft owns', async () => {
     await writePlugin('on', ['plugin.json'])
     route.runsInLoftHome = true
 

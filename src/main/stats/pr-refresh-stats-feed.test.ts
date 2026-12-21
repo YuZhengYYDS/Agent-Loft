@@ -20,7 +20,7 @@ describe('headless PR refresh stats feed', () => {
   })
 
   it('counts registered background PR discoveries once per URL on headless hosts and unsubscribes on cleanup', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-orcad-stats-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loft-loftd-stats-'))
     dirs.push(dir)
     const repos = [
       {

@@ -14,7 +14,7 @@ import type {
  * sends every sync change back to its tabs the same way. The messages carry this key; Orca hides
  * them from the extension's own onMessage listeners.
  */
-export const CONTENT_SCRIPT_RELAY_KEY = 'orcaContentScriptRelay'
+export const CONTENT_SCRIPT_RELAY_KEY = 'loftContentScriptRelay'
 
 type ApiObject = Record<string, unknown>
 type ExtensionCallable = (...args: unknown[]) => unknown
@@ -29,8 +29,8 @@ const isApiObject = (value: unknown): value is ApiObject =>
  * Self-contained for the same reason as installBrowserExtensionApis: pages serialize it.
  */
 export function installContentScriptRelayFilter(answer?: BrowserExtensionStorageSyncRelay): void {
-  const key = 'orcaContentScriptRelay'
-  const probeKey = 'orcaDocumentTargetProbe'
+  const key = 'loftContentScriptRelay'
+  const probeKey = 'loftDocumentTargetProbe'
   const isObject = (value: unknown): value is ApiObject =>
     value !== null && typeof value === 'object'
   const isCallable = (value: unknown): value is ExtensionCallable => typeof value === 'function'
@@ -169,7 +169,7 @@ export function createContentScriptRelayBridge(
       sender.id === extensionId
     ) {
       for (const handler of handlers) {
-        handler('orcaStorageSync', 'onChanged', [relayed.changes])
+        handler('loftStorageSync', 'onChanged', [relayed.changes])
       }
     }
     return undefined
@@ -178,7 +178,9 @@ export function createContentScriptRelayBridge(
     call: async (_namespace, method, args) => {
       try {
         const reply = await sendMessage({ [CONTENT_SCRIPT_RELAY_KEY]: { method, args, from } })
-        return isReply(reply) ? reply : { ok: false, error: 'Agent Loft could not reach the extension' }
+        return isReply(reply)
+          ? reply
+          : { ok: false, error: 'Agent Loft could not reach the extension' }
       } catch (error) {
         return { ok: false, error: error instanceof Error ? error.message : String(error) }
       }

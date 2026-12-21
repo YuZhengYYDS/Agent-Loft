@@ -1,14 +1,14 @@
-export const LOFT_RENDERER_UNLOAD_PREVENTED_EVENT = 'orca:renderer-unload-prevented'
+export const LOFT_RENDERER_UNLOAD_PREVENTED_EVENT = 'loft:renderer-unload-prevented'
 export const LOFT_RENDERER_SHUTDOWN_CHECKPOINT_FAILED_EVENT =
-  'orca:renderer-shutdown-checkpoint-failed'
+  'loft:renderer-shutdown-checkpoint-failed'
 export const LOFT_RENDERER_SHUTDOWN_CHECKPOINT_ABORTED_EVENT =
-  'orca:renderer-shutdown-checkpoint-aborted'
+  'loft:renderer-shutdown-checkpoint-aborted'
 /** Main-initiated reloads have no renderer caller to report a failed checkpoint. */
-export const LOFT_NATIVE_UNLOAD_FAILED_EVENT = 'orca:native-unload-failed'
+export const LOFT_NATIVE_UNLOAD_FAILED_EVENT = 'loft:native-unload-failed'
 
 // DOM attributes carry failure details across renderer/preload worlds; event JS payloads cannot cross.
 export const LOFT_SHUTDOWN_CHECKPOINT_FAILURE_REASON_ATTRIBUTE =
-  'data-orca-shutdown-checkpoint-failure'
+  'data-loft-shutdown-checkpoint-failure'
 
 export function formatShutdownCheckpointFailureReason(error: unknown): string {
   try {

@@ -49,8 +49,8 @@ vi.mock('electron', async () => {
     isPackaged: true,
     isReady: () => false,
     userAgentFallback:
-      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Orca/1.0.0 Chrome/134.0.0.0 Electron/45.4.1 Safari/537.36',
-    getPath: () => '/tmp/orca-test-userdata'
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Loft/1.0.0 Chrome/134.0.0.0 Electron/45.4.1 Safari/537.36',
+    getPath: () => '/tmp/loft-test-userdata'
   })
   const ipcMain = new Emitter()
   const nativeTheme = new Emitter()

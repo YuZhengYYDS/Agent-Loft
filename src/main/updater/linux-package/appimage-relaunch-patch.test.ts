@@ -52,7 +52,7 @@ describe.skipIf(process.platform === 'win32')('Linux AppImage relaunch helper pa
     // so Linux reparents the helper; macOS has no /proc and must relaunch straight away.
     const output = execFileSync(
       '/bin/sh',
-      ['-c', '/bin/sh -c "$HELPER" orca-appimage-update "$$" /bin/echo relaunched &'],
+      ['-c', '/bin/sh -c "$HELPER" loft-appimage-update "$$" /bin/echo relaunched &'],
       {
         encoding: 'utf8',
         env: { ...process.env, HELPER: extractWaitForOldProcessScript() },
@@ -65,7 +65,7 @@ describe.skipIf(process.platform === 'win32')('Linux AppImage relaunch helper pa
   it.skipIf(process.platform !== 'linux')(
     'closes inherited non-CLOEXEC descriptors without aborting on multi-digit fds when orca-provider-exec is absent',
     () => {
-      const root = mkdtempSync(join(tmpdir(), 'orca-appimage-shell-fd-'))
+      const root = mkdtempSync(join(tmpdir(), 'loft-appimage-shell-fd-'))
       tempRoots.push(root)
       const leakedLow = join(root, 'profile-lock-low.db')
       const leakedHigh = join(root, 'profile-lock-high.db')
@@ -99,7 +99,7 @@ describe.skipIf(process.platform === 'win32')('Linux AppImage relaunch helper pa
             [
               '-c',
               extractWaitForOldProcessScript(),
-              'orca-appimage-update',
+              'loft-appimage-update',
               '99999999',
               process.execPath,
               '-e',
@@ -133,7 +133,7 @@ describe.skipIf(process.platform === 'win32')('Linux AppImage relaunch helper pa
   it.skipIf(process.platform !== 'linux')(
     'keeps descriptor counts bounded and releases keepalive pipes across repeated AppImageUpdater relaunches',
     () => {
-      const root = mkdtempSync(join(tmpdir(), 'orca-appimage-relaunch-loop-'))
+      const root = mkdtempSync(join(tmpdir(), 'loft-appimage-relaunch-loop-'))
       tempRoots.push(root)
       const resourcesDir = join(root, 'resources')
       mkdirSync(join(resourcesDir, 'bin'), { recursive: true })
@@ -147,7 +147,7 @@ describe.skipIf(process.platform === 'win32')('Linux AppImage relaunch helper pa
       ])
 
       const logFile = join(root, 'generations.jsonl')
-      const appImage = join(root, 'Orca.AppImage')
+      const appImage = join(root, 'Loft.AppImage')
       const updaterModule = resolve(
         REPO_ROOT,
         'node_modules/electron-updater/out/AppImageUpdater.js'
@@ -192,10 +192,10 @@ fs.appendFileSync(logFile, JSON.stringify({
   appimage: process.env.APPIMAGE ?? null,
   argv0: process.env.ARGV0 ?? null,
   owd: process.env.OWD ?? null,
-  pathHasOldMount: (process.env.PATH || '').includes('/tmp/.mount_orca_old_')
+  pathHasOldMount: (process.env.PATH || '').includes('/tmp/.mount_loft_old_')
 }) + '\\n')
 if (gen >= 3) process.exit(0)
-const nextInstaller = path.join(root, 'Orca-next-' + gen + '.AppImage')
+const nextInstaller = path.join(root, 'Loft-next-' + gen + '.AppImage')
 fs.copyFileSync(appImage, nextInstaller)
 fs.chmodSync(nextInstaller, 0o755)
 const origLoad = Module._load
@@ -205,10 +205,10 @@ Module._load = function(req, parent, isMain) {
 }
 process.resourcesPath = resourcesDir
 process.env.APPIMAGE = appImage
-process.env.APPDIR = '/tmp/.mount_orca_old_' + gen
+process.env.APPDIR = '/tmp/.mount_loft_old_' + gen
 process.env.ARGV0 = appImage
 process.env.OWD = root
-process.env.PATH = '/tmp/.mount_orca_old_' + gen + '/usr/bin:' + (process.env.PATH || '')
+process.env.PATH = '/tmp/.mount_loft_old_' + gen + '/usr/bin:' + (process.env.PATH || '')
 process.env.NODE_CHANNEL_FD = '999'
 process.env.NEXT_GEN = String(gen + 1)
 const { AppImageUpdater } = require(${JSON.stringify(updaterModule)})
@@ -329,7 +329,7 @@ function installTree(directory: string): void {
 }
 
 function scratchRoot(): string {
-  const root = mkdtempSync(join(tmpdir(), 'orca-after-install-'))
+  const root = mkdtempSync(join(tmpdir(), 'loft-after-install-'))
   tempRoots.push(root)
   mkdirSync(join(root, 'opt'), { recursive: true })
   mkdirSync(join(root, 'usr', 'bin'), { recursive: true })

@@ -64,7 +64,7 @@ beforeAll(async () => {
   vi.spyOn(Date, 'now').mockImplementation(() => now)
   const { registerWslMoveHandlers } = await import('./wsl-move-handlers')
   registerWslMoveHandlers(
-    () => '/tmp/orca-test-user-data',
+    () => '/tmp/loft-test-user-data',
     () => true
   )
   handler = handlers.get('wslMove:distroRegistrations')

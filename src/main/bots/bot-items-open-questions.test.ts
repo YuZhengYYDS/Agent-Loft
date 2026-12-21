@@ -240,7 +240,7 @@ it('ends the open set when the item is moved by hand', () => {
   expect(view().replyingTo).toBeNull()
 })
 
-it('works out the waiting ask from the events when none is kept or an older Orca wrote after it', () => {
+it('works out the waiting ask from the events when none is kept or an older Agent Loft wrote after it', () => {
   const dir = mkdtempSync(join(tmpdir(), 'bot-items-'))
   try {
     const path = join(dir, 'items.sqlite')

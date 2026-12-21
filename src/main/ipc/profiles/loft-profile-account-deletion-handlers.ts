@@ -22,7 +22,7 @@ export function registerLoftProfileAccountDeletionHandlers(
   ipc: IpcHandleRegistrar = ipcMain
 ): void {
   ipc.handle(
-    'orcaProfiles:accountDeletionPreview',
+    'loftProfiles:accountDeletionPreview',
     async (event): Promise<AccountDeletionPreviewResult> => {
       if (!isFullTrustUIRendererMainFrame(event)) {
         return { status: 'failed', error: 'unauthorized_sender' }
@@ -32,7 +32,7 @@ export function registerLoftProfileAccountDeletionHandlers(
   )
 
   ipc.handle(
-    'orcaProfiles:accountDeletionStart',
+    'loftProfiles:accountDeletionStart',
     async (event, rawArgs: unknown): Promise<AccountDeletionStartResult> => {
       if (!isFullTrustUIRendererMainFrame(event)) {
         return {

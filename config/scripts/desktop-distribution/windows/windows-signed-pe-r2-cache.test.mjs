@@ -88,7 +88,7 @@ describe('windows-signed-pe-r2-cache', () => {
       resolveR2CacheConfig({
         SIGNPATH_PE_CACHE_R2_READ_ACCESS_KEY_ID: 'key',
         SIGNPATH_PE_CACHE_R2_READ_SECRET_ACCESS_KEY: 'secret',
-        R2_PE_CACHE_BUCKET: 'orca-downloads'
+        R2_PE_CACHE_BUCKET: 'loft-downloads'
       })
     ).toMatchObject({ ok: false })
 
@@ -126,7 +126,7 @@ describe('windows-signed-pe-r2-cache', () => {
       })
     ).toMatchObject({
       ok: true,
-      bucket: 'orca-signpath-pe-cache',
+      bucket: 'loft-signpath-pe-cache',
       prefix: 'signpath-signed-pe-v1'
     })
 
@@ -142,7 +142,7 @@ describe('windows-signed-pe-r2-cache', () => {
 
   it('produces deterministic AWS SigV4 Authorization headers without double-encoding paths', () => {
     const url = new URL(
-      'https://example.r2.cloudflarestorage.com/orca-signpath-pe-cache/pe%20cache/file.exe'
+      'https://example.r2.cloudflarestorage.com/loft-signpath-pe-cache/pe%20cache/file.exe'
     )
     const headers = createSigV4Headers({
       method: 'GET',
@@ -155,7 +155,7 @@ describe('windows-signed-pe-r2-cache', () => {
     const explicitCanonical = createSigV4Headers({
       method: 'GET',
       url,
-      canonicalUri: '/orca-signpath-pe-cache/pe%20cache/file.exe',
+      canonicalUri: '/loft-signpath-pe-cache/pe%20cache/file.exe',
       accessKeyId: 'AKIAEXAMPLE',
       secretAccessKey: 'SECRETKEY',
       payloadHash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
@@ -169,13 +169,13 @@ describe('windows-signed-pe-r2-cache', () => {
   })
 
   it('restores cached PEs by unsigned sha256, handles 404 misses, and uploads only when writes are allowed', async () => {
-    rootDir = mkdtempSync(join(tmpdir(), 'orca-r2-pe-cache-'))
+    rootDir = mkdtempSync(join(tmpdir(), 'loft-r2-pe-cache-'))
     const inputDir = join(rootDir, 'inner-in')
     const cacheDir = join(rootDir, 'pe-cache')
     mkdirSync(join(inputDir, 'x64', 'signing-stage', 'uninstaller'), { recursive: true })
 
-    const loftUnsigned = Buffer.from('unsigned-orca-bytes')
-    const loftSigned = Buffer.from('signed-orca-bytes-with-sig')
+    const loftUnsigned = Buffer.from('unsigned-loft-bytes')
+    const loftSigned = Buffer.from('signed-loft-bytes-with-sig')
     const uninstallerUnsigned = Buffer.from('unsigned-uninstaller')
     const uninstallerSigned = Buffer.from('signed-uninstaller-with-sig')
 
@@ -190,7 +190,7 @@ describe('windows-signed-pe-r2-cache', () => {
     writeFileSync(join(inputDir, 'x64', 'inner-signing-list.txt'), 'Orca.exe\n')
 
     const store = new Map([
-      [`/orca-signpath-pe-cache/signpath-signed-pe-v1/${loftKey}`, loftSigned]
+      [`/loft-signpath-pe-cache/signpath-signed-pe-v1/${loftKey}`, loftSigned]
     ])
     const receivedAuthHeaders = []
     const receivedPutDigests = []
@@ -235,7 +235,7 @@ describe('windows-signed-pe-r2-cache', () => {
       SIGNPATH_PE_CACHE_R2_READ_SECRET_ACCESS_KEY: 'test-ro-secret',
       SIGNPATH_PE_CACHE_R2_ACCESS_KEY_ID: 'test-rw-key',
       SIGNPATH_PE_CACHE_R2_SECRET_ACCESS_KEY: 'test-rw-secret',
-      R2_PE_CACHE_BUCKET: 'orca-signpath-pe-cache',
+      R2_PE_CACHE_BUCKET: 'loft-signpath-pe-cache',
       R2_PE_CACHE_PREFIX: 'signpath-signed-pe-v1'
     }
 
@@ -272,7 +272,7 @@ describe('windows-signed-pe-r2-cache', () => {
       logger: { warn: () => {} }
     })
     expect(blockedUpload.skipped).toBe(true)
-    expect(store.has(`/orca-signpath-pe-cache/signpath-signed-pe-v1/${uninstallerKey}`)).toBe(false)
+    expect(store.has(`/loft-signpath-pe-cache/signpath-signed-pe-v1/${uninstallerKey}`)).toBe(false)
 
     const allowedUpload = await uploadSignedPeCacheToR2({
       cacheDir,
@@ -289,18 +289,18 @@ describe('windows-signed-pe-r2-cache', () => {
     expect(receivedAuthHeaders.at(-1)).toMatch(/^AWS4-HMAC-SHA256 Credential=test-rw-key\//)
     expect(receivedPutDigests).toEqual([
       {
-        url: `/orca-signpath-pe-cache/signpath-signed-pe-v1/${uninstallerKey}`,
+        url: `/loft-signpath-pe-cache/signpath-signed-pe-v1/${uninstallerKey}`,
         headerHash: sha256(uninstallerSigned),
         actualHash: sha256(uninstallerSigned)
       }
     ])
-    expect(store.get(`/orca-signpath-pe-cache/signpath-signed-pe-v1/${uninstallerKey}`)).toEqual(
+    expect(store.get(`/loft-signpath-pe-cache/signpath-signed-pe-v1/${uninstallerKey}`)).toEqual(
       uninstallerSigned
     )
   })
 
   it('degrades cleanly on 403 errors, trickling deadline timeouts, and unwritable cacheDir', async () => {
-    rootDir = mkdtempSync(join(tmpdir(), 'orca-r2-pe-cache-err-'))
+    rootDir = mkdtempSync(join(tmpdir(), 'loft-r2-pe-cache-err-'))
     const inputDir = join(rootDir, 'inner-in')
     const cacheDir = join(rootDir, 'pe-cache')
     mkdirSync(join(inputDir, 'x64', 'signing-stage', 'uninstaller'), { recursive: true })

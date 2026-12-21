@@ -75,7 +75,7 @@ export function buildAwsOidcCliSetupScript(args: {
   if (LOFT_LOCAL_ONLY) {
     throw new Error('Cloud services are unavailable in Agent Loft.')
   }
-  const roleName = args.roleName?.trim() || 'orca-secrets-reader'
+  const roleName = args.roleName?.trim() || 'loft-secrets-reader'
   const trustPolicy = buildAwsOidcTrustPolicyJson({
     projectId: args.projectId,
     awsAccountId: args.awsAccountId,
@@ -88,12 +88,12 @@ export function buildAwsOidcCliSetupScript(args: {
   })
 
   return [
-    `# 1. Ensure Orca OIDC identity provider exists (safe to re-run)`,
+    `# 1. Ensure Agent Loft OIDC identity provider exists (safe to re-run)`,
     `aws iam create-open-id-connect-provider \\`,
     `  --url "${LOFT_CLOUD_OIDC_ISSUER}" \\`,
     `  --client-id-list "${LOFT_CLOUD_OIDC_AUDIENCE}" 2>/dev/null || true`,
     ``,
-    `# 2. Create least-privilege IAM role scoped to this Orca project`,
+    `# 2. Create least-privilege IAM role scoped to this Agent Loft project`,
     `aws iam create-role \\`,
     `  --role-name "${roleName}" \\`,
     `  --assume-role-policy-document '${trustPolicy.replace(/\n\s*/g, ' ')}' \\`,
@@ -102,7 +102,7 @@ export function buildAwsOidcCliSetupScript(args: {
     `# 3. Attach Secrets Manager read permission`,
     `aws iam put-role-policy \\`,
     `  --role-name "${roleName}" \\`,
-    `  --policy-name "OrcaReadProjectSecrets" \\`,
+    `  --policy-name "LoftReadProjectSecrets" \\`,
     `  --policy-document '${permissionsPolicy.replace(/\n\s*/g, ' ')}'`
   ].join('\n')
 }

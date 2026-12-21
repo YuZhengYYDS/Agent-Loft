@@ -67,7 +67,7 @@ const backups = result({
     path: `${SKILLS}/orca-plan`,
     kind: 'keep',
     status: 'done',
-    backupPath: `${BACKUPS}/orca-plan-2026-11-24T10-00-00-000Z-1`
+    backupPath: `${BACKUPS}/loft-plan-2026-11-24T10-00-00-000Z-1`
   },
   orchestration: {
     path: `${SKILLS}/orchestration`,

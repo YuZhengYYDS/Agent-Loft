@@ -30,8 +30,8 @@ function AnnouncedProjects() {
         className="w-full justify-start"
         data-fixture-project=""
         onClick={() => {
-          useAppStore.getState().toggleCollapsedGroup('repo:orca')
-          announceProjectCollapse('repo:orca')
+          useAppStore.getState().toggleCollapsedGroup('repo:loft')
+          announceProjectCollapse('repo:loft')
         }}
       >
         Orca

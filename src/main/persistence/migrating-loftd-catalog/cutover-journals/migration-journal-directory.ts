@@ -60,7 +60,7 @@ export function createMigrationJournalDirectory<T extends { migrationId: string 
       options.onChange?.(userDataPath)
     } catch (error) {
       // Observer failures cannot invalidate an already-durable write.
-      console.warn('[orcad-migration] Journal change follower failed:', error)
+      console.warn('[loftd-migration] Journal change follower failed:', error)
     }
   }
   return {

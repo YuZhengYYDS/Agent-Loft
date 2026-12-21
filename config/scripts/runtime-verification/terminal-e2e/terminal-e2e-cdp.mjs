@@ -111,7 +111,7 @@ export class LoftTerminal {
    * @param {number} maxId — highest PTY ID to probe
    * @param {string} screenshotPath — where to save the screenshot
    */
-  probePtyIdWithScreenshot(maxId = 10, screenshotPath = tempScreenshotPath('orca-pty-probe.png')) {
+  probePtyIdWithScreenshot(maxId = 10, screenshotPath = tempScreenshotPath('loft-pty-probe.png')) {
     for (let i = 1; i <= maxId; i++) {
       evalInRenderer(this.port, `window.api.pty.write('${i}', '\\x03\\x15echo PTY_ID_${i}\\r')`)
     }
@@ -155,7 +155,7 @@ export class LoftTerminal {
    * @param {string} path — output file path
    * @returns {string} the screenshot path
    */
-  screenshot(path = tempScreenshotPath('orca-terminal.png')) {
+  screenshot(path = tempScreenshotPath('loft-terminal.png')) {
     ab(this.port, ['screenshot', path])
     return path
   }
@@ -178,7 +178,7 @@ export class LoftTerminal {
   readLang(ptyId) {
     this.exec(ptyId, 'echo __LANG__=$LANG')
     sleep(1_000)
-    return this.screenshot(tempScreenshotPath('orca-lang-check.png'))
+    return this.screenshot(tempScreenshotPath('loft-lang-check.png'))
   }
 }
 
@@ -190,7 +190,7 @@ if (process.argv[1]?.endsWith('terminal-e2e-cdp.mjs')) {
   const command = cmdIdx !== -1 ? args[cmdIdx + 1] : null
 
   const term = new LoftTerminal(port)
-  console.log('Connecting to Orca on CDP port', port, '...')
+  console.log('Connecting to Agent Loft on CDP port', port, '...')
   term.connect()
   console.log('Connected.')
 

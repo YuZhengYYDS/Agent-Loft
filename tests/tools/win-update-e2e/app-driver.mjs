@@ -250,7 +250,7 @@ const OVERLAY_DISMISS_LABELS = [
 ]
 const FEATURE_TIP_DIALOG_TITLES = [
   'Chat UI is here',
-  'Let agents drive Orca with the Orca CLI',
+  'Let agents drive Agent Loft with the Agent Loft CLI',
   'Search every agent session',
   // The Orca Bots tip auto-advances, and its shown page's title names the dialog.
   'Your AI teammate',

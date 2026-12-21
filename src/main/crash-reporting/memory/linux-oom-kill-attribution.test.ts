@@ -208,7 +208,7 @@ describe('readLinuxOomKillCounters', () => {
 })
 
 describe('buildLinuxOomKillDetails', () => {
-  it('attributes an Orca cgroup memcg-limit kill with pre-gone host and cgroup PSI', () => {
+  it('attributes an Agent Loft cgroup memcg-limit kill with pre-gone host and cgroup PSI', () => {
     const details = buildLinuxOomKillDetails(
       {
         vmstatOomKill: 5,
@@ -239,7 +239,7 @@ describe('buildLinuxOomKillDetails', () => {
       linuxOomKillCgroupDelta: 1,
       linuxOomKillCgroupGroupDelta: 1,
       linuxOomKillCgroupLeafKind: 'orca',
-      linuxOomKillVerdict: 'orca-cgroup-oom-kill',
+      linuxOomKillVerdict: 'loft-cgroup-oom-kill',
       linuxOomKillScope: 'memcg-limit',
       linuxCgroupMemoryMaxMB: 600,
       linuxCgroupChainReachesRoot: true,
@@ -275,7 +275,7 @@ describe('buildLinuxOomKillDetails', () => {
         memoryLimitsIncomplete: true
       }
     )
-    expect(details.linuxOomKillVerdict).toBe('orca-cgroup-oom-kill')
+    expect(details.linuxOomKillVerdict).toBe('loft-cgroup-oom-kill')
     expect(details.linuxOomKillScope).toBeUndefined()
   })
 
@@ -297,7 +297,7 @@ describe('buildLinuxOomKillDetails', () => {
         cgroupLeafKind: 'orca'
       }
     )
-    expect(details.linuxOomKillVerdict).toBe('orca-cgroup-oom-kill')
+    expect(details.linuxOomKillVerdict).toBe('loft-cgroup-oom-kill')
     expect(details.linuxOomKillScope).toBeUndefined()
   })
 
@@ -352,7 +352,7 @@ describe('buildLinuxOomKillDetails', () => {
       linuxOomKillBaselineAgeMs: 10_500,
       linuxOomKillHostDelta: 1,
       linuxOomKillCgroupDelta: 1,
-      linuxOomKillVerdict: 'orca-cgroup-oom-kill',
+      linuxOomKillVerdict: 'loft-cgroup-oom-kill',
       linuxOomKillScope: 'global'
     })
   })

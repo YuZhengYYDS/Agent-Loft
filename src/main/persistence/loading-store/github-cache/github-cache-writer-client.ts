@@ -36,7 +36,7 @@ let queue: WorkerThreadRequestQueue<GitHubCacheWriterRequest, GitHubCacheWriterR
 function createWorker(): Worker {
   return spawnWorkerThread(
     resolveWorkerThreadEntryPath(currentWorkerEntryLayout(__dirname), WORKER_FILENAME),
-    { name: 'orca-github-cache-writer' }
+    { name: 'loft-github-cache-writer' }
   )
 }
 

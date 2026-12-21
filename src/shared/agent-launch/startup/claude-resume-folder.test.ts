@@ -89,7 +89,7 @@ describe('claudeResumeFolderPrefix', () => {
     it.skipIf(!path)(
       'resumes in the owning folder, then a fresh claude follows the selection',
       () => {
-        const root = mkdtempSync(join(tmpdir(), 'orca-claude-resume-folder-'))
+        const root = mkdtempSync(join(tmpdir(), 'loft-claude-resume-folder-'))
         roots.push(root)
         const bin = join(root, 'bin')
         mkdirSync(bin)

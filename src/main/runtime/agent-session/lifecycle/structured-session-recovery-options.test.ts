@@ -9,7 +9,7 @@ import { structuredSessionRecoveryOptions } from './structured-session-recovery-
 let root: string
 
 beforeEach(async () => {
-  root = await realpath(await mkdtemp(join(tmpdir(), 'orca-recovery-rollout-')))
+  root = await realpath(await mkdtemp(join(tmpdir(), 'loft-recovery-rollout-')))
   vi.stubEnv('HOME', join(root, 'user'))
   vi.stubEnv('USERPROFILE', join(root, 'user'))
   vi.stubEnv('CODEX_HOME', '')

@@ -10,7 +10,7 @@ state_dir="/tmp/orca-${case_name}"
 
 if ((EUID == 0)); then
   mkdir -p "$state_dir/config" "$state_dir/cache"
-  chown -R orca:orca "$state_dir"
+  chown -R loft:loft "$state_dir"
   # Why: packaged serve should exercise the same unprivileged account required by production systemd guidance.
   exec runuser --user orca --preserve-environment -- "$0" "$@"
 fi

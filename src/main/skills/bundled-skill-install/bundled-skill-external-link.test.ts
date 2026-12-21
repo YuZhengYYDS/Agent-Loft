@@ -91,7 +91,7 @@ describe('skill linked from an external library', () => {
     expect(bundledSkillInstallAction(next)).toEqual({ kind: 'none' })
   })
 
-  it("repairs Orca's agent link after the manager uninstalls the skill", async () => {
+  it("repairs Agent Loft's agent link after the manager uninstalls the skill", async () => {
     const { home, library } = await externallyLinkedHome(NEW_TEXT)
     const input = serviceInput(home, { agents: ['claude', 'cursor'] })
     await installBundledSkills(input, (await previewBundledSkillInstall(input)).planDigest)
@@ -183,7 +183,7 @@ describe('skill linked from an external library', () => {
     expect(await Promise.all([home.shared, gemini].map(snapshot))).toEqual(before)
   })
 
-  it("retires Orca's stale Gemini copy beside a kept external link", async () => {
+  it("retires Agent Loft's stale Gemini copy beside a kept external link", async () => {
     const { home, library } = await externallyLinkedHome(NEW_TEXT)
     const gemini = join(home.home, '.gemini', 'skills', NAME)
     await writeCopy(gemini, OLD_TEXT)
@@ -199,7 +199,7 @@ describe('skill linked from an external library', () => {
     ])
   })
 
-  it("retires Orca's former-name copy beside a kept external link", async () => {
+  it("retires Agent Loft's former-name copy beside a kept external link", async () => {
     const { home, library } = await externallyLinkedHome(NEW_TEXT)
     const { former, sources } = await formerNameCopy(dirname(home.claude))
     const input = { ...serviceInput(home, { agents: ['claude'] }), sources }
@@ -208,7 +208,7 @@ describe('skill linked from an external library', () => {
     expect(await snapshot(library)).toBe(`dir[SKILL.md]:${NEW_TEXT}`)
   })
 
-  it("leaves Orca's former-name shared copy beside an external shared link in place", async () => {
+  it("leaves Agent Loft's former-name shared copy beside an external shared link in place", async () => {
     const { home, library } = await externallyLinkedHome(NEW_TEXT)
     const { former, sources } = await formerNameCopy(dirname(home.shared))
     const before = await snapshot(former)

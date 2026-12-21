@@ -119,7 +119,7 @@ export async function profile(
     storage?: () => Promise<JournalConversionStorage>
   } = {}
 ) {
-  const root = mkdtempSync(join(tmpdir(), 'orca-legacy-retirement-'))
+  const root = mkdtempSync(join(tmpdir(), 'loft-legacy-retirement-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const filename = journalDatabasePath(root)
   if (options.original) {

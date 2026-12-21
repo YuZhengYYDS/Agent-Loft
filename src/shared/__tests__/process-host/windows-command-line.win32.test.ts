@@ -17,7 +17,7 @@ describeOnWindows('Windows .cmd argument round-trip', () => {
   let shim: string
 
   beforeAll(() => {
-    dir = mkdtempSync(join(tmpdir(), 'orca-cmd-argv-'))
+    dir = mkdtempSync(join(tmpdir(), 'loft-cmd-argv-'))
     shim = join(dir, 'echoargs.cmd')
     // Match real npm shims: echo off and %* forwarding into Node.
     writeFileSync(shim, '@echo off\r\nnode "%~dp0echoargs.js" %*\r\n')

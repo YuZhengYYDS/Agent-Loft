@@ -40,7 +40,7 @@ function createRepoWithSquashedFeature(branch: string): {
   worktreePath: string
   prHead: string
 } {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), 'orca-cleanup-squash-')))
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'loft-cleanup-squash-')))
   tempDirs.push(root)
   const repoPath = join(root, 'repo')
   const worktreePath = join(root, 'wt')

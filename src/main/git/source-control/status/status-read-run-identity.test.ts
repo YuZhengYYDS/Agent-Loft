@@ -73,8 +73,8 @@ describe('status run identity', () => {
     }
     const write = (text: string) => writeFileSync(join(repoPath, 'app.txt'), text)
     git('init', '--quiet', '-b', 'main')
-    git('config', 'user.name', 'Orca Test')
-    git('config', 'user.email', 'orca@example.test')
+    git('config', 'user.name', 'Agent Loft Test')
+    git('config', 'user.email', 'loft@example.test')
     git('config', 'commit.gpgSign', 'false')
     git('config', 'core.hooksPath', '.git/no-hooks')
     write('base\n')

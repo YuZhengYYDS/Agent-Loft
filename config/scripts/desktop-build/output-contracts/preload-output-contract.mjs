@@ -71,14 +71,14 @@ export async function verifyPreloadSource(source) {
   }
   for (const [call, channel] of [
     [() => api.app.getIdentity(), 'app:getIdentity'],
-    [() => api.orcaProfiles.list(), 'orcaProfiles:list']
+    [() => api.orcaProfiles.list(), 'loftProfiles:list']
   ]) {
     const result = await call()
     if (result?.channel !== channel) {
       throw new Error(`Sandbox API did not return the ${String(channel)} bridge result`)
     }
   }
-  if (JSON.stringify(calls) !== JSON.stringify([['app:getIdentity'], ['orcaProfiles:list']])) {
+  if (JSON.stringify(calls) !== JSON.stringify([['app:getIdentity'], ['loftProfiles:list']])) {
     throw new Error('Sandbox API invocation changed IPC channels or arguments')
   }
   return { imports }

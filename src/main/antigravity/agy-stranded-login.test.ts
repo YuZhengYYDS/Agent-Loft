@@ -218,7 +218,7 @@ describe.skipIf(process.platform === 'win32')('a login agy moved into a chat slo
     expect(await present(agyLogin())).toBe(false)
   })
 
-  it('is told apart from a copy an earlier Orca left in a slot', async () => {
+  it('is told apart from a copy an earlier Agent Loft left in a slot', async () => {
     await mkdir(slotDir('chat-b'), { recursive: true })
     await writeFile(slotLogin('chat-b'), LOGIN, { mode: 0o600 })
 

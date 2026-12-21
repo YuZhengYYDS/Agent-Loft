@@ -29,7 +29,7 @@ export const createHttpTransport = (connection: HttpConnection): UpstreamTranspo
 export const HANDSHAKE_TIMEOUT_MS = 30_000
 /** Bound best-effort DELETE session teardown so SIGTERM/SIGINT/EOF never hangs on a stalled server. */
 export const TERMINATE_SESSION_TIMEOUT_MS = 2_000
-export const RECONNECT_ID = 'orca-reconnect-'
+export const RECONNECT_ID = 'loft-reconnect-'
 
 /**
  * Rejects once `ms` have passed, until cancelled. Its rejection is already handled, so losing a

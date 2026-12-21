@@ -11,7 +11,7 @@ export function registerLoftdRuntimeLifecycleHandlers(
   ipc: IpcHandleRegistrar = ipcMain
 ): void {
   ipc.handle(
-    'runtimeEnvironments:deployOrcad',
+    'runtimeEnvironments:deployLoftd',
     async (_event, args: { name: string; sshTargetId: string; force?: boolean }) =>
       createManagedLoftdEnvironment(options.getUserDataPath(), {
         name: requiredString(args?.name, 'Server name'),
@@ -20,7 +20,7 @@ export function registerLoftdRuntimeLifecycleHandlers(
       })
   )
   ipc.handle(
-    'runtimeEnvironments:getOrcadStatus',
+    'runtimeEnvironments:getLoftdStatus',
     (_event, args: { selector: string }): Promise<LoftdManagedRuntimeStatus> =>
       getManagedLoftdRuntimeStatus(
         options.getUserDataPath(),

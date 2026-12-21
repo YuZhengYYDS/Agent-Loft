@@ -49,7 +49,7 @@ afterEach(async () => {
 })
 
 async function startHost() {
-  const userDataPath = mkdtempSync(join(tmpdir(), 'orca-idle-browser-streams-'))
+  const userDataPath = mkdtempSync(join(tmpdir(), 'loft-idle-browser-streams-'))
   const server = new LoftRuntimeRpcServer({
     runtime: new LoftRuntimeService(),
     userDataPath,

@@ -50,7 +50,7 @@ describe('Settings project grouping', () => {
     const [notes, project, unrelated] = buildSettingsProjectList(repos, {
       projects: projection.projects,
       projectHostSetups: projection.setups.map((setup) =>
-        setup.repoId === clone.id ? { ...setup, id: 'catalog-orca-2' } : setup
+        setup.repoId === clone.id ? { ...setup, id: 'catalog-loft-2' } : setup
       )
     })
     expect(project.selectionKey).toBe('github:example/orca')
@@ -68,7 +68,7 @@ describe('Settings project grouping', () => {
       { [previousKey]: 'local' },
       { [previousKey]: 'orca-2' }
     )
-    expect(selected).toEqual({ hostId: 'local', setupId: 'catalog-orca-2' })
+    expect(selected).toEqual({ hostId: 'local', setupId: 'catalog-loft-2' })
     expect(getSettingsProjectHostRepo(project, repos, selected.hostId, selected.setupId)).toBe(
       clone
     )

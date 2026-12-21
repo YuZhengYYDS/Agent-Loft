@@ -16,7 +16,7 @@ let root: string
 let server: AgentHookServer
 
 beforeEach(async () => {
-  root = mkdtempSync(join(tmpdir(), 'orca-claude-permission-approval-'))
+  root = mkdtempSync(join(tmpdir(), 'loft-claude-permission-approval-'))
   server = new AgentHookServer()
   await server.start({ env: 'production', userDataPath: join(root, 'orca') })
 })

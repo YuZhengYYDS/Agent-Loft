@@ -19,7 +19,7 @@ const SOURCES: PluginMarketplaceHostSourceState[] = [
     source: { kind: 'git', url: 'https://github.com/stablyai/orca-plugins.git', ref: 'main' },
     addedAt: 0,
     marketplace: {
-      name: 'Orca Official Plugins',
+      name: 'Agent Loft Official Plugins',
       owner: 'stablyai',
       resolvedCommit: 'a',
       fetchedAt: 0
@@ -31,12 +31,12 @@ const SOURCES: PluginMarketplaceHostSourceState[] = [
     id: COMMUNITY_ID,
     source: {
       kind: 'git',
-      url: 'https://github.com/stablyai/orca-community-plugins.git',
+      url: 'https://github.com/stablyai/loft-community-plugins.git',
       ref: 'main'
     },
     addedAt: 0,
     marketplace: {
-      name: 'Orca Community Plugins',
+      name: 'Agent Loft Community Plugins',
       owner: 'stablyai',
       resolvedCommit: 'b',
       fetchedAt: 0
@@ -127,7 +127,7 @@ const COMMUNITY_TOP: [string, string, string[], number, number][] = [
   ],
   [
     'Simplified Chinese',
-    'Chinese translation of the Orca interface.',
+    'Chinese translation of the Agent Loft interface.',
     ['language-packs'],
     1170,
     60
@@ -164,7 +164,7 @@ const COMMUNITY_TOP: [string, string, string[], number, number][] = [
   ],
   ['Warm Paper', 'Warm paper light and charcoal dark themes.', ['themes'], 830, 40],
   ['JSON Explorer', 'Explore large JSON files as a collapsible tree.', ['editors'], 810, 55],
-  ['Vietnamese', 'Vietnamese translation of the Orca interface.', ['language-packs'], 800, 70]
+  ['Vietnamese', 'Vietnamese translation of the Agent Loft interface.', ['language-packs'], 800, 70]
 ]
 const WORDS = [
   'Git',
@@ -244,7 +244,7 @@ function listing(
   const official = sourceId === OFFICIAL_ID
   return {
     marketplaceSourceId: sourceId,
-    marketplaceName: official ? 'Orca Official Plugins' : 'Orca Community Plugins',
+    marketplaceName: official ? 'Agent Loft Official Plugins' : 'Agent Loft Community Plugins',
     marketplaceOwner: 'stablyai',
     marketplaceCommit: 'c'.repeat(40),
     pluginKey,

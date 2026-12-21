@@ -149,7 +149,7 @@ describe('bot own skills queued follow-up sync and crash recovery', () => {
     hooks.rename = null
     hooks.rm = null
     hooks.readManifest = null
-    root = await mkdtemp(join(tmpdir(), 'orca-bot-skill-recovery-'))
+    root = await mkdtemp(join(tmpdir(), 'loft-bot-skill-recovery-'))
     home = join(root, 'bot-home')
     await writeText(home, 'SOUL.md', '# Bot\n')
   })

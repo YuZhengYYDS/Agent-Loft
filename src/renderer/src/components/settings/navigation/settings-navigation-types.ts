@@ -52,7 +52,7 @@ const SETTINGS_NAV_TARGETS = [
   'shared-links',
   'automations',
   'bots',
-  'orca-account',
+  'loft-account',
   'linear',
   'setup-guide',
   'servers',

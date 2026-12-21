@@ -164,7 +164,7 @@ export class RuntimeWorktreeLineageController {
       return {
         reason: conflict
           ? "this terminal's contexts name different workspaces."
-          : "Orca couldn't find this terminal's workspace."
+          : "Agent Loft couldn't find this terminal's workspace."
       }
     }
     const { parent, capture } = resolution

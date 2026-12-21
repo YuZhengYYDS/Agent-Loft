@@ -12,7 +12,7 @@ describe('POSIX hook spool record', () => {
   it.skipIf(process.platform === 'win32')(
     'writes one replayable line for line breaks, quotes and non-UTF-8 bytes in values and a multi-line payload',
     async () => {
-      const dir = await mkdtemp(join(tmpdir(), 'orca-spool-record-'))
+      const dir = await mkdtemp(join(tmpdir(), 'loft-spool-record-'))
       try {
         const endpoint = join(dir, 'endpoint.env')
         await writeFile(endpoint, '')
@@ -60,7 +60,7 @@ describe('POSIX hook spool record', () => {
   it.skipIf(process.platform === 'win32')(
     'spools Claude tool events up to 4 MiB only when enabled, reserves 1 MiB for Stop, and skips other sources',
     async () => {
-      const dir = await mkdtemp(join(tmpdir(), 'orca-spool-claude-tools-'))
+      const dir = await mkdtemp(join(tmpdir(), 'loft-spool-claude-tools-'))
       try {
         const endpoint = join(dir, 'endpoint.env')
         await writeFile(endpoint, '')
@@ -118,7 +118,7 @@ describe('POSIX hook spool record', () => {
   it.skipIf(process.platform === 'win32')(
     'local Claude hook script skips tool events while WSL Claude hook script spools them',
     async () => {
-      const dir = await mkdtemp(join(tmpdir(), 'orca-spool-local-claude-'))
+      const dir = await mkdtemp(join(tmpdir(), 'loft-spool-local-claude-'))
       try {
         const endpoint = join(dir, 'endpoint.env')
         await writeFile(endpoint, '')

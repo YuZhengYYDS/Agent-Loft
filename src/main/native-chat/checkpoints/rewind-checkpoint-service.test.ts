@@ -54,7 +54,7 @@ async function git(cwd: string, args: string[]): Promise<string> {
 }
 
 async function createRepo(): Promise<string> {
-  const dir = await mkdtemp(path.join(tmpdir(), 'orca-rewind-test-'))
+  const dir = await mkdtemp(path.join(tmpdir(), 'loft-rewind-test-'))
   cleanupDirs.push(dir)
   await git(dir, ['init', '-b', 'main'])
   await writeFile(path.join(dir, 'tracked.txt'), 'v1\n', 'utf8')
@@ -234,7 +234,7 @@ describe('RewindCheckpointService', () => {
   })
 
   it('reports non-git folders cleanly and refuses restore when another chat is busy in the workspace', async () => {
-    const folder = await mkdtemp(path.join(tmpdir(), 'orca-nongit-'))
+    const folder = await mkdtemp(path.join(tmpdir(), 'loft-nongit-'))
     cleanupDirs.push(folder)
     const { storage } = createSqliteStorage()
     const service = new RewindCheckpointService(storage, silentLogger)
@@ -281,7 +281,7 @@ describe('RewindCheckpointService', () => {
   })
 
   it('keeps non-git cleanup debt without retrying Git and still drains real debt queued behind it', async () => {
-    const folder = await mkdtemp(path.join(tmpdir(), 'orca-nongit-debt-'))
+    const folder = await mkdtemp(path.join(tmpdir(), 'loft-nongit-debt-'))
     cleanupDirs.push(folder)
     const repo = await createRepo()
     const { storage } = createSqliteStorage()
@@ -365,7 +365,7 @@ describe('RewindCheckpointService', () => {
   })
 
   it('skips other chats in a folder with no repo while that folder backs off', async () => {
-    const folder = await mkdtemp(path.join(tmpdir(), 'orca-nongit-shared-'))
+    const folder = await mkdtemp(path.join(tmpdir(), 'loft-nongit-shared-'))
     cleanupDirs.push(folder)
     const { storage } = createSqliteStorage()
     const calls: string[] = []
@@ -502,7 +502,7 @@ describe('RewindCheckpointService', () => {
   it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
     'still tries Git when repository discovery hits a permission error',
     async () => {
-      const parent = await mkdtemp(path.join(tmpdir(), 'orca-unreadable-'))
+      const parent = await mkdtemp(path.join(tmpdir(), 'loft-unreadable-'))
       cleanupDirs.push(parent)
       const folder = path.join(parent, 'locked')
       await mkdir(folder)

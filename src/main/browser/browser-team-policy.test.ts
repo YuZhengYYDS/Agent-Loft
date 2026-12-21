@@ -11,7 +11,7 @@ import {
   setAgentBrowserUseEnabledResolver
 } from './browser-team-policy'
 
-const ROOT = '/orca-browser-policy-test'
+const ROOT = '/loft-browser-policy-test'
 
 function setTeamBrowserUseFlag(allowed: boolean | undefined): void {
   const cloud = {

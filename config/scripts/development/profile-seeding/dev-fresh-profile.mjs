@@ -14,7 +14,7 @@ const USAGE = `Usage: pnpm dev:fresh [--] [--keep] [--seed-from[=<profile dir>]]
                          SSH targets, account session); default: orca-dev, else the installed app
   AGENT_LOFT_FRESH_PROFILE_DIR=<dir>   use (and keep) a fixed profile directory`
 
-const TEMP_PREFIX = 'orca-fresh-profile-'
+const TEMP_PREFIX = 'loft-fresh-profile-'
 
 function parseArgs(argv) {
   const options = { keep: false, seedFrom: null, devArgs: [] }

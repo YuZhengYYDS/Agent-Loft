@@ -43,7 +43,7 @@ describe.skipIf(process.platform === 'win32')('snapshot commands on a real shell
   let remoteBase: string
 
   beforeEach(() => {
-    base = mkdtempSync(join(tmpdir(), 'orcad-snapshot-shell-'))
+    base = mkdtempSync(join(tmpdir(), 'loftd-snapshot-shell-'))
     root = join(base, 'root')
     snapshot = join(base, 'snapshots', 'pre-1')
     remoteBase = join(base, '.orca-remote')

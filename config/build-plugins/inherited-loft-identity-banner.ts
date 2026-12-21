@@ -38,12 +38,14 @@ export function runsInheritedLoftIdentityDropFirst(code: string): boolean {
 /** Fails the build when a host entry would run anything before the drop. */
 export function createInheritedLoftIdentityFirstGuardPlugin(): Plugin {
   return {
-    name: 'orca-inherited-identity-first-guard',
+    name: 'loft-inherited-identity-first-guard',
     generateBundle(_options, bundle) {
       for (const fileName of HOST_ENTRY_FILE_NAMES) {
         const chunk = bundle[fileName]
         if (chunk?.type === 'chunk' && !runsInheritedLoftIdentityDropFirst(chunk.code)) {
-          throw new Error(`${fileName} must drop inherited Orca identity env before anything else`)
+          throw new Error(
+            `${fileName} must drop inherited Agent Loft identity env before anything else`
+          )
         }
       }
     }

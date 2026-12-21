@@ -78,11 +78,11 @@ describe('useWorktreeJumpPaletteTaskUrl', () => {
     },
     {
       label: 'Jira issue',
-      url: 'https://acme.atlassian.net/browse/ORCA-4541',
+      url: 'https://acme.atlassian.net/browse/LOFT-4541',
       beforeKind: 'Jira issue',
-      beforeCreate: 'Create worktree from Jira issue ORCA-4541',
+      beforeCreate: 'Create worktree from Jira issue LOFT-4541',
       afterKind: 'ZH Jira 议题',
-      afterCreate: 'ZH 创建 Jira ORCA-4541'
+      afterCreate: 'ZH 创建 Jira LOFT-4541'
     }
   ])(
     'refreshes $label preview labels when the UI language changes without remounting',

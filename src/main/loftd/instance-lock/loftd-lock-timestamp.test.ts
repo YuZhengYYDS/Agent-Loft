@@ -124,7 +124,7 @@ function acquireTrackedLock(
 }
 
 function makeRoot(): string {
-  const root = mkdtempSync(join(tmpdir(), 'orcad-lock-ts-'))
+  const root = mkdtempSync(join(tmpdir(), 'loftd-lock-ts-'))
   roots.push(root)
   return root
 }

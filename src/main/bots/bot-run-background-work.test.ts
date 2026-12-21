@@ -90,7 +90,7 @@ const successResult = (uuid: string) => ({ type: 'result', subtype: 'success', u
 
 /** Drives real ClaudeChildWorkDecoder + real AgentHookServer + real StatusFeed signal + real SQLite journal + watchBotTurnEnds. */
 function createRunHarness(provider: 'claude' | 'codex' | 'acp' = 'claude') {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-bot-bg-work-'))
+  const dir = mkdtempSync(join(tmpdir(), 'loft-bot-bg-work-'))
   const db = new Database(join(dir, 'journal.sqlite'))
   migrateJournalDomainSchema(db)
   ensureAgentSessionAttachmentClaimTables(db)

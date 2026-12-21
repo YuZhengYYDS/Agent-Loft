@@ -17,7 +17,7 @@ afterEach(async () => {
 })
 
 async function temporaryRoot(): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), 'orca-skill-download-test-'))
+  const root = await mkdtemp(join(tmpdir(), 'loft-skill-download-test-'))
   roots.push(root)
   return root
 }

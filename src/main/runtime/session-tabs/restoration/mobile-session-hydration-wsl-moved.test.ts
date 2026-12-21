@@ -44,7 +44,7 @@ function sessionWithChatGroup(): WorkspaceSessionState {
 it('rebuilds a moved workspace from the record when its retained row is gone', async () => {
   const seeded = await seedRecordedWslMove()
   cleanups.push(seeded.cleanup)
-  const dir = mkdtempSync(join(tmpdir(), 'orca-moved-hydration-'))
+  const dir = mkdtempSync(join(tmpdir(), 'loft-moved-hydration-'))
   cleanups.push(() => rmSync(dir, { recursive: true, force: true }))
   cleanups.push(closeTrackedTopologyStores)
   const runtime = new LoftRuntimeService(await openTopologyStore(dir))

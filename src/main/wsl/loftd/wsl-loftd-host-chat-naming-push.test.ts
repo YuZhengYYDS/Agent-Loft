@@ -4,7 +4,7 @@ import { pushWslLoftdHostChatAutoName } from './wsl-loftd-host-chat-naming-push'
 
 const advertised: readonly string[] = RUNTIME_CAPABILITIES
 
-describe('pushWslOrcadHostChatAutoName', () => {
+describe('pushWslLoftdHostChatAutoName', () => {
   it('copies the desktop auto-name switch to a current WSL host', async () => {
     const call = vi.fn(async () => ({
       id: 'push',

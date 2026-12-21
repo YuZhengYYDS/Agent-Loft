@@ -3,7 +3,7 @@ import { LOFT_CLI_SHELL_LAUNCHER, loftCliDisplayToolInput } from './orca-cli-dis
 
 const launcher = LOFT_CLI_SHELL_LAUNCHER
 
-describe('orcaCliDisplayToolInput', () => {
+describe('loftCliDisplayToolInput', () => {
   it.each([
     ['input start', `${launcher} bot item list`, 'agent-loft bot item list'],
     [
@@ -39,6 +39,7 @@ describe('orcaCliDisplayToolInput', () => {
 
 it('reads the old launcher only in executable positions', () => {
   const old = '"${AGENT_LOFT_CLI_COMMAND:-orca}"'
-  expect(loftCliDisplayToolInput('Bash', `echo '${old}'; ${old} bot list`))
-    .toBe(`echo '${old}'; agent-loft bot list`)
+  expect(loftCliDisplayToolInput('Bash', `echo '${old}'; ${old} bot list`)).toBe(
+    `echo '${old}'; agent-loft bot list`
+  )
 })

@@ -16,7 +16,7 @@ const DISPATCH = 'ctx_legacy_home'
 const WORKTREE = 'repo::shared'
 const REFUSED = { effectsApplied: false }
 
-describe('mail to a terminal working another Orca Task', () => {
+describe('mail to a terminal working another Agent Loft Task', () => {
   const harness = createOrchestrationRpcHarness()
   let db: OrchestrationDb
   let runtime: LoftRuntimeService
@@ -208,7 +208,7 @@ describe('mail to a terminal working another Orca Task', () => {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the access check reads only kind and peerRun.
     const peer = {
       kind: 'peer',
-      peerRun: { run_id: 'run-home', home_label: 'Home Orca' }
+      peerRun: { run_id: 'run-home', home_label: 'Home Agent Loft' }
     } as unknown as RpcContext['orchestrationCaller']
     await expect(
       harness.call(

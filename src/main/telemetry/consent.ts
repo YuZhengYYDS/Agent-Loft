@@ -54,7 +54,7 @@ export function resolveTelemetryDisableEnv(): ConsentState | null {
     return { effective: 'disabled', reason: 'do_not_track' }
   }
   if (isEnvVarTruthy('AGENT_LOFT_TELEMETRY_DISABLED')) {
-    return { effective: 'disabled', reason: 'orca_disabled' }
+    return { effective: 'disabled', reason: 'loft_disabled' }
   }
   return null
 }
@@ -64,7 +64,7 @@ function resolveEnvOverride(): ConsentState | null {
     getActiveManagedPolicy()?.disableTelemetry === true ||
     getActiveTeamCapabilities()?.teamPolicy?.disableTelemetry === true
   ) {
-    return { effective: 'disabled', reason: 'orca_disabled' }
+    return { effective: 'disabled', reason: 'loft_disabled' }
   }
   const disabled = resolveTelemetryDisableEnv()
   if (disabled) {

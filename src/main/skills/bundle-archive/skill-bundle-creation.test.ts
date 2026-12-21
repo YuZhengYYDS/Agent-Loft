@@ -11,7 +11,7 @@ import '../package-archive/skill-package-tar'
 const temporaryDirectories: string[] = []
 
 async function temporaryDirectory(): Promise<string> {
-  const directory = await mkdtemp(join(tmpdir(), 'orca-skill-bundle-test-'))
+  const directory = await mkdtemp(join(tmpdir(), 'loft-skill-bundle-test-'))
   temporaryDirectories.push(directory)
   return directory
 }

@@ -19,7 +19,7 @@ let db: OrchestrationDb
 let runtime: LoftRuntimeService
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'orca-peer-closed-chat-'))
+  dir = mkdtempSync(join(tmpdir(), 'loft-peer-closed-chat-'))
   db = new OrchestrationDb(join(dir, 'b.db'))
   runtime = new LoftRuntimeService(null)
   runtime.setOrchestrationDb(db)

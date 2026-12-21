@@ -30,7 +30,7 @@ vi.mock('../../../../claude/agent-view/agent-view-service', () => ({
 let directory: string
 
 beforeEach(() => {
-  directory = mkdtempSync(join(tmpdir(), 'orca-host-setting-writers-'))
+  directory = mkdtempSync(join(tmpdir(), 'loft-host-setting-writers-'))
 })
 
 afterEach(async () => {

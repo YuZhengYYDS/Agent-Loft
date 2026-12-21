@@ -10,7 +10,7 @@ import { waitForBrowserCdpEndpoint } from '../identity/wire-probes/browser-sessi
 import { resolveElectronProbeLaunch } from './electron-probe-display-launch'
 
 export function createPopupIdentityProbeRoot(): string {
-  return mkdtempSync(join(tmpdir(), 'orca-popup-identity-'))
+  return mkdtempSync(join(tmpdir(), 'loft-popup-identity-'))
 }
 
 export async function buildPopupIdentityProbe(

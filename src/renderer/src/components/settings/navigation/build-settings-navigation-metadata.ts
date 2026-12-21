@@ -121,5 +121,5 @@ export function buildSettingsNavigationMetadata(
     // Directly above Projects, as bots sit above the projects in the sidebar.
     ...buildBotSettingsSections(options),
     ...buildProjectSettingsSections(options, reposById, t)
-  ].filter(({ id }) => !['orca-account', 'artifacts', 'share-skills', 'shared-links'].includes(id))
+  ].filter(({ id }) => !['loft-account', 'artifacts', 'share-skills', 'shared-links'].includes(id))
 }

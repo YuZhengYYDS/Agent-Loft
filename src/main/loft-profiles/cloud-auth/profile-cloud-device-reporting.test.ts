@@ -25,7 +25,7 @@ it('keeps device data off authorization requests and only uploads after fresh op
   const configState = getLoftCloudAuthConfig(
     {
       AGENT_LOFT_CLOUD_API_URL: 'https://auth.example.test',
-      AGENT_LOFT_CLOUD_CLIENT_ID: 'orca-desktop'
+      AGENT_LOFT_CLOUD_CLIENT_ID: 'loft-desktop'
     },
     false
   )
@@ -95,7 +95,7 @@ it('ignores forged provenance and isolates unknown CLI values from other policie
   const state = getLoftCloudAuthConfig(
     {
       AGENT_LOFT_CLOUD_API_URL: 'https://auth.example.test',
-      AGENT_LOFT_CLOUD_CLIENT_ID: 'orca-desktop'
+      AGENT_LOFT_CLOUD_CLIENT_ID: 'loft-desktop'
     },
     false
   )

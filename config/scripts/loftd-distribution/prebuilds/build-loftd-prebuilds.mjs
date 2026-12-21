@@ -48,7 +48,7 @@ const ROOT = join(import.meta.dirname, '../../..', '..')
 // Why outside out/orcad: build:orcad wipes that directory and copies its target's slot from here.
 export const ORCAD_PREBUILDS_DIR = join(ROOT, 'out', 'orcad-prebuilds')
 const PREBUILDS_DIR = ORCAD_PREBUILDS_DIR
-const WORK_DIR = join(ROOT, 'out', 'orcad-prebuild-work')
+const WORK_DIR = join(ROOT, 'out', 'loftd-prebuild-work')
 
 /** Every slot a shipped matrix must fill. The single source of truth for the matrix. */
 export const MATRIX_SLOTS = [

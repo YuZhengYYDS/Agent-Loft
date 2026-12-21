@@ -1,7 +1,7 @@
 import type { BrowserPageZoomCommand } from '../../../../../../shared/browser/site-settings/browser-page-zoom'
 import type { BrowserPageSiteDisplay } from '../../../../../../shared/browser/site-settings/browser-site-display'
 
-export const LOFT_BROWSER_PAGE_ZOOM_EVENT = 'orca:browser-page-zoom'
+export const LOFT_BROWSER_PAGE_ZOOM_EVENT = 'loft:browser-page-zoom'
 
 /** Zoom chords that land in Orca's own window while a browser pane holds focus. */
 export function dispatchBrowserPageZoom(command: BrowserPageZoomCommand): void {
@@ -20,7 +20,7 @@ export function addBrowserPageZoomEventListener(
   return () => window.removeEventListener(LOFT_BROWSER_PAGE_ZOOM_EVENT, listener)
 }
 
-const LOFT_BROWSER_PAGE_SITE_DISPLAY_EVENT = 'orca:browser-page-site-display'
+const LOFT_BROWSER_PAGE_SITE_DISPLAY_EVENT = 'loft:browser-page-site-display'
 
 type BrowserPageSiteDisplayUpdate = {
   browserPageId: string

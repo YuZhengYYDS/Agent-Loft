@@ -73,7 +73,7 @@ export function buildAwsOidcTrustPolicyJson(args: {
   if (rawOrg === '*') {
     throw new Error('Wildcard orgId is not permitted in an AWS OIDC trust policy')
   }
-  const orgSegment = rawOrg || '<YOUR_ORCA_ORG_ID>'
+  const orgSegment = rawOrg || '<YOUR_LOFT_ORG_ID>'
   const policy = {
     Version: '2012-10-17',
     Statement: [

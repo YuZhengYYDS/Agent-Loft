@@ -21,7 +21,7 @@ import { teammateViewOwner } from '../../../../shared/workspace/identity/teammat
 afterEach(() => {
   vi.unstubAllEnvs()
   // Test files share this process: leave no signed-in account behind.
-  initializeActiveTeamProfile('/orca-one-link', createDefaultLocalLoftProfile(1))(undefined)
+  initializeActiveTeamProfile('/loft-one-link', createDefaultLocalLoftProfile(1))(undefined)
 })
 
 const credential = { kind: 'token' as const, deviceToken: 'token' }
@@ -51,7 +51,7 @@ function signInWithRelayOneLink(on: boolean): void {
     email: 'r@example.test',
     linkedAt: 1
   }
-  initializeActiveTeamProfile('/orca-one-link', { ...createDefaultLocalLoftProfile(1), cloud })({
+  initializeActiveTeamProfile('/loft-one-link', { ...createDefaultLocalLoftProfile(1), cloud })({
     accessToken: 'access',
     refreshToken: 'refresh',
     expiresAt: 2,

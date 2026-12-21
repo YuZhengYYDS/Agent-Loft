@@ -108,7 +108,7 @@ export async function setupClaudeAtRestHarness(
     rewind?: AgentSessionRecord['rewind']
   } = {}
 ) {
-  const root = await mkdtemp(join(tmpdir(), 'orca-claude-at-rest-'))
+  const root = await mkdtemp(join(tmpdir(), 'loft-claude-at-rest-'))
   roots.push(root)
   const configDir = join(root, 'claude-profile-a')
   const launchDirectory = options.launchDirectory ?? join(root, 'repo-a')

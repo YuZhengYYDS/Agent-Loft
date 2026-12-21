@@ -80,7 +80,7 @@ async function git(cwd: string, args: string[]): Promise<string> {
 }
 
 async function createRepo(): Promise<string> {
-  const dir = await mkdtemp(path.join(tmpdir(), 'orca-rewind-cleanup-'))
+  const dir = await mkdtemp(path.join(tmpdir(), 'loft-rewind-cleanup-'))
   cleanupDirs.push(dir)
   await git(dir, ['init', '-b', 'main'])
   await writeFile(path.join(dir, 'tracked.txt'), 'v1\n', 'utf8')
@@ -178,7 +178,7 @@ describe('RewindCheckpoint cleanup admission tier, absence classification, and n
   })
 
   it('skips Git completely during capture and session deletion for non-git folders with missing rows', async () => {
-    const folder = await mkdtemp(path.join(tmpdir(), 'orca-nongit-clean-'))
+    const folder = await mkdtemp(path.join(tmpdir(), 'loft-nongit-clean-'))
     cleanupDirs.push(folder)
     const { storage } = createSqliteStorage()
     const warnings: string[] = []
@@ -221,7 +221,7 @@ describe('RewindCheckpoint cleanup admission tier, absence classification, and n
   })
 
   it('clears cleanup debt when cwd is missing or replaced by a file, while using surviving gitCommonDir when present', async () => {
-    const base = await mkdtemp(path.join(tmpdir(), 'orca-absent-cwd-'))
+    const base = await mkdtemp(path.join(tmpdir(), 'loft-absent-cwd-'))
     cleanupDirs.push(base)
     const missingDir = path.join(base, 'gone-dir')
     const missingCommonDir = path.join(base, 'gone-common-git')
@@ -338,7 +338,7 @@ describe('RewindCheckpoint cleanup admission tier, absence classification, and n
   it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
     'retains cleanup debt when stat on cwd fails with EACCES instead of treating it as absent',
     async () => {
-      const parent = await mkdtemp(path.join(tmpdir(), 'orca-eacces-parent-'))
+      const parent = await mkdtemp(path.join(tmpdir(), 'loft-eacces-parent-'))
       cleanupDirs.push(parent)
       const folder = path.join(parent, 'child')
       await mkdir(folder)

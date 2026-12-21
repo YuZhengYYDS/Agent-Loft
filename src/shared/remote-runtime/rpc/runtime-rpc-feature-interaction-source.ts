@@ -1,4 +1,4 @@
-export const LOFT_RUNTIME_RPC_FEATURE_INTERACTION_SOURCE_KEY = '__orcaFeatureInteractionSource'
+export const LOFT_RUNTIME_RPC_FEATURE_INTERACTION_SOURCE_KEY = '__loftFeatureInteractionSource'
 
 export const LOFT_RUNTIME_RPC_BROWSER_UI_SOURCE = 'browser-pane-ui'
 

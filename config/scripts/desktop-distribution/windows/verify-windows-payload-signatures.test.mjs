@@ -14,7 +14,7 @@ const SIGNPATH = 'CN=SignPath Foundation, O=SignPath Foundation, L=Lewes, S=Dela
 const MICROSOFT = 'CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US'
 
 function makePayload(files) {
-  const root = mkdtempSync(join(tmpdir(), 'orca-payload-'))
+  const root = mkdtempSync(join(tmpdir(), 'loft-payload-'))
   for (const file of files) {
     mkdirSync(dirname(join(root, file)), { recursive: true })
     writeFileSync(join(root, file), '')
@@ -220,7 +220,7 @@ describe('main', () => {
   })
 
   it('exits 2 when a required check cannot run', () => {
-    const result = run([join(tmpdir(), 'orca-payload-does-not-exist')], () => SIGNPATH)
+    const result = run([join(tmpdir(), 'loft-payload-does-not-exist')], () => SIGNPATH)
     expect(result.code).toBe(2)
   })
 })

@@ -28,7 +28,7 @@ export function registerLoftdDeltaMoveHandlers(
   ipc: IpcHandleRegistrar = ipcMain
 ): void {
   ipc.handle(
-    'runtimeEnvironments:previewOrcadDeltaMove',
+    'runtimeEnvironments:previewLoftdDeltaMove',
     (_event, args: { sshTargetId: string }): LoftdDeltaMovePreview => {
       const { store, target } = requireChangedHost(args)
       const plan = planLoftdDeltaMove(getUserDataPath(), store, target)
@@ -37,7 +37,7 @@ export function registerLoftdDeltaMoveHandlers(
     }
   )
   ipc.handle(
-    'runtimeEnvironments:moveOrcadDelta',
+    'runtimeEnvironments:moveLoftdDelta',
     async (_event, args: { sshTargetId: string }): Promise<LoftdDeltaMoveResult> => {
       const userDataPath = getUserDataPath()
       const { store, claims, target } = requireChangedHost(args)
@@ -79,7 +79,7 @@ export function registerLoftdDeltaMoveHandlers(
     }
   )
   ipc.handle(
-    'runtimeEnvironments:keepOrcadServerVersion',
+    'runtimeEnvironments:keepLoftdServerVersion',
     async (_event, args: { sshTargetId: string }): Promise<void> => {
       const { store, claims, target, environmentId } = requireChangedHost(args)
       await runTargetLifecycle(target.id, () =>

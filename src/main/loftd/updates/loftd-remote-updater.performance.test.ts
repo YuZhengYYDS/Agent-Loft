@@ -84,7 +84,7 @@ vi.mock('node:zlib', async (importOriginal) => {
 
 describe('orcad remote updater performance contracts', () => {
   it('reads and decompresses the verified gzip bytes once while extracting a real tar member', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'orcad-archive-perf-'))
+    const root = await mkdtemp(join(tmpdir(), 'loftd-archive-perf-'))
     try {
       const archive = join(root, 'release.tar.gz')
       const extractDir = join(root, 'extracted')
@@ -104,7 +104,7 @@ describe('orcad remote updater performance contracts', () => {
   it.each(['release.tar.gz', 'release.tar'])(
     'stops reading %s at cancellation and waits for the reader to close',
     async (filename) => {
-      const root = await mkdtemp(join(tmpdir(), 'orcad-archive-stop-'))
+      const root = await mkdtemp(join(tmpdir(), 'loftd-archive-stop-'))
       try {
         const archive = join(root, 'release.tar.gz')
         const tar = join(root, 'release.tar')
@@ -178,7 +178,7 @@ describe('orcad remote updater performance contracts', () => {
 
   // Guards the #53574 perf finding: status is polled by every paired client and must stay in memory.
   it('answers a thousand status polls without one file call or request', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'orcad-status-poll-'))
+    const root = await mkdtemp(join(tmpdir(), 'loftd-status-poll-'))
     const requests = vi.fn()
     vi.stubGlobal('fetch', requests)
     try {
@@ -205,7 +205,7 @@ describe('orcad remote updater performance contracts', () => {
   it.skipIf(process.platform === 'win32')(
     'skips host process scans when idle and uses one /proc scan instead of per-process readlink when removing',
     async () => {
-      const root = await mkdtemp(join(tmpdir(), 'orcad-gc-perf-'))
+      const root = await mkdtemp(join(tmpdir(), 'loftd-gc-perf-'))
       const host = getRemoteHostPlatform('linux-x64')
       const sha = (c: string): string => c.repeat(64)
       const makeRuntime = async (c: string, mtime: number): Promise<void> => {
@@ -266,7 +266,7 @@ describe('orcad remote updater performance contracts', () => {
   )
 
   it('starts no further slot runtime-pin reads after cancellation', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'orcad-pin-cancel-'))
+    const root = await mkdtemp(join(tmpdir(), 'loftd-pin-cancel-'))
     const remoteRoot = join(root, '.agent-loft-remote')
     const host = getRemoteHostPlatform('linux-x64')
     const versions = Array.from({ length: 10 }, (_, i) => `0.1.0+${String(i).padStart(12, '0')}`)

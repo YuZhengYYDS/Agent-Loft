@@ -214,7 +214,7 @@ it
     if (!(await resolveRustPtyHostBinary())) {
       return
     }
-    const dir = await mkdtemp(join(tmpdir(), 'orca-chat-ho-'))
+    const dir = await mkdtemp(join(tmpdir(), 'loft-chat-ho-'))
     onTestFinished(() => rm(dir, { recursive: true, force: true }))
     const interrupted = scenario === 'post-claim disconnect'
     const delayed = scenario.startsWith('delayed commit')

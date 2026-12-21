@@ -28,8 +28,8 @@ let userDataDir: string
 const previousUserDataPath = process.env.AGENT_LOFT_USER_DATA_PATH
 
 beforeEach(() => {
-  fakeHomeDir = mkdtempSync(join(tmpdir(), 'orca-codex-archive-home-'))
-  userDataDir = mkdtempSync(join(tmpdir(), 'orca-codex-archive-user-data-'))
+  fakeHomeDir = mkdtempSync(join(tmpdir(), 'loft-codex-archive-home-'))
+  userDataDir = mkdtempSync(join(tmpdir(), 'loft-codex-archive-user-data-'))
   process.env.AGENT_LOFT_USER_DATA_PATH = userDataDir
   homedirMock.mockReturnValue(fakeHomeDir)
 })

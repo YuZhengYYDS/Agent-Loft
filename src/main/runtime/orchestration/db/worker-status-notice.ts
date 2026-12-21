@@ -42,25 +42,25 @@ export function installWorkerStatusNotice(
     return null
   })
   db.exec(`
-    CREATE TEMP TRIGGER IF NOT EXISTS orca_dispatch_insert_notice
+    CREATE TEMP TRIGGER IF NOT EXISTS loft_dispatch_insert_notice
     AFTER INSERT ON main.dispatch_contexts
     BEGIN SELECT ${NOTICE_FUNCTION}(NEW.id, 'inserted'); END;
-    CREATE TEMP TRIGGER IF NOT EXISTS orca_dispatch_update_notice
+    CREATE TEMP TRIGGER IF NOT EXISTS loft_dispatch_update_notice
     AFTER UPDATE ON main.dispatch_contexts
     BEGIN SELECT ${NOTICE_FUNCTION}(NEW.id, 'written'); END;
-    CREATE TEMP TRIGGER IF NOT EXISTS orca_dispatch_delete_notice
+    CREATE TEMP TRIGGER IF NOT EXISTS loft_dispatch_delete_notice
     AFTER DELETE ON main.dispatch_contexts
     BEGIN SELECT ${NOTICE_FUNCTION}(OLD.id, 'deleted'); END;
-    CREATE TEMP TRIGGER IF NOT EXISTS orca_worker_insert_notice
+    CREATE TEMP TRIGGER IF NOT EXISTS loft_worker_insert_notice
     AFTER INSERT ON main.worker_dispatches
     BEGIN SELECT ${NOTICE_FUNCTION}(NEW.dispatch_id, 'written'); END;
-    CREATE TEMP TRIGGER IF NOT EXISTS orca_worker_update_notice
+    CREATE TEMP TRIGGER IF NOT EXISTS loft_worker_update_notice
     AFTER UPDATE ON main.worker_dispatches
     BEGIN SELECT ${NOTICE_FUNCTION}(NEW.dispatch_id, 'written'); END;
-    CREATE TEMP TRIGGER IF NOT EXISTS orca_worker_delete_notice
+    CREATE TEMP TRIGGER IF NOT EXISTS loft_worker_delete_notice
     AFTER DELETE ON main.worker_dispatches
     BEGIN SELECT ${NOTICE_FUNCTION}(OLD.dispatch_id, 'deleted'); END;
-    CREATE TEMP TRIGGER IF NOT EXISTS orca_worker_resource_insert_notice
+    CREATE TEMP TRIGGER IF NOT EXISTS loft_worker_resource_insert_notice
     AFTER INSERT ON main.worker_terminal_resources
     BEGIN
       SELECT ${ARMED_AUTO_RELEASE_FUNCTION}()
@@ -69,7 +69,7 @@ export function installWorkerStatusNotice(
           AND NEW.release_state = 'not_requested';
       SELECT ${NOTICE_FUNCTION}(NEW.owner_dispatch_id, 'written');
     END;
-    CREATE TEMP TRIGGER IF NOT EXISTS orca_worker_resource_update_notice
+    CREATE TEMP TRIGGER IF NOT EXISTS loft_worker_resource_update_notice
     AFTER UPDATE ON main.worker_terminal_resources
     BEGIN
       SELECT ${ARMED_AUTO_RELEASE_FUNCTION}()
@@ -96,7 +96,7 @@ export function installWorkerStatusNotice(
         WHERE OLD.owner_dispatch_id IS NOT NEW.owner_dispatch_id;
       SELECT ${NOTICE_FUNCTION}(NEW.owner_dispatch_id, 'written');
     END;
-    CREATE TEMP TRIGGER IF NOT EXISTS orca_worker_resource_delete_notice
+    CREATE TEMP TRIGGER IF NOT EXISTS loft_worker_resource_delete_notice
     AFTER DELETE ON main.worker_terminal_resources
     BEGIN
       SELECT ${ARMED_AUTO_RELEASE_FUNCTION}()
@@ -106,16 +106,16 @@ export function installWorkerStatusNotice(
       SELECT ${NOTICE_FUNCTION}(OLD.owner_dispatch_id, 'deleted');
     END;
     -- A paired server's own Dispatch: its insert is 'written', as it creates no Dispatch here.
-    CREATE TEMP TRIGGER IF NOT EXISTS orca_remote_dispatch_insert_notice
+    CREATE TEMP TRIGGER IF NOT EXISTS loft_remote_dispatch_insert_notice
     AFTER INSERT ON main.remote_dispatches
     BEGIN SELECT ${NOTICE_FUNCTION}(NEW.dispatch_id, 'written'); END;
-    CREATE TEMP TRIGGER IF NOT EXISTS orca_remote_dispatch_update_notice
+    CREATE TEMP TRIGGER IF NOT EXISTS loft_remote_dispatch_update_notice
     AFTER UPDATE ON main.remote_dispatches
     BEGIN SELECT ${NOTICE_FUNCTION}(NEW.dispatch_id, 'written'); END;
-    CREATE TEMP TRIGGER IF NOT EXISTS orca_remote_dispatch_delete_notice
+    CREATE TEMP TRIGGER IF NOT EXISTS loft_remote_dispatch_delete_notice
     AFTER DELETE ON main.remote_dispatches
     BEGIN SELECT ${NOTICE_FUNCTION}(OLD.dispatch_id, 'deleted'); END;
-    CREATE TEMP TRIGGER IF NOT EXISTS orca_task_display_update_notice
+    CREATE TEMP TRIGGER IF NOT EXISTS loft_task_display_update_notice
     AFTER UPDATE ON main.tasks
     WHEN ${TASK_DISPLAY_CHANGED}
     BEGIN
@@ -124,7 +124,7 @@ export function installWorkerStatusNotice(
       WHERE rd.task_id = NEW.id;
     END;
     -- A settled Dispatch owns its lifecycle. The Dispatch write that settles an attempt already notifies it.
-    CREATE TEMP TRIGGER IF NOT EXISTS orca_task_lifecycle_update_notice
+    CREATE TEMP TRIGGER IF NOT EXISTS loft_task_lifecycle_update_notice
     AFTER UPDATE ON main.tasks
     WHEN OLD.status IS NOT NEW.status AND NOT (${TASK_DISPLAY_CHANGED})
     BEGIN

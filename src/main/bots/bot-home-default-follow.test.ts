@@ -38,7 +38,7 @@ afterEach(async () => {
 })
 
 async function createBotHarness(initial: Bot) {
-  const botsRoot = await mkdtemp(join(tmpdir(), 'orca-bot-follow-'))
+  const botsRoot = await mkdtemp(join(tmpdir(), 'loft-bot-follow-'))
   tempDirs.push(botsRoot)
   let savedBot: Bot = { ...initial, folder: initial.id }
   await writeBotHome(localBotHomeFilesystem, join(botsRoot, savedBot.id), savedBot)
@@ -166,7 +166,7 @@ function trackDispatchedProviders(rig: QueuedMessageTestRig): string[] {
 }
 
 describe('owner Home Chat follows saved bots.update({ agent }) in-place', () => {
-  it('follows saved default on callback-first worker_done and ORCA:ITEMS mail with zero old-provider turns', async () => {
+  it('follows saved default on callback-first worker_done and LOFT:ITEMS mail with zero old-provider turns', async () => {
     const initial = makeTestBot({
       id: 'bot-1',
       agent: 'claude',

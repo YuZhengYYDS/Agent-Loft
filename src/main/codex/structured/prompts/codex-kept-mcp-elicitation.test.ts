@@ -296,7 +296,7 @@ function createFakeDaemonClient(instance: string, relays: () => ProviderRelayInf
 }
 
 async function createRig(server: FakeCodexServer, sessionId: string) {
-  const root = await mkdtemp(join(tmpdir(), 'orca-codex-elicitation-'))
+  const root = await mkdtemp(join(tmpdir(), 'loft-codex-elicitation-'))
   const workDir = join(root, 'work')
   const codexHome = join(root, 'codex-home')
   await mkdir(workDir, { recursive: true })
@@ -605,7 +605,7 @@ async function startPromptedRig(options: {
 }
 
 describe('Codex kept-relay MCP elicitation identity and legacy healing', () => {
-  it('keeps a single answerable Gmail-style approval card across two Orca restarts', async () => {
+  it('keeps a single answerable Gmail-style approval card across two Agent Loft restarts', async () => {
     const sessionId = `kept-gmail-${randomUUID()}`
     const { server, rig } = await startPromptedRig({ sessionId, relayId: 'r-codex-gmail-1' })
     const before = await rig.waitForActionable(1)
@@ -635,7 +635,7 @@ describe('Codex kept-relay MCP elicitation identity and legacy healing', () => {
     expect((await rig.host.currentWorkAtRest(sessionId))?.actionablePrompts()).toEqual([])
   })
 
-  it('keeps a single answerable MCP server form question across two Orca restarts', async () => {
+  it('keeps a single answerable MCP server form question across two Agent Loft restarts', async () => {
     const sessionId = `kept-form-${randomUUID()}`
     const { server, rig } = await startPromptedRig({
       sessionId,

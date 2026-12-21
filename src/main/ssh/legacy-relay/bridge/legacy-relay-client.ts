@@ -23,7 +23,7 @@ const METHOD_NOT_FOUND = -32601
 const OWNER_RETRY_BUDGET_MS = 35_000
 
 export const REMOTE_CLI_UNAVAILABLE =
-  'This terminal was started by an older version of Orca, so orca commands are unavailable ' +
+  'This terminal was started by an older version of Agent Loft, so orca commands are unavailable ' +
   'in it. Run them in a new terminal on this host.'
 
 /** The relay tells a returning owner from a different client by this id; keep what older versions sent. */
@@ -56,7 +56,7 @@ type LegacyRelayClientOptions = {
 export class LegacyRelayOwnerHeldError extends Error {
   readonly code = 'legacy_relay_owner_held'
   constructor() {
-    super('Another Orca client is attached to this relay')
+    super('Another Agent Loft client is attached to this relay')
   }
 }
 

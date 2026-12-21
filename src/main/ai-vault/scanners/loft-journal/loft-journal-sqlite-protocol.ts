@@ -36,14 +36,14 @@ export type LoftJournalCaptureValue = {
 
 export type LoftJournalDiscoverRequest = {
   id: number
-  kind: 'orcaJournalDiscover'
+  kind: 'loftJournalDiscover'
   dbPath: string
   folderWorkspacePathsById?: Readonly<Record<string, string>>
 }
 
 export type LoftJournalParseRequest = {
   id: number
-  kind: 'orcaJournalParse'
+  kind: 'loftJournalParse'
   dbPath: string
   loftSessionId: string
   platform: NodeJS.Platform
@@ -53,7 +53,7 @@ export type LoftJournalParseRequest = {
 
 export type LoftJournalCaptureRequest = {
   id: number
-  kind: 'orcaJournalCapture'
+  kind: 'loftJournalCapture'
   dbPath: string
   loftSessionId: string
   platform: NodeJS.Platform
@@ -70,21 +70,21 @@ export type LoftJournalSqliteResponse =
   | {
       id: number
       ok: true
-      kind: 'orcaJournalDiscover'
+      kind: 'loftJournalDiscover'
       value: LoftJournalDiscoverValue
       maxSnapshotMs?: number
     }
   | {
       id: number
       ok: true
-      kind: 'orcaJournalParse'
+      kind: 'loftJournalParse'
       value: AiVaultSession | null
       maxSnapshotMs?: number
     }
   | {
       id: number
       ok: true
-      kind: 'orcaJournalCapture'
+      kind: 'loftJournalCapture'
       value: LoftJournalCaptureValue
       maxSnapshotMs?: number
     }
@@ -94,9 +94,9 @@ export function isLoftJournalSqliteRequest(request: {
   kind: string
 }): request is LoftJournalSqliteRequest {
   return (
-    request.kind === 'orcaJournalDiscover' ||
-    request.kind === 'orcaJournalParse' ||
-    request.kind === 'orcaJournalCapture'
+    request.kind === 'loftJournalDiscover' ||
+    request.kind === 'loftJournalParse' ||
+    request.kind === 'loftJournalCapture'
   )
 }
 

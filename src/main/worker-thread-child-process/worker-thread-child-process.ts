@@ -29,7 +29,7 @@ export const IDLE_TEARDOWN_MS = 45_000
 const WORKER_ENTRY_FILENAME = 'worker-thread-child-process-entry.js'
 
 /** Error code for a child whose worker died: its pipes closed with the worker, but no close event will arrive. */
-export const WORKER_CHILD_ABANDONED_CODE = 'ERR_ORCA_WORKER_CHILD_ABANDONED'
+export const WORKER_CHILD_ABANDONED_CODE = 'ERR_LOFT_WORKER_CHILD_ABANDONED'
 
 export function isAbandonedWorkerChildError(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'code' in error
@@ -266,7 +266,7 @@ function defaultWorkerFactory(): Worker {
   )
   // A missing entry surfaces as the worker's own error before it answers, which retires the host (failedToStart).
   // SHARE_ENV shares main's live process.env so worker spawns see runtime PATH hydration without cloning process.env on main.
-  return spawnWorkerThread(workerPath, { name: 'orca-child-process-spawner', env: SHARE_ENV })
+  return spawnWorkerThread(workerPath, { name: 'loft-child-process-spawner', env: SHARE_ENV })
 }
 
 let sharedHost: WorkerThreadChildProcessHost | null = null

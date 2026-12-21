@@ -47,15 +47,7 @@
 //   map) and writes each patch again as the diff between consecutive transformed snapshots. Then it runs
 //   `git apply --check` with every patch, alone and as a series, on the transformed working tree.
 import { execFileSync } from 'node:child_process'
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  renameSync,
-  rmSync,
-  writeFileSync
-} from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
@@ -87,8 +79,22 @@ import {
   collectShellVars,
   formatC4HoldsTsv
 } from './c4-hold-rules.mjs'
+import {
+  buildC4ConsistencyReport,
+  collectHeldTokens,
+  propagateC4Holds
+} from './c4-hold-propagation.mjs'
+import { checkPatches, regenerateWindowsPatches } from './rename-patches.mjs'
 
-export { collectHeldShellVars, formatC4HoldsTsv, loadPropertyAllowlist, parsePropertyAllowlist }
+export {
+  buildC4ConsistencyReport,
+  collectHeldShellVars,
+  collectHeldTokens,
+  formatC4HoldsTsv,
+  loadPropertyAllowlist,
+  parsePropertyAllowlist,
+  propagateC4Holds
+}
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '../../..')
 const HAS_STEM = /orca|Orca|ORCA/
@@ -136,7 +142,12 @@ function dirMapFrom(map) {
 /** Everything one stage needs about a tree. `texts` holds the files that mention orca. */
 export function loadTree(
   root,
-  { files = trackedFiles(root), extraEnvNames = [], propertyAllowlist = null } = {}
+  {
+    files = trackedFiles(root),
+    extraEnvNames = [],
+    propertyAllowlist = null,
+    extraHeldTokens = null
+  } = {}
 ) {
   const texts = new Map()
   for (const file of files) {
@@ -145,7 +156,7 @@ export function loadTree(
       texts.set(file, text)
     }
   }
-  return treeContext(files, texts, extraEnvNames, { propertyAllowlist })
+  return treeContext(files, texts, extraEnvNames, { propertyAllowlist, extraHeldTokens })
 }
 
 function dirsOf(files) {
@@ -159,7 +170,12 @@ function dirsOf(files) {
   return dirs
 }
 
-export function treeContext(files, texts, extraEnvNames = [], { propertyAllowlist = null } = {}) {
+export function treeContext(
+  files,
+  texts,
+  extraEnvNames = [],
+  { propertyAllowlist = null, extraHeldTokens = null } = {}
+) {
   const frozenText = texts.get(FROZEN_FILE) ?? ''
   const frozen = frozenValuesFrom(frozenText)
   const { map, collisions } = buildPathMap(files, frozen)
@@ -178,11 +194,12 @@ export function treeContext(files, texts, extraEnvNames = [], { propertyAllowlis
     envNames: new Set([...collectEnvNames(texts.values()), ...extraEnvNames]),
     shellVars: collectShellVars(texts.values()),
     i18nKeys: collectI18nKeys(texts),
-    propertyAllowlist
+    propertyAllowlist,
+    extraHeldTokens
   }
 }
 
-export function analyzeTree(ctx, only = null) {
+export function analyzeTree(ctx, only = null, { propagateHolds = true } = {}) {
   const results = new Map()
   for (const [file, text] of ctx.texts) {
     if (only && !only.has(file)) {
@@ -190,13 +207,16 @@ export function analyzeTree(ctx, only = null) {
     }
     results.set(file, analyzeFile(file, text, { ...ctx, fileWords: codeWords(file, text) }))
   }
+  if (propagateHolds) {
+    propagateC4Holds(ctx, results, ctx.extraHeldTokens ?? null)
+  }
   return results
 }
 
 /** New path and content of each file for `stage`; files whose content and path stay are omitted. */
-export function transformTree(ctx, stage, readFile, only = null) {
+export function transformTree(ctx, stage, readFile, only = null, preAnalyzed = null) {
   const out = new Map()
-  const analyzed = analyzeTree(ctx, only)
+  const analyzed = preAnalyzed ?? analyzeTree(ctx, only)
   for (const [file, matches] of analyzed) {
     const text = ctx.texts.get(file)
     const next = applyMatches(text, matches, stage)
@@ -303,6 +323,7 @@ function summarize(ctx, analyzed = analyzeTree(ctx)) {
     ),
     envNames: [...ctx.envNames].sort(),
     frozenValues: ctx.frozen.length,
+    c4Consistency: buildC4ConsistencyReport(ctx, analyzed),
     fileCounts
   }
 }
@@ -358,6 +379,17 @@ function markdown(r, head) {
   )
   for (const [k, v] of Object.entries(r.held)) {
     lines.push(`| ${k} | ${v.matches} | ${v.files} | ${HELD_NOTES[k] ?? ''} |`)
+  }
+  lines.push(
+    '',
+    '## C4 token consistency',
+    '',
+    `Split tokens (renamed in some places and held in others): **${r.c4Consistency?.count ?? 0}**`
+  )
+  for (const c of r.c4Consistency?.conflicts ?? []) {
+    lines.push(
+      `- \`${c.token}\` (${c.kind} vs \`${c.matchedHeldToken}\`): ${c.c4Count} C4 vs ${c.heldCount} held [${c.heldCategories.join(', ')}]`
+    )
   }
   lines.push('', '## Plugin SDK names (M4)', '', '| Old | New |', '|---|---|')
   for (const [a, b] of Object.entries(PLUGIN_SDK_TARGETS)) {
@@ -417,120 +449,22 @@ function writeTransform(root, out, stage) {
   }
 }
 
-function patchFiles(root) {
-  const dir = path.join(root, 'packaging/windows')
-  return execFileSync('ls', [dir], { encoding: 'utf8' })
-    .split('\n')
-    .filter((f) => f.endsWith('.patch'))
-    .sort()
-    .map((f) => path.join(dir, f))
-}
-
-function touchedByPatch(text) {
-  const files = new Set()
-  for (const m of text.matchAll(/^(?:---|\+\+\+) (?:[ab]\/)?(\S+)/gm)) {
-    if (m[1] !== '/dev/null') {
-      files.add(m[1])
-    }
-  }
-  return files
-}
-
 /** Regenerates the Windows patches for `stage`; returns name → new patch text. */
-export function regeneratePatches(root, stage, envNames, propertyAllowlist = null) {
-  const patches = patchFiles(root)
-  const touched = new Set()
-  for (const p of patches) {
-    for (const f of touchedByPatch(readFileSync(p, 'utf8'))) {
-      touched.add(f)
-    }
-  }
-  const temp = mkdtempSync(path.join(os.tmpdir(), 'orca-to-loft-patches-'))
-  const tree = path.join(temp, 'tree')
-  const scratch = path.join(temp, 'scratch')
-  git(root, ['worktree', 'add', '--detach', tree, 'HEAD'], { stdio: 'pipe' })
-  try {
-    const snapshot = () => {
-      git(tree, ['add', '-A'])
-      const files = git(tree, ['ls-files', '-z']).split('\0').filter(Boolean)
-      const ctx = loadTree(tree, { files, extraEnvNames: envNames, propertyAllowlist })
-      const only = new Set([...touched].filter((f) => ctx.files.has(f)))
-      const out = transformTree(ctx, stage, (f) => readFileSync(path.join(tree, f), 'utf8'), only)
-      const snap = new Map()
-      for (const f of only) {
-        const t = out.get(f)
-        snap.set(t?.to ?? f, t?.text ?? readFileSync(path.join(tree, f), 'utf8'))
-      }
-      return snap
-    }
-    const snaps = [snapshot()]
-    for (const p of patches) {
-      git(tree, ['apply', '--whitespace=nowarn', p])
-      snaps.push(snapshot())
-    }
-    mkdirSync(scratch)
-    git(scratch, ['init', '-q'])
-    const result = new Map()
-    const write = (snap) => {
-      for (const f of git(scratch, ['ls-files', '-z']).split('\0').filter(Boolean)) {
-        rmSync(path.join(scratch, f))
-      }
-      for (const [f, t] of snap) {
-        mkdirSync(path.dirname(path.join(scratch, f)), { recursive: true })
-        writeFileSync(path.join(scratch, f), t)
-      }
-      git(scratch, ['add', '-A'])
-    }
-    write(snaps[0])
-    git(scratch, [
-      '-c',
-      'user.name=x',
-      '-c',
-      'user.email=x@x',
-      'commit',
-      '-q',
-      '--allow-empty',
-      '-m',
-      's0'
-    ])
-    patches.forEach((p, i) => {
-      write(snaps[i + 1])
-      result.set(p, git(scratch, ['diff', '--cached', '--no-renames', '-U2']))
-      git(scratch, [
-        '-c',
-        'user.name=x',
-        '-c',
-        'user.email=x@x',
-        'commit',
-        '-q',
-        '--allow-empty',
-        '-m',
-        `s${i + 1}`
-      ])
-    })
-    return result
-  } finally {
-    git(root, ['worktree', 'remove', '--force', tree], { stdio: 'pipe' })
-    rmSync(temp, { recursive: true, force: true })
-  }
-}
-
-function checkPatches(root) {
-  const patches = patchFiles(root)
-  const failed = []
-  for (const p of patches) {
-    try {
-      git(root, ['apply', '--check', p], { stdio: 'pipe' })
-    } catch {
-      failed.push(path.basename(p))
-    }
-  }
-  try {
-    git(root, ['apply', '--check', ...patches], { stdio: 'pipe' })
-  } catch {
-    failed.push('(series)')
-  }
-  return failed
+export function regeneratePatches(
+  root,
+  stage,
+  envNames,
+  propertyAllowlist = null,
+  extraHeldTokens = null
+) {
+  return regenerateWindowsPatches(
+    root,
+    stage,
+    { loadTree, transformTree },
+    envNames,
+    propertyAllowlist,
+    extraHeldTokens
+  )
 }
 
 // -----------------------------------------------------------------------------------------------
@@ -613,6 +547,7 @@ export function main(args, root = REPO_ROOT) {
         console.log(`${k}: ${v.matches} matches in ${v.files} files`)
       }
     }
+    console.log(`c4 consistency: ${r.c4Consistency.count} split tokens`)
     console.log(`report: ${out}.md, ${out}.json, ${out}.c4-holds.tsv`)
     return 0
   }
@@ -645,10 +580,30 @@ export function main(args, root = REPO_ROOT) {
       return 2
     }
     const ctx = loadTree(root, { propertyAllowlist })
+    const analyzed = analyzeTree(ctx)
+    if (stage === 'c4') {
+      const consistency = buildC4ConsistencyReport(ctx, analyzed)
+      console.log(`c4 consistency: ${consistency.count} split tokens`)
+      if (consistency.count > 0) {
+        for (const c of consistency.conflicts.slice(0, 20)) {
+          console.error(
+            `  inconsistent token "${c.token}" (${c.kind} vs "${c.matchedHeldToken}"): ${c.c4Count} C4 vs ${c.heldCount} held`
+          )
+        }
+        return 1
+      }
+    }
+    const extraHeldTokens = stage === 'c4' ? collectHeldTokens(ctx, analyzed) : null
     const patches = withPatches
-      ? regeneratePatches(root, stage, [...ctx.envNames], propertyAllowlist)
+      ? regeneratePatches(root, stage, [...ctx.envNames], propertyAllowlist, extraHeldTokens)
       : null
-    const result = transformTree(ctx, stage, (f) => readFileSync(path.join(root, f), 'utf8'))
+    const result = transformTree(
+      ctx,
+      stage,
+      (f) => readFileSync(path.join(root, f), 'utf8'),
+      null,
+      analyzed
+    )
     writeTransform(root, result, stage)
     console.log(
       `${stage}: ${result.size} files changed${stage === 'c2' ? ` (${ctx.pathMap.size} moved)` : ''}`

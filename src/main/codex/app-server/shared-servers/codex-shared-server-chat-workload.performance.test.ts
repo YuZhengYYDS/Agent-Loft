@@ -43,7 +43,7 @@ afterEach(() => {
 /** `others` unrelated processes of this user, plus a shared server and one of its chat's commands. */
 async function fileReadsForCloses(others: number, launcher: boolean, closes = 1): Promise<number> {
   host.rows = [
-    ...(launcher ? [{ pid: LAUNCHER_PID, parent: 1, name: 'orca-provider-e', env: '' }] : []),
+    ...(launcher ? [{ pid: LAUNCHER_PID, parent: 1, name: 'loft-provider-e', env: '' }] : []),
     { pid: SERVER_PID, parent: launcher ? LAUNCHER_PID : 1, name: 'codex', env: '' },
     {
       pid: TAGGED_PID,

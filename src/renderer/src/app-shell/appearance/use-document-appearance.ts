@@ -67,7 +67,7 @@ export function useDocumentAppearance(): void {
   )
   useEffect(() => {
     document.documentElement.style.setProperty(
-      '--orca-window-surface-opacity',
+      '--loft-window-surface-opacity',
       String(surfaceOpacity)
     )
   }, [surfaceOpacity])

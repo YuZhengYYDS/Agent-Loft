@@ -733,7 +733,7 @@ describe('selective outline_source_json, compressed wire_blob, and resumable cle
   })
 
   it('keeps the schema version and stays readable/writable by v1.4.265 open and fallback paths', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-derived-json-downgrade-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loft-derived-json-downgrade-'))
     cleanups.push(() => rmSync(dir, { recursive: true, force: true }))
     const filename = join(dir, 'agent-session-domain.db')
     const { db, readOnly } = openJournalDomainDatabase(filename)

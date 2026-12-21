@@ -27,7 +27,7 @@ export async function createQualifiableLoftdSlot(): Promise<{
   version: string
   artifacts: string[]
 }> {
-  const userDataPath = await realpath(await mkdtemp(join(tmpdir(), 'orcad-qualify-')))
+  const userDataPath = await realpath(await mkdtemp(join(tmpdir(), 'loftd-qualify-')))
   roots.push(userDataPath)
   const slotDir = join(userDataPath, HOST.remoteDir, `${HOST.slotPrefix}-0.1.0+aaaaaaaaaaaa`)
   const digest = nodeRuntimeAsset(TARGET)!.executableSha256

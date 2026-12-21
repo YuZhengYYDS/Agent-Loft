@@ -105,7 +105,7 @@ afterEach(() => {
 })
 
 function makeTempDir(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-usage-lifecycle-'))
+  const dir = mkdtempSync(join(tmpdir(), 'loft-usage-lifecycle-'))
   roots.push(dir)
   return dir
 }

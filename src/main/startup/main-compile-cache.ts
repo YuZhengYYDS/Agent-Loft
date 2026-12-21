@@ -232,7 +232,7 @@ export function runMainCompileCacheGenerationPreflight(
   // Only the entry shim can authorize a macOS generation launch from the staging marker.
   if (
     (options.platform ?? process.platform) === 'darwin' &&
-    Reflect.get(globalThis, Symbol.for('orca.mainCompileCacheBuild')) !== true
+    Reflect.get(globalThis, Symbol.for('loft.mainCompileCacheBuild')) !== true
   ) {
     return false
   }

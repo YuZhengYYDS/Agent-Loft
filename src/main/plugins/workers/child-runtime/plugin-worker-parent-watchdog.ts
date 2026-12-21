@@ -38,7 +38,7 @@ export function startWindowsPluginWorkerParentWatchdog(
   const shutdownFlag = new Int32Array(shutdownStarted)
   // Watch a separate pipe so a blocked plugin cannot prevent the final kill.
   const watchdog = spawnWorkerThread(WATCH_PARENT, {
-    name: 'orca-plugin-worker-parent-watchdog',
+    name: 'loft-plugin-worker-parent-watchdog',
     eval: true,
     execArgv: [],
     resourceLimits: {

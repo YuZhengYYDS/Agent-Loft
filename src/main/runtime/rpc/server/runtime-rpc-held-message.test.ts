@@ -79,7 +79,7 @@ const devices: Record<string, { keys: nacl.SignKeyPair; row: BotShareDevice }> =
 
 beforeEach(async () => {
   started.count = 0
-  userDataPath = mkdtempSync(join(tmpdir(), 'orca-held-dispatch-'))
+  userDataPath = mkdtempSync(join(tmpdir(), 'loft-held-dispatch-'))
   const runtime = new LoftRuntimeService()
   db = new OrchestrationDb(join(userDataPath, 'orchestration.db'))
   vi.spyOn(runtime, 'getOrchestrationDb').mockReturnValue(db)

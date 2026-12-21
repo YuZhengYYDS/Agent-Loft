@@ -187,7 +187,7 @@ describe.skipIf(process.platform === 'win32')('RustPtyHostClient live bridge', (
       chmodSync(validBin, 0o755)
 
       const bogusBin = join(dir, 'bogus-host')
-      writeFileSync(bogusBin, '#!/bin/sh\necho "not-orca-host 1.0.0"\n')
+      writeFileSync(bogusBin, '#!/bin/sh\necho "not-loft-host 1.0.0"\n')
       chmodSync(bogusBin, 0o755)
 
       const failingBin = join(dir, 'failing-host')

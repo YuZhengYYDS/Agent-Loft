@@ -75,22 +75,22 @@ describe('profiles created over IPC inherit the creator’s Workspace board', ()
 
   it('keeps the board for profiles an existing person creates, locally or cloud-linked', async () => {
     const handlers = register({ workspaceBoardAvailable: true })
-    handlers.get('orcaProfiles:createLocal')!(EVENT)
-    await handlers.get('orcaProfiles:createCloudLinked')!(EVENT, {})
+    handlers.get('loftProfiles:createLocal')!(EVENT)
+    await handlers.get('loftProfiles:createCloudLinked')!(EVENT, {})
     expect(savedAvailability('created-local')).toBe(true)
     expect(savedAvailability('created-cloud')).toBe(true)
   })
 
   it('keeps the board when the creator predates the stamp (fail-open)', () => {
     const handlers = register({})
-    handlers.get('orcaProfiles:createLocal')!(EVENT)
+    handlers.get('loftProfiles:createLocal')!(EVENT)
     expect(savedAvailability('created-local')).toBe(true)
   })
 
   it('leaves profiles a new person creates without the board', async () => {
     const handlers = register({ workspaceBoardAvailable: false })
-    handlers.get('orcaProfiles:createLocal')!(EVENT)
-    await handlers.get('orcaProfiles:createCloudLinked')!(EVENT, {})
+    handlers.get('loftProfiles:createLocal')!(EVENT)
+    await handlers.get('loftProfiles:createCloudLinked')!(EVENT, {})
     expect(savedAvailability('created-local')).toBe(false)
     expect(savedAvailability('created-cloud')).toBe(false)
   })

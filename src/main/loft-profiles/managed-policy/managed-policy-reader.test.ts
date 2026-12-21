@@ -99,7 +99,7 @@ describe('readLinuxManagedPolicyFromPath', () => {
   it.skipIf(process.platform === 'win32')(
     'returns none when file is absent and fails closed on symlinks or group-writable files',
     async () => {
-      const dir = await mkdtemp(join(tmpdir(), 'orca-mdm-test-'))
+      const dir = await mkdtemp(join(tmpdir(), 'loft-mdm-test-'))
       tempDirs.push(dir)
 
       expect(await readLinuxManagedPolicyFromPath(join(dir, 'missing.json'))).toEqual({
@@ -137,7 +137,7 @@ describe('readLinuxManagedPolicyFromPath', () => {
   it.skipIf(process.platform === 'win32')(
     'reads a policy file that starts with a UTF-8 BOM',
     async () => {
-      const dir = await mkdtemp(join(tmpdir(), 'orca-mdm-test-'))
+      const dir = await mkdtemp(join(tmpdir(), 'loft-mdm-test-'))
       tempDirs.push(dir)
       const target = join(dir, 'managed-policy.json')
       await writeFile(target, `\uFEFF${JSON.stringify({ requireSignIn: true })}`)

@@ -61,7 +61,7 @@ describe('plugin command chords while the floating workspace is inactive', () =>
   })
 
   it('keeps plugin chords on the committed snapshot after a failed enable and subsequent disable', () => {
-    const homePath = mkdtempSync(join(tmpdir(), 'orca-plugin-chords-'))
+    const homePath = mkdtempSync(join(tmpdir(), 'loft-plugin-chords-'))
     try {
       let settings = {
         ...getDefaultPersistedState(homePath).settings,

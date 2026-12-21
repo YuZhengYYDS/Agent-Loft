@@ -49,7 +49,7 @@ const WORKER_PLUGIN_MANIFEST = {
 }
 
 async function createUserDataPath(): Promise<string> {
-  const userDataPath = await mkdtemp(join(tmpdir(), 'orca-plugin-refresh-'))
+  const userDataPath = await mkdtemp(join(tmpdir(), 'loft-plugin-refresh-'))
   roots.push(userDataPath)
   return userDataPath
 }

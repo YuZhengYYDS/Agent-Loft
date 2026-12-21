@@ -63,7 +63,7 @@ async function readAdminPath(worktreePath: string): Promise<string> {
 }
 
 beforeEach(async () => {
-  scratchDir = await realpath(await mkdtemp(join(tmpdir(), 'orca-add-missing-reg-')))
+  scratchDir = await realpath(await mkdtemp(join(tmpdir(), 'loft-add-missing-reg-')))
   repoPath = join(scratchDir, 'repo')
   workspaceRoot = join(scratchDir, 'workspaces')
   await mkdir(repoPath, { recursive: true })

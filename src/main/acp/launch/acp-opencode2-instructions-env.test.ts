@@ -73,7 +73,7 @@ describe('opencode2 ACP launch OPENCODE_CONFIG_DIR delivery', () => {
   let botHome: string
 
   beforeAll(async () => {
-    root = await mkdtemp(join(tmpdir(), 'orca-opencode2-env-'))
+    root = await mkdtemp(join(tmpdir(), 'loft-opencode2-env-'))
     dataDirectory = join(root, 'user-data')
     botHome = join(root, 'bot-home')
     await mkdir(dataDirectory, { recursive: true })

@@ -38,7 +38,7 @@ function createShimFixture() {
   return { options, shimDir, run }
 }
 
-describe.skipIf(process.platform === 'win32')('ensureLinuxTerminalOrcaCliShimDir', () => {
+describe.skipIf(process.platform === 'win32')('ensureLinuxTerminalLoftCliShimDir', () => {
   it('routes the advertised orca-ide name to the CLI ahead of a same-named GUI binary', () => {
     const { options, shimDir, run } = createShimFixture()
     for (const command of ['orca', 'orca-ide']) {

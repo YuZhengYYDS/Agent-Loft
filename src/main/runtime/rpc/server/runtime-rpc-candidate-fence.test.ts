@@ -24,7 +24,7 @@ function connects(endpoint: string): Promise<boolean> {
 
 describe('update candidate admission fence', () => {
   it('names no runtime and accepts no client until the cutover commits', async () => {
-    const userDataPath = mkdtempSync(join(tmpdir(), 'orca-candidate-fence-'))
+    const userDataPath = mkdtempSync(join(tmpdir(), 'loft-candidate-fence-'))
     const runtime = new LoftRuntimeService()
     const server = new LoftRuntimeRpcServer({
       runtime,

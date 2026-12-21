@@ -195,7 +195,7 @@ export function usePairedServerRig() {
     readyOnlyPulls.length = 0
     verified.clear()
     ready.clear()
-    dir = mkdtempSync(join(tmpdir(), 'orca-paired-server-asks-'))
+    dir = mkdtempSync(join(tmpdir(), 'loft-paired-server-asks-'))
     withChat.mockReset()
     withChat.mockImplementation((_botId, _of, work) => work(DOCS_CHAT))
     server = openSide('server', 'Build Box', [makeTestBot({ id: 'ranger', name: 'Ranger' })])

@@ -38,7 +38,7 @@ async function panelWithBomManifest(): Promise<string> {
 }
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), 'orca-plugin-bom-'))
+  root = await mkdtemp(join(tmpdir(), 'loft-plugin-bom-'))
 })
 
 afterEach(async () => {

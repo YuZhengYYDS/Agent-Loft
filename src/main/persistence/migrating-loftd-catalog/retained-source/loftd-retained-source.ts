@@ -128,7 +128,7 @@ export async function reconcileManagedLoftdSshTargets(
     await restoreFencesFromManagedServers(userDataPath, store)
     markChangedRetainedSources(userDataPath, store, now)
   } catch (error) {
-    console.warn('[ssh] Could not reconcile managed Orca server hosts:', error)
+    console.warn('[ssh] Could not reconcile managed Agent Loft server hosts:', error)
   }
 }
 

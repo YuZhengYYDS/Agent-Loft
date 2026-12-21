@@ -75,8 +75,8 @@ const state = await vi.hoisted(async () => {
 vi.mock('electron', () => ({
   app: Object.assign(state.appEmitter, {
     getVersion: () => '1.0.0',
-    getPath: () => '/tmp/orca-test-userdata',
-    getAppPath: () => '/tmp/orca-test-app',
+    getPath: () => '/tmp/loft-test-userdata',
+    getAppPath: () => '/tmp/loft-test-app',
     isPackaged: false
   }),
   ipcMain: {
@@ -123,8 +123,8 @@ vi.mock('./backend-bootstrap', () => ({
     requiredCapabilities: ['usage'],
     services: ['usage'],
     build: '1.0.0',
-    paths: { userData: '/tmp/orca-test-userdata' },
-    appPath: '/tmp/orca-test-app',
+    paths: { userData: '/tmp/loft-test-userdata' },
+    appPath: '/tmp/loft-test-app',
     isPackaged: false
   },
   captureBackendBootstrap: vi.fn(),

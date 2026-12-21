@@ -102,7 +102,7 @@ describe('desktop re-add of a removed project (#40409)', () => {
   })
 
   it('a failed Set up existing folder leaves the chats on the tombstone; a later Add project moves them', async () => {
-    sandbox = await realpath(await mkdtemp(join(tmpdir(), 'orca-readd-')))
+    sandbox = await realpath(await mkdtemp(join(tmpdir(), 'loft-readd-')))
     const dir = join(sandbox, 'project')
     await mkdir(dir)
     const store = createSqliteTestStore(Store, { dataFile: join(sandbox, 'profile', 'data.json') })

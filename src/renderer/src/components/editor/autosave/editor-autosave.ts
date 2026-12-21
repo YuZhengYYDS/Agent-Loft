@@ -11,13 +11,13 @@ import { clampNumber } from '@/lib/terminal/appearance/terminal-theme'
 import { isAutosavePausedForNonUtf8File } from './editor-non-utf8-autosave-pause'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
 
-export const LOFT_EDITOR_QUIESCE_FILE_SAVES_EVENT = 'orca:editor-quiesce-file-saves'
-export const LOFT_EDITOR_EXTERNAL_FILE_CHANGE_EVENT = 'orca:editor-external-file-change'
-export const LOFT_EDITOR_SAVE_FILE_EVENT = 'orca:editor-save-file'
-export const LOFT_EDITOR_SAVE_AND_CLOSE_EVENT = 'orca:save-and-close'
-export const LOFT_EDITOR_FILE_SAVED_EVENT = 'orca:editor-file-saved'
+export const LOFT_EDITOR_QUIESCE_FILE_SAVES_EVENT = 'loft:editor-quiesce-file-saves'
+export const LOFT_EDITOR_EXTERNAL_FILE_CHANGE_EVENT = 'loft:editor-external-file-change'
+export const LOFT_EDITOR_SAVE_FILE_EVENT = 'loft:editor-save-file'
+export const LOFT_EDITOR_SAVE_AND_CLOSE_EVENT = 'loft:save-and-close'
+export const LOFT_EDITOR_FILE_SAVED_EVENT = 'loft:editor-file-saved'
 // Refresh sibling caches when their disk baseline advances.
-export const LOFT_EDITOR_FILE_CACHE_STALE_EVENT = 'orca:editor-file-cache-stale'
+export const LOFT_EDITOR_FILE_CACHE_STALE_EVENT = 'loft:editor-file-cache-stale'
 
 export function notifyEditorFileCacheStale(fileId: string, savedContent?: string): void {
   window.dispatchEvent(
@@ -26,8 +26,8 @@ export function notifyEditorFileCacheStale(fileId: string, savedContent?: string
     })
   )
 }
-export const LOFT_EDITOR_REQUEST_CMD_SAVE_EVENT = 'orca:editor-request-cmd-save'
-export const LOFT_EDITOR_REQUEST_FILE_CLOSE_EVENT = 'orca:editor-request-file-close'
+export const LOFT_EDITOR_REQUEST_CMD_SAVE_EVENT = 'loft:editor-request-cmd-save'
+export const LOFT_EDITOR_REQUEST_FILE_CLOSE_EVENT = 'loft:editor-request-file-close'
 
 export type EditorPathMutationTarget = {
   worktreeId: string

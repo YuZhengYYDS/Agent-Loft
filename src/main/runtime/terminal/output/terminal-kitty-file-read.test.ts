@@ -15,7 +15,7 @@ afterEach(async () => {
 })
 
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), 'orca-kitty-file-'))
+  const root = await mkdtemp(join(tmpdir(), 'loft-kitty-file-'))
   roots.push(root)
   const workspacePath = join(root, 'workspace')
   await mkdir(workspacePath)

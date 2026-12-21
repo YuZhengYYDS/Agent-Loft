@@ -49,7 +49,7 @@ export const ORCAD_INSTALL_MODEL: RemoteInstallModel = {
   id: 'orcad',
   remoteDir: LOFTD_REMOTE_DIR,
   dirPrefix: LOFT_HOST_INSTALL_NAMES.slotPrefix,
-  nativeDepsPackageName: 'orca-orcad',
+  nativeDepsPackageName: 'loft-loftd',
   versionFilename: LOFTD_VERSION_FILENAME,
   installCompleteFilename: LOFTD_INSTALL_COMPLETE_FILENAME,
   // Pass the full target when known so non-compat Linux glibc slots require bin/orca-terminal-host.

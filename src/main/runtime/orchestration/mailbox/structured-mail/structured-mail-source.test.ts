@@ -77,12 +77,12 @@ describe('structured mail conversation routing', () => {
     }
   )
 
-  it('keeps mail from an Orca-started Dispatch in Orca', () => {
+  it('keeps mail from an Loft-started Dispatch in Agent Loft', () => {
     expect(deliveredAfter('failed')).toBe(false)
   })
 })
 
-it("sends the owner's answer to an item question a thread asked back to that thread, and only Orca's item mail", () => {
+it("sends the owner's answer to an item question a thread asked back to that thread, and only Agent Loft's item mail", () => {
   const db = new OrchestrationDb(':memory:')
   const asker = 'orca_session_id:11111111-1111-4111-8111-111111111111'
   const other = 'orca_session_id:22222222-2222-4222-8222-222222222222'
@@ -264,7 +264,7 @@ describe('structured mail wake notes', () => {
       coordinatorOrcaSessionId: readerSession
     })
     const task = db.createTask({ runId: run.id, spec: 'check' })
-    const assigneeHandle = turnSource ? 'term_thread_worker' : 'term_orca_worker'
+    const assigneeHandle = turnSource ? 'term_thread_worker' : 'term_loft_worker'
     const dispatch = db.createDispatchContext({
       taskId: task.id,
       assigneeHandle,
@@ -334,7 +334,7 @@ describe('structured mail wake notes', () => {
     ['thread-routed peer answer mail', peerAnswer, true, true, threadReply],
     ['connector-started worker report', () => workerReport('connector'), true, true, threadReply],
     [
-      'Orca-started worker report on a bound chat',
+      'Loft-started worker report on a bound chat',
       () => workerReport(),
       true,
       false,

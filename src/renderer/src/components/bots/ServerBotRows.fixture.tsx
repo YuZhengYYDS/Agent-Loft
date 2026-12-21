@@ -112,7 +112,7 @@ const chats = [
   chat(docs, {
     state: 'done',
     updatedAt: now - 60 * MIN,
-    lastAssistantMessage: 'Fixed the typo, opened orca#3412'
+    lastAssistantMessage: 'Fixed the typo, opened loft#3412'
   })
 ]
 
@@ -129,7 +129,7 @@ function repo(id: string, displayName: string, executionHostId: ExecutionHostId)
 
 const REPOS = {
   loftHere: repo('orca-local', 'orca', 'local'),
-  loftM4: repo('orca-m4', 'orca', M4),
+  loftM4: repo('loft-m4', 'orca', M4),
   webLinux: repo('web-linux', 'web', LINUX),
   docsLinux: repo('docs-linux', 'docs', LINUX)
 }

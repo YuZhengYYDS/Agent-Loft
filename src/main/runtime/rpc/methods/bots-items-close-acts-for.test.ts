@@ -150,7 +150,7 @@ describe('whom a close keeps its item acting for', () => {
     expect(await closing('old', await added('old'))).toEqual(OWNER)
   })
 
-  it('keeps a paired device Orca cannot place as the owner as someone unknown', async () => {
+  it('keeps a paired device Agent Loft cannot place as the owner as someone unknown', async () => {
     records = { home: OWNER }
     host.newest = [message({ typedBy: { by: 'device', deviceId: 'd1' } })]
     expect(await closing('home', await added('home'))).toEqual([...OWNER, { kind: 'unknown' }])

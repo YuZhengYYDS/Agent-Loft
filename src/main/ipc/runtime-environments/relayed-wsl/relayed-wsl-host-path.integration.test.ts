@@ -34,7 +34,7 @@ vi.mock('../../../runtime/rpc/server/pairing/wsl-loftd-runtime-children', () => 
   hostsRuntimeChildren: () => true
 }))
 
-const userData = mkdtempSync(join(tmpdir(), 'orca-relayed-wsl-path-app-'))
+const userData = mkdtempSync(join(tmpdir(), 'loft-relayed-wsl-path-app-'))
 setAppEnvironment({
   getPath: () => userData,
   getAppPath: () => userData,
@@ -96,7 +96,7 @@ afterEach(async () => {
 async function startServer(name: string) {
   const server = new LoftRuntimeRpcServer({
     runtime: new LoftRuntimeService(),
-    userDataPath: mkdtempSync(join(tmpdir(), `orca-relayed-wsl-path-${name}-`)),
+    userDataPath: mkdtempSync(join(tmpdir(), `loft-relayed-wsl-path-${name}-`)),
     methods: methodsFor(name),
     enableWebSocket: true,
     wsPort: 0

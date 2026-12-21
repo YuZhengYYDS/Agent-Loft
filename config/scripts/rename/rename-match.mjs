@@ -25,7 +25,9 @@ import {
 import {
   computeC4HoldRanges,
   dualCompatHoldFor,
+  envHoldFor,
   isFrozenPrefixPattern,
+  isOrcaProfilesIpcChannel,
   isProse,
   matchC4Hold
 } from './c4-hold-rules.mjs'
@@ -496,7 +498,10 @@ export function analyzeFile(file, text, ctx) {
         fixed(s, e, 'property-key', null, { c4Hold: false })
         continue
       }
-      if (STRING_COUPLED_KEYS.has(envWord.text) && text[envWord.end] !== ':') {
+      if (
+        STRING_COUPLED_KEYS.has(envWord.text) &&
+        !isOrcaProfilesIpcChannel(text, envWord.text, envWord.end)
+      ) {
         fixed(envWord.start, envWord.end, 'string-coupled-key', null, {
           why: 'string side of C3-held STRING_COUPLED_KEY',
           c4Hold: !isC5
@@ -549,33 +554,6 @@ export function analyzeFile(file, text, ctx) {
     }
   }
   return matches.sort((a, b) => a.start - b.start)
-}
-
-function envHoldFor(word, envWord, isCode, isC5, isFrozen, ctx) {
-  const tok = isCode ? word : envWord
-  const upper = tok.text.toUpperCase()
-  const isUppercaseEnv = !isCode && /^ORCAD?_[A-Z0-9_]*$/.test(tok.text)
-  const isKnownEnv =
-    (upper.startsWith('ORCA_') || upper.startsWith('ORCAD_')) &&
-    (isCode || !isFrozen) &&
-    (ctx.envNames.has(upper) ||
-      upper === 'ORCA_' ||
-      upper === 'ORCAD_' ||
-      /^ORCA_MCP_STDIO_TARGET_\d+$/.test(upper))
-  if (!isUppercaseEnv && !isKnownEnv) {
-    return null
-  }
-  const target = upper.startsWith('ORCAD_')
-    ? `AGENT_LOFT_DAEMON_${upper.slice(6)}`
-    : `AGENT_LOFT_${upper.slice(5)}`
-  return {
-    start: tok.start,
-    end: tok.end,
-    target,
-    extra: isCode
-      ? { c4Hold: false }
-      : { why: 'ORCA_*/ORCAD_* env name or prefix owned by M10', c4Hold: !isC5 }
-  }
 }
 
 function isExactFrozen(text, seg, ctx) {

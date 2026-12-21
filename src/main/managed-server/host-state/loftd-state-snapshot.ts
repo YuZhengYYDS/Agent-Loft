@@ -150,13 +150,13 @@ export function captureLoftdStateSnapshotCommand(
   }
   const listMembers =
     scope === 'data-root'
-      ? dataRootMembersScript('snapshot_fail "$m: a name Orca does not snapshot"')
+      ? dataRootMembersScript('snapshot_fail "$m: a name Agent Loft does not snapshot"')
       : [
           // Members intentionally undergo shell word splitting into separate tar arguments.
           `members=; for m in ${plainMemberWords()}; do`,
           'if [ -e "$root/$m" ] || [ -L "$root/$m" ]; then',
           'links=$(find "$root/$m" -type l -print 2>&1) && [ -z "$links" ] ||',
-          'snapshot_fail "$m holds a symbolic link or an entry Orca cannot read: $links";',
+          'snapshot_fail "$m holds a symbolic link or an entry Agent Loft cannot read: $links";',
           'members="$members $m"; fi; done;'
         ].join(' ')
   return serializedStateMutationCommand(

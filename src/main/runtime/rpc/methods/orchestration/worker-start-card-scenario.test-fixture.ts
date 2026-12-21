@@ -103,7 +103,7 @@ export async function verifyWorkerStartCardScenario(input: {
     expect(reopened.items.filter(({ body }) => body.kind !== 'tool-call')).toEqual(
       snapshot.items.filter(({ body }) => body.kind !== 'tool-call')
     )
-    const recovered = reopened.items.find(({ itemId }) => itemId === 'orca:caller-1')
+    const recovered = reopened.items.find(({ itemId }) => itemId === 'loft:caller-1')
     expect(recovered).toEqual({
       ...snapshot.items[1],
       revision: snapshot.items[1].revision + 1,

@@ -38,7 +38,7 @@ function localBranches(): Promise<string> {
 
 beforeEach(async () => {
   // Canonicalize macOS /var temp paths to match Git's /private/var output.
-  scratchDir = await realpath(await mkdtemp(join(tmpdir(), 'orca-detached-removal-')))
+  scratchDir = await realpath(await mkdtemp(join(tmpdir(), 'loft-detached-removal-')))
   repoPath = join(scratchDir, 'repo')
   detachedPath = join(scratchDir, 'workspaces', 'scratch')
   await mkdir(repoPath, { recursive: true })

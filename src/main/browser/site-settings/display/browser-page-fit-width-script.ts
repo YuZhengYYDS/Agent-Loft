@@ -10,7 +10,7 @@ const FIT_WIDTH_WORLD_ID = 1_210
  */
 function browserPageFitWidthScript(enabled: boolean, expectedSite: string | null): string {
   return `(() => {
-  const KEY = '__orcaFitWidth'
+  const KEY = '__loftFitWidth'
   if (${enabled}) {
     const p = location.protocol
     const site = p === 'file:' ? ${JSON.stringify(BROWSER_SITE_PERMISSION_LOCAL_FILES_ORIGIN)} : (p === 'http:' || p === 'https:') ? (location.hostname || null) : null

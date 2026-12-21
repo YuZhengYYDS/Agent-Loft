@@ -15,7 +15,7 @@ let directory: string
 let db: OrchestrationDb
 
 beforeEach(() => {
-  directory = mkdtempSync(join(tmpdir(), 'orca-group-page-budget-'))
+  directory = mkdtempSync(join(tmpdir(), 'loft-group-page-budget-'))
   db = new OrchestrationDb(join(directory, 'orchestration.db'))
 })
 

@@ -8,7 +8,7 @@ import { afterAll, beforeAll } from 'vitest'
 let bundleRoot = ''
 
 beforeAll(async () => {
-  bundleRoot = mkdtempSync(join(tmpdir(), 'orca-journal-sql-worker-'))
+  bundleRoot = mkdtempSync(join(tmpdir(), 'loft-journal-sql-worker-'))
   await build({
     entryPoints: [
       resolve('src/main/native-chat/agent-session-journal/journal-sql-worker-entry.ts'),

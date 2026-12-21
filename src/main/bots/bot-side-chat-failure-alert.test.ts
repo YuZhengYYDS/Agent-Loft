@@ -302,7 +302,7 @@ function homeMail() {
 }
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'orca-side-chat-failure-'))
+  dir = mkdtempSync(join(tmpdir(), 'loft-side-chat-failure-'))
   journalDb = new Database(join(dir, 'journal.sqlite'))
   migrateJournalDomainSchema(journalDb)
   ensureAgentSessionAttachmentClaimTables(journalDb)

@@ -8,7 +8,7 @@ export async function appendLoftChatCard(
   what: string
 ): Promise<boolean> {
   const fail = (error: unknown): false => {
-    console.warn(`[orca-chat-card] ${what} failed`, error)
+    console.warn(`[loft-chat-card] ${what} failed`, error)
     return false
   }
   try {

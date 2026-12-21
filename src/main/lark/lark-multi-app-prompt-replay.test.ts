@@ -272,7 +272,7 @@ describe('Lark multi-app prompt replay', () => {
     ).toHaveLength(1)
   })
 
-  it('posts an Orca-raised group masked note once and skips it on later app connections', async () => {
+  it('posts an Loft-raised group masked note once and skips it on later app connections', async () => {
     const { service, server, stateStore, fake, sendOps, replyOps } = await createHarness()
     stateStore.upsertThread({
       appId: APP_ALPHA,
@@ -285,7 +285,7 @@ describe('Lark multi-app prompt replay', () => {
     const alphaGroup = larkConversationExternalId(APP_ALPHA, 'omt_grp_alpha_mask')
     const betaDm = larkConversationExternalId(APP_BETA, 'oc_dm_beta_after_mask')
     const maskedPrompt: ConnectorPrompt = {
-      promptId: 'prompt_orca_group_mask',
+      promptId: 'prompt_loft_group_mask',
       kind: 'approval',
       tool: 'Bash',
       summary: 'PRIVATE_SHELL_CMD',
@@ -303,7 +303,7 @@ describe('Lark multi-app prompt replay', () => {
       prompt: maskedPrompt
     })
     await vi.waitFor(() =>
-      expect(replyOps('om_grp_root_alpha_mask', 'Needs attention in Orca.')).toHaveLength(1)
+      expect(replyOps('om_grp_root_alpha_mask', 'Needs attention in Agent Loft.')).toHaveLength(1)
     )
 
     // A second app connects while the Orca-raised group prompt is still pending.
@@ -317,7 +317,7 @@ describe('Lark multi-app prompt replay', () => {
       expect(sendOps('oc_dm_beta_after_mask', 'Approve Write')).toHaveLength(1)
     )
 
-    expect(replyOps('om_grp_root_alpha_mask', 'Needs attention in Orca.')).toHaveLength(1)
+    expect(replyOps('om_grp_root_alpha_mask', 'Needs attention in Agent Loft.')).toHaveLength(1)
     expect(JSON.stringify(server.ops)).not.toMatch(/PRIVATE_SHELL_CMD|PRIVATE_OPTION/)
 
     // Answering the prompt clears the masked-note reservation without attempting to patch a card.
@@ -338,7 +338,7 @@ describe('Lark multi-app prompt replay', () => {
       prompt: maskedPrompt
     })
     await vi.waitFor(() =>
-      expect(replyOps('om_grp_root_alpha_mask', 'Needs attention in Orca.')).toHaveLength(2)
+      expect(replyOps('om_grp_root_alpha_mask', 'Needs attention in Agent Loft.')).toHaveLength(2)
     )
     expect(server.ops.filter((op) => op.kind === 'patch')).toHaveLength(0)
   })
@@ -393,14 +393,14 @@ describe('Lark multi-app prompt replay', () => {
       expect(warnSpy).toHaveBeenCalledTimes(3)
     })
     expect(sendOps('oc_dm_alpha_retry', 'Approve Grep')).toHaveLength(0)
-    expect(replyOps('om_grp_root_alpha_retry', 'Needs attention in Orca.')).toHaveLength(0)
+    expect(replyOps('om_grp_root_alpha_retry', 'Needs attention in Agent Loft.')).toHaveLength(0)
 
     // Connecting App B replays the pending prompts; both now post once.
     await service.connectApp(CRED_BETA)
     await server.waitForClient(APP_BETA)
     await vi.waitFor(() => {
       expect(sendOps('oc_dm_alpha_retry', 'Approve Grep')).toHaveLength(1)
-      expect(replyOps('om_grp_root_alpha_retry', 'Needs attention in Orca.')).toHaveLength(1)
+      expect(replyOps('om_grp_root_alpha_retry', 'Needs attention in Agent Loft.')).toHaveLength(1)
     })
   })
 

@@ -46,5 +46,5 @@ export function parseLoftdInstanceLockRecord(content: string): LoftdLockRecord |
 }
 
 export function describeLockHolder(record: LoftdLockRecord): string {
-  return record.role === 'desktop' ? 'The Orca desktop app' : 'Another orcad'
+  return record.role === 'desktop' ? 'The Agent Loft desktop app' : 'Another orcad'
 }

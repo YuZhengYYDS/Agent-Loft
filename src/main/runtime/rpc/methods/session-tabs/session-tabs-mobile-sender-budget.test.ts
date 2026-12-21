@@ -551,7 +551,7 @@ describe('mobile session.tabs agentSenderAssociations frame budget', () => {
       remoteRpcContentBudget('req-relayed')
     )
     const runtime = new BudgetTestRuntime([buildTabsSnapshot(1, stagedSenders)])
-    const userDataPath = mkdtempSync(join(tmpdir(), 'orca-relayed-staged-'))
+    const userDataPath = mkdtempSync(join(tmpdir(), 'loft-relayed-staged-'))
     const oversizedMethod = defineMethod({
       name: 'worktree.list',
       permission: 'workspace',

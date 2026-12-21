@@ -37,7 +37,7 @@ const link = 'https://github.com/stablyai/orca/issues/1'
 const preview = 'orca-preview://file'
 const trusted = settings.trustedOrcaHooks
 const re = /^orca:/
-const lockName = /^orca-tc-[0-9]+[.]lease$/
+const lockName = /^orca-panel-[0-9]+[.]lock$/
 `
 
 function sampleContext() {
@@ -109,7 +109,7 @@ describe('orca-to-loft matcher', () => {
     expect(pick('orca-preview://')).toEqual([null, 'url-scheme', null])
     expect(pick('trustedOrcaHooks')).toEqual([null, 'persisted-key', null])
     expect(pick('/^orca:/')).toEqual([null, 'persisted', null])
-    expect(pick('/^orca-tc-')).toEqual(['c4', 'regex', 'loft'])
+    expect(pick('/^orca-panel-')).toEqual(['c4', 'regex', 'loft'])
     // No match inside errorCategory, optionsOrCallback or ancestorCache.
     expect(matches.filter((m) => /error|options|ancestor/.test(m.from))).toEqual([])
   })

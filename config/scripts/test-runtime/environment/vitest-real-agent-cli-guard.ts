@@ -43,7 +43,7 @@ function install(): GuardState | null {
   if (process.platform === 'win32' || REAL_AGENT_CLI_SWITCHES.some((name) => process.env[name])) {
     return null
   }
-  const dir = mkdtempSync(join(tmpdir(), 'orca-agent-cli-guard-'))
+  const dir = mkdtempSync(join(tmpdir(), 'loft-agent-cli-guard-'))
   const log = join(dir, 'calls.log')
   writeFileSync(log, '')
   const script = [

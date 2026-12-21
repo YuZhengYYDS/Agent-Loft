@@ -1,3 +1,5 @@
+diff --git a/config/tsconfig.node.json b/config/tsconfig.node.json
+index 6a10d21..fbff69d 100644
 --- a/config/tsconfig.node.json
 +++ b/config/tsconfig.node.json
 @@ -1,4 +1,4 @@
@@ -6,8 +8,7 @@
 +  "extends": "./loft-tsconfig/tsconfig.node.json",
    "include": [
      "../electron.vite.config.*",
-@@ -23,6 +23,26 @@
-     "../src/cli/runtime/connection/types.ts",
+@@ -24,4 +24,24 @@
      "../src/cli/runtime/connection/runtime-access-denied.ts",
      "../src/cli/runtime/connection/runtime-pid-liveness.ts",
 +    // loft-project-files.test.ts checks the CLI plugin scaffolding, and its imports.
@@ -32,7 +33,18 @@
 +    "../src/cli/runtime/app-launch/cli-process-claim.ts",
      // The eval stand-in bot-eval-stand-in-contract.test.ts holds to the real runtime, and its imports.
      "../src/cli/bot-automation-eval/bot-automation-eval-host.ts",
-     "../src/cli/bot-automation-eval/bot-automation-eval-owner-tools.ts",
+diff --git a/config/tsconfig.tc.web.json b/config/tsconfig.tc.web.json
+index 55e28b9..16c815e 100644
+--- a/config/tsconfig.tc.web.json
++++ b/config/tsconfig.tc.web.json
+@@ -14,4 +14,5 @@
+     "../src/preload/api/**/*",
+     "../src/preload/index.ts",
++    "../src/preload/loft-recovery.ts",
+     "../src/preload/history-swipe/history-swipe-wheel.ts",
+     "../src/preload/backend/acquire-backend-port.ts",
+diff --git a/config/tsconfig.web.json b/config/tsconfig.web.json
+index 61b5e5f..af43846 100644
 --- a/config/tsconfig.web.json
 +++ b/config/tsconfig.web.json
 @@ -1,4 +1,4 @@
@@ -41,13 +53,3 @@
 +  "extends": "./loft-tsconfig/tsconfig.web.json",
    "include": [
      "../src/renderer/src/env.d.ts",
---- a/config/tsconfig.tc.web.json
-+++ b/config/tsconfig.tc.web.json
-@@ -13,6 +13,7 @@
-     "../src/preload/api-types.ts",
-     "../src/preload/api/**/*",
-     "../src/preload/index.ts",
-+    "../src/preload/loft-recovery.ts",
-     "../src/preload/history-swipe/history-swipe-wheel.ts",
-     "../src/preload/backend/acquire-backend-port.ts",
-     "../src/preload/usage/backend-port-client.ts",

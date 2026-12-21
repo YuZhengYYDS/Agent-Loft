@@ -66,9 +66,9 @@ const { getWorktreeListingMocks } = vi.hoisted(() => {
   return { getWorktreeListingMocks: () => (listings ??= createWorktreeListingMocks()) }
 })
 
-describe('OrcaRuntimeRpcServer', () => {
+describe('LoftRuntimeRpcServer', () => {
   it('rejects requests with the wrong auth token', async () => {
-    const userDataPath = mkdtempSync(join(tmpdir(), 'orca-runtime-rpc-'))
+    const userDataPath = mkdtempSync(join(tmpdir(), 'loft-runtime-rpc-'))
     const runtime = new LoftRuntimeService()
     const server = new LoftRuntimeRpcServer({ runtime, methods, userDataPath })
 

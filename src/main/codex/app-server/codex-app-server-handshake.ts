@@ -8,7 +8,7 @@ export async function initializeCodexAppServerConnection(
   const result = await connection.request(
     'initialize',
     {
-      clientInfo: { name: 'orca_desktop', title: 'Agent Loft', version: '0.0.0' },
+      clientInfo: { name: 'loft_desktop', title: 'Agent Loft', version: '0.0.0' },
       capabilities: {
         experimentalApi: true,
         requestAttestation: false,

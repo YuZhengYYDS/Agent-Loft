@@ -123,7 +123,7 @@ const pluginManifestFields = {
     .max(2048)
     .optional()
     .meta(
-      pluginFieldDoc('Source repository URL.', V1, ['https://github.com/acme/orca-gleam-syntax'])
+      pluginFieldDoc('Source repository URL.', V1, ['https://github.com/acme/loft-gleam-syntax'])
     ),
   ...pluginManifestDetailFields,
   icon: pluginRelativePathSchema
@@ -189,7 +189,7 @@ export const pluginManifestV2Object = z
     publisher: pluginIdSchema.optional().meta({
       deprecated: true,
       ...pluginFieldDoc(
-        `Deprecated: leave it out. Agent Loft derives the publisher from where the plugin comes from, the way a Go module is named by its repository path: the repository owner for the official and community catalogs and for Git URL installs (\`acme\` for \`github.com/acme/gleam-syntax\`), and \`local\` for a folder. A value here is ignored for catalog and Git installs. Leaving it out needs \`engines["agent-loft"]\` of at least \`>=${PLUGIN_DERIVED_PUBLISHER_SINCE}\`, because older Agent Loft requires it; if you keep it for older Agent Loft, it must equal the repository owner. Reserved owners (\`stablyai\`, \`official\`, \`anthropic\`, \`openai\`, \`github\` and any starting \`orca\`) and ids starting \`orca-\` install only from Agent Loft's official catalog.`,
+        `Deprecated: leave it out. Agent Loft derives the publisher from where the plugin comes from, the way a Go module is named by its repository path: the repository owner for the official and community catalogs and for Git URL installs (\`acme\` for \`github.com/acme/gleam-syntax\`), and \`local\` for a folder. A value here is ignored for catalog and Git installs. Leaving it out needs \`engines["agent-loft"]\` of at least \`>=${PLUGIN_DERIVED_PUBLISHER_SINCE}\`, because older Agent Loft requires it; if you keep it for older Agent Loft, it must equal the repository owner. Reserved owners (\`stablyai\`, \`official\`, \`anthropic\`, \`openai\`, \`github\` and any starting \`loft\`) and ids starting \`orca-\` install only from Agent Loft's official catalog.`,
         V1,
         ['acme']
       )

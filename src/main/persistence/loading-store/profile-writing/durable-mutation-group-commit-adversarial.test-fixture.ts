@@ -120,10 +120,10 @@ export type AdversarialHarness = {
 
 export async function createAdversarialHarness(): Promise<AdversarialHarness> {
   if (!appDir) {
-    appDir = mkdtempSync(join(tmpdir(), 'orca-group-commit-adv-app-'))
+    appDir = mkdtempSync(join(tmpdir(), 'loft-group-commit-adv-app-'))
     installFakeAppEnvironment({ getPath: () => appDir })
   }
-  const directory = mkdtempSync(join(tmpdir(), 'orca-group-commit-adv-store-'))
+  const directory = mkdtempSync(join(tmpdir(), 'loft-group-commit-adv-store-'))
   const dbPath = join(directory, 'profile-state.db')
   const inner = new ProfileStateSqliteAuthority(dbPath, 'group-commit-adv')
   const base = buildProfileStateCutoverFixture(directory)

@@ -39,7 +39,7 @@ export function resolveCli(target, root = projectDir) {
     const directory = join(root, 'out', 'orcad')
     const built = join(directory, ORCAD_CLI_ENTRY_FILENAME)
     if (!existsSync(built)) {
-      throw new Error(`Missing packaged Orcad CLI at ${built}; run pnpm build:orcad`)
+      throw new Error(`Missing packaged Loftd CLI at ${built}; run pnpm build:orcad`)
     }
     return {
       command: packagedNodeRuntimePath(directory, currentTarget()),
@@ -196,7 +196,7 @@ function resolveLaunch(userDataDir) {
 }
 
 function seedGitRepo() {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-smoke-repo-'))
+  const dir = mkdtempSync(join(tmpdir(), 'loft-smoke-repo-'))
   writeFileSync(join(dir, 'README.md'), '# orca smoke\n')
   const git = (...args) => {
     const result = spawnSync('git', args, { cwd: dir, encoding: 'utf8' })
@@ -205,8 +205,8 @@ function seedGitRepo() {
     }
   }
   git('init', '-b', 'main')
-  git('config', 'user.email', 'smoke@orca.test')
-  git('config', 'user.name', 'Orca Smoke')
+  git('config', 'user.email', 'smoke@loft.test')
+  git('config', 'user.name', 'Agent Loft Smoke')
   git('add', '-A')
   git('commit', '-m', 'seed')
   return dir
@@ -274,7 +274,7 @@ async function main() {
       const fixturePath = join(userDataDir, 'browser-smoke.html')
       writeFileSync(
         fixturePath,
-        '<!doctype html><title>Orcad Browser Smoke</title><main>browser-ready</main>'
+        '<!doctype html><title>Loftd Browser Smoke</title><main>browser-ready</main>'
       )
       const browserPageId = orca(pairingCode, [
         'tab',
@@ -290,7 +290,7 @@ async function main() {
       const targetFlags = ['--worktree', created.id, '--page', browserPageId]
       const targetUrl = pathToFileURL(fixturePath).href
       const navigation = orca(pairingCode, ['goto', ...targetFlags, '--url', targetUrl])
-      if (navigation?.url !== targetUrl || navigation?.title !== 'Orcad Browser Smoke') {
+      if (navigation?.url !== targetUrl || navigation?.title !== 'Loftd Browser Smoke') {
         throw new Error(`browser.goto returned the wrong page: ${JSON.stringify(navigation)}`)
       }
       const evaluated = orca(pairingCode, [

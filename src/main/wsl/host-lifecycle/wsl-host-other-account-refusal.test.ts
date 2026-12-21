@@ -55,7 +55,7 @@ describe('a WSL host whose default account no longer serves its pairing', () => 
         arm: async () => {},
         readRunning: async () => ({ status: 'confirmed', distros: ['Ubuntu-24.04'] })
       },
-      'orcad-exited'
+      'loftd-exited'
     )
     expect(attempts).toBe(1)
     expect(published.at(-1)).toMatchObject({ state: 'failed', reason: changed.message })
@@ -80,7 +80,7 @@ describe('a WSL host whose default account no longer serves its pairing', () => 
           arm: async () => {},
           readRunning: async () => ({ status: 'confirmed', distros: ['Ubuntu-24.04'] })
         },
-        'orcad-exited'
+        'loftd-exited'
       )
       return attempts
     }

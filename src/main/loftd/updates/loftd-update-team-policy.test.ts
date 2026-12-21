@@ -16,7 +16,7 @@ import {
   type LoftdUpdatePolicyFetch
 } from './loftd-update-team-policy'
 
-const ROOT = '/orca-orcad-update-policy-test'
+const ROOT = '/loft-loftd-update-policy-test'
 const NOW_MS = Date.parse('2026-12-11T12:00:00.000Z')
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -79,7 +79,7 @@ afterEach(() => {
   observeActiveTeamSession(ROOT, profile.id, undefined)
 })
 
-describe('checkOrcadPinnedVersion', () => {
+describe('checkLoftdPinnedVersion', () => {
   it('allows any pin when the team does not manage updates', async () => {
     seedTeamPolicy({ orgIds: ['org_1'] })
 

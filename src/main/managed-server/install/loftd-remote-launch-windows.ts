@@ -36,7 +36,7 @@ export class LoftdWindowsLaunchRefusedError extends Error {
         'a job that allows breakaway and a slot with the process-tree launcher; it never falls ' +
         'back to WMI.'
     )
-    this.name = 'OrcadWindowsLaunchRefusedError'
+    this.name = 'LoftdWindowsLaunchRefusedError'
   }
 }
 
@@ -44,7 +44,7 @@ export class LoftdWindowsLaunchRefusedError extends Error {
 export class LoftdWindowsLaunchFailedError extends Error {
   constructor(detail: string) {
     super(`orcad's Windows launcher did not start the candidate: ${detail}.`)
-    this.name = 'OrcadWindowsLaunchFailedError'
+    this.name = 'LoftdWindowsLaunchFailedError'
   }
 }
 

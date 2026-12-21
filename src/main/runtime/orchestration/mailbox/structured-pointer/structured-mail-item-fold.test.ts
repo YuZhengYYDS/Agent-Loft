@@ -28,7 +28,7 @@ async function drain(): Promise<void> {
   }
 }
 
-describe('structured mail: non-image ORCA:ITEMS folding', () => {
+describe('structured mail: non-image LOFT:ITEMS folding', () => {
   let db: OrchestrationDb
   let cards: AgentJournalMessageItem[]
 
@@ -90,7 +90,7 @@ describe('structured mail: non-image ORCA:ITEMS folding', () => {
     vi.useRealTimers()
   })
 
-  it('folds non-image ORCA:ITEMS mail queued while busy into one card with itemOwner intact', async () => {
+  it('folds non-image LOFT:ITEMS mail queued while busy into one card with itemOwner intact', async () => {
     const delivery = makeDelivery()
     const owner = { botId: 'bot-1', name: 'Ops Bot' }
     const ids = [
@@ -109,8 +109,8 @@ describe('structured mail: non-image ORCA:ITEMS folding', () => {
     })
   })
 
-  it('keeps image-bearing ORCA:ITEMS mail solo with attachments while folding non-image item mail', async () => {
-    const rootDir = '/tmp/orca-test-item-mail-attachments'
+  it('keeps image-bearing LOFT:ITEMS mail solo with attachments while folding non-image item mail', async () => {
+    const rootDir = '/tmp/loft-test-item-mail-attachments'
     const imagePath = join(rootDir, '11111111-1111-4111-8111-111111111111', 'shot.png')
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: botItemMailImageBlocks only reads rootDir.
     setAgentSessionAttachmentStore({ rootDir } as never)
@@ -125,7 +125,7 @@ describe('structured mail: non-image ORCA:ITEMS folding', () => {
     expect(cards[1]!.blocks).toContainEqual({ type: 'image-ref', path: imagePath })
   })
 
-  it('does not fold ORCA:ITEMS mail across different or missing itemOwner values', async () => {
+  it('does not fold LOFT:ITEMS mail across different or missing itemOwner values', async () => {
     const delivery = makeDelivery()
     const botA = { botId: 'bot-a', name: 'Bot A' }
     const botB = { botId: 'bot-b', name: 'Bot B' }

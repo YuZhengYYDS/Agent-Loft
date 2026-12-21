@@ -280,7 +280,7 @@ describe('structured mail bounded start-failure retries', () => {
     const reused = options?.reuse
     const db = reused?.db ?? new OrchestrationDb(':memory:')
     openDbs.add(db)
-    const directory = mkdtempSync(join(tmpdir(), 'orca-mail-start-retry-'))
+    const directory = mkdtempSync(join(tmpdir(), 'loft-mail-start-retry-'))
     const journal = reused?.journal ?? new Database(':memory:')
     cleanups.push(() => {
       if (!reused) {

@@ -179,8 +179,8 @@ function setsidLaunchTail(
     `${ORCAD_WSL_HOST_ENV}=1`,
     ...hostEnv.map(launchEnvAssignment),
     'sh -c \'loftd_detach() { if setsid -f true >/dev/null 2>&1; then setsid -f "$@"; ' +
-      'else setsid "$@" & fi; }; loftd_detach "$@"\' orcad-detach',
-    `sh -c '${writeLoftdPidAtomicallyCommand('$$', '$1')} && umask "$2" && shift 2 && ${PRESERVE_STRIPPED_BUN_CA_POLICY_SH} && unset BUN_BE_BUN BUN_OPTIONS && exec "$@"' orcad-launch ${pidFile}`,
+      'else setsid "$@" & fi; }; loftd_detach "$@"\' loftd-detach',
+    `sh -c '${writeLoftdPidAtomicallyCommand('$$', '$1')} && umask "$2" && shift 2 && ${PRESERVE_STRIPPED_BUN_CA_POLICY_SH} && unset BUN_BE_BUN BUN_OPTIONS && exec "$@"' loftd-launch ${pidFile}`,
     '"$loftd_login_umask"',
     '"$loftd_runtime" $loftd_runtime_flags $loftd_launch_v8_flags ${loftd_launch_entry:+"$loftd_launch_entry"}',
     `--json --bind ${quotePosixShell(spec.bindHost)} --port ${String(spec.port)}`,

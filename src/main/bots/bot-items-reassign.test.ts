@@ -51,7 +51,7 @@ describe('bot item reassignment', () => {
   })
 
   function openStore(): { store: BotItemsStore; dir: string } {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-item-reassign-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loft-item-reassign-'))
     dirs.push(dir)
     const store = BotItemsStore.open(join(dir, 'bot-items.sqlite'))
     closers.push(() => store.dispose())

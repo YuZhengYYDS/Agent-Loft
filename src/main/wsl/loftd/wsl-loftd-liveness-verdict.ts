@@ -27,7 +27,7 @@ export type WslLivenessVerdict =
   /** Running, but a new incarnation: every process of the old one is `exited`. */
   | { kind: 'distro-restarted' }
   /** Distro running, orcad gone: relaunch, then let the census decide about terminals. */
-  | { kind: 'orcad-exited' }
+  | { kind: 'loftd-exited' }
   | { kind: 'live' }
   | { kind: 'unverifiable'; reason: WslLivenessUnverifiableReason }
 
@@ -37,7 +37,7 @@ export type WslLivenessUnverifiableReason =
   | 'orcad-unanswered'
 
 /** What the classifier still needs before it can decide; the supervisor gathers it in order. */
-export type WslLivenessNextProbe = 'identity' | 'orcad-port' | null
+export type WslLivenessNextProbe = 'identity' | 'loftd-port' | null
 
 export function nextWslLivenessProbe(evidence: WslLivenessEvidence): WslLivenessNextProbe {
   if (evidence.running.status !== 'confirmed' || !evidence.running.running) {
@@ -56,7 +56,7 @@ export function nextWslLivenessProbe(evidence: WslLivenessEvidence): WslLiveness
   if (expected.orcad !== null) {
     return null
   }
-  return evidence.loftdPort === undefined ? 'orcad-port' : null
+  return evidence.loftdPort === undefined ? 'loftd-port' : null
 }
 
 export function classifyWslLoftdLiveness(evidence: WslLivenessEvidence): WslLivenessVerdict {
@@ -79,14 +79,14 @@ export function classifyWslLoftdLiveness(evidence: WslLivenessEvidence): WslLive
   }
   if (expected.orcad !== null) {
     // Same pid and same start ticks in the same incarnation is the same process.
-    return identity.orcad === expected.orcad ? { kind: 'live' } : { kind: 'orcad-exited' }
+    return identity.orcad === expected.orcad ? { kind: 'live' } : { kind: 'loftd-exited' }
   }
   // No process identity to compare (no pid file): orcad's own port has to answer.
   if (evidence.loftdPort === 'ready') {
     return { kind: 'live' }
   }
   if (evidence.loftdPort === 'refused') {
-    return { kind: 'orcad-exited' }
+    return { kind: 'loftd-exited' }
   }
   return { kind: 'unverifiable', reason: 'orcad-unanswered' }
 }

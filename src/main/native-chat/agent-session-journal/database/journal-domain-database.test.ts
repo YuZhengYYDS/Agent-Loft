@@ -55,7 +55,7 @@ afterEach(() => {
 })
 
 function directory(): string {
-  const path = mkdtempSync(join(tmpdir(), 'orca-domain-database-'))
+  const path = mkdtempSync(join(tmpdir(), 'loft-domain-database-'))
   cleanup.push(() => rmSync(path, { recursive: true, force: true }))
   return path
 }

@@ -136,7 +136,7 @@ async function main() {
   )
 
   const loginProbe = buildWslLoginShellCommand(
-    `printf '\\n__ORCA_PATH__%s\\n__ORCA_GIT__%s\\n__ORCA_HOME__%s\\n' "$PATH" "$(command -v git)" "$HOME"`
+    `printf '\\n__LOFT_PATH__%s\\n__LOFT_GIT__%s\\n__LOFT_HOME__%s\\n' "$PATH" "$(command -v git)" "$HOME"`
   )
   const probe = await run('wsl.exe', wslArgs(distro, ['/bin/sh', '-lc', loginProbe]))
   const probeText = probe.stdout.toString('utf8')
@@ -237,7 +237,7 @@ async function main() {
           '/bin/sh',
           '-c',
           'printf "benchmark\\n" > "$1"',
-          'orca-wsl-git-shell-benchmark',
+          'loft-wsl-git-shell-benchmark',
           fixturePath
         ])
       )
@@ -274,7 +274,7 @@ async function main() {
         '/bin/sh',
         '-c',
         'set -C; printf "benchmark\\n" > "$1"',
-        'orca-wsl-git-shell-benchmark',
+        'loft-wsl-git-shell-benchmark',
         fixturePath
       ]),
       { allowFailure: true }

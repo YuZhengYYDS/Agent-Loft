@@ -26,7 +26,7 @@ let root = ''
 afterEach(() => rmSync(root, { recursive: true, force: true }))
 
 it('re-checks every deletion fresh, rebuilding only what changed', async () => {
-  root = mkdtempSync(join(tmpdir(), 'orca-gone-groups-'))
+  root = mkdtempSync(join(tmpdir(), 'loft-gone-groups-'))
   repoPath = join(root, 'src', 'repo')
   const parent = join(root, 'workspaces', 'repo')
   for (let index = 0; index < 50; index++) {
@@ -92,7 +92,7 @@ it('re-checks every deletion fresh, rebuilding only what changed', async () => {
 })
 
 it('notices a symlinked folder above a listed path being retargeted', async () => {
-  root = mkdtempSync(join(tmpdir(), 'orca-listed-links-'))
+  root = mkdtempSync(join(tmpdir(), 'loft-listed-links-'))
   for (const folder of ['a/child', 'b/child']) {
     mkdirSync(join(root, folder), { recursive: true })
   }

@@ -160,8 +160,8 @@ export const ghMutationsAndProjectsApi = {
     ): void => callback(payload)
     return subscribeToIpc('gh:workItemMutated', listener)
   },
-  checkLoftStarred: (): Promise<boolean | null> => ipcRenderer.invoke('gh:checkOrcaStarred'),
-  starLoft: (source: AppStarSource): Promise<boolean> => ipcRenderer.invoke('gh:starOrca', source),
+  checkLoftStarred: (): Promise<boolean | null> => ipcRenderer.invoke('gh:checkLoftStarred'),
+  starLoft: (source: AppStarSource): Promise<boolean> => ipcRenderer.invoke('gh:starLoft', source),
   rateLimit: (args?: { force?: boolean }): Promise<GetRateLimitResult> =>
     ipcRenderer.invoke('gh:rateLimit', args),
   diagnoseAuth: (args?: { host?: string }): Promise<GhAuthDiagnostic> =>

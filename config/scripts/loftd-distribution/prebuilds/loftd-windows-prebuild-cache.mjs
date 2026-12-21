@@ -98,7 +98,7 @@ export function windowsPrebuildCacheIdentity({
   }
   return {
     slot,
-    key: `orcad-windows-prebuild-v2-${slot}-${digest.digest('hex')}`,
+    key: `loftd-windows-prebuild-v2-${slot}-${digest.digest('hex')}`,
     path: join(repository, 'out', 'orcad-prebuilds')
   }
 }
@@ -203,6 +203,6 @@ if (process.argv[1]?.endsWith('loftd-windows-prebuild-cache.mjs')) {
   } else if (process.argv.includes('--validate')) {
     console.log(`[orcad-prebuilds] validated cached ${validateWindowsPrebuildCache()}`)
   } else {
-    throw new Error('Usage: orcad-windows-prebuild-cache.mjs --fingerprint | --validate')
+    throw new Error('Usage: loftd-windows-prebuild-cache.mjs --fingerprint | --validate')
   }
 }

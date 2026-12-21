@@ -120,7 +120,7 @@ describe('Telegram initial profile photo on one-tap creation', () => {
 
   beforeEach(async () => {
     clearActiveTelegramPairings()
-    dir = await mkdtemp(join(tmpdir(), 'orca-tg-photo-'))
+    dir = await mkdtemp(join(tmpdir(), 'loft-tg-photo-'))
     currentAccount = 'acct-1'
     fake = new FakeTelegramServer()
     for (const [token, id, firstName, username] of [

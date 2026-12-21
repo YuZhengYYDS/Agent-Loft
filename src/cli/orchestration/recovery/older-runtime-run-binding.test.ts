@@ -24,7 +24,7 @@ describe('older-runtime Run hint quoting', () => {
     if (process.platform === 'win32') {
       return
     }
-    root = mkdtempSync(path.join(tmpdir(), 'orca-older-runtime-hint-'))
+    root = mkdtempSync(path.join(tmpdir(), 'loft-older-runtime-hint-'))
     const spacedDir = path.join(root, 'a b')
     mkdirSync(spacedDir, { recursive: true })
     spacedStub = path.join(spacedDir, 'orca')
@@ -77,7 +77,7 @@ describe('older-runtime Run hint quoting', () => {
         '--json'
       ])
 
-      const client = new RuntimeClient('/tmp/orca-unused', 1_000, null, null)
+      const client = new RuntimeClient('/tmp/loft-unused', 1_000, null, null)
       vi.spyOn(client, 'call').mockResolvedValue({
         id: 'status',
         ok: true,
@@ -120,7 +120,7 @@ describe('older-runtime Run hint quoting', () => {
         "& 'C:\\Program Files\\Orca\\orca.exe' orchestration run-use --id run_1 --json"
       )
 
-      const client = new RuntimeClient('C:\\temp\\orca-unused', 1_000, null, null)
+      const client = new RuntimeClient('C:\\temp\\loft-unused', 1_000, null, null)
       vi.spyOn(client, 'call').mockResolvedValue({
         id: 'status',
         ok: true,

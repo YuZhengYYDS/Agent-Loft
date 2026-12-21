@@ -216,7 +216,7 @@ describe('workspace cleanup folder-group and paired-host invariants', () => {
   })
 
   it('keeps a checkout whose own agent-loft.yaml adds an archive script and removes one without', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-cleanup-archive-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loft-cleanup-archive-'))
     try {
       writeFileSync(join(dir, 'agent-loft.yaml'), 'scripts:\n  archive: ./teardown.sh\n')
       const store = createStubStore()

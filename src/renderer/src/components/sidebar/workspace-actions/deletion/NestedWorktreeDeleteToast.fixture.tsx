@@ -11,7 +11,7 @@ import {
 
 const PARENT = '/home/neil/orca/workspaces/orca/react-use-effects'
 const CHILD = `${PARENT}/.context/wt-safe-merge`
-const WORKTREE_ID = `orca::${PARENT}`
+const WORKTREE_ID = `loft::${PARENT}`
 const REMOTE_HOST: ExecutionHostId = toRuntimeExecutionHostId('omarchy')
 
 const plan: GitWorktreeInfo[] = [

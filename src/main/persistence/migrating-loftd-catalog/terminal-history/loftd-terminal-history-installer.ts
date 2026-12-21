@@ -104,7 +104,7 @@ export async function installLoftdMigrationTerminalHistory(
       // The pre-commit check passed these bytes, so only a damaged file lands here; the pane
       // starts fresh rather than holding back the rest of the move.
       console.error(
-        `[orcad-migration] dropped unreadable terminal history for ${install.migration.migrationId}:`,
+        `[loftd-migration] dropped unreadable terminal history for ${install.migration.migrationId}:`,
         error
       )
     }

@@ -72,7 +72,7 @@ describe.skipIf(!isLinux || !e2eOptIn)('computer-use Linux e2e (gedit)', () => {
   test('paste-text mutates the test-owned document', async () => {
     await focusGeditDocument()
 
-    const marker = `orca-linux-paste-${Date.now()}-café-🚀`
+    const marker = `loft-linux-paste-${Date.now()}-café-🚀`
     const action = parseJsonOutput<{ result: ComputerActionResult }>(
       (
         await runLoftCli([
@@ -119,7 +119,7 @@ describe.skipIf(!isLinux || !e2eOptIn)('computer-use Linux e2e (gedit)', () => {
     const documentIndex = findRoleIndex(target.snapshot.treeText, GEDIT_TEXT_ROLE)
     expect(documentIndex).toBeGreaterThanOrEqual(0)
 
-    const marker = `orca-linux-element-${Date.now()}-élan-🚀`
+    const marker = `loft-linux-element-${Date.now()}-élan-🚀`
     const typed = parseJsonOutput<{ result: ComputerActionResult }>(
       (
         await runLoftCli([

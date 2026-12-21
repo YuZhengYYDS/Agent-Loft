@@ -62,7 +62,7 @@ afterEach(() => {
   resetAppWindowRegistryForTests()
 })
 
-it('accepts only Orca app windows, never guest content', () => {
+it('accepts only Agent Loft app windows, never guest content', () => {
   expect(isLoftAppWindowRenderer(main.contents)).toBe(true)
   expect(isLoftAppWindowRenderer(space.contents)).toBe(true)
   expect(isLoftAppWindowRenderer(popout.contents)).toBe(true)

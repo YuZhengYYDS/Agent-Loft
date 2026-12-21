@@ -87,7 +87,7 @@ afterEach(async () => {
 })
 
 async function connect(clientCapabilities: string[]) {
-  const userDataPath = mkdtempSync(join(tmpdir(), 'orca-binary-channels-'))
+  const userDataPath = mkdtempSync(join(tmpdir(), 'loft-binary-channels-'))
   const server = new LoftRuntimeRpcServer({
     runtime: new LoftRuntimeService(),
     userDataPath,

@@ -135,7 +135,7 @@ function linkedUserId(): string | undefined {
 
 describe('commitExchangedCloudSession', () => {
   beforeEach(() => {
-    userDataPath = mkdtempSync(join(tmpdir(), 'orca-session-commit-'))
+    userDataPath = mkdtempSync(join(tmpdir(), 'loft-session-commit-'))
     installSealing({ kind: 'os-keychain' })
     client.revokeLoftCloudSession.mockReset()
     client.revokeLoftCloudSession.mockResolvedValue(undefined)
@@ -428,7 +428,7 @@ describe('commitExchangedCloudSession', () => {
       commit(exchangeFor('user-b', 'b-token'), { requireSealedStorage: true })
     ).resolves.toEqual({
       status: 'refused',
-      error: "Orca can't save your sign-in on this host: the keyring uses basic_text."
+      error: "Agent Loft can't save your sign-in on this host: the keyring uses basic_text."
     })
     expect(await revokedTokens()).toEqual(['b-token'])
     expect(linkedUserId()).toBe('user-a')
@@ -476,7 +476,7 @@ describe('commitExchangedCloudSession', () => {
       status: 'cancelled'
     })
     expect(await revokedTokens()).toEqual(['b-token'])
-    expect(warn).toHaveBeenCalledWith('[orca-account] Could not revoke an unused sign-in')
+    expect(warn).toHaveBeenCalledWith('[loft-account] Could not revoke an unused sign-in')
   })
 
   it('lets the ownership guard refuse a different account before anything is saved', async () => {

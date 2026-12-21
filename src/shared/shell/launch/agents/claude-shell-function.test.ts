@@ -34,7 +34,7 @@ function runManagedLaunchCheck(
   ostype = '',
   shellMode = ''
 ): void {
-  const root = mkdtempSync(join(tmpdir(), 'orca-claude-shell-fn-'))
+  const root = mkdtempSync(join(tmpdir(), 'loft-claude-shell-fn-'))
   try {
     const binDir = join(root, 'bin')
     mkdirSync(binDir)

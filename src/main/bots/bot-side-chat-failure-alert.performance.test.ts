@@ -53,7 +53,7 @@ afterEach(() => {
 })
 
 function runAtScale(historicalFailures: number) {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-side-chat-perf-'))
+  const dir = mkdtempSync(join(tmpdir(), 'loft-side-chat-perf-'))
   dirs.push(dir)
   const journalDb = new Database(join(dir, 'journal.sqlite'))
   migrateJournalDomainSchema(journalDb)

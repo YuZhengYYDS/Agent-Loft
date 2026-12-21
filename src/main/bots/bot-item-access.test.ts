@@ -39,7 +39,7 @@ const sources = {
 }
 
 beforeEach(() => {
-  directory = mkdtempSync(join(tmpdir(), 'orca-bot-item-access-'))
+  directory = mkdtempSync(join(tmpdir(), 'loft-bot-item-access-'))
   db = new OrchestrationDb(join(directory, 'orchestration.db'))
   db.recordBotConversationActsFor(OWNER_CHAT, { actsFor: [...OWNER_ACTS_FOR] })
   db.recordBotConversationActsFor(TEAMMATE_CHAT, { actsFor: [teammate('acct-2')] })

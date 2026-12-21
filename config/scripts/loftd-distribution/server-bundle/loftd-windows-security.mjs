@@ -26,7 +26,7 @@ export function stageLoftdWindowsSecurity(
   if (!existsSync(source)) {
     if (host.platform !== 'win32') {
       throw new Error(
-        `Orcad ${target} requires the Windows security addon. On Windows, run: ` +
+        `Loftd ${target} requires the Windows security addon. On Windows, run: ` +
           `node config/scripts/native-build/windows/build-windows-security-addon.mjs --arch=${arch}`
       )
     }
@@ -34,7 +34,7 @@ export function stageLoftdWindowsSecurity(
   }
   const machine = readPeMachine(source)
   if (machine !== PE_MACHINE[arch]) {
-    throw new Error(`Orcad ${target} Windows security addon has ${describePeMachine(machine)}`)
+    throw new Error(`Loftd ${target} Windows security addon has ${describePeMachine(machine)}`)
   }
   copyFileSync(source, join(outputDir, LOFTD_WINDOWS_SECURITY_FILENAME))
 }

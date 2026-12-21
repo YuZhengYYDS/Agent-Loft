@@ -95,7 +95,7 @@ export function parseJsonOutput<T>(stdout: string): T {
 async function getComputerE2eLoftDevUserDataPath(): Promise<string> {
   if (!loftDevUserDataPath) {
     // Use a fresh profile so a retained dev runtime cannot execute stale provider code.
-    loftDevUserDataPath = await mkdtemp(join(tmpdir(), 'orca-computer-runtime-'))
+    loftDevUserDataPath = await mkdtemp(join(tmpdir(), 'loft-computer-runtime-'))
   }
   return loftDevUserDataPath
 }
@@ -128,7 +128,7 @@ async function waitForLoftRuntimeReady(): Promise<void> {
   ]
     .filter(Boolean)
     .join(' ')
-  throw new Error(`Orca runtime metadata was not ready at ${metadataPath}.${detail}`)
+  throw new Error(`Agent Loft runtime metadata was not ready at ${metadataPath}.${detail}`)
 }
 
 function delay(ms: number): Promise<void> {
@@ -190,6 +190,6 @@ function isMissingRuntimeMetadataError(args: string[], error: unknown): boolean 
   const message = String((error as { message?: unknown }).message)
   return (
     message.includes('"code": "runtime_unavailable"') &&
-    message.includes('Could not read Orca runtime metadata')
+    message.includes('Could not read Agent Loft runtime metadata')
   )
 }

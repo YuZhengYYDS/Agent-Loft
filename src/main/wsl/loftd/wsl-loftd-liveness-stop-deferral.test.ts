@@ -84,7 +84,7 @@ async function hostAfterResume(
       retireListener: async () => {}
     },
     readRunning: async () => ({ status: 'confirmed', distros: running }),
-    readIdentity: async () => ({ distroInstance: boot, orcad: 'orcad-1' }),
+    readIdentity: async () => ({ distroInstance: boot, orcad: 'loftd-1' }),
     openWatch: async () => ({
       signal: 'ready',
       onExit: () => {},

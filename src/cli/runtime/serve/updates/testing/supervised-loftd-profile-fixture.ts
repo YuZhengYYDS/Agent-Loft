@@ -88,7 +88,7 @@ export async function installSlot(userDataPath: string, version: string): Promis
 export async function createProfile(
   options: { baseAppVersion?: string; versionFile?: string } = {}
 ) {
-  const root = await mkdtemp(join(tmpdir(), 'orca-boot-selection-'))
+  const root = await mkdtemp(join(tmpdir(), 'loft-boot-selection-'))
   tempDirs.push(root)
   const appRoot = join(root, 'orca-server')
   const userDataPath = join(root, 'profile')

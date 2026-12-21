@@ -83,7 +83,7 @@ const outDir = resolve(
   argValue('--out-dir') ??
     argValue('--out') ??
     process.env.ORCAD_BUN_OUT_DIR ??
-    join(ROOT, 'out', 'orcad-bun')
+    join(ROOT, 'out', 'loftd-bun')
 )
 const shouldSmoke = argv.includes('--smoke')
 const isWindowsTarget = bunTarget ? bunTarget.includes('windows') : process.platform === 'win32'
@@ -131,12 +131,12 @@ const bunSupportsAot =
   !explicitDisableAot && isHostTarget ? detectBunAotSupport(bunExecutable) : false
 if (explicitEnableAot && !isHostTarget) {
   throw new Error(
-    `[build-orcad-bun] --aot cannot cross-compile to ${serverTarget}; run on a native ${serverTarget} host or pass --no-aot.`
+    `[build-loftd-bun] --aot cannot cross-compile to ${serverTarget}; run on a native ${serverTarget} host or pass --no-aot.`
   )
 }
 if (explicitEnableAot && !bunSupportsAot) {
   throw new Error(
-    `[build-orcad-bun] --aot was requested, but ${bunExecutable} does not support \`bun build --aot\`.`
+    `[build-loftd-bun] --aot was requested, but ${bunExecutable} does not support \`bun build --aot\`.`
   )
 }
 // Default AOT ON for native host builds when the active Bun binary supports `--aot`.
@@ -274,7 +274,7 @@ for (const [crateName, binName, required] of [
   if (!source) {
     if (required) {
       throw new Error(
-        `[build-orcad-bun] Required native binary ${binName}${exeSuffix} not found for ${serverTarget}; build native/${crateName} or set ORCAD_RUST_BIN_DIR.`
+        `[build-loftd-bun] Required native binary ${binName}${exeSuffix} not found for ${serverTarget}; build native/${crateName} or set ORCAD_RUST_BIN_DIR.`
       )
     }
     continue
@@ -365,7 +365,7 @@ const ripgrepSrc = join(
 )
 if (!existsSync(ripgrepSrc)) {
   throw new Error(
-    `[build-orcad-bun] Required ripgrep binary missing for ${serverTarget}: ${ripgrepSrc}`
+    `[build-loftd-bun] Required ripgrep binary missing for ${serverTarget}: ${ripgrepSrc}`
   )
 }
 const ripgrepDir = join(outDir, 'ripgrep', ripgrepPlatform)
@@ -419,16 +419,16 @@ const fullVersion = computeLoftdFullVersion(outDir, {
 writeFileSync(join(outDir, LOFTD_VERSION_FILENAME), `${fullVersion}\n`)
 
 console.log(
-  `[build-orcad-bun] Built Bun standalone orcad in ${outDir} (target=${effectiveBunTarget ?? buildTargetKey}, aot=${enableAot ? 'on' : 'off'}, trim=${enableTrim ? 'on' : 'off'}, buildHash=${buildHash})`
+  `[build-loftd-bun] Built Bun standalone orcad in ${outDir} (target=${effectiveBunTarget ?? buildTargetKey}, aot=${enableAot ? 'on' : 'off'}, trim=${enableTrim ? 'on' : 'off'}, buildHash=${buildHash})`
 )
 
 // 5. Optional end-to-end smoke test (boots the compiled binary from an empty temp cwd).
 if (shouldSmoke) {
   if (!isHostTarget) {
-    console.log(`[build-orcad-bun] Skipping --smoke for non-host target ${serverTarget}.`)
+    console.log(`[build-loftd-bun] Skipping --smoke for non-host target ${serverTarget}.`)
     process.exit(0)
   }
-  const isolatedCwd = mkdtempSync(join(tmpdir(), 'orcad-bun-smoke-'))
+  const isolatedCwd = mkdtempSync(join(tmpdir(), 'loftd-bun-smoke-'))
   try {
     const expectedBuildHash = buildHash
     const hashFile = readFileSync(join(outDir, '.build-hash'), 'utf8').trim()
@@ -578,7 +578,7 @@ if (shouldSmoke) {
       })
     })
     console.log(
-      '[build-orcad-bun] Smoke test PASSED (preflight + load-check + live `orcad serve`).'
+      '[build-loftd-bun] Smoke test PASSED (preflight + load-check + live `orcad serve`).'
     )
   } finally {
     rmSync(isolatedCwd, { recursive: true, force: true })

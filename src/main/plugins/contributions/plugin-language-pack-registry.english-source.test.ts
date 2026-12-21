@@ -80,7 +80,7 @@ const ELIGIBLE = ENGLISH_LEAVES.filter(
 )
 
 async function packPlugin(entries: [string, string][]): Promise<ValidDiscoveredPlugin> {
-  const rootDir = await mkdtemp(join(tmpdir(), 'orca-english-source-'))
+  const rootDir = await mkdtemp(join(tmpdir(), 'loft-english-source-'))
   roots.push(rootDir)
   await mkdir(join(rootDir, 'locales'))
   await writeFile(

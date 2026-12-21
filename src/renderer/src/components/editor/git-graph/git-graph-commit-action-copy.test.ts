@@ -7,11 +7,11 @@ describe('gitGraphActionMessage', () => {
     await setRendererUiLanguage('en')
   })
 
-  it('maps both Agent Loft and legacy Orca branch creation failures to localized Agent Loft copy', async () => {
+  it('maps both Agent Loft and legacy Agent Loft branch creation failures to localized Agent Loft copy', async () => {
     const newError =
       "Agent Loft couldn't create the branch. Check this repository in a terminal, then try again."
     const legacyError =
-      "Orca couldn't create the branch. Check this repository in a terminal, then try again."
+      "Agent Loft couldn't create the branch. Check this repository in a terminal, then try again."
 
     expect(gitGraphActionMessage({ outcome: 'refused', message: newError })).toBe(newError)
     expect(gitGraphActionMessage({ outcome: 'refused', message: legacyError })).toBe(newError)

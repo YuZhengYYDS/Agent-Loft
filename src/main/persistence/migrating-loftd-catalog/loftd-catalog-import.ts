@@ -66,7 +66,7 @@ import {
 type LoftdCatalogImportRuntime = LoftdMigrationCommitGenerationRuntime &
   Pick<StoreRuntimeState, 'state' | 'terminalScrollbackSnapshotStorage' | 'loftdMigrationBlobRoot'>
 
-const loftdCatalogImportContext = Symbol('OrcadCatalogImportPersistence')
+const loftdCatalogImportContext = Symbol('LoftdCatalogImportPersistence')
 type LoftdCatalogImportContext = {
   runtime: LoftdCatalogImportRuntime
   repos: RepoLifecycleOperations

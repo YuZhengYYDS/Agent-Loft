@@ -275,7 +275,7 @@ function publishedPairingCode(
   if (!readiness) {
     throw fail(
       new LoftdManagedPairingRepairFailedError(
-        "the server hasn't published a pairing Orca can read"
+        "the server hasn't published a pairing Agent Loft can read"
       )
     )
   }

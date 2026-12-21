@@ -32,7 +32,7 @@ it('applies, falls back, respects opt-out, removes cleanly, and surfaces removal
   expect(strip(fallback.config)).toEqual({ config: userTitle, changed: true })
   expect(strip(bothUser)).toEqual({ config: bothUser, changed: false })
 
-  const dir = fs.mkdtempSync(join(tmpdir(), 'orca-agy-tui-rm-'))
+  const dir = fs.mkdtempSync(join(tmpdir(), 'loft-agy-tui-rm-'))
   try {
     const settingsPath = join(dir, 'settings.json')
     const markerPath = join(dir, 'installed')
@@ -63,7 +63,7 @@ it('applies, falls back, respects opt-out, removes cleanly, and surfaces removal
 it.skipIf(process.platform === 'win32')(
   'POSIX callback stays silent, ignores 404 for dedupe, filters non-idle ticks, and posts /resume switches',
   async () => {
-    const dir = fs.mkdtempSync(join(tmpdir(), 'orca-agy-tui-script-'))
+    const dir = fs.mkdtempSync(join(tmpdir(), 'loft-agy-tui-script-'))
     const received: URLSearchParams[] = []
     let statusCode = 404
     const server = createServer(async (req, res) => {

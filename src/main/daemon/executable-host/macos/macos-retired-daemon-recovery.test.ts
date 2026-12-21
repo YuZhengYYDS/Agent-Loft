@@ -29,7 +29,7 @@ describe('macOS retired launchd slot endpoint retirement verification', () => {
   it.skipIf(process.platform === 'win32')(
     'proves a primary-slot job retired via control-only hello without triggering idle shutdown on an idle replacement, and rejects spoofed/partial/wrong-token records',
     async () => {
-      const dir = await mkdtemp(join(tmpdir(), 'orca-mac-slot-retire-'))
+      const dir = await mkdtemp(join(tmpdir(), 'loft-mac-slot-retire-'))
       tempDirs.push(dir)
       const canonicalSocketPath = getDaemonSocketPath(dir, PROTOCOL_VERSION)
       const canonicalTokenPath = getDaemonTokenPath(dir, PROTOCOL_VERSION)

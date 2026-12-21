@@ -45,7 +45,7 @@ export type BackendCoreIpcForwarder = {
 }
 
 const PORT_DISCONNECTED_MESSAGE = 'Agent Loft disconnected. Try again after it reconnects.'
-const LEGACY_PORT_DISCONNECTED_MESSAGE = 'Orca disconnected. Try again after it reconnects.'
+const LEGACY_PORT_DISCONNECTED_MESSAGE = 'Agent Loft disconnected. Try again after it reconnects.'
 
 function maybeBroadcastWslRetry(result: unknown, arg: unknown, key: string): void {
   if (

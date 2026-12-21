@@ -12,7 +12,7 @@ const { Arch } = require('builder-util')
 
 describe.skipIf(process.platform === 'win32')('packaged AppImage serve entrypoint', () => {
   it('ships a pre-Chromium CLI route while preserving desktop and --serve launches', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'orca-appimage-serve-'))
+    const root = mkdtempSync(join(tmpdir(), 'loft-appimage-serve-'))
     const previousTools = process.env.APPIMAGE_TOOLS_PATH
     try {
       const appOutDir = join(root, 'app with spaces')
@@ -56,7 +56,7 @@ process.exit(17);
           executableName: 'orca-ide',
           productName: 'Orca',
           productFilename: 'Orca',
-          desktopEntry: '[Desktop Entry]\nType=Application\nName=Orca\nExec=AppRun\n',
+          desktopEntry: '[Desktop Entry]\nType=Application\nName=Loft\nExec=AppRun\n',
           icons: [{ file: icon, size: 128 }]
         }
       })

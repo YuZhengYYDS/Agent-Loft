@@ -28,7 +28,7 @@ export function stageLoftdWindowsCliLauncher(
   if (!existsSync(source)) {
     if (host.platform !== 'win32') {
       throw new Error(
-        `Orcad ${target} requires the native CLI launcher. On Windows, run: ` +
+        `Loftd ${target} requires the native CLI launcher. On Windows, run: ` +
           `node config/scripts/native-build/windows/build-windows-cli-launcher.mjs --arch ${arch} --output ${source}`
       )
     }
@@ -36,7 +36,7 @@ export function stageLoftdWindowsCliLauncher(
   }
   const machine = readPeMachine(source)
   if (machine !== PE_MACHINE[arch]) {
-    throw new Error(`Orcad ${target} CLI launcher has ${describePeMachine(machine)}`)
+    throw new Error(`Loftd ${target} CLI launcher has ${describePeMachine(machine)}`)
   }
   const destination = join(outputDir, ...LOFTD_WINDOWS_CLI_LAUNCHER_FILENAME.split('/'))
   mkdirSync(dirname(destination), { recursive: true })

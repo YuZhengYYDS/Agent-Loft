@@ -177,7 +177,7 @@ describe('TelegramCredentialStore', () => {
   })
 
   it('keeps standard-profile Telegram credential and state paths under ~/.orca/telegram', () => {
-    const fakeAppData = join(tmpdir(), 'orca-app-data-standard-telegram')
+    const fakeAppData = join(tmpdir(), 'loft-app-data-standard-telegram')
     setAppEnvironment({
       getPath: (name) => (name === 'appData' ? fakeAppData : join(fakeAppData, 'Orca')),
       getAppPath: () => fakeAppData,

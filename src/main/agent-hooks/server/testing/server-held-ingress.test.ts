@@ -16,7 +16,7 @@ describe('a hook server started with its ingress held', () => {
   let server: AgentHookServer
 
   beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), 'orca-held-ingress-'))
+    root = mkdtempSync(join(tmpdir(), 'loft-held-ingress-'))
     server = new AgentHookServer()
   })
 

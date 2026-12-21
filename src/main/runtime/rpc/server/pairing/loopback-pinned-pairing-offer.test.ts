@@ -20,7 +20,7 @@ describe('pairing a loopback-pinned server', () => {
     // Only Date: the offer schema checks invite expiry against now; server timers stay real.
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(NOW)
-    const userDataPath = mkdtempSync(join(tmpdir(), 'orca-loopback-pinned-pairing-'))
+    const userDataPath = mkdtempSync(join(tmpdir(), 'loft-loopback-pinned-pairing-'))
     const server = new LoftRuntimeRpcServer({
       runtime: new LoftRuntimeService(),
       userDataPath,

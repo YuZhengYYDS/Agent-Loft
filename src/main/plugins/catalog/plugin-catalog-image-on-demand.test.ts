@@ -40,7 +40,7 @@ describe('CatalogImageLoader', () => {
   })
 
   it('reads images asked for during a read in one next read, then serves them from the cache', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'orca-catalog-image-on-demand-'))
+    const dir = await mkdtemp(join(tmpdir(), 'loft-catalog-image-on-demand-'))
     dirs.push(dir)
     const cache = new PluginImageCache(dir)
     const files = new Map([

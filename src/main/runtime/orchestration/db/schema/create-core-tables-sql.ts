@@ -8,11 +8,11 @@ CREATE TABLE IF NOT EXISTS runs (
   home_database         TEXT NOT NULL DEFAULT 'this_database',
   coordinator_handle    TEXT,
   coordinator_pane_key  TEXT,
-  -- Bare Orca session id the coordinator is addressed by, when it has one (today only structured
+  -- Bare Agent Loft session id the coordinator is addressed by, when it has one (today only structured
   -- sessions); for a /clear'd chat, its lineage root's.
   coordinator_loft_session_id TEXT,
   -- The consumer_generation coordinator_loft_session_id was written at; the id counts only while they
-  -- are equal (run-coordinator-orca-session). So bump consumer_generation for a rebind or unbind only.
+  -- are equal (run-coordinator-loft-session). So bump consumer_generation for a rebind or unbind only.
   coordinator_loft_session_id_generation INTEGER,
   consumer_generation   INTEGER NOT NULL DEFAULT 0,
   legacy                INTEGER NOT NULL DEFAULT 0,

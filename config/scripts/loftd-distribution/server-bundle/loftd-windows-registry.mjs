@@ -25,7 +25,7 @@ export function stageLoftdWindowsRegistry(
   if (!existsSync(source)) {
     if (host.platform !== 'win32') {
       throw new Error(
-        `Orcad ${target} requires the Windows registry addon. On Windows, run: ` +
+        `Loftd ${target} requires the Windows registry addon. On Windows, run: ` +
           `node config/scripts/native-build/windows/build-windows-registry-addon.mjs --arch=${arch}`
       )
     }
@@ -33,7 +33,7 @@ export function stageLoftdWindowsRegistry(
   }
   const machine = readPeMachine(source)
   if (machine !== PE_MACHINE[arch]) {
-    throw new Error(`Orcad ${target} Windows registry addon has ${describePeMachine(machine)}`)
+    throw new Error(`Loftd ${target} Windows registry addon has ${describePeMachine(machine)}`)
   }
   copyFileSync(source, join(outputDir, ORCAD_WINDOWS_REGISTRY_FILENAME))
 }

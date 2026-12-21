@@ -6,7 +6,7 @@ import { afterAll, expect, it } from 'vitest'
 import { spawnProcess } from '@agent-loft/process-host'
 import { WINDOWS_ANTIGRAVITY_JSON_POST_SCRIPT } from './windows-hook-json-post'
 
-const directory = mkdtempSync(join(tmpdir(), 'orca-agy-json-post-'))
+const directory = mkdtempSync(join(tmpdir(), 'loft-agy-json-post-'))
 const script = join(directory, 'hook.cjs')
 writeFileSync(script, WINDOWS_ANTIGRAVITY_JSON_POST_SCRIPT)
 afterAll(() => rmSync(directory, { recursive: true, force: true }))

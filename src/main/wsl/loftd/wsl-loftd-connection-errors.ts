@@ -9,7 +9,7 @@ type WslLoftdDeferredLaunch = Extract<WslLoftdLaunch, { outcome: 'deferred' }>
 export class WslLoftdLaunchDeferredError extends Error {
   constructor(readonly launch: WslLoftdDeferredLaunch) {
     super(launch.reason)
-    this.name = 'WslOrcadLaunchDeferredError'
+    this.name = 'WslLoftdLaunchDeferredError'
   }
 }
 
@@ -44,7 +44,7 @@ export function requireConfirmedRunning(running: WslRunningDistrosRead, distro: 
 export class WslLoftdConnectionSupersededError extends Error {
   constructor(distro: string) {
     super(`The connection to the WSL distro ${distro} was closed while it was being opened.`)
-    this.name = 'WslOrcadConnectionSupersededError'
+    this.name = 'WslLoftdConnectionSupersededError'
   }
 }
 
@@ -71,7 +71,7 @@ export async function assertWslDistroMayStart(
 export class WslLoftdNotInstalledError extends Error {
   constructor(distro: string) {
     super(`Agent Loft's server isn't installed in ${distro}; connect it to install it.`)
-    this.name = 'WslOrcadNotInstalledError'
+    this.name = 'WslLoftdNotInstalledError'
   }
 }
 

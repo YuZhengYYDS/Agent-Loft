@@ -39,7 +39,7 @@ async function compactionInterrupted(interrupt: () => Promise<void>, result: obj
       turnId: TURN,
       state: 'running',
       startedAt: NOW,
-      userItemId: 'orca:op-1'
+      userItemId: 'loft:op-1'
     }
   })
   const session = { fence: 1, translator, connection: { interrupt } } as unknown as ClaudeSession

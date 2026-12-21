@@ -144,7 +144,7 @@ function median(values) {
   return (sorted[middle - 1] + sorted[middle]) / 2
 }
 
-const home = await mkdtemp(join(tmpdir(), 'orca-claude-hardening-cost-'))
+const home = await mkdtemp(join(tmpdir(), 'loft-claude-hardening-cost-'))
 try {
   const project = join(home, '.claude', 'projects', 'benchmark')
   const cwd = join(home, 'repo')

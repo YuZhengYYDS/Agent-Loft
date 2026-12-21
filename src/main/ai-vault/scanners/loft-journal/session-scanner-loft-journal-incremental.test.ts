@@ -187,13 +187,13 @@ const runPass = (store: IndexStore, roots: ReturnType<typeof isolatedScanRoots>,
     listings: new SessionSearchDirectoryListings()
   })
 
-describe('Orca journal incremental search indexing', () => {
+describe('Agent Loft journal incremental search indexing', () => {
   let root = ''
 
   beforeEach(async () => {
     resetSessionParseCacheForTests()
     resetTranscriptConsumersForTests()
-    root = await mkdtemp(join(tmpdir(), 'orca-journal-incremental-'))
+    root = await mkdtemp(join(tmpdir(), 'loft-journal-incremental-'))
   })
 
   afterEach(async () => {
@@ -592,13 +592,13 @@ const STORES: [string, (path: string) => Promise<IndexStore>][] = [
   ]
 ]
 
-describe.each(STORES)('Orca journal search index writes (%s)', (_name, openStore) => {
+describe.each(STORES)('Agent Loft journal search index writes (%s)', (_name, openStore) => {
   let root = ''
 
   beforeEach(async () => {
     resetSessionParseCacheForTests()
     resetTranscriptConsumersForTests()
-    root = await mkdtemp(join(tmpdir(), 'orca-journal-writes-'))
+    root = await mkdtemp(join(tmpdir(), 'loft-journal-writes-'))
   })
 
   afterEach(async () => {

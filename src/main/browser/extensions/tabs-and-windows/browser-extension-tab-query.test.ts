@@ -34,7 +34,7 @@ describe('matchesDiscardedTabNativeQuery url and title', () => {
   })
 })
 
-describe('matchesOrcaTabQuery windowId', () => {
+describe('matchesLoftTabQuery windowId', () => {
   const tab: chrome.tabs.Tab = {
     id: 12,
     index: 0,

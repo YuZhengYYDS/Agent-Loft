@@ -30,7 +30,7 @@ test('@golden opens, edits, saves, and reopens a tracked file', async ({
   })
   await loftPage.getByRole('button', { name: 'Explorer' }).click()
 
-  const explorer = loftPage.locator('[data-orca-explorer-shell]')
+  const explorer = loftPage.locator('[data-loft-explorer-shell]')
   // Why: after save the row's full text is "README.md M" from the git badge.
   const readmeRow = explorer.locator('[data-file-explorer-row]').filter({
     has: loftPage.getByText(README_PATH, { exact: true })
@@ -43,7 +43,7 @@ test('@golden opens, edits, saves, and reopens a tracked file', async ({
   })
   const editor = loftPage.locator('.rich-markdown-editor')
   await expect(editor).toBeVisible({ timeout: 25_000 })
-  await expect(editor).toContainText('Orca E2E Test Repo')
+  await expect(editor).toContainText('Agent Loft E2E Test Repo')
   await editor.click()
   await loftPage.keyboard.press('ControlOrMeta+End')
   await loftPage.keyboard.press('Enter')

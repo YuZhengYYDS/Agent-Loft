@@ -80,7 +80,7 @@ it.each([undefined, '0', '1'])('applies desktop startup with external flags %s',
   expect(status).toEqual({
     localFileEnabled: true,
     bundleEnabled: false,
-    disabledReason: value === '1' ? 'do_not_track' : 'orca_telemetry_disabled'
+    disabledReason: value === '1' ? 'do_not_track' : 'loft_telemetry_disabled'
   })
   await findByText(/Telemetry is disabled in this version/)
   expect(container.textContent).toContain('Local logging remains enabled')

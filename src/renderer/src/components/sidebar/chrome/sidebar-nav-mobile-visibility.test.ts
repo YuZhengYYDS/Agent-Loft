@@ -13,7 +13,7 @@ it('keeps phone pairing out of the desktop even for previously enabled profiles'
     '../../../../../main/menu/register-app-menu.ts'
   ]) {
     expect(readFileSync(new URL(path, import.meta.url), 'utf8')).not.toMatch(
-      /showMobileButton(?!: boolean)|Show Orca Mobile|MobilePage|MobileSettingsPane/
+      /showMobileButton(?!: boolean)|Show Agent Loft Mobile|MobilePage|MobileSettingsPane/
     )
   }
 })

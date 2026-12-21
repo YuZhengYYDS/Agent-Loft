@@ -46,7 +46,7 @@ function userSubmission(clientMessageId: string, fence: number): AgentJournalSub
 }
 
 it('carries bounded earlier history once into a host restart continuation after a restore-failed-catch-up replacement', async () => {
-  const stateDirectory = await mkdtemp(join(tmpdir(), 'orca-cold-resume-catch-up-'))
+  const stateDirectory = await mkdtemp(join(tmpdir(), 'loft-cold-resume-catch-up-'))
   const record = agentSessionRecordFixture()
   const { sessionId } = record
   const replacement: AgentSessionProviderHandleLink = {
@@ -114,7 +114,7 @@ it('carries bounded earlier history once into a host restart continuation after 
       const carried = messageWords(first.outgoing(continuationBody))
       expect(carried).toContain('Inspect the build scripts and summarize failures.')
       expect(carried).toContain('Checking package.json and CI scripts now.')
-      expect(carried).toContain('Orca restarted.')
+      expect(carried).toContain('Agent Loft restarted.')
       await first.taken(2)
 
       const followUpBody = userMessage('Continue with the next check.')
@@ -136,7 +136,7 @@ it('carries bounded earlier history once into a host restart continuation after 
 })
 
 it('skips history catch-up on a legacy restore-failed replacement', async () => {
-  const stateDirectory = await mkdtemp(join(tmpdir(), 'orca-cold-resume-legacy-'))
+  const stateDirectory = await mkdtemp(join(tmpdir(), 'loft-cold-resume-legacy-'))
   const record = agentSessionRecordFixture()
   const { sessionId } = record
   const replacement: AgentSessionProviderHandleLink = {
@@ -189,7 +189,7 @@ it('skips history catch-up on a legacy restore-failed replacement', async () => 
 })
 
 it('preserves the 3-attempt catch-up retry budget for restore-failed-catch-up across /compact, refused queued commands, and transient read errors including restart', async () => {
-  const stateDirectory = await mkdtemp(join(tmpdir(), 'orca-cold-resume-retry-budget-'))
+  const stateDirectory = await mkdtemp(join(tmpdir(), 'loft-cold-resume-retry-budget-'))
   const record = agentSessionRecordFixture()
   const { sessionId } = record
   const replacement: AgentSessionProviderHandleLink = {

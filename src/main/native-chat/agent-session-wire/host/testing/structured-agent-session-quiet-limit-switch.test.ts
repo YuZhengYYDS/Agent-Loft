@@ -23,8 +23,8 @@ const RESET = NOW + 60 * 60_000
 async function setupQuietSwitchRig(agent: 'claude' | 'codex') {
   const home =
     agent === 'claude'
-      ? { variable: 'CLAUDE_CONFIG_DIR', path: '/tmp/orca-quiet-claude' }
-      : { variable: 'CODEX_HOME', path: '/tmp/orca-quiet-codex' }
+      ? { variable: 'CLAUDE_CONFIG_DIR', path: '/tmp/loft-quiet-claude' }
+      : { variable: 'CODEX_HOME', path: '/tmp/loft-quiet-codex' }
   let currentHome = home
   let moveCount = 0
   let after = 0
@@ -496,7 +496,7 @@ it('releases a switched verdict to stays when new work or a provider switch supe
         kind: 'commit-provider-switch',
         commit: {
           provider: 'codex',
-          accountHome: { variable: 'CODEX_HOME', path: '/tmp/orca-quiet-codex' },
+          accountHome: { variable: 'CODEX_HOME', path: '/tmp/loft-quiet-codex' },
           now: NOW + 35
         }
       })

@@ -125,7 +125,7 @@ function bridgePass(): Promise<unknown> {
 }
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), 'orca-legacy-session-copy-'))
+  root = mkdtempSync(join(tmpdir(), 'loft-legacy-session-copy-'))
   vi.stubEnv('AGENT_LOFT_USER_DATA_PATH', join(root, 'user-data'))
   systemHome = join(root, 'real-codex-home')
   sourcePath = join(systemHome, 'sessions', RELATIVE_PATH)

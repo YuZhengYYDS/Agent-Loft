@@ -9,7 +9,7 @@ import { RuntimeClient } from '../runtime/client'
 import { getBrowserWorktreeSelector } from './workspace-selector'
 
 const SESSION_ID = '3f2c9a1e-7b44-4d0a-9c1e-5a6b7c8d9e0f'
-const shared = mkdtempSync(join(tmpdir(), 'orca-shared-folder-'))
+const shared = mkdtempSync(join(tmpdir(), 'loft-shared-folder-'))
 const folder = (id: string) => ({
   id,
   projectGroupId: 'group',

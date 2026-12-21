@@ -146,7 +146,7 @@ export async function openSystemHttpLinkReportingOutcome(url: string): Promise<b
   }
 }
 
-export type HttpLinkDestination = 'orca-browser' | 'system-browser' | 'none'
+export type HttpLinkDestination = 'loft-browser' | 'system-browser' | 'none'
 
 // Route only external http(s); file/markdown targets stay with resolveMarkdownLinkTarget. Modifier-held resolves the user’s Shift choice; forceSystemBrowser is unconditional.
 export function openHttpLink(url: string, opts: OpenHttpLinkOptions = {}): HttpLinkDestination {
@@ -239,7 +239,7 @@ function executeHttpLink(
         !foreground && isHttpLinkBackgroundOpen(state),
         opts.onBrowserOpenComplete
       )
-      return 'orca-browser'
+      return 'loft-browser'
     }
     return 'none'
   }
@@ -283,7 +283,7 @@ function executeHttpLink(
     } else {
       openLocal(url)
     }
-    return 'orca-browser'
+    return 'loft-browser'
   }
 
   const localhostRoute = state ? localhostLabelRouteForHttpLink(url, state, sourceOwner) : null

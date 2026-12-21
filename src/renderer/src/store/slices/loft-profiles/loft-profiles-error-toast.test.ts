@@ -10,7 +10,7 @@ function stubProfiles(orcaProfiles: Record<string, unknown>): void {
   vi.stubGlobal('api', { orcaProfiles })
 }
 
-describe('Orca profile IPC failure toasts', () => {
+describe('Agent Loft profile IPC failure toasts', () => {
   beforeEach(() => toastError.mockClear())
   afterEach(() => vi.unstubAllGlobals())
 
@@ -20,7 +20,7 @@ describe('Orca profile IPC failure toasts', () => {
         .fn()
         .mockRejectedValue(
           new Error(
-            "Error invoking remote method 'orcaProfiles:createLocal': Error: A profile named Work already exists"
+            "Error invoking remote method 'loftProfiles:createLocal': Error: A profile named Work already exists"
           )
         )
     })
@@ -38,7 +38,7 @@ describe('Orca profile IPC failure toasts', () => {
         .fn()
         .mockRejectedValue(
           new Error(
-            "Error invoking remote method 'orcaProfiles:createCloudLinked': Error: Sign-in was cancelled"
+            "Error invoking remote method 'loftProfiles:createCloudLinked': Error: Sign-in was cancelled"
           )
         )
     })

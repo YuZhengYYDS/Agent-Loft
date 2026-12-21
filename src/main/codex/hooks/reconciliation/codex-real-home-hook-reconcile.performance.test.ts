@@ -83,7 +83,7 @@ function buildLargeConfigToml(workspaceCount: number): string {
 }
 
 beforeEach(() => {
-  rootDir = mkdtempSync(join(tmpdir(), 'orca-codex-hook-perf-'))
+  rootDir = mkdtempSync(join(tmpdir(), 'loft-codex-hook-perf-'))
   testState.homeDir = rootDir
   mkdirSync(join(rootDir, '.codex'), { recursive: true })
   previousUserDataPath = process.env.AGENT_LOFT_USER_DATA_PATH

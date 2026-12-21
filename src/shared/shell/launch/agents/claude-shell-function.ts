@@ -141,9 +141,9 @@ set -e __orca_claude_type
  * `Remove-Item` (on .NET 9+, setting `$null` writes `""` instead of deleting the env var).
  */
 export function getPowerShellClaudeShellFunction(): string {
-  return `$orcaClaudeCommand = Get-Command claude -ErrorAction SilentlyContinue | Select-Object -First 1
-if (($env:AGENT_LOFT_CLAUDE_PROFILE_POINTER -or $env:${HOOK_PLUGIN_DIR_ENV} -or $env:${IMAGE_PROTOCOL_ENV} -ceq '${LOFT_IMAGE_PROTOCOL_VALUE}') -and $orcaClaudeCommand -and
-    $orcaClaudeCommand.CommandType -in @("Application", "ExternalScript")) {
+  return `$loftClaudeCommand = Get-Command claude -ErrorAction SilentlyContinue | Select-Object -First 1
+if (($env:AGENT_LOFT_CLAUDE_PROFILE_POINTER -or $env:${HOOK_PLUGIN_DIR_ENV} -or $env:${IMAGE_PROTOCOL_ENV} -ceq '${LOFT_IMAGE_PROTOCOL_VALUE}') -and $loftClaudeCommand -and
+    $loftClaudeCommand.CommandType -in @("Application", "ExternalScript")) {
 function Global:claude {
     $names = @('CLAUDE_CONFIG_DIR', 'AGENT_LOFT_CLAUDE_INJECTED_CONFIG_DIR', 'CLAUDE_CODE_FORCE_TERMINAL_IMAGES', 'CLAUDE_CODE_PLUGIN_DIRS', 'CLAUDE_CODE_OAUTH_TOKEN')
     $saved = @{}
@@ -152,38 +152,38 @@ function Global:claude {
         if ($env:${IMAGE_PROTOCOL_ENV} -ceq '${LOFT_IMAGE_PROTOCOL_VALUE}' -and -not (Test-Path Env:CLAUDE_CODE_FORCE_TERMINAL_IMAGES)) {
             $env:CLAUDE_CODE_FORCE_TERMINAL_IMAGES = '1'
         }
-        $orcaClaudeHome = ''
+        $loftClaudeHome = ''
         if ($env:AGENT_LOFT_CLAUDE_PROFILE_POINTER -and (Test-Path -LiteralPath $env:AGENT_LOFT_CLAUDE_PROFILE_POINTER -PathType Leaf)) {
-            $orcaClaudeHome = [IO.File]::ReadAllText($env:AGENT_LOFT_CLAUDE_PROFILE_POINTER).TrimEnd()
+            $loftClaudeHome = [IO.File]::ReadAllText($env:AGENT_LOFT_CLAUDE_PROFILE_POINTER).TrimEnd()
         }
         $own = ("$env:AGENT_LOFT_CLAUDE_USER_CONFIG_DIR" -replace '/', '\\').TrimEnd('\\')
         if (-not $env:AGENT_LOFT_CLAUDE_PROFILE_POINTER -or (
             $env:CLAUDE_CONFIG_DIR -and $env:CLAUDE_CONFIG_DIR -ne $env:AGENT_LOFT_CLAUDE_INJECTED_CONFIG_DIR -and
             (-not $own -or ("$env:CLAUDE_CONFIG_DIR" -replace '/', '\\').TrimEnd('\\') -ne $own))) {
-        } elseif (-not $orcaClaudeHome) {
+        } elseif (-not $loftClaudeHome) {
             Remove-Item Env:AGENT_LOFT_CLAUDE_INJECTED_CONFIG_DIR -ErrorAction SilentlyContinue
             if ($env:CLAUDE_CONFIG_DIR -and $env:AGENT_LOFT_CLAUDE_USER_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR = $env:AGENT_LOFT_CLAUDE_USER_CONFIG_DIR }
             else { Remove-Item Env:CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue }
-        } elseif (-not [IO.Path]::IsPathRooted($orcaClaudeHome)) {
+        } elseif (-not [IO.Path]::IsPathRooted($loftClaudeHome)) {
             $global:LASTEXITCODE = 1
             return
         } else {
-            if (-not [IO.Directory]::Exists($orcaClaudeHome)) { $null = New-Item -ItemType Directory -Path $orcaClaudeHome -Force -ErrorAction SilentlyContinue }
+            if (-not [IO.Directory]::Exists($loftClaudeHome)) { $null = New-Item -ItemType Directory -Path $loftClaudeHome -Force -ErrorAction SilentlyContinue }
             Remove-Item Env:CLAUDE_CODE_OAUTH_TOKEN -ErrorAction SilentlyContinue
-            $env:CLAUDE_CONFIG_DIR = $orcaClaudeHome
-            $env:AGENT_LOFT_CLAUDE_INJECTED_CONFIG_DIR = $orcaClaudeHome
+            $env:CLAUDE_CONFIG_DIR = $loftClaudeHome
+            $env:AGENT_LOFT_CLAUDE_INJECTED_CONFIG_DIR = $loftClaudeHome
         }
-        $orcaPlugin = $env:${HOOK_PLUGIN_DIR_ENV}
-        $orcaConfig = $env:CLAUDE_CONFIG_DIR
+        $loftPlugin = $env:${HOOK_PLUGIN_DIR_ENV}
+        $loftConfig = $env:CLAUDE_CONFIG_DIR
         $sep = [IO.Path]::PathSeparator
         $plugins = @("$env:CLAUDE_CODE_PLUGIN_DIRS".Split($sep) | Where-Object { $_ })
-        if ($orcaPlugin -and $orcaConfig -and $orcaConfig -ne $env:AGENT_LOFT_CLAUDE_INJECTED_CONFIG_DIR -and $plugins -notcontains $orcaPlugin -and
-            (Test-Path -LiteralPath (Join-Path $orcaPlugin 'hooks/hooks.json') -PathType Leaf) -and
-            -not (Select-String -Quiet -Pattern '${CLAUDE_MANAGED_HOOK_COMMAND_PATTERN}' -LiteralPath (Join-Path $orcaConfig 'settings.json') -ErrorAction SilentlyContinue)) {
-            $env:CLAUDE_CODE_PLUGIN_DIRS = (@($plugins) + $orcaPlugin) -join $sep
+        if ($loftPlugin -and $loftConfig -and $loftConfig -ne $env:AGENT_LOFT_CLAUDE_INJECTED_CONFIG_DIR -and $plugins -notcontains $loftPlugin -and
+            (Test-Path -LiteralPath (Join-Path $loftPlugin 'hooks/hooks.json') -PathType Leaf) -and
+            -not (Select-String -Quiet -Pattern '${CLAUDE_MANAGED_HOOK_COMMAND_PATTERN}' -LiteralPath (Join-Path $loftConfig 'settings.json') -ErrorAction SilentlyContinue)) {
+            $env:CLAUDE_CODE_PLUGIN_DIRS = (@($plugins) + $loftPlugin) -join $sep
         }
         $binary = Get-Command claude -CommandType Application,ExternalScript -ErrorAction Stop | Select-Object -First 1
-        $claudeArgs = @(__OrcaEscapeNativeArgs $binary.Source $args)
+        $claudeArgs = @(__LoftEscapeNativeArgs $binary.Source $args)
         if ($MyInvocation.ExpectingInput) { $input | & $binary.Source @claudeArgs } else { & $binary.Source @claudeArgs }
         $global:LASTEXITCODE = $LASTEXITCODE
     } catch { $global:LASTEXITCODE = 1; Write-Error $_ -ErrorAction Continue }
@@ -195,6 +195,6 @@ function Global:claude {
     }
 }
 }
-Remove-Variable orcaClaudeCommand -ErrorAction SilentlyContinue
+Remove-Variable loftClaudeCommand -ErrorAction SilentlyContinue
 `
 }

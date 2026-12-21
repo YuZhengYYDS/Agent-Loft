@@ -10,7 +10,7 @@ import { PLUGIN_PROTOCOL_VERSION } from './plugin-protocol'
  * Frames speak the shared envelope (plugin-protocol.ts) through the shell's `window.loft`.
  */
 
-export const PLUGIN_PANEL_FRAME_NAME_PREFIX = 'orca-plugin-panel:'
+export const PLUGIN_PANEL_FRAME_NAME_PREFIX = 'loft-plugin-panel:'
 
 /** Envelope names private to frames; plugin code only sees `window.loft`. */
 export const FRAME_EVENTS = {

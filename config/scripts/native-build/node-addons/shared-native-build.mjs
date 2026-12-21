@@ -111,7 +111,7 @@ export function ensureSharedNativeBuild({
     )
   }
 
-  const workDir = mkdtempSync(join(tmpdir(), 'orca-native-build-'))
+  const workDir = mkdtempSync(join(tmpdir(), 'loft-native-build-'))
   try {
     const releaseDir = compileInScratchCopy({
       moduleName,

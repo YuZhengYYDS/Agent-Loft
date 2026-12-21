@@ -41,7 +41,7 @@ async function setupBareOrigin(
 }
 
 beforeEach(async () => {
-  scratchDir = await realpath(await mkdtemp(join(tmpdir(), 'orca-branch-removal-')))
+  scratchDir = await realpath(await mkdtemp(join(tmpdir(), 'loft-branch-removal-')))
   repoPath = join(scratchDir, 'repo')
   workspaceRoot = join(scratchDir, 'workspaces')
   worktreePath = join(workspaceRoot, 'repo', 'feature')

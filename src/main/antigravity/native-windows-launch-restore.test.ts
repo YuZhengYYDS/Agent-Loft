@@ -24,7 +24,7 @@ afterEach(() => {
 
 async function setupWindowsRestoreHarness() {
   vi.resetModules()
-  dir = mkdtempSync(join(tmpdir(), 'orca-agy-win-restore-'))
+  dir = mkdtempSync(join(tmpdir(), 'loft-agy-win-restore-'))
   const homeDir = join(dir, 'home')
   vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
   for (const key of ['SSH_TTY', 'SSH_CLIENT', 'SSH_CONNECTION', 'WSL_DISTRO_NAME', 'WSL_INTEROP']) {

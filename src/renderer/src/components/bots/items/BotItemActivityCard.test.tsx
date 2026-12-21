@@ -41,7 +41,7 @@ it('labels each opened field of a two-field edit above its own before and after'
   expect(blocks).toEqual(['titleFix BMerge fix B', 'done meansMergedMerged and tagged'])
 })
 
-it("shows Orca's own status move as a plain row, not an avatar card", () => {
+it("shows Agent Loft's own status move as a plain row, not an avatar card", () => {
   const move: BotItemEvent = {
     id: 'o1',
     kind: 'status',
@@ -58,11 +58,13 @@ it("shows Orca's own status move as a plain row, not an avatar card", () => {
       />
     </TooltipProvider>
   )
-  expect(screen.getByText('Orca').parentElement?.textContent).toBe('Orca moved this to Waiting')
+  expect(screen.getByText('Orca').parentElement?.textContent).toBe(
+    'Agent Loft moved this to Waiting'
+  )
   expect(container.querySelector('[data-item-activity-card]')).toBeNull()
 })
 
-it('hides the sender header on Orca-authored comments while keeping person and agent headers', () => {
+it('hides the sender header on Loft-authored comments while keeping person and agent headers', () => {
   const at = new Date(2026, 11, 10, 4, 39).getTime()
   const events: BotItemEvent[] = [
     {

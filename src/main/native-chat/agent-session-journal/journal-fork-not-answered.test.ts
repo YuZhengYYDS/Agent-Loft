@@ -84,7 +84,7 @@ async function createLiveRecord(
 }
 
 async function openFreshJournal(prefix: string, sessionId: string, operationSuffix = '1') {
-  const root = await mkdtemp(join(tmpdir(), `orca-m2-${prefix}-`))
+  const root = await mkdtemp(join(tmpdir(), `loft-m2-${prefix}-`))
   roots.push(root)
   const clock = {
     value: BASE_TIME,
@@ -147,7 +147,7 @@ describe('a fork of a chat with a message a Stop cut off', () => {
     })
     const turn = await source.appendItem(
       { provider: 'claude', sessionId: sourceSessionId, uuid: 'turn-1' },
-      { kind: 'turn', turnId: 'turn-1', state: 'running', userItemId: 'orca:m1' },
+      { kind: 'turn', turnId: 'turn-1', state: 'running', userItemId: 'loft:m1' },
       { fence, ownerFence: fence, turnScope: AGENT_JOURNAL_THREAD_SCOPE }
     )
     await send('m2', 'stopped message')
@@ -176,7 +176,7 @@ describe('a fork of a chat with a message a Stop cut off', () => {
         turnId: 'turn-1',
         state: 'interrupted',
         outcome: 'cancellation',
-        userItemId: 'orca:m1',
+        userItemId: 'loft:m1',
         completedAt: clock.tick()
       },
       { fence, ownerFence: fence, turnScope: AGENT_JOURNAL_THREAD_SCOPE }

@@ -8,7 +8,7 @@ const { loftdTemplateMacEntitlements } = require('./packaged-loftd-template.cjs'
 const ENTITLEMENTS = '/repo/resources/build/entitlements.mac.plist'
 const TEMPLATE_DIR = join('/app/Contents/Resources', 'orcad-template')
 
-describe('orcadTemplateMacEntitlements', () => {
+describe('loftdTemplateMacEntitlements', () => {
   it('gives the orcad server binary the app entitlements', () => {
     const orcad = join(TEMPLATE_DIR, 'targets', 'darwin-arm64', 'orcad')
     expect(loftdTemplateMacEntitlements(orcad, ENTITLEMENTS)).toBe(ENTITLEMENTS)

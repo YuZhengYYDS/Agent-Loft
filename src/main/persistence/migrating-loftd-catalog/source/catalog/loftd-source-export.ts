@@ -36,7 +36,7 @@ type LoftdSourceExportRuntime = Pick<
   'state' | 'terminalScrollbackSnapshotStorage' | 'retainedScrollbackRefsByMigrationId'
 >
 
-const loftdSourceExportContext = Symbol('OrcadSourceExportPersistence')
+const loftdSourceExportContext = Symbol('LoftdSourceExportPersistence')
 
 export class LoftdSourceExportPersistence {
   readonly [loftdSourceExportContext]: LoftdSourceExportRuntime

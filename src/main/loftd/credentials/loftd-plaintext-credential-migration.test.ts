@@ -21,7 +21,7 @@ describe('migratePlaintextCredentials', () => {
   }
 
   beforeEach(async () => {
-    dir = mkdtempSync(join(tmpdir(), 'orcad-credential-migration-'))
+    dir = mkdtempSync(join(tmpdir(), 'loftd-credential-migration-'))
     const loftdStore = createLoftdSecretStore()
     await loftdStore.prepare({
       keyDir: dir,

@@ -25,7 +25,7 @@ afterEach(() => {
 
 describe.skipIf(process.platform === 'win32')('resolveTerminalScopes', () => {
   it('wraps terminals with the system env, not a shadowing env earlier on PATH', () => {
-    shim = mkdtempSync(join(tmpdir(), 'orca-terminal-scopes-'))
+    shim = mkdtempSync(join(tmpdir(), 'loft-terminal-scopes-'))
     for (const name of ['env', 'systemd-run']) {
       writeFileSync(join(shim, name), '#!/bin/sh\nexit 0\n', { mode: 0o755 })
     }
@@ -133,7 +133,7 @@ describe.skipIf(process.platform === 'win32')('resolveTerminalScopes', () => {
   it.skipIf(process.platform !== 'linux')(
     'death watch stops the host scope only when the owner file names its own daemon scope',
     async () => {
-      shim = mkdtempSync(join(tmpdir(), 'orca-death-watch-owner-'))
+      shim = mkdtempSync(join(tmpdir(), 'loft-death-watch-owner-'))
       const callsFile = join(shim, 'systemctl-calls.txt')
       const cgroupFile = join(shim, 'self-cgroup')
       const ownerFile = join(shim, 'pty-host-v1.owner')
@@ -189,7 +189,7 @@ describe.skipIf(process.platform === 'win32')('resolveTerminalScopes', () => {
 
 describe.skipIf(process.platform === 'win32')('replacement daemon after a crashed owner', () => {
   it('stops the host the dead owner record names instead of adopting it', async () => {
-    shim = mkdtempSync(join(tmpdir(), 'orca-orphan-host-'))
+    shim = mkdtempSync(join(tmpdir(), 'loft-orphan-host-'))
     const callsFile = join(shim, 'systemctl-calls.txt')
     const ownerFile = terminalHostOwnerFilePath(shim)
     const deadScope = 'orca-daemon-dead.scope'
@@ -240,7 +240,7 @@ describe.skipIf(process.platform === 'win32')('replacement daemon after a crashe
 
 describe('cross-platform terminal host owner tracking', () => {
   it('tracks daemon ownerId round-trip when daemonScope is null (Windows/macOS)', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-host-owner-id-'))
+    const dir = mkdtempSync(join(tmpdir(), 'loft-host-owner-id-'))
     try {
       const ownerFile = terminalHostOwnerFilePath(dir)
       const noop = () => {}

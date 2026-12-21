@@ -217,7 +217,7 @@ describe("Stage 2's away re-check and stored parks", () => {
     paused: true
   } as const
 
-  it('marks told a forever-park the user’s own move reached, so no restart reads it as Orca’s', async () => {
+  it('marks told a forever-park the user’s own move reached, so no restart reads it as Agent Loft’s', async () => {
     vi.mocked(ports.start).mockResolvedValue(pathConflict)
     // Attempts Orca's own moves spent earlier stay on a park the user's move reaches.
     const o = startWith(record({ attempts: 2 }))
@@ -230,7 +230,7 @@ describe("Stage 2's away re-check and stored parks", () => {
     expect(restarted.list()[0]?.notice).toBeUndefined()
   })
 
-  it('tells nothing after a Retry parks and Orca restarts', async () => {
+  it('tells nothing after a Retry parks and Agent Loft restarts', async () => {
     const o = startWith(
       record({
         state: { kind: 'parked', reason: 'attempts-exhausted' },

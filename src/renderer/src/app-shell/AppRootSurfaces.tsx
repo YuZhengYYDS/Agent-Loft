@@ -300,8 +300,8 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
         <HistorySwipeIndicator />
       </OverlayBoundary>
       <Suspense fallback={null}>
-        {activeModal === 'delete-old-orca-chats' ? (
-          <ModalBoundary boundaryId="modal.delete-old-orca-chats" resetKey>
+        {activeModal === 'delete-old-loft-chats' ? (
+          <ModalBoundary boundaryId="modal.delete-old-loft-chats" resetKey>
             <DeleteOldLoftChatsDialog />
           </ModalBoundary>
         ) : null}

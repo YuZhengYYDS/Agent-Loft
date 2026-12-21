@@ -22,7 +22,7 @@ async function git(cwd: string, ...args: string[]): Promise<string> {
 }
 
 beforeEach(async () => {
-  root = await realpath(await mkdtemp(join(tmpdir(), 'orca-preparation-lifetime-')))
+  root = await realpath(await mkdtemp(join(tmpdir(), 'loft-preparation-lifetime-')))
   repoPath = join(root, 'repo')
   materialize = Promise.withResolvers<void>()
   await git(root, 'init', '--quiet', repoPath)

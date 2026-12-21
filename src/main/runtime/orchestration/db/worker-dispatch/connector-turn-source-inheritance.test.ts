@@ -13,7 +13,7 @@ const BOT_SESSION = '7d3c1e52-9a4b-4f0e-8c21-5b6a7f8e9d01'
 const OTHER_SESSION = '8e4d2f63-0b5c-4a1f-9d32-6c7b8a9f0e12'
 const NOW = 1_700_000_000_000
 if (!isLoftSessionId(BOT_SESSION) || !isLoftSessionId(OTHER_SESSION)) {
-  throw new Error('fixture needs Orca session ids')
+  throw new Error('fixture needs Agent Loft session ids')
 }
 
 const BOT_CONNECTOR_TURN: DispatchCreator = {
@@ -150,7 +150,7 @@ describe('direct connector creator_turn_source inheritance', () => {
     ).toContain(retry.dispatch.id)
   })
 
-  it('keeps cross-creator follow-ups and Orca-only dispatches in Orca', () => {
+  it('keeps cross-creator follow-ups and Loft-only dispatches in Agent Loft', () => {
     const db = newDb()
     const run = db.createRun({
       objective: 'o',
@@ -181,14 +181,14 @@ describe('direct connector creator_turn_source inheritance', () => {
     const loftStart = db.createStartingWorkerDispatch({
       creator: BOT_NON_CONNECTOR_TURN,
       maxDepth: Number.MAX_SAFE_INTEGER,
-      taskSpec: 'orca-only work',
+      taskSpec: 'loft-only work',
       taskRunId: run.id,
       startOptions: {}
     })
     const loftFollowUp = db.createStartingWorkerDispatch({
       creator: BOT_NON_CONNECTOR_TURN,
       maxDepth: Number.MAX_SAFE_INTEGER,
-      taskSpec: 'orca-only follow-up',
+      taskSpec: 'loft-only follow-up',
       taskRunId: run.id,
       followUpOf: loftStart.dispatch.id,
       startOptions: {}

@@ -105,7 +105,7 @@ async function setupFleet() {
     return {}
   })
 
-  const processHandle = new ElectronServeBrowserProcess('/bin/echo', '/tmp/fake-orcad')
+  const processHandle = new ElectronServeBrowserProcess('/bin/echo', '/tmp/fake-loftd')
   await processHandle.start()
 
   setRuntimeBrowserCommandsFactory((host) => processHandle.createCommands(host), {

@@ -7,7 +7,7 @@ import { registerLoftProfileAuthIpcBridge } from '@/components/loft-profiles/lof
 import type { LoftProfileAuthStatus } from '../../../../../shared/loft-profiles/loft-profiles'
 
 const REFUSAL = "Remove these bots' connectors or move the bots first: Bug investigation."
-const RETRY_REFUSAL = 'Orca Cloud refused the sign-in.'
+const RETRY_REFUSAL = 'Agent Loft Cloud refused the sign-in.'
 const signedOut: LoftProfileAuthStatus = {
   activeProfileId: 'default',
   configured: true,

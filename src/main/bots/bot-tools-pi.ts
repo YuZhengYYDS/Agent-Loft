@@ -15,7 +15,7 @@ export const PI_BOT_TOOLS_EXTENSION_FILE = 'orca-bot-tools.ts'
  */
 export function piMcpServersExtensionSource(envName: string): string {
   return [
-    `const KEPT = Symbol.for('orca.${envName}')`,
+    `const KEPT = Symbol.for('loft.${envName}')`,
     'export default function (pi) {',
     `  globalThis[KEPT] ??= ${jsEnvRead(envName)}`,
     `  delete process.env.${envName}`,
@@ -26,7 +26,7 @@ export function piMcpServersExtensionSource(envName: string): string {
     '    try {',
     '      pi.registerMcpServer(name, config)',
     '    } catch (error) {',
-    '      console.error(`Orca could not add the tool ${name}:`, error)',
+    '      console.error(`Agent Loft could not add the tool ${name}:`, error)',
     '    }',
     '  }',
     '}',

@@ -138,7 +138,7 @@ export const EVAL_BOT = {
   linear: { workspaceId: 'lin-eval', workspaceName: 'Eval' }
 }
 
-const HOME_PREFIX = 'orca-bot-eval-home-'
+const HOME_PREFIX = 'loft-bot-eval-home-'
 
 /** The stand-in's state, log and reply for a home: beside it, where the bot doesn't look. */
 export function evalFolder(home: string): string {
@@ -187,7 +187,7 @@ export async function prepareStandIn(): Promise<{ dir: string; dispose: () => Pr
   await mkdir(join(dir, 'bin'))
   for (const name of ['agent-loft', 'orca']) {
     const bin = join(dir, 'bin', name)
-    await writeFile(bin, `#!/bin/sh\nexec node "${join(dir, 'orca.cjs')}" "$@"\n`)
+    await writeFile(bin, `#!/bin/sh\nexec node "${join(dir, 'loft.cjs')}" "$@"\n`)
     await chmod(bin, 0o755)
   }
   // A login shell's profile puts the owner's tools back ahead of the shims; this one re-prepends them.
@@ -206,7 +206,9 @@ export function childEnv(standIn: string, home: string): Record<string, string> 
     if (
       value !== undefined &&
       !key.startsWith(LEGACY_ENV_PREFIX) &&
-      !/^(AGENT_LOFT_|CLAUDECODE$|CLAUDE_CODE_|CODEX_THREAD|VITEST|GIT_CONFIG|GH_|GITHUB_)/.test(key)
+      !/^(AGENT_LOFT_|CLAUDECODE$|CLAUDE_CODE_|CODEX_THREAD|VITEST|GIT_CONFIG|GH_|GITHUB_)/.test(
+        key
+      )
     ) {
       env[key] = value
     }
@@ -221,7 +223,7 @@ export function childEnv(standIn: string, home: string): Record<string, string> 
     // A real gh reached past the stand-in (by absolute path) finds no login of the owner's.
     GH_CONFIG_DIR: join(evalFolder(home), 'no-gh'),
     // `orca status` reads the app's metadata directly, past the stand-in; point it at nothing.
-    AGENT_LOFT_USER_DATA_PATH: join(evalFolder(home), 'no-orca'),
+    AGENT_LOFT_USER_DATA_PATH: join(evalFolder(home), 'no-loft'),
     // A bot is a native chat; without these, chat-only commands refuse before the stand-in.
     AGENT_LOFT_AGENT_SESSION_ID: randomUUID(),
     AGENT_LOFT_STRUCTURED_SESSION: '1',

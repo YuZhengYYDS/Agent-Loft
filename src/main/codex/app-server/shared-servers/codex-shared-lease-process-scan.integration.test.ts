@@ -23,7 +23,7 @@ afterEach(async () => {
 /** A shell under the launcher's name stands in for it (the scan reads only the launcher's subtree);
  *  `; :` keeps each tagged shell as its command's parent. */
 async function fakeLauncher(script: string): Promise<number> {
-  const dir = await mkdtemp(join(tmpdir(), 'orca-lease-scan-'))
+  const dir = await mkdtemp(join(tmpdir(), 'loft-lease-scan-'))
   dirs.push(dir)
   const launcherPath = join(dir, 'agent-loft-provider-exec')
   await copyFile('/bin/sh', launcherPath)

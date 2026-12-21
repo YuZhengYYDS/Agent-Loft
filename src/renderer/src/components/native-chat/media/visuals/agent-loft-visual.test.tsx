@@ -48,7 +48,7 @@ function Transcript() {
     '::orca-webhook{hook="wh_0123456789abcdef"}',
     '::agent-loft-visual{file="new.html" title="New"}',
     '::agent-loft-visual{file="../unsafe.html"}',
-    '::orca-visualx{file="near.html"}',
+    '::loft-visualx{file="near.html"}',
     '~~~',
     '::orca-visual{file="code.html"}',
     '::orca-webhook{hook="wh_fedcba9876543210"}',
@@ -72,7 +72,7 @@ it('renders historical and current visuals, hides legacy webhook directives, and
   try {
     await waitFor(() => expect(container.querySelectorAll('iframe')).toHaveLength(2))
     expect(container.textContent).not.toContain('wh_0123456789abcdef')
-    expect(container.querySelector('[data-orca-visual-hook]')).toBeNull()
+    expect(container.querySelector('[data-loft-visual-hook]')).toBeNull()
     for (const file of ['unsafe.html', 'near.html', 'code.html', 'wh_fedcba9876543210']) {
       expect(container.textContent).toContain(file)
     }

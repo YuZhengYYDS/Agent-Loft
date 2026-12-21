@@ -55,7 +55,7 @@ const OWNERS_TURN = {
 
 type Side = { db: OrchestrationDb; runtime: LoftRuntimeService; dispatcher: RpcDispatcher }
 
-describe('agent mail between paired Orca servers', () => {
+describe('agent mail between paired Agent Loft servers', () => {
   let dir: string
   let a: Side
   let b: Side
@@ -163,7 +163,7 @@ describe('agent mail between paired Orca servers', () => {
   }
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'orca-peer-mail-'))
+    dir = mkdtempSync(join(tmpdir(), 'loft-peer-mail-'))
     bCapabilities = (capabilities) => capabilities
     bClientKind = 'runtime'
     aCredential = 'fingerprint_a'
@@ -364,7 +364,7 @@ describe('agent mail between paired Orca servers', () => {
     expect(turnActsForOwner({ askers: record.askers })).toBe(true)
   })
 
-  it('still names a person a newer Orca describes in ways it does not know, and ignores fields it does not know', async () => {
+  it('still names a person a newer Agent Loft describes in ways it does not know, and ignores fields it does not know', async () => {
     receivingBotHome()
     const { conversation_id } = a.db.openHomePeerMailConversation({
       environmentId: 'env_b',
@@ -763,7 +763,7 @@ describe('agent mail between paired Orca servers', () => {
     expect(b.db.getInbox(10).filter((message) => message.subject === 'Once')).toHaveLength(1)
   })
 
-  it('refuses mail to a worker another Orca coordinates', async () => {
+  it('refuses mail to a worker another Agent Loft coordinates', async () => {
     vi.spyOn(b.db, 'findActiveRemoteAttachmentForPane').mockImplementation((paneKey) =>
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a test double carrying only the fields the code under test reads.
       paneKey === B_PANE ? ({ dispatch_id: 'ctx_remote', state: 'ready' } as never) : undefined
@@ -810,7 +810,7 @@ describe('agent mail between paired Orca servers', () => {
     expect(mailFor(b, 'term_b').map((message) => message.subject)).toEqual(['Second', 'Re: First'])
   })
 
-  it('acknowledges a reply replayed after this Orca reset its mail', async () => {
+  it('acknowledges a reply replayed after this Agent Loft reset its mail', async () => {
     await mutation(a, 'orchestration.send', {
       from: 'term_a',
       on: 'devB',

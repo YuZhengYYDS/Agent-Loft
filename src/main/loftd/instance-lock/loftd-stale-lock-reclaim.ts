@@ -119,7 +119,7 @@ export async function reclaimStaleLoftdInstanceLock(
   const evidence = firstEvidence!
   const reclaimedPaths = present.map(({ path }) => path).join(' and ')
   const found =
-    `${holder.role === 'desktop' ? 'The Orca desktop app' : 'orcad'} pid ${evidence.pid} on ` +
+    `${holder.role === 'desktop' ? 'The Agent Loft desktop app' : 'orcad'} pid ${evidence.pid} on ` +
     `host ${evidence.host} took ${lockPath} ${evidence.ageMinutes} minutes ago, in boot ` +
     `${evidence.bootId} (this machine is now in boot ${evidence.currentBootId}), and nothing ` +
     'answers on this machine at its endpoints. The host name and boot checks cannot rule out ' +
@@ -127,7 +127,7 @@ export async function reclaimStaleLoftdInstanceLock(
   if (!options.yes) {
     return result(
       'eligible',
-      `${found}\nMake sure no other machine sharing this home runs Orca for this profile, then ` +
+      `${found}\nMake sure no other machine sharing this home runs Agent Loft for this profile, then ` +
         'run the same command again with --yes added.',
       evidence
     )
@@ -146,7 +146,11 @@ export async function reclaimStaleLoftdInstanceLock(
   } catch (error) {
     return result('refused', error instanceof Error ? error.message : String(error), evidence)
   }
-  return result('reclaimed', `${found}\nReclaimed ${reclaimedPaths}. Orca can start now.`, evidence)
+  return result(
+    'reclaimed',
+    `${found}\nReclaimed ${reclaimedPaths}. Agent Loft can start now.`,
+    evidence
+  )
 }
 
 async function checkStaleLock(

@@ -236,7 +236,7 @@ it('does not return a stale signedOut answer when a live session or login change
 })
 
 it('reads agy as signed in when settings.json uses a custom modelProvider with GEMINI_API_KEY and GOOGLE_GEMINI_BASE_URL', async () => {
-  const home = await mkdtemp(join(tmpdir(), 'orca-agy-route-home-'))
+  const home = await mkdtemp(join(tmpdir(), 'loft-agy-route-home-'))
   tempHomes.push(home)
   await mkdir(join(home, '.gemini', 'antigravity-cli'), { recursive: true })
   await writeFile(
@@ -265,7 +265,7 @@ it('reads agy as signed in when settings.json uses a custom modelProvider with G
 })
 
 it('invalidates a cached signedOut probe immediately when settings.json changes to a working provider', async () => {
-  const home = await mkdtemp(join(tmpdir(), 'orca-agy-route-edit-'))
+  const home = await mkdtemp(join(tmpdir(), 'loft-agy-route-edit-'))
   tempHomes.push(home)
   const settingsPath = join(home, '.gemini', 'antigravity-cli', 'settings.json')
   await mkdir(join(home, '.gemini', 'antigravity-cli'), { recursive: true })
@@ -283,7 +283,7 @@ it('invalidates a cached signedOut probe immediately when settings.json changes 
 })
 
 it('reads agy as signed in when ~/.gemini/config/config.json configures a gateway and invalidates live proof when disabled', async () => {
-  const home = await mkdtemp(join(tmpdir(), 'orca-agy-route-config-'))
+  const home = await mkdtemp(join(tmpdir(), 'loft-agy-route-config-'))
   tempHomes.push(home)
   const configPath = join(home, '.gemini', 'config', 'config.json')
   await mkdir(join(home, '.gemini', 'config'), { recursive: true })
@@ -335,7 +335,7 @@ it('reads agy as signed in when ~/.gemini/config/config.json configures a gatewa
 })
 
 it('reads agy as signed in through AGY_ADC_AUTH without a Google login', async () => {
-  const home = await mkdtemp(join(tmpdir(), 'orca-agy-route-adc-'))
+  const home = await mkdtemp(join(tmpdir(), 'loft-agy-route-adc-'))
   tempHomes.push(home)
   const adcInput: AcpHostBackendInput = {
     ...gatewayInput({ method: 'oauth-personal' }),

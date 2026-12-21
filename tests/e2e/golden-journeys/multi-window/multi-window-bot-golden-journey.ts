@@ -40,7 +40,7 @@ import { triggerOffscreenBotChatNotification } from './multi-window-bot-golden-n
 /** End-to-end 8-step golden journey for multi-window bot pop-out (B6). */
 export async function runMultiWindowBotPopoutJourney(testInfo: TestInfo): Promise<void> {
   const repoPath = createSeededTestRepo({ publishPath: false })
-  const stubRoot = mkdtempSync(path.join(os.tmpdir(), 'orca-mw-bot-golden-'))
+  const stubRoot = mkdtempSync(path.join(os.tmpdir(), 'loft-mw-bot-golden-'))
   const stub = installClaudeStubForGolden(stubRoot)
   const stubEnv = { PATH: `${stub.binDir}${path.delimiter}${process.env.PATH ?? ''}` }
   const session = createRestartSession(testInfo)

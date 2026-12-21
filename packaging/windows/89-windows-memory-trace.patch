@@ -1,38 +1,22 @@
+diff --git a/src/main/crash-reporting/memory/pre-gone-host-memory.ts b/src/main/crash-reporting/memory/pre-gone-host-memory.ts
+index 7701dfc..2bfc846 100644
 --- a/src/main/crash-reporting/memory/pre-gone-host-memory.ts
 +++ b/src/main/crash-reporting/memory/pre-gone-host-memory.ts
-@@ -1,5 +1,6 @@
+@@ -1,4 +1,5 @@
  import type { CrashReportDetailValue } from '../../../shared/crash-reporting/crash-reporting'
  import { readSwapVolumeFreeSpace } from './swap-volume-free-space'
 +import { noteWindowsMemoryHeadroom } from './windows-memory-trace'
  import { notePreGoneHostMemorySample } from './pre-gone-pty-tree-memory'
  import { buildLinuxOomKillDetails } from './linux-oom-kill-attribution'
- import { readLinuxOomKillCounters, type LinuxOomKillCounters } from './linux-oom-kill-reader'
-@@ -62,6 +63,7 @@
-       return false
+@@ -63,4 +64,5 @@ function commitHostMemorySample(nowMs: number): boolean {
      }
      preGoneSample = withCarriedSwapVolume({ details, sampledAtMs: nowMs })
 +    noteWindowsMemoryHeadroom(details)
      notePreGoneHostMemorySample(details, nowMs)
      return true
-   } catch {
---- a/src/main/crash-reporting/process-exits/process-gone-diagnostics.ts
-+++ b/src/main/crash-reporting/process-exits/process-gone-diagnostics.ts
-@@ -11,6 +11,7 @@
-   preGoneSystemMemoryDetails,
-   startPreGoneSystemMemorySampling
- } from '../memory/pre-gone-host-memory'
-+import { traceWindowsMemory } from '../memory/windows-memory-trace'
- import { preGonePtyTreeMemoryDetails } from '../memory/pre-gone-pty-tree-memory'
- 
- type ProcessMetricLike = {
-@@ -204,6 +205,7 @@
-     const metrics = app.getAppMetrics()
-     const details = collectProcessGoneMetricDetails(metrics)
-     preGoneSample = { details, processes: sampledProcessIdentities(metrics), sampledAtMs: nowMs }
-+    traceWindowsMemory(details, preGonePtyTreeMemoryDetails(nowMs))
-   } catch {
-     // Preserve the last good sample when enumeration fails.
-   }
+diff --git a/src/main/crash-reporting/memory/windows-memory-trace.ts b/src/main/crash-reporting/memory/windows-memory-trace.ts
+new file mode 100644
+index 0000000..cba5145
 --- /dev/null
 +++ b/src/main/crash-reporting/memory/windows-memory-trace.ts
 @@ -0,0 +1,51 @@
@@ -87,3 +71,19 @@
 +  }
 +  startSpan('memory.windows-breakdown', { attributes }).end()
 +}
+diff --git a/src/main/crash-reporting/process-exits/process-gone-diagnostics.ts b/src/main/crash-reporting/process-exits/process-gone-diagnostics.ts
+index d25c379..40eee95 100644
+--- a/src/main/crash-reporting/process-exits/process-gone-diagnostics.ts
++++ b/src/main/crash-reporting/process-exits/process-gone-diagnostics.ts
+@@ -12,4 +12,5 @@ import {
+   startPreGoneSystemMemorySampling
+ } from '../memory/pre-gone-host-memory'
++import { traceWindowsMemory } from '../memory/windows-memory-trace'
+ import { preGonePtyTreeMemoryDetails } from '../memory/pre-gone-pty-tree-memory'
+ 
+@@ -205,4 +206,5 @@ export function samplePreGoneProcessMetrics(nowMs: number = Date.now()): void {
+     const details = collectProcessGoneMetricDetails(metrics)
+     preGoneSample = { details, processes: sampledProcessIdentities(metrics), sampledAtMs: nowMs }
++    traceWindowsMemory(details, preGonePtyTreeMemoryDetails(nowMs))
+   } catch {
+     // Preserve the last good sample when enumeration fails.

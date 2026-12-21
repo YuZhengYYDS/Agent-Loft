@@ -101,7 +101,7 @@ function copyFor(notice: PerfNotice): Copy {
           label: translate('perfNotices.orcaChatHistory.freeUpSpace', 'Free up space'),
           onClick: (event) => {
             event.preventDefault()
-            useAppStore.getState().openModal('delete-old-orca-chats', {
+            useAppStore.getState().openModal('delete-old-loft-chats', {
               previewId: notice.previewId,
               chats: notice.chats,
               bytes: notice.bytes

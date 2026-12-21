@@ -316,7 +316,7 @@ const stopLead = (groups: ReturnType<typeof runtimeBotGroups>, sequence: number)
 }
 
 it.each([false, true])(
-  "continues the room request in Orca's continue turn after a usage limit (woken after it: %s)",
+  "continues the room request in Agent Loft's continue turn after a usage limit (woken after it: %s)",
   async (woken) => {
     const { current, groups, owner, roomId, continueId, scope } = await roomTurnThenContinue()
     await writeLeadTurn(current, 'continue-turn', woken ? 'completed' : 'running', continueId)
@@ -364,7 +364,7 @@ async function mailTurnAfter(person: boolean) {
   return { ...opened, mailId }
 }
 
-it("scopes a peer send in a mail turn reading back to Orca's continue to its room request", async () => {
+it("scopes a peer send in a mail turn reading back to Agent Loft's continue to its room request", async () => {
   const { groups, owner, mailId, scope } = await mailTurnAfter(false)
   // A worker report is no request, so the mail turn's acting turn reads back to Orca's continue.
   await expect(scope()).resolves.toMatchObject({
@@ -412,7 +412,7 @@ it.each([
   ['continue', 40],
   ['mail', 40]
 ] as const)(
-  "keeps a peer send from Orca's %s turn on its own room request after the seat moves on (%i turns later)",
+  "keeps a peer send from Agent Loft's %s turn on its own room request after the seat moves on (%i turns later)",
   async (kind, laterTurns) => {
     const mail = kind === 'mail' ? await mailTurnAfter(false) : null
     const opened = mail ?? (await roomTurnThenContinue())

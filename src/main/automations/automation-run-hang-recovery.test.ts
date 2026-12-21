@@ -150,7 +150,7 @@ async function botAutomationService(
 
 describe('a run that never launches', () => {
   beforeEach(() => {
-    testState.dir = mkdtempSync(join(tmpdir(), 'orca-automations-hang-test-'))
+    testState.dir = mkdtempSync(join(tmpdir(), 'loft-automations-hang-test-'))
     // The step limits count awake time, which reads the monotonic clock too.
     vi.useFakeTimers({
       toFake: ['Date', 'setTimeout', 'clearTimeout', 'setInterval', 'performance']

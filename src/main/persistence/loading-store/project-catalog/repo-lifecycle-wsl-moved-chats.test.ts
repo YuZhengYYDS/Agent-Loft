@@ -71,7 +71,7 @@ async function setUp(options: { unreadableJournal?: boolean } = {}) {
     writeFileSync(join(seeded.userDataPath, 'loftd-migration-cutovers-wsl', 'corrupt.json'), '{')
     loadWslMoveFence(seeded.userDataPath)
   }
-  const dir = mkdtempSync(join(tmpdir(), 'orca-moved-chat-removal-'))
+  const dir = mkdtempSync(join(tmpdir(), 'loft-moved-chat-removal-'))
   cleanups.push(() => rmSync(dir, { recursive: true, force: true }))
   cleanups.push(closeTrackedTopologyStores)
   return dir

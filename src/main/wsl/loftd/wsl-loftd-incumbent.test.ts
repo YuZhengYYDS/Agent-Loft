@@ -34,7 +34,7 @@ async function incumbentAfterWake(wake: Wake) {
 }
 
 // An incumbent Orca never started has no daemon to ask; blaming the daemon hid the real check (#51014).
-describe('readWslOrcadIncumbent when the incumbent cannot be woken', () => {
+describe('readWslLoftdIncumbent when the incumbent cannot be woken', () => {
   it.each([false, 'live-terminals', true] as const)(
     'names the inconclusive liveness check, not a silent daemon (force %s)',
     async (force) => {
@@ -70,7 +70,7 @@ describe('readWslOrcadIncumbent when the incumbent cannot be woken', () => {
 })
 
 // An app update can end the incumbent for good; a wake that fails then must not defer forever (#52171).
-describe('readWslOrcadIncumbent when waking the incumbent fails', () => {
+describe('readWslLoftdIncumbent when waking the incumbent fails', () => {
   async function failedWake(
     provenStopped: WslLoftdIncumbentDependencies['provenStopped'],
     failure = new Error('The orcad never published an orca_server_ready line.')

@@ -90,7 +90,7 @@ async function actOnElement(
   functionDeclaration: string,
   args: unknown[] = []
 ): Promise<{ reached: boolean; outcome?: unknown }> {
-  const key = `__orcaElement${randomUUID().replaceAll('-', '')}`
+  const key = `__loftElement${randomUUID().replaceAll('-', '')}`
   // No --bail: the last step must run to unwrap getAttribute even when the ref is stale.
   const [, read, call] = await session.runSteps([
     agentBrowserEvalCommand(captureScript(key)),

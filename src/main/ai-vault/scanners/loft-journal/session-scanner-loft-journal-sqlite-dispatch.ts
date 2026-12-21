@@ -180,7 +180,7 @@ export function handleLoftJournalSqliteRequest(
   }
   try {
     switch (request.kind) {
-      case 'orcaJournalDiscover': {
+      case 'loftJournalDiscover': {
         const value = readLoftJournalDiscoveryRows({
           dbPath: request.dbPath,
           folderWorkspacePathsById: request.folderWorkspacePathsById,
@@ -189,12 +189,12 @@ export function handleLoftJournalSqliteRequest(
         return {
           id: request.id,
           ok: true,
-          kind: 'orcaJournalDiscover',
+          kind: 'loftJournalDiscover',
           value,
           ...slowSnapshotField(maxSnapshotMs)
         }
       }
-      case 'orcaJournalParse': {
+      case 'loftJournalParse': {
         const value = parseLoftJournalSqliteSession({
           dbPath: request.dbPath,
           loftSessionId: request.loftSessionId,
@@ -206,12 +206,12 @@ export function handleLoftJournalSqliteRequest(
         return {
           id: request.id,
           ok: true,
-          kind: 'orcaJournalParse',
+          kind: 'loftJournalParse',
           value,
           ...slowSnapshotField(maxSnapshotMs)
         }
       }
-      case 'orcaJournalCapture': {
+      case 'loftJournalCapture': {
         const value = captureLoftJournalSqliteSession({
           dbPath: request.dbPath,
           loftSessionId: request.loftSessionId,
@@ -223,7 +223,7 @@ export function handleLoftJournalSqliteRequest(
         return {
           id: request.id,
           ok: true,
-          kind: 'orcaJournalCapture',
+          kind: 'loftJournalCapture',
           value,
           ...slowSnapshotField(maxSnapshotMs)
         }

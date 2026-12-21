@@ -57,11 +57,14 @@ describe('managed agent copies in text tasks', () => {
   it.each([
     ['opencode2', process.platform === 'win32' ? 'opencode.exe' : 'opencode'],
     ['claude', process.platform === 'win32' ? 'claude.exe' : 'claude']
-  ] as const)("runs Orca's %s when the user has none of their own", async (agent, executable) => {
-    rememberManagedAgentRelease(agent, release)
-    lookup.mockImplementation(async (name) => name)
-    expect(await spawnedBinary(agent)).toBe(join(release, executable))
-  })
+  ] as const)(
+    "runs Agent Loft's %s when the user has none of their own",
+    async (agent, executable) => {
+      rememberManagedAgentRelease(agent, release)
+      lookup.mockImplementation(async (name) => name)
+      expect(await spawnedBinary(agent)).toBe(join(release, executable))
+    }
+  )
 
   it("keeps the user's own install", async () => {
     rememberManagedAgentRelease('claude', release)
@@ -97,7 +100,7 @@ describe('managed agent copies in text tasks', () => {
   })
 
   // #54240: the model picker probed a bare `opencode2` and reported the CLI missing.
-  it("lists models from Orca's copy when the user has none of their own", async () => {
+  it("lists models from Agent Loft's copy when the user has none of their own", async () => {
     rememberManagedAgentRelease('opencode2', release)
     lookup.mockImplementation(async (name) => name)
     await discoverCommitMessageModelsLocal('opencode2', { PATH: '/empty', HOME: '/home' })

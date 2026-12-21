@@ -54,8 +54,8 @@ if (!existsSync(appImage)) {
 }
 
 const suffix = `${process.pid}-${Date.now()}`
-const image = `orca-headless-serve-shutdown:${suffix}`
-const artifactVolume = `orca-headless-serve-shutdown-${suffix}`
+const image = `loft-headless-serve-shutdown:${suffix}`
+const artifactVolume = `loft-headless-serve-shutdown-${suffix}`
 const sha256 = createHash('sha256').update(readFileSync(appImage)).digest('hex')
 
 try {
@@ -142,7 +142,7 @@ try {
         '--shm-size',
         '256m',
         '--name',
-        `orca-headless-serve-shutdown-${entrypoint}-${signal.toLowerCase()}-${suffix}`,
+        `loft-headless-serve-shutdown-${entrypoint}-${signal.toLowerCase()}-${suffix}`,
         '-e',
         `AGENT_LOFT_SIGNAL_TARGET=${signalTarget}`,
         '-e',

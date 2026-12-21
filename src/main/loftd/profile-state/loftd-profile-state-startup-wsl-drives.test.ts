@@ -56,7 +56,7 @@ beforeEach(async () => {
   runProcess.mockReset()
   storeLoad.mockReset()
   Object.defineProperty(process, 'platform', { value: 'win32' })
-  userData = await mkdtemp(join(tmpdir(), 'orcad-wsl-drives-'))
+  userData = await mkdtemp(join(tmpdir(), 'loftd-wsl-drives-'))
   // Answers an earlier launch saved: L in WSL, D outside it (long enough ago to recheck).
   await writeFile(
     join(userData, 'wsl-mapped-drive-answers.json'),

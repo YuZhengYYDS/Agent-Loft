@@ -70,7 +70,7 @@ async function fakeCloudCall(
 }
 
 beforeEach(async () => {
-  userDataPath = mkdtempSync(join(tmpdir(), 'orca-share-phone-'))
+  userDataPath = mkdtempSync(join(tmpdir(), 'loft-share-phone-'))
   const runtime = new LoftRuntimeService()
   bot = {
     id: 'bot-1',
@@ -196,7 +196,7 @@ describe('a teammate’s phone key', () => {
     expect(again.deviceId).toBe(answer.deviceId)
   })
 
-  it('is refused to a phone’s own key, and leaves no row when Orca Cloud took no credential', async () => {
+  it('is refused to a phone’s own key, and leaves no row when Agent Loft Cloud took no credential', async () => {
     const computer = await teammateComputer()
     const first = await provision(computer, phoneAsk().params)
     const phone = server.getBotShareDevices()!.get(first.deviceId)!
@@ -216,7 +216,7 @@ describe('a teammate’s phone key', () => {
     ).toEqual([computer.deviceId, phone.deviceId])
   })
 
-  it('ends only that computer’s phone, and removes its credential from Orca Cloud', async () => {
+  it('ends only that computer’s phone, and removes its credential from Agent Loft Cloud', async () => {
     const computer = await teammateComputer()
     const other = await teammateComputer()
     const { deviceId } = await provision(computer, phoneAsk().params)
@@ -360,7 +360,7 @@ describe('a phone asking its own computer for a key', () => {
 })
 
 describe('the phone credential outbox', () => {
-  it('keeps a removal Orca Cloud refused, and one whose write failed, until a later drain takes it', async () => {
+  it('keeps a removal Agent Loft Cloud refused, and one whose write failed, until a later drain takes it', async () => {
     let answers = false
     const deletes: string[] = []
     const cloud = {

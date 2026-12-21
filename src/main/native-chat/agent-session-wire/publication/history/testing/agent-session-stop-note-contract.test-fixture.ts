@@ -42,7 +42,7 @@ let root: string
 let journal: AgentSessionJournal
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), 'orca-stop-note-projection-'))
+  root = await mkdtemp(join(tmpdir(), 'loft-stop-note-projection-'))
   journal = await journals.open({
     identity: {
       sessionId: 'session-1',

@@ -48,7 +48,7 @@ function harness(state: WslHostDistro['state'], options: { startFails?: boolean 
       }
     },
     readLoftdPublicKey: async () => {
-      calls.push('readOrcadPublicKey')
+      calls.push('readLoftdPublicKey')
       return null
     },
     // Ends the Add after the steps under test; the connect is covered elsewhere.
@@ -69,7 +69,7 @@ function harness(state: WslHostDistro['state'], options: { startFails?: boolean 
   }
   const deps: WslHostServiceDependencies = {
     // Never read: the lookup is faked and the connect ends the Add before anything is saved.
-    userDataPath: () => '/nonexistent/orca-user-data',
+    userDataPath: () => '/nonexistent/loft-user-data',
     isEnabled: () => true,
     hasServerFiles: () => true,
     publish: () => {},
@@ -100,7 +100,7 @@ describe('adding a WSL host whose distro is stopped', () => {
   it('boots the distro under the holder before the 30 s key read, and says so', async () => {
     const h = harness('stopped')
     await h.add({ startIfStopped: true })
-    expect(h.calls.slice(0, 3)).toEqual(['startForAdd', 'readOrcadPublicKey', 'connect'])
+    expect(h.calls.slice(0, 3)).toEqual(['startForAdd', 'readLoftdPublicKey', 'connect'])
     expect(h.progress[0]).toMatchObject({ state: 'connecting', addStage: 'starting-distro' })
   })
 
@@ -125,7 +125,7 @@ describe('adding a WSL host whose distro is stopped', () => {
       kind: 'failed',
       message: expect.stringMatching(/did not start/)
     })
-    expect(h.calls).not.toContain('readOrcadPublicKey')
+    expect(h.calls).not.toContain('readLoftdPublicKey')
     expect(h.calls).toContain('releaseHolder')
   })
 
@@ -134,6 +134,6 @@ describe('adding a WSL host whose distro is stopped', () => {
     const h = harness('stopped')
     const result = await h.add({ startIfStopped: true })
     expect(result).toMatchObject({ ok: false, kind: 'ssh-managed' })
-    expect(h.calls).toEqual(['startForAdd', 'readOrcadPublicKey', 'disconnect', 'releaseHolder'])
+    expect(h.calls).toEqual(['startForAdd', 'readLoftdPublicKey', 'disconnect', 'releaseHolder'])
   })
 })

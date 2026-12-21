@@ -1,7 +1,26 @@
+diff --git a/src/main/runtime/rpc/methods/mobile-delivery/bundled-mobile-web-bundle.test.ts b/src/main/runtime/rpc/methods/mobile-delivery/bundled-mobile-web-bundle.test.ts
+index 4f2ac31..98da812 100644
+--- a/src/main/runtime/rpc/methods/mobile-delivery/bundled-mobile-web-bundle.test.ts
++++ b/src/main/runtime/rpc/methods/mobile-delivery/bundled-mobile-web-bundle.test.ts
+@@ -27,4 +27,13 @@ afterEach(() => {
+ 
+ describe('hasValidBundledMobileWebBundle', () => {
++  it('skips both manifest locations for the packaged Windows desktop', async () => {
++    const appPath = join(scratch, 'app.asar')
++    installMobileWebBundleAppPath(appPath)
++    writeSyntheticMobileWebBundle(join(scratch, 'app.asar.unpacked', 'out', 'mobile-web'), 1)
++    writeSyntheticMobileWebBundle(join(scratch, 'mobile-web'), 2)
++    expect(hasValidBundledMobileWebBundle()).toBe(false)
++    expect(await loadBundledMobileWebBundle()).toBeNull()
++  })
++
+   it('returns false when out/mobile-web/manifest.json does not exist', () => {
+     expect(hasValidBundledMobileWebBundle()).toBe(false)
+diff --git a/src/main/runtime/rpc/methods/mobile-delivery/bundled-mobile-web-bundle.ts b/src/main/runtime/rpc/methods/mobile-delivery/bundled-mobile-web-bundle.ts
+index 259c72f..c23d9b5 100644
 --- a/src/main/runtime/rpc/methods/mobile-delivery/bundled-mobile-web-bundle.ts
 +++ b/src/main/runtime/rpc/methods/mobile-delivery/bundled-mobile-web-bundle.ts
-@@ -32,17 +32,19 @@
- let cached: { root: string; raw: Buffer; bundle: BundledMobileWebBundle | null } | undefined
+@@ -33,15 +33,17 @@ let cached: { root: string; raw: Buffer; bundle: BundledMobileWebBundle | null }
  let inFlightLoad: { appPath: string; promise: Promise<BundledMobileWebBundle | null> } | undefined
  
 -/** Probe packaged and unpacked entrypoint layouts like findBundledWebClientRoot. */
@@ -24,22 +43,3 @@
 +    join(appPath, '..', 'mobile-web')
    ]
  }
- 
---- a/src/main/runtime/rpc/methods/mobile-delivery/bundled-mobile-web-bundle.test.ts
-+++ b/src/main/runtime/rpc/methods/mobile-delivery/bundled-mobile-web-bundle.test.ts
-@@ -26,6 +26,15 @@
- })
- 
- describe('hasValidBundledMobileWebBundle', () => {
-+  it('skips both manifest locations for the packaged Windows desktop', async () => {
-+    const appPath = join(scratch, 'app.asar')
-+    installMobileWebBundleAppPath(appPath)
-+    writeSyntheticMobileWebBundle(join(scratch, 'app.asar.unpacked', 'out', 'mobile-web'), 1)
-+    writeSyntheticMobileWebBundle(join(scratch, 'mobile-web'), 2)
-+    expect(hasValidBundledMobileWebBundle()).toBe(false)
-+    expect(await loadBundledMobileWebBundle()).toBeNull()
-+  })
-+
-   it('returns false when out/mobile-web/manifest.json does not exist', () => {
-     expect(hasValidBundledMobileWebBundle()).toBe(false)
-   })

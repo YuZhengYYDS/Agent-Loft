@@ -185,7 +185,7 @@ export async function benchmarkWindowsNativePreparation(
   const output = join(root, '.build/windows-native-benchmark')
   mkdirSync(output, { recursive: true })
   const temporary = mkdtempSync(
-    join(process.env.RUNNER_TEMP || tmpdir(), 'orca-native-comparison-')
+    join(process.env.RUNNER_TEMP || tmpdir(), 'loft-native-comparison-')
   )
   const archive = join(temporary, 'source.tar')
   const headers = join(temporary, 'headers')

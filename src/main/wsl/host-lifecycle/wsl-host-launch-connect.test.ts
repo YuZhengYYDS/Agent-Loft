@@ -272,7 +272,7 @@ describe('connecting WSL hosts at launch', () => {
     expect(h.connects).toHaveLength(0)
   })
 
-  it('never re-dials a host Orca stopped idle while its distro stays up', async () => {
+  it('never re-dials a host Agent Loft stopped idle while its distro stays up', async () => {
     const id = 'wsl:idle'
     noteWslHostIdleStop(id)
     const h = harness([record({ environmentId: id })], RUNNING)

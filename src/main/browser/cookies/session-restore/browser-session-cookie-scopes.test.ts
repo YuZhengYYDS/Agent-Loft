@@ -335,7 +335,7 @@ describe('row validation and snapshot preservation (C5.2)', () => {
   let dir: string
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'orca-cookie-validation-'))
+    dir = mkdtempSync(join(tmpdir(), 'loft-cookie-validation-'))
     configureBrowserSessionCookieSnapshots(dir)
     setSecretStore({
       isEncryptionAvailable: () => true,

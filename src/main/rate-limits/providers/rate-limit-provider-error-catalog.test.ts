@@ -122,7 +122,7 @@ const CASES: Case[] = [
   [
     AG,
     'antigravityUsageCommandUnsupported',
-    `${NA} This version of the Antigravity CLI answers \`/usage\` as a prompt instead of a command, so Orca stopped asking rather than spend quota on it. Update \`agy\` and restart Orca.`
+    `${NA} This version of the Antigravity CLI answers \`/usage\` as a prompt instead of a command, so Agent Loft stopped asking rather than spend quota on it. Update \`agy\` and restart Agent Loft.`
   ],
   [
     AG,
@@ -221,20 +221,22 @@ describe('rate-limit provider error catalog C', () => {
   })
 
   it.each([['desktop', '../../../renderer/src/i18n/locales']])(
-    'renders byte-identical English and translated zh-Hant on %s', (_surface, dir) => {
-    const english = translatorFor(readJson(`${dir}/en.json`))
-    const zhHant = readJson(`${dir}/zh-Hant.json`)
-    for (const [, key, message] of CASES) {
-      expect(formatRateLimitUserFacingError(message, english), key).toBe(message)
-      expect(lookup(zhHant, fullKey(key)), key).toBeDefined()
-      const translated = formatRateLimitUserFacingError(message, translatorFor(zhHant))
-      expect(translated, key).not.toBe(message)
-      expect(translated, key).not.toMatch(/undefined|\{\{/)
-      for (const param of PARAMS.filter((value) => message.includes(value))) {
-        expect(translated, key).toContain(param)
+    'renders byte-identical English and translated zh-Hant on %s',
+    (_surface, dir) => {
+      const english = translatorFor(readJson(`${dir}/en.json`))
+      const zhHant = readJson(`${dir}/zh-Hant.json`)
+      for (const [, key, message] of CASES) {
+        expect(formatRateLimitUserFacingError(message, english), key).toBe(message)
+        expect(lookup(zhHant, fullKey(key)), key).toBeDefined()
+        const translated = formatRateLimitUserFacingError(message, translatorFor(zhHant))
+        expect(translated, key).not.toBe(message)
+        expect(translated, key).not.toMatch(/undefined|\{\{/)
+        for (const param of PARAMS.filter((value) => message.includes(value))) {
+          expect(translated, key).toContain(param)
+        }
       }
     }
-  })
+  )
 
   it('translates an entitlement verdict instead of passing the host English through', () => {
     const catalog = readJson('../../../renderer/src/i18n/locales/zh-Hant.json')

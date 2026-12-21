@@ -18,7 +18,7 @@ const USER = 'C:\\Users\\a b (x86)\\user&y'
 describe.skipIf(process.platform !== 'win32')('Claude system sign-in in cmd.exe', () => {
   let root = ''
   beforeAll(async () => {
-    root = await mkdtemp(join(tmpdir(), 'orca-cmd-sign-in-'))
+    root = await mkdtemp(join(tmpdir(), 'loft-cmd-sign-in-'))
     await writeFile(join(root, 'claude.cmd'), '@set > "%~dp0login-env.txt"\r\n')
   })
   afterAll(() => rm(root, { recursive: true, force: true }))

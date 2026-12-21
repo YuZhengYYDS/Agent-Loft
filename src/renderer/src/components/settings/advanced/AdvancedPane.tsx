@@ -165,7 +165,7 @@ export function AdvancedPane({ settings, updateSettings }: AdvancedPaneProps): R
 
       {showAccountDeletion ? (
         <SettingsGroup
-          id="advanced-orca-account"
+          id="advanced-loft-account"
           title={t('settings.deleteAccount.groupTitle', 'Cloud account (disabled)')}
           className={
             matchesSettingsSearch(searchQuery, [getAdvancedSearchEntry().deleteAccount])

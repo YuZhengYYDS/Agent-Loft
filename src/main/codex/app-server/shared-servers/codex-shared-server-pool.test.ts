@@ -116,7 +116,7 @@ describe('shared Codex app-servers', () => {
     expect(askedB).toEqual(['account/chatgptAuthTokens/refresh'])
   })
 
-  it("gives each chat's threads that chat's own Orca identity, not the server's", async () => {
+  it("gives each chat's threads that chat's own Agent Loft identity, not the server's", async () => {
     const { servers, pool } = fakeCodex()
     const launchA = launch()
     const launchB = launch()
@@ -828,7 +828,7 @@ describe('shared Codex app-servers', () => {
       )
       // A fallback would try to spawn this missing command and fail differently.
       await expect(
-        open({ command: 'orca-test-no-such-codex', args: [], cwd: process.cwd() }, {})
+        open({ command: 'loft-test-no-such-codex', args: [], cwd: process.cwd() }, {})
       ).rejects.toBeInstanceOf(CodexSharedServerUncontainedError)
       expect(opensSharedCodexServer(open)).toBe(true)
     })

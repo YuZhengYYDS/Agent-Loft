@@ -62,7 +62,7 @@ import { appendAgentFallbackDirsToChildPath } from './managed-agent-cli-registry
 const tempDirs: string[] = []
 
 function makeTempDir(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'orca-codex-fallback-perf-'))
+  const dir = mkdtempSync(join(tmpdir(), 'loft-codex-fallback-perf-'))
   tempDirs.push(dir)
   return dir
 }

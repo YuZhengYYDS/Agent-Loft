@@ -56,7 +56,7 @@ export type LoftdMigrationSourceWorkspaceSessionInspection = {
   leftBehindItems: string[]
 }
 
-const UNREADABLE_SESSION = 'saved tabs Orca could not read'
+const UNREADABLE_SESSION = 'saved tabs Agent Loft could not read'
 
 /** Unrecognized session shapes block the move rather than failing connection. */
 export function collectLoftdMigrationSourceWorkspaceSession(

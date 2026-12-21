@@ -59,7 +59,9 @@ describe("a pinned WSL host's foreign answer after its key file changed", () => 
     expect(sealed).toMatchObject({ sealed: true })
     expect(sealed).toHaveProperty(
       'message',
-      expect.stringMatching(/^(?!.*another Orca may be using).*Remove the WSL host and add it/s)
+      expect.stringMatching(
+        /^(?!.*another Agent Loft may be using).*Remove the WSL host and add it/s
+      )
     )
     // Without the key fact it may be a restart: unsealed, so liveness still backs off.
     expect(await refusal(launch)).toMatchObject({ sealed: false })
@@ -103,7 +105,7 @@ describe("a pinned WSL host's foreign answer after its key file changed", () => 
         arm: async () => {},
         readRunning: async () => ({ status: 'confirmed', distros: ['Ubuntu'] })
       },
-      'orcad-exited'
+      'loftd-exited'
     )
     expect(verdict).toBeNull()
     expect(ensures).toBe(1)

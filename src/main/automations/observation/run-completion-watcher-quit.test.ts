@@ -105,7 +105,7 @@ function startLoft(history: RunHistory) {
 
 const settle = () => vi.runAllTimersAsync()
 
-describe('AutomationRunCompletionWatcher across an Orca quit', () => {
+describe('AutomationRunCompletionWatcher across an Agent Loft quit', () => {
   beforeEach(() => {
     vi.useFakeTimers()
   })

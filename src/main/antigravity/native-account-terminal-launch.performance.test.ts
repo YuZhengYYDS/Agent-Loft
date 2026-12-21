@@ -50,7 +50,7 @@ describe('Antigravity terminal launch perf contract (#59319)', () => {
   it('runs one credential-authority probe per terminal launch and one failing restore per non-daemon spawn', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
     vi.resetModules()
-    dir = mkdtempSync(join(tmpdir(), 'orca-agy-term-perf-'))
+    dir = mkdtempSync(join(tmpdir(), 'loft-agy-term-perf-'))
     const homeDir = join(dir, 'home')
     vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
     for (const key of [

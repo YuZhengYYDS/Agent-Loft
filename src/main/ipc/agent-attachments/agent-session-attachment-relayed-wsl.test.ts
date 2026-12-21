@@ -134,7 +134,7 @@ const environmentId = toRelayedWslHostEnvironmentId({
   pairedEnvironmentId: 'windows',
   hostEnvironmentId: 'wsl:Ubuntu'
 })
-const dir = mkdtempSync(join(tmpdir(), 'orca-relayed-attachment-'))
+const dir = mkdtempSync(join(tmpdir(), 'loft-relayed-attachment-'))
 const source = join(dir, 'notes.txt')
 writeFileSync(source, 'hello')
 afterAll(() => rmSync(dir, { recursive: true, force: true }))

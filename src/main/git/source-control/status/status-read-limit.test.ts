@@ -36,7 +36,7 @@ beforeEach(() => {
   vi.stubEnv('GIT_CONFIG_NOSYSTEM', '1')
   git('init', '--quiet', '--initial-branch=main')
   git('config', 'user.name', 'Orca')
-  git('config', 'user.email', 'orca@example.test')
+  git('config', 'user.email', 'loft@example.test')
   git('config', 'commit.gpgSign', 'false')
 })
 

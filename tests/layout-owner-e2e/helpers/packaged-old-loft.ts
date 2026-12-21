@@ -41,7 +41,7 @@ export const packagedExecutableMissing = !packagedExecutable || !existsSync(pack
 // CI must fail rather than silently skip old-release coverage when the pinned release is absent.
 if (process.env.CI && packagedExecutableMissing) {
   throw new Error(
-    `${PACKAGED_EXECUTABLE_ENV} must point at an existing released Orca executable in CI (got ${JSON.stringify(packagedExecutable ?? '')})`
+    `${PACKAGED_EXECUTABLE_ENV} must point at an existing released Agent Loft executable in CI (got ${JSON.stringify(packagedExecutable ?? '')})`
   )
 }
 
@@ -98,7 +98,7 @@ export async function launchPackagedPairedClient(args: {
   testInfo: TestInfo
   name?: string
 }): Promise<PackagedPairedClient> {
-  const userDataDir = mkdtempSync(path.join(os.tmpdir(), 'orca-e2e-packaged-client-'))
+  const userDataDir = mkdtempSync(path.join(os.tmpdir(), 'loft-e2e-packaged-client-'))
   let app: ElectronApplication | undefined
   try {
     const profile = getE2ECompletedOnboardingProfile()
@@ -154,7 +154,7 @@ export async function launchPackagedPairedClient(args: {
     ])
     // A capability check against a missing list would pass vacuously.
     if (!status.capabilities) {
-      throw new Error(`packaged Orca ${version} reported no runtime capabilities`)
+      throw new Error(`packaged Agent Loft ${version} reported no runtime capabilities`)
     }
     const launched = app
     return {

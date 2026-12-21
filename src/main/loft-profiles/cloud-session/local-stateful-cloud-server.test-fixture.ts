@@ -98,7 +98,7 @@ export class LocalStatefulCloudServer {
       relayTokenEndpoint: ep('/v1/desktop/auth/relay-token'),
       connectorTokenEndpoint: ep('/v1/desktop/auth/connector-token'),
       relayDirectorUrl: this.baseUrl,
-      clientId: 'orca-desktop',
+      clientId: 'loft-desktop',
       scope: 'openid profile email offline_access'
     }
   }

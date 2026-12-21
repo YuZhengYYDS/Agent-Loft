@@ -66,7 +66,7 @@ beforeEach(() => {
 })
 
 it.each([true, false])(
-  'never dials a WSL host its Orca stopped idle (reconnect: %s), and ends the lease',
+  'never dials a WSL host its Agent Loft stopped idle (reconnect: %s), and ends the lease',
   async (reconnect) => {
     mocks.idleStopped = true
     const { lease, onFailure } = connection(reconnect)

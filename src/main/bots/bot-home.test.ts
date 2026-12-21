@@ -41,7 +41,7 @@ describe('bot home', () => {
   let root: string
 
   beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), 'orca-bot-home-'))
+    root = await mkdtemp(join(tmpdir(), 'loft-bot-home-'))
   })
 
   afterEach(async () => {
@@ -71,7 +71,7 @@ describe('bot home', () => {
     })
   })
 
-  it('keeps the user’s soul and memory and rewrites only what Orca owns', async () => {
+  it('keeps the user’s soul and memory and rewrites only what Agent Loft owns', async () => {
     const folder = join(root, 'reviewer')
     await writeBotHome(fs, folder, makeBot())
     await writeFile(join(folder, 'SOUL.md'), 'Terse and kind.\n')
@@ -166,7 +166,7 @@ describe('bot folder names', () => {
   })
 
   it.each([
-    ['Orca desktop', join('home', 'me', 'Library', 'Application Support', 'Orca')],
+    ['Agent Loft desktop', join('home', 'me', 'Library', 'Application Support', 'Orca')],
     ['orca-dev', join('home', 'me', 'Library', 'Application Support', 'orca-dev')],
     ['default ~/.orca', join('home', 'me', '.orca')],
     ['orcad under XDG_DATA_HOME', join('home', 'me', '.local', 'share', 'Orca')],

@@ -102,7 +102,7 @@ export function createCodexRolloutHistoryReferencesClient(
   createWorker: (data: CodexRolloutReferencesWorkerData) => ReferencesWorker = (data) =>
     spawnWorkerThread(
       resolveWorkerThreadEntryPath(currentWorkerEntryLayout(__dirname), WORKER_FILENAME),
-      { name: 'orca-codex-rollout-references', workerData: data }
+      { name: 'loft-codex-rollout-references', workerData: data }
     )
 ): CodexRolloutHistoryReferences & { close(): Promise<void> } {
   const pending = new Map<number, Pending>()

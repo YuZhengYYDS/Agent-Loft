@@ -130,11 +130,11 @@ export function decodeStoredLoftCloudSession(contents: string): LoftCloudSession
           parsed.format === LEGACY_CLOUD_SESSION_HOST_KEY_FORMAT
             ? translate(
                 'orcaProfiles.session.errors.savedByHeadlessServer',
-                "This Orca account sign-in was saved by Orca's headless server. Sign in again here."
+                "This Agent Loft account sign-in was saved by Agent Loft's headless server. Sign in again here."
               )
             : translate(
                 'orcaProfiles.session.errors.savedByDesktopApp',
-                'This Orca account sign-in was saved by the Orca app. Sign in again on this server.'
+                'This Agent Loft account sign-in was saved by the Agent Loft app. Sign in again on this server.'
               )
       }
     }

@@ -1,7 +1,8 @@
+diff --git a/src/main/host/electron-utility-worker-hosts.ts b/src/main/host/electron-utility-worker-hosts.ts
+index ad8360e..fbaa439 100644
 --- a/src/main/host/electron-utility-worker-hosts.ts
 +++ b/src/main/host/electron-utility-worker-hosts.ts
-@@ -74,7 +74,9 @@
-     (workers) => journalReaderRequestData(readJournalReaderRequests(workers)),
+@@ -75,5 +75,7 @@ export function installElectronJournalReaderHost(): void {
      undefined,
      // Hosted replies past this wait in the reader process; in-process readers use shared credit.
 -    JOURNAL_READER_REPLY_CREDIT_BYTES
@@ -10,10 +11,11 @@
 +    process.platform === 'win32' ? 5_000 : undefined
    )
    setJournalSqlReaderSpawner((filename, workerData, inProcessWorkerData) =>
-     host.spawn({
+diff --git a/src/main/native-chat/agent-session-journal/journal-sql-reader-burst-shrink.ts b/src/main/native-chat/agent-session-journal/journal-sql-reader-burst-shrink.ts
+index b9a8766..65acc40 100644
 --- a/src/main/native-chat/agent-session-journal/journal-sql-reader-burst-shrink.ts
 +++ b/src/main/native-chat/agent-session-journal/journal-sql-reader-burst-shrink.ts
-@@ -1,9 +1,9 @@
+@@ -1,8 +1,8 @@
  import type { ReaderSlot } from './journal-sql-reader-slot'
  
 -/** Keep one reader warm during active chat reads; retire burst readers after 30s and the last idle warm reader after 2m so the hosted UtilityProcess can exit. */
@@ -25,28 +27,24 @@
 +export const IDLE_WARM_READER_TTL_MS = process.platform === 'win32' ? 20_000 : 2 * 60_000
  
  /** Schedules one-shot retirement of excess idle burst reader slots while preserving one warm reader. */
- export class JournalSqlReaderBurstShrink {
-@@ -40,7 +40,7 @@
-   }
+@@ -41,5 +41,5 @@ export class JournalSqlReaderBurstShrink {
  }
  
 -/** Coordinates 30s burst-reader shrinking and 2m full idle retirement so the hosted UtilityProcess can exit. */
 +/** Retire idle burst readers independently of the last warm reader. */
  export class JournalSqlReaderIdleShrink {
    private readonly burst: JournalSqlReaderBurstShrink
-   private readonly warm: JournalSqlReaderBurstShrink
+diff --git a/src/main/native-chat/agent-session-journal/journal-sql-reader-coalescing.test.ts b/src/main/native-chat/agent-session-journal/journal-sql-reader-coalescing.test.ts
+index 5fb8fab..9812fef 100644
 --- a/src/main/native-chat/agent-session-journal/journal-sql-reader-coalescing.test.ts
 +++ b/src/main/native-chat/agent-session-journal/journal-sql-reader-coalescing.test.ts
-@@ -9,6 +9,7 @@
-   JournalSqlReaderResult
+@@ -10,4 +10,5 @@ import type {
  } from './journal-sql-reader-protocol'
  import { ReaderSlot } from './journal-sql-reader-slot'
 +import { JournalSqlReaderPool } from './journal-sql-reader-pool'
  import * as readerSpawn from './journal-sql-reader-spawn'
  
- const metadataReply = (id: number, sequence = id): JournalSqlReaderResult => ({
-@@ -77,6 +78,52 @@
- })
+@@ -78,4 +79,50 @@ afterEach(() => {
  
  describe('JournalSqlReaderCoalescing', () => {
 +  it.runIf(process.platform === 'win32')(
@@ -97,20 +95,18 @@
 +
    it('coalesces identical queued reads before dispatch and detaches once posted', async () => {
      const coalescing = new JournalSqlReaderCoalescing()
-     const dispatches: {
+diff --git a/src/main/native-chat/agent-session-journal/journal-sql-reader-pool.ts b/src/main/native-chat/agent-session-journal/journal-sql-reader-pool.ts
+index 11a335f..087c48a 100644
 --- a/src/main/native-chat/agent-session-journal/journal-sql-reader-pool.ts
 +++ b/src/main/native-chat/agent-session-journal/journal-sql-reader-pool.ts
-@@ -25,7 +25,7 @@
-   JournalDomainHistoryRequest,
+@@ -26,5 +26,5 @@ import type {
    JournalDomainHistoryWork
  } from './journal-domain-history-page'
 -import { JournalReaderAdmission } from './journal-sql-reader-admission'
 +import { JOURNAL_READER_ADMITTED_READS, JournalReaderAdmission } from './journal-sql-reader-admission'
  import { JournalReaderReplyCredit } from './journal-sql-reader-reply-credit'
  import {
-   trackJournalReaderRetention,
-@@ -283,7 +283,18 @@
-     let slot = this.slots
+@@ -284,5 +284,16 @@ export class JournalSqlReaderPool {
        .filter((slot) => slot !== this.forkSlot && (!forFork || slot !== this.conversionSlot))
        .toSorted((a, b) => a.pendingCount - b.pendingCount)[0]
 -    if ((!slot || slot.pendingCount > 0) && this.slots.length < JOURNAL_SQL_READERS) {
@@ -128,59 +124,53 @@
 +    if (!shareStartup && (!slot || slot.pendingCount > 0) && this.slots.length < JOURNAL_SQL_READERS) {
        slot = new ReaderSlot(
          this.filename,
-         this.originalFilename,
+diff --git a/src/main/native-chat/agent-session-journal/journal-sql-reader-slot.ts b/src/main/native-chat/agent-session-journal/journal-sql-reader-slot.ts
+index 744286c..1ca2f2e 100644
 --- a/src/main/native-chat/agent-session-journal/journal-sql-reader-slot.ts
 +++ b/src/main/native-chat/agent-session-journal/journal-sql-reader-slot.ts
-@@ -54,6 +54,7 @@
-   private failure?: Error
+@@ -55,4 +55,5 @@ export class ReaderSlot {
    private conversions = 0
    private readonly ready = Promise.withResolvers<void>()
 +  private readyAt?: number
    private readonly exited = Promise.withResolvers<void>()
    private closing?: Promise<void>
-   private readonly credit: JournalReaderReplyCreditClaim | undefined
-@@ -65,6 +66,10 @@
- 
-   get pendingCount(): number {
-     return this.pending.size + this.conversions
-+  }
-+
-+  get starting(): boolean {
-+    return this.readyAt === undefined || performance.now() - this.readyAt < 100
+@@ -68,4 +69,8 @@ export class ReaderSlot {
    }
  
++  get starting(): boolean {
++    return this.readyAt === undefined || performance.now() - this.readyAt < 100
++  }
++
    constructor(
-@@ -95,6 +100,7 @@
-     this.worker.on('message', (reply: JournalSqlReaderReply, release?: () => void) => {
+     filename: string,
+@@ -96,4 +101,5 @@ export class ReaderSlot {
        if (reply.type === 'ready') {
          release?.()
 +        this.readyAt = performance.now()
          this.ready.resolve()
          // A hosted reader that moved in-process now has a thread id.
-         this.recordRunning()
+diff --git a/src/main/utility-worker-host/utility-worker-host-process.ts b/src/main/utility-worker-host/utility-worker-host-process.ts
+index 987cd72..c1fc866 100644
 --- a/src/main/utility-worker-host/utility-worker-host-process.ts
 +++ b/src/main/utility-worker-host/utility-worker-host-process.ts
-@@ -23,6 +23,7 @@
-   workers: Map<number, HostedWorker>
+@@ -24,4 +24,5 @@ export type Host = {
    readyTimer: ReturnType<typeof setTimeout>
    idleTimer?: ReturnType<typeof setTimeout>
 +  idleExitMs?: number
    pendingAcks: number[]
    ackImmediate?: ReturnType<typeof setImmediate>
-   retired: boolean
-@@ -53,7 +54,7 @@
-         onIdle()
+@@ -54,5 +55,5 @@ export function scheduleHostIdleExit(host: Host, onIdle: () => void): void {
        }
      },
 -    highMemory ? HOST_HIGH_MEMORY_IDLE_EXIT_MS : HOST_IDLE_EXIT_MS
 +    highMemory ? HOST_HIGH_MEMORY_IDLE_EXIT_MS : (host.idleExitMs ?? HOST_IDLE_EXIT_MS)
    )
    host.idleTimer.unref?.()
- }
+diff --git a/src/main/utility-worker-host/utility-worker-host.ts b/src/main/utility-worker-host/utility-worker-host.ts
+index 80a22ee..a04f900 100644
 --- a/src/main/utility-worker-host/utility-worker-host.ts
 +++ b/src/main/utility-worker-host/utility-worker-host.ts
-@@ -68,7 +68,8 @@
-     ) => CrashReportBreadcrumbData,
+@@ -69,5 +69,6 @@ export class UtilityWorkerHost {
      crashCap?: UtilityWorkerHostCrashCap,
      /** Serialized reply bytes main may hold unconsumed; past it the host holds replies itself. */
 -    private readonly relayBudgetBytes?: number
@@ -188,12 +178,9 @@
 +    private readonly idleExitMs?: number
    ) {
      this.crashLoop = crashCap && new UtilityWorkerHostCrashLoop(serviceName, crashCap)
-     app.once('will-quit', () => {
-@@ -157,6 +158,7 @@
-     const child = spawnUtilityWorkerHostProcess(this.serviceName, this.entryPath())
+@@ -158,4 +159,5 @@ export class UtilityWorkerHost {
      const host: Host = {
        child,
 +      idleExitMs: this.idleExitMs,
        ready: false,
        queued: [],
-       workers: new Map(),

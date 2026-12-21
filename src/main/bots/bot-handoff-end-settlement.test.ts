@@ -65,7 +65,7 @@ const scope = () => new JournalSqlScope(journalDb, 'chat', 'epoch')
 const input = vi.fn(async (operation: JournalInputRead) => readJournalSqlInput(scope(), operation))
 
 beforeEach(() => {
-  directory = mkdtempSync(join(tmpdir(), 'orca-bot-handoff-end-'))
+  directory = mkdtempSync(join(tmpdir(), 'loft-bot-handoff-end-'))
   journalDb = new Database(join(directory, 'journal.sqlite'))
   migrateJournalDomainSchema(journalDb)
   ensureAgentSessionAttachmentClaimTables(journalDb)

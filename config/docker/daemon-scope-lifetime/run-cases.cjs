@@ -89,7 +89,7 @@ async function startCycle(cycle, ownership = 'exclusive') {
 }
 
 async function main() {
-  const canaryUnit = `orca-canary-${prefix}.scope`
+  const canaryUnit = `loft-canary-${prefix}.scope`
   scopes.push(canaryUnit)
   const canary = spawn(
     'systemd-run',

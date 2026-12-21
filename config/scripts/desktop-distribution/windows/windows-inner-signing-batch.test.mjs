@@ -139,7 +139,7 @@ describe('windows-inner-signing-batch', () => {
   })
 
   it('caches Orca.exe and uninstaller, deduplicates remaining identical PEs, and prunes stale cache entries', () => {
-    rootDir = mkdtempSync(join(tmpdir(), 'orca-win-inner-batch-'))
+    rootDir = mkdtempSync(join(tmpdir(), 'loft-win-inner-batch-'))
     const inputDir = join(rootDir, 'inner-in')
     const outputDir = join(rootDir, 'combined-inner-stage')
     const manifestPath = join(rootDir, 'inner-signing-manifest.json')
@@ -153,8 +153,8 @@ describe('windows-inner-signing-batch', () => {
       writeFileSync(fullPath, content)
     }
 
-    const x64Loft = makeSyntheticUnsignedPe('x64-orca-binary')
-    const arm64Loft = makeSyntheticUnsignedPe('arm64-orca-binary')
+    const x64Loft = makeSyntheticUnsignedPe('x64-loft-binary')
+    const arm64Loft = makeSyntheticUnsignedPe('arm64-loft-binary')
     const elevate = makeSyntheticUnsignedPe('shared-elevate-binary')
     const rgX64 = makeSyntheticUnsignedPe('shared-rg-x64', { extraTailBytes: 5 })
     const uninstaller = makeSyntheticUnsignedPe('identical-uninstaller')
@@ -260,7 +260,7 @@ describe('windows-inner-signing-batch', () => {
   })
 
   it('skips SignPath inner signing entirely when every PE hits the verified cache', () => {
-    rootDir = mkdtempSync(join(tmpdir(), 'orca-win-inner-batch-'))
+    rootDir = mkdtempSync(join(tmpdir(), 'loft-win-inner-batch-'))
     const inputDir = join(rootDir, 'inner-in')
     const outputDir = join(rootDir, 'combined-inner-stage')
     const manifestPath = join(rootDir, 'inner-signing-manifest.json')
@@ -273,7 +273,7 @@ describe('windows-inner-signing-batch', () => {
       writeFileSync(fullPath, content)
     }
 
-    const orca = makeSyntheticUnsignedPe('x64-orca-binary-full-hit')
+    const orca = makeSyntheticUnsignedPe('x64-loft-binary-full-hit')
     const smallAddon = makeSyntheticUnsignedPe('small-node')
     const uninstaller = makeSyntheticUnsignedPe('x64-uninstaller')
 
@@ -312,7 +312,7 @@ describe('windows-inner-signing-batch', () => {
   })
 
   it('promotes the smallest cached .node binary when non-.node files need signing and all .node addons hit cache', () => {
-    rootDir = mkdtempSync(join(tmpdir(), 'orca-win-inner-batch-'))
+    rootDir = mkdtempSync(join(tmpdir(), 'loft-win-inner-batch-'))
     const inputDir = join(rootDir, 'inner-in')
     const outputDir = join(rootDir, 'combined-inner-stage')
     const manifestPath = join(rootDir, 'inner-signing-manifest.json')
@@ -325,7 +325,7 @@ describe('windows-inner-signing-batch', () => {
       writeFileSync(fullPath, content)
     }
 
-    const orca = makeSyntheticUnsignedPe('x64-orca-binary')
+    const orca = makeSyntheticUnsignedPe('x64-loft-binary')
     const helper = makeSyntheticUnsignedPe('changed-helper-exe')
     const smallAddon = makeSyntheticUnsignedPe('small-node')
     const bigAddon = makeSyntheticUnsignedPe('a-much-larger-native-node-addon-payload')
@@ -376,7 +376,7 @@ describe('windows-inner-signing-batch', () => {
   })
 
   it('promotes the smallest cached .exe (never large Orca.exe) when only .node files miss cache', () => {
-    rootDir = mkdtempSync(join(tmpdir(), 'orca-win-inner-batch-'))
+    rootDir = mkdtempSync(join(tmpdir(), 'loft-win-inner-batch-'))
     const inputDir = join(rootDir, 'inner-in')
     const outputDir = join(rootDir, 'combined-inner-stage')
     const manifestPath = join(rootDir, 'inner-signing-manifest.json')
@@ -423,7 +423,7 @@ describe('windows-inner-signing-batch', () => {
   })
 
   it('promotes a cached .exe and .node when only a .dll misses cache', () => {
-    rootDir = mkdtempSync(join(tmpdir(), 'orca-win-inner-batch-'))
+    rootDir = mkdtempSync(join(tmpdir(), 'loft-win-inner-batch-'))
     const inputDir = join(rootDir, 'inner-in')
     const outputDir = join(rootDir, 'combined-inner-stage')
     const cacheDir = join(rootDir, 'pe-cache')
@@ -467,10 +467,10 @@ describe('windows-inner-signing-batch', () => {
   })
 
   it('rejects path traversal entries in inner-signing-list.txt', () => {
-    rootDir = mkdtempSync(join(tmpdir(), 'orca-win-inner-batch-'))
+    rootDir = mkdtempSync(join(tmpdir(), 'loft-win-inner-batch-'))
     const inputDir = join(rootDir, 'inner-in')
     mkdirSync(join(inputDir, 'x64', 'signing-stage', 'uninstaller'), { recursive: true })
-    writeFileSync(join(inputDir, 'x64', 'signing-stage', 'Orca.exe'), 'x64-orca')
+    writeFileSync(join(inputDir, 'x64', 'signing-stage', 'Orca.exe'), 'x64-loft')
     writeFileSync(
       join(inputDir, 'x64', 'signing-stage', 'uninstaller', 'orca-uninstaller.exe'),
       'x64-uninstaller'
@@ -493,7 +493,7 @@ describe('windows-inner-signing-batch', () => {
     expect(() => parseArchesArg('')).toThrow(/At least one/)
     expect(() => parseArchesArg('ia32')).toThrow(/Unsupported/)
 
-    rootDir = mkdtempSync(join(tmpdir(), 'orca-win-inner-x64-only-'))
+    rootDir = mkdtempSync(join(tmpdir(), 'loft-win-inner-x64-only-'))
     const inputDir = join(rootDir, 'inner-in')
     const outputDir = join(rootDir, 'combined-inner-stage')
     const manifestPath = join(rootDir, 'inner-signing-manifest.json')
@@ -504,10 +504,10 @@ describe('windows-inner-signing-batch', () => {
     }
 
     const x64Files = {
-      'Orca.exe': makeSyntheticUnsignedPe('x64-orca'),
+      'Orca.exe': makeSyntheticUnsignedPe('x64-loft'),
       'resources/ripgrep/win32-arm64/rg.exe': makeSyntheticUnsignedPe('x64-bundled-arm64-rg'),
       'resources/orcad-template/targets/win32-arm64/bin/orca.exe': makeSyntheticUnsignedPe(
-        'x64-bundled-arm64-orcad-cli'
+        'x64-bundled-arm64-loftd-cli'
       ),
       'resources/node_modules/node-pty/build/Release/conpty_console_list.node':
         makeSyntheticUnsignedPe('x64-conpty-node'),
@@ -562,7 +562,7 @@ describe('windows-inner-signing-batch', () => {
     const cacheDir = join(rootDir, 'pe-cache')
     mkdirSync(cacheDir, { recursive: true })
     const arm64OnlyCached = join(cacheDir, `${'f'.repeat(64)}.exe`)
-    writeFileSync(arm64OnlyCached, 'signed-arm64-orca')
+    writeFileSync(arm64OnlyCached, 'signed-arm64-loft')
     const pruned = pruneSignedPeCache({ manifestPath, cacheDir })
     expect(pruned).toEqual({ removedFiles: 0, keptFiles: 1, skipped: true })
     expect(existsSync(arm64OnlyCached)).toBe(true)

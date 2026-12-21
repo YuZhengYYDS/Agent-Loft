@@ -14,7 +14,7 @@ const LOFT_SKILLS = [
   ['electron', 'Launch and validate Electron apps over CDP'],
   ['perf', 'Audit slow UI, input lag, high CPU, leaks'],
   ['ref-oss', 'Look at local open-source reference repos'],
-  ['orca-rc-release-audit', 'Audit an RC against the last stable release'],
+  ['loft-rc-release-audit', 'Audit an RC against the last stable release'],
   ['readiness-checklist', 'Exhaustive pre-release readiness review'],
   ...Array.from({ length: 55 }, (_, index) => [`skill-${index}`, 'More'])
 ].map(([name, description]) => ({ name: name!, description: description! }))

@@ -120,18 +120,18 @@ describe('subfolder resume prefixes and draft cleanup suffixes', () => {
 
   it('splices into Pi draft launches with trailing clear-env cleanup suffixes', () => {
     const posixDraft = `pi; ${clearEnvCommand('AGENT_LOFT_PI_DRAFT', 'posix')}`
-    expect(splice(posixDraft, 'posix', ['pi'], ['--extension', '/mnt/c/orca-pi.ts'])).toBe(
-      `pi '--extension' '/mnt/c/orca-pi.ts'; ${clearEnvCommand('AGENT_LOFT_PI_DRAFT', 'posix')}`
+    expect(splice(posixDraft, 'posix', ['pi'], ['--extension', '/mnt/c/loft-pi.ts'])).toBe(
+      `pi '--extension' '/mnt/c/loft-pi.ts'; ${clearEnvCommand('AGENT_LOFT_PI_DRAFT', 'posix')}`
     )
 
     const psDraft = `pi; ${clearEnvCommand('AGENT_LOFT_PI_DRAFT', 'powershell')}`
-    expect(splice(psDraft, 'powershell', ['pi'], ['--extension', 'C:\\orca-pi.ts'])).toBe(
-      `pi '--extension' 'C:\\orca-pi.ts'; ${clearEnvCommand('AGENT_LOFT_PI_DRAFT', 'powershell')}`
+    expect(splice(psDraft, 'powershell', ['pi'], ['--extension', 'C:\\loft-pi.ts'])).toBe(
+      `pi '--extension' 'C:\\loft-pi.ts'; ${clearEnvCommand('AGENT_LOFT_PI_DRAFT', 'powershell')}`
     )
 
     const cmdDraft = `pi & ${clearEnvCommand('AGENT_LOFT_PI_DRAFT', 'cmd')}`
-    expect(splice(cmdDraft, 'cmd', ['pi'], ['--extension', 'C:\\orca-pi.ts'])).toBe(
-      `pi "--extension" "C:\\orca-pi.ts" & ${clearEnvCommand('AGENT_LOFT_PI_DRAFT', 'cmd')}`
+    expect(splice(cmdDraft, 'cmd', ['pi'], ['--extension', 'C:\\loft-pi.ts'])).toBe(
+      `pi "--extension" "C:\\loft-pi.ts" & ${clearEnvCommand('AGENT_LOFT_PI_DRAFT', 'cmd')}`
     )
   })
 

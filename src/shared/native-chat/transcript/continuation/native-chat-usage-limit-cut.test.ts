@@ -62,7 +62,7 @@ const usageLimitRow: AgentJournalRenderItem = {
 }
 
 const loftStopRow: AgentJournalRenderItem = {
-  itemId: 'orca-stop',
+  itemId: 'loft-stop',
   revision: 1,
   sequence: 200,
   observedAt: 1500,
@@ -91,7 +91,7 @@ describe('cuts of a turn whose turn row predates the loaded tail', () => {
     expect(latestNativeChatUsageLimitCut(items, [])).toBeNull()
   })
 
-  it('reads the Orca-stop cut from the host latestTurn', () => {
+  it('reads the Loft-stop cut from the host latestTurn', () => {
     expect(
       latestNativeChatLoftStopCut(tail(loftStopRow), [], undefined, latestTurn('interruption'))
     ).toEqual({ turnItemId: TURN, cause: 'update' })

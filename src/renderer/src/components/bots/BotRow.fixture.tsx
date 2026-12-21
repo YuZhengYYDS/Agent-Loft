@@ -52,7 +52,7 @@ const builder = bot('builder', 'Builder bot 1')
 const paused = bot('paused', 'Disk Space', { paused: true })
 const docs = bot('docs', 'Docs bot')
 const linear = bot('linear', 'Triage bot')
-const replying = bot('replying', 'Orca bot')
+const replying = bot('replying', 'Agent Loft bot')
 const cos = bot('cos', 'CoS')
 const quiet = bot('quiet', 'Quarterly planning and investor update assistant')
 
@@ -305,7 +305,7 @@ const CASES: [string, number, React.ReactNode][] = [
     280,
     row(docs, {
       home: home(docs, {
-        externalConversations: [thread('github-docs', 'github', 'Typo in README', 'orca#3412')]
+        externalConversations: [thread('github-docs', 'github', 'Typo in README', 'loft#3412')]
       })
     })
   ],

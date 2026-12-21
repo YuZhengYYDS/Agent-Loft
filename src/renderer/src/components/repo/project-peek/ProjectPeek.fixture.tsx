@@ -74,7 +74,7 @@ const folderRepo: Repo = {
 
 const longRepo: Repo = {
   id: 'long',
-  path: '/Users/nwparker/orca/workspaces/orca-internal/customer-onboarding-flow-redesign-with-billing-migration',
+  path: '/Users/nwparker/orca/workspaces/loft-internal/customer-onboarding-flow-redesign-with-billing-migration',
   displayName: 'customer-onboarding-flow-redesign-with-billing-migration',
   badgeColor: '#0ea5e9',
   repoIcon: { type: 'lucide', name: 'Rocket' },
@@ -88,9 +88,9 @@ const longRepo: Repo = {
 }
 
 const lettersRepo: Repo = {
-  id: 'orca-internal',
-  path: '/Users/nwparker/code/orca-internal',
-  displayName: 'orca-internal',
+  id: 'loft-internal',
+  path: '/Users/nwparker/code/loft-internal',
+  displayName: 'loft-internal',
   badgeColor: '#737373',
   repoIcon: { type: 'letters', text: 'OI' },
   addedAt: 6
@@ -98,7 +98,7 @@ const lettersRepo: Repo = {
 
 const uploadRepo: Repo = {
   ...githubRepo,
-  id: 'orca-upload',
+  id: 'loft-upload',
   repoIcon: {
     type: 'image',
     src: 'https://github.com/github.png?size=64',
@@ -108,7 +108,7 @@ const uploadRepo: Repo = {
 }
 
 /** No icon chosen, but a picked color, so Reset is available. */
-const noneRepo: Repo = { ...githubRepo, id: 'orca-none', repoIcon: null }
+const noneRepo: Repo = { ...githubRepo, id: 'loft-none', repoIcon: null }
 
 const REPOS = [
   githubRepo,
@@ -256,7 +256,7 @@ export const lettersEdit = defineFixture({
 
 const faviconRepo: Repo = {
   ...githubRepo,
-  id: 'orca-site',
+  id: 'loft-site',
   repoIcon: {
     type: 'image',
     src: 'https://www.google.com/s2/favicons?domain=linear.app&sz=64',

@@ -132,7 +132,7 @@ PROMPT_COMMAND=(__status_a __status_b)
     expectLifecycle(output)
   })
 
-  itWithBash('keeps a scalar ending in an odd backslash isolated from Orca hooks', () => {
+  itWithBash('keeps a scalar ending in an odd backslash isolated from Agent Loft hooks', () => {
     const profile = String.raw`PROMPT_COMMAND='printf "PROMPT_BACKSLASH:<%s>\n" safe \'
 `
     const output = runInteractiveBash(profile, tempHome)
@@ -255,7 +255,7 @@ PROMPT_COMMAND='printf "PROMPT_REMATCH:<%s>\\n" "\${BASH_REMATCH[1]-unset}"'
     expectLifecycle(output)
   })
 
-  itWithBash('does not recurse when a user trap installs Orca preexec', () => {
+  itWithBash('does not recurse when a user trap installs Agent Loft preexec', () => {
     const profile = [
       // Why: recursion then fails fast with a nesting error instead of exhausting the stack.
       'FUNCNEST=100',
@@ -282,11 +282,11 @@ PROMPT_COMMAND='printf "PROMPT_REMATCH:<%s>\\n" "\${BASH_REMATCH[1]-unset}"'
     const output = runInteractiveBash(
       profile,
       tempHome,
-      'echo __orca_osc133_probe\nfalse\nexit 0\n'
+      'echo __loft_osc133_probe\nfalse\nexit 0\n'
     )
     const commands = [...output.matchAll(/PROMPT_PREEXEC:<([^>]+)>/g)].map((match) => match[1])
 
-    expect(commands).toEqual(['echo __orca_osc133_probe', 'false', 'exit 0'])
+    expect(commands).toEqual(['echo __loft_osc133_probe', 'false', 'exit 0'])
     expectLifecycle(output)
   })
 

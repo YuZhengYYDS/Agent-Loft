@@ -20,7 +20,7 @@ export function getStatusPluginFactorySource(options: {
   return [
     ...(options.emitNextEvents ? getOpenCode2EventNormalizationSource() : []),
     '// OpenCode may call the factory without context; destructuring would crash startup.',
-    'export const OrcaOpenCodeStatusPlugin = async (_ctx) => {',
+    'export const LoftOpenCodeStatusPlugin = async (_ctx) => {',
     `  if ((process.env.AGENT_LOFT_OPENCODE_AGENT) && (process.env.AGENT_LOFT_OPENCODE_AGENT) !== '${expectedAgent}') return {};`,
     '  const client = _ctx?.client;',
     '  const sessionsOutliveDispose = _ctx?.sessionsOutliveDispose === true;',
@@ -259,9 +259,9 @@ export function getStatusPluginFactorySource(options: {
     '};',
     ...(options.emitNextEvents ? getOpenCode2ModuleSource(pluginID, expectedAgent) : []),
     '',
-    `export default ${jsEnvRead('AGENT_LOFT_OPENCODE_PLUGIN_API')} === "v1" ? OrcaOpenCodeStatusPlugin : {`,
+    `export default ${jsEnvRead('AGENT_LOFT_OPENCODE_PLUGIN_API')} === "v1" ? LoftOpenCodeStatusPlugin : {`,
     `  id: "${pluginID}",`,
-    '  server: OrcaOpenCodeStatusPlugin,',
+    '  server: LoftOpenCodeStatusPlugin,',
     ...(options.emitNextEvents ? ['  setup: setupOpenCode2Status,'] : []),
     '};',
     ''

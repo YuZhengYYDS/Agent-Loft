@@ -15,7 +15,7 @@ vi.mock('node:child_process', async (importOriginal) => ({
 
 import { launchLoftApp } from './launch'
 
-describe('launchOrcaApp', () => {
+describe('launchLoftApp', () => {
   afterEach(() => {
     vi.unstubAllEnvs()
     spawnMock.mockClear()
@@ -24,7 +24,7 @@ describe('launchOrcaApp', () => {
   it('keeps the WSL bridge caller context out of the app and its terminals', () => {
     vi.stubEnv('AGENT_LOFT_OPEN_COMMAND', '')
     vi.stubEnv('AGENT_LOFT_APP_EXECUTABLE', '/opt/orca/orca')
-    vi.stubEnv('AGENT_LOFT_USER_DATA_PATH', '/tmp/orca-launch-test-profile')
+    vi.stubEnv('AGENT_LOFT_USER_DATA_PATH', '/tmp/loft-launch-test-profile')
     vi.stubEnv('AGENT_LOFT_CLI_CWD', '/home/me/repo')
     vi.stubEnv('AGENT_LOFT_CLI_WSL_DISTRO', 'Ubuntu')
 

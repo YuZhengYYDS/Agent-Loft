@@ -7,9 +7,9 @@ import type {
 import type { PreloadApi } from '../../api-types'
 
 export const loftUninstallApi = {
-  getPlan: (): Promise<LoftUninstallPlan> => ipcRenderer.invoke('orcaUninstall:getPlan'),
+  getPlan: (): Promise<LoftUninstallPlan> => ipcRenderer.invoke('loftUninstall:getPlan'),
   runStep: (args: LoftUninstallRunStepArgs): Promise<LoftUninstallPlan> =>
-    ipcRenderer.invoke('orcaUninstall:runStep', args),
+    ipcRenderer.invoke('loftUninstall:runStep', args),
   finish: (action: LoftUninstallFinishAction): Promise<void> =>
-    ipcRenderer.invoke('orcaUninstall:finish', action)
+    ipcRenderer.invoke('loftUninstall:finish', action)
 } satisfies PreloadApi['loftUninstall']

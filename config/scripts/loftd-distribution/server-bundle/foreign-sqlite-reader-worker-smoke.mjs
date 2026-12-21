@@ -53,7 +53,7 @@ worker.postMessage(steps[0].request)
  * @param options.runtimePath - Node to run under; the build's own Node when omitted.
  */
 export function smokeForeignSqliteReaderWorker(outDir, { runtimePath, timeoutMs = 30_000 } = {}) {
-  const directory = mkdtempSync(join(tmpdir(), 'orca-foreign-sqlite-smoke-'))
+  const directory = mkdtempSync(join(tmpdir(), 'loft-foreign-sqlite-smoke-'))
   try {
     const probe = join(directory, 'probe.cjs')
     writeFileSync(probe, PROBE)

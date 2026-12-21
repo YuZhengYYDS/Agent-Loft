@@ -35,23 +35,23 @@ export type EnvironmentStoreCommand =
     }
   | { operation: 'markEnvironmentUsed'; args: Parameters<typeof core0.markEnvironmentUsed> }
   | {
-      operation: 'addManagedOrcadEnvironment'
+      operation: 'addManagedLoftdEnvironment'
       args: Parameters<typeof core1.addManagedLoftdEnvironment>
     }
   | {
-      operation: 'removeManagedOrcadEnvironment'
+      operation: 'removeManagedLoftdEnvironment'
       args: Parameters<typeof core1.removeManagedLoftdEnvironment>
     }
   | {
-      operation: 'refreshManagedOrcadPairing'
+      operation: 'refreshManagedLoftdPairing'
       args: Parameters<typeof core1.refreshManagedLoftdPairing>
     }
   | {
-      operation: 'moveManagedOrcadLocalPort'
+      operation: 'moveManagedLoftdLocalPort'
       args: Parameters<typeof core1.moveManagedLoftdLocalPort>
     }
   | {
-      operation: 'recordManagedOrcadMigration'
+      operation: 'recordManagedLoftdMigration'
       args: Parameters<typeof core1.recordManagedLoftdMigration>
     }
   | {
@@ -127,23 +127,23 @@ export type EnvironmentStoreSuccess =
     }
   | { operation: 'markEnvironmentUsed'; value: ReturnType<typeof core0.markEnvironmentUsed> }
   | {
-      operation: 'addManagedOrcadEnvironment'
+      operation: 'addManagedLoftdEnvironment'
       value: ReturnType<typeof core1.addManagedLoftdEnvironment>
     }
   | {
-      operation: 'removeManagedOrcadEnvironment'
+      operation: 'removeManagedLoftdEnvironment'
       value: ReturnType<typeof core1.removeManagedLoftdEnvironment>
     }
   | {
-      operation: 'refreshManagedOrcadPairing'
+      operation: 'refreshManagedLoftdPairing'
       value: ReturnType<typeof core1.refreshManagedLoftdPairing>
     }
   | {
-      operation: 'moveManagedOrcadLocalPort'
+      operation: 'moveManagedLoftdLocalPort'
       value: ReturnType<typeof core1.moveManagedLoftdLocalPort>
     }
   | {
-      operation: 'recordManagedOrcadMigration'
+      operation: 'recordManagedLoftdMigration'
       value: ReturnType<typeof core1.recordManagedLoftdMigration>
     }
   | {

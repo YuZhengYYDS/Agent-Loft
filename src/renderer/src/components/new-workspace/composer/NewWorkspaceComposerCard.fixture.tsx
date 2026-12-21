@@ -13,7 +13,7 @@ import {
 } from '../../../lib/workspace/creation/workspace-create-error-format'
 
 const REPO: Repo = {
-  id: 'orca-fixture-repo',
+  id: 'loft-fixture-repo',
   path: '/src/orca',
   displayName: 'orca',
   badgeColor: 'var(--muted-foreground)',
@@ -21,7 +21,7 @@ const REPO: Repo = {
 }
 
 const LONG_REPO: Repo = {
-  id: 'orca-fixture-repo-long',
+  id: 'loft-fixture-repo-long',
   path: '/src/platform-monorepo-workspace-orchestration-service',
   displayName: 'platform-monorepo-workspace-orchestration-service',
   badgeColor: 'var(--muted-foreground)',
@@ -261,7 +261,7 @@ export const longErrorPathsNarrow = defineFixture({
     <ComposerDialogHarness
       repo={LONG_REPO}
       presets={LONG_PRESETS_32}
-      projectError="Folder not found. Orca cannot find /src/platform_monorepo_workspace_orchestration_service/packages/service_with_a_very_long_directory_name_without_break_points. Remove and re-import this folder workspace."
+      projectError="Folder not found. Agent Loft cannot find /src/platform_monorepo_workspace_orchestration_service/packages/service_with_a_very_long_directory_name_without_break_points. Remove and re-import this folder workspace."
       createError={formatWorkspaceCreateError(
         new Error(
           "ENOENT: no such file or directory, mkdir '/src/platform_monorepo_workspace_orchestration_service/worktrees/feature_very_long_directory_name_without_break_points'"

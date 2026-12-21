@@ -109,7 +109,7 @@ function runUpdate(host: string, overrides: TargetOverrides = {}, signal?: Abort
   )
 }
 
-describe('runManagedOrcadUpdate WSL keep-alive', () => {
+describe('runManagedLoftdUpdate WSL keep-alive', () => {
   const platform = process.platform
   let child: ReturnType<typeof fakeHoldChild> | undefined
 

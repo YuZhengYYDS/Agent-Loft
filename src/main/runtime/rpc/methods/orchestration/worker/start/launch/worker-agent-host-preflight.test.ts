@@ -103,8 +103,8 @@ it("refuses a new workspace's chat worker whose agent the repo's computer lacks"
 })
 
 it('accepts a chat-only dsh install on the native host for structured workers while refusing terminal, WSL, and missing installs', async () => {
-  const binDir = mkdtempSync(join(tmpdir(), 'orca-dsh-preflight-'))
-  const emptyDir = mkdtempSync(join(tmpdir(), 'orca-dsh-empty-'))
+  const binDir = mkdtempSync(join(tmpdir(), 'loft-dsh-preflight-'))
+  const emptyDir = mkdtempSync(join(tmpdir(), 'loft-dsh-empty-'))
   const binName = process.platform === 'win32' ? 'dsh.cmd' : 'dsh'
   const binPath = join(binDir, binName)
   writeFileSync(binPath, process.platform === 'win32' ? '@echo off\r\n' : '#!/bin/sh\n')

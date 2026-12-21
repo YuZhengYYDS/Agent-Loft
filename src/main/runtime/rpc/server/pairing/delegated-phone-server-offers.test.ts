@@ -22,7 +22,7 @@ describe('a relayed phone minting its own server pairing', () => {
     // Only Date: the offer schema checks invite expiry against now; server timers stay real.
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(NOW)
-    const userDataPath = mkdtempSync(join(tmpdir(), 'orca-delegated-phone-offer-'))
+    const userDataPath = mkdtempSync(join(tmpdir(), 'loft-delegated-phone-offer-'))
     // Unpinned and loopback, as the desktop app's own server is until LAN pairing widens it.
     const server = new LoftRuntimeRpcServer({
       runtime: new LoftRuntimeService(),

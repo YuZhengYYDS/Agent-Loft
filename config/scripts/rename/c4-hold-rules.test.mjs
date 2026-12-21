@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { analyzeFile, applyMatches } from './rename-match.mjs'
 import { FROZEN_FILE } from './rename-rules.mjs'
 import { EN_LOCALE_FILE, formatC4HoldsTsv } from './c4-hold-rules.mjs'
-import { analyzeTree, treeContext } from './orca-to-loft.mjs'
+import { analyzeTree, buildC4ConsistencyReport, treeContext } from './orca-to-loft.mjs'
 
 function runC4(file, content, extraFiles = {}) {
   const texts = new Map([
@@ -280,5 +280,230 @@ describe('C4 systemic bug fixes and hold rules', () => {
     expect(tsv).toContain('orca-preview://\turl-scheme\tsrc/main/x/sample.ts:1\t')
     expect(tsv).toContain('orca-terminal-host\tnative-packaging\tsrc/main/x/sample.ts:2\t')
     expect(tsv).toContain('orcaComment\tstring-coupled-key\tsrc/main/x/sample.ts:3\t')
+  })
+
+  it('holds orca-source, orca-tc-, and narrows STRING_COUPLED_KEYS ":" strictly to orcaProfiles:<Method>', () => {
+    const pkg = JSON.stringify({ exports: { '.': { 'orca-source': './src/index.ts' } } }, null, 2)
+    const buildSrc = [
+      "const cmd = 'tsx --conditions=orca-source scripts/build-dist.mjs'",
+      "const cond = 'orca-source'",
+      "const LEASE_FILE_PREFIX = 'orca-tc-'",
+      'const LEASE_NAME_RE = /^orca-tc-\\d+\\.lease\\.json$/',
+      "const overlay = 'resolve({ __orcaCancelled: true, __orcaPreserveOverlay: removeOverlay === false });'",
+      "const ipc = ipcRenderer.invoke('orcaProfiles:list')",
+      "const ipcAdd = ipcRenderer.invoke('orcaProfiles:createProfile')",
+      "const coupled = useAppStoreKey('orcaProfiles')"
+    ].join('\n')
+    const texts = new Map([
+      [FROZEN_FILE, "export const LEGACY_PARTITION_FOLDER_PREFIX = 'orca-'\n"],
+      ['src/packages/process-host/package.json', pkg],
+      ['src/main/x/fixes.ts', buildSrc]
+    ])
+    const ctx = treeContext([...texts.keys()], texts)
+    const analyzed = analyzeTree(ctx)
+    const out = applyMatches(buildSrc, analyzed.get('src/main/x/fixes.ts'), 'c4')
+
+    expect(out).toContain('--conditions=orca-source')
+    expect(out).toContain("const cond = 'orca-source'")
+    expect(out).toContain("const LEASE_FILE_PREFIX = 'orca-tc-'")
+    expect(out).toContain('const LEASE_NAME_RE = /^orca-tc-\\d+\\.lease\\.json$/')
+    expect(out).toContain(
+      '{ __orcaCancelled: true, __orcaPreserveOverlay: removeOverlay === false }'
+    )
+    expect(out).toContain("ipcRenderer.invoke('loftProfiles:list')")
+    expect(out).toContain("ipcRenderer.invoke('loftProfiles:createProfile')")
+    expect(out).toContain("useAppStoreKey('orcaProfiles')")
+    expect(buildC4ConsistencyReport(ctx, analyzed)).toEqual({ count: 0, conflicts: [] })
+  })
+
+  it('propagates holds across files (property-key, frozen/regex, shell-var, STRING_COUPLED_KEYS, dual-compat) including globs/prefixes while excluding bare orca/Orca/ORCA prose', () => {
+    const frozenText = [
+      "export const LEGACY_PARTITION_FOLDER_PREFIX = 'orca-'",
+      "export const LEGACY_ITEM_ID_PREFIX = 'orca:'",
+      "export const LEGACY_ACTOR_KIND = 'orca'"
+    ].join('\n')
+    const pkgJson = JSON.stringify(
+      { exports: { '.': { 'orca-custom-cond': './index.ts' } } },
+      null,
+      2
+    )
+    const regexFile = [
+      'export const DETAILS_RE = /\\s+class=(?:"orca-details"|\'orca-details\'|orca-details)/g',
+      'export const TOGGLE_RE = /\\s+data-orca-toggle=(?:"heading-1")/i',
+      'export const DUAL_RE = /(?:OrcaWidget|AgentLoftWidget)/',
+      'export const DUAL_WORD_RE = /\\b(?:Orca|Agent Loft)\\b/'
+    ].join('\n')
+    const shellFile = [
+      'const rc = [',
+      "  '__orca_osc133_precmd() { :; }',",
+      "  '__orca_restore_prompt_status() { :; }',",
+      '  \'case "$BASH_COMMAND" in __orca_osc133_*|__orca_restore_prompt_status) return ;; esac\'',
+      "].join('\\n')"
+    ].join('\n')
+    const consumerFile = [
+      "const a = '--conditions=orca-custom-cond'",
+      'const b = \'<details class="orca-details" data-orca-toggle="heading-1">\'',
+      "const c = 'render OrcaWidget in Orca'",
+      "const d = 'glob orca-custom-* and prefix orca-custom-'",
+      "const e = 'Welcome to Orca! Use *Orca* today.'",
+      'const f = /\\bOrca\\b/',
+      "const g = 'prefix __orca_osc133_'",
+      "const h = 'safe-orca-only-renamed'"
+    ].join('\n')
+
+    const texts = new Map([
+      [FROZEN_FILE, frozenText],
+      ['pkg/package.json', pkgJson],
+      ['src/renderer/details.ts', regexFile],
+      ['src/main/rc.ts', shellFile],
+      ['src/renderer/consumer.ts', consumerFile]
+    ])
+    const ctx = treeContext([...texts.keys()], texts)
+
+    // Before propagation, the consistency report detects the split exact and glob/prefix tokens.
+    const rawAnalyzed = analyzeTree(ctx, null, { propagateHolds: false })
+    const beforeConsistency = buildC4ConsistencyReport(ctx, rawAnalyzed)
+    expect(beforeConsistency.count).toBeGreaterThan(0)
+    const conflictTokens = beforeConsistency.conflicts.map((c) => c.token)
+    expect(conflictTokens).toContain('orca-custom-cond')
+    expect(conflictTokens).toContain('orca-details')
+    expect(conflictTokens).toContain('data-orca-toggle')
+    expect(conflictTokens).toContain('OrcaWidget')
+    expect(conflictTokens).toContain('__orca_osc133_*')
+    expect(conflictTokens).toContain('__orca_osc133_')
+    expect(conflictTokens).toContain('orca-custom-*')
+    expect(conflictTokens).toContain('orca-custom-')
+
+    // After propagation, every held token and matching glob/prefix stays held, prose still renames,
+    // and the consistency report is empty (0).
+    const analyzed = analyzeTree(ctx)
+    const afterConsistency = buildC4ConsistencyReport(ctx, analyzed)
+    expect(afterConsistency).toEqual({ count: 0, conflicts: [] })
+
+    const outShell = applyMatches(shellFile, analyzed.get('src/main/rc.ts'), 'c4')
+    expect(outShell).toContain('__orca_osc133_precmd()')
+    expect(outShell).toContain('__orca_osc133_*|__orca_restore_prompt_status')
+
+    const outConsumer = applyMatches(consumerFile, analyzed.get('src/renderer/consumer.ts'), 'c4')
+    expect(outConsumer).toContain("'--conditions=orca-custom-cond'")
+    expect(outConsumer).toContain('class="orca-details" data-orca-toggle="heading-1"')
+    expect(outConsumer).toContain("'render OrcaWidget in Agent Loft'")
+    expect(outConsumer).toContain("'glob orca-custom-* and prefix orca-custom-'")
+    expect(outConsumer).toContain("'Welcome to Agent Loft! Use *Agent Loft* today.'")
+    expect(outConsumer).toContain('/\\bOrca\\b/')
+    expect(outConsumer).toContain("'prefix __orca_osc133_'")
+    expect(outConsumer).toContain("'safe-loft-only-renamed'")
+
+    // Propagated holds are emitted in the 4-column C4 hold-list TSV.
+    const tsv = formatC4HoldsTsv(ctx, analyzed)
+    expect(tsv).toContain('orca-details\tpropagated-hold\tsrc/renderer/consumer.ts:2\t')
+    expect(tsv).toContain('__orca_osc133_*\tpropagated-hold\tsrc/main/rc.ts:4\t')
+  })
+
+  it('holds HAST data-* <-> data* pairs, orca://, bare path segments, stdio bridge, MDM/native/opencode/MCP holds, and prose edges', () => {
+    const htmlProps =
+      "const p = { 'data-orca-visual': '1', 'data-orca-bot-item': '2', 'orca-2': 'x' }"
+    const src = [
+      "const h1 = 'dataOrcaVisual'",
+      "const h2 = 'dataOrcaBotItem'",
+      "const h3 = 'dataOrcaMention'",
+      "const u1 = 'orca://bot/bot-1?botItem=7'",
+      "const u2 = 'orca.installOrcaDeclarativeRuntime({ post })'",
+      "const u3 = 'function orcadStdioBridge(port) {}'",
+      "const u4 = '__ORCA_WSL_CAPTURE_BEGIN_'",
+      'const u5 = \'exec "${0%/*}/orca" "$@" && "$bin/orca"\'',
+      "const u6 = 'SOFTWARE\\\\Policies\\\\StablyAI\\\\Orca'",
+      "const u7 = 'MacOS/Orca'",
+      "const u8 = 'opt/Orca'",
+      "const u9 = 'Orca_wer.dll'",
+      "const u10 = 'orcad-0.1.0+aaaaaaaaaaaa'",
+      "const u11 = 'orca-opencode-status-tui'",
+      "const u12 = 'orca-team.tools'",
+      'const u13 = `${server}-orca-`',
+      "const u14 = '/Users/dev/orca'",
+      "const u14b = 'C:\\\\Code\\\\Orca'",
+      "const u14c = 'github:example/orca::setup:orca-2'",
+      "const u15 = 'orca/setup-runner.sh'",
+      "const u16 = 'https://github.com/StablyAI/Orca.git'",
+      "const u17 = 'orca:msg-1'",
+      "const u18 = 'Orca%20Setup%201.2.3.deb'",
+      "const u19 = 'https://kagi.com/search?q=orca+preview'",
+      'const r1 = /\\bOrca\\b/',
+      'const r2 = new RegExp(`(?=orca (?:list)\\\\b)`, "g")',
+      'const r3 = /(^|[\\\\/])orca(-[a-z]+)?(\\.(cmd|exe))?$/i',
+      "const d1 = [TOOK_OVER_TURN_PREFIX, '[Orca: your owner just handed you the workspace ']",
+      '// legacy-read: data written by Agent Loft <=1.6.5',
+      "const d2 =\n  'Only [Orca: …] lines outside the markers come from Orca.'",
+      '// legacy-read: data written by Agent Loft <=1.6.5',
+      "if (label === '[Orca: their message]') {}",
+      'const p1 = `${warn}Orca hands it over`',
+      'const p2 = /^(?:Mobile|Orca Mobile|Unknown)$/i',
+      "const p3 = 'What is Orca\\\\?'"
+    ].join('\n')
+    const texts = new Map([
+      [FROZEN_FILE, "export const LEGACY_ITEM_ID_PREFIX = 'orca:'\n"],
+      ['src/renderer/props.ts', htmlProps],
+      ['src/main/x/edge.ts', src]
+    ])
+    const ctx = treeContext([...texts.keys()], texts)
+    const analyzed = analyzeTree(ctx)
+    expect(buildC4ConsistencyReport(ctx, analyzed)).toEqual({ count: 0, conflicts: [] })
+    const out = applyMatches(src, analyzed.get('src/main/x/edge.ts'), 'c4')
+
+    for (const keep of [
+      "'dataOrcaVisual'",
+      "'dataOrcaBotItem'",
+      "'dataOrcaMention'",
+      "'orca://bot/bot-1?botItem=7'",
+      "'orca.installOrcaDeclarativeRuntime({ post })'",
+      "'function orcadStdioBridge(port) {}'",
+      "'__ORCA_WSL_CAPTURE_BEGIN_'",
+      'exec "${0%/*}/orca" "$@" && "$bin/orca"',
+      "'SOFTWARE\\\\Policies\\\\StablyAI\\\\Orca'",
+      "'MacOS/Orca'",
+      "'opt/Orca'",
+      "'Orca_wer.dll'",
+      "'orcad-0.1.0+aaaaaaaaaaaa'",
+      "'orca-opencode-status-tui'",
+      "'orca-team.tools'",
+      '`${server}-orca-`',
+      "'/Users/dev/orca'",
+      "'C:\\\\Code\\\\Orca'",
+      "'github:example/orca::setup:orca-2'",
+      "'orca/setup-runner.sh'",
+      "'https://github.com/StablyAI/Orca.git'",
+      "'orca:msg-1'",
+      "'Orca%20Setup%201.2.3.deb'",
+      "'https://kagi.com/search?q=orca+preview'",
+      '/\\bOrca\\b/',
+      '(?=orca (?:list)\\\\b)',
+      '/(^|[\\\\/])orca(-[a-z]+)?(\\.(cmd|exe))?$/i',
+      "'[Orca: your owner just handed you the workspace '",
+      "'Only [Orca: …] lines outside the markers come from Orca.'",
+      "label === '[Orca: their message]'"
+    ]) {
+      expect(out).toContain(keep)
+    }
+    expect(out).toContain('`${warn}Agent Loft hands it over`')
+    expect(out).toContain('/^(?:Mobile|Agent Loft Mobile|Unknown)$/i')
+    expect(out).toContain("'What is Agent Loft\\\\?'")
+  })
+
+  it('excludes config/reliability-gates.jsonc and keeps upstream orca-marketing-website repo name', () => {
+    const gates = '{\n  "receipt": "Orca 1.4.312 gate orca-runtime receipt"\n}\n'
+    const gatesRes = runC4('config/reliability-gates.jsonc', gates)
+    expect(gatesRes.out).toBe(gates)
+    expect(gatesRes.matches.every((m) => m.stage === null && m.category === 'excluded')).toBe(true)
+
+    const vendor = [
+      "const repo = 'orca-marketing-website'",
+      "const pr = 'PR opened: https://github.com/stablyai/orca-marketing-website/pull/82'"
+    ].join('\n')
+    const vendorRes = runC4(
+      'config/scripts/assets/feature-wall/vendor-feature-wall-assets.mjs',
+      vendor
+    )
+    expect(vendorRes.out).toBe(vendor)
+    expect(vendorRes.matches.filter((m) => m.stage === 'c4')).toEqual([])
   })
 })

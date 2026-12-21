@@ -126,7 +126,7 @@ test('typing reaches the new shell after a paired desktop reopens on a replaced 
 }, testInfo) => {
   // Two server launches and two desktop launches, each allowed a cold start.
   test.setTimeout(600_000)
-  const parent = mkdtempSync(path.join(os.tmpdir(), 'orca-e2e-replaced-'))
+  const parent = mkdtempSync(path.join(os.tmpdir(), 'loft-e2e-replaced-'))
   const userDataDir = mkdtempSync(path.join(parent, 'serve-'))
   const { env } = isolatedServeProfile(userDataDir, {
     NODE_ENV: 'development',

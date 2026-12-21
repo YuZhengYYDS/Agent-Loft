@@ -136,8 +136,8 @@ const baselinePath = (): string =>
 
 beforeEach(() => {
   denials.reset()
-  fakeHomeDir = realFs.mkdtempSync(join(tmpdir(), 'orca-sta4823-home-'))
-  userDataDir = realFs.mkdtempSync(join(tmpdir(), 'orca-sta4823-data-'))
+  fakeHomeDir = realFs.mkdtempSync(join(tmpdir(), 'loft-sta4823-home-'))
+  userDataDir = realFs.mkdtempSync(join(tmpdir(), 'loft-sta4823-data-'))
   runtimeHomePath = join(userDataDir, 'codex-runtime-home', 'home')
   previousUserDataPath = process.env.AGENT_LOFT_USER_DATA_PATH
   process.env.AGENT_LOFT_USER_DATA_PATH = userDataDir

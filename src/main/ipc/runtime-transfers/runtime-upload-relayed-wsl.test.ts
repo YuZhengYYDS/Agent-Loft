@@ -94,7 +94,7 @@ const environmentId = toRelayedWslHostEnvironmentId({
   pairedEnvironmentId: 'windows',
   hostEnvironmentId: 'wsl:Ubuntu'
 })
-const dir = mkdtempSync(join(tmpdir(), 'orca-relayed-upload-'))
+const dir = mkdtempSync(join(tmpdir(), 'loft-relayed-upload-'))
 const source = join(dir, 'photo.png')
 writeFileSync(source, 'png bytes')
 afterAll(() => rmSync(dir, { recursive: true, force: true }))

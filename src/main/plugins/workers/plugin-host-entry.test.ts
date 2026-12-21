@@ -122,7 +122,7 @@ describe('plugin host entry after its parent dies', () => {
   })
 
   async function startReadyWorker(pluginSource: string) {
-    dir = await mkdtemp(join(tmpdir(), 'orca-plugin-host-entry-'))
+    dir = await mkdtemp(join(tmpdir(), 'loft-plugin-host-entry-'))
     await writeFile(join(dir, 'index.mjs'), pluginSource)
     await writeFile(join(dir, 'parent.mjs'), PARENT_SOURCE)
     const markers = {

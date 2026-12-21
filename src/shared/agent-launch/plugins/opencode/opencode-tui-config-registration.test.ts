@@ -15,7 +15,7 @@ afterEach(() => {
 })
 
 function setup(): { configPath: string; dir: string; entry: string; href: string } {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'orca-opencode-tui-config-')))
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'loft-opencode-tui-config-')))
   dirs.push(dir)
   const entry = join(dir, 'plugins', 'orca-opencode-status-tui', 'tui.js')
   return { configPath: join(dir, 'tui.jsonc'), dir, entry, href: pathToFileURL(entry).href }

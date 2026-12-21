@@ -23,7 +23,7 @@ test('seeded project terminal runs a typed shell command @golden', async ({ loft
   const ptyId = await waitForActivePanePtyId(loftPage, 30_000)
   expect(await getTerminalContent(loftPage)).not.toMatch(CSI_REPLY_RE)
 
-  const marker = `orca-e2e-alive-${Date.now()}`
+  const marker = `loft-e2e-alive-${Date.now()}`
   await focusActiveTerminalInput(loftPage)
   await loftPage.keyboard.type(`echo ${marker}`)
   await loftPage.keyboard.press('Enter')

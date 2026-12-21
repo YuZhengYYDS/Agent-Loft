@@ -12,7 +12,7 @@ import path from 'node:path'
 import { build } from 'esbuild'
 import type { TestInfo } from '@playwright/test'
 
-const TEMP_PREFIX = 'orca-9749-dg-'
+const TEMP_PREFIX = 'loft-9749-dg-'
 
 type DiagnosticGeneration = {
   label: string
@@ -86,7 +86,7 @@ function assertDisposableRoot(rootDir: string): void {
   }
   for (const userDataDir of knownLoftUserDataDirs()) {
     if (isEqualToOrInside(rootDir, userDataDir)) {
-      throw new Error('Refusing daemon-generation fixture inside real Orca user data')
+      throw new Error('Refusing daemon-generation fixture inside real Agent Loft user data')
     }
   }
 }

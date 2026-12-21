@@ -2,7 +2,7 @@ import { jsEnvRead } from '../../../../shared/loft-env'
 export function getStatusPluginPostSource(hookPathname: string): string[] {
   return [
     'async function post(hookEventName, extraProperties) {',
-    '  // Refresh endpoint coordinates per post after Orca restarts; per-PTY identity stays in process.env.',
+    '  // Refresh endpoint coordinates per post after Agent Loft restarts; per-PTY identity stays in process.env.',
     '  const coords = resolveHookCoords();',
     `  const paneKey = ${jsEnvRead('AGENT_LOFT_PANE_KEY')};`,
     '  if (!coords.port || !coords.token || !paneKey) return false;',
@@ -39,7 +39,7 @@ export function getStatusPluginPostSource(hookPathname: string): string[] {
     '    });',
     '    return response.ok;',
     '  } catch {',
-    '    // Orca/loopback failures must never fail the agent run.',
+    '    // Loft/loopback failures must never fail the agent run.',
     '    return false;',
     '  } finally {',
     '    clearTimeout(timeout);',

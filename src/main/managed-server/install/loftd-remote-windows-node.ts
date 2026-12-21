@@ -41,10 +41,10 @@ export class LoftdWindowsCommandLineError extends Error {
   readonly code = LOFTD_WINDOWS_COMMAND_LINE_UNSAFE_CODE
   constructor(value: string) {
     super(
-      `Orca cannot pass ${JSON.stringify(value)} to node.exe on this Windows host: it contains ` +
+      `Agent Loft cannot pass ${JSON.stringify(value)} to node.exe on this Windows host: it contains ` +
         'a character cmd.exe or PowerShell would expand.'
     )
-    this.name = 'OrcadWindowsCommandLineError'
+    this.name = 'LoftdWindowsCommandLineError'
   }
 }
 

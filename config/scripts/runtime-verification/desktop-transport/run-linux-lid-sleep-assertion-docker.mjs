@@ -27,8 +27,8 @@ for (let index = 0; index < args.length; index += 2) {
 }
 const baseline = options.get('--baseline')
 const suffix = `${process.pid}-${Date.now()}`
-const container = options.get('--container') ?? `orca-inhibitor-oracle-${suffix}`
-const image = `orca-inhibitor-oracle:${suffix}`
+const container = options.get('--container') ?? `loft-inhibitor-oracle-${suffix}`
+const image = `loft-inhibitor-oracle:${suffix}`
 const docker =
   process.env.AGENT_LOFT_DOCKER ??
   (existsSync('/Applications/Docker.app/Contents/Resources/bin/docker')
@@ -43,8 +43,8 @@ const env = {
 const platform =
   process.env.AGENT_LOFT_DOCKER_PLATFORM ??
   (process.arch === 'arm64' ? 'linux/arm64' : 'linux/amd64')
-const temp = mkdtempSync(join(tmpdir(), 'orca-inhibitor-oracle-'))
-const remote = `/tmp/orca-inhibitor-oracle-${suffix}`
+const temp = mkdtempSync(join(tmpdir(), 'loft-inhibitor-oracle-'))
+const remote = `/tmp/loft-inhibitor-oracle-${suffix}`
 
 function runDocker(command, allowFailure = false) {
   const result = spawnSync(docker, command, {

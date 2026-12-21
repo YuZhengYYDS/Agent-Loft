@@ -36,7 +36,7 @@ const LoftYamlTrustDialog = React.memo(function LoftYamlTrustDialog() {
   const markLoftHookScriptConfirmed = appStoreActions.markLoftHookScriptConfirmed
   const markLoftHookRepoAlwaysTrusted = appStoreActions.markLoftHookRepoAlwaysTrusted
 
-  const isOpen = activeModal === 'confirm-orca-yaml-hooks'
+  const isOpen = activeModal === 'confirm-loft-yaml-hooks'
   const repoId = typeof modalData.repoId === 'string' ? modalData.repoId : ''
   const repoName =
     typeof modalData.repoName === 'string'

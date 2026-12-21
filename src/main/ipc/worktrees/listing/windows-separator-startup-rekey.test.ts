@@ -39,7 +39,7 @@ const tabs = (id: string, count: number) =>
 beforeEach(() => {
   // Windows startup GC drops missing checkouts idle 30 days, so keep the small seeded times recent.
   vi.setSystemTime(1_000)
-  testState.dir = mkdtempSync(join(tmpdir(), 'orca-separator-startup-'))
+  testState.dir = mkdtempSync(join(tmpdir(), 'loft-separator-startup-'))
 })
 afterEach(async () => {
   vi.useRealTimers()

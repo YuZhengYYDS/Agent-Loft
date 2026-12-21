@@ -216,7 +216,7 @@ export function measureCodexHistoryDiskUsage(
 // Imported without a parent port only by its test.
 const port = parentPort
 if (port) {
-  installWorkerSendLedger('orca-codex-history-disk-usage')
+  installWorkerSendLedger('loft-codex-history-disk-usage')
   port.on('message', (request: CodexHistoryDiskUsageWorkerRequest) => {
     let response: CodexHistoryDiskUsageWorkerResponse
     try {

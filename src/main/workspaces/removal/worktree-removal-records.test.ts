@@ -62,7 +62,7 @@ describe('worktree removal records group-commit persistence', () => {
   })
 
   it('does not resolve a durability-awaiting caller from a write that started before its change', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'orca-removal-gc-order-'))
+    const dir = await mkdtemp(join(tmpdir(), 'loft-removal-gc-order-'))
     createdDirs.push(dir)
     setWorktreeRemovalRecordsDirectory(dir)
 
@@ -124,7 +124,7 @@ describe('worktree removal records group-commit persistence', () => {
   })
 
   it('rejects every durable awaiter in a failed round and retries on the next write', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'orca-removal-gc-fail-'))
+    const dir = await mkdtemp(join(tmpdir(), 'loft-removal-gc-fail-'))
     createdDirs.push(dir)
     setWorktreeRemovalRecordsDirectory(dir)
 
@@ -176,7 +176,7 @@ describe('worktree removal records group-commit persistence', () => {
   })
 
   it('skips disk writes when nothing changed since the last successful write', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'orca-removal-gc-noop-'))
+    const dir = await mkdtemp(join(tmpdir(), 'loft-removal-gc-noop-'))
     createdDirs.push(dir)
     setWorktreeRemovalRecordsDirectory(dir)
 
@@ -201,7 +201,7 @@ describe('worktree removal records group-commit persistence', () => {
   })
 
   it('excludes unrelated unaccepted reservations and drains queued batches on close', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'orca-removal-gc-close-'))
+    const dir = await mkdtemp(join(tmpdir(), 'loft-removal-gc-close-'))
     createdDirs.push(dir)
     setWorktreeRemovalRecordsDirectory(dir)
 
@@ -241,7 +241,7 @@ describe('worktree removal records group-commit persistence', () => {
   })
 
   it('matches caller results to disk state when the directory session resets mid-write', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'orca-removal-gc-reset-'))
+    const dir = await mkdtemp(join(tmpdir(), 'loft-removal-gc-reset-'))
     createdDirs.push(dir)
     setWorktreeRemovalRecordsDirectory(dir)
 

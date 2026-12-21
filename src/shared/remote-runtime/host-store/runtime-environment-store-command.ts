@@ -48,27 +48,27 @@ export function executeEnvironmentStoreCommand(
       }
     case 'markEnvironmentUsed':
       return { operation: command.operation, value: core0.markEnvironmentUsed(...command.args) }
-    case 'addManagedOrcadEnvironment':
+    case 'addManagedLoftdEnvironment':
       return {
         operation: command.operation,
         value: core1.addManagedLoftdEnvironment(...command.args)
       }
-    case 'removeManagedOrcadEnvironment':
+    case 'removeManagedLoftdEnvironment':
       return {
         operation: command.operation,
         value: core1.removeManagedLoftdEnvironment(...command.args)
       }
-    case 'refreshManagedOrcadPairing':
+    case 'refreshManagedLoftdPairing':
       return {
         operation: command.operation,
         value: core1.refreshManagedLoftdPairing(...command.args)
       }
-    case 'moveManagedOrcadLocalPort':
+    case 'moveManagedLoftdLocalPort':
       return {
         operation: command.operation,
         value: core1.moveManagedLoftdLocalPort(...command.args)
       }
-    case 'recordManagedOrcadMigration':
+    case 'recordManagedLoftdMigration':
       return {
         operation: command.operation,
         value: core1.recordManagedLoftdMigration(...command.args)

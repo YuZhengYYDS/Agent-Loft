@@ -318,12 +318,12 @@ function DiagnosticsDisabledStateNote({
           'auto.components.settings.PrivacyDiagnosticsRows.5a7cbe069a',
           'DO_NOT_TRACK — Diagnostic file creation is disabled. Local logging remains enabled.'
         )
-      : reason === 'orca_telemetry_disabled'
+      : reason === 'loft_telemetry_disabled'
         ? t(
             'auto.components.settings.PrivacyDiagnosticsRows.63d03261d1',
             'Telemetry is disabled. Diagnostic file creation is disabled. Local logging remains enabled.'
           )
-        : reason === 'orca_diagnostics_disabled'
+        : reason === 'loft_diagnostics_disabled'
           ? t(
               'auto.components.settings.PrivacyDiagnosticsRows.d37e92a06b',
               'Local logging and diagnostic file creation are disabled by the environment.'

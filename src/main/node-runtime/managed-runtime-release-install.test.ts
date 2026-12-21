@@ -65,7 +65,7 @@ beforeEach(async () => {
   locked.onMovedPrevious = () => {}
   locked.backoff = async () => {}
   commit.mockReset()
-  root = await mkdtemp(join(tmpdir(), 'orca-runtime-publish-'))
+  root = await mkdtemp(join(tmpdir(), 'loft-runtime-publish-'))
 })
 afterEach(async () => {
   Object.defineProperty(process, 'platform', { value: platform })

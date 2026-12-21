@@ -91,7 +91,7 @@ function handle(method, params) {
 
 const endpoint =
   process.platform === 'win32'
-    ? `\\\\.\\pipe\\orcad-fake-sidecar-${process.pid}`
+    ? `\\\\.\\pipe\\loftd-fake-sidecar-${process.pid}`
     : join(userDataDir, 'rpc.sock')
 
 const server = createServer((socket) => {

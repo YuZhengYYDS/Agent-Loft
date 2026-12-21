@@ -18,7 +18,7 @@ describe('claude terminal sideload gates', () => {
   const temps: string[] = []
 
   async function makeTempDir(): Promise<string> {
-    const dir = await mkdtemp(join(tmpdir(), 'orca-sideload-gate-'))
+    const dir = await mkdtemp(join(tmpdir(), 'loft-sideload-gate-'))
     temps.push(dir)
     return dir
   }
@@ -29,7 +29,7 @@ describe('claude terminal sideload gates', () => {
   })
 
   it('skips P1/P2 plugin injection when claudeSideloadRefused is true while preserving user plugin dirs', () => {
-    const userDataPath = '/tmp/orca-test-userdata'
+    const userDataPath = '/tmp/loft-test-userdata'
     const fakeService = getClaudeAgentViewService(userDataPath)
     vi.spyOn(fakeService, 'read').mockReturnValue({
       pluginDir: '/orca/agent-view-plugin',
@@ -168,7 +168,7 @@ describe('claude terminal sideload gates', () => {
         terminal: 'term-1',
         sessionId: 'sess-1',
         agentId: 'sub-1',
-        client: { id: 'orca-desktop', type: 'desktop' }
+        client: { id: 'loft-desktop', type: 'desktop' }
       },
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test context provides only the runtime methods called by terminal.viewClaudeAgent.
       { runtime: fakeRuntime, signal: new AbortController().signal } as unknown as Parameters<

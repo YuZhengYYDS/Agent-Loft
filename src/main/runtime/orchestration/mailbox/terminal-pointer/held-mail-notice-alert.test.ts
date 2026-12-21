@@ -32,7 +32,7 @@ const HELD_SUBJECT = "Worker's mailbox notice may not have been submitted"
 /** A terminal Codex worker whose composer keeps every notice: its Enters never take. */
 async function heldNoticeWorker(options: { closeDispatchDuringScreenRead: boolean }) {
   vi.useFakeTimers()
-  const db = createDatabase('orca-held-notice-alert-')
+  const db = createDatabase('loft-held-notice-alert-')
   const { runtime, write } = await createRuntime(db)
   const run = db.createRun({
     objective: 'work',

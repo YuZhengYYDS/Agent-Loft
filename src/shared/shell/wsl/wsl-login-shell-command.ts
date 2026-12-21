@@ -68,11 +68,11 @@ const WSL_FISH_SHELL_EXIT_MARKER = `if set -q fish_pid; and not functions -q exi
         end
         set -q argv[1]; and set __orca_status $argv[1]
         set -l __orca_handlers (functions --handlers 2>/dev/null | string replace -rf '^\\S+ (\\S+)$' '$1')
-        set -l __orca_in_handler
+        set -l __loft_in_handler
         for __orca_frame in (status stack-trace | string replace -rf "^in function '([^']*)'.*" '$1')[2..-1]
-            contains -- $__orca_frame $__orca_handlers; and set __orca_in_handler 1
+            contains -- $__orca_frame $__orca_handlers; and set __loft_in_handler 1
         end
-        if not status is-command-substitution; and not jobs -q; and not set -q __orca_in_handler[1]
+        if not status is-command-substitution; and not jobs -q; and not set -q __loft_in_handler[1]
             and string match -qr '^[0-9]+$' -- $__orca_status
             ${wslShellExitMarkerPrintf('$__orca_status')}
         end

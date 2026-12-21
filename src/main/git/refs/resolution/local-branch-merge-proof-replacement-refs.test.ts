@@ -23,10 +23,10 @@ async function commitFile(name: string, content: string): Promise<void> {
 }
 
 beforeEach(async () => {
-  root = await realpath(await mkdtemp(join(tmpdir(), 'orca-merge-proof-replace-')))
+  root = await realpath(await mkdtemp(join(tmpdir(), 'loft-merge-proof-replace-')))
   git(['init', '-q'])
-  git(['config', 'user.name', 'Orca Test'])
-  git(['config', 'user.email', 'orca@example.invalid'])
+  git(['config', 'user.name', 'Agent Loft Test'])
+  git(['config', 'user.email', 'loft@example.invalid'])
   await commitFile('base.txt', 'base')
   git(['branch', '-M', 'main'])
 })
