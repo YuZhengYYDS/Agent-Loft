@@ -109,7 +109,7 @@ describe('POSIX Claude-compatible async PermissionRequest ownership', () => {
       expect(hooks).toEqual([
         userDefinition.hooks[0],
         expect.objectContaining({
-          command: expect.stringMatching(/^export ORCA_HOOK_ASYNC=1; /),
+          command: expect.stringMatching(/^export AGENT_LOFT_HOOK_ASYNC=1; /),
           async: true,
           timeout: 10
         })

@@ -18,7 +18,6 @@ export const AGENT_HOOK_METHODS = [
         env: {
           CODEX_HOME: params.codexHome,
           AGENT_LOFT_CODEX_HOME: params.loftCodexHome,
-          ORCA_CODEX_HOME: params.loftCodexHome,
           WSL_DISTRO_NAME: params.wslDistro
         },
         hooksEnabled: isAgentStatusHooksEnabledForAgent(

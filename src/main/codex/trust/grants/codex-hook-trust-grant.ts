@@ -42,7 +42,7 @@ import {
 } from './codex-trust-grant-cooldown'
 
 // Operational escape hatch, separate from settings, to force computed-trust fallback.
-const DISABLE_ENV_FLAG = 'ORCA_DISABLE_CODEX_TRUST_RPC'
+const DISABLE_ENV_FLAG = 'AGENT_LOFT_DISABLE_CODEX_TRUST_RPC'
 
 export type CodexManagedTrustGrantOutcome =
   | { lane: 'rpc'; entries: CodexTrustEntry[] }
@@ -233,7 +233,7 @@ export async function grantManagedCodexHookTrust(
   beforeSession?: () => void
 ): Promise<CodexManagedTrustGrantOutcome> {
   try {
-    if ((process.env.AGENT_LOFT_DISABLE_CODEX_TRUST_RPC ?? process.env[DISABLE_ENV_FLAG]) === '1') {
+    if (process.env[DISABLE_ENV_FLAG] === '1') {
       return fallback(plan, 'disabled')
     }
     if (plan.managedEntries.length === 0) {

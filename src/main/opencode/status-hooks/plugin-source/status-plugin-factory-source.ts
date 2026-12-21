@@ -1,3 +1,4 @@
+import { jsEnvRead } from '../../../../shared/loft-env'
 import { LOFT_AGENT_CONFIG_NAMES } from '../../../../shared/loft-persisted-names'
 import {
   getOpenCode2ModuleSource,
@@ -20,7 +21,7 @@ export function getStatusPluginFactorySource(options: {
     ...(options.emitNextEvents ? getOpenCode2EventNormalizationSource() : []),
     '// OpenCode may call the factory without context; destructuring would crash startup.',
     'export const OrcaOpenCodeStatusPlugin = async (_ctx) => {',
-    `  if ((process.env.AGENT_LOFT_OPENCODE_AGENT || process.env.ORCA_OPENCODE_AGENT) && (process.env.AGENT_LOFT_OPENCODE_AGENT || process.env.ORCA_OPENCODE_AGENT) !== '${expectedAgent}') return {};`,
+    `  if ((process.env.AGENT_LOFT_OPENCODE_AGENT) && (process.env.AGENT_LOFT_OPENCODE_AGENT) !== '${expectedAgent}') return {};`,
     '  const client = _ctx?.client;',
     '  const sessionsOutliveDispose = _ctx?.sessionsOutliveDispose === true;',
     '  const factoryID = ++nextFactoryID;',
@@ -258,7 +259,7 @@ export function getStatusPluginFactorySource(options: {
     '};',
     ...(options.emitNextEvents ? getOpenCode2ModuleSource(pluginID, expectedAgent) : []),
     '',
-    'export default (process.env.AGENT_LOFT_OPENCODE_PLUGIN_API || process.env.ORCA_OPENCODE_PLUGIN_API) === "v1" ? OrcaOpenCodeStatusPlugin : {',
+    `export default ${jsEnvRead('AGENT_LOFT_OPENCODE_PLUGIN_API')} === "v1" ? OrcaOpenCodeStatusPlugin : {`,
     `  id: "${pluginID}",`,
     '  server: OrcaOpenCodeStatusPlugin,',
     ...(options.emitNextEvents ? ['  setup: setupOpenCode2Status,'] : []),

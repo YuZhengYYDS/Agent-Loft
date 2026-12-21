@@ -102,7 +102,7 @@ describe('writeHooksJson', () => {
   })
 })
 
-const paneEnv = { ...process.env, ORCA_PANE_KEY: 'tab-1:leaf-1' }
+const paneEnv = { ...process.env, AGENT_LOFT_PANE_KEY: 'tab-1:leaf-1' }
 
 describe('wrapPosixHookCommand', () => {
   it.skipIf(process.platform === 'win32')(
@@ -128,14 +128,14 @@ describe('wrapPosixHookCommand', () => {
     () => {
       const scriptPath = join(tmpDir, 'env-hook.sh')
       const event = "UserPromptSubmit ' $HOME ;"
-      writeFileSync(scriptPath, '#!/bin/sh\nprintf "%s" "$ORCA_COPILOT_HOOK_EVENT"\n', {
+      writeFileSync(scriptPath, '#!/bin/sh\nprintf "%s" "$AGENT_LOFT_COPILOT_HOOK_EVENT"\n', {
         mode: 0o755
       })
-      const command = wrapPosixHookCommand(scriptPath, { ORCA_COPILOT_HOOK_EVENT: event })
+      const command = wrapPosixHookCommand(scriptPath, { AGENT_LOFT_COPILOT_HOOK_EVENT: event })
       const result = runProcessSync({
         program: '/bin/sh',
-        args: ['-c', `${command}; printf '\n%s' "$ORCA_COPILOT_HOOK_EVENT"`],
-        env: { ...paneEnv, ORCA_COPILOT_HOOK_EVENT: 'parent-value' },
+        args: ['-c', `${command}; printf '\n%s' "$AGENT_LOFT_COPILOT_HOOK_EVENT"`],
+        env: { ...paneEnv, AGENT_LOFT_COPILOT_HOOK_EVENT: 'parent-value' },
         timeoutMs: 5000
       })
       expect(result.code).toBe(0)

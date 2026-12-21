@@ -1,11 +1,11 @@
-import { agentLoftEnvName } from '../../shared/loft-env'
+import { LEGACY_PANE_ENV_NAMES } from '../../shared/legacy/orca-persisted-names'
 import { createHash } from 'node:crypto'
 import {
-  ORCA_SCRUB_SAFE_LAUNCH_ENV,
-  ORCA_SCRUB_SAFE_PANE_ENV
+  AGENT_LOFT_SCRUB_SAFE_LAUNCH_ENV,
+  AGENT_LOFT_SCRUB_SAFE_PANE_ENV
 } from '../../shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
 import {
-  ORCA_AGENT_SESSION_TOOL_TOKEN_ENV,
+  AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN_ENV,
   SHARED_TOOL_PROCESS_SESSION_FILES,
   SHARED_TOOL_PROCESS_SESSION_ID_PATTERN
 } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
@@ -35,14 +35,12 @@ export const HERMES_EVENTS = [
 ] as const
 
 // Hermes emits ~500 bytes of bash save/restore per registered session env name, which overflows
-// Windows Git Bash's ~8 KiB -c limit when all 14 ORCA_* names are registered (#51914).
+// Windows Git Bash's ~8 KiB -c limit when all 14 AGENT_LOFT_* names are registered (#51914).
 // Pass only the token, CLI launcher and visuals scratch dir here; `orca` reads the rest from the session file.
 export const HERMES_SESSION_ENV_NAMES: readonly string[] = [
-  ORCA_AGENT_SESSION_TOOL_TOKEN_ENV,
-  'ORCA_CLI_COMMAND',
+  AGENT_LOFT_AGENT_SESSION_TOOL_TOKEN_ENV,
   'AGENT_LOFT_CLI_COMMAND',
-  NATIVE_CHAT_SCRATCH_DIR_ENV,
-  'AGENT_LOFT_CHAT_SCRATCH_DIR'
+  NATIVE_CHAT_SCRATCH_DIR_ENV
 ]
 
 /** Where, under the profile's home, Orca writes each chat's tool environment, named
@@ -185,13 +183,13 @@ def _pane_env() -> Optional[dict[str, str]]:
     if client_env is None:
         return None
     env = dict(client_env)
-    env.setdefault("ORCA_PANE_KEY", env.get("${agentLoftEnvName(ORCA_SCRUB_SAFE_PANE_ENV)}") or env.get("${ORCA_SCRUB_SAFE_PANE_ENV}", ""))
-    env.setdefault("ORCA_AGENT_LAUNCH_TOKEN", env.get("${agentLoftEnvName(ORCA_SCRUB_SAFE_LAUNCH_ENV)}") or env.get("${ORCA_SCRUB_SAFE_LAUNCH_ENV}", ""))
+    env.setdefault("AGENT_LOFT_PANE_KEY", env.get("${AGENT_LOFT_SCRUB_SAFE_PANE_ENV}") or env.get("${LEGACY_PANE_ENV_NAMES[AGENT_LOFT_SCRUB_SAFE_PANE_ENV]}", ""))
+    env.setdefault("AGENT_LOFT_AGENT_LAUNCH_TOKEN", env.get("${AGENT_LOFT_SCRUB_SAFE_LAUNCH_ENV}") or env.get("${LEGACY_PANE_ENV_NAMES[AGENT_LOFT_SCRUB_SAFE_LAUNCH_ENV]}", ""))
     return env
 
 
 def _endpoint_env(env: dict[str, str]) -> dict[str, str]:
-    endpoint = (env.get("AGENT_LOFT_AGENT_HOOK_ENDPOINT") or env.get("ORCA_AGENT_HOOK_ENDPOINT", ""))
+    endpoint = (env.get("AGENT_LOFT_AGENT_HOOK_ENDPOINT") or env.get("${LEGACY_PANE_ENV_NAMES.AGENT_LOFT_AGENT_HOOK_ENDPOINT}", ""))
     if endpoint and os.path.isfile(endpoint):
         try:
             with open(endpoint, "r", encoding="utf-8") as f:
@@ -214,18 +212,18 @@ def _post_to_orca(payload: dict[str, Any]) -> None:
     if pane_env is None:
         return
     env = _endpoint_env(pane_env)
-    port = (env.get("AGENT_LOFT_AGENT_HOOK_PORT") or env.get("ORCA_AGENT_HOOK_PORT", ""))
-    token = (env.get("AGENT_LOFT_AGENT_HOOK_TOKEN") or env.get("ORCA_AGENT_HOOK_TOKEN", ""))
-    pane_key = (env.get("AGENT_LOFT_PANE_KEY") or env.get("ORCA_PANE_KEY", ""))
+    port = (env.get("AGENT_LOFT_AGENT_HOOK_PORT") or env.get("${LEGACY_PANE_ENV_NAMES.AGENT_LOFT_AGENT_HOOK_PORT}", ""))
+    token = (env.get("AGENT_LOFT_AGENT_HOOK_TOKEN") or env.get("${LEGACY_PANE_ENV_NAMES.AGENT_LOFT_AGENT_HOOK_TOKEN}", ""))
+    pane_key = (env.get("AGENT_LOFT_PANE_KEY") or env.get("${LEGACY_PANE_ENV_NAMES.AGENT_LOFT_PANE_KEY}", ""))
     if not port or not token or not pane_key:
         return
     body = {
         "paneKey": pane_key,
-        "launchToken": (env.get("AGENT_LOFT_AGENT_LAUNCH_TOKEN") or env.get("ORCA_AGENT_LAUNCH_TOKEN", "")),
-        "tabId": (env.get("AGENT_LOFT_TAB_ID") or env.get("ORCA_TAB_ID", "")),
-        "worktreeId": (env.get("AGENT_LOFT_WORKTREE_ID") or env.get("ORCA_WORKTREE_ID", "")),
-        "env": (env.get("AGENT_LOFT_AGENT_HOOK_ENV") or env.get("ORCA_AGENT_HOOK_ENV", "")),
-        "version": (env.get("AGENT_LOFT_AGENT_HOOK_VERSION") or env.get("ORCA_AGENT_HOOK_VERSION", "")),
+        "launchToken": (env.get("AGENT_LOFT_AGENT_LAUNCH_TOKEN") or env.get("${LEGACY_PANE_ENV_NAMES.AGENT_LOFT_AGENT_LAUNCH_TOKEN}", "")),
+        "tabId": (env.get("AGENT_LOFT_TAB_ID") or env.get("${LEGACY_PANE_ENV_NAMES.AGENT_LOFT_TAB_ID}", "")),
+        "worktreeId": (env.get("AGENT_LOFT_WORKTREE_ID") or env.get("${LEGACY_PANE_ENV_NAMES.AGENT_LOFT_WORKTREE_ID}", "")),
+        "env": (env.get("AGENT_LOFT_AGENT_HOOK_ENV") or env.get("${LEGACY_PANE_ENV_NAMES.AGENT_LOFT_AGENT_HOOK_ENV}", "")),
+        "version": (env.get("AGENT_LOFT_AGENT_HOOK_VERSION") or env.get("${LEGACY_PANE_ENV_NAMES.AGENT_LOFT_AGENT_HOOK_VERSION}", "")),
         "payload": payload,
     }
     data = json.dumps(body, separators=(",", ":")).encode("utf-8")

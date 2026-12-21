@@ -162,7 +162,7 @@ describe('agent hook token auth and argv isolation', () => {
           pathname: '/hook/antigravity',
           payload: '{"step":"1"}',
           expectLaunch: true,
-          extraEnv: { ORCA_ANTIGRAVITY_EVENT: 'Stop' }
+          extraEnv: { AGENT_LOFT_ANTIGRAVITY_EVENT: 'Stop' }
         },
         {
           name: 'cursor',
@@ -184,7 +184,7 @@ describe('agent hook token auth and argv isolation', () => {
           pathname: '/hook/copilot',
           payload: '{"tool":"bash"}',
           expectLaunch: true,
-          extraEnv: { ORCA_COPILOT_HOOK_EVENT: 'postToolUse' }
+          extraEnv: { AGENT_LOFT_COPILOT_HOOK_EVENT: 'postToolUse' }
         },
         {
           name: 'command-code',
@@ -209,11 +209,11 @@ describe('agent hook token auth and argv isolation', () => {
               pathname: '/hook/droid',
               includeLaunchToken: true,
               dataUrlencodeFields: [
-                'paneKey=${ORCA_PANE_KEY}',
-                'tabId=${ORCA_TAB_ID}',
-                'worktreeId=${ORCA_WORKTREE_ID}',
-                'env=${ORCA_AGENT_HOOK_ENV}',
-                'version=${ORCA_AGENT_HOOK_VERSION}'
+                'paneKey=${AGENT_LOFT_PANE_KEY}',
+                'tabId=${AGENT_LOFT_TAB_ID}',
+                'worktreeId=${AGENT_LOFT_WORKTREE_ID}',
+                'env=${AGENT_LOFT_AGENT_HOOK_ENV}',
+                'version=${AGENT_LOFT_AGENT_HOOK_VERSION}'
               ]
             })
           ].join('\n'),
@@ -248,16 +248,16 @@ describe('agent hook token auth and argv isolation', () => {
                   PATH: `${fakeBin}:/usr/bin:/bin`,
                   HOME: workDir,
                   TMPDIR: workDir,
-                  ORCA_PANE_KEY: PANE_KEY,
-                  ORCA_TAB_ID: 'tab-1',
-                  ORCA_AGENT_LAUNCH_TOKEN: SECRET_LAUNCH,
-                  ORCA_WORKTREE_ID: 'wt-1',
-                  ORCA_AGENT_HOOK_PORT: String(port),
-                  ORCA_AGENT_HOOK_TOKEN: SECRET_TOKEN,
-                  ORCA_AGENT_HOOK_ENV: 'production',
-                  ORCA_AGENT_HOOK_VERSION: '1',
-                  ORCA_AGENT_HOOK_TRANSPORT: 'raw-json-v1',
-                  ...(withEndpoint ? { ORCA_AGENT_HOOK_ENDPOINT: endpointFile } : {}),
+                  AGENT_LOFT_PANE_KEY: PANE_KEY,
+                  AGENT_LOFT_TAB_ID: 'tab-1',
+                  AGENT_LOFT_AGENT_LAUNCH_TOKEN: SECRET_LAUNCH,
+                  AGENT_LOFT_WORKTREE_ID: 'wt-1',
+                  AGENT_LOFT_AGENT_HOOK_PORT: String(port),
+                  AGENT_LOFT_AGENT_HOOK_TOKEN: SECRET_TOKEN,
+                  AGENT_LOFT_AGENT_HOOK_ENV: 'production',
+                  AGENT_LOFT_AGENT_HOOK_VERSION: '1',
+                  AGENT_LOFT_AGENT_HOOK_TRANSPORT: 'raw-json-v1',
+                  ...(withEndpoint ? { AGENT_LOFT_AGENT_HOOK_ENDPOINT: endpointFile } : {}),
                   ...testCase.extraEnv
                 }
               })
@@ -319,16 +319,16 @@ describe('agent hook token auth and argv isolation', () => {
             PATH: `${fakeBin}:/usr/bin:/bin`,
             HOME: workDir,
             TMPDIR: workDir,
-            ORCA_PANE_KEY: PANE_KEY,
-            ORCA_TAB_ID: 'tab-1',
-            ORCA_AGENT_LAUNCH_TOKEN: SECRET_LAUNCH,
-            ORCA_WORKTREE_ID: 'wt-1',
-            ORCA_AGENT_HOOK_ENDPOINT: endpointFile,
-            ORCA_AGENT_HOOK_PORT: String(port),
-            ORCA_AGENT_HOOK_TOKEN: SECRET_TOKEN,
-            ORCA_AGENT_HOOK_ENV: 'production',
-            ORCA_AGENT_HOOK_VERSION: '1',
-            ORCA_AGENT_HOOK_TRANSPORT: 'raw-json-v1'
+            AGENT_LOFT_PANE_KEY: PANE_KEY,
+            AGENT_LOFT_TAB_ID: 'tab-1',
+            AGENT_LOFT_AGENT_LAUNCH_TOKEN: SECRET_LAUNCH,
+            AGENT_LOFT_WORKTREE_ID: 'wt-1',
+            AGENT_LOFT_AGENT_HOOK_ENDPOINT: endpointFile,
+            AGENT_LOFT_AGENT_HOOK_PORT: String(port),
+            AGENT_LOFT_AGENT_HOOK_TOKEN: SECRET_TOKEN,
+            AGENT_LOFT_AGENT_HOOK_ENV: 'production',
+            AGENT_LOFT_AGENT_HOOK_VERSION: '1',
+            AGENT_LOFT_AGENT_HOOK_TRANSPORT: 'raw-json-v1'
           }
         })
         child.stdin.end('{"hook_event_name":"UserPromptSubmit"}')
@@ -356,16 +356,16 @@ describe('agent hook token auth and argv isolation', () => {
               PATH: `${fakeBin}:/usr/bin:/bin`,
               HOME: workDir,
               TMPDIR: workDir,
-              ORCA_PANE_KEY: PANE_KEY,
-              ORCA_TAB_ID: 'tab-1',
-              ORCA_AGENT_LAUNCH_TOKEN: SECRET_LAUNCH,
-              ORCA_WORKTREE_ID: 'wt-1',
-              ORCA_AGENT_HOOK_ENDPOINT: endpointFile,
-              ORCA_AGENT_HOOK_PORT: String(port),
-              ORCA_AGENT_HOOK_TOKEN: SECRET_TOKEN,
-              ORCA_AGENT_HOOK_ENV: 'production',
-              ORCA_AGENT_HOOK_VERSION: '1',
-              ORCA_AGENT_HOOK_TRANSPORT: 'raw-json-v1'
+              AGENT_LOFT_PANE_KEY: PANE_KEY,
+              AGENT_LOFT_TAB_ID: 'tab-1',
+              AGENT_LOFT_AGENT_LAUNCH_TOKEN: SECRET_LAUNCH,
+              AGENT_LOFT_WORKTREE_ID: 'wt-1',
+              AGENT_LOFT_AGENT_HOOK_ENDPOINT: endpointFile,
+              AGENT_LOFT_AGENT_HOOK_PORT: String(port),
+              AGENT_LOFT_AGENT_HOOK_TOKEN: SECRET_TOKEN,
+              AGENT_LOFT_AGENT_HOOK_ENV: 'production',
+              AGENT_LOFT_AGENT_HOOK_VERSION: '1',
+              AGENT_LOFT_AGENT_HOOK_TRANSPORT: 'raw-json-v1'
             }
           })
           child.stdin.end('{"hook_event_name":"UserPromptSubmit"}')

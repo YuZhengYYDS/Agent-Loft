@@ -1,3 +1,4 @@
+import { jsEnvRead } from '../../../../shared/loft-env'
 import type { PiAgentKind } from '../../../../shared/agent-launch/catalog/pi-agent-kind'
 
 // OMP task sessions and Pi subagents load the same extension in-process with their own SessionManager.
@@ -28,7 +29,7 @@ export function getOmpSessionOwnerHandlerSourceLines(kind: PiAgentKind): string[
     '      owners = new Map()',
     '      Reflect.set(globalThis, key, owners)',
     '    }',
-    '    const pane = JSON.stringify([(process.env.AGENT_LOFT_PANE_KEY || process.env.ORCA_PANE_KEY), (process.env.AGENT_LOFT_AGENT_LAUNCH_TOKEN || process.env.ORCA_AGENT_LAUNCH_TOKEN)])',
+    `    const pane = JSON.stringify([${jsEnvRead('AGENT_LOFT_PANE_KEY')}, ${jsEnvRead('AGENT_LOFT_AGENT_LAUNCH_TOKEN')}])`,
     '    const owner = owners.get(pane)',
     '    if (owner && owner.manager !== current.manager) {',
     '      if (omp) return false',

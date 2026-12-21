@@ -1,3 +1,4 @@
+import { LEGACY_PANE_ENV_NAMES } from '../../../shared/legacy/orca-persisted-names'
 import {
   CLAUDE_AGENT_VIEW_COMMAND,
   CLAUDE_AGENT_VIEW_PATH
@@ -21,9 +22,9 @@ let announceAgain = false
 
   async function post($, action, data = {}, session = identity) {
     if (!session) return {}
-    let port = (await $.env.get('AGENT_LOFT_AGENT_HOOK_PORT') || await $.env.get('ORCA_AGENT_HOOK_PORT'))
-    let token = (await $.env.get('AGENT_LOFT_AGENT_HOOK_TOKEN') || await $.env.get('ORCA_AGENT_HOOK_TOKEN'))
-    const endpoint = (await $.env.get('AGENT_LOFT_AGENT_HOOK_ENDPOINT') || await $.env.get('ORCA_AGENT_HOOK_ENDPOINT'))
+    let port = (await $.env.get('AGENT_LOFT_AGENT_HOOK_PORT') || await $.env.get('${LEGACY_PANE_ENV_NAMES.AGENT_LOFT_AGENT_HOOK_PORT}'))
+    let token = (await $.env.get('AGENT_LOFT_AGENT_HOOK_TOKEN') || await $.env.get('${LEGACY_PANE_ENV_NAMES.AGENT_LOFT_AGENT_HOOK_TOKEN}'))
+    const endpoint = (await $.env.get('AGENT_LOFT_AGENT_HOOK_ENDPOINT') || await $.env.get('${LEGACY_PANE_ENV_NAMES.AGENT_LOFT_AGENT_HOOK_ENDPOINT}'))
     if (endpoint) {
       try {
         const file = parseEndpoint(await $.fs.read(endpoint))
@@ -146,10 +147,10 @@ export function register(on) {
 
   on('session.start', async ($, event, next) => {
     const result = await next(event)
-    const targetPane = (await $.env.get('AGENT_LOFT_PANE_KEY') || await $.env.get('ORCA_PANE_KEY'))
+    const targetPane = (await $.env.get('AGENT_LOFT_PANE_KEY') || await $.env.get('${LEGACY_PANE_ENV_NAMES.AGENT_LOFT_PANE_KEY}'))
     if (!event.isInteractive || event.surface !== 'terminal' || !targetPane) return result
     paneKey = targetPane
-    configDir = await $.env.get('CLAUDE_CONFIG_DIR') || (await $.env.get('AGENT_LOFT_CLAUDE_CONFIG_DIR') || await $.env.get('ORCA_CLAUDE_CONFIG_DIR'))
+    configDir = await $.env.get('CLAUDE_CONFIG_DIR') || (await $.env.get('AGENT_LOFT_CLAUDE_CONFIG_DIR') || await $.env.get('${LEGACY_PANE_ENV_NAMES.AGENT_LOFT_CLAUDE_CONFIG_DIR}'))
     if (!configDir) return result
     endedSessionId = undefined
     await $.command.register({ name: ${JSON.stringify(CLAUDE_AGENT_VIEW_COMMAND)}, description: 'Open the agent selected in Agent Loft', immediate: true })

@@ -29,7 +29,7 @@ import {
 import { quoteStartupArg } from '../../shared/agent-launch/startup/tui-agent-startup-shell'
 import { getCursorHookResponse, type CursorEvent } from './hook-events'
 
-const CURSOR_HOOK_RESPONSE_ENV = 'ORCA_CURSOR_HOOK_RESPONSE'
+const CURSOR_HOOK_RESPONSE_ENV = 'AGENT_LOFT_CURSOR_HOOK_RESPONSE'
 // Only beforeSubmitPrompt replies differently from {}; one wrapper avoids per-event PowerShell startup.
 export const CURSOR_WINDOWS_PROMPT_WRAPPER_FILE_NAME = 'cursor-before-submit-prompt-hook.cmd'
 
@@ -47,10 +47,10 @@ export function getWindowsPromptWrapperScript(): string {
     // Preserve literal ! characters in the percent-expanded core path.
     ...buildWindowsHookSetlocalLines(),
     `set "${CURSOR_HOOK_RESPONSE_ENV}=${response}"`,
-    'set "ORCA_CURSOR_HOOK_CORE=%~dp0cursor-hook.cmd"',
-    'if not exist "%ORCA_CURSOR_HOOK_CORE%" goto :missing_core',
+    'set "AGENT_LOFT_CURSOR_HOOK_CORE=%~dp0cursor-hook.cmd"',
+    'if not exist "%AGENT_LOFT_CURSOR_HOOK_CORE%" goto :missing_core',
     // Transfer control without CALL's second expansion of percent signs in the path.
-    '"%ORCA_CURSOR_HOOK_CORE%"',
+    '"%AGENT_LOFT_CURSOR_HOOK_CORE%"',
     ':missing_core',
     `echo ${response}`,
     'exit /b 0',
@@ -118,7 +118,7 @@ export function getPosixManagedCommand(scriptPath: string, eventName: CursorEven
   const response = getCursorHookResponse(eventName)
   return wrapPosixHookCommand(
     scriptPath,
-    { AGENT_LOFT_CURSOR_HOOK_RESPONSE: response, [CURSOR_HOOK_RESPONSE_ENV]: response },
+    { [CURSOR_HOOK_RESPONSE_ENV]: response },
     { fallbackStdout: response }
   )
 }
@@ -132,7 +132,7 @@ export function getWindowsManagedCommand(scriptPath: string, eventName: CursorEv
   }
   const command = buildWindowsHookPowerShellCommand(
     scriptPath,
-    { AGENT_LOFT_CURSOR_HOOK_RESPONSE: response, [CURSOR_HOOK_RESPONSE_ENV]: response },
+    { [CURSOR_HOOK_RESPONSE_ENV]: response },
     { fallbackStdout: response }
   )
   // PowerShell 5.1 defaults to the ANSI code page when translating hook stdin.
@@ -184,10 +184,10 @@ export function getManagedScript(target: 'local' | 'posix' = 'local'): string {
     ...buildPosixGrokReplayGuardLines(),
     ...buildPosixHookSpoolLines('cursor'),
     // Refresh endpoints for PTYs that survived an Orca restart.
-    'if [ -n "$ORCA_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCA_AGENT_HOOK_ENDPOINT" ]; then',
-    '  . "$ORCA_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
+    'if [ -n "$AGENT_LOFT_AGENT_HOOK_ENDPOINT" ] && [ -r "$AGENT_LOFT_AGENT_HOOK_ENDPOINT" ]; then',
+    '  . "$AGENT_LOFT_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
     'fi',
-    'if [ -z "$ORCA_AGENT_HOOK_PORT" ] || [ -z "$ORCA_AGENT_HOOK_TOKEN" ] || [ -z "$ORCA_PANE_KEY" ]; then',
+    'if [ -z "$AGENT_LOFT_AGENT_HOOK_PORT" ] || [ -z "$AGENT_LOFT_AGENT_HOOK_TOKEN" ] || [ -z "$AGENT_LOFT_PANE_KEY" ]; then',
     '  spool_hook_event',
     '  exit 0',
     'fi',
@@ -196,11 +196,11 @@ export function getManagedScript(target: 'local' | 'posix' = 'local'): string {
       pathname: '/hook/cursor',
       includeLaunchToken: true,
       dataUrlencodeFields: [
-        'paneKey=${ORCA_PANE_KEY}',
-        'tabId=${ORCA_TAB_ID}',
-        'worktreeId=${ORCA_WORKTREE_ID}',
-        'env=${ORCA_AGENT_HOOK_ENV}',
-        'version=${ORCA_AGENT_HOOK_VERSION}'
+        'paneKey=${AGENT_LOFT_PANE_KEY}',
+        'tabId=${AGENT_LOFT_TAB_ID}',
+        'worktreeId=${AGENT_LOFT_WORKTREE_ID}',
+        'env=${AGENT_LOFT_AGENT_HOOK_ENV}',
+        'version=${AGENT_LOFT_AGENT_HOOK_VERSION}'
       ],
       suffix: ' >/dev/null 2>&1 || spool_hook_event'
     }),

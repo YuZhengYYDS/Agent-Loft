@@ -4,8 +4,10 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { POSIX_LOFT_PANE_GUARD } from '../agent-hooks/installation/commands/posix-hook-command'
 import { geminiHookService, getManagedScript } from './hook-service'
+import { LEGACY_PANE_ENV_NAMES } from '../../shared/legacy/orca-persisted-names'
 
-const PANE_GUARD_1_7_0 = '[ -n "${ORCA_PANE_KEY-}${ORCA_AGENT_PANE-}" ]'
+const OLD_PANE = LEGACY_PANE_ENV_NAMES.AGENT_LOFT_PANE_KEY
+const PANE_GUARD_1_7_0 = `[ -n "\${${OLD_PANE}-}\${${LEGACY_PANE_ENV_NAMES.AGENT_LOFT_AGENT_PANE}-}" ]`
 const USER_HOOK = { hooks: [{ type: 'command', command: 'echo mine' }] }
 
 describe.skipIf(process.platform === 'win32')('upgrading Gemini hooks from 1.7.0', () => {
@@ -48,7 +50,7 @@ describe.skipIf(process.platform === 'win32')('upgrading Gemini hooks from 1.7.0
 
     const script = readFileSync(scriptPath, 'utf8')
     expect(script).not.toBe(script170)
-    expect(script).toContain('then ORCA_PANE_KEY=$AGENT_LOFT_PANE_KEY; fi')
+    expect(script).toContain(`then export AGENT_LOFT_PANE_KEY="$${OLD_PANE}"; fi`)
     const settings = JSON.parse(readFileSync(settingsPath, 'utf8'))
     expect(settings.theme).toBe('Dark')
     expect(settings.hooks.BeforeTool[0]).toEqual(USER_HOOK)

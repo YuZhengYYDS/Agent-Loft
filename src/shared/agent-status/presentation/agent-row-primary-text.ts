@@ -4,10 +4,10 @@ import {
   findLoftDispatchPreambleStart,
   findLoftDispatchTaskMarkerIndex,
   getLoftDispatchBriefPointerDispatchId,
-  ORCA_DISPATCH_STATUS_TASK_MARKER
+  LOFT_DISPATCH_STATUS_TASK_MARKER
 } from '../../orchestration/workers/loft-dispatch-status-prompt'
 
-const LOFT_DISPATCH_TASK_MARKER = ORCA_DISPATCH_STATUS_TASK_MARKER
+const LOFT_DISPATCH_TASK_MARKER = LOFT_DISPATCH_STATUS_TASK_MARKER
 const LOFT_DISPATCH_TASK_ID_MARKER = 'Your task ID is:'
 // Match the generated-title scan budget; previews need only the first nonempty task line.
 const LOFT_DISPATCH_TASK_PREVIEW_SCAN_LIMIT = 512

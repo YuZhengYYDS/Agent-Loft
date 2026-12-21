@@ -25,15 +25,15 @@ const POSIX_STDIN_DRAIN = '{ command -p cat 2>/dev/null || cat; } >/dev/null 2>&
 const WINDOWS_BARE_PATH = /^[A-Za-z0-9_.:/~-]+$/
 
 function buildPosixCommand(): string {
-  const rootSet = posixLoftEnvPresence(['AGENT_HOOK_ROOT'])
-  const rootScript = `"${posixLoftEnvValue('AGENT_HOOK_ROOT')}/agent-hooks/codex-hook.sh"`
+  const rootSet = posixLoftEnvPresence(['AGENT_LOFT_AGENT_HOOK_ROOT'])
+  const rootScript = `"${posixLoftEnvValue('AGENT_LOFT_AGENT_HOOK_ROOT')}/agent-hooks/codex-hook.sh"`
   const sharedScript = `"\${HOME-}/${LOFT_DOT_DIR}/${LOFT_AGENT_HOOKS_FOLDER}/codex-hook.sh"`
   // The root branch stays dormant until Orca sets its root; shared hooks require a pane and port.
   // Outside Orca or with hooks off, only drain stdin, preserving the frozen command bytes.
   return [
     `: ${LEGACY_CODEX_HOOK_FORM_MARKER}${CODEX_HOOK_COMMAND_FORM};`,
-    `if [ -n "${posixLoftEnvPresence(['PANE_KEY'])}" ] && [ -n "${rootSet}" ] && [ -f ${rootScript} ]; then /bin/sh ${rootScript} || :;`,
-    `elif [ -z "${rootSet}" ] && [ -n "${posixLoftEnvPresence(['PANE_KEY'])}" ] && [ -n "${posixLoftEnvPresence(['AGENT_HOOK_PORT'])}" ] && [ -f ${sharedScript} ]; then /bin/sh ${sharedScript} || :;`,
+    `if [ -n "${posixLoftEnvPresence(['AGENT_LOFT_PANE_KEY'])}" ] && [ -n "${rootSet}" ] && [ -f ${rootScript} ]; then /bin/sh ${rootScript} || :;`,
+    `elif [ -z "${rootSet}" ] && [ -n "${posixLoftEnvPresence(['AGENT_LOFT_PANE_KEY'])}" ] && [ -n "${posixLoftEnvPresence(['AGENT_LOFT_AGENT_HOOK_PORT'])}" ] && [ -f ${sharedScript} ]; then /bin/sh ${sharedScript} || :;`,
     `else ${POSIX_STDIN_DRAIN}; fi`
   ].join(' ')
 }

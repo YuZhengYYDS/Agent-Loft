@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { LEGACY_PANE_ENV_NAMES } from '../../shared/legacy/orca-persisted-names'
 import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
 import { parse as parseJsonc, type ParseError } from 'jsonc-parser'
 import { editJsoncPath } from '../../shared/json/jsonc-edit'
@@ -9,19 +10,7 @@ import {
   toHookConfigSource
 } from '../agent-hooks/installation/configuration/crash-nul-filled-hook-config-backup'
 
-// Muse strips nonstandard environment variables from managed hooks unless allowlisted.
-export const MUSE_MANAGED_HOOK_ENV_VARS = [
-  'ORCA_AGENT_HOOK_PORT',
-  'ORCA_AGENT_HOOK_TOKEN',
-  'ORCA_AGENT_HOOK_ENV',
-  'ORCA_AGENT_HOOK_VERSION',
-  'ORCA_AGENT_HOOK_TRANSPORT',
-  'ORCA_AGENT_HOOK_ENDPOINT',
-  'ORCA_PANE_KEY',
-  'ORCA_TAB_ID',
-  'ORCA_WORKTREE_ID',
-  'ORCA_AGENT_LAUNCH_TOKEN',
-  // Terminals opened before 1.7.1 carry the ORCA_* spellings.
+const MUSE_HOOK_INPUT_ENV_VARS = [
   'AGENT_LOFT_AGENT_HOOK_PORT',
   'AGENT_LOFT_AGENT_HOOK_TOKEN',
   'AGENT_LOFT_AGENT_HOOK_ENV',
@@ -31,10 +20,17 @@ export const MUSE_MANAGED_HOOK_ENV_VARS = [
   'AGENT_LOFT_PANE_KEY',
   'AGENT_LOFT_TAB_ID',
   'AGENT_LOFT_WORKTREE_ID',
-  'AGENT_LOFT_AGENT_LAUNCH_TOKEN',
+  'AGENT_LOFT_AGENT_LAUNCH_TOKEN'
+]
+
+// Muse strips nonstandard environment variables from managed hooks unless allowlisted.
+export const MUSE_MANAGED_HOOK_ENV_VARS: readonly string[] = [
+  ...MUSE_HOOK_INPUT_ENV_VARS,
+  // Until 1.9.0: terminals opened by 1.7.x carry the old spellings.
+  ...MUSE_HOOK_INPUT_ENV_VARS.map((name) => LEGACY_PANE_ENV_NAMES[name]),
   // Windows cmd AutoRun may need USERPROFILE or every hook exits 1.
   'USERPROFILE'
-] as const
+]
 
 export function hasLoftEnvVars(config: Record<string, unknown>): boolean {
   const names: readonly unknown[] = MUSE_MANAGED_HOOK_ENV_VARS

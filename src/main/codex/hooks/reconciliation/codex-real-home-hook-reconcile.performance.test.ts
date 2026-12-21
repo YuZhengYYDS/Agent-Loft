@@ -86,8 +86,8 @@ beforeEach(() => {
   rootDir = mkdtempSync(join(tmpdir(), 'orca-codex-hook-perf-'))
   testState.homeDir = rootDir
   mkdirSync(join(rootDir, '.codex'), { recursive: true })
-  previousUserDataPath = process.env.ORCA_USER_DATA_PATH
-  process.env.ORCA_USER_DATA_PATH = join(rootDir, 'user-data')
+  previousUserDataPath = process.env.AGENT_LOFT_USER_DATA_PATH
+  process.env.AGENT_LOFT_USER_DATA_PATH = join(rootDir, 'user-data')
   reconcileInternals.resetForTesting()
   scanHookTrustBlocksSpy.mockClear()
 })
@@ -96,9 +96,9 @@ afterEach(() => {
   reconcileInternals.resetForTesting()
   testState.homeDir = ''
   if (previousUserDataPath === undefined) {
-    delete process.env.ORCA_USER_DATA_PATH
+    delete process.env.AGENT_LOFT_USER_DATA_PATH
   } else {
-    process.env.ORCA_USER_DATA_PATH = previousUserDataPath
+    process.env.AGENT_LOFT_USER_DATA_PATH = previousUserDataPath
   }
   rmSync(rootDir, { recursive: true, force: true })
 })
