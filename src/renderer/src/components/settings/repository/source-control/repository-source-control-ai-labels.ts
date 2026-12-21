@@ -79,7 +79,7 @@ export function commandTemplateStateLabel(
   }
   return args.inheritedTemplate === DEFAULT_SOURCE_CONTROL_ACTION_COMMAND_TEMPLATES[args.actionId]
     ? t(
-        'auto.components.settings.RepositorySourceControlAiLabels.orcaDefaultPrompt',
+        'auto.components.settings.RepositorySourceControlAiLabels.loftDefaultPrompt',
         'Agent Loft default prompt'
       )
     : t(

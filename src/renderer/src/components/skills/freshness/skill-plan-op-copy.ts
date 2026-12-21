@@ -50,7 +50,7 @@ export function leaveReasonText(
     case 'edited':
       // Why neutral: an older Orca release with extra files and a hand edit both land here.
       return t(
-        'auto.components.skills.skillPlanOpCopy.differsFromOrca',
+        'auto.components.skills.skillPlanOpCopy.differsFromLoft',
         "This copy differs from Agent Loft's"
       )
     case 'other-build':

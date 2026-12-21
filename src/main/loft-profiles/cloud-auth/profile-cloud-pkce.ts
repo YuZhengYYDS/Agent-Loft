@@ -90,7 +90,7 @@ export function beginLoftCloudPkceFlow(
       const invalid = {
         kind: 'stray',
         message: translate(
-          'auth.callback.invalidOrcaResponse',
+          'auth.callback.invalidLoftResponse',
           'Invalid Agent Loft sign-in response.'
         )
       } as const
@@ -103,9 +103,9 @@ export function beginLoftCloudPkceFlow(
         return {
           kind: 'reject',
           message: cancelled
-            ? translate('auth.callback.orcaCancelledMessage', 'Agent Loft sign-in was cancelled.')
+            ? translate('auth.callback.loftCancelledMessage', 'Agent Loft sign-in was cancelled.')
             : translate(
-                'auth.callback.orcaFailedTryAgain',
+                'auth.callback.loftFailedTryAgain',
                 'Agent Loft sign-in failed. Return to Agent Loft and try again.'
               ),
           error: new Error(cancelled ? 'loft_cloud_auth_denied' : 'loft_cloud_auth_callback_failed')

@@ -73,10 +73,10 @@ export function useWorktreeCardSecondaryDetails({
   const metaAutomationProvenance = showAutomation ? worktree.automationProvenance : null
   const metaCliProvenance = showCli ? worktree.cliProvenance : null
   const showBotOwner = useAppStoreFields(
-    ['settings', 'orcaProfileAuthStatus', 'hideBotCreatedWorkspaces'],
-    ({ settings: currentSettings, orcaProfileAuthStatus, hideBotCreatedWorkspaces }) =>
+    ['settings', 'loftProfileAuthStatus', 'hideBotCreatedWorkspaces'],
+    ({ settings: currentSettings, loftProfileAuthStatus: orcaProfileAuthStatus, hideBotCreatedWorkspaces }) =>
       hideBotCreatedWorkspaces === false &&
-      selectBotsEnabled({ settings: currentSettings, orcaProfileAuthStatus })
+      selectBotsEnabled({ settings: currentSettings, loftProfileAuthStatus: orcaProfileAuthStatus })
   )
   const metaBot = useWorktreeBot(
     worktree,

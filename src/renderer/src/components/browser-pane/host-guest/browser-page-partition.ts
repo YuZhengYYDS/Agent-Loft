@@ -9,13 +9,13 @@ export function resolveBrowserPagePartition({
   sessionPartition,
   localProfiles,
   mirroredProfiles,
-  activeOrcaProfileId
+  activeLoftProfileId: activeOrcaProfileId
 }: {
   sessionProfileId: string | null
   sessionPartition: string | null
   localProfiles: readonly BrowserSessionProfile[] | undefined
   mirroredProfiles: readonly BrowserSessionProfile[]
-  activeOrcaProfileId: string | null
+  activeLoftProfileId: string | null
 }): string {
   const browserSessionProfiles = localProfiles ?? mirroredProfiles
   const fallbackBrowserPartition = activeOrcaProfileId

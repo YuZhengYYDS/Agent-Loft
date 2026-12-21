@@ -162,7 +162,7 @@ export function ForgetSshWorkspaceDialog(): React.JSX.Element | null {
         <DialogHeader>
           <DialogTitle>
             {t(
-              'components.sidebar.ForgetSshWorkspaceDialog.removeFromOrcaTitle',
+              'components.sidebar.ForgetSshWorkspaceDialog.removeFromLoftTitle',
               'Remove {{name}} from Agent Loft?',
               { name: displayName }
             )}

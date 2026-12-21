@@ -8,7 +8,7 @@ const resolve = (sessionPartition: string): string =>
     sessionPartition,
     localProfiles: [],
     mirroredProfiles: [],
-    activeOrcaProfileId: null
+    activeLoftProfileId: null
   })
 
 describe('resolveBrowserPagePartition', () => {

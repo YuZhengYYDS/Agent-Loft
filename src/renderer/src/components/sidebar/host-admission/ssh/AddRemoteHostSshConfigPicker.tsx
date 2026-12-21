@@ -191,7 +191,7 @@ export function AddRemoteHostSshConfigPicker({
                   ) : host.alreadyInLoft ? (
                     <Badge variant="success" className="mt-0.5 shrink-0">
                       {t(
-                        'auto.components.sidebar.AddRemoteHostDialog.sshConfigPickerInOrca',
+                        'auto.components.sidebar.AddRemoteHostDialog.sshConfigPickerInLoft',
                         'In Agent Loft'
                       )}
                     </Badge>

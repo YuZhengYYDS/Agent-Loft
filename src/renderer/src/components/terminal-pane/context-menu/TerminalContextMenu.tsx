@@ -344,19 +344,19 @@ function TerminalContextMenuItems({
           onSettled={agentIdCopy.focusPane}
           copy={{
             label: t(
-              'components.terminalPane.TerminalContextMenu.copyOrcaSessionId',
+              'components.terminalPane.TerminalContextMenu.copyLoftSessionId',
               'Copy Agent Loft Session ID'
             ),
             tooltip: t(
-              'components.terminalPane.TerminalContextMenu.orcaSessionIdTooltip',
+              'components.terminalPane.TerminalContextMenu.loftSessionIdTooltip',
               "Agent Loft's ID for this agent, separate from the agent CLI's own session ID. Agents use it to refer to each other through Agent Loft."
             ),
             copied: t(
-              'components.terminalPane.TerminalContextMenu.orcaSessionIdCopied',
+              'components.terminalPane.TerminalContextMenu.loftSessionIdCopied',
               'Agent Loft session ID copied'
             ),
             failed: t(
-              'components.terminalPane.TerminalContextMenu.orcaSessionIdCopyFailed',
+              'components.terminalPane.TerminalContextMenu.loftSessionIdCopyFailed',
               'Unable to copy Agent Loft session ID'
             )
           }}

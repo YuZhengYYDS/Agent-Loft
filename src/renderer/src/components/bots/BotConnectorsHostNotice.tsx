@@ -223,7 +223,7 @@ export function useServerNoticeState(
   const hasSetup = useBotHostHas(hostId, BOTS_CONNECTORS_RUNTIME_CAPABILITY)
   const hasConnectorSetup = useBotHostVerified(hostId) ? hasSetup : null
   const ownCloud = useAppStoreKey(
-    'orcaProfileAuthStatus',
+    'loftProfileAuthStatus',
     (orcaProfileAuthStatus) => orcaProfileAuthStatus?.cloud ?? null
   )
   const own = ownCloud ? { userId: ownCloud.userId, email: ownCloud.email } : null

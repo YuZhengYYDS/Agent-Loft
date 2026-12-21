@@ -81,14 +81,14 @@ export function buildBrowserImportSourceOptions(
 }
 
 export function resolveActiveLoftProfileAccountEmail(state: {
-  orcaProfileAuthStatus: { cloud?: { email?: string | null } } | null
-  activeOrcaProfileId: string | null
-  orcaProfiles: readonly { id: string; cloud?: { email?: string | null } }[]
+  loftProfileAuthStatus: { cloud?: { email?: string | null } } | null
+  activeLoftProfileId: string | null
+  loftProfiles: readonly { id: string; cloud?: { email?: string | null } }[]
 }): string | null {
-  if (state.orcaProfileAuthStatus) {
-    return state.orcaProfileAuthStatus.cloud?.email ?? null
+  if (state.loftProfileAuthStatus) {
+    return state.loftProfileAuthStatus.cloud?.email ?? null
   }
-  return state.orcaProfiles.find((p) => p.id === state.activeOrcaProfileId)?.cloud?.email ?? null
+  return state.loftProfiles.find((p) => p.id === state.activeLoftProfileId)?.cloud?.email ?? null
 }
 
 function normalizeAccountEmail(value: string | null | undefined): string | null {

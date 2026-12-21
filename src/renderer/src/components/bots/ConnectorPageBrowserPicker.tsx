@@ -179,9 +179,9 @@ export function ConnectorPageBrowserPicker({
       Icon: Globe
     },
     local: {
-      label: t('bots.connectorBrowser.localOrcaBrowser', 'Agent Loft browser on this computer'),
+      label: t('bots.connectorBrowser.localLoftBrowser', 'Agent Loft browser on this computer'),
       description: t(
-        'bots.connectorBrowser.localOrcaSignIn',
+        'bots.connectorBrowser.localLoftSignIn',
         '{{service}} sign-in in Agent Loft on this computer.',
         {
           service
@@ -190,9 +190,9 @@ export function ConnectorPageBrowserPicker({
       Icon: Monitor
     },
     paired: {
-      label: t('bots.connectorBrowser.pairedOrcaBrowser', 'Agent Loft browser on {{host}}', { host }),
+      label: t('bots.connectorBrowser.pairedLoftBrowser', 'Agent Loft browser on {{host}}', { host }),
       description: t(
-        'bots.connectorBrowser.pairedOrcaSignIn',
+        'bots.connectorBrowser.pairedLoftSignIn',
         '{{service}} sign-in in Agent Loft for {{host}}.',
         {
           service,

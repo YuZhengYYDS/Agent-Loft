@@ -14,7 +14,7 @@ export const oauthLoopbackOutcomeHtml = ({ ok, heading, line }: OauthLoopbackOut
       line ??
       (ok
         ? translateMain(
-            'auth.callback.closeTabReturnOrca',
+            'auth.callback.closeTabReturnLoft',
             'You can close this tab and return to Agent Loft.'
           )
         : translateMain('auth.callback.returnAndTryAgain', 'Return to Agent Loft and try again.'))
@@ -23,9 +23,9 @@ export const oauthLoopbackOutcomeHtml = ({ ok, heading, line }: OauthLoopbackOut
 export const oauthLoopbackHoldPendingHtml = (): string =>
   loftCallbackOutcome({
     ok: null,
-    heading: translateMain('auth.callback.finishingInOrca', 'Finishing in Agent Loft'),
+    heading: translateMain('auth.callback.finishingInLoft', 'Finishing in Agent Loft'),
     line: translateMain(
-      'auth.callback.checkInOrca',
+      'auth.callback.checkInLoft',
       'Return to Agent Loft to check whether sign-in completed.'
     )
   })

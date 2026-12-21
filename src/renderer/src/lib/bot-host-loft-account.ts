@@ -181,7 +181,7 @@ export function useBotHostLoftAccountSettled(hostId: ExecutionHostId): boolean {
 export function useBotHostOnOwnAccount(hostId: ExecutionHostId): boolean {
   const account = useBotHostLoftAccount(hostId)
   const ownEmail = useAppStoreKey(
-    'orcaProfileAuthStatus',
+    'loftProfileAuthStatus',
     (orcaProfileAuthStatus) => orcaProfileAuthStatus?.cloud?.email ?? null
   )
   return hostId === LOCAL_EXECUTION_HOST_ID || isSameAccount(account, ownEmail)
@@ -200,14 +200,14 @@ export async function readSharedBotHostAccount(
     return null
   }
   const generation = botHostGeneration(hostId)
-  const before = useAppStore.getState().orcaProfileAuthStatus
-  const own = await window.api.orcaProfiles?.authStatus().catch(() => null)
+  const before = useAppStore.getState().loftProfileAuthStatus
+  const own = await window.api.loftProfiles?.authStatus().catch(() => null)
   if (own?.state !== 'connected' || !own.cloud?.userId) {
     return null
   }
   const userId = own.cloud.userId
   await refreshBotHostLoftAccount(hostId, { fresh: true, signal })
-  const after = useAppStore.getState().orcaProfileAuthStatus
+  const after = useAppStore.getState().loftProfileAuthStatus
   const host = hosts.get(hostId)?.status
   return !signal?.aborted &&
     generation === botHostGeneration(hostId) &&

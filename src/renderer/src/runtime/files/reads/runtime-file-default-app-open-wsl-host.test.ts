@@ -115,7 +115,7 @@ describe('default-app open of a WSL host file (#63251)', () => {
 
   it('keeps the download path in a web client, which has no Windows shell', async () => {
     vi.stubGlobal('window', {
-      __ORCA_WEB_CLIENT__: true,
+      __LOFT_WEB_CLIENT__: true,
       api: { shell: { openFilePath }, fs: { downloadFile } }
     })
     await openRuntimeFileWithDefaultApp(hostFile('wsl-ubuntu')).catch(() => undefined)

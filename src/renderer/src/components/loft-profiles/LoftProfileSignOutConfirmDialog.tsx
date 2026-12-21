@@ -53,11 +53,11 @@ export function LoftProfileSignOutConfirmDialog({
       >
         <DialogHeader>
           <DialogTitle>
-            {t('auto.components.orca.profiles.signout.confirm.title', 'Cloud account features are disabled in local Agent Loft.')}
+            {t('auto.components.loft.profiles.signout.confirm.title', 'Cloud account features are disabled in local Agent Loft.')}
           </DialogTitle>
           <DialogDescription>
             {t(
-              'auto.components.orca.profiles.signout.confirm.description',
+              'auto.components.loft.profiles.signout.confirm.description',
               "Cloud account features are disabled in local Agent Loft."
             )}
           </DialogDescription>
@@ -70,11 +70,11 @@ export function LoftProfileSignOutConfirmDialog({
             onClick={() => onOpenChange(false)}
             disabled={signingOut}
           >
-            {t('auto.components.orca.profiles.signout.confirm.cancel', 'Cancel')}
+            {t('auto.components.loft.profiles.signout.confirm.cancel', 'Cancel')}
           </Button>
           <Button size="sm" onClick={onConfirm} disabled={signingOut}>
             {signingOut ? <Loader2 className="size-4 animate-spin" /> : null}
-            {t('auto.components.orca.profiles.signout.confirm.action', 'Sign out')}
+            {t('auto.components.loft.profiles.signout.confirm.action', 'Sign out')}
           </Button>
         </DialogFooter>
       </DialogContent>

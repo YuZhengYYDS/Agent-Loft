@@ -27,7 +27,7 @@ type AdvancedPaneProps = {
 export function AdvancedPane({ settings, updateSettings }: AdvancedPaneProps): React.JSX.Element {
   const t = useTranslate()
   const searchQuery = useAppStoreKey('settingsSearchQuery')
-  const authStatus = useAppStoreKey('orcaProfileAuthStatus')
+  const authStatus = useAppStoreKey('loftProfileAuthStatus')
   const showAccountDeletion = !isWebClientLocation() && isLoftAccountSelfDeleteAvailable(authStatus)
   useLoftProfileAuthStatusRefresh()
   const mountedRef = useMountedRef()

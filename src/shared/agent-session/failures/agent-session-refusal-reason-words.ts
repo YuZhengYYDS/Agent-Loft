@@ -207,8 +207,8 @@ const REASON_WORDS = {
     journalStorageFull: causeWords('diskFull', 'actFirst', 'freeDiskSpace'),
     // Writes meet newer/read-only databases; reads meet this chat, opened only by an update.
     journalWrittenByNewerOrca: {
-      ...causeWords('savedByNewerOrca', 'updateOrca', 'updateOrcaToKeepUsing'),
-      history: { cause: 'chatSavedByNewerOrca', step: 'updateOrcaToOpenChat' }
+      ...causeWords('savedByNewerLoft', 'updateOrca', 'updateLoftToKeepUsing'),
+      history: { cause: 'chatSavedByNewerLoft', step: 'updateLoftToOpenChat' }
     }
   },
   // Unknown methods justify the code's update advice; unsupported agents/locations or absent chat hosts do not. Only hostUnsupported names the unsupported cause; missing client capabilities retain older copy.

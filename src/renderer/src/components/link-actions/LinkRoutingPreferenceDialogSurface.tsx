@@ -49,11 +49,11 @@ export function LinkRoutingPreferenceDialogSurface({
           <DialogTitle>
             {openLinksInAppDefault
               ? t(
-                  'components.link.routing.preference.dialog.keepInOrcaTitle',
+                  'components.link.routing.preference.dialog.keepInLoftTitle',
                   'Keep terminal links in Agent Loft?'
                 )
               : t(
-                  'components.link.routing.preference.dialog.openInOrcaTitle',
+                  'components.link.routing.preference.dialog.openInLoftTitle',
                   'Open terminal links in Agent Loft?'
                 )}
           </DialogTitle>
@@ -74,8 +74,8 @@ export function LinkRoutingPreferenceDialogSurface({
           </Button>
           <Button size="sm" autoFocus onClick={() => settle(true)}>
             {openLinksInAppDefault
-              ? t('auto.components.link.routing.preference.dialog.keep.orca.button', 'Keep Agent Loft')
-              : t('auto.components.link.routing.preference.dialog.orca.button', 'Open in Agent Loft')}
+              ? t('auto.components.link.routing.preference.dialog.keep.loft.button', 'Keep Agent Loft')
+              : t('auto.components.link.routing.preference.dialog.loft.button', 'Open in Agent Loft')}
           </Button>
         </DialogFooter>
       </DialogContent>

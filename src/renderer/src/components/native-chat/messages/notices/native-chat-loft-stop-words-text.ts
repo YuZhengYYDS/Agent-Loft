@@ -7,21 +7,21 @@ import {
 
 const PIECES: Record<NativeChatLoftStopCopyId, (machine: string | undefined) => string> = {
   update: (machine) =>
-    translate('components.native-chat.notices.orcaStopUpdate', COPY.update, { machine }),
+    translate('components.native-chat.notices.loftStopUpdate', COPY.update, { machine }),
   quit: (machine) =>
-    translate('components.native-chat.notices.orcaStopQuit', COPY.quit, { machine }),
+    translate('components.native-chat.notices.loftStopQuit', COPY.quit, { machine }),
   crash: (machine) =>
-    translate('components.native-chat.notices.orcaStopCrash', COPY.crash, { machine }),
+    translate('components.native-chat.notices.loftStopCrash', COPY.crash, { machine }),
   reboot: (machine) =>
-    translate('components.native-chat.notices.orcaStopReboot', COPY.reboot, { machine }),
+    translate('components.native-chat.notices.loftStopReboot', COPY.reboot, { machine }),
   rebootUnnamed: () =>
-    translate('components.native-chat.notices.orcaStopRebootUnnamed', COPY.rebootUnnamed),
+    translate('components.native-chat.notices.loftStopRebootUnnamed', COPY.rebootUnnamed),
   remote: (machine) =>
-    translate('components.native-chat.notices.orcaStopRemote', COPY.remote, { machine }),
+    translate('components.native-chat.notices.loftStopRemote', COPY.remote, { machine }),
   canContinue: () =>
-    translate('components.native-chat.notices.orcaStopCanContinue', COPY.canContinue),
+    translate('components.native-chat.notices.loftStopCanContinue', COPY.canContinue),
   unnamedServer: () =>
-    translate('components.native-chat.notices.orcaStopUnnamedServer', COPY.unnamedServer)
+    translate('components.native-chat.notices.loftStopUnnamedServer', COPY.unnamedServer)
 }
 
 export const sayNativeChatLoftStopTranslated: NativeChatLoftStopSay = (id, machine) =>

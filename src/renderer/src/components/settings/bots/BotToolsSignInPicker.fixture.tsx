@@ -53,7 +53,7 @@ function stubTools(bot: Bot): void {
   retryBotToolCheck()
   resetComposioClientForTest()
   resetBotToolSignInsForTest()
-  Reflect.deleteProperty(window, '__ORCA_WEB_CLIENT__')
+  Reflect.deleteProperty(window, '__LOFT_WEB_CLIENT__')
   const handleCall = async ({ method }: { method: string }) => {
     switch (method) {
       case 'status.get':

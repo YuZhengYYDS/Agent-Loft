@@ -14,7 +14,7 @@ export async function openCloudConsoleHome(t: Translate, fallbackOrigin?: string
     toast.error(t('settings.cloudConsole.openFailed', 'Couldn’t open the browser. Try again.'))
   }
   try {
-    const result = await window.api.orcaProfiles.openCloudConsole({ section: 'home' })
+    const result = await window.api.loftProfiles.openCloudConsole({ section: 'home' })
     if (result.status !== 'opened') {
       openFallbackOrToast()
     } else if (result.ticketError) {

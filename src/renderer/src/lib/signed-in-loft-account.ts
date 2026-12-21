@@ -6,7 +6,7 @@ import {
 
 /** The Orca account this window is signed in as; null signed out. */
 export function signedInLoftAccount(): string | null {
-  return useAppStore.getState().orcaProfileAuthStatus?.cloud?.userId ?? null
+  return useAppStore.getState().loftProfileAuthStatus?.cloud?.userId ?? null
 }
 
 /**

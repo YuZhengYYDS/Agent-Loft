@@ -66,43 +66,43 @@ export function getTitle(
     switch (kind) {
       case 'setup':
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.setupChangedTitle',
+          'auto.components.sidebar.LoftYamlTrustDialog.setupChangedTitle',
           "{{repo}}'s setup script changed — run the new version?",
           repo
         )
       case 'initialize':
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.initializeChangedTitle',
+          'auto.components.sidebar.LoftYamlTrustDialog.initializeChangedTitle',
           "{{repo}}'s initialize script changed — run the new version?",
           repo
         )
       case 'refresh':
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.refreshChangedTitle',
+          'auto.components.sidebar.LoftYamlTrustDialog.refreshChangedTitle',
           "{{repo}}'s refresh script changed — run the new version?",
           repo
         )
       case 'commands':
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.commandsChangedTitle',
+          'auto.components.sidebar.LoftYamlTrustDialog.commandsChangedTitle',
           "{{repo}}'s project commands changed — run the new version?",
           repo
         )
       case 'archive':
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.archiveChangedTitle',
+          'auto.components.sidebar.LoftYamlTrustDialog.archiveChangedTitle',
           "{{repo}}'s archive script changed — run the new version?",
           repo
         )
       case 'issueCommand':
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.issueCommandChangedTitle',
+          'auto.components.sidebar.LoftYamlTrustDialog.issueCommandChangedTitle',
           "{{repo}}'s issue command changed — run the new version?",
           repo
         )
       case 'vmRecipe':
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.vmRecipeChangedTitle',
+          'auto.components.sidebar.LoftYamlTrustDialog.vmRecipeChangedTitle',
           "{{repo}}'s VM recipe changed — run the new version?",
           repo
         )
@@ -111,43 +111,43 @@ export function getTitle(
   switch (kind) {
     case 'setup':
       return t(
-        'auto.components.sidebar.OrcaYamlTrustDialog.setupRunTitle',
+        'auto.components.sidebar.LoftYamlTrustDialog.setupRunTitle',
         'Run setup script from {{repo}}?',
         repo
       )
     case 'initialize':
       return t(
-        'auto.components.sidebar.OrcaYamlTrustDialog.initializeRunTitle',
+        'auto.components.sidebar.LoftYamlTrustDialog.initializeRunTitle',
         'Run initialize script from {{repo}}?',
         repo
       )
     case 'refresh':
       return t(
-        'auto.components.sidebar.OrcaYamlTrustDialog.refreshRunTitle',
+        'auto.components.sidebar.LoftYamlTrustDialog.refreshRunTitle',
         'Run refresh script from {{repo}}?',
         repo
       )
     case 'commands':
       return t(
-        'auto.components.sidebar.OrcaYamlTrustDialog.commandsRunTitle',
+        'auto.components.sidebar.LoftYamlTrustDialog.commandsRunTitle',
         'Run project command from {{repo}}?',
         repo
       )
     case 'archive':
       return t(
-        'auto.components.sidebar.OrcaYamlTrustDialog.archiveRunTitle',
+        'auto.components.sidebar.LoftYamlTrustDialog.archiveRunTitle',
         'Run archive script from {{repo}}?',
         repo
       )
     case 'issueCommand':
       return t(
-        'auto.components.sidebar.OrcaYamlTrustDialog.issueCommandRunTitle',
+        'auto.components.sidebar.LoftYamlTrustDialog.issueCommandRunTitle',
         'Run issue command from {{repo}}?',
         repo
       )
     case 'vmRecipe':
       return t(
-        'auto.components.sidebar.OrcaYamlTrustDialog.vmRecipeRunTitle',
+        'auto.components.sidebar.LoftYamlTrustDialog.vmRecipeRunTitle',
         'Run VM recipe from {{repo}}?',
         repo
       )
@@ -164,11 +164,11 @@ export function getDescription(
   if (kind === 'archive' && sharedFolder) {
     return previouslyApproved
       ? t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.archiveSharedFolderChangedBody',
+          'auto.components.sidebar.LoftYamlTrustDialog.archiveSharedFolderChangedBody',
           '<code>agent-loft.yaml</code> changed since you last approved. Every workspace in this project shares the folder <folder/>, and the archive script runs there when this workspace is removed.'
         )
       : t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.archiveSharedFolderRunBody',
+          'auto.components.sidebar.LoftYamlTrustDialog.archiveSharedFolderRunBody',
           "Every workspace in this project shares the folder <folder/>. This project's <code>agent-loft.yaml</code> archive script runs there when this workspace is removed. Only run if you trust <repo/>."
         )
   }
@@ -176,37 +176,37 @@ export function getDescription(
     switch (kind) {
       case 'setup':
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.setupChangedBody',
+          'auto.components.sidebar.LoftYamlTrustDialog.setupChangedBody',
           '<code>agent-loft.yaml</code> changed since you last approved. Re-review before it runs when this workspace is created.'
         )
       case 'initialize':
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.initializeChangedBody',
+          'auto.components.sidebar.LoftYamlTrustDialog.initializeChangedBody',
           '<code>agent-loft.yaml</code> changed since you last approved. Re-review before it initializes a fresh checkout.'
         )
       case 'refresh':
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.refreshChangedBody',
+          'auto.components.sidebar.LoftYamlTrustDialog.refreshChangedBody',
           '<code>agent-loft.yaml</code> changed since you last approved. Re-review before it refreshes this checkout.'
         )
       case 'commands':
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.commandsChangedBody',
+          'auto.components.sidebar.LoftYamlTrustDialog.commandsChangedBody',
           '<code>agent-loft.yaml</code> changed since you last approved. Re-review before running project commands.'
         )
       case 'archive':
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.archiveChangedBody',
+          'auto.components.sidebar.LoftYamlTrustDialog.archiveChangedBody',
           '<code>agent-loft.yaml</code> changed since you last approved. Re-review before it runs when this workspace is removed.'
         )
       case 'issueCommand':
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.issueCommandChangedBody',
+          'auto.components.sidebar.LoftYamlTrustDialog.issueCommandChangedBody',
           '<code>agent-loft.yaml</code> changed since you last approved. Re-review before it runs when this workspace launches with a linked issue.'
         )
       case 'vmRecipe':
         return t(
-          'auto.components.sidebar.OrcaYamlTrustDialog.vmRecipeChangedBody',
+          'auto.components.sidebar.LoftYamlTrustDialog.vmRecipeChangedBody',
           '<code>agent-loft.yaml</code> changed since you last approved. Re-review before it runs before provisioning a VM.'
         )
     }
@@ -214,37 +214,37 @@ export function getDescription(
   switch (kind) {
     case 'setup':
       return t(
-        'auto.components.sidebar.OrcaYamlTrustDialog.setupRunBody',
+        'auto.components.sidebar.LoftYamlTrustDialog.setupRunBody',
         "This repository's <code>agent-loft.yaml</code> runs on your machine when this workspace is created. Only run if you trust <repo/>."
       )
     case 'initialize':
       return t(
-        'auto.components.sidebar.OrcaYamlTrustDialog.initializeRunBody',
+        'auto.components.sidebar.LoftYamlTrustDialog.initializeRunBody',
         "This repository's <code>agent-loft.yaml</code> initializes fresh checkouts on your machine. Only run if you trust <repo/>."
       )
     case 'refresh':
       return t(
-        'auto.components.sidebar.OrcaYamlTrustDialog.refreshRunBody',
+        'auto.components.sidebar.LoftYamlTrustDialog.refreshRunBody',
         "This repository's <code>agent-loft.yaml</code> refreshes updated checkouts on your machine. Only run if you trust <repo/>."
       )
     case 'commands':
       return t(
-        'auto.components.sidebar.OrcaYamlTrustDialog.commandsRunBody',
+        'auto.components.sidebar.LoftYamlTrustDialog.commandsRunBody',
         "This repository's <code>agent-loft.yaml</code> defines commands that run on your machine. Only run if you trust <repo/>."
       )
     case 'archive':
       return t(
-        'auto.components.sidebar.OrcaYamlTrustDialog.archiveRunBody',
+        'auto.components.sidebar.LoftYamlTrustDialog.archiveRunBody',
         "This repository's <code>agent-loft.yaml</code> runs on your machine when this workspace is removed. Only run if you trust <repo/>."
       )
     case 'issueCommand':
       return t(
-        'auto.components.sidebar.OrcaYamlTrustDialog.issueCommandRunBody',
+        'auto.components.sidebar.LoftYamlTrustDialog.issueCommandRunBody',
         "This repository's <code>agent-loft.yaml</code> runs on your machine when this workspace launches with a linked issue. Only run if you trust <repo/>."
       )
     case 'vmRecipe':
       return t(
-        'auto.components.sidebar.OrcaYamlTrustDialog.vmRecipeRunBody',
+        'auto.components.sidebar.LoftYamlTrustDialog.vmRecipeRunBody',
         "This repository's <code>agent-loft.yaml</code> runs on your machine before provisioning a VM. Only run if you trust <repo/>."
       )
   }
@@ -258,34 +258,34 @@ export function getScriptHeading(
   switch (kind) {
     case 'setup':
       return previouslyApproved
-        ? t('auto.components.sidebar.OrcaYamlTrustDialog.newSetupScript', 'New setup script')
-        : t('auto.components.sidebar.OrcaYamlTrustDialog.setupScript', 'Setup script')
+        ? t('auto.components.sidebar.LoftYamlTrustDialog.newSetupScript', 'New setup script')
+        : t('auto.components.sidebar.LoftYamlTrustDialog.setupScript', 'Setup script')
     case 'initialize':
       return previouslyApproved
         ? t(
-            'auto.components.sidebar.OrcaYamlTrustDialog.newInitializeScript',
+            'auto.components.sidebar.LoftYamlTrustDialog.newInitializeScript',
             'New initialize script'
           )
-        : t('auto.components.sidebar.OrcaYamlTrustDialog.initializeScript', 'Initialize script')
+        : t('auto.components.sidebar.LoftYamlTrustDialog.initializeScript', 'Initialize script')
     case 'refresh':
       return previouslyApproved
-        ? t('auto.components.sidebar.OrcaYamlTrustDialog.newRefreshScript', 'New refresh script')
-        : t('auto.components.sidebar.OrcaYamlTrustDialog.refreshScript', 'Refresh script')
+        ? t('auto.components.sidebar.LoftYamlTrustDialog.newRefreshScript', 'New refresh script')
+        : t('auto.components.sidebar.LoftYamlTrustDialog.refreshScript', 'Refresh script')
     case 'commands':
       return previouslyApproved
-        ? t('auto.components.sidebar.OrcaYamlTrustDialog.newCommands', 'New project commands')
-        : t('auto.components.sidebar.OrcaYamlTrustDialog.commands', 'Project commands')
+        ? t('auto.components.sidebar.LoftYamlTrustDialog.newCommands', 'New project commands')
+        : t('auto.components.sidebar.LoftYamlTrustDialog.commands', 'Project commands')
     case 'archive':
       return previouslyApproved
-        ? t('auto.components.sidebar.OrcaYamlTrustDialog.newArchiveScript', 'New archive script')
-        : t('auto.components.sidebar.OrcaYamlTrustDialog.archiveScript', 'Archive script')
+        ? t('auto.components.sidebar.LoftYamlTrustDialog.newArchiveScript', 'New archive script')
+        : t('auto.components.sidebar.LoftYamlTrustDialog.archiveScript', 'Archive script')
     case 'issueCommand':
       return previouslyApproved
-        ? t('auto.components.sidebar.OrcaYamlTrustDialog.newIssueCommand', 'New issue command')
-        : t('auto.components.sidebar.OrcaYamlTrustDialog.issueCommand', 'Issue command')
+        ? t('auto.components.sidebar.LoftYamlTrustDialog.newIssueCommand', 'New issue command')
+        : t('auto.components.sidebar.LoftYamlTrustDialog.issueCommand', 'Issue command')
     case 'vmRecipe':
       return previouslyApproved
-        ? t('auto.components.sidebar.OrcaYamlTrustDialog.newVmRecipe', 'New VM recipe')
-        : t('auto.components.sidebar.OrcaYamlTrustDialog.vmRecipe', 'VM recipe')
+        ? t('auto.components.sidebar.LoftYamlTrustDialog.newVmRecipe', 'New VM recipe')
+        : t('auto.components.sidebar.LoftYamlTrustDialog.vmRecipe', 'VM recipe')
   }
 }

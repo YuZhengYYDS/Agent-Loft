@@ -64,70 +64,70 @@ function openMenu(frame: HTMLElement): Promise<void> {
 
 export const signedIn = defineFixture({
   width: 300,
-  store: { orcaProfileAuthStatus: ALEX },
+  store: { loftProfileAuthStatus: ALEX },
   render: () => <RailShell height={120} />
 })
 export const signedOut = defineFixture({
   width: 300,
-  store: { orcaProfileAuthStatus: SIGNED_OUT },
+  store: { loftProfileAuthStatus: SIGNED_OUT },
   render: () => <RailShell height={120} />
 })
 /** Settings is the open page: the avatar's own fill strengthens, with no tile behind it. */
 export const signedInActive = defineFixture({
   width: 300,
-  store: { orcaProfileAuthStatus: ALEX },
+  store: { loftProfileAuthStatus: ALEX },
   render: () => <RailShell height={120} settingsActive />
 })
 export const signedOutActive = defineFixture({
   width: 300,
-  store: { orcaProfileAuthStatus: SIGNED_OUT },
+  store: { loftProfileAuthStatus: SIGNED_OUT },
   render: () => <RailShell height={120} settingsActive />
 })
 export const setupSignedIn = defineFixture({
   width: 300,
-  store: { orcaProfileAuthStatus: ALEX },
+  store: { loftProfileAuthStatus: ALEX },
   render: () => <RailShell height={120} milestones={SETUP} />
 })
 export const setupSignedOut = defineFixture({
   width: 300,
-  store: { orcaProfileAuthStatus: SIGNED_OUT },
+  store: { loftProfileAuthStatus: SIGNED_OUT },
   render: () => <RailShell height={120} milestones={SETUP} />
 })
 
 export const signedInOpen = defineFixture({
   width: 300,
-  store: { orcaProfileAuthStatus: ALEX },
+  store: { loftProfileAuthStatus: ALEX },
   render: () => <RailShell />,
   interact: openMenu
 })
 export const signedOutOpen = defineFixture({
   width: 300,
-  store: { orcaProfileAuthStatus: SIGNED_OUT },
+  store: { loftProfileAuthStatus: SIGNED_OUT },
   render: () => <RailShell />,
   interact: openMenu
 })
 export const setupOpen = defineFixture({
   width: 300,
-  store: { orcaProfileAuthStatus: ALEX },
+  store: { loftProfileAuthStatus: ALEX },
   render: () => <RailShell milestones={SETUP} />,
   interact: openMenu
 })
 export const setupSignedOutOpen = defineFixture({
   width: 300,
-  store: { orcaProfileAuthStatus: SIGNED_OUT },
+  store: { loftProfileAuthStatus: SIGNED_OUT },
   render: () => <RailShell milestones={SETUP} />,
   interact: openMenu
 })
 export const longNameOpen = defineFixture({
   width: 300,
-  store: { orcaProfileAuthStatus: LONG },
+  store: { loftProfileAuthStatus: LONG },
   render: () => <RailShell />,
   interact: openMenu
 })
 /** A short window: the menu scrolls within it instead of running off screen. */
 export const shortWindowOpen = defineFixture({
   width: 300,
-  store: { orcaProfileAuthStatus: ALEX },
+  store: { loftProfileAuthStatus: ALEX },
   render: () => <RailShell height={320} />,
   interact: openMenu
 })
@@ -146,12 +146,12 @@ function FullRail({ height }: { height: number }): React.JSX.Element {
 }
 export const railTall = defineFixture({
   width: 300,
-  store: { orcaProfileAuthStatus: ALEX },
+  store: { loftProfileAuthStatus: ALEX },
   render: () => <FullRail height={420} />
 })
 export const railShort = defineFixture({
   width: 300,
-  store: { orcaProfileAuthStatus: SIGNED_OUT },
+  store: { loftProfileAuthStatus: SIGNED_OUT },
   render: () => <FullRail height={170} />
 })
 
@@ -184,9 +184,9 @@ function RailWithPage(): React.JSX.Element {
 export const railWithPage = defineFixture({
   width: 900,
   store: {
-    orcaProfileAuthStatus: ALEX,
+    loftProfileAuthStatus: ALEX,
     signOutCurrentLoftProfile: async () => {
-      useAppStore.setState({ orcaProfileAuthStatus: SIGNED_OUT })
+      useAppStore.setState({ loftProfileAuthStatus: SIGNED_OUT })
       return { status: 'signed-out', auth: SIGNED_OUT, activeProfileId: 'fixture', profiles: [] }
     }
   },

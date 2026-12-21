@@ -112,7 +112,7 @@ export function decodeStoredLoftCloudSession(contents: string): LoftCloudSession
       status: 'decrypt-failed',
       persistence: 'none',
       error: translate(
-        'orcaProfiles.session.errors.unsupportedFormat',
+        'loftProfiles.session.errors.unsupportedFormat',
         'Unsupported session format.'
       )
     }
@@ -129,11 +129,11 @@ export function decodeStoredLoftCloudSession(contents: string): LoftCloudSession
         error:
           parsed.format === LEGACY_CLOUD_SESSION_HOST_KEY_FORMAT
             ? translate(
-                'orcaProfiles.session.errors.savedByHeadlessServer',
+                'loftProfiles.session.errors.savedByHeadlessServer',
                 "This Agent Loft account sign-in was saved by Agent Loft's headless server. Sign in again here."
               )
             : translate(
-                'orcaProfiles.session.errors.savedByDesktopApp',
+                'loftProfiles.session.errors.savedByDesktopApp',
                 'This Agent Loft account sign-in was saved by the Agent Loft app. Sign in again on this server.'
               )
       }
@@ -143,7 +143,7 @@ export function decodeStoredLoftCloudSession(contents: string): LoftCloudSession
         status: 'decrypt-failed',
         persistence: 'none',
         error: translate(
-          'orcaProfiles.session.errors.osEncryptionUnavailable',
+          'loftProfiles.session.errors.osEncryptionUnavailable',
           'OS-backed encryption is unavailable.'
         )
       }
@@ -153,7 +153,7 @@ export function decodeStoredLoftCloudSession(contents: string): LoftCloudSession
         status: 'decrypt-failed',
         persistence: 'none',
         error: translate(
-          'orcaProfiles.session.errors.invalidSavedSession',
+          'loftProfiles.session.errors.invalidSavedSession',
           'Invalid saved session.'
         )
       }
@@ -165,7 +165,7 @@ export function decodeStoredLoftCloudSession(contents: string): LoftCloudSession
         status: 'decrypt-failed',
         persistence: 'none',
         error: translate(
-          'orcaProfiles.session.errors.invalidSavedSession',
+          'loftProfiles.session.errors.invalidSavedSession',
           'Invalid saved session.'
         )
       }
@@ -178,7 +178,7 @@ export function decodeStoredLoftCloudSession(contents: string): LoftCloudSession
         status: 'decrypt-failed',
         persistence: 'none',
         error: translate(
-          'orcaProfiles.session.errors.invalidSavedSession',
+          'loftProfiles.session.errors.invalidSavedSession',
           'Invalid saved session.'
         )
       }
@@ -188,6 +188,6 @@ export function decodeStoredLoftCloudSession(contents: string): LoftCloudSession
   return {
     status: 'decrypt-failed',
     persistence: 'none',
-    error: translate('orcaProfiles.session.errors.unsafeFormat', 'Unsafe session format.')
+    error: translate('loftProfiles.session.errors.unsafeFormat', 'Unsafe session format.')
   }
 }

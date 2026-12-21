@@ -382,7 +382,7 @@ export function NativeChatApprovalCard({
                   {newerSubject ? (
                     <p data-native-chat-approval-needs-newer-orca="true" className="break-words">
                       {t(
-                        'components.native-chat.approval.needsNewerOrca',
+                        'components.native-chat.approval.needsNewerLoft',
                         'This request needs a newer version of Agent Loft.'
                       )}
                     </p>

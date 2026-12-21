@@ -33,7 +33,7 @@ export function BotComputerPage({
   const name = useBotComputerName(bot)
   const serverAccount = useBotHostLoftAccount(bot.hostId)
   const serverAccountSettled = useBotHostLoftAccountSettled(bot.hostId)
-  const ownAccount = useAppStoreKey('orcaProfileAuthStatus')
+  const ownAccount = useAppStoreKey('loftProfileAuthStatus')
   const offline = useBotHostOffline(bot.hostId)
   // Checking… until the sign-in is read; nothing when it can't be (offline, an older server).
   const accountLine = (): string | undefined => {
@@ -83,7 +83,7 @@ export function BotComputerPage({
       />
       <SettingsInsetRow
         icon={<UserRound />}
-        title={t('bots.settingsView.orcaAccount', 'Cloud account (disabled)')}
+        title={t('bots.settingsView.loftAccount', 'Cloud account (disabled)')}
         detail={accountLine()}
       />
       <SettingsInsetRow

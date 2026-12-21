@@ -48,7 +48,7 @@ export const NativeChatMentionEveryoneContext = createContext(true)
 
 // Hast property sanitize must let through to the span renderer.
 const MENTION_PROPERTY = 'dataOrcaMention'
-const BOT_CHAT_PROPERTY = 'dataOrcaBotChat'
+const BOT_CHAT_PROPERTY = 'dataLoftBotChat'
 const SKIPPED = new Set([
   'code',
   'inlineCode',
@@ -140,9 +140,9 @@ const MENTION_CHIP = 'rounded-sm bg-accent px-0.5 font-medium text-foreground'
 
 function MentionSpan({
   node: _node,
-  'data-orca-bot-chat': chat,
+  'data-loft-bot-chat': chat,
   ...props
-}: SpanProps & { 'data-orca-bot-chat'?: string }): React.JSX.Element {
+}: SpanProps & { 'data-loft-bot-chat'?: string }): React.JSX.Element {
   if (chat) {
     return <BotChatMentionChip {...props} chat={chat} />
   }

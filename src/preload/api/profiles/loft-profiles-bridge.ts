@@ -65,4 +65,4 @@ export const loftProfilesApi = {
   openCloudConsole: (args) => ipcRenderer.invoke('loftProfiles:openCloudConsole', args),
   accountDeletionPreview: () => ipcRenderer.invoke('loftProfiles:accountDeletionPreview'),
   accountDeletionStart: (args) => ipcRenderer.invoke('loftProfiles:accountDeletionStart', args)
-} satisfies PreloadApi['orcaProfiles']
+} satisfies PreloadApi['loftProfiles']
