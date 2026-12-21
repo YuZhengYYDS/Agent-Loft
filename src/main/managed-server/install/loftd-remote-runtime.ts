@@ -1,13 +1,15 @@
 import {
   LOFTD_BUILD_TARGET_FILENAME,
-  LOFTD_LAUNCHER_FILENAME,
-  LOFTD_SERVER_ENTRY_FILENAME,
   ORCAD_NODE_RUNTIME_DIR_PREFIX,
   ORCAD_NODE_RUNTIME_MARKER_FILENAME,
   ORCAD_NODE_RUNTIME_POSIX_EXECUTABLE,
   ORCAD_RUNTIMES_DIRNAME,
   loftdBunRuntimeFilename
 } from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
+import {
+  LEGACY_LOFTD_SLOT_ENTRY_NAMES,
+  LOFTD_SLOT_ENTRY_NAMES
+} from '../../../shared/remote-runtime/loftd-distribution/loftd-slot-entry-names'
 import { ORCAD_STANDALONE_POSIX_EXECUTABLE } from '../../../shared/remote-runtime/loftd-distribution/loftd-standalone-executable'
 import { assertPosixLoftdHost } from './loftd-remote-host-support'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
@@ -18,16 +20,21 @@ function assignLoftdSlot(directory: string): string {
   return `loftd_slot=${quotePosixShell(directory.replace(/\/+$/, ''))}; `
 }
 
-// Rollback must still accept legacy single-entry slots; standalone binaries need no script entry.
+// Rollback must still accept 1.7.x and legacy single-entry slots; standalone binaries need no script entry.
 export function selectLoftdSlotEntryCommand(host: RemoteHostPlatform, directory: string): string {
   assertPosixLoftdHost(host)
-  const standalone = `"$loftd_slot"/${quotePosixShell(ORCAD_STANDALONE_POSIX_EXECUTABLE)}`
-  const server = `"$loftd_slot"/${quotePosixShell(LOFTD_SERVER_ENTRY_FILENAME)}`
-  const launcher = `"$loftd_slot"/${quotePosixShell(LOFTD_LAUNCHER_FILENAME)}`
+  const inSlot = (name: string): string => `"$loftd_slot"/${quotePosixShell(name)}`
+  const standalone = inSlot(ORCAD_STANDALONE_POSIX_EXECUTABLE)
+  const server = inSlot(LOFTD_SLOT_ENTRY_NAMES.server)
+  const legacyServer = inSlot(LEGACY_LOFTD_SLOT_ENTRY_NAMES.server)
+  const launcher = inSlot(LOFTD_SLOT_ENTRY_NAMES.launcher)
   return (
     `${assignLoftdSlot(directory)}` +
     `if [ -x ${standalone} ]; then loftd_entry=; ` +
-    `elif [ -f ${server} ]; then loftd_entry=${server}; else loftd_entry=${launcher}; fi`
+    `elif [ -f ${server} ]; then loftd_entry=${server}; ` +
+    `elif [ -f ${legacyServer} ]; then loftd_entry=${legacyServer}; ` +
+    `elif [ -f ${launcher} ]; then loftd_entry=${launcher}; ` +
+    `else loftd_entry="$loftd_slot"/${quotePosixShell(LEGACY_LOFTD_SLOT_ENTRY_NAMES.launcher)}; fi`
   )
 }
 

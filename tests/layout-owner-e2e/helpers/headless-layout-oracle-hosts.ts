@@ -8,6 +8,7 @@ import { RuntimeClient } from '../../../src/cli/runtime/client'
 import { resolveBundledLoftdRuntime } from '../../../src/main/loftd/runtime-launch/loftd-bundled-runtime'
 import { runProcess } from '@agent-loft/process-host'
 import { NODE_RUNTIME_PIN } from '../../../src/shared/node-runtime/node-runtime-pin'
+import { LOFTD_LAUNCHER_FILENAME } from '../../../src/shared/remote-runtime/loftd-distribution/loftd-artifacts'
 import { cleanupE2EDaemons } from './electron-process-shutdown'
 import { launchHeadlessPairedRuntimeHost } from './headless-paired-runtime-host'
 import { cliServeProfile, spawnUntilReady, type ReadyProcess } from './loft-serve-cli-host'
@@ -37,7 +38,7 @@ const PROFILE_REMOVAL = { recursive: true, force: true, maxRetries: 50, retryDel
 
 /** The pinned Node an unpackaged `out/orcad` runs on (its natives are built for it). */
 export function loftdNodeExecutable(): string | null {
-  if (!existsSync(path.join(LOFTD_SLOT, 'orcad.js'))) {
+  if (!existsSync(path.join(LOFTD_SLOT, LOFTD_LAUNCHER_FILENAME))) {
     return null
   }
   const packaged = resolveBundledLoftdRuntime(LOFTD_SLOT)
@@ -98,7 +99,7 @@ async function startLoftdHost(
       label: 'orcad serve',
       program: node,
       args: [
-        path.join(LOFTD_SLOT, 'orcad.js'),
+        path.join(LOFTD_SLOT, LOFTD_LAUNCHER_FILENAME),
         // A mobile offer needs every interface; the offer still names loopback for this machine's client.
         ...(mobilePairing
           ? ['--mobile-pairing', '--pairing-address', '127.0.0.1']

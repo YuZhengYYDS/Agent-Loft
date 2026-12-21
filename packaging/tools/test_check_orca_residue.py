@@ -625,7 +625,7 @@ class MinifiedJsLexerAndErrorClassifierTest(unittest.TestCase):
             # Remote orcad-template server & worker files
             tpl = res / "orcad-template"
             (tpl / "out/cli").mkdir(parents=True)
-            (tpl / "orcad-server.js").write_text('throw new j("Server Orca failure");', encoding="utf-8")
+            (tpl / "loftd-server.js").write_text('throw new j("Server Orca failure");', encoding="utf-8")
             (tpl / "out/cli/index.js").write_text('throw Error("Template CLI Orca failure");', encoding="utf-8")
 
             s = c.Scanner(app)
@@ -634,7 +634,7 @@ class MinifiedJsLexerAndErrorClassifierTest(unittest.TestCase):
             self.assertIn(("app.asar/out/main/packed.js", "Packed Orca failure"), mf)
             self.assertIn(("app.asar/out/main/unpacked.js", "Unpacked Orca failure"), mf)
             self.assertIn(("app.asar.unpacked/out/main/extra.js", "Extra unpacked Orca failure"), mf)
-            self.assertIn(("Contents/Resources/orcad-template/orcad-server.js", "Server Orca failure"), mf)
+            self.assertIn(("Contents/Resources/orcad-template/loftd-server.js", "Server Orca failure"), mf)
             self.assertIn(("Contents/Resources/orcad-template/out/cli/index.js", "Template CLI Orca failure"), mf)
 
 

@@ -170,7 +170,7 @@ export async function createProfile(
     select: (transport: LoftdHostTransport = conn, log?: (line: string) => void) =>
       selectSupervisedLoftdBoot({ appRoot, userDataPath, conn: transport, host: HOST, log }),
     baseHashCommands: () =>
-      commands.filter((command) => command.includes(join(appRoot, 'orcad', 'orcad.js')))
+      commands.filter((command) => command.includes(join(appRoot, 'orcad', 'loftd.js')))
   }
 }
 
@@ -274,7 +274,7 @@ process.on('message', (m) => {
 /** Like the real launcher: loads the server entry only while it matches the digest built into the launcher. */
 export const FAKE_LAUNCHER = `
 const { createHash } = require('node:crypto'); const { readFileSync } = require('node:fs');
-const server = require('node:path').join(__dirname, 'orcad-server.js');
+const server = require('node:path').join(__dirname, 'loftd-server.js');
 if (createHash('sha256').update(readFileSync(server)).digest('hex') !== '${createHash('sha256').update(FAKE_SERVER).digest('hex')}') process.exit(78);
 require(server);
 `

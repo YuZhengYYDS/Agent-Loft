@@ -70,9 +70,16 @@ class TemplateTest(unittest.TestCase):
             original = json.loads((source / index).read_bytes())
             updated = json.loads((stage / index).read_bytes())
             self.assertNotIn("mobile-web", json.dumps(updated))
-            self.assertEqual(updated["targets"], original["targets"])
-            self.assertNotEqual(updated["commonSha256"]["orcad-server.js"],
+            # 1.8.0 slot names, same native files.
+            for target, entry in original["targets"].items():
+                files = updated["targets"][target]["files"]
+                self.assertEqual(sorted(files.values()), sorted(entry["files"].values()))
+                self.assertTrue(set(files) & {"bin/agent-loft-provider-exec", "bin/agent-loft.exe"})
+            self.assertIn("bin/agent-loft-terminal-host", updated["targets"]["linux-x64-glibc"]["files"])
+            self.assertNotEqual(updated["commonSha256"]["loftd-server.js"],
                                 original["commonSha256"]["orcad-server.js"])
+            self.assertTrue((stage / "orcad-template/loftd.js").is_file())
+            self.assertNotRegex(json.dumps(updated), r'"(?:orcad(?:-server)?\.js|bin/orca[-.][\w-]+)"')
             for script in (stage / "orcad-template").rglob("*.js"):
                 self.assertNotRegex(script.read_bytes(), rb"(?i)(?:onorca|orca)\.dev\b|github\.com/stablyai")
             run_node("--import", "tsx", "-e",

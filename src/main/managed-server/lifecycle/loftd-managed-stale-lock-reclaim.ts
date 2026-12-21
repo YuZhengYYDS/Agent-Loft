@@ -12,9 +12,9 @@ import type {
   LoftdManagedStaleLockReclaimResult
 } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import {
-  LOFTD_LAUNCHER_FILENAME,
-  LOFTD_SERVER_ENTRY_FILENAME
-} from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
+  LEGACY_LOFTD_SLOT_ENTRY_NAMES,
+  LOFTD_SLOT_ENTRY_NAMES
+} from '../../../shared/remote-runtime/loftd-distribution/loftd-slot-entry-names'
 import { withLoftdActivationLock } from '../activation/loftd-activation-lock'
 import { readLoftdActivationRecord } from '../activation/loftd-activation-record-store'
 import { followLaunchedServerPort, withManagedLoftdLifecycle } from './loftd-managed-lifecycle'
@@ -176,22 +176,26 @@ async function runOnActiveSlot(
   }
   const slotDir = loftdSlotDir(slot, active)
   const standalone = joinRemotePath(slot.host, slotDir, 'orcad')
-  const entry = joinRemotePath(slot.host, slotDir, LOFTD_LAUNCHER_FILENAME)
-  const bundle = joinRemotePath(slot.host, slotDir, LOFTD_SERVER_ENTRY_FILENAME)
+  const inSlot = (name: string): string => quotePosixShell(joinRemotePath(slot.host, slotDir, name))
+  // A 1.7.x slot keeps its own entry names.
+  const pick =
+    `loftd_re=${inSlot(LOFTD_SLOT_ENTRY_NAMES.launcher)}; loftd_rb=${inSlot(LOFTD_SLOT_ENTRY_NAMES.server)}; ` +
+    `[ -f "$loftd_rb" ] || { loftd_re=${inSlot(LEGACY_LOFTD_SLOT_ENTRY_NAMES.launcher)}; ` +
+    `loftd_rb=${inSlot(LEGACY_LOFTD_SLOT_ENTRY_NAMES.server)}; }; `
   const confirm = request.yes
     ? ` ${ORCAD_STALE_LOCK_EXPECT_NONCE_FLAG} ${quotePosixShell(request.expectNonce)} --yes`
     : ''
   // Check support first: old slots might start serving or reclaim an unapproved replacement lock.
   const command =
-    `if [ -x ${quotePosixShell(standalone)} ]; then ` +
+    `${pick}if [ -x ${quotePosixShell(standalone)} ]; then ` +
     `unset BUN_BE_BUN BUN_OPTIONS; ` +
     `${quotePosixShell(standalone)} ${ORCAD_RECLAIM_STALE_LOCK_FLAG} ` +
     `${ORCAD_STALE_LOCK_DATA_ROOT_FLAG} ${quotePosixShell(slot.userDataDir)} --json${confirm}; ` +
-    `elif grep -qF -- ${quotePosixShell(ORCAD_STALE_LOCK_EXPECT_NONCE_FLAG)} ${quotePosixShell(bundle)} 2>/dev/null; then ` +
+    `elif grep -qF -- ${quotePosixShell(ORCAD_STALE_LOCK_EXPECT_NONCE_FLAG)} "$loftd_rb" 2>/dev/null; then ` +
     `${selectLoftdSlotRuntimeCommand(slot.host, slotDir, '')} && ` +
-    `"$loftd_runtime" ${quotePosixShell(entry)} ${ORCAD_RECLAIM_STALE_LOCK_FLAG} ` +
+    `"$loftd_runtime" "$loftd_re" ${ORCAD_RECLAIM_STALE_LOCK_FLAG} ` +
     `${ORCAD_STALE_LOCK_DATA_ROOT_FLAG} ${quotePosixShell(slot.userDataDir)} --json${confirm}; ` +
-    `elif grep -qF -- ${quotePosixShell(ORCAD_RECLAIM_STALE_LOCK_FLAG)} ${quotePosixShell(bundle)} 2>/dev/null; then ` +
+    `elif grep -qF -- ${quotePosixShell(ORCAD_RECLAIM_STALE_LOCK_FLAG)} "$loftd_rb" 2>/dev/null; then ` +
     `echo ${RECLAIM_UNPINNED_SENTINEL}; else echo ${RECLAIM_UNSUPPORTED_SENTINEL}; fi`
   let output: string
   try {

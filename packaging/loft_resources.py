@@ -163,19 +163,21 @@ def rename_workspace_packages(resources: Path, core: Path) -> None:
 _BUILD = """
 import { join } from 'node:path'
 import { build } from 'esbuild'
+import { LOFTD_LAUNCHER_FILENAME, LOFTD_SERVER_ENTRY_FILENAME }
+  from './src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts'
 import { buildLoftdEntry, buildLoftdCli, buildLoftdLauncher, loftdChildOutputFilename,
   LOFTD_BUNDLE_PLUGINS, LOFTD_COMMONJS_MODULE_OPTIONS, LOFTD_CHILD_ENTRY_POINTS,
   LOFTD_SERVER_BUILD_TARGET, LOFTD_EXTERNAL_MODULES }
   from './config/scripts/loftd-distribution/server-bundle/loftd-entry-build.mjs'
 const [out] = process.argv.slice(1)
 if (process.versions.node.split('.')[0] !== '24') throw Error('Node 24 required')
-const result = await buildLoftdEntry(join(out, 'orcad-server.js'))
+const result = await buildLoftdEntry(join(out, LOFTD_SERVER_ENTRY_FILENAME))
 const inputs = Object.keys(result.metafile.inputs)
 if (!inputs.includes('src/shared/loft-local-only.ts') ||
     inputs.some(name => name.includes('posthog-node/') || name.endsWith('/posthog-transport.ts'))) {
   throw Error('Unexpected cloud dependencies in server build')
 }
-await buildLoftdLauncher(join(out, 'orcad.js'))
+await buildLoftdLauncher(join(out, LOFTD_LAUNCHER_FILENAME))
 await buildLoftdCli(join(out, 'out/cli/index.js'))
 // Same flat child entry points and target options as build-orcad.mjs.
 // daemonRelay is a standalone-only extra, absent from the schema-5 template.
@@ -220,11 +222,40 @@ async function check() {
 check().catch(error => { console.error(error); process.exitCode = 1 })
 """
 
+# The pinned template ships 1.7.x slot names; 1.8.0 slots use loftd/agent-loft names.
+_NAMES = """
+const a = require('./src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts')
+const l = require('./src/shared/legacy/orca-persisted-names.ts')
+console.log(JSON.stringify({launcher: a.LOFTD_LAUNCHER_FILENAME, renames: {
+  [l.LEGACY_SERVER_LAUNCHER_FILE]: a.LOFTD_LAUNCHER_FILENAME,
+  [l.LEGACY_SERVER_ENTRY_FILE]: a.LOFTD_SERVER_ENTRY_FILENAME,
+  ['bin/' + l.LEGACY_PROVIDER_EXEC_BINARY]: a.LOFTD_PROVIDER_EXEC_FILENAME,
+  ['bin/' + l.LEGACY_TERMINAL_HOST_BINARY]: a.LOFTD_TERMINAL_HOST_FILENAME,
+  [l.LEGACY_WINDOWS_CLI_LAUNCHER_FILE]: a.LOFTD_WINDOWS_CLI_LAUNCHER_FILENAME}}))
+"""
+
 _PAGE = "out/mobile-web/"
 
 
 def _digest(file: Path) -> str:
     return sha256(file.read_bytes()).hexdigest()
+
+
+def _rename_slot_files(template: Path, manifest: dict, renames: dict) -> None:
+    """Rename files in place; their digests do not change."""
+    def move(root: Path, files: dict) -> None:
+        for old, new in renames.items():
+            if old in files:
+                if new in files or (root / new).exists():
+                    raise ValueError(f"Server template already has {new}")
+                (root / old).rename(root / new)
+                files[new] = files.pop(old)
+    move(template, manifest["commonSha256"])
+    for target, entry in manifest["targets"].items():
+        move(template / "targets" / target, entry["files"])
+    text = json.dumps(manifest)
+    if any(f'"{old}"' in text for old in renames):
+        raise ValueError("Unexpected 1.7.x slot name in server template")
 
 
 def _desktop_inventory(manifest: dict, resources: Path) -> None:
@@ -296,13 +327,6 @@ def prepare_loft_server_template(resources: Path, core: Path) -> None:
     if manifest["schemaVersion"] != 5 or manifest.get("runtime", "node") != "node":
         raise ValueError("Expected the pinned Node server template")
     _desktop_inventory(manifest, resources)
-    entries = {p.name for p in template.glob("*.js")}
-    rebuilt = sorted(entries | {"out/cli/index.js", "out/package.json"})
-    for name in rebuilt:
-        path = template / name
-        if (path.is_symlink() or name in manifest["packagedCommonPaths"]
-                or hashes[name] != _digest(path)):
-            raise ValueError(f"Unexpected server template file {name}")
     here = Path(__file__).resolve().parent
     lock = json.loads((here / "upstream.json").read_bytes())
     stamp = (core / ".loft-source").read_text().splitlines()
@@ -325,12 +349,23 @@ def prepare_loft_server_template(resources: Path, core: Path) -> None:
             subprocess.run(["node", "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", *args],
                            cwd=core, env=env, check=True)
 
+        names = json.loads(subprocess.run(
+            ["node", "--import", "tsx", "-e", _NAMES], cwd=core, env=env, check=True,
+            capture_output=True, text=True).stdout)
+        _rename_slot_files(template, manifest, names["renames"])
+        entries = {p.name for p in template.glob("*.js")}
+        rebuilt = sorted(entries | {"out/cli/index.js", "out/package.json"})
+        for name in rebuilt:
+            path = template / name
+            if (path.is_symlink() or name in manifest["packagedCommonPaths"]
+                    or hashes[name] != _digest(path)):
+                raise ValueError(f"Unexpected server template file {name}")
         node("--input-type=module", "-e", _BUILD, out)
         if {p.name for p in out.glob("*.js")} != entries:
             raise ValueError("Server entry point inventory changed")
         (out / "out/package.json").write_text(json.dumps(package) + "\n")
-        node(out / "orcad.js", "--orcad-smoke-load-check")
-        node(out / "orcad.js", "--orcad-structured-provider-load-check")
+        node(out / names["launcher"], "--orcad-smoke-load-check")
+        node(out / names["launcher"], "--orcad-structured-provider-load-check")
         # Preserve the verified digests for untouched natives and runtime pins.
         for name in rebuilt:
             hashes[name] = _digest(out / name)

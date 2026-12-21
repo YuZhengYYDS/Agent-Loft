@@ -1,9 +1,9 @@
 // Redirect detached candidate stdout to its version directory so readiness does not hold SSH open.
 import type { LoftdLaunchEnvEntry } from './loftd-host-transport'
 import {
-  LOFTD_LAUNCHER_FILENAME,
-  LOFTD_SERVER_ENTRY_FILENAME
-} from '../../../shared/remote-runtime/loftd-distribution/loftd-artifacts'
+  LEGACY_LOFTD_SLOT_ENTRY_NAMES,
+  LOFTD_SLOT_ENTRY_NAMES
+} from '../../../shared/remote-runtime/loftd-distribution/loftd-slot-entry-names'
 import { ORCAD_STANDALONE_POSIX_EXECUTABLE } from '../../../shared/remote-runtime/loftd-distribution/loftd-standalone-executable'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import {
@@ -96,7 +96,11 @@ export function loftdLaunchCommand(
   const pidFile = '"$loftd_pid"'
   // Liveness matches runtime argv against the absolute entry or standalone binary path.
   const entry = quotePosixShell(
-    joinRemotePath(host, spec.remoteInstallDir, LOFTD_LAUNCHER_FILENAME)
+    joinRemotePath(host, spec.remoteInstallDir, LOFTD_SLOT_ENTRY_NAMES.launcher)
+  )
+  // A 1.7.x incumbent or rollback slot still names its launcher orcad.js.
+  const legacyEntry = quotePosixShell(
+    joinRemotePath(host, spec.remoteInstallDir, LEGACY_LOFTD_SLOT_ENTRY_NAMES.launcher)
   )
   const standalone = quotePosixShell(
     joinRemotePath(host, spec.remoteInstallDir, ORCAD_STANDALONE_POSIX_EXECUTABLE)
@@ -130,7 +134,7 @@ export function loftdLaunchCommand(
     `{ chmod 700 ${privateDirs.map(quotePosixShell).join(' ')} 2>/dev/null || :; } &&`,
     `cd ${dir} &&`,
     `${selectLoftdSlotRuntimeCommand(host, spec.remoteInstallDir, spec.nodePath)} &&`,
-    `if [ -x ${standalone} ]; then loftd_launch_entry=; loftd_launch_v8_flags=; else loftd_launch_entry=${entry}; loftd_launch_v8_flags=${quotePosixShell(LOFTD_RUNTIME_V8_FLAGS)}; fi &&`,
+    `if [ -x ${standalone} ]; then loftd_launch_entry=; loftd_launch_v8_flags=; else loftd_launch_entry=${entry}; [ -f "$loftd_launch_entry" ] || loftd_launch_entry=${legacyEntry}; loftd_launch_v8_flags=${quotePosixShell(LOFTD_RUNTIME_V8_FLAGS)}; fi &&`,
     // Truncate so relaunch cannot activate on the previous process’s readiness.
     `: > ${readiness} &&`,
     // Required: truncating redirects retain old file modes.
@@ -229,10 +233,12 @@ export function loftdLivenessProbeCommand(
   const readiness = quotePosixShell(
     joinRemotePath(host, remoteInstallDir, LOFTD_READINESS_FILENAME)
   )
-  const launcher = quotePosixShell(joinRemotePath(host, remoteInstallDir, LOFTD_LAUNCHER_FILENAME))
-  const server = quotePosixShell(
-    joinRemotePath(host, remoteInstallDir, LOFTD_SERVER_ENTRY_FILENAME)
-  )
+  const inSlot = (name: string): string =>
+    quotePosixShell(joinRemotePath(host, remoteInstallDir, name))
+  const launcher = inSlot(LOFTD_SLOT_ENTRY_NAMES.launcher)
+  const server = inSlot(LOFTD_SLOT_ENTRY_NAMES.server)
+  const legacyLauncher = inSlot(LEGACY_LOFTD_SLOT_ENTRY_NAMES.launcher)
+  const legacyServer = inSlot(LEGACY_LOFTD_SLOT_ENTRY_NAMES.server)
   const standalone = quotePosixShell(
     joinRemotePath(host, remoteInstallDir, ORCAD_STANDALONE_POSIX_EXECUTABLE)
   )
@@ -241,12 +247,13 @@ export function loftdLivenessProbeCommand(
     posixProcessArgsShellFunction(),
     // PID reuse needs argv identity; absent ps leaves conservative liveness checks to decide.
     `loftd_launcher=${launcher}; loftd_server=${server}; loftd_standalone=${standalone};`,
+    `loftd_legacy_launcher=${legacyLauncher}; loftd_legacy_server=${legacyServer};`,
     // The probe's own shell, or the shell wrapping it, carries the slot paths in its argv; after a
     // restart either can hold the old PID. A shell elsewhere may be an older launcher's live parent.
     // Match standalone server flag `--json` so BUN_BE_BUN child workers (detached daemon/CLI) never mimic server liveness.
     'loftd_reused() { { [ "$1" = "$$" ] || [ "$1" = "$PPID" ]; } && return 0; ' +
       'args=$(loftd_args "$1") && [ -n "$args" ] && ' +
-      'case "$args" in *"$loftd_launcher"* | *"$loftd_server"* | *"$loftd_standalone --json"*) return 1;; *) return 0;; esac; };',
+      'case "$args" in *"$loftd_launcher"* | *"$loftd_server"* | *"$loftd_legacy_launcher"* | *"$loftd_legacy_server"* | *"$loftd_standalone --json"*) return 1;; *) return 0;; esac; };',
     posixSlotProcessScanShellFunction(),
     `pid=$(cat ${pidFile} 2>/dev/null);`,
     'case "$pid" in',

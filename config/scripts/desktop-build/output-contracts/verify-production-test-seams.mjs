@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os'
 import { join, relative, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { PRODUCTION_TEST_SEAM_SYMBOLS } from './production-test-seam-symbols.mjs'
+import { LOFTD_LAUNCHER_FILENAME } from '../../../../src/shared/remote-runtime/loftd-distribution/loftd-artifacts.ts'
 
 const JS_FILE_RE = /\.(?:c?js|mjs)$/
 const PRELOAD_FOLDED_ORACLE_RE = /\blayoutCacheOracle\s*:\s*(?:false|!1)\b/
@@ -172,7 +173,7 @@ async function buildAndVerifyAll(root) {
 
   const tempLoftdDir = mkdtempSync(join(tmpdir(), 'orca-prod-seams-orcad-'))
   try {
-    const loftdOutfile = join(tempLoftdDir, 'orcad.js')
+    const loftdOutfile = join(tempLoftdDir, LOFTD_LAUNCHER_FILENAME)
     const loftdBuildModule = pathToFileURL(
       join(root, 'config/scripts/loftd-distribution/server-bundle/loftd-entry-build.mjs')
     ).href
@@ -204,7 +205,8 @@ async function main() {
     await buildAndVerifyAll(root)
     return
   }
-  const loftdPath = argumentValue(argv, '--orcad') ?? join(root, 'out', 'orcad', 'orcad.js')
+  const loftdPath =
+    argumentValue(argv, '--orcad') ?? join(root, 'out', 'orcad', LOFTD_LAUNCHER_FILENAME)
   verifyAllTargets(root, resolve(root, loftdPath))
 }
 

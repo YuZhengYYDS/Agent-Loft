@@ -30,7 +30,9 @@ export function posixSlotProcessScanShellFunction(): string {
   return (
     `loftd_slot_busy() { if [ -r /proc/self/cmdline ]; then ${viaProc} fi; ${viaPs} }; ` +
     // A marker naming no PID is stale only when no process runs this slot.
+    // A 1.7.x slot's processes name its orcad.js entries.
     'loftd_unnamed() { loftd_slot_busy "$loftd_launcher" "$loftd_server" "$loftd_standalone"; ' +
-    'case $? in 1) echo DEAD;; *) echo UNKNOWN;; esac; };'
+    'loftd_sr=$?; [ "$loftd_sr" = 1 ] && { loftd_slot_busy "$loftd_legacy_launcher" "$loftd_legacy_server"; loftd_sr=$?; }; ' +
+    'case $loftd_sr in 1) echo DEAD;; *) echo UNKNOWN;; esac; };'
   )
 }
