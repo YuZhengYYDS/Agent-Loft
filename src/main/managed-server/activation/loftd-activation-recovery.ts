@@ -247,7 +247,7 @@ async function reconcileLoftdTransaction(
     transaction.operation === 'activate' &&
     plan.launchedVersion
   ) {
-    const readiness = await resumeInterruptedLoftdCandidate(options, transaction)
+    const readiness = await resumeInterruptedLoftdCandidate(options, transaction, incumbentHost)
     if (readiness && 'outcome' in readiness) {
       return readiness
     }

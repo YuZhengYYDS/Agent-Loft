@@ -1,6 +1,10 @@
 /** Resume through the original readiness gate before undoing: the candidate may already serve changed state, and stopping it could require operator consent before anything can serve again. */
 import type { ServeReadiness } from '../../server/serve-readiness'
-import { withActivatedVersion } from './loftd-activation-record'
+import {
+  emptyLoftdActivationRecord,
+  withActivatedVersion,
+  type LoftdActivationRecord
+} from './loftd-activation-record'
 import { writeLoftdActivationRecord } from './loftd-activation-record-store'
 import type { LoftdActivateTransaction } from './loftd-activation-transaction'
 import { writeLoftdActivationTransaction } from './loftd-activation-transaction-store'
@@ -23,7 +27,9 @@ import { isLoftdLaunchFailure } from './loftd-launch-failure'
 /** Under the held fence, return null (or the candidate's launch failure) for undo; a refusal leaves the host untouched for an operator. */
 export async function resumeInterruptedLoftdCandidate(
   options: LoftdIncumbentRecoveryOptions,
-  transaction: LoftdActivateTransaction
+  transaction: LoftdActivateTransaction,
+  /** Where the incumbent's slot lives: the 1.7.x install root during a move off it. */
+  incumbentHost: LoftdIncumbentRecoveryOptions = options
 ): Promise<ServeReadiness | LoftdManagedRefusal | { launchFailure: Error } | null> {
   const snapshotState = transaction.snapshot.state
   const incumbent = transaction.recordBefore.active
@@ -32,7 +38,9 @@ export async function resumeInterruptedLoftdCandidate(
     snapshotState === 'pending' ||
     // A serving incumbent holds the port and instance lock; undo keeps it.
     (incumbent !== null &&
-      !loftdLivenessProvenExited(await slotLiveness(options, loftdSlotDir(options, incumbent))))
+      !loftdLivenessProvenExited(
+        await slotLiveness(incumbentHost, loftdSlotDir(incumbentHost, incumbent))
+      ))
   ) {
     return null
   }
@@ -73,24 +81,33 @@ export async function resumeInterruptedLoftdCandidate(
     throw error
   }
   const now = new Date()
-  const recordAfter = withActivatedVersion(
-    transaction.recordBefore,
-    transaction.candidateVersion,
-    snapshotState === 'captured'
-      ? {
-          dirName: transaction.snapshot.dirName,
-          takenBeforeVersion: transaction.candidateVersion,
-          readableByVersion: incumbent,
-          takenAt: transaction.startedAt
-        }
-      : null,
-    now,
-    transaction.candidateAppVersion ?? undefined
-  )
+  const recordAfter = resumedLoftdActivationRecord(transaction, now)
   await writeLoftdActivationTransaction(
     options,
     withLoftdActivationCandidateReady(transaction, recordAfter, now)
   )
   await writeLoftdActivationRecord(options, recordAfter)
   return readiness
+}
+
+/** The record a resumed candidate commits; a move off 1.7.x keeps no rollback target or snapshot, as a direct commit does. */
+export function resumedLoftdActivationRecord(
+  transaction: LoftdActivateTransaction,
+  now: Date
+): LoftdActivationRecord {
+  const crossing = transaction.crossing !== undefined
+  return withActivatedVersion(
+    crossing ? emptyLoftdActivationRecord() : transaction.recordBefore,
+    transaction.candidateVersion,
+    transaction.snapshot.state === 'captured' && !crossing
+      ? {
+          dirName: transaction.snapshot.dirName,
+          takenBeforeVersion: transaction.candidateVersion,
+          readableByVersion: transaction.recordBefore.active,
+          takenAt: transaction.startedAt
+        }
+      : null,
+    now,
+    transaction.candidateAppVersion ?? undefined
+  )
 }
