@@ -1,7 +1,7 @@
 // Bound persistent artifact caches while retaining materialized, live-server and daemon slots.
 // Unknown machine/boot ownership must preserve slots too.
 import { existsSync } from 'node:fs'
-import { readdir, rm, stat } from 'node:fs/promises'
+import { readdir, rename, rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { nodeRuntimeAsset } from '../../../shared/node-runtime/node-runtime-pin'
 import { LOFTD_LOCK_FILE_NAMES } from '../instance-lock/loftd-instance-lock'
@@ -127,7 +127,10 @@ async function retireLegacyArtifactCache(
     return pruneLoftdArtifactCache(legacyRoot, { inUseVersions })
   }
   try {
-    await rm(legacyRoot, { recursive: true, force: true })
+    // One rename retires the folder at once; the slow delete then runs on a name nothing reads.
+    const trash = `${legacyRoot}.trash-${process.pid}-${Date.now()}`
+    await rename(legacyRoot, trash)
+    await rm(trash, { recursive: true, force: true })
     return [legacyRoot]
   } catch (error) {
     console.warn(`[loftd-artifacts] could not remove ${legacyRoot}:`, error)

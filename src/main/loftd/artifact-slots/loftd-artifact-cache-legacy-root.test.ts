@@ -35,3 +35,14 @@ describe('the 1.7.x slot cache', () => {
     expect(existsSync(join(userData, LEGACY_ARTIFACT_CACHE_DIR))).toBe(false)
   })
 })
+
+it('pins a slot a relay daemon runs from', async () => {
+  const slot = legacySlot()
+  mkdirSync(join(userData, 'daemon', 'relay'), { recursive: true })
+  writeFileSync(
+    join(userData, 'daemon', 'relay', 'daemon-v74.pid'),
+    JSON.stringify({ pid: process.pid, entryPath: join(slot, 'loftd.js') })
+  )
+  await pruneDesktopLoftdArtifactCache(userData)
+  expect(existsSync(join(slot, 'loftd.js'))).toBe(true)
+})

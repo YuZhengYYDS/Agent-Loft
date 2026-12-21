@@ -31,19 +31,28 @@ export function liveDaemonLoftdSlots(
   isAlive: (pid: number) => boolean = isProcessAlive,
   judge: LoftdSlotPeerJudge = defaultLoftdSlotPeerJudge()
 ): string[] | null {
-  const runtimeDir = join(userDataPath, 'daemon')
-  let names: string[]
-  try {
-    names = readdirSync(runtimeDir)
-  } catch (error) {
-    // Only ENOENT proves absence; other errors leave slot ownership unknown.
-    return hasErrorCode(error, 'ENOENT') ? [] : null
-  }
   const slots: string[] = []
-  for (const name of names.filter((candidate) => DAEMON_PID_FILE.test(candidate))) {
+  // A relay's daemon records sit one folder down, as in the legacy-holder scan.
+  const runtimeDirs = [join(userDataPath, 'daemon'), join(userDataPath, 'daemon', 'relay')]
+  const candidates: { dir: string; name: string }[] = []
+  for (const dir of runtimeDirs) {
+    try {
+      candidates.push(
+        ...readdirSync(dir)
+          .filter((name) => DAEMON_PID_FILE.test(name))
+          .map((name) => ({ dir, name }))
+      )
+    } catch (error) {
+      // Only ENOENT proves absence; other errors leave slot ownership unknown.
+      if (!hasErrorCode(error, 'ENOENT')) {
+        return null
+      }
+    }
+  }
+  for (const { dir, name } of candidates) {
     let record
     try {
-      record = parseDaemonPidFile(readFileSync(join(runtimeDir, name), 'utf8'))
+      record = parseDaemonPidFile(readFileSync(join(dir, name), 'utf8'))
     } catch {
       return null
     }
