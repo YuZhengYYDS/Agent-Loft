@@ -121,6 +121,30 @@ describe('worktree-trash legacy sweep roots', () => {
     expect(existsSync(externalFile)).toBe(true)
   })
 
+  it('also sweeps legacy trash under previous workspace folders', async () => {
+    const repoPath = join(scratchDir, 'repos', 'app')
+    const currentRoot = join(scratchDir, 'new-workspaces')
+    const oldRoot = join(scratchDir, 'old-workspaces')
+    const oldTrashEntry = join(oldRoot, 'app', WORKTREE_TRASH_DIR_NAME, 'wt-1700000000000-deadbeef')
+    const userFile = join(oldRoot, 'app', 'keep.txt')
+
+    await mkdir(repoPath, { recursive: true })
+    await mkdir(currentRoot, { recursive: true })
+    await mkdir(oldTrashEntry, { recursive: true })
+    await writeFile(userFile, 'mine\n')
+
+    const roots = await collectWorktreeTrashSweepRoots([makeLocalRepo(repoPath)], {
+      workspaceDir: currentRoot,
+      nestWorkspaces: true,
+      workspaceDirHistory: [{ path: oldRoot, nestWorkspaces: true }]
+    })
+    const result = await sweepStaleWorktreeTrash(roots)
+
+    expect(result.removed).toBe(1)
+    expect(existsSync(oldTrashEntry)).toBe(false)
+    expect(existsSync(userFile)).toBe(true)
+  })
+
   it('skips deletion when an admitted repo root is replaced by a different directory between collection and sweep', async () => {
     const repoPath = join(scratchDir, 'repos', 'app')
     const workspaceRoot = join(scratchDir, 'workspaces')
