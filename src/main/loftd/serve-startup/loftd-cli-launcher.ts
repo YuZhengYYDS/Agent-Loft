@@ -125,7 +125,10 @@ async function removeRetiredLaunchers(binDir: string): Promise<void> {
   await rm(join(binDir, `${LEGACY_CLI_COMMAND}.exe`), { force: true }).catch(() => {})
   await Promise.all(
     names
-      .filter((name) => name.startsWith(`${LEGACY_CLI_COMMAND}.exe.`) && name.endsWith(RETIRED_LAUNCHER_SUFFIX))
+      .filter(
+        (name) =>
+          name.startsWith(`${LEGACY_CLI_COMMAND}.exe.`) && name.endsWith(RETIRED_LAUNCHER_SUFFIX)
+      )
       // Running retired images remain until a later cleanup.
       .map((name) => rm(join(binDir, name), { force: true }).catch(() => {}))
   )

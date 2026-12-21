@@ -9,6 +9,8 @@ import { AGENT_EFFORT_LEVEL } from '../agent-launch/choices/agent-effort-level'
 import { isValidTerminalTabId } from '../workspace-layout/terminal-surfaces/terminal-tab-id'
 import { normalizeMainAgentStatusField } from '../agent-status/contracts/agent-status-types'
 import { salvagingRecord } from '../validation/zod-salvage'
+import { LOFT_CLI_COMMAND_NAME } from '../cli/orca-cli-command-name'
+import { LEGACY_CLI_COMMAND, LEGACY_IDE_CLI_COMMAND } from '../legacy/orca-persisted-names'
 
 const terminalTabIdSchema = lazyZodSchema(() =>
   z.string().min(1).refine(isValidTerminalTabId, 'terminal tab id must not contain ":"')
@@ -70,9 +72,20 @@ const sleepingAgentLaunchEnvSchema = lazyZodSchema(() =>
   )
 )
 
+const LEGACY_AGENT_COMMAND = new RegExp(
+  `^(?:${LEGACY_IDE_CLI_COMMAND}|${LEGACY_CLI_COMMAND})(?=\\s|$)`
+)
+
+// 1.7.x stored `orca claude-teams` as the launch command; that command no longer exists.
+function renameLegacyAgentCommand(value: unknown): unknown {
+  return typeof value === 'string'
+    ? value.replace(LEGACY_AGENT_COMMAND, LOFT_CLI_COMMAND_NAME)
+    : value
+}
+
 export const sleepingAgentLaunchConfigBaseSchema = lazyZodSchema(() =>
   z.object({
-    agentCommand: z.string().optional(),
+    agentCommand: z.preprocess(renameLegacyAgentCommand, z.string().optional()),
     agentArgs: z.string(),
     agentEnv: sleepingAgentLaunchEnvSchema,
     // AI Vault scans arbitrary OMP roots; retain the exact resume locator for cold restore.

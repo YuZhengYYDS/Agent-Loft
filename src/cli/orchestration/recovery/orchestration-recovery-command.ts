@@ -8,9 +8,7 @@ function isRemovedCliLauncher(command: string): boolean {
   return name === LEGACY_CLI_COMMAND || name === LEGACY_IDE_CLI_COMMAND
 }
 
-export function resolveOrchestrationCliExecutable(
-  env: NodeJS.ProcessEnv = process.env
-): string {
+export function resolveOrchestrationCliExecutable(env: NodeJS.ProcessEnv = process.env): string {
   const configured = env.AGENT_LOFT_CLI_COMMAND?.trim()
   // A pane 1.7.x started still names its removed `orca` launcher.
   if (configured && !isRemovedCliLauncher(configured)) {

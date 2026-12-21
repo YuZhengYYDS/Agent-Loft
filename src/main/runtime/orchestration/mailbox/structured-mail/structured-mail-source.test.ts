@@ -210,9 +210,9 @@ describe('structured mail wake notes', () => {
   const peerHandle = `orca_session_id:${testLoftSessionId('44444444-4444-4444-8444-444444444444')}`
   const threadPlace = 'Slack #release-check'
   const itemAnswer =
-    "if this needs an answer, give it on the item with `orca bot item comment <n> --text '...'`, attaching any files with `--file <path>` on that comment."
+    "if this needs an answer, give it on the item with `agent-loft bot item comment <n> --text '...'`, attaching any files with `--file <path>` on that comment."
   const staysInLoft = `this mail did not come from ${threadPlace}, so your final message stays in Agent Loft.`
-  const threadReply = `[Agent Loft: your final message and \`orca bot reply\` (with any files) go to ${threadPlace}.]`
+  const threadReply = `[Agent Loft: your final message and \`agent-loft bot reply\` (with any files) go to ${threadPlace}.]`
 
   afterEach(() => db?.close())
 

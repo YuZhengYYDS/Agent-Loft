@@ -360,6 +360,9 @@ export function getTuiAgentDetectCommands(config: TuiAgentConfig): string[] {
   return [config.detectCmd, ...(config.detectCmdAliases ?? [])]
 }
 
-export function getTuiAgentLaunchCommand(config: TuiAgentConfig, _platform?: NodeJS.Platform): string {
+export function getTuiAgentLaunchCommand(
+  config: TuiAgentConfig,
+  _platform?: NodeJS.Platform
+): string {
   return config.launchCmd
 }

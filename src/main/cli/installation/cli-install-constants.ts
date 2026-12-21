@@ -1,4 +1,7 @@
-import { LEGACY_CLI_COMMAND, LEGACY_IDE_CLI_COMMAND } from '../../../shared/legacy/orca-persisted-names'
+import {
+  LEGACY_CLI_COMMAND,
+  LEGACY_IDE_CLI_COMMAND
+} from '../../../shared/legacy/orca-persisted-names'
 
 export const DEFAULT_MAC_COMMAND_PATH = '/usr/local/bin/agent-loft'
 export const DEV_COMMAND_NAME = 'orca-dev'

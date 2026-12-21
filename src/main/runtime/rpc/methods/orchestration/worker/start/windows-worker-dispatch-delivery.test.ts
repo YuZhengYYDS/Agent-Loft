@@ -26,7 +26,7 @@ const FIXED_TEST_TIME_MS = 1_767_225_600_000
 
 const DISPATCH_ID = 'ctx_7a1e3c9b4d2f'
 const EXPECTED_POINTER =
-  'You are a worker started by Agent Loft, the multi-agent IDE you are running in. Get your task from Agent Loft by running `orca orchestration brief --dispatch ctx_7a1e3c9b4d2f`, then follow it.'
+  'You are a worker started by Agent Loft, the multi-agent IDE you are running in. Get your task from Agent Loft by running `agent-loft orchestration brief --dispatch ctx_7a1e3c9b4d2f`, then follow it.'
 const EXPECTED_DEV_POINTER =
   'You are a worker started by Agent Loft, the multi-agent IDE you are running in. Get your task from Agent Loft by running `orca-dev orchestration brief --dispatch ctx_7a1e3c9b4d2f`, then follow it.'
 
@@ -172,7 +172,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       return runtime
     }
 
-    // Fresh native Windows launch for claude (packaged build -> orca, dev build -> orca-dev)
+    // Fresh native Windows launch for claude (packaged build -> agent-loft, dev build -> orca-dev)
     vi.spyOn(appEnvironment, 'hasAppEnvironment').mockReturnValue(true)
     vi.spyOn(appEnvironment, 'getAppEnvironment').mockReturnValue({
       ...appEnvironment.getAppEnvironment(),
@@ -509,7 +509,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       onStage: () => undefined
     })
 
-    // Simulate the launched worker running `orca orchestration brief --dispatch <id>`.
+    // Simulate the launched worker running `agent-loft orchestration brief --dispatch <id>`.
     queueMicrotask(() => {
       db.recordDispatchBriefFetched(dispatch.id)
     })

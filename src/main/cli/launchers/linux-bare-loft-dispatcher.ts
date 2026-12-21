@@ -3,7 +3,10 @@ import { constants } from 'node:fs'
 import { copyFile, link, lstat, readFile, rename, unlink } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { LEGACY_BARE_DISPATCHER_MARKER, LEGACY_CLI_COMMAND } from '../../../shared/legacy/orca-persisted-names'
+import {
+  LEGACY_BARE_DISPATCHER_MARKER,
+  LEGACY_CLI_COMMAND
+} from '../../../shared/legacy/orca-persisted-names'
 import { quotePosixShellDoubleQuotedApostrophe } from '../../../shared/shell/launch/shell-argument-quoting'
 
 export function buildBareLoftCliScript(launcherPath: string): string {

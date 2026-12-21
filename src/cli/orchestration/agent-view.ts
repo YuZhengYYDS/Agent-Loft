@@ -139,7 +139,10 @@ function resolveLoftCommandsInText(text: string): string {
   const executable = resolveOrchestrationCliExecutable()
   const rendered = renderCommand([executable])
   return text.replace(
-    new RegExp(String.raw`(^|[\s\`'"(])(?:${LEGACY_CLI_COMMAND}|agent-loft)(?= orchestration )`, 'gm'),
+    new RegExp(
+      String.raw`(^|[\s\`'"(])(?:${LEGACY_CLI_COMMAND}|agent-loft)(?= orchestration )`,
+      'gm'
+    ),
     (_, lead: string) => lead + rendered
   )
 }
@@ -149,7 +152,8 @@ export function renderOrchestrationArgv(argv: readonly string[]): string | undef
     return undefined
   }
   // Fleet next actions are subcommand argv (`orchestration ...`); older hosts named `orca`.
-  const subcommand = argv[0] === LEGACY_CLI_COMMAND || argv[0] === 'agent-loft' ? argv.slice(1) : argv
+  const subcommand =
+    argv[0] === LEGACY_CLI_COMMAND || argv[0] === 'agent-loft' ? argv.slice(1) : argv
   return renderCommand([resolveOrchestrationCliExecutable(), ...subcommand])
 }
 

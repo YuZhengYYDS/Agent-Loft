@@ -189,7 +189,9 @@ export function legacyCliCommand(
 }
 
 /** The Windows launchers named `orca` and `orca-ide` are gone, so a resume command names agent-loft. */
-export function windowsResumeCliCommand(command: LegacyAskParams['compatibilityWindowsCommand']): string {
+export function windowsResumeCliCommand(
+  command: LegacyAskParams['compatibilityWindowsCommand']
+): string {
   return command === LEGACY_CLI_COMMAND || command === LEGACY_IDE_CLI_COMMAND
     ? 'agent-loft'
     : (command ?? 'agent-loft')

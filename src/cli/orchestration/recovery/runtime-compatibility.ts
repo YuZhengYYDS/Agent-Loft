@@ -60,7 +60,10 @@ export function resolveInvokedCliCommand(): string {
 }
 
 // Command lines only: leaves `name:orca`, paths, `agent-loft://`, `orca-ide` and quoted `orca` names intact.
-const CLI_COMMAND_WORD = new RegExp(String.raw`(^|[\s\`(])(?:${LEGACY_CLI_COMMAND}|agent-loft)(?=\s|$)`, 'gm')
+const CLI_COMMAND_WORD = new RegExp(
+  String.raw`(^|[\s\`(])(?:${LEGACY_CLI_COMMAND}|agent-loft)(?=\s|$)`,
+  'gm'
+)
 // Recovery prose may embed arbitrary user selector values (e.g. `name:my orca project`); rewrite executable positions only.
 const NEXT_STEP_CLI_COMMAND_WORD = new RegExp(
   String.raw`(^|[\`$']\s*|\b(?:Run|run)\s+)(?:${LEGACY_CLI_COMMAND}|agent-loft)(?=\s|$)`,

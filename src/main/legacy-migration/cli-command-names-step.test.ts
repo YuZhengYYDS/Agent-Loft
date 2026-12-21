@@ -56,7 +56,9 @@ describe('1.8.0/cli-command-names', () => {
       rewriteLegacyCliCommands(
         'Run `orca orchestration check` then orca status; the orca status badge stays'
       )
-    ).toBe('Run `agent-loft orchestration check` then agent-loft status; the orca status badge stays')
+    ).toBe(
+      'Run `agent-loft orchestration check` then agent-loft status; the orca status badge stays'
+    )
   })
 
   it('rewrites automations and settings with valid hashes, once', () => {

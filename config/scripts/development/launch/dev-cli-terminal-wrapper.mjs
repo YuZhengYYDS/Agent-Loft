@@ -146,14 +146,14 @@ export function prepareDevCliTerminalWrappers({
   if (platform === 'win32') {
     const wrapperContent = `@echo off\r\nset "AGENT_LOFT_USER_DATA_PATH=${escapeWindowsBatchValue(userDataPath)}"\r\nset "AGENT_LOFT_DEV_CLI_INVOCATION=1"\r\nset "AGENT_LOFT_APP_EXECUTABLE=${escapeWindowsBatchValue(electronExecutable)}"\r\nset "AGENT_LOFT_APP_EXECUTABLE_NEEDS_APP_ROOT=1"\r\nnode "${escapeWindowsBatchValue(cliPath)}" %*\r\n`
     for (const targetDir of targetDirs) {
-      for (const commandName of ['orca-dev.cmd', 'orca.cmd']) {
+      for (const commandName of ['orca-dev.cmd']) {
         writeFileSync(path.join(targetDir, commandName), wrapperContent, 'utf8')
       }
     }
   } else {
     for (const targetDir of targetDirs) {
       const isProfilePinnedDir = targetDir === userDataBinDir
-      for (const commandName of ['orca-dev', 'orca']) {
+      for (const commandName of ['orca-dev']) {
         const wrapperPath = path.resolve(targetDir, commandName)
         const wrapperContent = buildPosixDevCliWrapper({
           userDataPath,
