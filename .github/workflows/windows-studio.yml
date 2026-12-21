@@ -74,7 +74,9 @@ jobs:
           tar.exe -xf $zip -C $test
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node packaging/tools/smoke_windows.cjs "$test\Agent Loft"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      # Pull requests only build and test the package; main and release builds keep it.
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: agent-loft-windows-x64
           path: |
