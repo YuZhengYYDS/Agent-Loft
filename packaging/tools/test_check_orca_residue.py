@@ -502,6 +502,17 @@ class KeptRendererTextTest(unittest.TestCase):
         self.assertMustFix(rel, code.replace("function E1", "x=h(Report to Orca);function E1"))
         self.assertMustFix(OTHER, code)
 
+    def test_legacy_brief_pointer_regex_in_client(self):
+        code = (r"var Xye=1024,Zye=[`agent-loft`,ge,ve,_e].join(`|`),Qye=new RegExp(String.raw`^\s*(?:<pasted_content"
+                r"[^>]{0,64}>\s*)*You are a worker started by (?:Agent Loft|Orca), the multi-agent IDE you are "
+                r"running in\. Get your task from (?:Agent Loft|Orca) by running \`?(?:${Zye})\s+orchestration"
+                r"\s+brief\s+--dispatch\s+(ctx_[A-Za-z0-9_-]+)\`?\s*$`);function $ye(e){let n")
+        rel = "app.asar/out/renderer/assets/client-CNifedNN.js"
+        self.assertKept(rel, code, "legacy-parser")
+        self.assertMustFix(rel, code.replace("started by (?:Agent Loft|Orca)", "started by Orca"))
+        self.assertMustFix(rel, code.replace("function $ye", "x=h(`Open Orca`);function $ye"))
+        self.assertMustFix(OTHER, code)
+
     def test_escaped_attribution(self):
         self.assertEqual(bucket(ESCAPED_ATTRIBUTION), ("intended", "compat-id:attribution"))
         self.assertEqual(bucket(ESCAPED_ATTRIBUTION.replace("FA", "fa").replace(r"\u00A9", r"\xa9")),
