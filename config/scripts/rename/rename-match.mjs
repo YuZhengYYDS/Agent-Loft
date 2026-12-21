@@ -1,5 +1,6 @@
 // Per-file matching for orca-to-loft.mjs: finds every Orca match and the stage that renames it.
 import {
+  ALLOWLIST_STAGE,
   C1_ONLY,
   KEEP_PATTERNS,
   PLUGIN_SDK_PATTERNS,
@@ -19,7 +20,7 @@ import { segmentScript } from './js-segments.mjs'
 import {
   findCommentPropertyKeyRanges,
   findDocPropertyKeyRanges,
-  findPropertyKeyRanges
+  findPropertyKeyEntries
 } from './property-positions.mjs'
 
 // ---------------------------------------------------------------------------------------------
@@ -218,14 +219,15 @@ export function analyzeFile(file, text, ctx) {
   const frozen = frozenRanges(text, ctx.frozen)
   const kind = fileKind(file)
   const typeKeys = kind === 'script' ? typeKeyRanges(text) : []
-  const propKeys =
+  const propEntries =
     kind === 'script'
-      ? findPropertyKeyRanges(text, false)
+      ? findPropertyKeyEntries(text, false)
       : kind === 'json'
-        ? findPropertyKeyRanges(text, true)
-        : kind === 'doc'
-          ? findDocPropertyKeyRanges(text)
-          : []
+        ? findPropertyKeyEntries(text, true)
+        : []
+  const propKeys =
+    kind === 'doc' ? findDocPropertyKeyRanges(text) : propEntries.map((e) => [e.start, e.end])
+  const allowlist = ctx.propertyAllowlist ?? null
   const matches = []
   const taken = []
   const add = (m) => {
@@ -359,6 +361,44 @@ export function analyzeFile(file, text, ctx) {
           : `AGENT_LOFT_${upper.slice(5)}`
         fixed(word.start, word.end, 'env', target)
         continue
+      }
+      if (
+        allowlist &&
+        propEntries.length > 0 &&
+        (seg.ctx === 'code' || seg.ctx === 'string' || seg.ctx === 'template')
+      ) {
+        const entry = propEntries.find((p) => p.start <= s && e <= p.end)
+        if (entry) {
+          const keyName = text.slice(entry.start, entry.end)
+          if (seg.ctx === 'code') {
+            if (ctx.frozen.includes(keyName)) {
+              fixed(entry.start, entry.end, 'persisted-key')
+              continue
+            }
+          } else if (
+            overlaps(frozen, s, e) ||
+            isExactFrozen(text, seg, ctx) ||
+            ctx.frozen.includes(keyName)
+          ) {
+            fixed(entry.start, entry.end, 'persisted')
+            continue
+          }
+          if (allowlist.has(keyName)) {
+            const renamed = renameTokens(keyName)
+            add({
+              start: entry.start,
+              end: entry.end,
+              from: keyName,
+              to: entry.shorthand ? `${renamed}: ${keyName}` : renamed,
+              stage: ALLOWLIST_STAGE,
+              category: entry.shorthand ? 'property-shorthand' : 'property-key',
+              propertyKey: keyName
+            })
+            continue
+          }
+          fixed(entry.start, entry.end, 'property-key')
+          continue
+        }
       }
       if (seg.ctx === 'code') {
         // A bare `orca`/`orcad` is a manifest key, a record key or the plugin global as often as a variable.

@@ -1,12 +1,14 @@
 #!/usr/bin/env node
-// Orca → Agent Loft rename for 1.8.0 (plan: one mechanical stage per PR, C1–C5, each re-run on a fresh main).
+// Orca → Agent Loft rename for 1.8.0 (plan: one mechanical stage per PR, C1–C5 + C4b, each re-run on a fresh main).
 //
-//   node config/scripts/rename/orca-to-loft.mjs [report] [--out <prefix>]
+//   node config/scripts/rename/orca-to-loft.mjs [report] [--out <prefix>] [--property-allowlist <path>]
 //       Writes <prefix>.json and <prefix>.md (default: $TMPDIR/orca-to-loft-report): every match by stage,
-//       category and target. Changes no files.
-//   node config/scripts/rename/orca-to-loft.mjs apply --stage <c1|c2|c3|c4|c5> [--patches] [--out <prefix>]
+//       category and target. Changes no files. With --property-allowlist, also reports C4b matches and
+//       which allowlist keys matched vs had 0 matches.
+//   node config/scripts/rename/orca-to-loft.mjs apply --stage <c1|c2|c3|c4|c5|c4b> [--property-allowlist <path>] [--patches]
 //       Rewrites the working tree for one stage (C2 also moves files with git). Needs a clean tree.
 //       Deterministic: running it again, or on a fresh main with the same content, gives the same result.
+//       --stage c4b requires --property-allowlist <path>; other stages reject --property-allowlist.
 //       --patches regenerates packaging/windows/*.patch for the same stage (see below).
 //
 // Stages (naming table in rename-rules.mjs):
@@ -16,8 +18,21 @@
 //   c3 identifiers: Orca→Loft, orca→loft, Orcad→Loftd, orcad→loftd, ORCA_→LOFT_, ORCAD_→LOFTD_ (not env names).
 //   c4 strings that are not persisted: DOM events (orca:x → loft:x), IPC channels, i18n keys, CSS classes,
 //      URL schemes (orca-preview → agent-loft-preview); a lone "Orca" in text becomes "Agent Loft".
+//   c4b allowlisted in-memory property keys only (requires --property-allowlist <path>): renames exact
+//      allowlisted key names in JS/TS/JSON property positions (object/JSON keys, member/bracket access,
+//      interface/type/Record/Pick/Omit/class/Zod members, destructuring). Shorthand `{ orcaY }` and
+//      `const { orcaY } = obj` expand to `{ loftY: orcaY }` so local variable bindings stay valid.
+//      Never touches non-property matches, non-allowlisted property keys, comments, or Markdown docs.
 //   c5 comments and docs, same rules; then regenerate src/cli/skills/bundled-skill-guides.ts
 //      (node config/scripts/skills/bundle-generation/generate-bundled-skill-guides.mjs).
+//
+// Property allowlist format (--property-allowlist <path>):
+//   Matches exact old property key names and transforms them with the existing stem rename rules.
+//   Accepts either:
+//     - Plain text: one exact old property key name per line (`#` comments and blank lines ignored, trimmed)
+//     - JSON array of exact old property key strings (e.g. ["orcaHoverState", "orca-key"])
+//   Strictly validated: rejects missing/unreadable/empty files, non-string or blank entries, whitespace
+//   or `old->new` mappings, duplicates, and keys with no renameable Orca stem.
 //
 // Never touched (category in the report): persisted names (any overlap with a value in
 // src/shared/legacy/orca-persisted-names.ts; the M-line migrates them), env names (ORCA_*; loft-env.ts
@@ -47,6 +62,7 @@ import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 import { analyzeFile, applyMatches, codeWords } from './rename-match.mjs'
 import {
+  ALLOWLIST_STAGE,
   FROZEN_FILE,
   STAGES,
   STAGE_TITLES,
@@ -55,6 +71,17 @@ import {
   frozenValuesFrom,
   PLUGIN_SDK_TARGETS
 } from './rename-rules.mjs'
+import {
+  ALL_APPLY_STAGES,
+  HELP_TEXT,
+  formatAllowlistMarkdown,
+  loadPropertyAllowlist,
+  parsePropertyAllowlist,
+  printAllowlistReport,
+  summarizeAllowlistStats
+} from './property-allowlist.mjs'
+
+export { loadPropertyAllowlist, parsePropertyAllowlist }
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '../../..')
 const HAS_STEM = /orca|Orca|ORCA/
@@ -100,7 +127,10 @@ function dirMapFrom(map) {
 }
 
 /** Everything one stage needs about a tree. `texts` holds the files that mention orca. */
-export function loadTree(root, { files = trackedFiles(root), extraEnvNames = [] } = {}) {
+export function loadTree(
+  root,
+  { files = trackedFiles(root), extraEnvNames = [], propertyAllowlist = null } = {}
+) {
   const texts = new Map()
   for (const file of files) {
     const text = readText(root, file)
@@ -108,10 +138,10 @@ export function loadTree(root, { files = trackedFiles(root), extraEnvNames = [] 
       texts.set(file, text)
     }
   }
-  return treeContext(files, texts, extraEnvNames)
+  return treeContext(files, texts, extraEnvNames, { propertyAllowlist })
 }
 
-export function treeContext(files, texts, extraEnvNames = []) {
+export function treeContext(files, texts, extraEnvNames = [], { propertyAllowlist = null } = {}) {
   const frozenText = texts.get(FROZEN_FILE) ?? ''
   const frozen = frozenValuesFrom(frozenText)
   const { map, collisions } = buildPathMap(files, frozen)
@@ -123,7 +153,8 @@ export function treeContext(files, texts, extraEnvNames = []) {
     pathCollisions: collisions,
     dirMap: dirMapFrom(map),
     topLevel: new Set(files.map((f) => f.split('/')[0])),
-    envNames: new Set([...collectEnvNames(texts.values()), ...extraEnvNames])
+    envNames: new Set([...collectEnvNames(texts.values()), ...extraEnvNames]),
+    propertyAllowlist
   }
 }
 
@@ -166,9 +197,13 @@ export function transformTree(ctx, stage, readFile, only = null) {
 
 function summarize(ctx) {
   const analyzed = analyzeTree(ctx)
+  const activeStages = ctx.propertyAllowlist ? [...STAGES, ALLOWLIST_STAGE] : STAGES
   const stages = Object.fromEntries(
-    STAGES.map((s) => [s, { matches: 0, files: new Set(), categories: {}, tokens: {} }])
+    activeStages.map((s) => [s, { matches: 0, files: new Set(), categories: {}, tokens: {} }])
   )
+  const keyStats = ctx.propertyAllowlist
+    ? new Map([...ctx.propertyAllowlist].map((k) => [k, { matches: 0, files: new Set() }]))
+    : null
   const held = {}
   const fileCounts = {}
   for (const [file, matches] of analyzed) {
@@ -182,6 +217,13 @@ function summarize(ctx) {
         s.tokens[key] = (s.tokens[key] ?? 0) + 1
         fileCounts[file] ??= {}
         fileCounts[file][m.stage] = (fileCounts[file][m.stage] ?? 0) + 1
+        if (keyStats && m.stage === ALLOWLIST_STAGE && m.propertyKey) {
+          const stat = keyStats.get(m.propertyKey)
+          if (stat) {
+            stat.matches++
+            stat.files.add(file)
+          }
+        }
       } else {
         const h = (held[m.category] ??= { matches: 0, files: new Set(), tokens: {}, samples: [] })
         h.matches++
@@ -202,6 +244,7 @@ function summarize(ctx) {
     Object.entries(o)
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
       .slice(0, n)
+  const propertyAllowlist = keyStats ? summarizeAllowlistStats(keyStats) : undefined
   return {
     stages: Object.fromEntries(
       Object.entries(stages).map(([k, v]) => [
@@ -217,6 +260,7 @@ function summarize(ctx) {
         }
       ])
     ),
+    ...(propertyAllowlist ? { propertyAllowlist } : {}),
     held: Object.fromEntries(
       Object.entries(held)
         .sort((a, b) => b[1].matches - a[1].matches)
@@ -279,6 +323,9 @@ function markdown(r, head) {
       .join(', ')
     const extra = k === 'c2' ? ` (+ ${v.fileMoves} file moves)` : ''
     lines.push(`| ${v.title} | ${v.matches}${extra} | ${v.files} | ${v.distinctTokens} | ${cats} |`)
+  }
+  if (r.propertyAllowlist) {
+    lines.push(...formatAllowlistMarkdown(r.propertyAllowlist))
   }
   lines.push(
     '',
@@ -368,7 +415,7 @@ function touchedByPatch(text) {
 }
 
 /** Regenerates the Windows patches for `stage`; returns name → new patch text. */
-export function regeneratePatches(root, stage, envNames) {
+export function regeneratePatches(root, stage, envNames, propertyAllowlist = null) {
   const patches = patchFiles(root)
   const touched = new Set()
   for (const p of patches) {
@@ -384,7 +431,7 @@ export function regeneratePatches(root, stage, envNames) {
     const snapshot = () => {
       git(tree, ['add', '-A'])
       const files = git(tree, ['ls-files', '-z']).split('\0').filter(Boolean)
-      const ctx = loadTree(tree, { files, extraEnvNames: envNames })
+      const ctx = loadTree(tree, { files, extraEnvNames: envNames, propertyAllowlist })
       const only = new Set([...touched].filter((f) => ctx.files.has(f)))
       const out = transformTree(ctx, stage, (f) => readFileSync(path.join(tree, f), 'utf8'), only)
       const snap = new Map()
@@ -466,31 +513,106 @@ function checkPatches(root) {
 
 // -----------------------------------------------------------------------------------------------
 
-function arg(args, name) {
-  const i = args.indexOf(name)
-  return i === -1 ? null : args[i + 1]
+function parseCli(args) {
+  if (args.includes('--help') || args.includes('-h') || args[0] === 'help') {
+    return { help: true }
+  }
+  const hasMode = args[0] && !args[0].startsWith('-')
+  const mode = hasMode ? args[0] : 'report'
+  const opts = {
+    mode,
+    out: path.join(os.tmpdir(), 'orca-to-loft-report'),
+    stage: null,
+    propertyAllowlistPath: null,
+    patches: false
+  }
+  for (let i = hasMode ? 1 : 0; i < args.length; i++) {
+    const flag = args[i]
+    if (flag === '--patches') {
+      opts.patches = true
+    } else if (flag === '--out' || flag === '--stage' || flag === '--property-allowlist') {
+      const value = args[i + 1]
+      if (!value || value.startsWith('--')) {
+        throw new Error(`${flag} requires a value`)
+      }
+      if (flag === '--out') {
+        opts.out = value
+      } else if (flag === '--stage') {
+        opts.stage = value
+      } else {
+        opts.propertyAllowlistPath = value
+      }
+      i++
+    } else {
+      throw new Error(`Unknown argument: ${flag}`)
+    }
+  }
+  return opts
 }
 
 export function main(args, root = REPO_ROOT) {
-  const mode = args[0] && !args[0].startsWith('--') ? args[0] : 'report'
-  const out = arg(args, '--out') ?? path.join(os.tmpdir(), 'orca-to-loft-report')
-  const head = git(root, ['rev-parse', '--short', 'HEAD']).trim()
+  let opts
+  try {
+    opts = parseCli(args)
+  } catch (err) {
+    console.error(err.message)
+    return 2
+  }
+  if (opts.help) {
+    console.log(HELP_TEXT.trimEnd())
+    return 0
+  }
+  const { mode, out, stage, propertyAllowlistPath, patches: withPatches } = opts
   if (mode === 'report') {
-    const ctx = loadTree(root)
+    if (stage !== null || withPatches) {
+      console.error('report does not accept --stage or --patches')
+      return 2
+    }
+    let propertyAllowlist = null
+    if (propertyAllowlistPath !== null) {
+      try {
+        propertyAllowlist = loadPropertyAllowlist(propertyAllowlistPath)
+      } catch (err) {
+        console.error(err.message)
+        return 2
+      }
+    }
+    const head = git(root, ['rev-parse', '--short', 'HEAD']).trim()
+    const ctx = loadTree(root, { propertyAllowlist })
     const r = summarize(ctx)
     writeFileSync(`${out}.json`, `${JSON.stringify({ head, ...r }, null, 1)}\n`)
     writeFileSync(`${out}.md`, markdown(r, head))
     for (const [k, v] of Object.entries(r.stages)) {
-      console.log(`${k}: ${v.matches} matches in ${v.files} files`)
+      if (k === ALLOWLIST_STAGE && r.propertyAllowlist) {
+        printAllowlistReport(v, r.propertyAllowlist)
+      } else {
+        console.log(`${k}: ${v.matches} matches in ${v.files} files`)
+      }
     }
     console.log(`report: ${out}.md, ${out}.json`)
     return 0
   }
   if (mode === 'apply') {
-    const stage = arg(args, '--stage')
-    if (!STAGES.includes(stage)) {
-      console.error(`--stage must be one of ${STAGES.join(', ')}`)
+    if (!ALL_APPLY_STAGES.includes(stage)) {
+      console.error(`--stage must be one of ${ALL_APPLY_STAGES.join(', ')}`)
       return 2
+    }
+    if (stage === ALLOWLIST_STAGE && propertyAllowlistPath === null) {
+      console.error('--stage c4b requires --property-allowlist <path>')
+      return 2
+    }
+    if (stage !== ALLOWLIST_STAGE && propertyAllowlistPath !== null) {
+      console.error('--property-allowlist is only supported with report or apply --stage c4b')
+      return 2
+    }
+    let propertyAllowlist = null
+    if (propertyAllowlistPath !== null) {
+      try {
+        propertyAllowlist = loadPropertyAllowlist(propertyAllowlistPath)
+      } catch (err) {
+        console.error(err.message)
+        return 2
+      }
     }
     if (git(root, ['status', '--porcelain', '--untracked-files=no']).trim()) {
       console.error(
@@ -498,9 +620,9 @@ export function main(args, root = REPO_ROOT) {
       )
       return 2
     }
-    const ctx = loadTree(root)
-    const patches = args.includes('--patches')
-      ? regeneratePatches(root, stage, [...ctx.envNames])
+    const ctx = loadTree(root, { propertyAllowlist })
+    const patches = withPatches
+      ? regeneratePatches(root, stage, [...ctx.envNames], propertyAllowlist)
       : null
     const result = transformTree(ctx, stage, (f) => readFileSync(path.join(root, f), 'utf8'))
     writeTransform(root, result, stage)
@@ -524,7 +646,7 @@ export function main(args, root = REPO_ROOT) {
     return 0
   }
   console.error(
-    'usage: orca-to-loft.mjs [report] [--out <prefix>] | apply --stage <c1..c5> [--patches]'
+    `usage: orca-to-loft.mjs [report] [--out <prefix>] [--property-allowlist <path>] | apply --stage <${ALL_APPLY_STAGES.join('|')}> [--property-allowlist <path>] [--patches]`
   )
   return 2
 }

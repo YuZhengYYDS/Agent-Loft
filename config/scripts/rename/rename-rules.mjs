@@ -4,11 +4,13 @@ import path from 'node:path'
 import { segmentScript } from './js-segments.mjs'
 
 export const STAGES = ['c1', 'c2', 'c3', 'c4', 'c5']
+export const ALLOWLIST_STAGE = 'c4b'
 export const STAGE_TITLES = {
   c1: 'C1 workspace packages (@orca/* → @agent-loft/*)',
   c2: 'C2 file and directory names, import paths and repo path references',
   c3: 'C3 code identifiers',
   c4: 'C4 strings that are not persisted (DOM events, IPC channels, i18n keys, schemes, CSS classes)',
+  c4b: 'C4b allowlisted property keys (in-memory property positions only)',
   c5: 'C5 comments and documentation'
 }
 
