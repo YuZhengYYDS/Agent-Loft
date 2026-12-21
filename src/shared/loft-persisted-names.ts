@@ -147,3 +147,17 @@ export const LOFT_STORED_VALUES = {
   externalConversationTurn: 'loft',
   linearMode: 'in-loft'
 } as const
+
+/** Server data-root files; 1.7.x names are adopted on first read. */
+export const LOFT_SERVER_FILE_NAMES = {
+  secretStorePrefix: 'agent-loft-secret-store-'
+} as const
+
+/** Daemon units and the shared terminal ledger; created from the next daemon protocol on. */
+export const LOFT_DAEMON_NAMES = {
+  daemonScopeUnitPrefix: 'loftd-daemon-',
+  terminalHostScopeUnitPrefix: 'loftd-terminal-host-',
+  terminalSlicePrefix: 'loftd_ptys_',
+  shortLedgerDirPrefix: '/tmp/.loftd-',
+  hostTerminalLedgerDir: 'loftd-host-terminals'
+} as const

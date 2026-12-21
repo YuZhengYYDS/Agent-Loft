@@ -54,8 +54,21 @@ export const LEGACY_DAEMON_HELD_FENCE_TOKENS_FILE = 'orcad-held-fence-tokens.jso
 export const LEGACY_DAEMON_PENDING_ACTIVATION_FILE = 'orcad-pending-activation.json'
 export const LEGACY_DAEMON_UPDATE_NOTICE_FILE = 'orcad-update-notice.json'
 export const LEGACY_DAEMON_PROCESS_FILE = '.orcad-process.json'
+// `<server data root>/orcad-secret-store-<machine tag>.json`: the server's credential key record.
+export const LEGACY_SECRET_STORE_FILE_PREFIX = 'orcad-secret-store-'
 export const LEGACY_DAEMON_LOG_FILE = 'orcad.log'
 export const LEGACY_SERVE_LOG_FILE = 'orca-serve.log'
+// Files inside a deployed server slot and its release assets; 1.7.x desktops launch and verify these.
+export const LEGACY_SERVER_LAUNCHER_FILE = 'orcad.js'
+export const LEGACY_SERVER_ENTRY_FILE = 'orcad-server.js'
+export const LEGACY_SIDECAR_BINARY = 'orca-sidecar'
+export const LEGACY_TERMINAL_HOST_BINARY = 'orca-terminal-host'
+export const LEGACY_PROVIDER_EXEC_BINARY = 'orca-provider-exec'
+export const LEGACY_LOCAL_BUILD_FILE = 'orca-local-build.json'
+export const LEGACY_SERVER_CHECKSUMS_FILE = 'orca-server-sha256sums.txt'
+// Under `~/.orca-remote`, shared with 1.7.x desktops installing on the same host.
+export const LEGACY_STATE_SNAPSHOTS_DIR = 'orcad-state-snapshots'
+export const LEGACY_MACHINE_CLAIM_ARBITER_DIR = 'orcad-machine.arbiter'
 // Hidden marker and bookkeeping files next to user data (Codex homes, overlays, task folders, temp folders).
 export const LEGACY_CONFIG_SETTINGS_BASELINE_FILE = '.orca-config-settings-baseline.json'
 export const LEGACY_HISTORY_CLEANUP_STAMP_FILE = '.orca-history-cleanup-stamp.json'
@@ -109,6 +122,8 @@ export const LEGACY_TERMINAL_HOST_SCOPE_UNIT_PREFIX = 'orca-terminal-host-'
 export const LEGACY_TERMINAL_SLICE_PREFIX = 'orca_ptys_'
 export const LEGACY_SHORT_DAEMON_SOCKET_DIR_PREFIX = '/tmp/.orca-daemon-'
 export const LEGACY_HOST_TERMINAL_LEDGER_DIR = 'orca-daemon-host-terminals'
+// macOS port-scan lock folder `/private/var/tmp/orca-port-scan-<uid>`, shared by 1.7.x and 1.8.x apps.
+export const LEGACY_PORT_SCAN_LOCK_DIR_PREFIX = 'orca-port-scan-'
 // Markers and folders 1.8.0 keeps under their 1.7.x names (Codex homes, worktrees, bots).
 export const LEGACY_CODEX_MANAGED_HOME_MARKER = '.orca-managed-home'
 export const LEGACY_CODEX_LINKED_MANAGED_HOME_MARKER = '.orca-managed-home-linked'
@@ -485,6 +500,8 @@ export const LEGACY_BROWSER_COOKIE_SNAPSHOT_FORMAT = 'orca-browser-session-cooki
 export const LEGACY_CLOUD_SESSION_HOST_KEY_FORMAT = 'orcad-host-key-v1'
 // The reason in `.git/worktrees/<name>/locked` while a worktree is being prepared.
 export const LEGACY_WORKTREE_CREATE_PREPARATION_LOCK_PREFIX = 'orca-create-preparation:v1:'
+// Clipboard text
+export const LEGACY_COPIED_TAB_REFERENCE_LABEL = 'orcaTabId'
 
 // --- Persisted and cross-version enum values -------------------------------------------------------
 // Host lifecycle records that clients older than the writing slot read (M2b, M7).

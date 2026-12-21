@@ -1,4 +1,4 @@
-import { UPSTREAM_VERSION } from '../../../shared/loft-build'
+import { LOFTD_HOST_APP_VERSION } from '../../managed-server/activation/loftd-host-version-admission'
 import type { ManagedServerUpdateDeps } from './managed-server-update-check'
 import { autoUpdateManagedLoftdEnvironment } from '../../managed-server/lifecycle/loftd-managed-auto-update'
 import { requireManagedLoftdTargetStore } from '../../managed-server/lifecycle/loftd-managed-runtime-context'
@@ -9,7 +9,7 @@ import {
 
 export function managedServerUpdateDeps(userDataPath: string): ManagedServerUpdateDeps {
   const registry = requireManagedLoftdTargetStore()
-  const appVersion = UPSTREAM_VERSION
+  const appVersion = LOFTD_HOST_APP_VERSION
   return {
     autoUpdate: async (environmentId, options) =>
       await autoUpdateManagedLoftdEnvironment(userDataPath, {

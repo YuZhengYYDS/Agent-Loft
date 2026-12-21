@@ -1,4 +1,4 @@
-import { UPSTREAM_VERSION } from '../../../shared/loft-build'
+import { LOFTD_HOST_APP_VERSION } from '../activation/loftd-host-version-admission'
 import { redactRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type {
   LoftdManagedDeployResult,
@@ -56,7 +56,7 @@ export async function updateManagedLoftdEnvironment(
   // Update anyway keeps Update's version admission even if a caller also passed force.
   const intent = args.force && !pastLiveTerminals ? 'force' : 'update'
   return await withManagedLoftdLifecycle(userDataPath, args.selector, async (managed) => {
-    const admitIntent = admitLoftdRecordForIntent(intent, UPSTREAM_VERSION)
+    const admitIntent = admitLoftdRecordForIntent(intent, LOFTD_HOST_APP_VERSION)
     // Checked under the host fence: another desktop may have activated a build since the confirm.
     const admitRecord: NonNullable<LoftdDeployOptions['admitRecord']> = pastLiveTerminals
       ? admitConfirmedIncumbent(admitIntent, pastLiveTerminals.incumbentVersion)
@@ -114,7 +114,7 @@ export async function runManagedLoftdUpdate(
       ...recount,
       censusRecord: context.activationRecord,
       force: args.force,
-      appVersion: UPSTREAM_VERSION,
+      appVersion: LOFTD_HOST_APP_VERSION,
       ...(args.admitRecord ? { admitRecord: args.admitRecord } : {})
     })
     if (result.outcome === 'installed-not-activated') {

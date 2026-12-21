@@ -8,6 +8,7 @@ import { isOutsideProtectedRoots, type ProtectedRoot } from './codex-rollout-pro
 import { isEmptyLegacyCopyName } from './codex-rollout-legacy-copy-names'
 import type { RolloutName } from './codex-rollout-names'
 import type { RolloutUnlinkBlock, RolloutWaitKey } from './codex-rollout-unlink-guard'
+import { LEGACY_CODEX_SESSION_COPIES_DIR } from '../../../../shared/legacy/orca-persisted-names'
 
 /** One name as found: what it reads (a link's target), and enough to tell if it changed. */
 export type NameState = {
@@ -155,7 +156,7 @@ export async function finalizeDeletedRollout(args: {
   }
   const marker = join(
     resolveLoftManagedCodexHomePath(),
-    '.orca-session-copies',
+    LEGACY_CODEX_SESSION_COPIES_DIR,
     `${args.stem}.json`
   )
   await removeRolloutCopyMarker(marker, args.protectedRoots).catch(() => undefined)

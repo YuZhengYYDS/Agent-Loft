@@ -228,7 +228,7 @@ function verifyRemoteCli(home, primary) {
   for (const cmd of ['orca', primary]) {
     fs.writeFileSync(join(global, cmd), '#!/bin/sh\necho unexpected >> "$LOG"\n', { mode: 0o700 })
   }
-  for (const [names, expected, code, invalid] of [
+  const cases = [
     [['orca'], 'orca', 0],
     [['orca', primary], primary, 0],
     [[primary], primary, 0],
@@ -236,7 +236,10 @@ function verifyRemoteCli(home, primary) {
     [['orca', primary], primary, 42],
     [['orca'], null, 127, 'outside'],
     [['orca'], null, 127, 'symlink']
-  ]) {
+  ]
+  // Servers before 1.7.1 export ORCA_*; later ones export AGENT_LOFT_*. Each ignores the other set.
+  for (const [prefix, stray] of [['ORCA_', 'AGENT_LOFT_'], ['AGENT_LOFT_', 'ORCA_']])
+  for (const [names, expected, code, invalid] of cases) {
     const root = fs.mkdtempSync(join(home, "server ' $HOME; "))
     const data = join(root, names.length === 2 ? '.orca-abcdef01' : '.orca')
     const bin = join(data, 'cli', 'bin')
@@ -255,9 +258,10 @@ exit ${name === primary ? code : 0}
     try {
       const result = spawnSync('/bin/sh', ['-c', setup + '\n' + line], {
         env: {
-          HOME: root, PATH: global, LOG: log, ORCA_USER_DATA_PATH: data, ORCA_CLI_BIN_DIR: bin,
-          ORCA_CLI_COMMAND: invalid === 'outside' ? join(global, 'orca') : join(bin, names[0] || 'orca'),
-          AGENT_LOFT_CLI_COMMAND: join(global, primary)
+          HOME: root, PATH: global, LOG: log,
+          [`${prefix}USER_DATA_PATH`]: data, [`${prefix}CLI_BIN_DIR`]: bin,
+          [`${prefix}CLI_COMMAND`]: invalid === 'outside' ? join(global, 'orca') : join(bin, names[0] || 'orca'),
+          [`${stray}CLI_COMMAND`]: join(global, primary)
         }
       })
       assert.equal(result.status, code, result.stderr.toString())

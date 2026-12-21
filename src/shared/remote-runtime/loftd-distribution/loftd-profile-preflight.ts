@@ -1,4 +1,4 @@
-// Build scripts load this file as raw .ts under Node, so it imports nothing but zod.
+// Build scripts load this file under Node with `--import=tsx`; it imports only zod and the frozen names.
 import { z } from 'zod'
 import { LEGACY_LOFTD_PROFILE_STATE_READY } from '../../legacy/orca-persisted-names'
 

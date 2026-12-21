@@ -12,6 +12,7 @@ import { answerProxyLoginOnce } from '../../network/electron-proxy-credentials'
 import { getMainHttpClient } from '../../network/http-client'
 import { isWindowsArm64 } from '../../windows-arm64'
 import { raceWithAbort } from './updater-release-delay'
+import { LEGACY_SERVER_CHECKSUMS_FILE } from '../../../shared/legacy/orca-persisted-names'
 
 const inFlightAssetHeads = new Map<string, Promise<ReleaseReadiness>>()
 
@@ -179,7 +180,7 @@ async function getReleaseAssetReadiness(
   return (await raceWithAbort(load, signal)) ?? 'unavailable'
 }
 
-export const LOFT_SERVER_SHA256SUMS_ASSET = 'orca-server-sha256sums.txt'
+export const LOFT_SERVER_SHA256SUMS_ASSET = LEGACY_SERVER_CHECKSUMS_FILE
 
 export function isLinuxHeadlessServerTarget(target: {
   hostPlatform?: NodeJS.Platform

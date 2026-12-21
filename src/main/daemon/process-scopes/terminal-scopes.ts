@@ -39,6 +39,7 @@ import type {
   PtyProcessCeilingState
 } from '../../../shared/terminal/pty/native-process/pty-process-ceiling-state'
 import { LEGACY_TERMINAL_SLICE_PREFIX } from '../../../shared/legacy/orca-persisted-names'
+import { LOFT_DAEMON_NAMES } from '../../../shared/loft-persisted-names'
 
 export const PTY_PROCESS_CEILING_ENV = 'ORCA_TERMINAL_PROCESS_CEILING'
 /** Reserve tasks for shell hooks and a build step before accepting an opt-in ceiling. */
@@ -92,9 +93,17 @@ export const sanitizeTerminalScopeId = (id: string): string => id.replace(/[^A-Z
 export const terminalLaunchId = (daemonScope: string): string =>
   sanitizeTerminalScopeId(basename(daemonScope, '.scope'))
 
-/** No dashes: systemd reads `a-b.slice` as a child of `a.slice`, and this one must be top-level. */
+const LOFT_LAUNCH_ID_PREFIX = sanitizeTerminalScopeId(LOFT_DAEMON_NAMES.daemonScopeUnitPrefix)
+
+/**
+ * No dashes: systemd reads `a-b.slice` as a child of `a.slice`, and this one must be top-level.
+ * Named after its daemon's unit, which may come from an older or newer build than this one.
+ */
 export function terminalSliceName(launchId: string): string {
-  return `${LEGACY_TERMINAL_SLICE_PREFIX}${launchId}.slice`
+  const prefix = launchId.startsWith(LOFT_LAUNCH_ID_PREFIX)
+    ? LOFT_DAEMON_NAMES.terminalSlicePrefix
+    : LEGACY_TERMINAL_SLICE_PREFIX
+  return `${prefix}${launchId}.slice`
 }
 
 export function findSystemFirstExecutable(name: string, path: string | undefined): string | null {

@@ -9,7 +9,7 @@ export const STAGE_TITLES = {
   c1: 'C1 workspace packages (@orca/* → @agent-loft/*)',
   c2: 'C2 file and directory names, import paths and repo path references',
   c3: 'C3 code identifiers',
-  c4: 'C4 strings that are not persisted (DOM events, IPC channels, i18n keys, schemes, CSS classes)',
+  c4: 'C4 strings that are not persisted (DOM events, internal IPC channels, CSS classes, prose)',
   c4b: 'C4b allowlisted property keys (in-memory property positions only)',
   c5: 'C5 comments and documentation'
 }
@@ -38,7 +38,7 @@ export function renameTokens(text) {
 export const KEEP_PATTERNS = [
   /\bORCA_COMPUTER_USE_(?:SCK_SCREENSHOTS|SELF_RESPONSIBLE)\b/g,
   /\bTrustedOrcaApplication\b/g,
-  /(?:https?:\/\/)?(?:github\.com\/|raw\.githubusercontent\.com\/)?stablyai\/orca(?![\w-])[\w./#?=&%-]*/g,
+  /(?:https?:\\?\/\\?\/)?(?:github\.com\\?\/|raw\.githubusercontent\.com\\?\/)?stablyai\\?\/orca(?![\w-])[\w./#?=&%\\-]*/g,
   /\bstablyai\.orca[\w.-]*/g,
   /\/usr\/bin\/orca\b/g,
   /\borca-ide\b/g,
@@ -177,6 +177,14 @@ export const EXCLUDED = [
     prefix: 'config/scripts/feature-inventory/',
     why: 'rename map and baseline of the parity guard'
   },
+  {
+    prefix: 'config/patches/',
+    why: 'third-party pnpm patches (mutating breaks pnpm-lock patch hashes)'
+  },
+  {
+    prefix: 'src/shared/i18n/loft-i18n-instance.ts',
+    why: 'runtime brand rewriter itself matches Orca/ORCA to display Agent Loft'
+  },
   { prefix: 'resources/plugins/types/', why: 'plugin SDK typings (M4)' },
   { prefix: 'resources/plugins/declarative/', why: 'built plugin SDK runtime (M4 rebuilds it)' },
   { prefix: 'config/nsis/', why: 'Windows installer lock, ProgID and PATH entries (M4)' },
@@ -242,14 +250,17 @@ export function frozenValuesFrom(text) {
 export const isExactOnly = (v) => v.length <= 5 && !v.startsWith('.')
 
 const ENV_RE =
-  /(?:process\.env\.|\benv\.|\$env:|\$\{?|%|['"`])(ORCA_[A-Z0-9_]*[A-Z0-9])\b|(?:process\.env\.|\benv\.|\$env:|\$\{?|%)(ORCAD_[A-Z0-9_]*[A-Z0-9])\b/g
+  /(?:process\.env\.|\b[A-Za-z0-9_]*[Ee]nv\.|\$env:|\$\{[#!]?|\$|%|['"`]|\bexport\s+)(ORCAD?_[A-Z0-9_]*)(?![A-Za-z0-9_])|(?<![A-Za-z0-9_])(ORCAD?_[A-Z0-9_]*)=/g
 
 /** ORCA_* and ORCAD_* names used as environment variables anywhere in the tree. */
 export function collectEnvNames(texts) {
   const names = new Set()
   for (const text of texts) {
     for (const m of text.matchAll(ENV_RE)) {
-      names.add(m[1] ?? m[2])
+      const name = m[1] ?? m[2]
+      if (name && name.length > 5) {
+        names.add(name)
+      }
     }
   }
   return names

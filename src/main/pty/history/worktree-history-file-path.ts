@@ -1,3 +1,4 @@
+import { LEGACY_REMOTE_DIR } from '../../../shared/legacy/orca-persisted-names'
 /** Drop inherited Orca history paths so nested apps cannot reuse the outer pane's worktree history. */
 
 /** Must match hashWorktreeId. */
@@ -14,7 +15,7 @@ const LOFT_MINTED_HISTFILE = new RegExp(
     `terminal-history-wsl/[^/]+/${WORKTREE_HASH}/${HISTORY_FILE}` +
     '|' +
     // Relay: ~/.orca-remote/terminal-history/<hash>-<file>
-    `\\.orca-remote/terminal-history/${WORKTREE_HASH}-${HISTORY_FILE}` +
+    `${LEGACY_REMOTE_DIR.replaceAll('.', '\\.')}/terminal-history/${WORKTREE_HASH}-${HISTORY_FILE}` +
     ')$'
 )
 

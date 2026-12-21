@@ -26,6 +26,7 @@ import {
 } from './loftd-remote-host-support'
 import { loftdManagedLaunchEnv, type LoftdLaunchSpec } from './loftd-remote-launch'
 import { LOFTD_WINDOWS_LAUNCH_REFUSED_CODE } from '../../loftd/diagnostics/loftd-host-unavailable'
+import { LEGACY_SERVER_LAUNCHER_FILE } from '../../../shared/legacy/orca-persisted-names'
 
 export class LoftdWindowsLaunchRefusedError extends Error {
   readonly code = LOFTD_WINDOWS_LAUNCH_REFUSED_CODE
@@ -71,7 +72,7 @@ export function readWindowsLoftdSlotEntry(
 ): string {
   return (
     readLoftdWindowsEncodedAnswer(output, LOFTD_WINDOWS_ENTRY_MARKER) ??
-    joinRemotePath(host, slotDir, 'orcad.js')
+    joinRemotePath(host, slotDir, LEGACY_SERVER_LAUNCHER_FILE)
   )
 }
 
@@ -79,7 +80,7 @@ export function windowsLoftdLaunchCommand(
   host: RemoteHostPlatform,
   spec: LoftdLaunchSpec,
   slotRuntime: string,
-  slotEntry = joinRemotePath(host, spec.remoteInstallDir, 'orcad.js')
+  slotEntry = joinRemotePath(host, spec.remoteInstallDir, LEGACY_SERVER_LAUNCHER_FILE)
 ): string {
   const dir = spec.remoteInstallDir
   return loftdWindowsNodeCommandLine(slotRuntime, [

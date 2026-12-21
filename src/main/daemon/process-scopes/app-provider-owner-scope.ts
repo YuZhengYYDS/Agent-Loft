@@ -1,6 +1,6 @@
 import { access, stat } from 'node:fs/promises'
 import { join, posix } from 'node:path'
-import { DAEMON_SCOPE_UNIT_PREFIX } from './daemon-cgroup-scope'
+import { hasDaemonScopeUnitPrefix } from './daemon-scope-unit-names'
 import {
   findSystemFirstExecutableAsync,
   probeNoExpandEnvironmentAsync,
@@ -77,11 +77,7 @@ export async function resolveAppProviderOwnerScope(
   }
   const uid = deps.uid ?? process.getuid?.()
   const unit = await deps.readDaemonScopeUnit()
-  if (
-    uid === undefined ||
-    !unit?.startsWith(DAEMON_SCOPE_UNIT_PREFIX) ||
-    !unit.endsWith('.scope')
-  ) {
+  if (uid === undefined || !hasDaemonScopeUnitPrefix(unit) || !unit.endsWith('.scope')) {
     return null
   }
   const launchId = terminalLaunchId(unit)

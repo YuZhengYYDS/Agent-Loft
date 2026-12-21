@@ -1,4 +1,6 @@
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { LEGACY_DOT_DIR } from '../../shared/legacy/orca-persisted-names'
+import { LOFT_DOT_DIR } from '../../shared/loft-persisted-names'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -590,7 +592,7 @@ describe('the MCP servers a chat launches with', () => {
     )
   })
 
-  it('marks hostMcpConfigAbsent only when the non-bot host config file and .orca folder are absent', async () => {
+  it('marks hostMcpConfigAbsent only when the non-bot host config file and dot folders are absent', async () => {
     const neverConfigured = tempDir('mcp-host-absent-')
     const workspace = tempDir('mcp-workspace-')
     const absent = await sessionMcpLaunchTools(
@@ -623,16 +625,18 @@ describe('the MCP servers a chat launches with', () => {
     )
     expect(afterClear.tools.hostMcpConfigAbsent).toBe(false)
 
-    // Even if bot-tools.json was manually deleted, the .orca folder remains -> fail closed.
-    const deletedFile = tempDir('mcp-host-deleted-file-')
-    mkdirSync(join(deletedFile, '.orca'), { recursive: true })
-    const afterDelete = await sessionMcpLaunchTools(
-      null,
-      session('antigravity', `repo-1::${workspace}`),
-      workspace,
-      { relay, hostFolder: deletedFile }
-    )
-    expect(afterDelete.tools.hostMcpConfigAbsent).toBe(false)
+    // Even if bot-tools.json was manually deleted, its folder (or a 1.7.x one) remains -> fail closed.
+    for (const dotDir of [LOFT_DOT_DIR, LEGACY_DOT_DIR]) {
+      const deletedFile = tempDir('mcp-host-deleted-file-')
+      mkdirSync(join(deletedFile, dotDir), { recursive: true })
+      const afterDelete = await sessionMcpLaunchTools(
+        null,
+        session('antigravity', `repo-1::${workspace}`),
+        workspace,
+        { relay, hostFolder: deletedFile }
+      )
+      expect(afterDelete.tools.hostMcpConfigAbsent).toBe(false)
+    }
 
     // An unreachable host parent, missing launch folder, or workspace with bot-tools.json fails closed.
     const unreachable = await sessionMcpLaunchTools(
@@ -661,25 +665,27 @@ describe('the MCP servers a chat launches with', () => {
     )
     expect(orphanedBot.tools.hostMcpConfigAbsent).toBe(false)
 
-    // A symlinked (including dangling) workspace `.orca` component fails closed.
-    const symlinkedWorkspace = tempDir('mcp-symlinked-orca-')
-    symlinkSync(
-      join(symlinkedWorkspace, 'missing-target'),
-      join(symlinkedWorkspace, '.orca'),
-      'junction'
-    )
-    const symlinked = await sessionMcpLaunchTools(
-      null,
-      session('antigravity', `folder:${symlinkedWorkspace}`),
-      symlinkedWorkspace,
-      { relay, hostFolder: neverConfigured }
-    )
-    expect(symlinked.tools.hostMcpConfigAbsent).toBe(false)
+    // A symlinked (including dangling) workspace dot folder, 1.8.0 or 1.7.x, fails closed.
+    for (const dotDir of [LOFT_DOT_DIR, LEGACY_DOT_DIR]) {
+      const symlinkedWorkspace = tempDir('mcp-symlinked-dot-')
+      symlinkSync(
+        join(symlinkedWorkspace, 'missing-target'),
+        join(symlinkedWorkspace, dotDir),
+        'junction'
+      )
+      const symlinked = await sessionMcpLaunchTools(
+        null,
+        session('antigravity', `folder:${symlinkedWorkspace}`),
+        symlinkedWorkspace,
+        { relay, hostFolder: neverConfigured }
+      )
+      expect(symlinked.tools.hostMcpConfigAbsent).toBe(false)
+    }
 
     // An unreadable or corrupt host list also fails closed.
     const corrupt = tempDir('mcp-host-corrupt-')
-    mkdirSync(join(corrupt, '.orca'), { recursive: true })
-    writeFileSync(join(corrupt, '.orca', 'bot-tools.json'), '{not-json')
+    mkdirSync(join(corrupt, LOFT_DOT_DIR), { recursive: true })
+    writeFileSync(join(corrupt, LOFT_DOT_DIR, 'bot-tools.json'), '{not-json')
     const failed = await sessionMcpLaunchTools(
       null,
       session('antigravity', `repo-1::${workspace}`),

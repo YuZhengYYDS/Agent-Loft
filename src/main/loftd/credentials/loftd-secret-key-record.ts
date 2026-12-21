@@ -19,6 +19,8 @@ import {
 } from '../../../shared/secure-storage/secure-file'
 import { restrictWindowsFile } from '../../../shared/secure-storage/secure-path-windows-acl'
 import { LOFTD_MASTER_KEY_BYTES } from './loftd-secret-sealing'
+import { LEGACY_SECRET_STORE_FILE_PREFIX } from '../../../shared/legacy/orca-persisted-names'
+import { LOFT_SERVER_FILE_NAMES } from '../../../shared/loft-persisted-names'
 import {
   hasErrorCode,
   isProcessAlive
@@ -93,7 +95,12 @@ function machineTag(machineId: string | null): string {
 
 /** Machine-specific records prevent hosts sharing a home from overwriting each other's keys. */
 export function loftdSecretStateFileName(machineId: string | null): string {
-  return `orcad-secret-store-${machineTag(machineId)}.json`
+  return `${LOFT_SERVER_FILE_NAMES.secretStorePrefix}${machineTag(machineId)}.json`
+}
+
+/** The name servers before 1.8.0 use; still read, never written. */
+export function legacyLoftdSecretStateFileName(machineId: string | null): string {
+  return `${LEGACY_SECRET_STORE_FILE_PREFIX}${machineTag(machineId)}.json`
 }
 
 function isInside(root: string, path: string): boolean {

@@ -4,6 +4,7 @@ import { isPathInsideOrEqual } from '../../../../shared/file-access/cross-platfo
 import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 import { wslDistroForPath } from '../../../wsl/filesystem/wsl-unc-access-gate'
 import type { RolloutName } from './codex-rollout-names'
+import { LEGACY_CODEX_SESSION_COPIES_DIR } from '../../../../shared/legacy/orca-persisted-names'
 
 /** Orca's homes to delete in, and roots (the user's import folder) no deletion may reach. */
 export type RolloutHomes = { homes: readonly string[]; protectedRoots: readonly string[] }
@@ -258,7 +259,7 @@ export async function resolveProtectedRoots(
       [
         join(realPath, 'sessions', ...dated),
         join(realPath, 'archived_sessions'),
-        join(realPath, '.orca-session-copies', ...dated)
+        join(realPath, LEGACY_CODEX_SESSION_COPIES_DIR, ...dated)
       ].map(folderId)
     )
     resolved.push({

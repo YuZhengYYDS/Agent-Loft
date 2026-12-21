@@ -1,7 +1,7 @@
 import type { WslHostDeferredUpdate } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
 import type { WslLoftdLaunch, WslLoftdDeployOptions } from './wsl-loftd-launch-contract'
 /** D1/D2b/D8 reuse SSH installation, activation journals/fences and admission over wsl.exe. C5 pairs through the reported loopback port. */
-import { UPSTREAM_VERSION } from '../../../shared/loft-build'
+import { LOFTD_HOST_APP_VERSION } from '../../managed-server/activation/loftd-host-version-admission'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { LOFTD_MANAGED_REMOTE_PORT } from '../../../shared/remote-runtime/loftd-lifecycle/loftd-managed-runtime'
 import type { ServeReadiness } from '../../server/serve-readiness'
@@ -123,7 +123,7 @@ async function launchOverTransport(
     trustVerificationRecord: true,
     ...(options.templateDir ? { templateDir: options.templateDir } : {})
   })
-  const appVersion = UPSTREAM_VERSION
+  const appVersion = LOFTD_HOST_APP_VERSION
   const candidateVersion = readLocalFullVersion(localLoftdDir)
   ownBuildVersion = candidateVersion
   const failureHost = { kind: 'wsl', id: target.id } as const

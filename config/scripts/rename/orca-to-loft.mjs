@@ -80,8 +80,15 @@ import {
   printAllowlistReport,
   summarizeAllowlistStats
 } from './property-allowlist.mjs'
+import {
+  C4_HELD_NOTES,
+  collectHeldShellVars,
+  collectI18nKeys,
+  collectShellVars,
+  formatC4HoldsTsv
+} from './c4-hold-rules.mjs'
 
-export { loadPropertyAllowlist, parsePropertyAllowlist }
+export { collectHeldShellVars, formatC4HoldsTsv, loadPropertyAllowlist, parsePropertyAllowlist }
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '../../..')
 const HAS_STEM = /orca|Orca|ORCA/
@@ -141,12 +148,27 @@ export function loadTree(
   return treeContext(files, texts, extraEnvNames, { propertyAllowlist })
 }
 
+function dirsOf(files) {
+  const dirs = new Set()
+  for (const file of files) {
+    const parts = file.split('/')
+    for (let i = 1; i < parts.length; i++) {
+      dirs.add(parts.slice(0, i).join('/'))
+    }
+  }
+  return dirs
+}
+
 export function treeContext(files, texts, extraEnvNames = [], { propertyAllowlist = null } = {}) {
   const frozenText = texts.get(FROZEN_FILE) ?? ''
   const frozen = frozenValuesFrom(frozenText)
   const { map, collisions } = buildPathMap(files, frozen)
+  const postRenameFiles = new Set(files.map((f) => map.get(f) ?? f))
   return {
     files: new Set(files),
+    origDirs: dirsOf(files),
+    postRenameFiles,
+    postRenameDirs: dirsOf(postRenameFiles),
     texts,
     frozen,
     pathMap: map,
@@ -154,6 +176,8 @@ export function treeContext(files, texts, extraEnvNames = [], { propertyAllowlis
     dirMap: dirMapFrom(map),
     topLevel: new Set(files.map((f) => f.split('/')[0])),
     envNames: new Set([...collectEnvNames(texts.values()), ...extraEnvNames]),
+    shellVars: collectShellVars(texts.values()),
+    i18nKeys: collectI18nKeys(texts),
     propertyAllowlist
   }
 }
@@ -195,8 +219,7 @@ export function transformTree(ctx, stage, readFile, only = null) {
 // -----------------------------------------------------------------------------------------------
 // Report
 
-function summarize(ctx) {
-  const analyzed = analyzeTree(ctx)
+function summarize(ctx, analyzed = analyzeTree(ctx)) {
   const activeStages = ctx.propertyAllowlist ? [...STAGES, ALLOWLIST_STAGE] : STAGES
   const stages = Object.fromEntries(
     activeStages.map((s) => [s, { matches: 0, files: new Set(), categories: {}, tokens: {} }])
@@ -285,13 +308,12 @@ function summarize(ctx) {
 }
 
 const HELD_NOTES = {
+  ...C4_HELD_NOTES,
   persisted:
     'persisted value (overlaps src/shared/legacy/orca-persisted-names.ts); migrated by M1–M5',
   'persisted-key': 'persisted JSON/settings key used as an identifier; migrated by M-line',
   'property-key':
     'property-position key or member access (object/JSON key, bracket access, type/class/Zod member, destructuring); held out of C4 and C5',
-  'string-coupled-key':
-    'identifier coupled to an unchanged runtime string key (AppStore hook, lookup/i18n/telemetry key, SQLite JSON path, guest/IPC property); deferred to C4/M5',
   env: 'ORCA_* environment name (loft-env.ts layer); target AGENT_LOFT_*, not in C1–C5',
   'plugin-sdk': 'public plugin SDK name; removed and replaced in M4',
   keep: 'never renamed (pinned helpers, upstream links and runtime names, GNOME Orca, attribution)',
@@ -579,9 +601,11 @@ export function main(args, root = REPO_ROOT) {
     }
     const head = git(root, ['rev-parse', '--short', 'HEAD']).trim()
     const ctx = loadTree(root, { propertyAllowlist })
-    const r = summarize(ctx)
+    const analyzed = analyzeTree(ctx)
+    const r = summarize(ctx, analyzed)
     writeFileSync(`${out}.json`, `${JSON.stringify({ head, ...r }, null, 1)}\n`)
     writeFileSync(`${out}.md`, markdown(r, head))
+    writeFileSync(`${out}.c4-holds.tsv`, formatC4HoldsTsv(ctx, analyzed, HELD_NOTES))
     for (const [k, v] of Object.entries(r.stages)) {
       if (k === ALLOWLIST_STAGE && r.propertyAllowlist) {
         printAllowlistReport(v, r.propertyAllowlist)
@@ -589,7 +613,7 @@ export function main(args, root = REPO_ROOT) {
         console.log(`${k}: ${v.matches} matches in ${v.files} files`)
       }
     }
-    console.log(`report: ${out}.md, ${out}.json`)
+    console.log(`report: ${out}.md, ${out}.json, ${out}.c4-holds.tsv`)
     return 0
   }
   if (mode === 'apply') {

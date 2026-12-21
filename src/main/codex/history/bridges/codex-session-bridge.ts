@@ -27,6 +27,7 @@ import {
   parseLegacyCopiedSessionMarker,
   type LegacyCopiedSessionMarker
 } from './codex-legacy-session-copy-marker'
+import { LEGACY_CODEX_SESSION_COPIES_DIR } from '../../../../shared/legacy/orca-persisted-names'
 
 // Legacy copies a background pass may read to check them against their sources.
 const LEGACY_COPY_READ_BUDGET_BYTES = 64 * 1024 * 1024
@@ -81,7 +82,7 @@ export async function syncSystemCodexSessionsIntoManagedHomeIncrementally(
     bytes: LEGACY_COPY_READ_BUDGET_BYTES,
     limit: LEGACY_COPY_READ_BUDGET_BYTES
   }
-  const hasLegacyCopies = existsSync(join(managedHome, '.orca-session-copies'))
+  const hasLegacyCopies = existsSync(join(managedHome, LEGACY_CODEX_SESSION_COPIES_DIR))
   try {
     for await (const systemSessionFilePath of listCodexSessionJsonlFilesIncrementally(
       systemSessionsRoot,

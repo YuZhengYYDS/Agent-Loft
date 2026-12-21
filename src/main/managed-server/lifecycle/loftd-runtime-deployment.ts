@@ -1,5 +1,5 @@
 // Target claims preserve environment identity so interrupted deploys resume the same registration.
-import { UPSTREAM_VERSION } from '../../../shared/loft-build'
+import { LOFTD_HOST_APP_VERSION } from '../activation/loftd-host-version-admission'
 import { randomUUID } from 'node:crypto'
 import { assertRuntimeEnvironmentNotReconciling } from '../../../shared/remote-runtime/host-catalog/runtime-environment-reconciliation-record'
 import { listEnvironments } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
@@ -200,7 +200,7 @@ async function deployHeldLoftd(
   localLoftdDir: string,
   args: { force?: boolean; signal?: AbortSignal }
 ): Promise<DeployedLoftd | LoftdManagedDeferral> {
-  const appVersion = UPSTREAM_VERSION
+  const appVersion = LOFTD_HOST_APP_VERSION
   const deployResult = await deployLoftd({
     ...slot,
     localLoftdDir,
