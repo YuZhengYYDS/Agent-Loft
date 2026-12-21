@@ -8,6 +8,7 @@ import { isTransientReviewHeadFetchError } from '../../../git/remotes/fetch-erro
 import { getPullRequestPushTarget } from '../../client/lookup/pull-request-push-target'
 import {
   githubPullRequestHeadLocalRef,
+  legacyGithubPullRequestHeadLocalRef,
   reviewHeadRemoteRefComponent
 } from '../../../../shared/worktree/hosted-review/review-head-tracking-ref'
 import { reviewStartPointFailure } from '../../../../shared/worktree/hosted-review/review-start-point-failure-copy'
@@ -113,21 +114,22 @@ export async function resolveGitHubPrStartPoint(
       > => {
         const pullRef = `refs/pull/${args.prNumber}/head`
         // Failed fetches return no ref path, so only soft-keep must independently resolve its identity.
-        let softKeepLocalRefPromise: Promise<string | null> | undefined
-        const resolveSoftKeepLocalRef = (): Promise<string | null> => {
+        let softKeepLocalRefPromise: Promise<string[]> | undefined
+        const resolveSoftKeepLocalRefs = (): Promise<string[]> => {
           softKeepLocalRefPromise ??= (async () => {
             try {
               const { stdout } = await args.gitExec(['remote', 'get-url', remote])
               const remoteUrl = stdout.trim()
               if (!remoteUrl) {
-                return null
+                return []
               }
-              return githubPullRequestHeadLocalRef(
-                reviewHeadRemoteRefComponent(remote, remoteUrl),
-                args.prNumber
-              )
+              const component = reviewHeadRemoteRefComponent(remote, remoteUrl)
+              return [
+                githubPullRequestHeadLocalRef(component, args.prNumber),
+                legacyGithubPullRequestHeadLocalRef(component, args.prNumber)
+              ]
             } catch {
-              return null
+              return []
             }
           })()
           return softKeepLocalRefPromise
@@ -158,7 +160,10 @@ export async function resolveGitHubPrStartPoint(
           const message = error instanceof Error ? error.message : String(error)
           // Reuse durable heads only for transient transport failures; deleted/auth/stale-relay errors stay actionable.
           if (isTransientReviewHeadFetchError(error)) {
-            const localSha = await resolveDurableHeadSha(await resolveSoftKeepLocalRef())
+            let localSha: string | null = null
+            for (const softKeepRef of await resolveSoftKeepLocalRefs()) {
+              localSha ??= await resolveDurableHeadSha(softKeepRef)
+            }
             if (localSha) {
               console.warn(
                 '[github:resolvePrStartPoint] PR head fetch failed; using durable local ref',

@@ -2,6 +2,7 @@ import { realpath, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 import {
+  checkpointScopePrefixVariants,
   checkpointWslDistro,
   runCheckpointGit,
   type CheckpointGitTarget
@@ -227,10 +228,12 @@ export async function deleteGitCheckpointRefs(
     }
   }
   const refs = new Set(checkpointRefs)
-  if (options.sweepScopePrefix) {
+  for (const sweepPrefix of checkpointScopePrefixVariants(
+    options.sweepScopePrefix ? [options.sweepScopePrefix] : []
+  )) {
     const listed = await runCheckpointGit(
       gitTarget,
-      [...gitDirArgs, 'for-each-ref', '--format=%(refname)', options.sweepScopePrefix],
+      [...gitDirArgs, 'for-each-ref', '--format=%(refname)', sweepPrefix],
       { allowNonZeroExit: true }
     )
     if (listed.exitCode === 0) {
@@ -247,7 +250,10 @@ export async function deleteGitCheckpointRefs(
   }
   if (!wslDistro && resolvedCommonDir) {
     if (options.removeScopeIndexes && options.removeScopeIndexes.length > 0) {
-      await removeCaptureIndexesForScopes(resolvedCommonDir, options.removeScopeIndexes)
+      await removeCaptureIndexesForScopes(
+        resolvedCommonDir,
+        checkpointScopePrefixVariants(options.removeScopeIndexes)
+      )
     }
     await sweepStaleCheckpointScratch(resolvedCommonDir)
   }

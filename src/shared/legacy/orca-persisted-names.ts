@@ -762,3 +762,13 @@ export const LEGACY_SERVE_RUNTIME_ENV_NAMES: Readonly<Record<string, string>> = 
 export const LEGACY_BACKGROUND_LAUNCH_ENV = 'ORCA_BACKGROUND_LAUNCH'
 /** The Windows target recorded in WSL CLI launchers that 1.7.x installed (`# <name>_B64=` and `<name>=`). */
 export const LEGACY_WSL_LAUNCHER_TARGET_VAR = 'ORCA_WIN_LAUNCHER'
+
+// --- Git refs and commit text written into users' repositories (1.8.0 reads both, writes the new names)
+/** Prefix of chat checkpoint refs (`<prefix>/<scope>/turn-<hash>`). */
+export const LEGACY_CHECKPOINT_REFS_PREFIX = 'refs/orca/checkpoints'
+/** First words of a checkpoint commit subject. */
+export const LEGACY_CHECKPOINT_MESSAGE_PREFIX = 'orca checkpoint ref='
+/** Trailer recording the LFS filters in force when a checkpoint was captured. */
+export const LEGACY_CHECKPOINT_LFS_FILTERS_TRAILER = 'Orca-Checkpoint-Lfs-Filters: '
+/** Parent of the review-head tracking refs (`pull/…`, `merge-requests/…`) and the rebase scratch refs. */
+export const LEGACY_REVIEW_REFS_ROOT = 'refs/orca'

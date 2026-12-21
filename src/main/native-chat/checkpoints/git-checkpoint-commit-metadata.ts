@@ -1,8 +1,17 @@
 import { runCheckpointGit, type CheckpointGitTarget } from './git-checkpoint-env'
 import { isValidLfsFilterName } from './git-checkpoint-lfs-filters'
 
-const CHECKPOINT_MESSAGE_PREFIX = 'orca checkpoint ref='
-const CHECKPOINT_LFS_FILTERS_TRAILER = 'Orca-Checkpoint-Lfs-Filters: '
+import {
+  LOFT_CHECKPOINT_LFS_FILTERS_TRAILER,
+  LOFT_CHECKPOINT_MESSAGE_PREFIX
+} from '../../../shared/loft-persisted-names'
+import {
+  LEGACY_CHECKPOINT_LFS_FILTERS_TRAILER,
+  LEGACY_CHECKPOINT_MESSAGE_PREFIX
+} from '../../../shared/legacy/orca-persisted-names'
+
+const CHECKPOINT_MESSAGE_PREFIX = LOFT_CHECKPOINT_MESSAGE_PREFIX
+const CHECKPOINT_LFS_FILTERS_TRAILER = LOFT_CHECKPOINT_LFS_FILTERS_TRAILER
 const COMMIT_OID_RE = /^[0-9a-f]{40,64}$/
 const CHECK_ATTR_SENTINELS = new Set(['unspecified', 'unset', 'set'])
 
@@ -37,7 +46,10 @@ export function extractCommitMessageFromCatFile(rawCommit: string): string {
 /** Parse capture-time LFS filter names from an Orca checkpoint commit message, returning `[]` if absent or malformed. */
 export function parseCheckpointLfsFilters(commitMessage: string): string[] {
   const lines = commitMessage.split(/\r?\n/)
-  if (!lines[0]?.startsWith(CHECKPOINT_MESSAGE_PREFIX)) {
+  if (
+    !lines[0]?.startsWith(CHECKPOINT_MESSAGE_PREFIX) &&
+    !lines[0]?.startsWith(LEGACY_CHECKPOINT_MESSAGE_PREFIX)
+  ) {
     return []
   }
   let sawBlankLine = false
@@ -50,8 +62,10 @@ export function parseCheckpointLfsFilters(commitMessage: string): string[] {
       }
       continue
     }
-    if (line.startsWith(CHECKPOINT_LFS_FILTERS_TRAILER)) {
-      rawPayload = line.slice(CHECKPOINT_LFS_FILTERS_TRAILER.length)
+    for (const trailer of [CHECKPOINT_LFS_FILTERS_TRAILER, LEGACY_CHECKPOINT_LFS_FILTERS_TRAILER]) {
+      if (line.startsWith(trailer)) {
+        rawPayload = line.slice(trailer.length)
+      }
     }
   }
   if (rawPayload === null) {

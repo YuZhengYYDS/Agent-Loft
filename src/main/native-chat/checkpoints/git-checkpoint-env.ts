@@ -4,10 +4,29 @@ import { PATHSPEC_MODE_RESET_GIT_ENV } from '../../git/command-runner/git-enviro
 import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
 import {
   LOFT_CHECKPOINT_AUTHOR_EMAIL,
+  LOFT_CHECKPOINT_REFS_PREFIX,
   LOFT_PRODUCT_NAME
 } from '../../../shared/loft-persisted-names'
+import { LEGACY_CHECKPOINT_REFS_PREFIX } from '../../../shared/legacy/orca-persisted-names'
 
-export const CHECKPOINT_REFS_PREFIX = 'refs/orca/checkpoints'
+export const CHECKPOINT_REFS_PREFIX = LOFT_CHECKPOINT_REFS_PREFIX
+export const CHECKPOINT_REFS_PREFIXES = [LOFT_CHECKPOINT_REFS_PREFIX, LEGACY_CHECKPOINT_REFS_PREFIX]
+
+/** Each scope prefix again under every checkpoint ref prefix 1.7.x or 1.8.0 may have used. */
+export function checkpointScopePrefixVariants(scopePrefixes: readonly string[]): string[] {
+  const variants = new Set<string>()
+  for (const scopePrefix of scopePrefixes) {
+    const root = CHECKPOINT_REFS_PREFIXES.find((prefix) => scopePrefix.startsWith(`${prefix}/`))
+    if (!root) {
+      variants.add(scopePrefix)
+      continue
+    }
+    for (const prefix of CHECKPOINT_REFS_PREFIXES) {
+      variants.add(`${prefix}${scopePrefix.slice(root.length)}`)
+    }
+  }
+  return [...variants]
+}
 export const GIT_INDEX_LOCKED_DETAIL =
   'Git is busy in this workspace (.git/index.lock is held). Wait for the other Git operation to finish and try again.'
 

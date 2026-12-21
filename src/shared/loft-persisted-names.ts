@@ -115,6 +115,11 @@ export const LOFT_PIPE_NAMES = {
 export const LOFT_PRODUCT_NAME = 'Agent Loft'
 /** `%LOCALAPPDATA%\Agent Loft` on Windows: install.lock and relocated daemon hosts (config/nsis). */
 export const LOFT_WINDOWS_LOCAL_APP_DATA_FOLDER = 'Agent Loft'
+/** Chat checkpoint refs, the commit subject and trailer written into users' repositories, review refs' parent. */
+export const LOFT_CHECKPOINT_REFS_PREFIX = 'refs/loft/checkpoints'
+export const LOFT_CHECKPOINT_MESSAGE_PREFIX = 'loft checkpoint ref='
+export const LOFT_CHECKPOINT_LFS_FILTERS_TRAILER = 'Loft-Checkpoint-Lfs-Filters: '
+export const LOFT_REVIEW_REFS_ROOT = 'refs/loft'
 /** Author and committer email of chat checkpoint commits. */
 export const LOFT_CHECKPOINT_AUTHOR_EMAIL = 'agent-loft@users.noreply.github.com'
 
