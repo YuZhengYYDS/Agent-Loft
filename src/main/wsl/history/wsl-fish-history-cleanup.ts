@@ -1,5 +1,9 @@
 import { runWslProcess } from '../execution/wsl-runner'
-import { isSafeFishHistorySession } from '../../pty/history/fish-history-session'
+import {
+  fishHistorySessionName,
+  isSafeFishHistorySession,
+  legacyFishHistorySessionName
+} from '../../pty/history/fish-history-session'
 import { isWslDistroRunning } from '../discovery/wsl-background-distro-gate'
 
 /** Stopped distros must wait for a later cleanup; GC cannot boot them. */
@@ -77,5 +81,36 @@ export async function flushWslFishHistoryCleanups(): Promise<void> {
     }
     await Promise.allSettled(pending)
     pending = [...cleanupsInFlight.values()].filter((cleanup) => !awaited.has(cleanup))
+  }
+}
+
+/** Mirrors the host-side adoption inside the distro; mv -n never overwrites a history that already exists. */
+export function wslFishHistoryAdoptionScript(worktreeHash: string): string {
+  const legacy = `${legacyFishHistorySessionName(worktreeHash)}_history`
+  const current = `${fishHistorySessionName(worktreeHash)}_history`
+  return [
+    'case "$XDG_DATA_HOME" in /*) ;; *) XDG_DATA_HOME="$HOME/.local/share" ;; esac',
+    `if [ -f "$XDG_DATA_HOME/fish/${legacy}" ] && [ ! -e "$XDG_DATA_HOME/fish/${current}" ]; then mv -n -- "$XDG_DATA_HOME/fish/${legacy}" "$XDG_DATA_HOME/fish/${current}"; fi`
+  ].join('\n')
+}
+
+/** Keeps a WSL worktree's 1.7.x fish history under the new session name; failures only start a fresh history. */
+export async function adoptLegacyWslFishHistory(
+  distro: string,
+  worktreeHash: string,
+  run: typeof runWslProcess = runWslProcess
+): Promise<void> {
+  if (!distro.trim() || !/^[0-9a-f]{1,64}$/.test(worktreeHash)) {
+    return
+  }
+  try {
+    await run({
+      distro,
+      loginPath: 'none',
+      script: wslFishHistoryAdoptionScript(worktreeHash),
+      timeoutMs: 5_000
+    })
+  } catch {
+    // A fresh history starts under the new name.
   }
 }

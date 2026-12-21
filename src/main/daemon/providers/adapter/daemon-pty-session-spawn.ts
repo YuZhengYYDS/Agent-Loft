@@ -42,7 +42,7 @@ export abstract class DaemonPtySessionSpawn extends DaemonPtySpawnResult {
 
   async spawn(opts: PtySpawnOptions): Promise<PtySpawnResult> {
     this.assertSpawnAdmission()
-    const spawnOpts = this.withHistoryIsolation(opts)
+    const spawnOpts = await this.withHistoryIsolation(opts)
     const sessionId = spawnOpts.sessionId ?? mintPtySessionId(spawnOpts.worktreeId)
     const operation: PendingDaemonSpawnOperation = {
       exitsBySessionId: new Map(),
@@ -83,7 +83,7 @@ export abstract class DaemonPtySessionSpawn extends DaemonPtySpawnResult {
     }
   }
 
-  protected withHistoryIsolation(opts: PtySpawnOptions): PtySpawnOptions {
+  protected async withHistoryIsolation(opts: PtySpawnOptions): Promise<PtySpawnOptions> {
     const wslContext = resolveWslSessionContext({
       cwd: opts.cwd,
       sessionId: opts.sessionId,
@@ -114,7 +114,7 @@ export abstract class DaemonPtySessionSpawn extends DaemonPtySpawnResult {
       ? injectHistoryEnv(...historyArgs, { wslDistro: wslContext.distro })
       : injectHistoryEnv(...historyArgs)
     if (wslContext) {
-      injectWslFishHistoryEnv(env, opts.worktreeId, wslContext.distro)
+      await injectWslFishHistoryEnv(env, opts.worktreeId, wslContext.distro)
       addWslEnvKeys(env, ['HISTFILE', 'fish_history'])
     }
     logHistoryInjection(opts.worktreeId, result)

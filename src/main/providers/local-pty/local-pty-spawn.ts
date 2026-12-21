@@ -92,7 +92,7 @@ export async function spawnLocalPty(
     const finalEnv = envResult instanceof Promise ? await envResult : envResult
     throwIfCanceled()
     enforceLocalPtySpawnEnvironmentOverrides(args, finalEnv)
-    const historyResult = finalizeLocalPtySpawnEnvironment({
+    const historyResult = await finalizeLocalPtySpawnEnvironment({
       spawn: args,
       getOptions,
       plan,

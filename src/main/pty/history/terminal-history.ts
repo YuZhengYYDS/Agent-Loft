@@ -12,6 +12,7 @@ import {
 import { dropInheritedLoftHistFile } from './worktree-history-file-path'
 import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
 import { toLinuxPath } from '../../../shared/file-access/wsl-paths'
+import { adoptLegacyWslFishHistory } from '../../wsl/history/wsl-fish-history-cleanup'
 import { getHistoryRoot, getHistoryRootWsl } from './terminal-history-paths'
 import { hashWorktreeId } from './terminal-history-id'
 
@@ -270,11 +271,11 @@ export function injectHistoryEnv(
 }
 
 /** WSL's outer executable hides the login shell, so carry both history knobs. */
-export function injectWslFishHistoryEnv(
+export async function injectWslFishHistoryEnv(
   spawnEnv: Record<string, string>,
   worktreeId: string,
   wslDistro: string
-): string | null {
+): Promise<string | null> {
   // Drop inherited Agent Loft sessions even when the caller did not run injectHistoryEnv first.
   dropInheritedLoftFishHistory(spawnEnv)
   if (spawnEnv.fish_history) {
@@ -286,6 +287,7 @@ export function injectWslFishHistoryEnv(
     return null
   }
   const session = fishHistorySessionName(worktreeHash)
+  await adoptLegacyWslFishHistory(wslDistro, worktreeHash)
   // Omit host historyDir: WSL cleanup must resolve the fish data path inside its distro.
   writeMetaFile(historyDir, worktreeId, { session })
   spawnEnv.fish_history = session
