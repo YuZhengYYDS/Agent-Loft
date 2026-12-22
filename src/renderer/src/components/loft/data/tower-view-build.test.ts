@@ -84,6 +84,7 @@ function row(
     worktreeId: `folder:${bot.folderWorkspaceId}`,
     agent: 'claude',
     task: `Task ${sessionKey}`,
+    endedTurn: null,
     paneKey: null,
     entityId: `entity-${sessionKey}`,
     parentPaneKey: null,

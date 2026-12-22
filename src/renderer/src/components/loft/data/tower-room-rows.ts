@@ -3,7 +3,7 @@ import { chatPaneKey } from '../../../../../shared/agent-session/view/chat-pane-
 import type { BotGroup } from '../../../../../shared/bots/bot-group-record-schema'
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import type { TowerEntryFact } from './tower-entry-facts'
-import { towerSessionStatus } from './tower-status'
+import { towerSeenEndedTurn, towerSessionStatus } from './tower-status'
 import { sortTowerSessionRows, type TowerSessionRow } from './tower-sessions'
 
 /** One member session of a room or thread, with the card its work shows on. */
@@ -93,6 +93,7 @@ export function buildTowerRoomRows(
         worktreeId,
         agent: card.agentType === 'unknown' ? 'claude' : card.agentType,
         task: card.task?.trim() || null,
+        endedTurn: towerSeenEndedTurn(card),
         paneKey: card.paneKey,
         entityId: sessionId,
         parentPaneKey: card.parentPaneKey ?? null,

@@ -61,6 +61,29 @@ export function towerSessionStatus(e: TowerSessionEvidence): TowerStatus {
   }
 }
 
+/** A session in one of these is on a request now; only such a session names a current task. */
+export const TOWER_IN_PROGRESS_STATUSES: readonly TowerStatus[] = [
+  'running',
+  'thinking',
+  'reviewing',
+  'waiting',
+  'needs-input'
+]
+
+export type TowerEndedTurn = { state: 'completed'; at: number | null }
+
+/**
+ * The turn a card still reports once its owner has seen the result and the status reads idle:
+ * card.dotState 'done' with no verdict, ended at card.finishedAt. Null when the card states no ended turn.
+ */
+export function towerSeenEndedTurn(
+  card: Pick<DashboardCard, 'dotState' | 'unseen' | 'verdict' | 'finishedAt'> | undefined
+): TowerEndedTurn | null {
+  return card && card.dotState === 'done' && !card.unseen && !card.verdict
+    ? { state: 'completed', at: card.finishedAt }
+    : null
+}
+
 /** The highest TOWER_STATUS_PRIORITY among `statuses`; idle for none. */
 export function mergeTowerStatuses(statuses: readonly TowerStatus[]): TowerStatus {
   for (const status of TOWER_STATUS_PRIORITY) {

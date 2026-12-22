@@ -22,7 +22,7 @@ import type {
 } from '../tower-view-contract'
 import type { TowerItemFacts } from './tower-item-facts'
 import type { TowerSessionRow } from './tower-sessions'
-import { towerMemberStatus } from './tower-status'
+import { TOWER_IN_PROGRESS_STATUSES, towerMemberStatus } from './tower-status'
 
 export type TowerMemberDeps = {
   hostOffline: (hostId: string) => boolean
@@ -75,7 +75,10 @@ const isSeatIndex = (seat: number): seat is TowerSeatIndex => seat >= 0 && seat 
 
 function sessionTasks(memberId: string, rows: readonly TowerSessionRow[]): TowerTaskRecord[] {
   return rows.flatMap((row): TowerTaskRecord[] => {
-    const state = taskStateOf(row.view.status)
+    const live = taskStateOf(row.view.status)
+    // An idle session keeps a record only for a turn its card still reports as ended.
+    const ended = row.view.status === 'idle' ? row.endedTurn : null
+    const state = live ?? ended?.state
     const title = row.task ?? ''
     return state && title
       ? [
@@ -83,7 +86,7 @@ function sessionTasks(memberId: string, rows: readonly TowerSessionRow[]): Tower
             id: `session:${row.view.id}`,
             title,
             state,
-            at: row.view.updatedAt,
+            at: ended?.at ?? row.view.updatedAt,
             assigneeMemberId: memberId,
             assigneeLabel: null,
             source: 'session'
@@ -146,7 +149,10 @@ export function buildTowerMemberView(
   const items = refKey ? deps.itemFacts(refKey) : null
   const statuses = sessions.map((s) => s.status)
   const itemWaitingShows = (items?.waiting ?? false) && !statuses.includes('running')
-  const withTask = rows.find((row) => row.task)
+  // A request that has ended is a recent task, never the current one.
+  const current = rows.find(
+    (row) => row.task && TOWER_IN_PROGRESS_STATUSES.includes(row.view.status)
+  )
   const withUpdate = Math.max(0, ...sessions.map((s) => s.updatedAt ?? 0))
   const agent = bot?.agent ?? (source.kind === 'session' ? source.agent : null)
   return {
@@ -180,7 +186,7 @@ export function buildTowerMemberView(
       botItemNeedsYou: items?.needsYou ?? false
     }),
     paused: bot?.paused ?? false,
-    task: withTask?.task ?? null,
+    task: current?.task ?? null,
     // A question already on a session wins over the item's.
     pendingQuestion:
       sessions.find((s) => s.pendingQuestion)?.pendingQuestion ??
