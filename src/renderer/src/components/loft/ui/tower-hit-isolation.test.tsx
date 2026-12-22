@@ -97,7 +97,7 @@ describe('real towerScene bubble-center hit isolation across 1240, 568, and 420 
             floorKey={`regular-${regularFloor.floor}`}
             commanderCounts={null}
             scene={noopScene}
-            options={{ theme: 'light', pixelScale, animate: false }}
+            options={{ theme: 'light', pixelScale, devicePixelRatio: 1, animate: false }}
             cssPxPerArtPx={cssPxPerArtPx}
             cssWidth={cssWidth}
             cssHeight={cssHeight}

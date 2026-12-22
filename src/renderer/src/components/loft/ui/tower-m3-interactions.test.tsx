@@ -164,7 +164,7 @@ describe('PR #83 fields and non-destructive remove copy', () => {
     )
     expect(document.querySelector('[data-tower-waiting-on]')).toBeNull()
 
-    // Linked sessions display origin badges (Home / Group / Worker)
+    // Linked sessions display Home Chat title for homeChat and omit origin tag for home origin; Group stays tagged
     render(
       <TooltipProvider>
         <TowerMemberDetails
@@ -181,8 +181,9 @@ describe('PR #83 fields and non-destructive remove copy', () => {
         />
       </TooltipProvider>
     )
-    expect(screen.getByText('Home')).toBeTruthy()
+    expect(screen.getByText('Home Chat')).toBeTruthy()
     expect(screen.getByText('Group')).toBeTruthy()
+    expect(screen.queryByText('Home')).toBeNull()
   })
 
   it('shows explicit non-destructive warning when removing a member from office', async () => {
@@ -307,7 +308,7 @@ describe('M1 integration review fixes (locking, whiteboard counts, plate zone)',
           floorKey="commander"
           commanderCounts={{ working: 3, needsInput: 1, failed: 2 }}
           scene={spyScene}
-          options={{ theme: 'light', pixelScale: 2, animate: false }}
+          options={{ theme: 'light', pixelScale: 2, devicePixelRatio: 1, animate: false }}
           cssPxPerArtPx={2}
           cssWidth={768}
           cssHeight={320}

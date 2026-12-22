@@ -34583,6 +34583,8 @@
     "details": {
       "pendingQuestion": "待回答問題",
       "currentTask": "目前任務",
+      "noCurrentTask": "暫無",
+      "gettingSetUp": "正在準備",
       "sessions": "關聯會話",
       "recentTasks": "最近任務紀錄"
     },
@@ -34596,7 +34598,6 @@
     },
     "session": {
       "closedNotice": "此會話已關閉或無法使用。",
-      "originHome": "主會話",
       "originGroup": "群聊",
       "originWorker": "工作者"
     },

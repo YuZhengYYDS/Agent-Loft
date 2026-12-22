@@ -17,7 +17,12 @@ import type {
 } from '../tower-view-contract'
 import { TowerStatusGlyph } from './TowerBrandIcon'
 import { TowerCommanderBoard } from './TowerCommanderBoard'
-import { towerSessionOriginLabel, towerStatusLabel, towerTaskStateLabel } from './tower-ui-helpers'
+import {
+  formatTowerTaskTitle,
+  towerSessionOriginLabel,
+  towerStatusLabel,
+  towerTaskStateLabel
+} from './tower-ui-helpers'
 
 export type TowerMemberDetailsProps = {
   member: TowerMemberView
@@ -80,9 +85,13 @@ export const TowerMemberDetails = memo(function TowerMemberDetails({
             {t('tower.details.currentTask', 'Current task')}
           </div>
           <div className="space-y-2.5 px-3.5 py-3">
-            {member.task && (
+            {member.task ? (
               <p className="break-words text-sm leading-snug font-medium text-foreground">
-                {member.task}
+                {formatTowerTaskTitle(member.task, t)}
+              </p>
+            ) : (
+              <p className="text-sm leading-snug text-muted-foreground">
+                {t('tower.details.noCurrentTask', 'None')}
               </p>
             )}
             {(member.workspace || member.updatedAt !== null) && (
@@ -134,6 +143,10 @@ export const TowerMemberDetails = memo(function TowerMemberDetails({
           <div className="divide-y divide-border p-1">
             {member.sessions.map((session) => {
               const Icon = session.kind === 'terminal' ? TerminalSquare : MessagesSquare
+              const originLabel = towerSessionOriginLabel(session.origin, t)
+              const sessionTitle = session.homeChat
+                ? t('bots.chats.home', 'Home Chat')
+                : session.title
               return (
                 <button
                   key={session.id}
@@ -150,11 +163,13 @@ export const TowerMemberDetails = memo(function TowerMemberDetails({
                   <span className="min-w-0 flex-1">
                     <span className="flex items-start justify-between gap-1.5">
                       <span className="break-words text-xs font-medium text-foreground">
-                        {session.title}
+                        {sessionTitle}
                       </span>
-                      <Badge variant="secondary" className="shrink-0">
-                        {towerSessionOriginLabel(session.origin, t)}
-                      </Badge>
+                      {originLabel && (
+                        <Badge variant="secondary" className="shrink-0">
+                          {originLabel}
+                        </Badge>
+                      )}
                     </span>
                     <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-2xs text-muted-foreground">
                       <span className="inline-flex items-center gap-1">
@@ -198,7 +213,7 @@ export const TowerMemberDetails = memo(function TowerMemberDetails({
                 <TowerStatusGlyph status={task.state} compact />
                 <span className="min-w-0 flex-1">
                   <span className="block break-words font-medium text-foreground">
-                    {task.title}
+                    {formatTowerTaskTitle(task.title, t)}
                   </span>
                   <span className="mt-0.5 flex items-center gap-1.5 text-2xs text-muted-foreground">
                     <span>{towerTaskStateLabel(task.state, t)}</span>

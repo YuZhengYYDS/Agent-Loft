@@ -23,13 +23,17 @@ export function normalizeScale(pixelScale: number): number {
   return Math.max(1, Math.floor(Number.isFinite(pixelScale) ? pixelScale : 1))
 }
 
+export function normalizeDevicePixelRatio(devicePixelRatio: number): number {
+  return Number.isFinite(devicePixelRatio) && devicePixelRatio > 0 ? devicePixelRatio : 1
+}
+
 export function sizeCanvas(
   canvas: HTMLCanvasElement,
   artWidth: number,
   artHeight: number,
-  pixelScale: number
+  options: Pick<SceneOptions, 'pixelScale' | 'devicePixelRatio'>
 ): number {
-  const scale = normalizeScale(pixelScale)
+  const scale = normalizeScale(options.pixelScale)
   const targetW = artWidth * scale
   const targetH = artHeight * scale
   if (canvas.width !== targetW) {
@@ -38,8 +42,7 @@ export function sizeCanvas(
   if (canvas.height !== targetH) {
     canvas.height = targetH
   }
-  const dpr =
-    typeof window !== 'undefined' && window.devicePixelRatio > 0 ? window.devicePixelRatio : 1
+  const dpr = normalizeDevicePixelRatio(options.devicePixelRatio)
   canvas.style.width = `${targetW / dpr}px`
   canvas.style.height = `${targetH / dpr}px`
   canvas.style.display = 'block'
@@ -91,7 +94,7 @@ export function renderFloorSnapshot(
   motion?: MotionOverlay | null,
   cues?: readonly ActiveCue[]
 ): void {
-  const scale = sizeCanvas(canvas, TOWER_FLOOR_WIDTH, TOWER_FLOOR_HEIGHT, options.pixelScale)
+  const scale = sizeCanvas(canvas, TOWER_FLOOR_WIDTH, TOWER_FLOOR_HEIGHT, options)
   const ctx = canvas.getContext('2d')
   if (!ctx) {
     return

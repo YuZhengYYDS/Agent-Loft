@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { pixelPeople } from '../../../lib/pixel-people/pixel-people'
+import { sizeCanvas } from './tower-scene-cache'
 import { towerScene } from './tower-scene'
 import {
   TOWER_FLOOR_HEIGHT,
@@ -170,7 +171,12 @@ describe('playConstruction expansion sequence', () => {
 
   const mount = (scene: FloorScene, animate: boolean) => {
     const canvas = document.createElement('canvas')
-    const handle = towerScene.mountFloor(canvas, scene, { theme: 'light', pixelScale: 1, animate })
+    const handle = towerScene.mountFloor(canvas, scene, {
+      theme: 'light',
+      pixelScale: 1,
+      devicePixelRatio: 1,
+      animate
+    })
     handles.push(handle)
     return { canvas, handle }
   }
@@ -291,5 +297,49 @@ describe('playConstruction expansion sequence', () => {
     expect(drawBubbleSpy).not.toHaveBeenCalled()
     expect(drawSeatedSpy).toHaveBeenCalledTimes(1)
     expect(drawSeatedSpy.mock.calls[0]?.[2]).toBe('stopped')
+  })
+
+  it('sizes floor canvases and courier backing store strictly from options.devicePixelRatio even when window.devicePixelRatio differs', () => {
+    const origDpr = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio')
+    try {
+      Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => 2 })
+
+      // Floor canvas stays 768x320 CSS when options.devicePixelRatio is 1 despite window.devicePixelRatio === 2
+      const canvas = document.createElement('canvas')
+      sizeCanvas(canvas, 384, 160, { pixelScale: 2, devicePixelRatio: 1 })
+      expect(canvas.width).toBe(768)
+      expect(canvas.height).toBe(320)
+      expect(canvas.style.width).toBe('768px')
+      expect(canvas.style.height).toBe('320px')
+
+      // Fractional DPR (1.5) is preserved without rounding
+      Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => 1 })
+      sizeCanvas(canvas, 384, 160, { pixelScale: 3, devicePixelRatio: 1.5 })
+      expect(canvas.width).toBe(1152)
+      expect(canvas.style.width).toBe('768px')
+
+      // Courier layer sizes backing store from options.devicePixelRatio, not window.devicePixelRatio
+      Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => 2 })
+      const host = document.createElement('div')
+      Object.defineProperty(host, 'clientWidth', { configurable: true, value: 768 })
+      Object.defineProperty(host, 'clientHeight', { configurable: true, value: 400 })
+      const courier = towerScene.mountCourierLayer(host, {
+        theme: 'light',
+        pixelScale: 2,
+        devicePixelRatio: 1,
+        animate: true
+      })
+      void courier.send({ kind: 'letter', from: { x: 80, y: 120 }, to: { x: 240, y: 120 } })
+      const courierCanvas = host.querySelector('canvas')!
+      expect(courierCanvas.width).toBe(768)
+
+      courier.update({ theme: 'light', pixelScale: 4, devicePixelRatio: 2, animate: true })
+      expect(courierCanvas.width).toBe(1536)
+      courier.destroy()
+    } finally {
+      if (origDpr) {
+        Object.defineProperty(window, 'devicePixelRatio', origDpr)
+      }
+    }
   })
 })

@@ -178,6 +178,21 @@ export function computeNextConstructingFloors(
   return updated
 }
 
+export function computeNextTransitionState(
+  prev: readonly TowerFloorView[],
+  diff: TowerFloorDiff,
+  contractingFloors: readonly TowerFloorView[],
+  constructingFloors: ReadonlySet<number>
+): {
+  nextContracting: readonly TowerFloorView[]
+  nextConstructing: ReadonlySet<number>
+} {
+  return {
+    nextContracting: computeNextContractingFloors(prev, diff, contractingFloors),
+    nextConstructing: computeNextConstructingFloors(diff, constructingFloors, contractingFloors)
+  }
+}
+
 export function mergeRenderedFloors(
   floors: readonly TowerFloorView[],
   contractingFloors: readonly TowerFloorView[]

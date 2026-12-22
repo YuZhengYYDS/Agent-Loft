@@ -15,6 +15,7 @@ import type { PixelPeople } from '@/lib/pixel-people/pixel-people-contract'
 import type { BotMascotId } from '../../../../../shared/bot-avatar'
 import type { TowerActionResult, TowerActions, TowerMemberView } from '../tower-view-contract'
 import { computeIntegerPortraitMetrics, towerActionErrorMessage } from './tower-ui-helpers'
+import { useTowerDevicePixelRatio } from './use-tower-dpr'
 
 export type BadgeSubDialogKind = 'role' | 'avatar' | 'commander' | 'remove' | null
 
@@ -77,7 +78,7 @@ export function TowerBadgeSubDialogs({
     }
   }
 
-  const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1
+  const dpr = useTowerDevicePixelRatio()
   const { scale, cssSize } = computeIntegerPortraitMetrics(
     people.portraitSize('portrait'),
     PICKER_AVATAR_PX,

@@ -34,7 +34,7 @@ export function TowerShell({
   initialSelection = null
 }: TowerShellProps): React.JSX.Element {
   const t = useTranslate()
-  const { theme, reducedMotion, documentVisible } = useTowerEnvironment()
+  const { theme, reducedMotion, windowVisible } = useTowerEnvironment()
   const { paused, eventAnimations, setPaused, setEventAnimations } = useTowerPreferences()
 
   const dialogRootRef = useRef<HTMLDivElement | null>(null)
@@ -75,7 +75,7 @@ export function TowerShell({
   )
 
   const selectedMember = selectedMemberId ? (memberById.get(selectedMemberId) ?? null) : null
-  const animate = !paused && !reducedMotion && documentVisible
+  const animate = !paused && !reducedMotion && windowVisible
 
   const {
     captureModalOpener,
@@ -131,7 +131,7 @@ export function TowerShell({
       setSelectedMemberId(memberId)
       const target = memberById.get(memberId)
       if (target) {
-        viewportRef.current?.scrollToFloor(target.floor)
+        viewportRef.current?.scrollToFloor(target.floor, target.memberId)
       }
     },
     [memberById]
@@ -301,13 +301,13 @@ export function TowerShell({
                 ? t('tower.error.unsupported', 'Pixel Office is not available in this client')
                 : t('tower.error.unreadable', 'Could not read office data')}
             </p>
-            {view.error === 'unreadable' && lockedActions.retry && (
+            {view.error === 'unreadable' && (
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 data-tower-retry=""
-                onClick={() => lockedActions.retry?.()}
+                onClick={() => lockedActions.retry()}
               >
                 <RotateCcw className="size-3.5" />
                 <span>{t('tower.error.retry', 'Retry')}</span>
@@ -377,7 +377,7 @@ export function TowerShell({
           targetSeat={addTargetSeat}
           candidates={view.candidates}
           members={view.members}
-          botsEnabled={view.botsEnabled !== false}
+          botsEnabled={view.botsEnabled}
           people={people}
           actions={lockedActions}
           onCloseAutoFocus={(event) => {

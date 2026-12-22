@@ -1,4 +1,5 @@
 import type { Translate } from '@/i18n/use-translate'
+import { BOT_CREATED_STATUS_LABEL } from '../../../../../shared/bot-created-kickoff'
 import type { TowerStatus } from '../../../../../shared/tower/tower-status-contract'
 import type {
   TowerActionFailure,
@@ -112,10 +113,19 @@ export function towerTaskStateLabel(state: TowerTaskState, t: Translate): string
   }
 }
 
-export function towerSessionOriginLabel(origin: TowerSessionView['origin'], t: Translate): string {
+export function formatTowerTaskTitle(title: string, t: Translate): string {
+  return title === BOT_CREATED_STATUS_LABEL
+    ? t('tower.details.gettingSetUp', 'Getting set up')
+    : title
+}
+
+export function towerSessionOriginLabel(
+  origin: TowerSessionView['origin'],
+  t: Translate
+): string | null {
   switch (origin) {
     case 'home':
-      return t('tower.session.originHome', 'Home')
+      return null
     case 'group':
       return t('tower.session.originGroup', 'Group')
     case 'worker':

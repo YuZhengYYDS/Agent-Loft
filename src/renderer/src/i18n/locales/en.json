@@ -34708,6 +34708,8 @@
     "details": {
       "pendingQuestion": "Pending question",
       "currentTask": "Current task",
+      "noCurrentTask": "None",
+      "gettingSetUp": "Getting set up",
       "sessions": "Sessions",
       "recentTasks": "Recent tasks"
     },
@@ -34721,7 +34723,6 @@
     },
     "session": {
       "closedNotice": "This session is closed or no longer available.",
-      "originHome": "Home",
       "originGroup": "Group",
       "originWorker": "Worker"
     },

@@ -9,6 +9,7 @@ import type { BotMascotId } from '../../../../../shared/bot-avatar'
 import type { TowerMemberProfile } from '../../../../../shared/tower/tower-state-contract'
 import type { TowerSessionCandidate } from '../tower-view-contract'
 import { computeIntegerPortraitMetrics } from './tower-ui-helpers'
+import { useTowerDevicePixelRatio } from './use-tower-dpr'
 
 const PICKER_PX = 36
 
@@ -43,7 +44,7 @@ export function TowerAddSessionForm({
 
   const trimmedName = name.trim()
   const nameInvalid = submitted && !trimmedName
-  const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1
+  const dpr = useTowerDevicePixelRatio()
   const { scale, cssSize } = computeIntegerPortraitMetrics(
     people.portraitSize('portrait'),
     PICKER_PX,
