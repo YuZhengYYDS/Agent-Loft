@@ -1,6 +1,7 @@
 // A new bot's record before its home exists: its id, defaults, and what an import made it from.
 import { randomUUID } from 'node:crypto'
-import { randomMascotAvatar } from '../../shared/bot-avatar'
+import { isBotMascotId, mascotAvatar } from '../../shared/bot-avatar'
+import { defaultBotLook, isMascotDrawn, type BotLook } from '../../shared/bots/bot-default-look'
 import type { Bot } from '../../shared/bot-types'
 import type { BotImportedFrom } from '../../shared/bots/bot-import'
 import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
@@ -14,10 +15,32 @@ function importedFrom({
   return { ...from, ...(reply?.trim() ? { reply: true } : {}) }
 }
 
+/**
+ * `taken` is the looks of the bots this computer already has. A bot made with no `avatar` avoids them,
+ * within the color and outfit its creator gave; a suggested mascot is kept while none of them is drawn as it.
+ */
 export function newBotRecord(
   input: BotCreateParams,
-  now: number
+  now: number,
+  taken: readonly BotLook[] = []
 ): Omit<Bot, 'folder' | 'folderWorkspaceId'> {
+  const suggested = input.suggestedMascot
+  const kept =
+    input.avatar === undefined &&
+    suggested !== undefined &&
+    isBotMascotId(suggested) &&
+    !isMascotDrawn(taken, suggested)
+      ? mascotAvatar(suggested)
+      : undefined
+  const look =
+    input.avatar === undefined && kept === undefined
+      ? defaultBotLook(taken, Math.random, {
+          color: input.avatarColor,
+          outfit: input.avatarOutfit
+        })
+      : null
+  const avatarColor = input.avatarColor ?? look?.color
+  const avatarOutfit = input.avatarOutfit ?? look?.outfit
   return {
     id: randomUUID(),
     name: input.name,
@@ -25,9 +48,9 @@ export function newBotRecord(
     agent: input.agent ?? 'claude',
     ...(input.launch ? { launch: input.launch } : {}),
     ...(input.permissionMode ? { permissionMode: input.permissionMode } : {}),
-    avatar: input.avatar === undefined ? randomMascotAvatar(null) : input.avatar,
-    ...(input.avatarColor ? { avatarColor: input.avatarColor } : {}),
-    ...(input.avatarOutfit ? { avatarOutfit: input.avatarOutfit } : {}),
+    avatar: look ? mascotAvatar(look.mascot) : (kept ?? input.avatar ?? null),
+    ...(avatarColor ? { avatarColor } : {}),
+    ...(avatarOutfit ? { avatarOutfit } : {}),
     ...(input.projectId ? { projectId: input.projectId } : {}),
     paused: false,
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },

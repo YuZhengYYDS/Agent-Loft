@@ -182,8 +182,9 @@ export class BotController {
     origin: BotOrigin = {},
     checkpoint?: BotAllocationCheckpoint
   ): Promise<Bot> {
-    const name = freeBotName(store.getBotsIncludingPending?.() ?? store.getBots(), input.name)
-    const draft = { ...newBotRecord({ ...input, name }, Date.now()), ...origin }
+    const bots = store.getBotsIncludingPending?.() ?? store.getBots()
+    const name = freeBotName(bots, input.name)
+    const draft = { ...newBotRecord({ ...input, name }, Date.now(), bots), ...origin }
     const bot = { ...draft, ...(await allocateBotHome(this.deps, store, draft, input, checkpoint)) }
     const reply = input.importFrom?.reply?.trim()
     if (reply) {

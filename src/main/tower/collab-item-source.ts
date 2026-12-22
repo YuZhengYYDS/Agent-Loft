@@ -16,8 +16,11 @@ export type TowerItemDoneReadsDeps = {
   cycle: () => number | null
   /** Every item event up to this id was examined; null until a baseline is saved. */
   cursor: () => number | null
-  /** Resolves false when the cursor could not be put on disk; it then has not moved. */
-  saveCursor: (cursor: number) => Promise<boolean>
+  /**
+   * Resolves false when the cursor was not put on disk; it then has not moved. `wanted` is asked
+   * again right before the write starts, after any wait for a write under way: false means no write.
+   */
+  saveCursor: (cursor: number, wanted: () => boolean) => Promise<boolean>
   play: (event: BotItemDoneEvent) => void
   fail: (error: unknown) => void
 }
@@ -90,12 +93,14 @@ export class TowerItemDoneReads {
   /** Never rejects. False when it was not saved; void when its cycle is over. */
   private async baseline(cycle: number | null): Promise<boolean> {
     try {
+      const current = (): boolean => cycle === null || this.deps.cycle() === cycle
       const store = await this.deps.items()
-      const newest = store ? await store.lastEventId() : 0
-      if (cycle !== null && this.deps.cycle() !== cycle) {
+      // Asked before the read too: a cycle that ended while the store was awaited reads nothing.
+      if (!current()) {
         return false
       }
-      return await this.deps.saveCursor(newest)
+      const newest = store ? await store.lastEventId() : 0
+      return current() && (await this.deps.saveCursor(newest, current))
     } catch (error) {
       this.deps.fail(error)
       return false
@@ -124,7 +129,7 @@ export class TowerItemDoneReads {
     }
     const examined = async (events: BotItemDoneEvent[], through: number): Promise<boolean> => {
       // Saved before it is played: an event is never played again after a restart.
-      if (!valid() || !(await this.deps.saveCursor(through)) || !valid()) {
+      if (!valid() || !(await this.deps.saveCursor(through, valid)) || !valid()) {
         return false
       }
       events.forEach((event) => this.deps.play(event))

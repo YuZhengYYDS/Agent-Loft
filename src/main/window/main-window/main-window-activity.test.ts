@@ -159,4 +159,89 @@ describe('main-window-activity per-window first-show tracking', () => {
     primaryRelay.dispose()
     secondary.emit('closed')
   })
+
+  const shownSent = (win: ReturnType<typeof createFakeActivityWindow>): boolean[] =>
+    win.sent.filter((entry) => entry.channel === 'window:shown-changed').map((entry) => entry.value)
+
+  it('sends shown again on a query after a restore with no native event, so the next minimize is sent', async () => {
+    const { attachWindowActivityRelay } = await import('./main-window-activity')
+    const win = createFakeActivityWindow({ focused: true })
+    attachWindowActivityRelay(win, true)
+    win.state.minimized = true
+    win.emit('minimize')
+    expect(shownSent(win)).toEqual([false])
+
+    win.state.minimized = false
+    expect(handlers.get('window:isShown')!()).toBe(true)
+    expect(shownSent(win)).toEqual([false, true])
+    expect(win.sent.at(-2)).toEqual({ channel: 'window:active-changed', value: true })
+
+    win.state.minimized = true
+    win.emit('minimize')
+    expect(shownSent(win)).toEqual([false, true, false])
+
+    // The active query corrects both values too.
+    win.state.minimized = false
+    expect(handlers.get('window:isActive')!()).toBe(true)
+    expect(shownSent(win)).toEqual([false, true, false, true])
+    win.emit('closed')
+  })
+
+  it('sends nothing on queries while the state is what was last sent', async () => {
+    const { attachWindowActivityRelay } = await import('./main-window-activity')
+    const win = createFakeActivityWindow()
+    attachWindowActivityRelay(win, true)
+    // Before any native event nothing has been sent, and a query does not start.
+    handlers.get('window:isShown')!()
+    handlers.get('window:isActive')!()
+    expect(win.sent).toEqual([])
+    win.emit('show')
+    const sent = win.sent.length
+    for (let query = 0; query < 3; query += 1) {
+      expect(handlers.get('window:isShown')!()).toBe(true)
+      expect(handlers.get('window:isActive')!()).toBe(false)
+    }
+    expect(win.sent).toHaveLength(sent)
+    win.emit('closed')
+  })
+
+  it('leaves a never-shown window never shown after queries', async () => {
+    const { attachWindowActivityRelay } = await import('./main-window-activity')
+    // Windows reports isVisible() true for a background window that was never shown.
+    const win = createFakeActivityWindow({ visible: true, focused: true })
+    attachWindowActivityRelay(win, false)
+    win.emit('blur')
+    expect(shownSent(win)).toEqual([false])
+    for (let query = 0; query < 2; query += 1) {
+      expect(handlers.get('window:isShown')!()).toBe(false)
+      expect(handlers.get('window:isActive')!()).toBe(false)
+    }
+    expect(shownSent(win)).toEqual([false])
+    win.emit('show')
+    expect(shownSent(win)).toEqual([false, true])
+    win.emit('closed')
+  })
+
+  it('answers false and sends nothing for a destroyed or closed window', async () => {
+    const { attachWindowActivityRelay } = await import('./main-window-activity')
+    const win = createFakeActivityWindow()
+    const other = createFakeActivityWindow()
+    const sender = { id: 1 }
+    fromWebContents.mockImplementation((from) => (from === sender ? win : null))
+    attachWindowActivityRelay(win, true)
+    attachWindowActivityRelay(other, true)
+    win.state.minimized = true
+    win.emit('minimize')
+    const sent = win.sent.length
+
+    win.state.minimized = false
+    win.state.destroyed = true
+    expect(handlers.get('window:isShown')!({ sender })).toBe(false)
+    expect(handlers.get('window:isActive')!({ sender })).toBe(false)
+    win.emit('closed')
+    win.state.destroyed = false
+    expect(handlers.get('window:isShown')!({ sender })).toBe(true)
+    expect(win.sent).toHaveLength(sent)
+    other.emit('closed')
+  })
 })

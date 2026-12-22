@@ -58,6 +58,10 @@ export const BotCreate = lazyZodSchema(() =>
     permissionMode: z.enum(AGENT_CHAT_PERMISSION_MODES).optional(),
     /** Absent, the bot gets a random mascot. */
     avatar: SettableBotAvatar.optional(),
+    /** With no `avatar`: a mascot id Agent Loft suggested, not the owner's pick. Kept while no bot of the
+     *  host is drawn as it when the bot is made; otherwise the host picks a look as if none was sent. Sent
+     *  only where BOTS_SUGGESTED_MASCOT_RUNTIME_CAPABILITY is advertised. */
+    suggestedMascot: z.string().min(1).max(16).optional(),
     /** Absent, the mascot's own sky blue. */
     avatarColor: BotAvatarColorSchema.optional(),
     /** Absent, the mascot wears nothing. Any well-formed id, so a newer client's outfit is kept for it. */
