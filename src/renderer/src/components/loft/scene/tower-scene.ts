@@ -35,25 +35,44 @@ export { renderFloorSnapshot }
 
 const ANCHORS: TowerSceneAnchors = layoutsData.anchors
 
+const COMPLETED_SETTLED_TICK = -Infinity
+
 function updateCompletedMap(
   scene: FloorScene,
   completedSince: Map<string, number>,
-  nowTick: number
+  nonCompletedMembers: Set<string>,
+  nowTick: number,
+  animate: boolean
 ): void {
   const activeCompleted = new Set<string>()
+  const nextNonCompleted = new Set<string>()
   const people = scene.kind === 'commander' ? [scene.commander] : scene.seats
   for (const person of people) {
-    if (person && person.status === 'completed') {
+    if (!person) {
+      continue
+    }
+    if (person.status === 'completed') {
       activeCompleted.add(person.memberId)
-      if (!completedSince.has(person.memberId)) {
-        completedSince.set(person.memberId, nowTick)
+      if (!animate) {
+        completedSince.set(person.memberId, COMPLETED_SETTLED_TICK)
+      } else if (!completedSince.has(person.memberId)) {
+        completedSince.set(
+          person.memberId,
+          nonCompletedMembers.has(person.memberId) ? nowTick : COMPLETED_SETTLED_TICK
+        )
       }
+    } else {
+      nextNonCompleted.add(person.memberId)
     }
   }
   for (const memberId of completedSince.keys()) {
     if (!activeCompleted.has(memberId)) {
       completedSince.delete(memberId)
     }
+  }
+  nonCompletedMembers.clear()
+  for (const memberId of nextNonCompleted) {
+    nonCompletedMembers.add(memberId)
   }
 }
 
@@ -128,6 +147,7 @@ export const towerScene: TowerSceneModule = {
     let destroyed = false
     let unsubscribeClock: (() => void) | null = null
     const completedSince = new Map<string, number>()
+    const nonCompletedMembers = new Set<string>()
     let activeCues: ActiveCue[] = []
 
     type ActiveMotion = { overlay: MotionOverlay; maxSteps: number; resolve: () => void }
@@ -193,8 +213,9 @@ export const towerScene: TowerSceneModule = {
       }
     }
 
-    updateCompletedMap(scene, completedSince, 0)
-    render(0)
+    const initialTick = options.animate ? currentTowerTick() : 0
+    updateCompletedMap(scene, completedSince, nonCompletedMembers, initialTick, options.animate)
+    render(initialTick)
     syncClock()
 
     return {
@@ -205,7 +226,7 @@ export const towerScene: TowerSceneModule = {
         scene = nextScene
         options = nextOptions
         const nowTick = options.animate ? currentTowerTick() : 0
-        updateCompletedMap(scene, completedSince, nowTick)
+        updateCompletedMap(scene, completedSince, nonCompletedMembers, nowTick, options.animate)
         if (!options.animate) {
           finishMotion()
           activeCues = []
@@ -277,6 +298,7 @@ export const towerScene: TowerSceneModule = {
         finishMotion()
         activeCues = []
         completedSince.clear()
+        nonCompletedMembers.clear()
         if (unsubscribeClock) {
           unsubscribeClock()
           unsubscribeClock = null
