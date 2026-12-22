@@ -12,6 +12,8 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useTranslate } from '@/i18n/use-translate'
 import type { PixelPeople } from '@/lib/pixel-people/pixel-people-contract'
+import { mascotAvatar } from '../../../../../shared/bot-avatar'
+import type { BotLook } from '../../../../../shared/bots/bot-default-look'
 import type { Bot } from '../../../../../shared/bot-types'
 import type {
   TowerMemberProfile,
@@ -97,6 +99,13 @@ export function TowerAddMemberDialog({
   const sessionCandidates = useMemo(
     () => candidates.filter((item): item is TowerSessionCandidate => item.kind === 'session'),
     [candidates]
+  )
+  const takenSessionLooks = useMemo<readonly BotLook[]>(
+    () => [
+      ...members.map((member) => ({ avatar: mascotAvatar(member.person.mascotId) })),
+      ...botCandidates.map((bot) => ({ avatar: bot.avatar.avatar }))
+    ],
+    [botCandidates, members]
   )
   // Match by session identity (hostId + sessionKey) without overwriting the originally picked worktreeId.
   const selectedSession = useMemo(() => {
@@ -325,6 +334,7 @@ export function TowerAddMemberDialog({
                     candidate={selectedSession}
                     pickedWorktreeId={pickedSession.worktreeId}
                     pickedWorkspace={pickedSession.workspace}
+                    takenLooks={takenSessionLooks}
                     people={people}
                     busy={busy}
                     error={error}

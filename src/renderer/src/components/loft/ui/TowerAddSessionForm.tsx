@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label'
 import { useTranslate } from '@/i18n/use-translate'
 import type { PixelPeople } from '@/lib/pixel-people/pixel-people-contract'
 import { PICKABLE_BOT_MASCOT_IDS, type BotMascotId } from '../../../../../shared/bot-avatar'
+import { defaultBotLook, type BotLook } from '../../../../../shared/bots/bot-default-look'
 import type { TowerMemberProfile } from '../../../../../shared/tower/tower-state-contract'
 import type { TowerSessionCandidate } from '../tower-view-contract'
 import { computeIntegerPortraitMetrics } from './tower-presentation'
@@ -17,6 +18,8 @@ export type TowerAddSessionFormProps = {
   candidate: TowerSessionCandidate
   pickedWorktreeId: string
   pickedWorkspace: string
+  /** Drawn mascots already in use by office members and off-office bots (evaluated once on open). */
+  takenLooks?: readonly BotLook[]
   people: PixelPeople
   busy: boolean
   error: string | null
@@ -25,10 +28,13 @@ export type TowerAddSessionFormProps = {
   onSubmit: (profile: TowerMemberProfile, role: string | null) => Promise<void>
 }
 
+const NO_TAKEN_LOOKS: readonly BotLook[] = []
+
 export function TowerAddSessionForm({
   candidate,
   pickedWorktreeId,
   pickedWorkspace,
+  takenLooks = NO_TAKEN_LOOKS,
   people,
   busy,
   error,
@@ -39,7 +45,9 @@ export function TowerAddSessionForm({
   const t = useTranslate()
   const [name, setName] = useState(candidate.title || candidate.agentLabel)
   const [role, setRole] = useState('')
-  const [mascotId, setMascotId] = useState<BotMascotId>(PICKABLE_BOT_MASCOT_IDS[0] ?? 'A1')
+  const [mascotId, setMascotId] = useState<BotMascotId>(
+    () => defaultBotLook(takenLooks, () => 0).mascot
+  )
   const [submitted, setSubmitted] = useState(false)
 
   const trimmedName = name.trim()
