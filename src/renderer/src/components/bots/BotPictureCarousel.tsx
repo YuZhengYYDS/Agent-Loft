@@ -5,11 +5,9 @@ import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import type { BotMascotId } from '../../../../shared/bot-avatar'
 import { BotAvatarTile } from './BotAvatar'
-import type { BotOutfitArt } from './bot-mascot-look'
-import type { BotOutfitSprite } from './bot-outfit-art'
-import { BotMascotBitmapTile } from './BotMascotBitmapTile'
+import type { BotMascotLook } from './bot-pixel-mascot'
+import { PixelMascotTile } from './PixelMascotTile'
 import { BotPictureVeil } from './BotPictureIntakeLine'
 
 const FACE_CLASS =
@@ -20,10 +18,9 @@ export type BotPictureFace =
   | {
       key: string
       src: string | null
-      outfit?: BotOutfitArt | null
       fallback: string
-      /** A mascot, drawn from its bitmap instead of `src`. */
-      mascot?: { id: BotMascotId; color: string | null; face?: BotOutfitSprite | null }
+      /** A mascot, drawn as its pixel character instead of `src`. */
+      mascot?: BotMascotLook
       render?: undefined
     }
   | { key: string; render: (current: boolean) => React.ReactNode; label: string }
@@ -201,17 +198,16 @@ export function BotPictureCarousel({
               {face.render ? (
                 face.render(false)
               ) : face.mascot ? (
-                <BotMascotBitmapTile
+                <PixelMascotTile
                   id={face.mascot.id}
                   color={face.mascot.color}
-                  face={shown ? face.mascot.face : null}
-                  outfit={shown ? face.outfit : null}
+                  outfit={shown ? face.mascot.outfit : null}
+                  size="large"
                   className="size-28 rounded-xl"
                 />
               ) : (
                 <BotAvatarTile
                   src={face.src}
-                  outfit={shown ? face.outfit : null}
                   fallback={face.fallback}
                   className="size-28 rounded-xl text-4xl"
                 />

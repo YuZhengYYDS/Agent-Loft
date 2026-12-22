@@ -7,7 +7,6 @@ import { isMacUserAgent } from '@/app-shell/platform/user-agent-platform'
 import { PICKABLE_BOT_MASCOT_IDS, type BotMascotId } from '../../../../shared/bot-avatar'
 import type { BotAvatarOutfit } from '../../../../shared/bots/bot-avatar-outfit'
 import { BOT_AVATAR_ACCEPT } from './bot-avatar-intake'
-import { useBotMascotTileLooks, type BotMascotTileLook } from './bot-mascot-look'
 import { BotOutfitBadge, BotPictureLook } from './BotPictureLook'
 import { BotPictureIntakeLine } from './BotPictureIntakeLine'
 import {
@@ -48,18 +47,17 @@ export type BotPictureCustom = {
   mascot?: BotMascotId
 }
 
-// A mascot from its bitmap with the outfit's art over it.
+// A mascot drawn as its pixel character, wearing its outfit.
 function mascotFace(
   key: BotMascotId,
-  look: BotMascotTileLook,
+  outfit: BotAvatarOutfit | null,
   color: string | null
 ): BotPictureFace {
   return {
     key,
     src: null,
-    outfit: look.outfit,
     fallback: '',
-    mascot: { id: key, color, face: look.face }
+    mascot: { id: key, color, outfit }
   }
 }
 
@@ -160,7 +158,6 @@ export function BotPicturePicker({
   const currentKey: PictureFaceKey = showingCustom
     ? CUSTOM_FACE
     : (PICKABLE_BOT_MASCOT_IDS[mascotIndex] ?? PICKABLE_BOT_MASCOT_IDS[0])
-  const lookOf = useBotMascotTileLooks(outfit, 'large')
   // The description field mounts the first time it opens, not with every open, and stays for the
   // fold back.
   const [seenGenerate, setSeenGenerate] = useState(generating)
@@ -195,9 +192,9 @@ export function BotPicturePicker({
         }
       : key === CUSTOM_FACE
         ? custom?.mascot
-          ? { ...mascotFace(custom.mascot, lookOf(custom.mascot), color), key }
+          ? { ...mascotFace(custom.mascot, outfit, color), key }
           : { key, src: custom?.src ?? null, fallback: custom?.fallback ?? '' }
-        : mascotFace(key, lookOf(key), color)
+        : mascotFace(key, outfit, color)
   )
   // Every picture an intake takes, shared or not and even the same image again, closes the field.
   const [seenTaken, setSeenTaken] = useState(intake.taken)

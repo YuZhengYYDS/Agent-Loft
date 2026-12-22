@@ -3,7 +3,7 @@ import { isListedBotHost } from '@/lib/bot-hosts'
 import { getRuntimeTargetHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { useBotAvatarLook } from './bot-avatar-image'
-import type { BotOutfitArt } from './bot-mascot-look'
+import type { BotMascotLook } from './bot-pixel-mascot'
 import { botFallback } from '../../../../shared/bots/bot-avatar-fallback'
 import { useNativeChatTabOwnerWorktreeId } from '../native-chat/pane/ownership/use-native-chat-tab-owner'
 import type { NativeChatStructuredViewProps } from '../native-chat/native-chat-view-types'
@@ -18,8 +18,8 @@ export type BotChatIdentity = {
   showName?: boolean
   name: string
   src: string | null
-  /** The outfit's art, drawn over `src`. */
-  outfit?: BotOutfitArt | null
+  /** A built-in character, drawn as pixels in place of `src`. */
+  mascot?: BotMascotLook | null
   fallback: string
 }
 
@@ -60,14 +60,14 @@ export function useBotChatOwner(
 ) {
   const ownerWorktreeId = useNativeChatTabOwnerWorktreeId(props.tabId)
   const turnBot = useBotChatIdentity(ownerWorktreeId, props.sessionId, props.target)
-  const { src, outfit } = useBotAvatarLook(turnBot ?? NO_BOT_AVATAR)
+  const { src, mascot } = useBotAvatarLook(turnBot ?? NO_BOT_AVATAR)
   // Keyed on what it shows, not the Bot object: a re-read bot is a new object, and a new identity here
   // would re-render every mounted row of the chat.
   const name = turnBot?.name ?? null
   const fallback = turnBot ? botFallback(turnBot) : null
   const identity = useMemo<BotChatIdentity | null>(
-    () => (name !== null && fallback !== null ? { name, src, outfit, fallback } : null),
-    [name, src, outfit, fallback]
+    () => (name !== null && fallback !== null ? { name, src, mascot, fallback } : null),
+    [name, src, mascot, fallback]
   )
   return { ownerWorktreeId, turnBot: identity, bot: turnBot }
 }

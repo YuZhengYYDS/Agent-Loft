@@ -1,16 +1,6 @@
 import { isBotMascotId, parseBotAvatar, type BotMascotId } from '../bot-avatar'
 import { TOWER_STAND_IN_MASCOT_IDS } from './tower-person-contract'
-
-const FNV_OFFSET_BASIS = 2166136261
-const FNV_PRIME = 16777619
-
-function fnv1a32(text: string): number {
-  let hash = FNV_OFFSET_BASIS
-  for (const byte of new TextEncoder().encode(text)) {
-    hash = Math.imul(hash ^ byte, FNV_PRIME) >>> 0
-  }
-  return hash
-}
+import { avatarMascotId, fnv1a32 } from './tower-stand-in-mascot'
 
 function knownMascotId(value: string | null | undefined): BotMascotId | null {
   if (!value) {
@@ -28,7 +18,10 @@ export function towerPersonMascotId(input: {
   generatedOverMascot?: string | null
   memberId: string
 }): BotMascotId {
-  const own = knownMascotId(input.avatar) ?? knownMascotId(input.generatedOverMascot)
+  const own =
+    avatarMascotId(input.avatar) ??
+    knownMascotId(input.avatar) ??
+    knownMascotId(input.generatedOverMascot)
   if (own) {
     return own
   }
