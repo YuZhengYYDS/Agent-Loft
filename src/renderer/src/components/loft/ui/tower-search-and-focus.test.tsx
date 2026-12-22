@@ -251,4 +251,33 @@ describe('TowerShell immediate open shortcuts and post-modal focus restoration',
     expect(document.activeElement).toBe(menuTrigger)
     expect(document.activeElement).not.toBe(document.body)
   })
+
+  it('preserves scroll position and focuses search trigger (not commander) when cancelling magnifying-glass search with Esc', async () => {
+    const view = sampleTowerView({ regular: 101, language: 'en' })
+    render(<OfficeDialogHarness view={view} />)
+
+    // Select a lower-floor member and simulate scrolling down to the bottom
+    const stage = document.querySelector<HTMLElement>('.tower-stage')!
+    stage.scrollTop = 6250
+
+    const trigger = document.querySelector<HTMLButtonElement>('[data-tower-search-trigger]')!
+    trigger.focus()
+    fireEvent.click(trigger)
+
+    const searchInput = await screen.findByRole('textbox', { name: 'Search members' })
+    fireEvent.change(searchInput, { target: { value: 'ZZZXNO' } })
+    expect(screen.getByText('No matching members')).toBeTruthy()
+
+    fireEvent.keyDown(searchInput, { key: 'Escape' })
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 60))
+    })
+
+    const remountedTrigger = document.querySelector<HTMLButtonElement>(
+      '[data-tower-search-trigger]'
+    )!
+    expect(document.activeElement).toBe(remountedTrigger)
+    expect(document.activeElement?.getAttribute('data-tower-seat')).toBeNull()
+    expect(stage.scrollTop).toBe(6250)
+  })
 })

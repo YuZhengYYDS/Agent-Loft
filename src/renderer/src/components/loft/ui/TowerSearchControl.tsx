@@ -178,6 +178,7 @@ export function TowerSearchControl({
               type="button"
               size="icon-sm"
               variant="ghost"
+              data-tower-search-trigger=""
               aria-label={t('tower.search.label', 'Search members')}
               onClick={() => onOpenChange(true)}
             >

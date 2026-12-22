@@ -45,12 +45,14 @@ export function useTowerShellKeyboard({
   useEffect(() => () => focusRestoreRef.current?.cancel(), [])
 
   const restoreFocusTo = useCallback(
-    (anchor: TowerFocusAnchor | null) => {
+    (anchor: TowerFocusAnchor | null, preventScroll = false) => {
       focusRestoreRef.current?.cancel()
       focusRestoreRef.current = scheduleTowerFocusRestore({
         anchor,
         getOfficeRoot: () => dialogRootRef.current,
-        focusSeat: (seatKey) => viewportRef.current?.focusSeat(seatKey) ?? false,
+        focusSeat: (seatKey, noScroll) =>
+          viewportRef.current?.focusSeat(seatKey, noScroll) ?? false,
+        preventScroll,
         shouldSkip: () => overlayOpenRef.current
       })
     },
@@ -85,7 +87,8 @@ export function useTowerShellKeyboard({
       const anchor = searchAnchorRef.current
       searchAnchorRef.current = null
       if (anchor) {
-        restoreFocusTo(anchor)
+        // Closing search without picking must preserve exact scroll position and selected member.
+        restoreFocusTo(anchor, true)
       }
     },
     [addMemberOpen, badgeSubDialogOpen, restoreFocusTo, searchOpen, setSearchOpen]

@@ -43,6 +43,7 @@ export function useTowerMemberActionLocks(
     }
 
     return {
+      retry: actions.retry,
       openSession: (sessionId) => actions.openSession(sessionId),
       openHome: (memberId) => actions.openHome(memberId),
       addBot: (bot, seat) => actions.addBot(bot, seat),

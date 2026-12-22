@@ -1,6 +1,8 @@
 import './tower.css'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { AlertCircle, RotateCcw } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { DialogContent, DialogDescription } from '@/components/ui/dialog'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { useTranslate } from '@/i18n/use-translate'
@@ -287,7 +289,32 @@ export function TowerShell({
           onRequestAddMember={handleRequestAddMember}
         />
 
-        {!view.ready ? (
+        {view.error ? (
+          <div
+            role="alert"
+            data-tower-error={view.error}
+            className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 p-8 text-center"
+          >
+            <AlertCircle aria-hidden="true" className="size-8 text-muted-foreground" />
+            <p className="text-sm font-medium text-foreground">
+              {view.error === 'unsupported'
+                ? t('tower.error.unsupported', 'Pixel Office is not available in this client')
+                : t('tower.error.unreadable', 'Could not read office data')}
+            </p>
+            {view.error === 'unreadable' && lockedActions.retry && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                data-tower-retry=""
+                onClick={() => lockedActions.retry?.()}
+              >
+                <RotateCcw className="size-3.5" />
+                <span>{t('tower.error.retry', 'Retry')}</span>
+              </Button>
+            )}
+          </div>
+        ) : !view.ready ? (
           <div
             role="status"
             className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 p-8 text-sm text-muted-foreground"
@@ -350,6 +377,7 @@ export function TowerShell({
           targetSeat={addTargetSeat}
           candidates={view.candidates}
           members={view.members}
+          botsEnabled={view.botsEnabled !== false}
           people={people}
           actions={lockedActions}
           onCloseAutoFocus={(event) => {

@@ -5,6 +5,8 @@ export type TowerFocusAnchor = {
   element: HTMLElement | null
   seatKey: string | null
   floor: number | null
+  /** Stable attribute selector used when the opener button unmounts & remounts (e.g. search trigger). */
+  selector?: string | null
 }
 
 export function resolveDefaultSeatKey(
@@ -43,10 +45,14 @@ export function captureTowerFocusAnchor(active: Element | null): TowerFocusAncho
     ?.closest<HTMLElement>('[data-tower-floor]')
     ?.getAttribute('data-tower-floor')
   const floor = floorAttr !== null && floorAttr !== undefined ? Number(floorAttr) : null
+  const selector = element?.closest('[data-tower-search-trigger]')
+    ? '[data-tower-search-trigger]'
+    : null
   return {
     element,
     seatKey,
-    floor: floor !== null && Number.isFinite(floor) ? floor : null
+    floor: floor !== null && Number.isFinite(floor) ? floor : null,
+    selector
   }
 }
 
@@ -70,12 +76,16 @@ export function resolveTowerFocusElement(
         return sameFloorSeat
       }
     }
-  } else if (
-    anchor?.element &&
-    officeRoot.contains(anchor.element) &&
-    isFocusable(anchor.element)
-  ) {
-    return anchor.element
+  } else {
+    if (anchor?.element && officeRoot.contains(anchor.element) && isFocusable(anchor.element)) {
+      return anchor.element
+    }
+    if (anchor?.selector) {
+      const bySelector = officeRoot.querySelector<HTMLElement>(anchor.selector)
+      if (isFocusable(bySelector)) {
+        return bySelector
+      }
+    }
   }
 
   const commanderSeat = officeRoot.querySelector<HTMLElement>('[data-tower-seat="commander"]')
@@ -100,12 +110,14 @@ export type TowerFocusRestoreHandle = {
 export function scheduleTowerFocusRestore(options: {
   anchor: TowerFocusAnchor | null
   getOfficeRoot: () => HTMLElement | null
-  focusSeat?: (seatKey: string) => boolean
+  focusSeat?: (seatKey: string, preventScroll?: boolean) => boolean
+  preventScroll?: boolean
   shouldSkip?: () => boolean
 }): TowerFocusRestoreHandle {
   let cancelled = false
   let rafId = 0
   let guardTimer = 0
+  const preventScroll = options.preventScroll ?? false
 
   const apply = (onlyIfDropped: boolean): void => {
     if (cancelled || options.shouldSkip?.()) {
@@ -122,11 +134,11 @@ export function scheduleTowerFocusRestore(options: {
         return
       }
     }
-    if (options.anchor?.seatKey && options.focusSeat?.(options.anchor.seatKey)) {
+    if (options.anchor?.seatKey && options.focusSeat?.(options.anchor.seatKey, preventScroll)) {
       return
     }
     const target = resolveTowerFocusElement(options.anchor, officeRoot)
-    target?.focus({ preventScroll: false })
+    target?.focus({ preventScroll })
   }
 
   apply(false)

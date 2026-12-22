@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { act, cleanup, render } from '@testing-library/react'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import type { TowerCollabEvent } from '../../../../../shared/tower/tower-collab-contract'
-import type { SceneCue, TowerSceneModule } from '../scene/tower-scene-contract'
+import type { SceneCue, SceneOptions, TowerSceneModule } from '../scene/tower-scene-contract'
 import { towerScene } from '../scene/tower-scene'
 import { SAMPLE_TOWER_MEMBER_IDS, sampleTowerView } from '../tower-sample-view'
 import type { TowerView } from '../tower-view-contract'
@@ -18,6 +18,7 @@ type CueCall = { floor: number; seat: number | 'commander'; cue: SceneCue }
 
 function createControlledFlightScene() {
   const cueCalls: CueCall[] = []
+  const courierUpdates: SceneOptions[] = []
   let resolveFlight: (() => void) | null = null
 
   const scene: TowerSceneModule = {
@@ -40,7 +41,9 @@ function createControlledFlightScene() {
         new Promise<void>((resolve) => {
           resolveFlight = resolve
         }),
-      update: () => {},
+      update: (opts) => {
+        courierUpdates.push(opts)
+      },
       destroy: () => {}
     })
   }
@@ -48,6 +51,7 @@ function createControlledFlightScene() {
   return {
     scene,
     cueCalls,
+    courierUpdates,
     landFlight: async () => {
       await act(async () => {
         resolveFlight?.()
@@ -242,6 +246,77 @@ describe('TowerViewport collaboration landing re-validation and mid-flight toggl
         />
       </TooltipProvider>
     )
+
+    await landFlight()
+    expect(cueCalls).toEqual([{ floor: 1, seat: 0, cue: 'letter-out' }])
+  })
+
+  it('immediately updates courier animate=false when eventAnimations turns OFF and keeps cancelled flight dead even if toggled back ON', async () => {
+    const view = sampleTowerView({ regular: 4, language: 'en' })
+    const memberMap = new Map(view.members.map((m) => [m.memberId, m]))
+    const { scene, cueCalls, courierUpdates, landFlight } = createControlledFlightScene()
+    const viewportRef = createRef<TowerViewportHandle>()
+
+    const { rerender } = render(
+      <TooltipProvider>
+        <TowerViewport
+          ref={viewportRef}
+          floors={view.floors}
+          teamCounts={view.counts}
+          scene={scene}
+          theme="light"
+          animate
+          eventAnimations
+          selectedMemberId={null}
+          onSelectMember={() => {}}
+          onSelectEmptySeat={() => {}}
+          onSelectCommanderBoard={() => {}}
+        />
+      </TooltipProvider>
+    )
+
+    viewportRef.current!.playCollabEvent(dispatchEvent, memberMap)
+    expect(cueCalls).toEqual([{ floor: 1, seat: 0, cue: 'letter-out' }])
+
+    // Turn eventAnimations OFF mid-flight: courier layer immediately receives animate: false
+    rerender(
+      <TooltipProvider>
+        <TowerViewport
+          ref={viewportRef}
+          floors={view.floors}
+          teamCounts={view.counts}
+          scene={scene}
+          theme="light"
+          animate
+          eventAnimations={false}
+          selectedMemberId={null}
+          onSelectMember={() => {}}
+          onSelectEmptySeat={() => {}}
+          onSelectCommanderBoard={() => {}}
+        />
+      </TooltipProvider>
+    )
+    expect(courierUpdates.at(-1)?.animate).toBe(false)
+
+    // Turn eventAnimations back ON before original promise resolves: old flight must STILL be cancelled
+    rerender(
+      <TooltipProvider>
+        <TowerViewport
+          ref={viewportRef}
+          floors={view.floors}
+          teamCounts={view.counts}
+          scene={scene}
+          theme="light"
+          animate
+          eventAnimations
+          selectedMemberId={null}
+          onSelectMember={() => {}}
+          onSelectEmptySeat={() => {}}
+          onSelectCommanderBoard={() => {}}
+        />
+      </TooltipProvider>
+    )
+    expect(courierUpdates.at(-1)?.animate).toBe(true)
 
     await landFlight()
     expect(cueCalls).toEqual([{ floor: 1, seat: 0, cue: 'letter-out' }])

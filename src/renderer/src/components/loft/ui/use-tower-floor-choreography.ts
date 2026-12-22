@@ -1,14 +1,46 @@
-// Persistent floor expansion, contraction, and arrival-highlight state machine that converges across rapid view updates and pause toggles.
+// Persistent monotonic floor expansion (0 -> full), contraction (full -> 0), and arrival-highlight state machine.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { FloorSceneHandle } from '../scene/tower-scene-contract'
 import type { TowerFloorView } from '../tower-view-contract'
 import {
   ARRIVAL_HIGHLIGHT_DURATION_MS,
+  computeNextChoreographySets,
   diffTowerFloors,
-  FLOOR_EXPANSION_DURATION_MS
+  FLOOR_EXPANSION_DURATION_MS,
+  seatedMemberIdsInFloors,
+  type ContractingFloorEntry,
+  type TowerFloorDiff
 } from './tower-floor-choreography'
 
 type RafPair = { raf1: number; raf2: number }
+
+function cancelRafPair(pair: RafPair | undefined): void {
+  if (!pair) {
+    return
+  }
+  if (pair.raf1) {
+    window.cancelAnimationFrame(pair.raf1)
+  }
+  if (pair.raf2) {
+    window.cancelAnimationFrame(pair.raf2)
+  }
+}
+
+function scheduleDoubleRaf(
+  registry: Map<number, RafPair>,
+  key: number,
+  onSecondFrame: () => void
+): void {
+  cancelRafPair(registry.get(key))
+  const pair: RafPair = { raf1: 0, raf2: 0 }
+  pair.raf1 = window.requestAnimationFrame(() => {
+    pair.raf2 = window.requestAnimationFrame(() => {
+      registry.delete(key)
+      onSecondFrame()
+    })
+  })
+  registry.set(key, pair)
+}
 
 function scheduleTrackedTimer<K>(
   registry: Map<K, number>,
@@ -25,24 +57,6 @@ function scheduleTrackedTimer<K>(
     onFire()
   }, delayMs)
   registry.set(key, timer)
-}
-
-function seatedMemberIdsInFloors(floors: readonly TowerFloorView[]): Set<string> {
-  const ids = new Set<string>()
-  for (const floor of floors) {
-    if (floor.kind === 'commander') {
-      if (floor.commander) {
-        ids.add(floor.commander.memberId)
-      }
-    } else {
-      for (const member of floor.seats) {
-        if (member) {
-          ids.add(member.memberId)
-        }
-      }
-    }
-  }
-  return ids
 }
 
 export type UseTowerFloorChoreographyOptions = {
@@ -63,10 +77,9 @@ export function useTowerFloorChoreography({
   ensureFloorsMounted
 }: UseTowerFloorChoreographyOptions): {
   expandingFloors: ReadonlySet<number>
-  contractingFloors: readonly TowerFloorView[]
+  contractingFloors: readonly ContractingFloorEntry[]
   highlightedMemberIds: ReadonlySet<string>
 } {
-  const prevFloorsRef = useRef<readonly TowerFloorView[]>(floors)
   const animateRef = useRef(animate)
   animateRef.current = animate
   const floorCssHeightRef = useRef(floorCssHeight)
@@ -74,135 +87,128 @@ export function useTowerFloorChoreography({
   const ensureFloorsMountedRef = useRef(ensureFloorsMounted)
   ensureFloorsMountedRef.current = ensureFloorsMounted
 
-  // Persistent timer/rAF registries decoupled from view re-renders; only cancelled on unmount or explicit floor supersession.
   const expansionRafsRef = useRef<Map<number, RafPair>>(new Map())
+  const contractionRafsRef = useRef<Map<number, RafPair>>(new Map())
   const contractionTimersRef = useRef<Map<number, number>>(new Map())
   const highlightTimersRef = useRef<Map<string, number>>(new Map())
+  const pendingDiffsRef = useRef<TowerFloorDiff[]>([])
 
+  const [trackedFloors, setTrackedFloors] = useState<readonly TowerFloorView[]>(floors)
   const [expandingFloors, setExpandingFloors] = useState<ReadonlySet<number>>(() => new Set())
-  const [contractingFloors, setContractingFloors] = useState<readonly TowerFloorView[]>([])
+  const [contractingFloors, setContractingFloors] = useState<readonly ContractingFloorEntry[]>([])
   const [highlightedMemberIds, setHighlightedMemberIds] = useState<ReadonlySet<string>>(
     () => new Set()
   )
 
-  // Pause / reduced-motion immediately settles every in-flight expansion and contraction to its final state.
+  // Synchronously derive frame-0 collapsed/held states before DOM commit so heights stay strictly monotonic.
+  if (trackedFloors !== floors) {
+    const prev = trackedFloors
+    const diff = diffTowerFloors(prev, floors)
+    setTrackedFloors(floors)
+    pendingDiffsRef.current.push(diff)
+
+    if (animate) {
+      const { nextExpanding, nextContracting } = computeNextChoreographySets(
+        prev,
+        diff,
+        expandingFloors,
+        contractingFloors
+      )
+      if (nextExpanding !== expandingFloors) {
+        setExpandingFloors(nextExpanding)
+      }
+      if (nextContracting !== contractingFloors) {
+        setContractingFloors(nextContracting)
+      }
+    }
+
+    if (diff.newlySeated.length > 0) {
+      setHighlightedMemberIds(
+        (current) => new Set([...current, ...diff.newlySeated.map((entry) => entry.memberId)])
+      )
+    }
+  }
+
+  if (!animate && (expandingFloors.size > 0 || contractingFloors.length > 0)) {
+    setExpandingFloors(new Set())
+    setContractingFloors([])
+  }
+
   useLayoutEffect(() => {
     if (animate) {
       return
     }
     for (const pair of expansionRafsRef.current.values()) {
-      if (pair.raf1) {
-        window.cancelAnimationFrame(pair.raf1)
-      }
-      if (pair.raf2) {
-        window.cancelAnimationFrame(pair.raf2)
-      }
+      cancelRafPair(pair)
     }
     expansionRafsRef.current.clear()
+    for (const pair of contractionRafsRef.current.values()) {
+      cancelRafPair(pair)
+    }
+    contractionRafsRef.current.clear()
     for (const timer of contractionTimersRef.current.values()) {
       window.clearTimeout(timer)
     }
     contractionTimersRef.current.clear()
-    setExpandingFloors((current) => (current.size === 0 ? current : new Set()))
-    setContractingFloors((current) => (current.length === 0 ? current : []))
   }, [animate])
 
   useLayoutEffect(() => {
-    const prev = prevFloorsRef.current
-    prevFloorsRef.current = floors
-    if (prev === floors) {
+    const diffs = pendingDiffsRef.current
+    if (diffs.length === 0) {
       return
     }
-    const diff = diffTowerFloors(prev, floors)
+    pendingDiffsRef.current = []
 
-    if (diff.removedRegularFloors.length > 0) {
-      const removedSnapshots: TowerFloorView[] = []
-      const cancelledExpanding: number[] = []
+    for (const diff of diffs) {
       for (const floorNum of diff.removedRegularFloors) {
-        const pendingRaf = expansionRafsRef.current.get(floorNum)
-        if (pendingRaf) {
-          if (pendingRaf.raf1) {
-            window.cancelAnimationFrame(pendingRaf.raf1)
-          }
-          if (pendingRaf.raf2) {
-            window.cancelAnimationFrame(pendingRaf.raf2)
-          }
+        if (expansionRafsRef.current.has(floorNum)) {
+          cancelRafPair(expansionRafsRef.current.get(floorNum))
           expansionRafsRef.current.delete(floorNum)
-          cancelledExpanding.push(floorNum)
           continue
         }
         if (animateRef.current) {
-          const snapshot = prev.find((f) => f.kind === 'regular' && f.floor === floorNum)
-          if (snapshot) {
-            removedSnapshots.push(snapshot)
-          }
-        }
-      }
-      if (cancelledExpanding.length > 0) {
-        setExpandingFloors((current) => {
-          const next = new Set(current)
-          for (const floorNum of cancelledExpanding) {
-            next.delete(floorNum)
-          }
-          return next
-        })
-      }
-      if (removedSnapshots.length > 0) {
-        setContractingFloors((current) => {
-          const removedSet = new Set(removedSnapshots.map((f) => f.floor))
-          return [...current.filter((f) => !removedSet.has(f.floor)), ...removedSnapshots]
-        })
-        for (const snapshot of removedSnapshots) {
-          const floorNum = snapshot.floor
-          scheduleTrackedTimer(
-            contractionTimersRef.current,
-            floorNum,
-            FLOOR_EXPANSION_DURATION_MS,
-            () => {
-              setContractingFloors((current) => current.filter((f) => f.floor !== floorNum))
+          scheduleDoubleRaf(contractionRafsRef.current, floorNum, () => {
+            if (!animateRef.current) {
+              return
             }
-          )
+            setContractingFloors((current) =>
+              current.map((entry) =>
+                entry.floor.floor === floorNum ? { ...entry, phase: 'collapse' } : entry
+              )
+            )
+            scheduleTrackedTimer(
+              contractionTimersRef.current,
+              floorNum,
+              FLOOR_EXPANSION_DURATION_MS,
+              () => {
+                setContractingFloors((current) =>
+                  current.filter((entry) => entry.floor.floor !== floorNum)
+                )
+              }
+            )
+          })
         }
-      }
-    }
-
-    if (diff.addedRegularFloors.length > 0) {
-      ensureFloorsMountedRef.current(diff.addedRegularFloors)
-      const readdedSet = new Set(diff.addedRegularFloors)
-      let clearedContracting = false
-      for (const floorNum of diff.addedRegularFloors) {
-        const existingContract = contractionTimersRef.current.get(floorNum)
-        if (existingContract !== undefined) {
-          window.clearTimeout(existingContract)
-          contractionTimersRef.current.delete(floorNum)
-          clearedContracting = true
-        }
-      }
-      if (clearedContracting) {
-        setContractingFloors((current) => current.filter((f) => !readdedSet.has(f.floor)))
       }
 
-      if (animateRef.current) {
-        const scroller = scrollRef.current
-        if (scroller && scroller.scrollTop > 0) {
-          scroller.scrollTop += diff.addedRegularFloors.length * floorCssHeightRef.current
-        }
-        setExpandingFloors((current) => new Set([...current, ...diff.addedRegularFloors]))
+      if (diff.addedRegularFloors.length > 0) {
+        ensureFloorsMountedRef.current(diff.addedRegularFloors)
         for (const floorNum of diff.addedRegularFloors) {
-          const existing = expansionRafsRef.current.get(floorNum)
-          if (existing) {
-            if (existing.raf1) {
-              window.cancelAnimationFrame(existing.raf1)
-            }
-            if (existing.raf2) {
-              window.cancelAnimationFrame(existing.raf2)
-            }
+          cancelRafPair(contractionRafsRef.current.get(floorNum))
+          contractionRafsRef.current.delete(floorNum)
+          const existingContract = contractionTimersRef.current.get(floorNum)
+          if (existingContract !== undefined) {
+            window.clearTimeout(existingContract)
+            contractionTimersRef.current.delete(floorNum)
           }
-          const arriving = diff.newlySeated.filter((entry) => entry.floor === floorNum)
-          const pair: RafPair = { raf1: 0, raf2: 0 }
-          pair.raf1 = window.requestAnimationFrame(() => {
-            pair.raf2 = window.requestAnimationFrame(() => {
-              expansionRafsRef.current.delete(floorNum)
+        }
+        if (animateRef.current) {
+          const scroller = scrollRef.current
+          if (scroller && scroller.scrollTop > 0) {
+            scroller.scrollTop += diff.addedRegularFloors.length * floorCssHeightRef.current
+          }
+          for (const floorNum of diff.addedRegularFloors) {
+            const arriving = diff.newlySeated.filter((entry) => entry.floor === floorNum)
+            scheduleDoubleRaf(expansionRafsRef.current, floorNum, () => {
               setExpandingFloors((current) => {
                 if (!current.has(floorNum)) {
                   return current
@@ -223,38 +229,40 @@ export function useTowerFloorChoreography({
                 })
               }
             })
-          })
-          expansionRafsRef.current.set(floorNum, pair)
-        }
-      }
-    }
-
-    if (diff.newlySeated.length > 0) {
-      const addedSet = new Set(diff.addedRegularFloors)
-      if (animateRef.current) {
-        for (const entry of diff.newlySeated) {
-          if (!addedSet.has(entry.floor)) {
-            void floorHandlesRef.current.get(entry.floor)?.playArrival(entry.seat)
           }
         }
       }
-      const ids = diff.newlySeated.map((entry) => entry.memberId)
-      setHighlightedMemberIds((current) => new Set([...current, ...ids]))
-      for (const id of ids) {
-        scheduleTrackedTimer(highlightTimersRef.current, id, ARRIVAL_HIGHLIGHT_DURATION_MS, () => {
-          setHighlightedMemberIds((current) => {
-            if (!current.has(id)) {
-              return current
+
+      if (diff.newlySeated.length > 0) {
+        const addedSet = new Set(diff.addedRegularFloors)
+        if (animateRef.current) {
+          for (const entry of diff.newlySeated) {
+            if (!addedSet.has(entry.floor)) {
+              void floorHandlesRef.current.get(entry.floor)?.playArrival(entry.seat)
             }
-            const next = new Set(current)
-            next.delete(id)
-            return next
-          })
-        })
+          }
+        }
+        for (const entry of diff.newlySeated) {
+          const id = entry.memberId
+          scheduleTrackedTimer(
+            highlightTimersRef.current,
+            id,
+            ARRIVAL_HIGHLIGHT_DURATION_MS,
+            () => {
+              setHighlightedMemberIds((current) => {
+                if (!current.has(id)) {
+                  return current
+                }
+                const next = new Set(current)
+                next.delete(id)
+                return next
+              })
+            }
+          )
+        }
       }
     }
 
-    // Clear highlight timers for members who left the tower (e.g. mid-flight contraction).
     if (highlightTimersRef.current.size > 0) {
       const present = seatedMemberIdsInFloors(floors)
       const departed: string[] = []
@@ -279,18 +287,18 @@ export function useTowerFloorChoreography({
 
   useEffect(() => {
     const expansionRafs = expansionRafsRef.current
+    const contractionRafs = contractionRafsRef.current
     const contractionTimers = contractionTimersRef.current
     const highlightTimers = highlightTimersRef.current
     return () => {
       for (const pair of expansionRafs.values()) {
-        if (pair.raf1) {
-          window.cancelAnimationFrame(pair.raf1)
-        }
-        if (pair.raf2) {
-          window.cancelAnimationFrame(pair.raf2)
-        }
+        cancelRafPair(pair)
       }
       expansionRafs.clear()
+      for (const pair of contractionRafs.values()) {
+        cancelRafPair(pair)
+      }
+      contractionRafs.clear()
       for (const timer of contractionTimers.values()) {
         window.clearTimeout(timer)
       }

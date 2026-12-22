@@ -357,7 +357,7 @@
 
 .tower-floor-slot {
   overflow: hidden;
-  transition: height 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: height 280ms ease-out;
 }
 
 .tower-floor-slot[data-instant='true'] {

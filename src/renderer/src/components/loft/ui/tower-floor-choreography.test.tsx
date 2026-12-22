@@ -32,8 +32,8 @@ const noopScene: TowerSceneModule = {
   })
 }
 
-function renderViewport(view: TowerView, animate = true) {
-  return render(
+function viewportElement(view: TowerView, animate = true) {
+  return (
     <TooltipProvider>
       <TowerViewport
         floors={view.floors}
@@ -86,54 +86,22 @@ describe('TowerViewport floor expansion, contraction, and arrival-highlight conv
   it('converges 5->6 expansion to full height and clears highlight when a new view arrives on frame 1', () => {
     const view5 = sampleTowerView({ regular: 5, language: 'en' })
     const view6 = sampleTowerView({ regular: 6, language: 'en' })
-    const { rerender } = renderViewport(view5, true)
+    const { rerender } = render(viewportElement(view5, true))
 
-    // Frame 0: expand 5 -> 6 (2F starts collapsed at 0px pending rAF expansion)
-    rerender(
-      <TooltipProvider>
-        <TowerViewport
-          floors={view6.floors}
-          teamCounts={view6.counts}
-          scene={noopScene}
-          theme="light"
-          animate
-          selectedMemberId={null}
-          onSelectMember={() => {}}
-          onSelectEmptySeat={() => {}}
-          onSelectCommanderBoard={() => {}}
-        />
-      </TooltipProvider>
-    )
+    rerender(viewportElement(view6, true))
     expect(floorSlotHeight(2)).toBe(0)
     expect(
       document.querySelector('[data-tower-seat="2-0"] [data-tower-highlight="arrival"]')
     ).toBeTruthy()
 
     // Frame 1 (before rAF settles): 6th member flips running -> failed
-    const view6Failed = withMemberStatus(view6, 'sample-r06', 'failed')
-    rerender(
-      <TooltipProvider>
-        <TowerViewport
-          floors={view6Failed.floors}
-          teamCounts={view6Failed.counts}
-          scene={noopScene}
-          theme="light"
-          animate
-          selectedMemberId={null}
-          onSelectMember={() => {}}
-          onSelectEmptySeat={() => {}}
-          onSelectCommanderBoard={() => {}}
-        />
-      </TooltipProvider>
-    )
+    rerender(viewportElement(withMemberStatus(view6, 'sample-r06', 'failed'), true))
 
-    // Advance animation frames: 2F MUST expand to full 320px height
     act(() => {
       vi.advanceTimersByTime(64)
     })
     expect(floorSlotHeight(2)).toBe(320)
 
-    // Advance past highlight duration: arrival highlight MUST clear
     act(() => {
       vi.advanceTimersByTime(ARRIVAL_HIGHLIGHT_DURATION_MS)
     })
@@ -143,81 +111,28 @@ describe('TowerViewport floor expansion, contraction, and arrival-highlight conv
   it('immediately settles 5->6 expansion to full height when paused on frame 1', () => {
     const view5 = sampleTowerView({ regular: 5, language: 'en' })
     const view6 = sampleTowerView({ regular: 6, language: 'en' })
-    const { rerender } = renderViewport(view5, true)
+    const { rerender } = render(viewportElement(view5, true))
 
-    rerender(
-      <TooltipProvider>
-        <TowerViewport
-          floors={view6.floors}
-          teamCounts={view6.counts}
-          scene={noopScene}
-          theme="light"
-          animate
-          selectedMemberId={null}
-          onSelectMember={() => {}}
-          onSelectEmptySeat={() => {}}
-          onSelectCommanderBoard={() => {}}
-        />
-      </TooltipProvider>
-    )
+    rerender(viewportElement(view6, true))
     expect(floorSlotHeight(2)).toBe(0)
 
     // Pause before rAF fires: must immediately settle to 320px without waiting for timers
-    rerender(
-      <TooltipProvider>
-        <TowerViewport
-          floors={view6.floors}
-          teamCounts={view6.counts}
-          scene={noopScene}
-          theme="light"
-          animate={false}
-          selectedMemberId={null}
-          onSelectMember={() => {}}
-          onSelectEmptySeat={() => {}}
-          onSelectCommanderBoard={() => {}}
-        />
-      </TooltipProvider>
-    )
+    rerender(viewportElement(view6, false))
     expect(floorSlotHeight(2)).toBe(320)
   })
 
   it('converges 5->6 expansion and clears highlight across 10 consecutive frame view updates', () => {
     const view5 = sampleTowerView({ regular: 5, language: 'en' })
     const view6 = sampleTowerView({ regular: 6, language: 'en' })
-    const { rerender } = renderViewport(view5, true)
+    const { rerender } = render(viewportElement(view5, true))
 
-    rerender(
-      <TooltipProvider>
-        <TowerViewport
-          floors={view6.floors}
-          teamCounts={view6.counts}
-          scene={noopScene}
-          theme="light"
-          animate
-          selectedMemberId={null}
-          onSelectMember={() => {}}
-          onSelectEmptySeat={() => {}}
-          onSelectCommanderBoard={() => {}}
-        />
-      </TooltipProvider>
-    )
-
+    rerender(viewportElement(view6, true))
     for (let frame = 0; frame < 10; frame += 1) {
-      const updated = withMemberStatus(view6, 'sample-r06', frame % 2 === 0 ? 'failed' : 'running')
       rerender(
-        <TooltipProvider>
-          <TowerViewport
-            floors={updated.floors}
-            teamCounts={updated.counts}
-            scene={noopScene}
-            theme="light"
-            animate
-            selectedMemberId={null}
-            onSelectMember={() => {}}
-            onSelectEmptySeat={() => {}}
-            onSelectCommanderBoard={() => {}}
-          />
-        </TooltipProvider>
+        viewportElement(
+          withMemberStatus(view6, 'sample-r06', frame % 2 === 0 ? 'failed' : 'running'),
+          true
+        )
       )
       act(() => {
         vi.advanceTimersByTime(16)
@@ -234,151 +149,98 @@ describe('TowerViewport floor expansion, contraction, and arrival-highlight conv
   it('converges cleanly when 5->6 expansion is interrupted mid-flight by 6->5 contraction', () => {
     const view5 = sampleTowerView({ regular: 5, language: 'en' })
     const view6 = sampleTowerView({ regular: 6, language: 'en' })
-    const { rerender } = renderViewport(view5, true)
+    const { rerender } = render(viewportElement(view5, true))
 
-    rerender(
-      <TooltipProvider>
-        <TowerViewport
-          floors={view6.floors}
-          teamCounts={view6.counts}
-          scene={noopScene}
-          theme="light"
-          animate
-          selectedMemberId={null}
-          onSelectMember={() => {}}
-          onSelectEmptySeat={() => {}}
-          onSelectCommanderBoard={() => {}}
-        />
-      </TooltipProvider>
-    )
+    rerender(viewportElement(view6, true))
     expect(floorSlotHeight(2)).toBe(0)
 
-    // Contract back to 5 before rAF settles
-    rerender(
-      <TooltipProvider>
-        <TowerViewport
-          floors={view5.floors}
-          teamCounts={view5.counts}
-          scene={noopScene}
-          theme="light"
-          animate
-          selectedMemberId={null}
-          onSelectMember={() => {}}
-          onSelectEmptySeat={() => {}}
-          onSelectCommanderBoard={() => {}}
-        />
-      </TooltipProvider>
-    )
-
+    rerender(viewportElement(view5, true))
     act(() => {
       vi.advanceTimersByTime(FLOOR_EXPANSION_DURATION_MS + 100)
     })
 
-    const liveFloors = document.querySelectorAll('[data-tower-floor]')
-    expect(liveFloors.length).toBe(2)
+    expect(document.querySelectorAll('[data-tower-floor]').length).toBe(2)
     expect(document.querySelector('[data-tower-contracting-floor]')).toBeNull()
-    expect(floorSlotHeight(2)).toBe(320) // 2F commander
-    expect(floorSlotHeight(1)).toBe(320) // 1F regular
+    expect(floorSlotHeight(2)).toBe(320)
+    expect(floorSlotHeight(1)).toBe(320)
     expect(document.querySelector('[data-tower-highlight="arrival"]')).toBeNull()
   })
 
   it('converges 6->5 contraction cleanly across a view update and settles immediately on Pause', () => {
     const view6 = sampleTowerView({ regular: 6, language: 'en' })
     const view5 = sampleTowerView({ regular: 5, language: 'en' })
-    const { rerender } = renderViewport(view6, true)
+    const { rerender } = render(viewportElement(view6, true))
 
-    // Contract 6 -> 5 with animate=true
-    rerender(
-      <TooltipProvider>
-        <TowerViewport
-          floors={view5.floors}
-          teamCounts={view5.counts}
-          scene={noopScene}
-          theme="light"
-          animate
-          selectedMemberId={null}
-          onSelectMember={() => {}}
-          onSelectEmptySeat={() => {}}
-          onSelectCommanderBoard={() => {}}
-        />
-      </TooltipProvider>
-    )
+    rerender(viewportElement(view5, true))
     expect(document.querySelector('[data-tower-contracting-floor="2"]')).toBeTruthy()
     expect(document.querySelectorAll('[data-tower-floor]').length).toBe(2)
 
-    // Interrupt contraction with a status view update on 1F
-    const view5Updated = withMemberStatus(view5, 'sample-r01', 'failed')
-    rerender(
-      <TooltipProvider>
-        <TowerViewport
-          floors={view5Updated.floors}
-          teamCounts={view5Updated.counts}
-          scene={noopScene}
-          theme="light"
-          animate
-          selectedMemberId={null}
-          onSelectMember={() => {}}
-          onSelectEmptySeat={() => {}}
-          onSelectCommanderBoard={() => {}}
-        />
-      </TooltipProvider>
-    )
+    rerender(viewportElement(withMemberStatus(view5, 'sample-r01', 'failed'), true))
     act(() => {
-      vi.advanceTimersByTime(FLOOR_EXPANSION_DURATION_MS + 50)
+      vi.advanceTimersByTime(64 + FLOOR_EXPANSION_DURATION_MS + 50)
     })
     expect(document.querySelector('[data-tower-contracting-floor]')).toBeNull()
 
-    // Now test Pause settling contraction immediately
-    rerender(
-      <TooltipProvider>
-        <TowerViewport
-          floors={view6.floors}
-          teamCounts={view6.counts}
-          scene={noopScene}
-          theme="light"
-          animate
-          selectedMemberId={null}
-          onSelectMember={() => {}}
-          onSelectEmptySeat={() => {}}
-          onSelectCommanderBoard={() => {}}
-        />
-      </TooltipProvider>
-    )
+    // Re-expand then contract and verify Pause settles contraction immediately
+    rerender(viewportElement(view6, true))
     act(() => {
       vi.advanceTimersByTime(64)
     })
-    rerender(
-      <TooltipProvider>
-        <TowerViewport
-          floors={view5.floors}
-          teamCounts={view5.counts}
-          scene={noopScene}
-          theme="light"
-          animate
-          selectedMemberId={null}
-          onSelectMember={() => {}}
-          onSelectEmptySeat={() => {}}
-          onSelectCommanderBoard={() => {}}
-        />
-      </TooltipProvider>
-    )
+    rerender(viewportElement(view5, true))
     expect(document.querySelector('[data-tower-contracting-floor="2"]')).toBeTruthy()
 
-    rerender(
-      <TooltipProvider>
-        <TowerViewport
-          floors={view5.floors}
-          teamCounts={view5.counts}
-          scene={noopScene}
-          theme="light"
-          animate={false}
-          selectedMemberId={null}
-          onSelectMember={() => {}}
-          onSelectEmptySeat={() => {}}
-          onSelectCommanderBoard={() => {}}
-        />
-      </TooltipProvider>
-    )
+    rerender(viewportElement(view5, false))
     expect(document.querySelector('[data-tower-contracting-floor]')).toBeNull()
+  })
+
+  it('commits strictly monotonic expansion (0 -> fullHeight) and contraction (fullHeight -> 0) trajectories', () => {
+    const view5 = sampleTowerView({ regular: 5, language: 'en' })
+    const view6 = sampleTowerView({ regular: 6, language: 'en' })
+    const { rerender } = render(viewportElement(view5, true))
+
+    // Expansion 5 -> 6: frame 0 commits at 0px with transition:none (data-instant=true)
+    rerender(viewportElement(view6, true))
+    const expEl = document.querySelector<HTMLElement>('[data-tower-floor="2"]')!
+    expect(expEl.dataset.instant).toBe('true')
+    const expHeights: number[] = [Number.parseFloat(expEl.style.height)]
+
+    for (let step = 0; step < 5; step += 1) {
+      act(() => {
+        vi.advanceTimersByTime(16)
+      })
+      expHeights.push(Number.parseFloat(expEl.style.height))
+    }
+    expect(expHeights[0]).toBe(0)
+    expect(expHeights.at(-1)).toBe(320)
+    expect(expEl.dataset.instant).toBeUndefined()
+    for (let i = 1; i < expHeights.length; i += 1) {
+      expect(expHeights[i]).toBeGreaterThanOrEqual(expHeights[i - 1])
+    }
+
+    // Contraction 6 -> 5: frame 0 holds at 320px with transition:none, then transitions monotonically to 0px
+    rerender(viewportElement(view5, true))
+    const conEl = document.querySelector<HTMLElement>('[data-tower-contracting-floor="2"]')!
+    expect(conEl.dataset.instant).toBe('true')
+    const conHeights: number[] = [Number.parseFloat(conEl.style.height)]
+    expect(conHeights[0]).toBe(320)
+
+    for (let step = 0; step < 5; step += 1) {
+      act(() => {
+        vi.advanceTimersByTime(16)
+      })
+      if (conEl.isConnected) {
+        conHeights.push(Number.parseFloat(conEl.style.height))
+      }
+    }
+    expect(conHeights.at(-1)).toBe(0)
+    expect(conEl.dataset.instant).toBeUndefined()
+    for (let i = 1; i < conHeights.length; i += 1) {
+      expect(conHeights[i]).toBeLessThanOrEqual(conHeights[i - 1])
+    }
+
+    act(() => {
+      vi.advanceTimersByTime(FLOOR_EXPANSION_DURATION_MS + 50)
+    })
+    expect(document.querySelector('[data-tower-contracting-floor="2"]')).toBeNull()
   })
 })
