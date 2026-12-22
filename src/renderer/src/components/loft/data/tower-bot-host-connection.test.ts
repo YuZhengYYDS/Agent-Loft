@@ -2,10 +2,10 @@ import { expect, it, vi } from 'vitest'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import {
   publishBots,
-  readBotHostAnsweredAt,
   readBotHostAnsweredThisConnection,
   setBotHostListing
 } from '@/lib/bot-catalog-snapshot'
+import { sendBotHostLinkRead } from '@/lib/bot-host-link-read'
 
 const REMOTE: ExecutionHostId = 'runtime:r'
 const answer = { threadReplies: false, webhooks: undefined }
@@ -32,29 +32,16 @@ it('does not count an answer from before a reconnect, not even an identical one 
   expect(readBotHostAnsweredThisConnection(REMOTE)).toBe(true)
 })
 
-it('gives every read its own, later time, whatever the clock does', () => {
-  const host: ExecutionHostId = 'runtime:t'
-  setBotHostListing({
-    hosts: [
-      { hostId: 'local', state: 'live' },
-      { hostId: host, state: 'live' }
-    ],
-    updateNeeded: []
-  })
+it('gives every read its own, later send time, whatever the clock does', () => {
   vi.useFakeTimers()
   try {
     vi.setSystemTime(200)
-    publishBots([], answer, host)
-    expect(readBotHostAnsweredAt(host)).toBe(200)
-    publishBots([], answer, host)
-    expect(readBotHostAnsweredAt(host)).toBe(201)
+    expect(sendBotHostLinkRead('runtime:t').sentAt).toBe(200)
+    expect(sendBotHostLinkRead('runtime:t').sentAt).toBe(201)
     vi.setSystemTime(199)
-    publishBots([], answer, host)
-    expect(readBotHostAnsweredAt(host)).toBe(202)
+    expect(sendBotHostLinkRead('local').sentAt).toBe(202)
     vi.setSystemTime(5_000)
-    expect(readBotHostAnsweredAt(host)).toBe(202)
-    publishBots([], answer, host)
-    expect(readBotHostAnsweredAt(host)).toBe(5_000)
+    expect(sendBotHostLinkRead('runtime:t').sentAt).toBe(5_000)
   } finally {
     vi.useRealTimers()
   }

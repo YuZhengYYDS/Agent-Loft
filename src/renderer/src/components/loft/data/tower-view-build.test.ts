@@ -108,6 +108,7 @@ function view(state: TowerState, rows: TowerSessionRow[], d = deps(), ready = tr
   const bots = [ADA, BEN, FABLE]
   return buildTowerView({
     ready,
+    botsEnabled: true,
     state,
     plan: planTowerFloors(state),
     botsByRef: new Map(bots.map((b) => [botRefKey(b), b])),
