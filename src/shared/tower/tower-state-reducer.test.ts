@@ -477,3 +477,172 @@ describe('retired commander', () => {
     expect(back.members[0]).toMatchObject({ presence: 'active', seat: { floor: 1, seat: 0 } })
   })
 })
+
+describe('review regressions', () => {
+  const prof = { name: 'S', avatar: null, avatarColor: null, avatarOutfit: null }
+  const sess = (requestId: string, keys: string[]): TowerIntent => ({
+    type: 'add-session',
+    requestId,
+    source: { kind: 'session', hostId: 'h1', worktreeId: 'w', agent: 'codex', sessionKeys: keys },
+    profile: prof,
+    role: null
+  })
+
+  function assertKeysUnique(state: TowerState) {
+    const seen = new Set<string>()
+    for (const m of state.members) {
+      if (m.presence !== 'active' || m.source.kind !== 'session') {
+        continue
+      }
+      for (const key of m.source.sessionKeys) {
+        expect(seen.has(key)).toBe(false)
+        seen.add(key)
+      }
+    }
+  }
+
+  it('never lets two active members hold the same session key', () => {
+    const env = makeEnv()
+    const steps: TowerIntent[] = [
+      sess('r1', ['k']),
+      { type: 'bind-session', memberId: 'm1', sessionKey: 'x' },
+      { type: 'remove', memberId: 'm1' },
+      sess('r2', ['x']),
+      sess('r3', ['k']),
+      { type: 'bind-session', memberId: 'm2', sessionKey: 'k' },
+      { type: 'bind-session', memberId: 'm1', sessionKey: 'x' },
+      sess('r4', ['x', 'k'])
+    ]
+    let state = emptyTowerState()
+    for (const step of steps) {
+      state = apply(state, step, env).state
+      assertKeysUnique(state)
+    }
+  })
+
+  it('restores a removed session member without keys another member took', () => {
+    const env = makeEnv()
+    let state = apply(emptyTowerState(), sess('r1', ['k']), env).state
+    state = apply(state, { type: 'bind-session', memberId: 'm1', sessionKey: 'x' }, env).state
+    state = apply(state, { type: 'remove', memberId: 'm1' }, env).state
+    state = apply(state, sess('r2', ['y']), env).state
+    state = apply(state, { type: 'bind-session', memberId: 'm2', sessionKey: 'x' }, env).state
+    expect(state.members[1].memberId).toBe('m2')
+    const back = apply(state, sess('r3', ['k']), env)
+    expect(back.memberId).toBe('m1')
+    const m1 = back.state.members[0]
+    expect(m1.presence).toBe('active')
+    expect(m1.source.kind === 'session' && m1.source.sessionKeys).toEqual(['k'])
+    const m2 = back.state.members[1]
+    expect(m2.source.kind === 'session' && m2.source.sessionKeys).toEqual(['y', 'x'])
+  })
+
+  it('returns the active holder instead of restoring when the intent key is taken', () => {
+    const env = makeEnv()
+    let state = apply(emptyTowerState(), sess('r1', ['k']), env).state
+    state = apply(state, { type: 'remove', memberId: 'm1' }, env).state
+    state = apply(state, { type: 'bind-session', memberId: 'm1', sessionKey: 'k' }, env).state
+    state = apply(state, sess('r2', ['y']), env).state
+    state = apply(state, { type: 'bind-session', memberId: 'm2', sessionKey: 'k' }, env).state
+    const again = apply(state, sess('r3', ['k']), env)
+    expect(again.memberId).toBe('m2')
+    expect(again.state.members[0].presence).toBe('removed')
+  })
+
+  it('fills the seat of a bot that left in the same sync before admitting newcomers', () => {
+    const env = makeEnv()
+    const list = (ids: string): TowerIntent => ({
+      type: 'sync-bots',
+      listing: {
+        hostId: 'h1',
+        complete: true,
+        bots: [...ids].map((id, i) => ({ botId: id, name: id, createdAt: i }))
+      }
+    })
+    let state = apply(emptyTowerState(), list('abcde'), env).state
+    state = apply(state, list('bcdef'), env).state
+    const f = state.members.find((m) => m.lastKnownName === 'f')!
+    expect(f.seat).toEqual({ floor: 1, seat: 0 })
+    expect(planTowerFloors(state).regularFloors).toBe(1)
+  })
+
+  it('does not move a seated bot when add-bot repeats with another explicit seat', () => {
+    const { state, env } = addBots(10)
+    const first = apply(
+      state,
+      { type: 'add-bot', hostId: 'h1', botId: 'x', name: 'X', seat: { floor: 2, seat: 2 } },
+      env
+    )
+    expect(seatOf(first.state, first.memberId!)).toEqual({ floor: 3, seat: 0 })
+    const second = apply(
+      first.state,
+      { type: 'add-bot', hostId: 'h1', botId: 'x', name: 'X', seat: { floor: 2, seat: 2 } },
+      env
+    )
+    expect(second.changed).toBe(false)
+    expect(second.state).toBe(first.state)
+    expect(second.memberId).toBe(first.memberId)
+    const free = apply(
+      addBots(3).state,
+      { type: 'add-bot', hostId: 'h1', botId: 'b1', name: 'Bot 1', seat: { floor: 1, seat: 1 } },
+      env
+    )
+    expect(free.changed).toBe(false)
+    expect(free.memberId).toBe('m1')
+  })
+
+  it('leaves the state untouched when any intent type is applied twice', () => {
+    const env = makeEnv()
+    const steps: TowerIntent[] = [
+      {
+        type: 'sync-bots',
+        listing: {
+          hostId: 'local',
+          complete: true,
+          bots: [{ botId: 'a', name: 'A', createdAt: 1 }]
+        }
+      },
+      { type: 'add-bot', hostId: 'h1', botId: 'b', name: 'B', seat: { floor: 1, seat: 3 } },
+      sess('r1', ['k']),
+      { type: 'set-role', memberId: 'm1', role: 'lead' },
+      { type: 'set-profile', memberId: 'm3', profile: { name: 'Z' } },
+      { type: 'move-seat', memberId: 'm2', seat: { floor: 1, seat: 1 } },
+      { type: 'bind-session', memberId: 'm3', sessionKey: 'k2' },
+      { type: 'unbind-session', memberId: 'm3', sessionKey: 'k' },
+      { type: 'set-commander', memberId: 'm1' },
+      { type: 'remove', memberId: 'm2' }
+    ]
+    let state = emptyTowerState()
+    for (const step of steps) {
+      const first = apply(state, step, env)
+      expect(first.changed).toBe(true)
+      const second = apply(first.state, step, env)
+      expect(second.changed).toBe(false)
+      expect(second.state).toBe(first.state)
+      state = first.state
+    }
+  })
+
+  it('binds the default commander in a batch that also retires a bot, like two separate syncs', () => {
+    const env = makeEnv()
+    const list = (names: string[]): TowerIntent => ({
+      type: 'sync-bots',
+      listing: {
+        hostId: 'local',
+        complete: true,
+        bots: names.map((n, i) => ({ botId: `b-${n}`, name: n, createdAt: i }))
+      }
+    })
+    let state = apply(emptyTowerState(), list(['a', 'b', 'c', 'd', 'e']), env).state
+    state = apply(state, list(['b', 'c', 'd', 'e', 'Fable 5.2']), env).state
+    expect(state.commanderMemberId).toBe('m6')
+    expect(state.members[5].seat).toBeNull()
+    expect(planTowerFloors(state).regularFloors).toBe(1)
+    expect(state.members.slice(1, 5).map((m) => m.seat)).toEqual([
+      { floor: 1, seat: 2 },
+      { floor: 1, seat: 3 },
+      { floor: 1, seat: 4 },
+      { floor: 1, seat: 1 }
+    ])
+  })
+})

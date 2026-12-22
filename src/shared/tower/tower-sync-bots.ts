@@ -22,6 +22,21 @@ export function syncBots(draft: Draft, env: Env, listing: TowerBotListing): void
     )
     .filter((bot) => !seen.has(bot.botId) && !!seen.add(bot.botId))
 
+  // Free the seats of bots that are gone first, so newcomers fill the lowest free seat.
+  if (listing.complete) {
+    for (const member of draft.members) {
+      if (
+        member.presence === 'active' &&
+        member.source.kind === 'bot' &&
+        member.source.hostId === listing.hostId &&
+        !seen.has(member.source.botId)
+      ) {
+        releaseSeat(draft, member.memberId)
+        patchMember(draft, member.memberId, { presence: 'retired' })
+      }
+    }
+  }
+
   let defaultCommanderBotId: string | null = null
   if (
     listing.complete &&
@@ -74,21 +89,6 @@ export function syncBots(draft: Draft, env: Env, listing: TowerBotListing): void
       restoreMember(draft, member.memberId, bot.name, null)
     } else if (member.lastKnownName !== bot.name) {
       patchMember(draft, member.memberId, { lastKnownName: bot.name })
-    }
-  }
-
-  if (!listing.complete) {
-    return
-  }
-  for (const member of draft.members) {
-    if (
-      member.presence === 'active' &&
-      member.source.kind === 'bot' &&
-      member.source.hostId === listing.hostId &&
-      !seen.has(member.source.botId)
-    ) {
-      releaseSeat(draft, member.memberId)
-      patchMember(draft, member.memberId, { presence: 'retired' })
     }
   }
 }
