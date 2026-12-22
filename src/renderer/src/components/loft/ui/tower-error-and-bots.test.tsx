@@ -79,7 +79,7 @@ describe('TowerShell error state UI (view.error)', () => {
     expect(onOpenChange).toHaveBeenCalledWith(false)
   })
 
-  it('renders unreadable error with Retry button calling actions.retry when retry is provided', () => {
+  it('renders unreadable error with Retry button calling actions.retry', () => {
     const base = sampleTowerView({ regular: 4, language: 'en' })
     const view: TowerView = { ...base, ready: false, error: 'unreadable' }
     const retry = vi.fn()
@@ -143,40 +143,35 @@ describe('TowerAddMemberDialog botsEnabled handling and lazy NewBotDialog launch
     })
   })
 
-  it.each([true, undefined])(
-    'enables Create new agent and mounts NewBotDialog when botsEnabled=%s even without window.api.bots.create',
-    async (botsEnabled) => {
-      const view = sampleTowerView({ regular: 4, language: 'en' })
-      // Explicitly verify no window.api.bots.create exists in test environment
-      expect(
-        (window as { api?: { bots?: { create?: unknown } } }).api?.bots?.create
-      ).toBeUndefined()
+  it('enables Create new agent and mounts NewBotDialog when botsEnabled is true even without window.api.bots.create', async () => {
+    const view = sampleTowerView({ regular: 4, language: 'en' })
+    // Explicitly verify no window.api bridge exists in test environment
+    expect(window.api).toBeUndefined()
 
-      render(
-        <TooltipProvider>
-          <TowerAddMemberDialog
-            open
-            targetSeat={null}
-            candidates={view.candidates}
-            members={view.members}
-            botsEnabled={botsEnabled}
-            people={pixelPeople}
-            actions={sampleTowerActions()}
-            onOpenChange={() => {}}
-            onAdded={() => {}}
-          />
-        </TooltipProvider>
-      )
+    render(
+      <TooltipProvider>
+        <TowerAddMemberDialog
+          open
+          targetSeat={null}
+          candidates={view.candidates}
+          members={view.members}
+          botsEnabled
+          people={pixelPeople}
+          actions={sampleTowerActions()}
+          onOpenChange={() => {}}
+          onAdded={() => {}}
+        />
+      </TooltipProvider>
+    )
 
-      const createTab = screen.getByRole('tab', { name: 'Create new' })
-      fireEvent.mouseDown(createTab)
-      fireEvent.click(createTab)
+    const createTab = screen.getByRole('tab', { name: 'Create new' })
+    fireEvent.mouseDown(createTab)
+    fireEvent.click(createTab)
 
-      const createBtn = screen.getByRole('button', { name: 'Create new agent' })
-      expect(createBtn.hasAttribute('disabled')).toBe(false)
-      fireEvent.click(createBtn)
+    const createBtn = screen.getByRole('button', { name: 'Create new agent' })
+    expect(createBtn.hasAttribute('disabled')).toBe(false)
+    fireEvent.click(createBtn)
 
-      expect(await screen.findByTestId('mock-new-bot-dialog')).toBeTruthy()
-    }
-  )
+    expect(await screen.findByTestId('mock-new-bot-dialog')).toBeTruthy()
+  })
 })

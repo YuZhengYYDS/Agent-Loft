@@ -559,4 +559,122 @@ describe('TowerViewport floor expansion, contraction, and arrival-highlight conv
     rerender(viewportElement(view5, false))
     expect(scroll.getScrollTop()).toBe(0)
   })
+
+  it('corrects viewport scroll after floor expansion settles for active locate and cancels on manual scroll or teardown', () => {
+    const view10 = sampleTowerView({ regular: 10, language: 'en' })
+    const view11 = sampleTowerView({ regular: 11, language: 'en' })
+    const viewportRef = createRef<TowerViewportHandle>()
+    const { container, rerender } = render(viewportElement(view10, true, noopScene, viewportRef))
+    const scrollEl = container.querySelector<HTMLDivElement>('.tower-stage')!
+
+    // 1. Active locate during 10 -> 11 opening re-scrolls target floor 3F into view once settled
+    rerender(viewportElement(view11, true, noopScene, viewportRef))
+    const floor3El = document.querySelector<HTMLElement>('[data-tower-floor="3"]')!
+    const scrollIntoViewSpy = vi.spyOn(floor3El, 'scrollIntoView').mockImplementation(() => {})
+    viewportRef.current?.scrollToFloor(3, 'sample-r11')
+    expect(scrollIntoViewSpy).toHaveBeenCalledTimes(1)
+
+    act(() => {
+      vi.advanceTimersByTime(FLOOR_EXPANSION_DURATION_MS + 32)
+    })
+    // Post-settlement locate correction ran once after floor reached 320px
+    expect(floorSlotHeight(3)).toBe(320)
+    expect(scrollIntoViewSpy).toHaveBeenCalledTimes(2)
+
+    // 2. Manual user scroll (wheel) cancels pending correction so user scroll is never stolen
+    rerender(viewportElement(view10, true, noopScene, viewportRef))
+    act(() => {
+      vi.advanceTimersByTime(FLOOR_EXPANSION_DURATION_MS + 32)
+    })
+    rerender(viewportElement(view11, true, noopScene, viewportRef))
+    const floor3Again = document.querySelector<HTMLElement>('[data-tower-floor="3"]')!
+    const spy2 = vi.spyOn(floor3Again, 'scrollIntoView').mockImplementation(() => {})
+    viewportRef.current?.scrollToFloor(3, 'sample-r11')
+    expect(spy2).toHaveBeenCalledTimes(1)
+    fireEvent.wheel(scrollEl)
+    act(() => {
+      vi.advanceTimersByTime(FLOOR_EXPANSION_DURATION_MS + 32)
+    })
+    expect(spy2).toHaveBeenCalledTimes(1)
+
+    // 3. Passive expansion without active locate NEVER calls scrollIntoView
+    rerender(viewportElement(view10, true, noopScene, viewportRef))
+    act(() => {
+      vi.advanceTimersByTime(FLOOR_EXPANSION_DURATION_MS + 32)
+    })
+    rerender(viewportElement(view11, true, noopScene, viewportRef))
+    const floor3Passive = document.querySelector<HTMLElement>('[data-tower-floor="3"]')!
+    const spyPassive = vi.spyOn(floor3Passive, 'scrollIntoView').mockImplementation(() => {})
+    act(() => {
+      vi.advanceTimersByTime(FLOOR_EXPANSION_DURATION_MS + 32)
+    })
+    expect(spyPassive).not.toHaveBeenCalled()
+  })
+
+  it('plays arrival once and expires highlight after 2s when a contracting floor is re-added mid-contraction', () => {
+    const playConstructionSpy = vi.fn(() => Promise.resolve())
+    const playArrivalSpy = vi.fn(() => Promise.resolve())
+    const spyScene: TowerSceneModule = {
+      ...noopScene,
+      mountFloor: (_canvas, initialScene) => ({
+        update: () => {},
+        setVisible: () => {},
+        playConstruction: initialScene.floor === 2 ? playConstructionSpy : () => Promise.resolve(),
+        playArrival: initialScene.floor === 2 ? playArrivalSpy : () => Promise.resolve(),
+        playCue: () => {},
+        destroy: () => {}
+      })
+    }
+
+    const view6 = sampleTowerView({ regular: 6, language: 'en' })
+    const view5 = sampleTowerView({ regular: 5, language: 'en' })
+    // Different newly seated member on floor 2 when re-added mid-contraction
+    const view6NewMember: TowerView = {
+      ...view6,
+      members: view6.members.map((m) =>
+        m.memberId === 'sample-r06' ? { ...m, memberId: 'sample-r06-new', name: 'NewAgent' } : m
+      ),
+      floors: view6.floors.map((floor) =>
+        floor.kind === 'regular' && floor.floor === 2
+          ? {
+              ...floor,
+              seats: floor.seats.map((m) =>
+                m?.memberId === 'sample-r06'
+                  ? { ...m, memberId: 'sample-r06-new', name: 'NewAgent' }
+                  : m
+              )
+            }
+          : floor
+      )
+    }
+
+    const { rerender } = render(viewportElement(view6, true, spyScene))
+    playConstructionSpy.mockClear()
+    playArrivalSpy.mockClear()
+
+    // Start 6 -> 5 contraction and advance partway (< 280ms so floor 2 still has height > 0)
+    rerender(viewportElement(view5, true, spyScene))
+    act(() => {
+      vi.advanceTimersByTime(80)
+    })
+    const conEl = document.querySelector<HTMLElement>('[data-tower-contracting-floor="2"]')
+    expect(conEl).toBeTruthy()
+    expect(Number.parseFloat(conEl?.style.height ?? '0')).toBeGreaterThan(0)
+
+    // Re-add floor 2 mid-contraction with a brand-new member
+    rerender(viewportElement(view6NewMember, true, spyScene))
+    // Floor was not opening from 0px: playConstruction() skipped, playArrival(0) called once, highlight active
+    expect(playConstructionSpy).not.toHaveBeenCalled()
+    expect(playArrivalSpy).toHaveBeenCalledTimes(1)
+    expect(playArrivalSpy).toHaveBeenCalledWith(0)
+    expect(
+      document.querySelector('[data-tower-seat="2-0"] [data-tower-highlight="arrival"]')
+    ).toBeTruthy()
+
+    // Highlight MUST expire after 2s (not stuck forever!)
+    act(() => {
+      vi.advanceTimersByTime(ARRIVAL_HIGHLIGHT_DURATION_MS + 50)
+    })
+    expect(document.querySelector('[data-tower-highlight="arrival"]')).toBeNull()
+  })
 })

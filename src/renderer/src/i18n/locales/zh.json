@@ -34586,6 +34586,7 @@
     "details": {
       "pendingQuestion": "待回答问题",
       "currentTask": "当前任务",
+      "gettingSetUp": "正在准备",
       "sessions": "关联会话",
       "recentTasks": "最近任务记录"
     },

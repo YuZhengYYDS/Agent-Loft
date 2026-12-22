@@ -10,6 +10,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { formatUiShortTimeAgo } from '@/i18n/short-time-ago'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+import { BOT_CREATED_STATUS_LABEL } from '../../../../../shared/bot-created-kickoff'
 import type { TowerCollabEvent } from '../../../../../shared/tower/tower-collab-contract'
 import type {
   TowerCommanderBoard as TowerCommanderBoardData,
@@ -82,7 +83,9 @@ export const TowerMemberDetails = memo(function TowerMemberDetails({
           <div className="space-y-2.5 px-3.5 py-3">
             {member.task && (
               <p className="break-words text-sm leading-snug font-medium text-foreground">
-                {member.task}
+                {member.task === BOT_CREATED_STATUS_LABEL
+                  ? t('tower.details.gettingSetUp', 'Getting set up')
+                  : member.task}
               </p>
             )}
             {(member.workspace || member.updatedAt !== null) && (

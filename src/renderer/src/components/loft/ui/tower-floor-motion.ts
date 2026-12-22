@@ -213,7 +213,7 @@ export function applyAnimatedFloorDiff(
           callbacks
         )
       } else {
-        callbacks.onConstructionSettled(floorNum, arriving)
+        callbacks.onConstructionSettled(floorNum, [])
       }
     }
     active.set(floorNum, {
@@ -268,13 +268,17 @@ export function settlePausedExpandHeights(
 export function routeNewlySeatedMembers(
   diff: TowerFloorDiff,
   animate: boolean,
+  active: Map<number, FloorSlotAnimation>,
   pendingConstructions: Map<number, PendingConstructionEntry>,
   floorHandles: Map<number, FloorSceneHandle>
 ): NewlySeatedMember[] {
   const addedSet = new Set(diff.addedRegularFloors)
   const immediate: NewlySeatedMember[] = []
   for (const entry of diff.newlySeated) {
-    if (animate && (addedSet.has(entry.floor) || pendingConstructions.has(entry.floor))) {
+    const awaitingConstruction =
+      pendingConstructions.has(entry.floor) ||
+      active.get(entry.floor)?.constructionStarted === false
+    if (animate && awaitingConstruction) {
       const pending = pendingConstructions.get(entry.floor)
       if (pending && !addedSet.has(entry.floor)) {
         pending.arriving.push(entry)

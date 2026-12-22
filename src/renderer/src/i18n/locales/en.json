@@ -34708,6 +34708,7 @@
     "details": {
       "pendingQuestion": "Pending question",
       "currentTask": "Current task",
+      "gettingSetUp": "Getting set up",
       "sessions": "Sessions",
       "recentTasks": "Recent tasks"
     },

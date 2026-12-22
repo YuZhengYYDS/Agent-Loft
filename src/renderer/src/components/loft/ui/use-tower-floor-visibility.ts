@@ -77,6 +77,20 @@ export function useTowerViewportSizing(scrollRef: React.RefObject<HTMLDivElement
     }
   }, [scrollRef])
 
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return
+    }
+    const media = window.matchMedia(`(resolution: ${dpr}dppx)`)
+    const onDprChange = (): void => {
+      setDpr(window.devicePixelRatio || 1)
+    }
+    media.addEventListener('change', onDprChange)
+    return () => {
+      media.removeEventListener('change', onDprChange)
+    }
+  }, [dpr])
+
   return { containerWidth, dpr }
 }
 

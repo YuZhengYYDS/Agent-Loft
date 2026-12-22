@@ -124,7 +124,7 @@ describe('collaboration event gating, dedup, and route calculation', () => {
     {
       kind: 'help-request' as const,
       expectedRouteKind: 'letter',
-      expectedSourceCue: 'letter-out',
+      expectedSourceCue: 'help',
       expectedTargetCue: 'letter-in'
     },
     {
@@ -194,7 +194,7 @@ describe('collaboration event gating, dedup, and route calculation', () => {
       kind: 'help-request' as const,
       fromMemberId: 'sample-r01',
       toMemberId: null,
-      expectedSourceCue: 'letter-out',
+      expectedSourceCue: 'help',
       expectedTargetCue: null
     },
     {

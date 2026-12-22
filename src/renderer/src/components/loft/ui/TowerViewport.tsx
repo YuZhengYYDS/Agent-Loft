@@ -29,11 +29,13 @@ import {
   type PageDirection,
   type SeatFocusTarget
 } from './tower-navigation'
+import type { FloorSlotAnimation } from './tower-floor-motion'
+import { setMapEntry, useTowerActiveLocate } from './use-tower-active-locate'
 import { useTowerFloorChoreography } from './use-tower-floor-choreography'
 import { useTowerFloorVirtualization, useTowerViewportSizing } from './use-tower-floor-visibility'
 
 export type TowerViewportHandle = {
-  scrollToFloor: (floor: number) => void
+  scrollToFloor: (floor: number, memberId?: string | null) => void
   focusSeat: (seatKey: string, preventScroll?: boolean) => boolean
   navigateFromSeat: (startSeatKey: string, key: ArrowDirection | PageDirection) => boolean
   playCollabEvent: (
@@ -58,14 +60,6 @@ export type TowerViewportProps = {
 const STAGE_HORIZONTAL_PADDING = 28
 const EMPTY_HIGHLIGHTS: ReadonlySet<string> = new Set()
 
-function setMapEntry<K, V>(map: Map<K, V>, key: K, value: V | null): void {
-  if (value) {
-    map.set(key, value)
-  } else {
-    map.delete(key)
-  }
-}
-
 export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>(
   function TowerViewport(
     {
@@ -88,6 +82,7 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
     const floorElementsRef = useRef<Map<string, HTMLDivElement>>(new Map())
     const contractingElementsRef = useRef<Map<number, HTMLDivElement>>(new Map())
     const floorHandlesRef = useRef<Map<number, FloorSceneHandle>>(new Map())
+    const activeAnimsRef = useRef<Map<number, FloorSlotAnimation>>(new Map())
     const seatButtonsRef = useRef<Map<string, HTMLButtonElement>>(new Map())
     const mountedRef = useRef(true)
     const floorsRef = useRef(floors)
@@ -140,6 +135,20 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
     const roofCssHeight = Math.round(TOWER_ROOF_HEIGHT * cssScale)
     const groundCssHeight = Math.round(TOWER_GROUND_HEIGHT * cssScale)
 
+    const hasActiveFloorAnimations = useCallback(() => activeAnimsRef.current.size > 0, [])
+    const {
+      locateFloor: scrollToFloor,
+      notifyProgrammaticScroll,
+      callbacks: locateCallbacks
+    } = useTowerActiveLocate({
+      scrollRef,
+      floorElementsRef,
+      floorsRef,
+      ensureFloorsMounted,
+      animate,
+      hasActiveAnimations: hasActiveFloorAnimations
+    })
+
     const { contractingFloors, constructingFloors, highlightedMemberIds } =
       useTowerFloorChoreography({
         floors,
@@ -149,7 +158,9 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
         floorElementsRef,
         contractingElementsRef,
         floorHandlesRef,
-        ensureFloorsMounted
+        activeAnimsRef,
+        ensureFloorsMounted,
+        locateCallbacks
       })
 
     const sceneOptions = useMemo<SceneOptions>(
@@ -201,23 +212,6 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
       []
     )
 
-    const scrollToFloor = useCallback(
-      (floor: number) => {
-        const match = floorsRef.current.find((entry) => entry.floor === floor)
-        if (!match) {
-          return
-        }
-        const key = floorStableKey(match)
-        const element = floorElementsRef.current.get(key)
-        if (!element) {
-          return
-        }
-        ensureFloorsMounted([key])
-        element.scrollIntoView({ block: 'nearest', behavior: animate ? 'smooth' : 'auto' })
-      },
-      [animate, ensureFloorsMounted]
-    )
-
     const focusSeat = useCallback(
       (key: string, preventScroll = false): boolean => {
         const target = parseSeatTargetKey(key, floorsRef.current)
@@ -232,9 +226,12 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
           return false
         }
         button.focus({ preventScroll })
+        if (!preventScroll && scrollRef.current) {
+          notifyProgrammaticScroll(scrollRef.current.scrollTop)
+        }
         return true
       },
-      [scrollToFloor]
+      [notifyProgrammaticScroll, scrollToFloor]
     )
 
     const navigateFromSeat = useCallback(
@@ -274,8 +271,11 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
         event.preventDefault()
         scrollToFloor(next.floor)
         seatButtonsRef.current.get(seatTargetKey(next))?.focus({ preventScroll: false })
+        if (scrollRef.current) {
+          notifyProgrammaticScroll(scrollRef.current.scrollTop)
+        }
       },
-      [scrollToFloor]
+      [notifyProgrammaticScroll, scrollToFloor]
     )
 
     const playCollabEvent = useCallback(

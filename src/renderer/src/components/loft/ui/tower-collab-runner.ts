@@ -198,11 +198,19 @@ export function buildCollabPlaybackPlan(
     return null
   }
 
+  const sourceCue: SceneCue | null = !from
+    ? null
+    : event.kind === 'help-request'
+      ? 'help'
+      : isFile
+        ? 'file-out'
+        : 'letter-out'
+
   return {
     route,
     sourceFloor: from ? from.floor : null,
     sourceSeat: from ? seatOf(from) : null,
-    sourceCue: from ? (isFile ? 'file-out' : 'letter-out') : null,
+    sourceCue,
     targetFloor: to ? to.floor : null,
     targetSeat: to ? seatOf(to) : null,
     targetCue: to ? (isFile ? 'file-in' : 'letter-in') : null,

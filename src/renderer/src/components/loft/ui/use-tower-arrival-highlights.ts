@@ -1,9 +1,8 @@
-// Manages 2-second arrival highlights for newly seated members, starting on appearance and pruning departures.
+// Manages 2-second arrival highlights for newly seated members, ensuring every highlight has an expiry timer.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ARRIVAL_HIGHLIGHT_DURATION_MS, type NewlySeatedMember } from './tower-floor-choreography'
 
 export type TowerArrivalHighlightActions = {
-  addImmediate: (members: readonly NewlySeatedMember[]) => void
   schedule: (members: readonly NewlySeatedMember[]) => void
   pruneDeparted: (presentIds: ReadonlySet<string>) => void
 }
@@ -16,15 +15,6 @@ export function useTowerArrivalHighlights(): {
   const [highlightedMemberIds, setHighlightedMemberIds] = useState<ReadonlySet<string>>(
     () => new Set()
   )
-
-  const addImmediateHighlights = useCallback((members: readonly NewlySeatedMember[]): void => {
-    if (members.length === 0) {
-      return
-    }
-    setHighlightedMemberIds(
-      (current) => new Set([...current, ...members.map((entry) => entry.memberId)])
-    )
-  }, [])
 
   const scheduleMemberHighlights = useCallback((members: readonly NewlySeatedMember[]): void => {
     if (members.length === 0) {
@@ -55,26 +45,27 @@ export function useTowerArrivalHighlights(): {
   }, [])
 
   const pruneDepartedHighlights = useCallback((presentIds: ReadonlySet<string>): void => {
-    if (timersRef.current.size === 0) {
-      return
-    }
-    const departed: string[] = []
     for (const [id, timer] of timersRef.current) {
       if (!presentIds.has(id)) {
         window.clearTimeout(timer)
         timersRef.current.delete(id)
-        departed.push(id)
       }
     }
-    if (departed.length > 0) {
-      setHighlightedMemberIds((current) => {
-        const next = new Set(current)
-        for (const id of departed) {
-          next.delete(id)
+    setHighlightedMemberIds((current) => {
+      if (current.size === 0) {
+        return current
+      }
+      let changed = false
+      const next = new Set<string>()
+      for (const id of current) {
+        if (presentIds.has(id)) {
+          next.add(id)
+        } else {
+          changed = true
         }
-        return next
-      })
-    }
+      }
+      return changed ? next : current
+    })
   }, [])
 
   useEffect(() => {
@@ -89,11 +80,10 @@ export function useTowerArrivalHighlights(): {
 
   const actions = useMemo<TowerArrivalHighlightActions>(
     () => ({
-      addImmediate: addImmediateHighlights,
       schedule: scheduleMemberHighlights,
       pruneDeparted: pruneDepartedHighlights
     }),
-    [addImmediateHighlights, pruneDepartedHighlights, scheduleMemberHighlights]
+    [pruneDepartedHighlights, scheduleMemberHighlights]
   )
 
   return { highlightedMemberIds, actions }
