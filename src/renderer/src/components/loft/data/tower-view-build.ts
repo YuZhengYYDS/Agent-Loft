@@ -9,6 +9,7 @@ import type {
   TowerView
 } from '../tower-view-contract'
 import { towerCandidates, type TowerCandidateInputs } from './tower-candidates'
+import { assignTowerSessions } from './tower-ownership'
 import { buildTowerMemberViews, type TowerMemberInputs } from './tower-members'
 
 export const NOT_READY_TOWER_VIEW: TowerView = {
@@ -19,8 +20,8 @@ export const NOT_READY_TOWER_VIEW: TowerView = {
   candidates: []
 }
 
-export type TowerViewInputs = TowerMemberInputs &
-  Pick<TowerCandidateInputs, 'bots'> & {
+export type TowerViewInputs = Omit<TowerMemberInputs, 'ownedRows'> &
+  Pick<TowerCandidateInputs, 'bots' | 'groups' | 'sessionRows'> & {
     ready: boolean
     board: TowerCommanderBoard | null
   }
@@ -33,7 +34,13 @@ export function buildTowerView(inputs: TowerViewInputs): TowerView {
     return NOT_READY_TOWER_VIEW
   }
   const { plan, deps } = inputs
-  const members = buildTowerMemberViews(inputs)
+  const ownedRows = assignTowerSessions({
+    members: inputs.state.members.filter((member) => member.presence === 'active'),
+    botsByRef: inputs.botsByRef,
+    groups: inputs.groups,
+    rows: inputs.sessionRows
+  })
+  const members = buildTowerMemberViews({ ...inputs, ownedRows })
   const bySeat = new Map(members.map((member) => [`${member.floor}:${member.seat}`, member]))
   const commander = members.find((member) => member.isCommander) ?? null
   const floors: TowerFloorView[] = [
@@ -63,6 +70,8 @@ export function buildTowerView(inputs: TowerViewInputs): TowerView {
       state: inputs.state,
       bots: inputs.bots,
       sessionRows: inputs.sessionRows,
+      groups: inputs.groups,
+      ownedIds: new Set([...ownedRows.values()].flatMap((rows) => rows.map((row) => row.view.id))),
       agentLabel: deps.agentLabel,
       formatEmployeeNo: deps.formatEmployeeNo
     })

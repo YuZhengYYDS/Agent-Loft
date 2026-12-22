@@ -9,6 +9,7 @@ import type {
 } from '../../../../../shared/tower/tower-state-contract'
 import { emptyTowerState } from '../../../../../shared/tower/tower-state-reducer'
 import { createTowerActions } from './tower-actions'
+import { isTowerState } from './tower-intent-result'
 import { removeFromOffice } from './tower-remove-from-office'
 
 function result(over: Partial<TowerIntentResult>): TowerIntentResult {
@@ -66,18 +67,20 @@ describe('removeFromOffice', () => {
   })
 
   // The remove path must never reach code that deletes a bot, closes a session or stops a process.
-  it('imports nothing at runtime but its own result mapper', () => {
+  it('imports nothing at runtime but its own result mapper and the state constants', () => {
     const dir = fileURLToPath(new URL('.', import.meta.url))
     const runtimeImports = (file: string): string[] =>
       [
         ...readFileSync(`${dir}${file}`, 'utf8').matchAll(
-          /^import (?!type )[^\n]*?from '([^']+)'/gm
+          /^import (?!type )[\s\S]*?from '([^']+)'/gm
         )
       ]
         .map((match) => match[1])
         .sort()
     expect(runtimeImports('tower-remove-from-office.ts')).toEqual(['./tower-intent-result'])
-    expect(runtimeImports('tower-intent-result.ts')).toEqual([])
+    expect(runtimeImports('tower-intent-result.ts')).toEqual([
+      '../../../../../shared/tower/tower-state-contract'
+    ])
   })
 })
 
@@ -125,5 +128,24 @@ describe('createTowerActions', () => {
       ok: false,
       reason: 'unavailable'
     })
+  })
+
+  it('reports unavailable when the web fallback bridge answers undefined', async () => {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: models the web fallback proxy, which resolves every call to undefined.
+    const bridge = { apply: () => Promise.resolve(undefined) } as unknown as TowerBridge
+    const actions = createTowerActions({ ...base, bridge: () => bridge })
+    await expect(actions.setRole('m1', null)).resolves.toEqual({
+      ok: false,
+      reason: 'unavailable',
+      message: null
+    })
+    await expect(removeFromOffice(bridge, 'm1')).resolves.toMatchObject({ reason: 'unavailable' })
+  })
+
+  it('accepts only a real tower state as state', () => {
+    expect(isTowerState(emptyTowerState())).toBe(true)
+    expect(isTowerState(undefined)).toBe(false)
+    expect(isTowerState({})).toBe(false)
+    expect(isTowerState({ ...emptyTowerState(), schemaVersion: 0 })).toBe(false)
   })
 })

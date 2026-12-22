@@ -18,6 +18,10 @@ export type TowerSessionRow = {
   agent: string
   task: string | null
   paneKey: string | null
+  /** The tab's entity: a chat's session id, which a group names its members by. */
+  entityId: string
+  /** DashboardCard.parentPaneKey: the pane that started this one. */
+  parentPaneKey: string | null
 }
 
 export function towerSessionKey(row: Pick<OfficeRow, 'tab' | 'target'>): string {
@@ -50,6 +54,7 @@ export function buildTowerSessionRows(
         id: session.id,
         title: session.title,
         kind: session.kind === 'terminal' ? 'terminal' : 'chat',
+        origin: 'home',
         status,
         workspace: session.workspace,
         model: fact?.model ?? null,
@@ -66,7 +71,9 @@ export function buildTowerSessionRows(
       // The office folds antigravity into 'agy'; the rest of the app names it in full.
       agent: session.agent === 'agy' ? 'antigravity' : session.agent,
       task: card?.task?.trim() || null,
-      paneKey: card?.paneKey ?? null
+      paneKey: card?.paneKey ?? null,
+      entityId: row.tab.entityId,
+      parentPaneKey: card?.parentPaneKey ?? null
     }
   })
   return sortTowerSessionRows(built)

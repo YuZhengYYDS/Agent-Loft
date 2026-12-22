@@ -4,7 +4,7 @@ import { botRefKey } from '@/lib/bot-hosts'
 import { useBotHostLabels } from '@/components/bots/use-bot-host-label'
 import { useBotPurposes } from '@/components/bots/use-bot-purposes'
 import { useBotActivityRead } from '@/components/bots/use-bot-activity'
-import { useBotItems } from '@/components/bots/items/use-bot-items'
+import { useBotGroups } from '@/lib/bot-group-list'
 import { botAgentLabel } from '@/components/bots/bot-presentation'
 import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
 import { formatAgentTypeLabel } from '../../../../../shared/agent-status/presentation/agent-type-label'
@@ -25,9 +25,11 @@ import { createTowerActions } from './tower-actions'
 import { towerBotHostSettled } from './tower-bot-listings'
 import { readTowerLatest, publishTowerLatest } from './tower-latest'
 import { buildTowerSessionRows } from './tower-sessions'
+import { towerItemFacts } from './tower-item-facts'
 import { buildCommanderBoard } from './tower-tasks'
 import { buildTowerView, NOT_READY_TOWER_VIEW } from './tower-view-build'
 import { useTowerBotHosts } from './use-tower-bot-hosts'
+import { useTowerBotItems } from './use-tower-bot-items'
 import { useTowerBotSync } from './use-tower-bot-sync'
 import { useTowerCollabLog } from './use-tower-collab-log'
 import { useTowerEntryFacts } from './use-tower-entry-facts'
@@ -76,7 +78,20 @@ export function useTowerView(): TowerView {
       : null
   }, [state, botsByRef])
   const activity = useBotActivityRead(commanderBot)
-  const items = useBotItems(commanderBot).read?.items ?? null
+  const groups = useBotGroups()
+  const memberBots = useMemo(
+    () =>
+      (state?.members ?? []).flatMap((member) => {
+        const found =
+          member.presence === 'active' && member.source.kind === 'bot'
+            ? botsByRef.get(towerBotKey(member.source.hostId, member.source.botId))
+            : undefined
+        return found ? [found] : []
+      }),
+    [state, botsByRef]
+  )
+  const itemsByBot = useTowerBotItems(memberBots)
+  const items = commanderBot ? (itemsByBot.get(botRefKey(commanderBot)) ?? null) : null
   const events = useTowerCollabLog(bridge)
 
   const ready = state !== null && hostsSnap.hydrated && hostsSnap.hosts.every(towerBotHostSettled)
@@ -101,6 +116,9 @@ export function useTowerView(): TowerView {
         )
       }
     }
+    // A snoozed item hides until its time; this read is as of the render that rebuilds the view.
+    // oxlint-disable-next-line react/purity
+    const now = Date.now()
     const commanderHost: string = commanderBot?.hostId ?? ''
     const board = buildCommanderBoard({
       commanderHostId: commanderHost,
@@ -126,6 +144,7 @@ export function useTowerView(): TowerView {
       botsByRef,
       bots,
       sessionRows,
+      groups,
       board,
       deps: {
         hostOffline: (hostId) => offlineHosts.has(hostId),
@@ -138,11 +157,7 @@ export function useTowerView(): TowerView {
         agentLabel,
         formatEmployeeNo: formatTowerEmployeeNo,
         personMascotId: towerPersonMascotId,
-        waitingItemBots: new Set(
-          commanderBot && items?.some((item) => item.status === 'waiting')
-            ? [botRefKey(commanderBot)]
-            : []
-        ),
+        itemFacts: (botKey) => towerItemFacts(itemsByBot.get(botKey), now),
         extraTasks: (memberId) =>
           memberId === state.commanderMemberId
             ? (board.dispatches ?? NO_MEMBER_TASKS)
@@ -163,6 +178,8 @@ export function useTowerView(): TowerView {
     commanderBot,
     activity,
     items,
+    itemsByBot,
+    groups,
     events,
     t
   ])

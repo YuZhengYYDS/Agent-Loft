@@ -75,13 +75,18 @@ export type TowerMemberStatusInput = {
   /** readBotHostState(hostId) === 'offline': the only source of offline. */
   hostOffline: boolean
   sessionStatuses: readonly TowerStatus[]
-  /** A bots.items.list item of this bot is 'waiting' (only when that list was read). */
+  /** An item of this bot (bots.items.owner.list) is 'waiting'; false while that list is unread. */
   botItemWaiting: boolean
+  /** An item of this bot is 'needs_you'; false while that list is unread. */
+  botItemNeedsYou?: boolean
 }
 
 export function towerMemberStatus(input: TowerMemberStatusInput): TowerStatus {
   if (input.hostOffline) {
     return 'offline'
+  }
+  if (input.botItemNeedsYou) {
+    return 'needs-input'
   }
   // A waiting item counts only while no session of the bot is running.
   const waitingItem = input.botItemWaiting && !input.sessionStatuses.includes('running')

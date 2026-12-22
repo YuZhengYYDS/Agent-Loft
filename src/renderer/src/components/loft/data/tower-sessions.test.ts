@@ -110,4 +110,43 @@ describe('tower session rows', () => {
     expect(botSessionRows(built, { hostId: 'runtime:x', worktreeId: HOME })).toHaveLength(0)
     expect(botSessionRows(built, { hostId: 'local', worktreeId: 'other' })).toHaveLength(0)
   })
+
+  it('jumps to the exact tab of a group-room seat and of a worker, and skips an unstamped shared one', () => {
+    const roomWt = folderWorkspaceKey('ws-room')
+    const roomTab = { ...chatTab('r1', 'local'), worktreeId: roomWt, entityId: 'room-ada' }
+    const unstamped = { ...chatTab('r2', undefined), worktreeId: roomWt, entityId: 'room-x' }
+    const workerTab = { ...chatTab('w1', 'local'), worktreeId: 'git-1', entityId: 'worker-1' }
+    const cards = [
+      card({ paneKey: chatPaneKey('room-ada'), worktreeId: roomWt, tabId: 'r1' }),
+      card({
+        paneKey: chatPaneKey('worker-1'),
+        worktreeId: 'git-1',
+        tabId: 'w1',
+        parentPaneKey: chatPaneKey('room-ada')
+      })
+    ]
+    const both = (wt: string) => ({ ...workspace('local'), worktreeId: wt })
+    const { rows, targets } = projectOfficeSessions({
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the projection reads only cards and workspaces.
+      snapshot: {
+        cards,
+        workspaces: [both(roomWt), { ...both(roomWt), executionHostId: 'runtime:x' }, both('git-1')]
+      } as never,
+      bots: [ada],
+      tabs: [roomTab, unstamped, workerTab],
+      launches: [],
+      front: null
+    })
+    const built = buildTowerSessionRows(rows, new Map())
+    expect(built.map((r) => r.entityId).sort()).toEqual(['room-ada', 'worker-1'])
+    for (const r of built) {
+      expect(targets.get(r.view.id)).toMatchObject({
+        worktreeId: r.worktreeId,
+        executionHostId: 'local'
+      })
+    }
+    expect(built.find((r) => r.entityId === 'worker-1')?.parentPaneKey).toBe(
+      chatPaneKey('room-ada')
+    )
+  })
 })

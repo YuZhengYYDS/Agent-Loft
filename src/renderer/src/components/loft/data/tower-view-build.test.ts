@@ -68,6 +68,7 @@ function row(
       id: `sess-${sessionKey}`,
       title: `Chat ${sessionKey}`,
       kind: 'chat',
+      origin: 'home',
       status,
       workspace: 'repo / main',
       model: status === 'running' ? 'live-model' : null,
@@ -80,7 +81,9 @@ function row(
     worktreeId: `folder:${bot.folderWorkspaceId}`,
     agent: 'claude',
     task: `Task ${sessionKey}`,
-    paneKey: null
+    paneKey: null,
+    entityId: `entity-${sessionKey}`,
+    parentPaneKey: null
   }
 }
 
@@ -93,7 +96,7 @@ const deps = (over: Partial<TowerMemberDeps> = {}): TowerMemberDeps => ({
   formatEmployeeNo: formatTowerEmployeeNo,
   personMascotId: ({ avatar, generatedOverMascot }) =>
     avatar === 'mascot:R3' ? 'R3' : generatedOverMascot === 'mascot:D1' ? 'D1' : 'A1',
-  waitingItemBots: new Set(),
+  itemFacts: () => null,
   extraTasks: () => [],
   ...over
 })
@@ -107,6 +110,7 @@ function view(state: TowerState, rows: TowerSessionRow[], d = deps(), ready = tr
     botsByRef: new Map(bots.map((b) => [botRefKey(b), b])),
     bots,
     sessionRows: rows,
+    groups: [],
     board: null,
     deps: d
   })
@@ -195,5 +199,34 @@ describe('buildTowerView', () => {
     expect(pick(after, 'Ben')).toBe(pick(before, 'Ben'))
     expect(pick(after, 'Fable 5.2')).toBe(pick(before, 'Fable 5.2'))
     expect(reuseEqualJson(after, view(state, [row('s1', 'failed', ADA)]))).toBe(after)
+  })
+
+  it('shows a needs-you item as needs-input, a session question winning, and a waiting item only with nothing running', () => {
+    const facts = (over: object) => ({
+      needsYou: false,
+      question: null,
+      waiting: false,
+      waitingOn: null,
+      ...over
+    })
+    const byBot = (f: object) =>
+      deps({ itemFacts: (key) => (key === botRefKey(ADA) ? { ...facts({}), ...f } : null) })
+    const pick = (v: ReturnType<typeof view>) => v.members.find((m) => m.name === 'Ada')
+    const asks = pick(view(state, [], byBot({ needsYou: true, question: 'Ship it?' })))
+    expect(asks).toMatchObject({
+      status: 'needs-input',
+      pendingQuestion: 'Ship it?',
+      waitingOn: null
+    })
+    const both = pick(
+      view(state, [row('s1', 'needs-input', ADA)], byBot({ needsYou: true, question: 'Ship it?' }))
+    )
+    expect(both?.pendingQuestion).toBe('Approve?')
+    const waits = pick(view(state, [], byBot({ waiting: true, waitingOn: 'CI' })))
+    expect(waits).toMatchObject({ status: 'waiting', waitingOn: 'CI' })
+    const busy = pick(
+      view(state, [row('s1', 'running', ADA)], byBot({ waiting: true, waitingOn: 'CI' }))
+    )
+    expect(busy).toMatchObject({ status: 'running', waitingOn: null })
   })
 })

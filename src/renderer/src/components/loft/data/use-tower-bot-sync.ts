@@ -26,7 +26,7 @@ export function useTowerBotSync(bridge: TowerBridge | null, snapshot: TowerBotHo
         continue
       }
       sent.set(host.hostId, fingerprint)
-      bridge.apply({ type: 'sync-bots', listing }).catch(() => {
+      Promise.resolve(bridge.apply({ type: 'sync-bots', listing })).catch(() => {
         if (sent.get(host.hostId) === fingerprint) {
           sent.delete(host.hostId)
         }

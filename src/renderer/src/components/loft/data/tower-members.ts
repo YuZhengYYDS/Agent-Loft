@@ -1,7 +1,6 @@
 import type { BotMascotId } from '../../../../../shared/bot-avatar'
 import type { Bot } from '../../../../../shared/bot-types'
 import { wornBotOutfit } from '../../../../../shared/bots/bot-avatar-outfit'
-import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import type {
   TowerFloorPlan,
   TowerMemberRecord,
@@ -21,7 +20,8 @@ import type {
   TowerTaskRecord,
   TowerTaskState
 } from '../tower-view-contract'
-import { boundSessionRows, botSessionRows, type TowerSessionRow } from './tower-sessions'
+import type { TowerItemFacts } from './tower-item-facts'
+import type { TowerSessionRow } from './tower-sessions'
 import { towerMemberStatus } from './tower-status'
 
 export type TowerMemberDeps = {
@@ -38,8 +38,8 @@ export type TowerMemberDeps = {
     generatedOverMascot?: string | null
     memberId: string
   }) => BotMascotId
-  /** botRefKey of bots whose items list has a 'waiting' item. */
-  waitingItemBots: ReadonlySet<string>
+  /** What the bot's own items say, by botRefKey; null while unread. */
+  itemFacts: (botKey: string) => TowerItemFacts | null
   /** Records a source beyond the sessions supplies (commander dispatches). */
   extraTasks: (memberId: string) => readonly TowerTaskRecord[]
 }
@@ -49,7 +49,8 @@ export type TowerMemberInputs = {
   plan: TowerFloorPlan
   /** botRefKey to the bot as its host listed it. */
   botsByRef: ReadonlyMap<string, Bot>
-  sessionRows: readonly TowerSessionRow[]
+  /** memberId to the sessions it holds, from assignTowerSessions. */
+  ownedRows: ReadonlyMap<string, readonly TowerSessionRow[]>
   deps: TowerMemberDeps
 }
 
@@ -135,18 +136,13 @@ export function buildTowerMemberView(
     source.kind === 'bot'
       ? inputs.botsByRef.get(towerBotKey(source.hostId, source.botId))
       : undefined
-  const rows =
-    source.kind === 'bot'
-      ? bot
-        ? botSessionRows(inputs.sessionRows, {
-            hostId: bot.hostId,
-            worktreeId: folderWorkspaceKey(bot.folderWorkspaceId)
-          })
-        : []
-      : boundSessionRows(inputs.sessionRows, source)
+  const rows = inputs.ownedRows.get(member.memberId) ?? []
   const refKey = source.kind === 'bot' ? towerBotKey(source.hostId, source.botId) : null
   const avatar = avatarOf(member, bot)
   const sessions = rows.map((row) => row.view)
+  const items = refKey ? deps.itemFacts(refKey) : null
+  const statuses = sessions.map((s) => s.status)
+  const itemWaitingShows = (items?.waiting ?? false) && !statuses.includes('running')
   const withTask = rows.find((row) => row.task)
   const withUpdate = Math.max(0, ...sessions.map((s) => s.updatedAt ?? 0))
   const agent = bot?.agent ?? (source.kind === 'session' ? source.agent : null)
@@ -176,12 +172,17 @@ export function buildTowerMemberView(
     },
     status: towerMemberStatus({
       hostOffline: deps.hostOffline(source.hostId),
-      sessionStatuses: sessions.map((s) => s.status),
-      botItemWaiting: refKey ? deps.waitingItemBots.has(refKey) : false
+      sessionStatuses: statuses,
+      botItemWaiting: items?.waiting ?? false,
+      botItemNeedsYou: items?.needsYou ?? false
     }),
     paused: bot?.paused ?? false,
     task: withTask?.task ?? null,
-    pendingQuestion: sessions.find((s) => s.pendingQuestion)?.pendingQuestion ?? null,
+    // A question already on a session wins over the item's.
+    pendingQuestion:
+      sessions.find((s) => s.pendingQuestion)?.pendingQuestion ??
+      (items?.needsYou ? items.question : null),
+    waitingOn: itemWaitingShows ? (items?.waitingOn ?? null) : null,
     workspace: sessions[0]?.workspace ?? null,
     updatedAt: withUpdate || null,
     sessions,

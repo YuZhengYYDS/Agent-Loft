@@ -8,12 +8,16 @@ import type {
   TowerBotCandidate,
   TowerSessionCandidate
 } from '../tower-view-contract'
+import type { TowerOwnershipInputs } from './tower-ownership'
 import type { TowerSessionRow } from './tower-sessions'
 
 export type TowerCandidateInputs = {
   state: TowerState
   bots: readonly Bot[]
   sessionRows: readonly TowerSessionRow[]
+  groups: TowerOwnershipInputs['groups']
+  /** Ids of sessions an active member holds. */
+  ownedIds: ReadonlySet<string>
   agentLabel: (agent: string) => string
   formatEmployeeNo: (n: number) => string
 }
@@ -58,6 +62,9 @@ export function sessionCandidates(inputs: TowerCandidateInputs): TowerSessionCan
   const homes = new Set(
     inputs.bots.map((bot) => towerHomeKey(bot.hostId, folderWorkspaceKey(bot.folderWorkspaceId)))
   )
+  for (const group of inputs.groups) {
+    homes.add(towerHomeKey(group.hostId, folderWorkspaceKey(group.folderWorkspaceId)))
+  }
   const bound = new Set<string>()
   for (const member of inputs.state.members) {
     if (member.presence === 'active' && member.source.kind === 'session') {
@@ -67,6 +74,7 @@ export function sessionCandidates(inputs: TowerCandidateInputs): TowerSessionCan
   }
   return inputs.sessionRows.flatMap((row): TowerSessionCandidate[] => {
     if (
+      inputs.ownedIds.has(row.view.id) ||
       homes.has(towerHomeKey(row.hostId, row.worktreeId)) ||
       bound.has(towerHomeKey(towerHomeKey(row.hostId, row.worktreeId), row.sessionKey))
     ) {
