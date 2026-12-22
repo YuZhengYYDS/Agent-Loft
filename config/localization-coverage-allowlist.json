@@ -468,5 +468,29 @@
     "dynamic": false,
     "count": 1,
     "reason": "Shape of a Telegram bot token, not prose."
+  },
+  {
+    "filePath": "src/renderer/src/components/loft/ui/TowerEmployeeBadge.tsx",
+    "kind": "jsx-text",
+    "text": "AGENT LOFT",
+    "dynamic": false,
+    "count": 1,
+    "reason": "The product name, which is not translated."
+  },
+  {
+    "filePath": "src/renderer/src/components/loft/ui/TowerTopbar.tsx",
+    "kind": "jsx-text",
+    "text": "Agent Loft",
+    "dynamic": false,
+    "count": 1,
+    "reason": "The product name, which is not translated."
+  },
+  {
+    "filePath": "src/renderer/src/components/loft/OfficeButton.tsx",
+    "kind": "jsx-attribute:title",
+    "text": "Agent Loft ·",
+    "dynamic": true,
+    "count": 1,
+    "reason": "The product name, which is not translated; the translated label follows it."
   }
 ]
