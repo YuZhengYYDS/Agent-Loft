@@ -6,7 +6,7 @@ import { chatPaneKey } from '../../../../../shared/agent-session/view/chat-pane-
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import { projectOfficeSessions } from '../office-state-model'
 import { botSessionRows, buildTowerSessionRows } from './tower-sessions'
-import { towerNativeQuestion } from './tower-native-questions'
+import { towerNativeQuestion, towerNativeQuestionKey } from './tower-native-questions'
 
 const HOME = folderWorkspaceKey('home-ada')
 
@@ -159,7 +159,7 @@ describe('tower session rows', () => {
     const native = new Map<string, string>()
     const question = towerNativeQuestion(asking)
     if (question) {
-      native.set(chatPaneKey('chat-t1'), question)
+      native.set(towerNativeQuestionKey('local', chatPaneKey('chat-t1')), question)
     }
     const waiting = {
       paneKey: chatPaneKey('chat-t1'),
@@ -194,7 +194,37 @@ describe('tower session rows', () => {
       [card({ paneKey: chatPaneKey('chat-t1'), bucket: 'attention', askSummary: 'Approve?' })],
       ['local']
     )
-    const native = new Map([[chatPaneKey('chat-t1'), 'Which one?']])
+    const native = new Map([
+      [towerNativeQuestionKey('local', chatPaneKey('chat-t1')), 'Which one?']
+    ])
     expect(buildTowerSessionRows(rows, new Map(), native)[0].view.pendingQuestion).toBe('Approve?')
+  })
+
+  it('keeps each host its own question when two hosts hold the same chat id', () => {
+    // astra6.3's input: one session id on local and runtime:x; the app admits only the first card.
+    const paneKey = chatPaneKey('chat-same')
+    const local = { ...chatTab('l1', 'local'), entityId: 'chat-same' }
+    const other = { ...chatTab('r1', 'runtime:x'), entityId: 'chat-same', worktreeId: 'folder:h-1' }
+    const both = (wt: string, host: string) => ({ ...workspace(host), worktreeId: wt })
+    const { rows } = projectOfficeSessions({
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the projection reads only cards and workspaces.
+      snapshot: {
+        cards: [card({ paneKey, tabId: 'l1', bucket: 'attention', dotState: 'waiting' })],
+        workspaces: [both(HOME, 'local'), both('folder:h-1', 'runtime:x')]
+      } as never,
+      bots: [ada],
+      tabs: [local, other],
+      launches: [],
+      front: null
+    })
+    const native = new Map([
+      [towerNativeQuestionKey('local', paneKey), 'local?'],
+      [towerNativeQuestionKey('runtime:x', paneKey), 'runtime:x?']
+    ])
+    const built = buildTowerSessionRows(rows, new Map(), native)
+    expect(built.map((r) => [r.hostId, r.hasCard, r.view.pendingQuestion]).sort()).toEqual([
+      ['local', true, 'local?'],
+      ['runtime:x', false, null]
+    ])
   })
 })

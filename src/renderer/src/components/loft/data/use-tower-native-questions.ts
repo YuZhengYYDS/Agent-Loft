@@ -7,7 +7,11 @@ import {
 } from '@/store/retained-views/app-state-view'
 import { chatPaneKey } from '../../../../../shared/agent-session/view/chat-pane-address'
 import type { OfficeRow } from '../office-state-model'
-import { NO_TOWER_NATIVE_QUESTIONS, towerNativeQuestion } from './tower-native-questions'
+import {
+  NO_TOWER_NATIVE_QUESTIONS,
+  towerNativeQuestion,
+  towerNativeQuestionKey
+} from './tower-native-questions'
 import type { TowerRoomSession } from './tower-room-rows'
 
 /** Native chats' awaited question text by pane key, read from their hosts' status feeds. */
@@ -28,7 +32,7 @@ export function useTowerNativeQuestions(
     return parsed.flatMap(([paneKey, hostId, sessionId]) => {
       const target = structuredAgentSessionTargetForHost(hostId)
       return target
-        ? [{ paneKey, sessionId, feed: getStructuredAgentSessionStatusFeed(target) }]
+        ? [{ paneKey, hostId, sessionId, feed: getStructuredAgentSessionStatusFeed(target) }]
         : []
     })
   }, [joined])
@@ -50,9 +54,9 @@ export function useTowerNativeQuestions(
   )
   const packed = useAppViewExternalStore(subscribe, () =>
     JSON.stringify(
-      watched.flatMap(({ paneKey, sessionId, feed }) => {
+      watched.flatMap(({ paneKey, hostId, sessionId, feed }) => {
         const text = towerNativeQuestion(feed.getSnapshot().get(sessionId))
-        return text ? [[paneKey, text]] : []
+        return text ? [[towerNativeQuestionKey(hostId, paneKey), text]] : []
       })
     )
   )

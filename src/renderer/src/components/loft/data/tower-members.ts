@@ -127,7 +127,7 @@ function avatarOf(member: TowerMemberRecord, bot: Bot | undefined): TowerAvatarS
   }
   return {
     id: member.memberId,
-    name: member.profile?.name || member.lastKnownName,
+    name: member.profile?.name ?? member.lastKnownName,
     avatar: member.profile?.avatar ?? null,
     avatarColor: member.profile?.avatarColor ?? null,
     avatarOutfit: member.profile?.avatarOutfit ?? null,
@@ -164,13 +164,13 @@ export function buildTowerMemberView(
     employeeNo: deps.formatEmployeeNo(member.employeeNo),
     isCommander: placement.isCommander,
     source,
-    name: bot?.name || member.profile?.name || member.lastKnownName,
-    role: member.roleOverride || deps.templateTitle(bot?.templateId),
+    name: bot?.name ?? member.profile?.name ?? member.lastKnownName,
+    role: member.roleOverride ?? deps.templateTitle(bot?.templateId),
     specialty: refKey ? (deps.specialties.get(refKey) ?? null) : null,
     agent,
     agentLabel: agent ? deps.agentLabel(agent) : null,
     // The live session's model, else the one picked for the bot.
-    model: sessions.find((s) => s.model)?.model || bot?.launch?.model || null,
+    model: sessions.find((s) => s.model)?.model ?? bot?.launch?.model ?? null,
     hostLabel: deps.hostLabel(source.hostId),
     floor: placement.floor,
     seat: placement.seat,
@@ -196,14 +196,14 @@ export function buildTowerMemberView(
       (items?.needsYou
         ? items.needsYouTitle
         : itemWaitingShows
-          ? items?.waitingTitle || null
+          ? (items?.waitingTitle ?? null)
           : null),
     // A question already on a session wins over the item's.
     pendingQuestion:
       sessions.find((s) => s.pendingQuestion)?.pendingQuestion ??
       (items?.needsYou ? items.question : null),
     waitingOn: itemWaitingShows ? (items?.waitingOn ?? null) : null,
-    workspace: sessions[0]?.workspace || null,
+    workspace: sessions[0]?.workspace ?? null,
     updatedAt: withUpdate || null,
     sessions,
     recentTasks: mergeTowerTasks(

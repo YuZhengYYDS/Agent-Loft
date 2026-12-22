@@ -5,7 +5,11 @@ import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/wor
 import type { TowerEntryFact } from './tower-entry-facts'
 import { towerSeenEndedTurn, towerSessionStatus } from './tower-status'
 import { sortTowerSessionRows, type TowerSessionRow } from './tower-sessions'
-import { NO_TOWER_NATIVE_QUESTIONS, towerPendingQuestion } from './tower-native-questions'
+import {
+  NO_TOWER_NATIVE_QUESTIONS,
+  towerNativeQuestionKey,
+  towerPendingQuestion
+} from './tower-native-questions'
 
 /** One member session of a room or thread, with the card its work shows on. */
 export type TowerRoomSession = {
@@ -86,7 +90,10 @@ export function buildTowerRoomRows(
           }),
           workspace: group.name,
           model: fact?.model ?? null,
-          pendingQuestion: towerPendingQuestion(card, nativeQuestions.get(chatPaneKey(sessionId))),
+          pendingQuestion: towerPendingQuestion(
+            card,
+            nativeQuestions.get(towerNativeQuestionKey(group.hostId, chatPaneKey(sessionId)))
+          ),
           updatedAt: card.statusUpdatedAt || card.finishedAt || card.stateChangedAt || null,
           active: false
         },
