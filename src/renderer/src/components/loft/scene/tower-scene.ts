@@ -35,17 +35,22 @@ export { renderFloorSnapshot }
 
 const ANCHORS: TowerSceneAnchors = layoutsData.anchors
 
+const COMPLETED_SETTLED_TICK = -Infinity
+
 function updateCompletedMap(
   scene: FloorScene,
   completedSince: Map<string, number>,
-  nowTick: number
+  nowTick: number,
+  animate: boolean
 ): void {
   const activeCompleted = new Set<string>()
   const people = scene.kind === 'commander' ? [scene.commander] : scene.seats
   for (const person of people) {
     if (person && person.status === 'completed') {
       activeCompleted.add(person.memberId)
-      if (!completedSince.has(person.memberId)) {
+      if (!animate) {
+        completedSince.set(person.memberId, COMPLETED_SETTLED_TICK)
+      } else if (!completedSince.has(person.memberId)) {
         completedSince.set(person.memberId, nowTick)
       }
     }
@@ -193,8 +198,9 @@ export const towerScene: TowerSceneModule = {
       }
     }
 
-    updateCompletedMap(scene, completedSince, 0)
-    render(0)
+    const initialTick = options.animate ? currentTowerTick() : 0
+    updateCompletedMap(scene, completedSince, initialTick, options.animate)
+    render(initialTick)
     syncClock()
 
     return {
@@ -205,7 +211,7 @@ export const towerScene: TowerSceneModule = {
         scene = nextScene
         options = nextOptions
         const nowTick = options.animate ? currentTowerTick() : 0
-        updateCompletedMap(scene, completedSince, nowTick)
+        updateCompletedMap(scene, completedSince, nowTick, options.animate)
         if (!options.animate) {
           finishMotion()
           activeCues = []

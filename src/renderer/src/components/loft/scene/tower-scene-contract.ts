@@ -45,7 +45,7 @@ export type SceneOptions = {
   pixelScale: number
   /** The display pixel ratio pixelScale was picked for; the scene derives CSS and courier backing sizes from this value. */
   devicePixelRatio: number
-  /** False while animation is paused or the system asks for reduced motion: every frame is the still pose, and status changes still show at once. */
+  /** False while animation is paused or the system asks for reduced motion: every frame is the still pose (settled pose for completed), and status changes still show at once. */
   animate: boolean
 }
 

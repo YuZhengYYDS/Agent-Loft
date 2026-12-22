@@ -112,11 +112,15 @@ function resolveMemberPose(
   tick: number,
   opts?: DynamicPaintOptions
 ): PixelPose {
-  if (person.status === 'completed' && opts?.animate && tick > 0) {
+  if (person.status === 'completed') {
+    if (!opts?.animate) {
+      return 'idle'
+    }
     const started = opts.completedSince?.get(person.memberId) ?? 0
     if (tick - started >= CHEER_DURATION_TICKS) {
       return 'idle'
     }
+    return 'cheer'
   }
   return STATUS_POSE[person.status]
 }
