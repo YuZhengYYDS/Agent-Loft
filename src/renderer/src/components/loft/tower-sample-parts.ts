@@ -125,9 +125,9 @@ export function sampleTowerActions(log: (line: string) => void = () => {}): Towe
     openHome: (memberId) => (log(`openHome ${memberId}`), true),
     addBot: (bot, seat) =>
       done(`addBot ${bot.hostId} ${bot.botId} ${JSON.stringify(seat ?? null)}`),
-    addSession: (sessionKey, profile, role, seat) =>
+    addSession: (session, profile, role, seat) =>
       done(
-        `addSession ${sessionKey} ${profile.name} ${role ?? ''} ${JSON.stringify(seat ?? null)}`
+        `addSession ${session.hostId} ${session.sessionKey} ${profile.name} ${role ?? ''} ${JSON.stringify(seat ?? null)}`
       ),
     removeFromOffice: (memberId) => done(`removeFromOffice ${memberId}`, memberId),
     setCommander: (memberId) => done(`setCommander ${memberId ?? 'none'}`, memberId),
