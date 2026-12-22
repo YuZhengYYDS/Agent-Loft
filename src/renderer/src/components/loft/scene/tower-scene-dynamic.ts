@@ -1,12 +1,13 @@
-// Dynamic foreground painter: workstations, characters, bubbles, selection highlight, and whiteboard notes.
+// Regular floor dynamic painter: workstations, phase-staggered characters, 3s cheer->idle, steam, monitors & bubbles.
 import layoutsData from '../../../assets/pixel-tower/scene-layouts.json'
 import { pixelPeople } from '../../../lib/pixel-people/pixel-people'
 import type { PixelBubble, PixelPose } from '../../../lib/pixel-people/pixel-people-contract'
 import type { TowerStatus } from '../../../../../shared/tower/tower-status-contract'
-import { drawSelectionGlow, getSceneSprite } from './tower-scene-palette'
-import type { CommanderFloorScene, RegularFloorScene, ScenePerson } from './tower-scene-contract'
+import { drawCoffeeSteam, drawMonitorAmbient } from './tower-scene-ambient'
+import { drawSelectionGlow, getSceneSprite, type SceneTheme } from './tower-scene-palette'
+import type { RegularFloorScene, ScenePerson } from './tower-scene-contract'
 
-type RegularSeatDrawSpec = {
+export type RegularSeatDrawSpec = {
   readonly facing: 'left' | 'right'
   readonly emptyChairX?: number
   readonly emptyChairY?: number
@@ -27,9 +28,18 @@ type RegularSeatDrawSpec = {
   readonly bubbleY: number
 }
 
-const REGULAR_DRAW = layoutsData.regularSeatsDraw as readonly RegularSeatDrawSpec[]
-const COMMANDER_DRAW = layoutsData.commanderDraw
-const BOARD_RECT = layoutsData.anchors.commanderBoard
+export type DynamicPaintOptions = {
+  readonly animate?: boolean
+  readonly completedSince?: ReadonlyMap<string, number>
+  readonly hiddenSeat?: number | 'commander'
+  readonly highlightSeat?: number | 'commander'
+  readonly visibleSeats?: readonly boolean[]
+  readonly seatDropY?: readonly number[]
+  readonly commanderDropY?: number
+}
+
+export const REGULAR_DRAW = layoutsData.regularSeatsDraw as readonly RegularSeatDrawSpec[]
+const CHEER_DURATION_TICKS = 30
 
 const STATUS_POSE: Readonly<Record<TowerStatus, PixelPose>> = {
   idle: 'idle',
@@ -54,13 +64,21 @@ const STATUS_BUBBLE: Readonly<Partial<Record<TowerStatus, PixelBubble>>> = {
   offline: 'sleep'
 }
 
-function drawSprite(
+function hashMemberPhase(memberId: string): number {
+  let h = 0
+  for (let i = 0; i < memberId.length; i++) {
+    h = (h * 31 + memberId.charCodeAt(i)) & 0x7fffffff
+  }
+  return h % 37
+}
+
+export function drawSprite(
   ctx: CanvasRenderingContext2D,
   name: string,
   x: number,
   y: number,
   scale: number,
-  theme: 'light' | 'dark'
+  theme: SceneTheme
 ): void {
   const spr = getSceneSprite(name, theme)
   if (!spr) {
@@ -70,7 +88,7 @@ function drawSprite(
   ctx.drawImage(spr, x * scale, y * scale, spr.width * scale, spr.height * scale)
 }
 
-function drawDeskShadow(
+export function drawDeskShadow(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
@@ -82,60 +100,85 @@ function drawDeskShadow(
   ctx.fillRect((x + 1) * scale, y * scale, (w - 2) * scale, h * scale)
 }
 
-function drawSeatedPerson(
+function resolveMemberPose(
+  person: ScenePerson,
+  tick: number,
+  opts?: DynamicPaintOptions
+): PixelPose {
+  if (person.status === 'completed' && opts?.animate && tick > 0) {
+    const started = opts.completedSince?.get(person.memberId) ?? 0
+    if (tick - started >= CHEER_DURATION_TICKS) {
+      return 'idle'
+    }
+  }
+  return STATUS_POSE[person.status]
+}
+
+export function drawSeatedPerson(
   ctx: CanvasRenderingContext2D,
   person: ScenePerson,
   view: 'left' | 'right' | 'front',
   x: number,
   y: number,
   scale: number,
-  tick: number
+  tick: number,
+  opts?: DynamicPaintOptions
 ): void {
-  const pose = STATUS_POSE[person.status]
+  const pose = resolveMemberPose(person, tick, opts)
   const frames = pixelPeople.poseFrames(pose)
-  const frame = frames > 1 ? tick % frames : 0
+  const phase = tick > 0 ? hashMemberPhase(person.memberId) : 0
+  const divisor = pose === 'typing' ? 2 : pose === 'idle' ? 4 : 3
+  const frame = tick > 0 && frames > 1 ? Math.floor((tick + phase) / divisor) % frames : 0
   pixelPeople.drawSeated(ctx, person.person, pose, frame, view, x * scale, y * scale, scale)
 }
 
-function drawStatusBubble(
+export function drawStatusBubble(
   ctx: CanvasRenderingContext2D,
-  status: TowerStatus,
+  person: ScenePerson,
   x: number,
   y: number,
   scale: number,
   tick: number
 ): void {
-  const bubble = STATUS_BUBBLE[status]
+  const bubble = STATUS_BUBBLE[person.status]
   if (!bubble) {
     return
   }
   const frames = pixelPeople.bubbleFrames(bubble)
-  const frame = frames > 1 ? tick % frames : 0
+  const phase = tick > 0 ? hashMemberPhase(person.memberId) : 0
+  const frame = tick > 0 && frames > 1 ? Math.floor((tick + phase) / 4) % frames : 0
   pixelPeople.drawBubble(ctx, bubble, frame, x * scale, y * scale, scale)
 }
 
 function drawRegularSeat(
   ctx: CanvasRenderingContext2D,
+  seatIdx: number,
   spec: RegularSeatDrawSpec,
   person: ScenePerson | null,
   scale: number,
-  theme: 'light' | 'dark',
-  tick: number
+  theme: SceneTheme,
+  tick: number,
+  opts?: DynamicPaintOptions
 ): void {
+  if (opts?.visibleSeats && !opts.visibleSeats[seatIdx]) {
+    return
+  }
+  const dy = opts?.seatDropY?.[seatIdx] ?? 0
+  const effectivePerson = opts?.hiddenSeat === seatIdx ? null : person
   const isRight = spec.facing === 'right'
   const glowCx = isRight ? spec.deskX + 18 : spec.deskX + 34
   const glowCy = spec.deskY + 19
 
-  if (person?.selected) {
+  if (effectivePerson?.selected || opts?.highlightSeat === seatIdx) {
     drawSelectionGlow(ctx, glowCx, glowCy, 40, 8, scale, theme)
   }
 
   drawDeskShadow(ctx, spec.deskX + 1, spec.deskY + 21, 50, 4, scale)
-  const cx = person ? spec.chairX : (spec.emptyChairX ?? spec.chairX)
-  const cy = person ? spec.chairY : (spec.emptyChairY ?? spec.chairY)
-  drawDeskShadow(ctx, cx + 2, cy + 31, person ? 20 : 18, 4, scale)
+  const cx = effectivePerson ? spec.chairX : (spec.emptyChairX ?? spec.chairX)
+  const cy = (effectivePerson ? spec.chairY : (spec.emptyChairY ?? spec.chairY)) + dy
+  drawDeskShadow(ctx, cx + 2, cy + 31, effectivePerson ? 20 : 18, 4, scale)
 
-  const screenOn = person === null || person.status !== 'offline'
+  const screenOn = effectivePerson === null || effectivePerson.status !== 'offline'
   const monitorSprite = isRight
     ? screenOn
       ? 'monitorLeftOn'
@@ -144,138 +187,81 @@ function drawRegularSeat(
       ? 'monitorRightOn'
       : 'monitorRightOff'
 
-  if (!person) {
-    drawSprite(ctx, 'desk1f', spec.deskX, spec.deskY, scale, theme)
-    drawSprite(ctx, monitorSprite, spec.monitorX, spec.monitorY, scale, theme)
-    drawSprite(ctx, 'keyboard', spec.keyboardX, spec.keyboardY, scale, theme)
-    drawSprite(ctx, spec.prop, spec.propX, spec.propY, scale, theme)
+  if (!effectivePerson) {
+    drawSprite(ctx, 'desk1f', spec.deskX, spec.deskY + dy, scale, theme)
+    drawSprite(ctx, monitorSprite, spec.monitorX, spec.monitorY + dy, scale, theme)
+    drawMonitorAmbient(
+      ctx,
+      spec.monitorX,
+      spec.monitorY + dy,
+      false,
+      null,
+      scale,
+      theme,
+      tick,
+      seatIdx * 7
+    )
+    drawSprite(ctx, 'keyboard', spec.keyboardX, spec.keyboardY + dy, scale, theme)
+    drawSprite(ctx, spec.prop, spec.propX, spec.propY + dy, scale, theme)
+    if (spec.prop === 'mug' && dy === 0) {
+      drawCoffeeSteam(ctx, spec.propX, spec.propY, scale, tick, seatIdx * 5)
+    }
     if (spec.emptyChairX !== undefined && spec.emptyChairY !== undefined) {
-      drawSprite(ctx, 'chairBack', spec.emptyChairX, spec.emptyChairY, scale, theme)
+      drawSprite(ctx, 'chairBack', spec.emptyChairX, spec.emptyChairY + dy, scale, theme)
     } else {
-      drawSprite(ctx, isRight ? 'chairRight' : 'chairLeft', spec.chairX, spec.chairY, scale, theme)
+      drawSprite(
+        ctx,
+        isRight ? 'chairRight' : 'chairLeft',
+        spec.chairX,
+        spec.chairY + dy,
+        scale,
+        theme
+      )
     }
     return
   }
 
-  drawSprite(ctx, isRight ? 'chairRight' : 'chairLeft', spec.chairX, spec.chairY, scale, theme)
-  drawSprite(ctx, 'desk1f', spec.deskX, spec.deskY, scale, theme)
-  drawSprite(ctx, monitorSprite, spec.monitorX, spec.monitorY, scale, theme)
-  drawSprite(ctx, 'keyboard', spec.keyboardX, spec.keyboardY, scale, theme)
-  drawSprite(ctx, spec.prop, spec.propX, spec.propY, scale, theme)
-  drawSeatedPerson(ctx, person, spec.facing, spec.personX, spec.personY, scale, tick)
-
-  // Bubble coordinates come directly from scene-layouts.json, verified inside seat hit rect & clear of all zones.
-  drawStatusBubble(ctx, person.status, spec.bubbleX, spec.bubbleY, scale, tick)
+  drawSprite(ctx, isRight ? 'chairRight' : 'chairLeft', spec.chairX, spec.chairY + dy, scale, theme)
+  drawSprite(ctx, 'desk1f', spec.deskX, spec.deskY + dy, scale, theme)
+  drawSprite(ctx, monitorSprite, spec.monitorX, spec.monitorY + dy, scale, theme)
+  drawMonitorAmbient(
+    ctx,
+    spec.monitorX,
+    spec.monitorY + dy,
+    false,
+    effectivePerson,
+    scale,
+    theme,
+    tick,
+    seatIdx * 7
+  )
+  drawSprite(ctx, 'keyboard', spec.keyboardX, spec.keyboardY + dy, scale, theme)
+  drawSprite(ctx, spec.prop, spec.propX, spec.propY + dy, scale, theme)
+  if (spec.prop === 'mug' && dy === 0) {
+    drawCoffeeSteam(ctx, spec.propX, spec.propY, scale, tick, seatIdx * 5)
+  }
+  drawSeatedPerson(
+    ctx,
+    effectivePerson,
+    spec.facing,
+    spec.personX,
+    spec.personY + dy,
+    scale,
+    tick,
+    opts
+  )
+  drawStatusBubble(ctx, effectivePerson, spec.bubbleX, spec.bubbleY + dy, scale, tick)
 }
 
 export function paintRegularDynamic(
   ctx: CanvasRenderingContext2D,
   scene: RegularFloorScene,
   scale: number,
-  theme: 'light' | 'dark',
-  tick: number
+  theme: SceneTheme,
+  tick: number,
+  opts?: DynamicPaintOptions
 ): void {
   for (let i = 0; i < REGULAR_DRAW.length; i++) {
-    drawRegularSeat(ctx, REGULAR_DRAW[i], scene.seats[i] ?? null, scale, theme, tick)
+    drawRegularSeat(ctx, i, REGULAR_DRAW[i], scene.seats[i] ?? null, scale, theme, tick, opts)
   }
-}
-
-function drawWhiteboardNotes(
-  ctx: CanvasRenderingContext2D,
-  board: CommanderFloorScene['board'],
-  scale: number
-): void {
-  if (!board) {
-    return
-  }
-  const notes: string[] = []
-  const pushNotes = (count: number, color: string, cap: number): void => {
-    for (let i = 0; i < Math.min(cap, Math.max(0, count)); i++) {
-      notes.push(color)
-    }
-  }
-  // Per-category caps sum to 9 (3x3 grid), keeping every non-zero category visible simultaneously.
-  pushNotes(board.working, '#8CE084', 3)
-  pushNotes(board.needsInput, '#FCE068', 2)
-  pushNotes(board.failed, '#FF8C82', 2)
-  pushNotes(board.completed, '#A6D6FA', 2)
-
-  const bx = BOARD_RECT.x + 7
-  const by = BOARD_RECT.y + 9
-  const maxNotes = Math.min(9, notes.length)
-  for (let i = 0; i < maxNotes; i++) {
-    const nx = bx + (i % 3) * 8
-    const ny = by + Math.floor(i / 3) * 9
-    ctx.fillStyle = 'rgba(46, 32, 43, 0.22)'
-    ctx.fillRect((nx + 1) * scale, (ny + 1) * scale, 6 * scale, 7 * scale)
-    ctx.fillStyle = notes[i]
-    ctx.fillRect(nx * scale, ny * scale, 6 * scale, 7 * scale)
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)'
-    ctx.fillRect(nx * scale, ny * scale, 6 * scale, scale)
-  }
-}
-
-export function paintCommanderDynamic(
-  ctx: CanvasRenderingContext2D,
-  scene: CommanderFloorScene,
-  scale: number,
-  theme: 'light' | 'dark',
-  tick: number
-): void {
-  const c = COMMANDER_DRAW
-  const commander = scene.commander
-
-  if (commander?.selected) {
-    drawSelectionGlow(ctx, c.deskX + 78, c.deskY + 51, 84, 10, scale, theme)
-  }
-  drawDeskShadow(ctx, c.deskX + 2, c.deskY + 52, 152, 6, scale)
-  drawSprite(ctx, 'execChair', c.chairX, c.chairY, scale, theme)
-
-  if (commander) {
-    drawSeatedPerson(ctx, commander, 'front', c.personX, c.personY, scale, tick)
-  }
-  drawSprite(ctx, 'execDesk', c.deskX, c.deskY, scale, theme)
-
-  // Stepped pixel-art warm golden lamp pool radiating from brass shade onto desktop
-  const lx = c.lampX - 10
-  const ly = c.deskY
-  if (theme === 'dark') {
-    ctx.fillStyle = 'rgba(255, 224, 130, 0.14)'
-    ctx.fillRect((lx - 8) * scale, (ly - 6) * scale, 34 * scale, 18 * scale)
-    ctx.fillStyle = 'rgba(255, 232, 152, 0.22)'
-    ctx.fillRect((lx - 3) * scale, (ly - 2) * scale, 26 * scale, 12 * scale)
-    ctx.fillStyle = 'rgba(255, 244, 196, 0.26)'
-    ctx.fillRect((lx + 1) * scale, (ly + 1) * scale, 18 * scale, 7 * scale)
-  } else {
-    ctx.fillStyle = 'rgba(255, 244, 196, 0.18)'
-    ctx.fillRect(lx * scale, (ly + 1) * scale, 22 * scale, 9 * scale)
-  }
-
-  const screenOn = commander === null || commander.status !== 'offline'
-  drawSprite(
-    ctx,
-    screenOn ? 'execMonitorLeftOn' : 'execMonitorLeftOff',
-    c.monitorLeftX,
-    c.monitorLeftY,
-    scale,
-    theme
-  )
-  drawSprite(
-    ctx,
-    screenOn ? 'execMonitorRightOn' : 'execMonitorRightOff',
-    c.monitorRightX,
-    c.monitorRightY,
-    scale,
-    theme
-  )
-  drawSprite(ctx, 'foldersPurple', c.foldersX, c.foldersY, scale, theme)
-  drawSprite(ctx, 'execMug', c.mugX, c.mugY, scale, theme)
-  drawSprite(ctx, 'keyboard', c.keyboardX, c.keyboardY, scale, theme)
-  drawSprite(ctx, 'penCup', c.penCupX, c.penCupY, scale, theme)
-  drawSprite(ctx, 'brassLamp', c.lampX, c.lampY, scale, theme)
-
-  if (commander) {
-    drawStatusBubble(ctx, commander.status, c.bubbleX, c.bubbleY, scale, tick)
-  }
-  drawWhiteboardNotes(ctx, scene.board, scale)
 }
