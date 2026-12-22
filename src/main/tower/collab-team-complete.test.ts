@@ -38,7 +38,14 @@ function listen(on: boolean): void {
 let reads: { lastEventId: number; doneEvents: number }
 let failReads: boolean
 /** Holds a batch between its read and its return. */
-type Gate = { reached: () => void; released: Promise<void> }
+type Gate = {
+  reached: () => void
+  released: Promise<void>
+  /** For a marks write: hold only the first one that holds this many played ids. */
+  playedIds?: number
+}
+/** Every marks write that was started, as `cursor:playedIds`. */
+let writes: string[]
 let gate: Gate | null
 /** Hold the next `items()` call before it answers, and the next marks write before it is written. */
 let itemsGate: Gate | null
@@ -64,6 +71,7 @@ beforeEach(async () => {
   gate = null
   itemsGate = null
   saveGate = null
+  writes = []
   reads = { lastEventId: 0, doneEvents: 0 }
   clock = 500
   tower = await office(emptyTowerState())
@@ -131,8 +139,10 @@ function heldMarks(): TowerCollabMarksStorage {
   return {
     load: () => file.load(),
     save: async (saved) => {
-      const held = saveGate
-      saveGate = null
+      writes.push(`${saved.itemEventCursor}:${saved.playedIds.length}`)
+      const wanted = saveGate?.playedIds
+      const held = wanted === undefined || wanted === saved.playedIds.length ? saveGate : null
+      saveGate = held ? null : saveGate
       await pass(held)
       await file.save(saved)
     }
@@ -577,6 +587,87 @@ it.each<['close and reopen' | 'one stays', unknown[]]>([
     expect(played()).toEqual(expected)
   }
 )
+
+it('starts no cursor write after the last window left, when it waited behind another write', async () => {
+  const source = await open()
+  expect(done(add(A, 'Played', 1100), A, 1200)).toBe(2)
+  // The write of the played id of 2 is held; the cursor write for 2 before it is not.
+  let release = (): void => undefined
+  const reached = new Promise<void>((resolve) => {
+    const released = new Promise<void>((free) => (release = free))
+    saveGate = { reached: resolve, released, playedIds: 1 }
+  })
+  void source.itemsChanged(ITEMS_NOTICE)
+  await reached
+  expect(done(add(A, 'Read, not saved', 1300), A, 1400)).toBe(4)
+  void source.itemsChanged(ITEMS_NOTICE)
+  // The batch with 4 is read; its cursor write waits behind the held one.
+  await vi.waitFor(() => expect(reads.doneEvents).toBe(2))
+  await new Promise((resolve) => setImmediate(resolve))
+  const before = { ...reads }
+  expect(before).toEqual({ lastEventId: 4, doneEvents: 2 })
+  listen(false)
+  void source.listeningChanged()
+  expect(done(add(A, 'Unwatched', 1500), A, 1600)).toBe(6)
+  void source.itemsChanged(ITEMS_NOTICE)
+  release()
+  await source.settled()
+  // No write for cursor 4 was started, and nothing more was read.
+  expect(writes).toEqual(['0:0', '2:0', '2:1'])
+  expect(reads).toEqual(before)
+  expect(marks()).toEqual({ version: 1, itemEventCursor: 2, playedIds: ['item:1:done:2'] })
+  expect(played()).toEqual([['item:1:done:2', 1200, 'm1']])
+
+  listen(true)
+  await source.listeningChanged()
+  expect(done(add(A, 'Watched', 1700), A, 1800)).toBe(8)
+  await source.itemsChanged(ITEMS_NOTICE)
+  await source.settled()
+  expect(played()).toEqual([
+    ['item:1:done:2', 1200, 'm1'],
+    ['item:4:done:8', 1800, 'm1']
+  ])
+})
+
+it('a baseline whose cycle ended while it waited for the item store reads nothing', async () => {
+  const source = await open()
+  expect(done(add(A, 'Played', 1100), A, 1200)).toBe(2)
+  await source.itemsChanged(ITEMS_NOTICE)
+  await source.settled()
+  listen(false)
+  await source.listeningChanged()
+  expect(done(add(A, 'Unwatched', 1300), A, 1400)).toBe(4)
+
+  // A window returns; the baseline of its cycle is held at items().
+  let release = (): void => undefined
+  const reached = new Promise<void>((resolve) => {
+    itemsGate = { reached: resolve, released: new Promise<void>((free) => (release = free)) }
+  })
+  listen(true)
+  void source.listeningChanged()
+  await reached
+  listen(false)
+  void source.listeningChanged()
+  expect(done(add(A, 'Unwatched too', 1500), A, 1600)).toBe(6)
+  const before = { ...reads }
+  const written = [...writes]
+  release()
+  await source.settled()
+  expect(reads).toEqual(before)
+  expect(writes).toEqual(written)
+  expect(marks().itemEventCursor).toBe(2)
+
+  listen(true)
+  await source.listeningChanged()
+  expect(marks().itemEventCursor).toBe(6)
+  expect(done(add(A, 'Watched', 1700), A, 1800)).toBe(8)
+  await source.itemsChanged(ITEMS_NOTICE)
+  await source.settled()
+  expect(played()).toEqual([
+    ['item:1:done:2', 1200, 'm1'],
+    ['item:4:done:8', 1800, 'm1']
+  ])
+})
 
 it('a notice in a new cycle gets its own round while a round of the cycle before still waits', async () => {
   const source = await open()
