@@ -361,4 +361,50 @@ describe('M1 integration review fixes (locking, whiteboard counts, plate zone)',
     expect(plate.style.maxHeight).toBe('24px')
     expect(plate.dataset.compact).toBe('true')
   })
+
+  it('disambiguates identical sessionKeys across hosts and passes { hostId, sessionKey } to addSession', async () => {
+    const view = sampleTowerView({ regular: 4, language: 'en' })
+    const baseSession = view.candidates.find((c) => c.kind === 'session')!
+    if (baseSession.kind !== 'session') {
+      throw new Error('Expected session candidate')
+    }
+    const remoteDuplicate = {
+      ...baseSession,
+      hostId: 'remote-host-b',
+      title: 'Remote debugging session'
+    }
+    const addSession = vi.fn().mockResolvedValue({ ok: true, memberId: 'new-sess-b' })
+
+    render(
+      <TooltipProvider>
+        <TowerAddMemberDialog
+          open
+          targetSeat={{ floor: 1, seat: 1 }}
+          candidates={[baseSession, remoteDuplicate]}
+          members={view.members}
+          people={blueprintPeople}
+          actions={{ ...sampleTowerActions(), addSession }}
+          onOpenChange={() => {}}
+          onAdded={() => {}}
+        />
+      </TooltipProvider>
+    )
+
+    const sessionsTab = screen.getByRole('tab', { name: 'Existing sessions' })
+    fireEvent.mouseDown(sessionsTab)
+    fireEvent.click(sessionsTab)
+
+    const remoteRow = await screen.findByText('Remote debugging session')
+    fireEvent.click(remoteRow)
+    fireEvent.click(screen.getByRole('button', { name: 'Add to office' }))
+
+    await waitFor(() => {
+      expect(addSession).toHaveBeenCalledWith(
+        { hostId: 'remote-host-b', sessionKey: baseSession.sessionKey },
+        expect.objectContaining({ name: 'Remote debugging session' }),
+        null,
+        { floor: 1, seat: 1 }
+      )
+    })
+  })
 })

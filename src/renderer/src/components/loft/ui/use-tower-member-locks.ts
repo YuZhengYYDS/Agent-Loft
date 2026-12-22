@@ -46,8 +46,8 @@ export function useTowerMemberActionLocks(
       openSession: (sessionId) => actions.openSession(sessionId),
       openHome: (memberId) => actions.openHome(memberId),
       addBot: (bot, seat) => actions.addBot(bot, seat),
-      addSession: (sessionKey, profile, role, seat) =>
-        actions.addSession(sessionKey, profile, role, seat),
+      addSession: (session, profile, role, seat) =>
+        actions.addSession(session, profile, role, seat),
       setRole: (memberId, role) => runLocked([memberId], () => actions.setRole(memberId, role)),
       setProfile: (memberId, profile) =>
         runLocked([memberId], () => actions.setProfile(memberId, profile)),

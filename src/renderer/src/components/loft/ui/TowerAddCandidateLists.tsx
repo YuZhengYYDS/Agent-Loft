@@ -110,6 +110,13 @@ export function TowerBotCandidateList({
   )
 }
 
+export function sessionCandidateCompositeKey(session: {
+  hostId: string
+  sessionKey: string
+}): string {
+  return `${session.hostId}:${session.sessionKey}`
+}
+
 export function TowerSessionCandidateList({
   candidates,
   busy,
@@ -117,7 +124,7 @@ export function TowerSessionCandidateList({
 }: {
   candidates: readonly TowerSessionCandidate[]
   busy: boolean
-  onSelect: (sessionKey: string) => void
+  onSelect: (compositeKey: string) => void
 }): React.JSX.Element {
   const t = useTranslate()
   if (candidates.length === 0) {
@@ -129,34 +136,37 @@ export function TowerSessionCandidateList({
   }
   return (
     <div className="max-h-64 space-y-1.5 overflow-y-auto scrollbar-sleek">
-      {candidates.map((session) => (
-        <button
-          key={session.sessionKey}
-          type="button"
-          disabled={busy}
-          onClick={() => onSelect(session.sessionKey)}
-          className="flex w-full items-start gap-2.5 rounded-lg border border-border px-3 py-2 text-left hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-        >
-          <TerminalSquare
-            aria-hidden="true"
-            className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-          />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-xs font-semibold text-foreground">
-              {session.title}
-            </span>
-            <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-2xs text-muted-foreground">
-              <span className="inline-flex items-center gap-1">
-                <TowerStatusGlyph status={session.status} compact />
-                <span>{towerStatusLabel(session.status, t)}</span>
+      {candidates.map((session) => {
+        const compositeKey = sessionCandidateCompositeKey(session)
+        return (
+          <button
+            key={compositeKey}
+            type="button"
+            disabled={busy}
+            onClick={() => onSelect(compositeKey)}
+            className="flex w-full items-start gap-2.5 rounded-lg border border-border px-3 py-2 text-left hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            <TerminalSquare
+              aria-hidden="true"
+              className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+            />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-xs font-semibold text-foreground">
+                {session.title}
               </span>
-              <span>{session.agentLabel}</span>
-              {session.model && <span>· {session.model}</span>}
-              <span className="truncate font-mono">· {session.workspace}</span>
+              <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-2xs text-muted-foreground">
+                <span className="inline-flex items-center gap-1">
+                  <TowerStatusGlyph status={session.status} compact />
+                  <span>{towerStatusLabel(session.status, t)}</span>
+                </span>
+                <span>{session.agentLabel}</span>
+                {session.model && <span>· {session.model}</span>}
+                <span className="truncate font-mono">· {session.workspace}</span>
+              </span>
             </span>
-          </span>
-        </button>
-      ))}
+          </button>
+        )
+      })}
     </div>
   )
 }

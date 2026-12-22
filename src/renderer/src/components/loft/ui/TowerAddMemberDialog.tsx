@@ -24,7 +24,11 @@ import type {
   TowerMemberView,
   TowerSessionCandidate
 } from '../tower-view-contract'
-import { TowerBotCandidateList, TowerSessionCandidateList } from './TowerAddCandidateLists'
+import {
+  sessionCandidateCompositeKey,
+  TowerBotCandidateList,
+  TowerSessionCandidateList
+} from './TowerAddCandidateLists'
 import { TowerAddSessionForm } from './TowerAddSessionForm'
 import { towerActionErrorMessage } from './tower-ui-helpers'
 
@@ -82,7 +86,9 @@ export function TowerAddMemberDialog({
     [candidates]
   )
   const selectedSession = useMemo(
-    () => sessionCandidates.find((item) => item.sessionKey === selectedSessionKey) ?? null,
+    () =>
+      sessionCandidates.find((item) => sessionCandidateCompositeKey(item) === selectedSessionKey) ??
+      null,
     [sessionCandidates, selectedSessionKey]
   )
   const staleNotice =
@@ -139,7 +145,7 @@ export function TowerAddMemberDialog({
     setError(null)
     try {
       const result = await actions.addSession(
-        selectedSession.sessionKey,
+        { hostId: selectedSession.hostId, sessionKey: selectedSession.sessionKey },
         profile,
         role,
         targetSeat ?? undefined
@@ -257,7 +263,7 @@ export function TowerAddMemberDialog({
                 )}
                 {selectedSession ? (
                   <TowerAddSessionForm
-                    key={selectedSession.sessionKey}
+                    key={sessionCandidateCompositeKey(selectedSession)}
                     candidate={selectedSession}
                     people={people}
                     busy={busy}
