@@ -504,4 +504,47 @@ describe('Item 8: Set Role dialog skips setRole when unchanged and submits only 
     await waitFor(() => expect(setRole).toHaveBeenCalledTimes(1))
     expect(setRole).toHaveBeenCalledWith(member.memberId, null)
   })
+
+  it.each([
+    { label: 'template role', openedRole: 'PR 评审' },
+    { label: 'custom role', openedRole: '主程' }
+  ])(
+    'skips setRole when member.role changes concurrently to "并发改岗" while dialog stays open ($label)',
+    async ({ openedRole }) => {
+      const view = sampleTowerView({ regular: 4, language: 'zh' })
+      const baseMember = view.members.find((m) => m.memberId === SAMPLE_TOWER_MEMBER_IDS.helium)!
+      const openedMember = { ...baseMember, role: openedRole }
+      const updatedMember = { ...baseMember, role: '并发改岗' }
+      const setRole = vi.fn().mockResolvedValue({ ok: true, memberId: baseMember.memberId })
+      const onClose = vi.fn()
+
+      const { rerender } = render(
+        <TooltipProvider>
+          <TowerBadgeSubDialogs
+            activeDialog="role"
+            member={openedMember}
+            people={pixelPeople}
+            actions={{ ...sampleTowerActions(), setRole }}
+            onClose={onClose}
+          />
+        </TooltipProvider>
+      )
+
+      rerender(
+        <TooltipProvider>
+          <TowerBadgeSubDialogs
+            activeDialog="role"
+            member={updatedMember}
+            people={pixelPeople}
+            actions={{ ...sampleTowerActions(), setRole }}
+            onClose={onClose}
+          />
+        </TooltipProvider>
+      )
+
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+      await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1))
+      expect(setRole).not.toHaveBeenCalled()
+    }
+  )
 })

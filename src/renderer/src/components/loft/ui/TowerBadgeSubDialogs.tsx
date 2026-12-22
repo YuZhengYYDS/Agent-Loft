@@ -38,7 +38,7 @@ export function TowerBadgeSubDialogs({
   onRemoved
 }: TowerBadgeSubDialogsProps): React.JSX.Element {
   const t = useTranslate()
-  const initialRole = (member.role ?? '').trim()
+  const [initialRole] = useState(() => (member.role ?? '').trim())
   const [roleDraft, setRoleDraft] = useState(member.role ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
