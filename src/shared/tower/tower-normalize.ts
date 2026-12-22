@@ -1,4 +1,5 @@
 import { lowestFreeSeat, seat, type Draft } from './tower-draft'
+import { isValidTowerSeat } from './tower-floor-plan'
 import {
   TOWER_SEATS_PER_FLOOR,
   type TowerMemberRecord,
@@ -8,6 +9,10 @@ import {
 export type TowerNormalizeResult =
   | { kind: 'ok'; state: TowerState; repaired: boolean }
   | { kind: 'unrecoverable'; reason: string }
+
+function blankText(value: unknown): boolean {
+  return typeof value !== 'string' || value.trim() === ''
+}
 
 function seatOutOfRange(floor: number, seatIndex: number): boolean {
   return (
@@ -49,10 +54,17 @@ function findUnrecoverable(state: TowerState): string | null {
       }
       seats.add(key)
     }
-    if (m.source.kind === 'bot' && m.presence !== 'retired') {
+    const blankField =
+      m.source.kind === 'bot'
+        ? (['hostId', 'botId'] as const).find((f) => blankText(m.source[f]))
+        : (['hostId', 'worktreeId', 'agent'] as const).find((f) => blankText(m.source[f]))
+    if (blankField) {
+      return `member ${m.memberId} has a blank source ${blankField}`
+    }
+    if (m.source.kind === 'bot') {
       const key = `${m.source.hostId}\u0000${m.source.botId}`
       if (bots.has(key)) {
-        return `bot ${m.source.botId} on host ${m.source.hostId} is bound to two members`
+        return `bot ${m.source.botId} on host ${m.source.hostId} has two member records`
       }
       bots.add(key)
     }
@@ -77,6 +89,44 @@ function findUnrecoverable(state: TowerState): string | null {
   return null
 }
 
+/** Drops blank and repeated keys, then leaves each (host, key) on one record: the active holder, else the highest employee number. */
+function repairSessionKeys(draft: Draft): void {
+  const keeper = new Map<string, TowerMemberRecord>()
+  for (const m of draft.members) {
+    if (m.source.kind !== 'session') {
+      continue
+    }
+    for (const key of m.source.sessionKeys) {
+      const scoped = `${m.source.hostId}\u0000${key}`
+      const current = keeper.get(scoped)
+      const wins =
+        !current ||
+        (m.presence === 'active' && current.presence !== 'active') ||
+        (m.presence === current.presence && m.employeeNo > current.employeeNo)
+      if (wins) {
+        keeper.set(scoped, m)
+      }
+    }
+  }
+  for (let i = 0; i < draft.members.length; i++) {
+    const m = draft.members[i]
+    if (m.source.kind !== 'session') {
+      continue
+    }
+    const hostId = m.source.hostId
+    const seen = new Set<string>()
+    const kept = m.source.sessionKeys.filter((key) => {
+      const first = !seen.has(key)
+      seen.add(key)
+      return first && key.trim() !== '' && keeper.get(`${hostId}\u0000${key}`) === m
+    })
+    if (kept.length !== m.source.sessionKeys.length) {
+      draft.members[i] = { ...m, source: { ...m.source, sessionKeys: kept } }
+      draft.dirty = true
+    }
+  }
+}
+
 /** Checks a state read from disk and repairs what is safe to repair; a repaired state has revision + 1. */
 export function normalizeTowerState(state: TowerState): TowerNormalizeResult {
   const reason = findUnrecoverable(state)
@@ -90,7 +140,16 @@ export function normalizeTowerState(state: TowerState): TowerNormalizeResult {
     commanderChosenByOwner: state.commanderChosenByOwner,
     dirty: false
   }
-  const indexOf = (id: string): number => draft.members.findIndex((m) => m.memberId === id)
+  // Only active members hold an ordinary seat; the commander and everyone else gets theirs cleared, remembered in lastSeat.
+  for (let i = 0; i < draft.members.length; i++) {
+    const m = draft.members[i]
+    const mustBeSeatless = m.presence !== 'active' || m.memberId === draft.commanderMemberId
+    if (mustBeSeatless && m.seat) {
+      const remembered = m.lastSeat ?? (isValidTowerSeat(m.seat) ? m.seat : null)
+      draft.members[i] = { ...m, seat: null, lastSeat: remembered }
+      draft.dirty = true
+    }
+  }
 
   const seatless = draft.members
     .filter((m) => m.presence === 'active' && !m.seat && m.memberId !== draft.commanderMemberId)
@@ -108,30 +167,11 @@ export function normalizeTowerState(state: TowerState): TowerNormalizeResult {
     draft.dirty = true
   }
 
-  for (let i = 0; i < draft.members.length; i++) {
-    const m = draft.members[i]
-    if (m.source.kind !== 'session') {
-      continue
-    }
-    const kept = m.source.sessionKeys.filter((key) => key.trim() !== '')
-    if (kept.length !== m.source.sessionKeys.length) {
-      draft.members[i] = { ...m, source: { ...m.source, sessionKeys: kept } }
-      draft.dirty = true
-    }
-  }
+  repairSessionKeys(draft)
 
   if (draft.commanderMemberId !== null && !exists.has(draft.commanderMemberId)) {
     draft.commanderMemberId = null
     draft.dirty = true
-  }
-
-  if (draft.commanderMemberId !== null) {
-    const index = indexOf(draft.commanderMemberId)
-    const commander: TowerMemberRecord = draft.members[index]
-    if (commander.presence === 'active' && commander.seat) {
-      draft.members[index] = { ...commander, seat: null }
-      draft.dirty = true
-    }
   }
 
   if (!draft.dirty) {

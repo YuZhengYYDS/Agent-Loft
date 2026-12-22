@@ -4,11 +4,13 @@ function blank(value: unknown): boolean {
   return typeof value !== 'string' || value.trim() === ''
 }
 
-/** Returns the intent with request-scoped lists cleaned (duplicate session keys dropped), or null when a required id is blank. */
+/** Returns the intent, or null when a required id or field is blank or malformed. */
 export function validateTowerIntent(intent: TowerIntent): TowerIntent | null {
   if (intent.type === 'sync-bots') {
-    const { hostId, readAt } = intent.listing
-    return blank(hostId) || !Number.isFinite(readAt) || readAt <= 0 ? null : intent
+    const { hostId, readAt, bots } = intent.listing
+    const badReadAt = typeof readAt !== 'number' || !Number.isFinite(readAt) || readAt <= 0
+    // The whole batch is rejected on one bad entry, so a blank id can never reach the "seen" set and retire anyone.
+    return blank(hostId) || badReadAt || bots.some((bot) => blank(bot.botId)) ? null : intent
   }
   if (blank(intent.requestId)) {
     return null
@@ -17,16 +19,16 @@ export function validateTowerIntent(intent: TowerIntent): TowerIntent | null {
     case 'add-bot':
       return blank(intent.hostId) || blank(intent.botId) ? null : intent
     case 'add-session': {
-      const keys = intent.source.sessionKeys
-      if (
-        intent.source.kind !== 'session' ||
-        blank(intent.source.hostId) ||
-        keys.length === 0 ||
-        keys.some(blank)
-      ) {
-        return null
-      }
-      return { ...intent, source: { ...intent.source, sessionKeys: [...new Set(keys)] } }
+      const { kind, hostId, worktreeId, agent, sessionKeys } = intent.source
+      // More keys are added one by one with bind-session.
+      return kind !== 'session' ||
+        blank(hostId) ||
+        blank(worktreeId) ||
+        blank(agent) ||
+        sessionKeys.length !== 1 ||
+        blank(sessionKeys[0])
+        ? null
+        : intent
     }
     case 'set-commander':
       return intent.memberId !== null && blank(intent.memberId) ? null : intent
