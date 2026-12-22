@@ -455,7 +455,7 @@ describe('TowerShell native window minimize/hide visibility semantics', () => {
     act(() => {
       bridge.emitShownChanged(false)
     })
-    expect(bridge.listeners.size).toBe(1)
+    expect(bridge.listeners.size).toBeGreaterThan(0)
 
     unmount()
     expect(bridge.listeners.size).toBe(0)

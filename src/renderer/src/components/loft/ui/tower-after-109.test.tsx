@@ -1,11 +1,13 @@
 // @vitest-environment happy-dom
+import { readdirSync, readFileSync } from 'node:fs'
+import path from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { Dialog } from '@/components/ui/dialog'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { pixelPeople } from '@/lib/pixel-people/pixel-people'
 import { BOT_CREATED_STATUS_LABEL } from '../../../../../shared/bot-created-kickoff'
-import type { TowerSceneModule } from '../scene/tower-scene-contract'
+import type { SceneOptions, TowerSceneModule } from '../scene/tower-scene-contract'
 import { towerScene } from '../scene/tower-scene'
 import { sampleTowerActions, sampleTowerView } from '../tower-sample-view'
 import { TowerMemberDetails } from './TowerMemberDetails'
@@ -17,6 +19,9 @@ vi.mock('@/i18n/use-translate', () => ({
   useTranslate: () => (key: string, fallback?: string) => {
     if (key === 'tower.details.gettingSetUp') {
       return '正在准备'
+    }
+    if (key === 'tower.details.noCurrentTask') {
+      return '暂无'
     }
     if (key === 'bots.chats.home') {
       return '主聊天'
@@ -32,8 +37,13 @@ vi.mock('@/i18n/use-translate', () => ({
   useIntlLocale: () => 'zh-CN'
 }))
 
+const ORIGINAL_DPR_DESCRIPTOR = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio')
+
 afterEach(() => {
   vi.useRealTimers()
+  if (ORIGINAL_DPR_DESCRIPTOR) {
+    Object.defineProperty(window, 'devicePixelRatio', ORIGINAL_DPR_DESCRIPTOR)
+  }
   cleanup()
   vi.restoreAllMocks()
 })
@@ -119,6 +129,51 @@ describe('TowerMemberDetails BOT_CREATED_STATUS_LABEL localization', () => {
       />
     )
     expect(getByText('Implement DPR listener')).toBeTruthy()
+  })
+
+  it('renders muted tower.details.noCurrentTask when task is null with workspace, and omits it when task is non-empty', () => {
+    const view = sampleTowerView({ regular: 4, language: 'zh' })
+    const member = view.members[1]
+    const nameMap = new Map(view.members.map((m) => [m.memberId, m.name]))
+
+    const { rerender, getByText, queryByText } = render(
+      <TowerMemberDetails
+        member={{ ...member, task: null, workspace: 'ws-empty-task-check', sessions: [] }}
+        members={view.members}
+        commanderBoard={null}
+        liveEvents={[]}
+        memberNameById={nameMap}
+        sessionClosedNotice={false}
+        notice={null}
+        onOpenSession={() => {}}
+        onOpenHome={() => {}}
+        onSelectMember={() => {}}
+      />
+    )
+    expect(getByText('暂无')).toBeTruthy()
+    expect(getByText('ws-empty-task-check')).toBeTruthy()
+
+    rerender(
+      <TowerMemberDetails
+        member={{
+          ...member,
+          task: 'Active build',
+          workspace: 'ws-empty-task-check',
+          sessions: []
+        }}
+        members={view.members}
+        commanderBoard={null}
+        liveEvents={[]}
+        memberNameById={nameMap}
+        sessionClosedNotice={false}
+        notice={null}
+        onOpenSession={() => {}}
+        onOpenHome={() => {}}
+        onSelectMember={() => {}}
+      />
+    )
+    expect(getByText('Active build')).toBeTruthy()
+    expect(queryByText('暂无')).toBeNull()
   })
 
   it('uses bots.chats.home for homeChat sessions, keeps non-homeChat title verbatim, and omits origin badge for origin=home', () => {
@@ -540,5 +595,182 @@ describe('TowerShell active locate settlement on Pause and prefers-reduced-motio
       get: () => 'visible'
     })
     document.dispatchEvent(new Event('visibilitychange'))
+  })
+})
+
+describe('Single-source devicePixelRatio invariants across scene and ui', () => {
+  it('updates DPR and pixelScale via device-pixel-content-box ResizeObserver, resize, hidden->visible, and post-render fallback without misalignment', () => {
+    let currentDpr = 1
+    Object.defineProperty(window, 'devicePixelRatio', {
+      configurable: true,
+      get: () => currentDpr
+    })
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      get: () => 'visible'
+    })
+
+    const origResizeObserver = globalThis.ResizeObserver
+    const dpcbCallbacks: ResizeObserverCallback[] = []
+    class MockResizeObserver {
+      private readonly cb: ResizeObserverCallback
+      constructor(cb: ResizeObserverCallback) {
+        this.cb = cb
+      }
+      observe(_target: Element, options?: ResizeObserverOptions): void {
+        if (options?.box === 'device-pixel-content-box') {
+          dpcbCallbacks.push(this.cb)
+        }
+      }
+      unobserve(): void {}
+      disconnect(): void {}
+    }
+    globalThis.ResizeObserver = MockResizeObserver
+
+    try {
+      const floorOptions: SceneOptions[] = []
+      const courierOptions: SceneOptions[] = []
+      const spyScene: TowerSceneModule = {
+        ...towerScene,
+        pickPixelScale: (_w, dpr) => Math.max(1, Math.round(2 * dpr)),
+        mountFloor: (_canvas, _scene, opts) => {
+          floorOptions.push(opts)
+          return {
+            update: (_nextScene, nextOpts) => {
+              floorOptions.push(nextOpts)
+            },
+            setVisible: () => {},
+            playConstruction: () => Promise.resolve(),
+            playArrival: () => Promise.resolve(),
+            playCue: () => {},
+            destroy: () => {}
+          }
+        },
+        mountRoof: () => ({ update: () => {}, setVisible: () => {}, destroy: () => {} }),
+        mountGround: () => ({ update: () => {}, setVisible: () => {}, destroy: () => {} }),
+        mountCourierLayer: (_host, opts) => {
+          courierOptions.push(opts)
+          return {
+            send: () => Promise.resolve(),
+            update: (nextOpts) => {
+              courierOptions.push(nextOpts)
+            },
+            destroy: () => {}
+          }
+        }
+      }
+
+      const view = sampleTowerView({ regular: 4, language: 'en' })
+      const { rerender } = render(
+        <TooltipProvider>
+          <TowerViewport
+            floors={view.floors}
+            teamCounts={view.counts}
+            scene={spyScene}
+            theme="light"
+            animate={false}
+            selectedMemberId={null}
+            onSelectMember={() => {}}
+            onSelectEmptySeat={() => {}}
+            onSelectCommanderBoard={() => {}}
+          />
+        </TooltipProvider>
+      )
+
+      expect(dpcbCallbacks.length).toBeGreaterThanOrEqual(1)
+      expect(floorOptions.at(-1)).toMatchObject({ pixelScale: 2, devicePixelRatio: 1 })
+      expect(courierOptions.at(-1)).toMatchObject({ pixelScale: 2, devicePixelRatio: 1 })
+
+      // 1. Primary trigger: device-pixel-content-box ResizeObserver fires on DPR 1 -> 2 with NO resize/matchMedia
+      currentDpr = 2
+      act(() => {
+        for (const cb of dpcbCallbacks) {
+          cb([], new MockResizeObserver(cb))
+        }
+      })
+      expect(floorOptions.at(-1)).toMatchObject({ pixelScale: 4, devicePixelRatio: 2 })
+      expect(courierOptions.at(-1)).toMatchObject({ pixelScale: 4, devicePixelRatio: 2 })
+
+      // 2. Hidden -> visible transition updates DPR 2 -> 1.5 without resize/matchMedia
+      act(() => {
+        Object.defineProperty(document, 'visibilityState', {
+          configurable: true,
+          get: () => 'hidden'
+        })
+        document.dispatchEvent(new Event('visibilitychange'))
+      })
+      currentDpr = 1.5
+      act(() => {
+        Object.defineProperty(document, 'visibilityState', {
+          configurable: true,
+          get: () => 'visible'
+        })
+        document.dispatchEvent(new Event('visibilitychange'))
+      })
+      expect(floorOptions.at(-1)).toMatchObject({ pixelScale: 3, devicePixelRatio: 1.5 })
+      expect(courierOptions.at(-1)).toMatchObject({ pixelScale: 3, devicePixelRatio: 1.5 })
+
+      // 3. Silent DPR flip (1.5 -> 2, NO event) + normal rerender: every emitted options pair stays self-consistent
+      // (pixelScale === 2 * devicePixelRatio on every update), and post-render fallback converges to (4, 2)
+      floorOptions.length = 0
+      currentDpr = 2
+      rerender(
+        <TooltipProvider>
+          <TowerViewport
+            floors={view.floors}
+            teamCounts={{ ...view.counts, working: view.counts.working + 1 }}
+            scene={spyScene}
+            theme="light"
+            animate={false}
+            selectedMemberId={null}
+            onSelectMember={() => {}}
+            onSelectEmptySeat={() => {}}
+            onSelectCommanderBoard={() => {}}
+          />
+        </TooltipProvider>
+      )
+      for (const opts of floorOptions) {
+        expect(opts.pixelScale).toBe(Math.round(2 * opts.devicePixelRatio))
+      }
+      expect(floorOptions.at(-1)).toMatchObject({ pixelScale: 4, devicePixelRatio: 2 })
+      expect(courierOptions.at(-1)).toMatchObject({ pixelScale: 4, devicePixelRatio: 2 })
+
+      // 4. Window resize updates DPR 2 -> 1
+      currentDpr = 1
+      act(() => {
+        window.dispatchEvent(new Event('resize'))
+      })
+      expect(floorOptions.at(-1)).toMatchObject({ pixelScale: 2, devicePixelRatio: 1 })
+      expect(courierOptions.at(-1)).toMatchObject({ pixelScale: 2, devicePixelRatio: 1 })
+    } finally {
+      globalThis.ResizeObserver = origResizeObserver
+    }
+  })
+
+  it('restricts window.devicePixelRatio reads in loft/scene and loft/ui exclusively to use-tower-dpr.ts', () => {
+    const loftDir = path.resolve(import.meta.dirname, '..')
+    const roots = [path.join(loftDir, 'scene'), path.join(loftDir, 'ui')]
+    const matches: string[] = []
+
+    const walk = (dir: string): void => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name)
+        if (entry.isDirectory()) {
+          walk(full)
+        } else if (
+          /\.(ts|tsx)$/.test(entry.name) &&
+          !entry.name.includes('.test.') &&
+          readFileSync(full, 'utf8').includes('window.devicePixelRatio')
+        ) {
+          matches.push(path.relative(loftDir, full).replaceAll('\\', '/'))
+        }
+      }
+    }
+
+    for (const root of roots) {
+      walk(root)
+    }
+
+    expect(matches).toEqual(['ui/use-tower-dpr.ts'])
   })
 })

@@ -21,6 +21,7 @@ type DrawnRect = {
 const ANIMATED_OPTIONS: SceneOptions = {
   theme: 'light',
   pixelScale: 1,
+  devicePixelRatio: 1,
   animate: true
 }
 

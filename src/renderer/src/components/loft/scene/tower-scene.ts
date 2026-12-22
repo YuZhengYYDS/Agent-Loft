@@ -70,7 +70,7 @@ function mountStrip(
     if (destroyed) {
       return
     }
-    const scale = sizeCanvas(canvas, TOWER_FLOOR_WIDTH, artHeight, options.pixelScale)
+    const scale = sizeCanvas(canvas, TOWER_FLOOR_WIDTH, artHeight, options)
     const ctx = canvas.getContext('2d')
     if (!ctx) {
       return
@@ -90,6 +90,7 @@ function mountStrip(
       const changed =
         nextOptions.theme !== options.theme ||
         nextOptions.pixelScale !== options.pixelScale ||
+        nextOptions.devicePixelRatio !== options.devicePixelRatio ||
         nextOptions.animate !== options.animate
       options = nextOptions
       if (changed) {
@@ -145,7 +146,7 @@ export const towerScene: TowerSceneModule = {
       if (destroyed) {
         return
       }
-      const scale = sizeCanvas(canvas, TOWER_FLOOR_WIDTH, TOWER_FLOOR_HEIGHT, options.pixelScale)
+      const scale = sizeCanvas(canvas, TOWER_FLOOR_WIDTH, TOWER_FLOOR_HEIGHT, options)
       const ctx = canvas.getContext('2d')
       if (!ctx) {
         return

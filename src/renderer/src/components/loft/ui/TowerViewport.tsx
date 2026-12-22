@@ -164,12 +164,12 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
       })
 
     const sceneOptions = useMemo<SceneOptions>(
-      () => ({ theme, pixelScale, animate }),
-      [theme, pixelScale, animate]
+      () => ({ theme, pixelScale, devicePixelRatio: dpr, animate }),
+      [theme, pixelScale, dpr, animate]
     )
     const courierOptions = useMemo<SceneOptions>(
-      () => ({ theme, pixelScale, animate: effectiveCourierAnimate }),
-      [effectiveCourierAnimate, pixelScale, theme]
+      () => ({ theme, pixelScale, devicePixelRatio: dpr, animate: effectiveCourierAnimate }),
+      [effectiveCourierAnimate, pixelScale, dpr, theme]
     )
     const initialCourierOptionsRef = useRef(courierOptions)
 

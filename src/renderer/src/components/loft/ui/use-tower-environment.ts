@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { onBotDocumentVisibilityChange } from '@/components/bots/bot-visibility-listener'
 import { prefersReducedMotion, readDocumentTheme } from './tower-ui-helpers'
+import { notifyTowerWindowRestored } from './use-tower-dpr'
 
 const NATIVE_VISIBILITY_RECHECK_DELAYS_MS = [500, 1000, 2000] as const
 
@@ -182,7 +183,10 @@ export function useTowerEnvironment(): {
     return watchNativeWindowRecovery(
       isWindowShown,
       () => nativeGenerationRef.current,
-      () => setNativeWindowHidden(false)
+      () => {
+        setNativeWindowHidden(false)
+        notifyTowerWindowRestored()
+      }
     )
   }, [nativeWindowHidden])
 

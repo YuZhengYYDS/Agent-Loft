@@ -135,7 +135,12 @@ function floorSceneEqual(a: FloorScene, b: FloorScene): boolean {
 }
 
 function sceneOptionsEqual(a: SceneOptions, b: SceneOptions): boolean {
-  return a.theme === b.theme && a.pixelScale === b.pixelScale && a.animate === b.animate
+  return (
+    a.theme === b.theme &&
+    a.pixelScale === b.pixelScale &&
+    a.devicePixelRatio === b.devicePixelRatio &&
+    a.animate === b.animate
+  )
 }
 
 function pct(value: number, total: number): string {

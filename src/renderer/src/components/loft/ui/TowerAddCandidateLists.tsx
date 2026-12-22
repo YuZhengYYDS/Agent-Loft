@@ -6,6 +6,7 @@ import { parseBotAvatar } from '../../../../../shared/bot-avatar'
 import type { TowerBotCandidate, TowerSessionCandidate } from '../tower-view-contract'
 import { TowerStatusGlyph } from './TowerBrandIcon'
 import { computeIntegerPortraitMetrics, towerStatusLabel } from './tower-ui-helpers'
+import { useTowerDevicePixelRatio } from './use-tower-dpr'
 
 const CANDIDATE_AVATAR_PX = 32
 
@@ -23,7 +24,7 @@ export function TowerBotCandidateList({
   onAddBot: (bot: TowerBotCandidate) => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1
+  const dpr = useTowerDevicePixelRatio()
   const { scale, cssSize } = computeIntegerPortraitMetrics(
     people.portraitSize('icon'),
     CANDIDATE_AVATAR_PX,

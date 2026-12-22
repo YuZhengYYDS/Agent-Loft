@@ -11,6 +11,7 @@ import {
   towerActionErrorMessage,
   towerStatusLabel
 } from './tower-ui-helpers'
+import { useTowerDevicePixelRatio } from './use-tower-dpr'
 
 const AVATAR_PX = 32
 
@@ -35,7 +36,7 @@ export function TowerVacantCommanderCard({
   const [busyId, setBusyId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1
+  const dpr = useTowerDevicePixelRatio()
   const { scale, cssSize } = computeIntegerPortraitMetrics(
     people.portraitSize('icon'),
     AVATAR_PX,

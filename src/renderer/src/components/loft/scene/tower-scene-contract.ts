@@ -43,6 +43,8 @@ export type SceneOptions = {
   theme: 'light' | 'dark'
   /** Canvas pixels per art pixel: a whole number of device pixels, the same for every floor. */
   pixelScale: number
+  /** The display pixel ratio pixelScale was picked for; the scene derives CSS and courier backing sizes from this value. */
+  devicePixelRatio: number
   /** False while animation is paused or the system asks for reduced motion: every frame is the still pose, and status changes still show at once. */
   animate: boolean
 }
@@ -108,7 +110,7 @@ export type CourierLayerHandle = {
   destroy(): void
 }
 
-/** The scene sizes each canvas itself: backing store from pixelScale, CSS size from the device pixel ratio. */
+/** The scene sizes each canvas itself: backing store from pixelScale, CSS size from options.devicePixelRatio. */
 export type TowerSceneModule = {
   readonly anchors: TowerSceneAnchors
   /** The largest whole number of device pixels per art pixel that fits the width; at least 1. */

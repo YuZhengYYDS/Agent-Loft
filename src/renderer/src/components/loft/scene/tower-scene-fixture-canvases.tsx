@@ -54,7 +54,7 @@ export function StripCanvas({
     if (!canvas) {
       return
     }
-    const opts = { theme, pixelScale, animate: false }
+    const opts = { theme, pixelScale, devicePixelRatio: 1, animate: false }
     const handle =
       kind === 'roof' ? towerScene.mountRoof(canvas, opts) : towerScene.mountGround(canvas, opts)
     return () => handle.destroy()
@@ -78,7 +78,12 @@ export function FloorCanvas({
     if (!canvas) {
       return
     }
-    const handle = towerScene.mountFloor(canvas, scene, { theme, pixelScale, animate: false })
+    const handle = towerScene.mountFloor(canvas, scene, {
+      theme,
+      pixelScale,
+      devicePixelRatio: 1,
+      animate: false
+    })
     return () => handle.destroy()
   }, [pixelScale, scene, theme])
 
@@ -106,7 +111,14 @@ export function SnapshotFloorCanvas({
     if (!canvas) {
       return
     }
-    renderFloorSnapshot(canvas, scene, { theme, pixelScale, animate: tick > 0 }, tick, motion, cues)
+    renderFloorSnapshot(
+      canvas,
+      scene,
+      { theme, pixelScale, devicePixelRatio: 1, animate: tick > 0 },
+      tick,
+      motion,
+      cues
+    )
   }, [cues, motion, pixelScale, scene, theme, tick])
 
   return <canvas ref={ref} />

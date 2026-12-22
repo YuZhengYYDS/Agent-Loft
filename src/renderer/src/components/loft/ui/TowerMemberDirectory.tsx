@@ -10,6 +10,7 @@ import {
   formatMemberRole,
   towerStatusLabel
 } from './tower-ui-helpers'
+import { useTowerDevicePixelRatio } from './use-tower-dpr'
 
 const ICON_FRAME_PX = 36
 
@@ -34,7 +35,7 @@ export const TowerMemberDirectory = memo(function TowerMemberDirectory({
   onSelectMember
 }: TowerMemberDirectoryProps): React.JSX.Element {
   const t = useTranslate()
-  const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1
+  const dpr = useTowerDevicePixelRatio()
   const artSide = people.portraitSize('icon')
   const { scale, cssSize } = computeIntegerPortraitMetrics(artSide, ICON_FRAME_PX, dpr)
 

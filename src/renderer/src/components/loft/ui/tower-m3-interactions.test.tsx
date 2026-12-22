@@ -308,7 +308,7 @@ describe('M1 integration review fixes (locking, whiteboard counts, plate zone)',
           floorKey="commander"
           commanderCounts={{ working: 3, needsInput: 1, failed: 2 }}
           scene={spyScene}
-          options={{ theme: 'light', pixelScale: 2, animate: false }}
+          options={{ theme: 'light', pixelScale: 2, devicePixelRatio: 1, animate: false }}
           cssPxPerArtPx={2}
           cssWidth={768}
           cssHeight={320}

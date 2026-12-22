@@ -85,9 +85,13 @@ export const TowerMemberDetails = memo(function TowerMemberDetails({
             {t('tower.details.currentTask', 'Current task')}
           </div>
           <div className="space-y-2.5 px-3.5 py-3">
-            {member.task && (
+            {member.task ? (
               <p className="break-words text-sm leading-snug font-medium text-foreground">
                 {formatTowerTaskTitle(member.task, t)}
+              </p>
+            ) : (
+              <p className="text-sm leading-snug text-muted-foreground">
+                {t('tower.details.noCurrentTask', 'None')}
               </p>
             )}
             {(member.workspace || member.updatedAt !== null) && (

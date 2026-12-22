@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { TowerFloorView } from '../tower-view-contract'
 import { floorStableKey } from './tower-floor-choreography'
+import { useTowerDevicePixelRatio } from './use-tower-dpr'
 
 const INITIAL_EAGER_FLOORS = 4
 
@@ -51,9 +52,7 @@ export function useTowerViewportSizing(scrollRef: React.RefObject<HTMLDivElement
   dpr: number
 } {
   const [containerWidth, setContainerWidth] = useState(820)
-  const [dpr, setDpr] = useState(() =>
-    typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1
-  )
+  const dpr = useTowerDevicePixelRatio(scrollRef)
 
   useEffect(() => {
     const container = scrollRef.current
@@ -65,7 +64,6 @@ export function useTowerViewportSizing(scrollRef: React.RefObject<HTMLDivElement
       if (width > 0) {
         setContainerWidth(width)
       }
-      setDpr(window.devicePixelRatio || 1)
     }
     updateSize()
     const observer = new ResizeObserver(updateSize)
@@ -76,20 +74,6 @@ export function useTowerViewportSizing(scrollRef: React.RefObject<HTMLDivElement
       window.removeEventListener('resize', updateSize)
     }
   }, [scrollRef])
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-      return
-    }
-    const media = window.matchMedia(`(resolution: ${dpr}dppx)`)
-    const onDprChange = (): void => {
-      setDpr(window.devicePixelRatio || 1)
-    }
-    media.addEventListener('change', onDprChange)
-    return () => {
-      media.removeEventListener('change', onDprChange)
-    }
-  }, [dpr])
 
   return { containerWidth, dpr }
 }

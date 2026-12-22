@@ -13,6 +13,7 @@ import {
   generateBarcodeBars,
   towerStatusLabel
 } from './tower-ui-helpers'
+import { useTowerDevicePixelRatio } from './use-tower-dpr'
 
 const PORTRAIT_FRAME_PX = 160
 
@@ -72,7 +73,7 @@ export const TowerEmployeeBadge = memo(function TowerEmployeeBadge({
   onRemoved
 }: TowerEmployeeBadgeProps): React.JSX.Element {
   const t = useTranslate()
-  const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1
+  const dpr = useTowerDevicePixelRatio()
   const artSide = people.portraitSize('bust')
   const { scale, cssSize } = computeIntegerPortraitMetrics(artSide, PORTRAIT_FRAME_PX, dpr)
   const portraitSrc = people.portraitUrl(member.person, 'bust', scale)

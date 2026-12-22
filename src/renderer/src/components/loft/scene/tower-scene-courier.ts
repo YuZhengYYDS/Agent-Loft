@@ -1,5 +1,6 @@
 // Strictly event-driven cross-floor courier overlay following the aligned elevator shaft (shared 10fps clock).
 import layoutsData from '../../../assets/pixel-tower/scene-layouts.json'
+import { normalizeDevicePixelRatio } from './tower-scene-cache'
 import { subscribeTowerClock } from './tower-scene-clock'
 import {
   TOWER_FLOOR_WIDTH,
@@ -193,8 +194,7 @@ export function createCourierLayer(
       clearCanvas()
       return
     }
-    const dpr =
-      typeof window !== 'undefined' && window.devicePixelRatio > 0 ? window.devicePixelRatio : 1
+    const dpr = normalizeDevicePixelRatio(options.devicePixelRatio)
     const hostW = Math.max(1, host.clientWidth)
     const hostH = Math.max(1, host.clientHeight)
     const targetW = Math.round(hostW * dpr)
