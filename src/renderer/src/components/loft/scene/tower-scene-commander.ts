@@ -58,7 +58,7 @@ export function paintCommanderDynamic(
 ): void {
   const c = COMMANDER_DRAW
   const dy = opts?.commanderDropY ?? 0
-  const commander = opts?.hiddenSeat === 'commander' ? null : scene.commander
+  const commander = opts?.hideAllPeople || opts?.hiddenSeat === 'commander' ? null : scene.commander
 
   if (commander?.selected || opts?.highlightSeat === 'commander') {
     drawSelectionGlow(ctx, c.deskX + 78, c.deskY + 51, 84, 10, scale, theme)
