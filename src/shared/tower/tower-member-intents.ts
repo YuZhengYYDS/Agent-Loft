@@ -1,4 +1,4 @@
-import type { TowerIntent, TowerSessionSource } from './tower-state-contract'
+import type { TowerIntent, TowerMemberRecord, TowerSessionSource } from './tower-state-contract'
 import {
   addMember,
   findBot,
@@ -7,6 +7,7 @@ import {
   patchMember,
   releaseSeat,
   restoreMember,
+  stripKeyFromRemoved,
   seat,
   type Draft,
   type Env
@@ -45,41 +46,42 @@ export function addSession(
   env: Env,
   intent: Extract<TowerIntent, { type: 'add-session' }>
 ): string | null {
+  // A session is named by its host and key; the workspace it sits in may change.
   const keys = new Set(intent.source.sessionKeys)
-  const bound = draft.members.find(
-    (m) =>
-      m.presence === 'active' &&
-      m.source.kind === 'session' &&
-      m.source.sessionKeys.some((key) => keys.has(key))
-  )
+  const { hostId, worktreeId } = intent.source
+  const holdsAny = (m: TowerMemberRecord): boolean =>
+    m.source.kind === 'session' &&
+    m.source.hostId === hostId &&
+    m.source.sessionKeys.some((key) => keys.has(key))
+  const bound = draft.members.find((m) => m.presence === 'active' && holdsAny(m))
   if (bound) {
+    if (bound.source.kind === 'session' && bound.source.worktreeId !== worktreeId) {
+      patchMember(draft, bound.memberId, { source: { ...bound.source, worktreeId } })
+    }
     return bound.memberId
   }
-  const { hostId, worktreeId } = intent.source
-  const returning = draft.members.find(
-    (m) =>
-      m.presence === 'removed' &&
-      m.source.kind === 'session' &&
-      m.source.hostId === hostId &&
-      m.source.worktreeId === worktreeId &&
-      m.source.sessionKeys.some((key) => keys.has(key))
-  )
+  const returning = draft.members.find((m) => m.presence === 'removed' && holdsAny(m))
   const previous = returning?.source
   if (returning && previous?.kind === 'session') {
     const held = new Set(
       draft.members.flatMap((m) =>
-        m.presence === 'active' && m.source.kind === 'session' ? m.source.sessionKeys : []
+        m.presence === 'active' && m.source.kind === 'session' && m.source.hostId === hostId
+          ? m.source.sessionKeys
+          : []
       )
     )
     const sessionKeys = [...new Set([...previous.sessionKeys, ...keys])].filter(
       (key) => !held.has(key)
     )
     patchMember(draft, returning.memberId, {
-      source: { ...previous, sessionKeys },
+      source: { ...previous, worktreeId, sessionKeys },
       profile: { ...intent.profile },
       roleOverride: intent.role
     })
     restoreMember(draft, returning.memberId, intent.profile.name, intent.seat)
+    for (const key of keys) {
+      stripKeyFromRemoved(draft, hostId, key, returning.memberId)
+    }
     return returning.memberId
   }
   const source: TowerSessionSource = {

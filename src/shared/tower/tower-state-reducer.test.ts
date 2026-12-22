@@ -3,7 +3,7 @@ import { planTowerFloors } from './tower-floor-plan'
 import { emptyTowerState } from './tower-state-reducer'
 import type { TowerIntent } from './tower-state-contract'
 
-import { apply, addBots, floors, makeEnv, seatOf } from './tower-reducer-test-helpers'
+import { apply, addBots, floors, makeEnv, nextReadAt, seatOf } from './tower-reducer-test-helpers'
 
 describe('floor growth', () => {
   it('sizes the building by how many members sit', () => {
@@ -203,6 +203,7 @@ describe('sync-bots', () => {
     listing: {
       hostId,
       complete,
+      readAt: nextReadAt(),
       bots: names.map((name, i) => ({ botId: `b-${name}`, name, createdAt: 10 - i }))
     }
   })
@@ -216,7 +217,7 @@ describe('sync-bots', () => {
     const first = apply(emptyTowerState(), listing('h1', true, ['a', 'b']))
     const second = apply(first.state, listing('h1', false, ['a']))
     expect(second.state.members.map((m) => m.presence)).toEqual(['active', 'active'])
-    expect(second.changed).toBe(false)
+    expect(second.state.members).toEqual(first.state.members)
   })
 
   it('retires a missing bot from a complete listing and restores it with the same identity', () => {
@@ -249,7 +250,6 @@ describe('sync-bots', () => {
     const synced = apply(removed, listing('h1', true, ['a']), env)
     expect(synced.state.members[0].presence).toBe('removed')
     expect(synced.state.members).toHaveLength(2)
-    expect(synced.changed).toBe(false)
   })
 
   describe('default commander', () => {
@@ -296,6 +296,7 @@ describe('sync-bots', () => {
           listing: {
             hostId: local,
             complete: true,
+            readAt: nextReadAt(),
             bots: [{ botId: 'b-Fable 5.2', name: 'Other', createdAt: 1 }]
           }
         },
@@ -464,6 +465,7 @@ describe('retired commander', () => {
     listing: {
       hostId: 'local',
       complete,
+      readAt: nextReadAt(),
       bots: names.map((n, i) => ({ botId: `b-${n}`, name: n, createdAt: i }))
     }
   })
