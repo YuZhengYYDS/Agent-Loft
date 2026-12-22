@@ -205,7 +205,7 @@ describe('the same session open in several workspaces of one host', () => {
     expect(member.source).toMatchObject({ kind: 'session', worktreeId: 'w1' })
     const revision = state().revision
     // The rows come back in the other order: nothing is written, and the same place opens.
-    const reversed = projected([...order].reverse())
+    const reversed = projected(order.toReversed())
     expect(state().revision).toBe(revision)
     const owned = assignTowerSessions({
       members: state().members,
