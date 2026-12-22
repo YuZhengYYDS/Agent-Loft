@@ -69,6 +69,7 @@ afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
+  Reflect.deleteProperty(window, 'api')
   setRatio(1)
 })
 
@@ -120,6 +121,75 @@ describe('PixelMascotTile at a changing display scale', () => {
     setRatio(1)
     view.rerender(tile(24, '#445566'))
     expect(drawn(view.container.querySelector('img'))).toBe('A1:icon@1 4px 4px 16px 16px')
+  })
+
+  it('a signal at the watched scale corrects a tile that rendered at another scale in between', () => {
+    setRatio(2)
+    const view = render(tile(24, '#112233'))
+    setRatio(1)
+    view.rerender(tile(24, '#445566'))
+    expect(drawn(view.container.querySelector('img'))).toBe('A1:icon@1 4px 4px 16px 16px')
+
+    setRatio(2)
+    act(() => {
+      window.dispatchEvent(new Event('resize'))
+    })
+    expect(drawn(view.container.querySelector('img'))).toBe('A1:portrait@1 4px 4px 16px 16px')
+  })
+
+  it('a signal at the watched scale corrects a tile first mounted at another scale', () => {
+    setRatio(2)
+    render(<div>{tile(32)}</div>)
+    setRatio(1)
+    const late = render(tile(24))
+    expect(drawn(late.container.querySelector('img'))).toBe('A1:icon@1 4px 4px 16px 16px')
+
+    setRatio(2)
+    act(() => {
+      window.dispatchEvent(new Event('resize'))
+    })
+    expect(drawn(late.container.querySelector('img'))).toBe('A1:portrait@1 4px 4px 16px 16px')
+  })
+
+  it('redraws when the document becomes visible after a silent scale change', () => {
+    setRatio(2)
+    const view = render(tile(24))
+    setRatio(1)
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    expect(drawn(view.container.querySelector('img'))).toBe('A1:icon@1 4px 4px 16px 16px')
+  })
+
+  it('redraws when the window is shown again and lets go of that listener after the last tile', () => {
+    let shownChanged: ((shown: boolean) => void) | null = null
+    const unsubscribe = vi.fn()
+    Reflect.set(window, 'api', {
+      ui: {
+        onWindowShownChanged: (listener: (shown: boolean) => void) => {
+          shownChanged = listener
+          return unsubscribe
+        }
+      }
+    })
+    setRatio(2)
+    const view = render(
+      <>
+        {tile(24)}
+        {tile(24)}
+      </>
+    )
+    setRatio(1)
+    act(() => {
+      shownChanged?.(true)
+    })
+    expect([...view.container.querySelectorAll('img')].map(drawn)).toEqual([
+      'A1:icon@1 4px 4px 16px 16px',
+      'A1:icon@1 4px 4px 16px 16px'
+    ])
+
+    view.unmount()
+    expect(unsubscribe).toHaveBeenCalledTimes(1)
   })
 
   it('shares one watcher among 200 tiles and leaves no listener after the last', () => {

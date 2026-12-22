@@ -5,26 +5,19 @@ import { onBotDocumentVisibilityChange } from './bot-visibility-listener'
 
 const tiles = new Set<() => void>()
 let stopWatching: (() => void) | null = null
-let notifiedRatio = 1
 
 export function readDeviceRatio(): number {
   return typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1
 }
 
-// Why: resize and visibility fire at a steady scale too; only an actual change walks the tiles.
+// Why: a tile may hold a ratio it read while rendering; each one re-renders only if its own value differs.
 function recheck(): void {
-  const ratio = readDeviceRatio()
-  if (ratio === notifiedRatio) {
-    return
-  }
-  notifiedRatio = ratio
   for (const tile of Array.from(tiles)) {
     tile()
   }
 }
 
 function startWatching(): () => void {
-  notifiedRatio = readDeviceRatio()
   const unwatchRatio = watchDevicePixelRatio(recheck)
   const unwatchVisibility = onBotDocumentVisibilityChange(recheck)
   const onWindowShownChanged = window.api?.ui?.onWindowShownChanged
