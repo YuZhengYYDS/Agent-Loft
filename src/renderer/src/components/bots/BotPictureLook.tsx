@@ -216,13 +216,13 @@ export function BotPictureLook({
   return (
     <Collapsible open={outfitsOpen} className="flex flex-col items-center">
       {onColorChange ? (
-        <div className="mt-2 flex flex-wrap items-center justify-center gap-1">
+        <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
           <BotPictureColors color={color} onChange={onColorChange} />
         </div>
       ) : null}
       {onOutfitChange ? (
         <CollapsibleContent id={outfitsId} animation="height">
-          <div className="pt-1">
+          <div className="mt-2 rounded-lg border border-border/70 bg-muted/25 p-1">
             <BotPictureOutfitGrid
               id={id}
               color={color}

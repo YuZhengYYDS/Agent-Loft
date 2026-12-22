@@ -16,7 +16,8 @@ import {
   generatedPictureDescription,
   useSavedPictureDescription
 } from '@/components/bots/generated-avatar-descriptions'
-import { isUploadAvatar, parseBotAvatar } from '../../../../../shared/bot-avatar'
+import { isUploadAvatar } from '../../../../../shared/bot-avatar'
+import { avatarMascotId } from '../../../../../shared/tower/tower-stand-in-mascot'
 import { withSlackIconPublish } from '../../bots/use-bot-slack-icons'
 import type { Bot } from '../../../../../shared/bot-types'
 import type { BotUpdateParams } from '../../../../../shared/rpc-contract/bots-params'
@@ -309,15 +310,16 @@ export function useBotPictureSetting(
   )
   // Unmounting leaves the op open: the save on close is still in flight, and ends it as it settles.
 
-  // A retired mascot kept as the bot's own picture is still drawn and dressed as that mascot.
-  const keptMascot = kept && !kept.png ? parseBotAvatar(kept.avatar) : null
+  // A retired mascot kept as the bot's own picture is still drawn and dressed as that mascot; an unknown
+  // id as its stand-in, as BotAvatar draws it. Showing it saves nothing.
+  const keptMascot = kept && !kept.png ? avatarMascotId(kept.avatar) : null
   return {
     value: shown,
     custom: kept && {
       src,
       fallback: botFallback({ name: bot.name, avatar: kept.avatar }),
       after: kept.after,
-      ...(keptMascot?.kind === 'mascot' ? { mascot: keptMascot.id } : {}),
+      ...(keptMascot ? { mascot: keptMascot } : {}),
       // A generated picture's caption is the description that made it.
       description:
         generatedPictureDescription(kept.png) ??

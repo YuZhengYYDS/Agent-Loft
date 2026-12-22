@@ -5,6 +5,7 @@ import { botFallback } from '../../../../../shared/bots/bot-avatar-fallback'
 import { BotAvatar, BotAvatarTile } from '../BotAvatar'
 import { PixelMascotTile } from '../PixelMascotTile'
 import { wornBotOutfit } from '../../../../../shared/bots/bot-avatar-outfit'
+import { avatarMascotId } from '../../../../../shared/tower/tower-stand-in-mascot'
 import {
   BotGroupFacePicturesContext,
   BotItemFaceFolded,
@@ -39,7 +40,8 @@ function BotPanelFace({
   pictures: BotGroupFacePictures
 }): React.JSX.Element {
   const parsed = parseBotAvatar(bot.avatar)
-  const mascotId = parsed?.kind === 'mascot' ? parsed.id : null
+  // As BotAvatar: an unknown mascot id draws its stand-in, not the initial.
+  const mascotId = avatarMascotId(bot.avatar)
   const folded = useContext(BotItemFaceFolded)
   const handle = parsed?.kind === 'upload' ? pictures.faceOf(bot, parsed.version) : NO_UPLOAD
   const picture = folded ? (handle.folded ?? handle) : handle

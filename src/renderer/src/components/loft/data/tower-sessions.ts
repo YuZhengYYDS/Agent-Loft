@@ -7,6 +7,11 @@ import type { TowerSessionView } from '../tower-view-contract'
 import type { OfficeRow } from '../office-state-model'
 import type { TowerEntryFact } from './tower-entry-facts'
 import { towerSeenEndedTurn, towerSessionStatus, type TowerEndedTurn } from './tower-status'
+import {
+  NO_TOWER_NATIVE_QUESTIONS,
+  towerNativeQuestionKey,
+  towerPendingQuestion
+} from './tower-native-questions'
 
 /** A session of the office with what member assembly needs beside the view the shell draws. */
 export type TowerSessionRow = {
@@ -44,11 +49,13 @@ function rank(status: TowerStatus): number {
 
 export function buildTowerSessionRows(
   rows: readonly OfficeRow[],
-  facts: ReadonlyMap<string, TowerEntryFact>
+  facts: ReadonlyMap<string, TowerEntryFact>,
+  nativeQuestions: ReadonlyMap<string, string> = NO_TOWER_NATIVE_QUESTIONS
 ): TowerSessionRow[] {
   const built = rows.map((row): TowerSessionRow => {
     const { card, session, target } = row
     const sessionKey = towerSessionKey(row)
+    const hostId = target.executionHostId ?? ''
     const fact = card ? facts.get(card.paneKey) : undefined
     const outcome = row.terminal?.agentLaunchPane?.outcome?.kind
     const status = towerSessionStatus({
@@ -67,7 +74,10 @@ export function buildTowerSessionRows(
         status,
         workspace: session.workspace,
         model: fact?.model ?? null,
-        pendingQuestion: card?.bucket === 'attention' ? (card.askSummary ?? null) : null,
+        pendingQuestion: towerPendingQuestion(
+          card,
+          nativeQuestions.get(towerNativeQuestionKey(hostId, sessionKey))
+        ),
         // Only a card carries a status clock; a bare tab's createdAt is not an update.
         updatedAt: card
           ? card.statusUpdatedAt || card.finishedAt || card.stateChangedAt || null
@@ -75,7 +85,7 @@ export function buildTowerSessionRows(
         active: session.active
       },
       sessionKey,
-      hostId: target.executionHostId ?? '',
+      hostId,
       worktreeId: target.worktreeId,
       // The office folds antigravity into 'agy'; the rest of the app names it in full.
       agent: session.agent === 'agy' ? 'antigravity' : session.agent,

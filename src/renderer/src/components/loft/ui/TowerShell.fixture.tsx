@@ -217,14 +217,15 @@ function ScrollbarGutterFixtureCanvas(): React.JSX.Element {
   const [extraFloors, setExtraFloors] = useState(false)
   const [tallBadge, setTallBadge] = useState(false)
   const base = sampleTowerView({ regular: extraFloors ? 11 : 4, commander: true, language: 'en' })
-  const view = tallBadge
-    ? {
-        ...base,
-        members: base.members.map((m) =>
-          m.memberId === SAMPLE_TOWER_MEMBER_IDS.commander
-            ? {
-                ...m,
-                recentTasks: Array.from({ length: 18 }, (_, i) => ({
+  const view = {
+    ...base,
+    members: base.members.map((m) =>
+      m.memberId === SAMPLE_TOWER_MEMBER_IDS.helium
+        ? {
+            ...m,
+            sessions: tallBadge ? m.sessions : [],
+            recentTasks: tallBadge
+              ? Array.from({ length: 18 }, (_, i) => ({
                   id: `task-${i}`,
                   title: `Recent task ${i + 1} to force side panel scrollbar`,
                   state: 'completed' as const,
@@ -233,11 +234,11 @@ function ScrollbarGutterFixtureCanvas(): React.JSX.Element {
                   assigneeLabel: m.name,
                   source: 'bot-item' as const
                 }))
-              }
-            : m
-        )
-      }
-    : base
+              : []
+          }
+        : m
+    )
+  }
 
   return (
     <div
@@ -276,7 +277,7 @@ function ScrollbarGutterFixtureCanvas(): React.JSX.Element {
               scene={towerScene}
               people={pixelPeople}
               onLeave={() => {}}
-              initialSelection={SAMPLE_TOWER_MEMBER_IDS.commander}
+              initialSelection={SAMPLE_TOWER_MEMBER_IDS.helium}
             />
           </Dialog>
         </PortalContainerContext.Provider>

@@ -165,4 +165,50 @@ describe('useBotPictureSetting', () => {
     act(() => result.current.upload('TkVX', 0))
     expect(mocks.readBotAvatarPng).not.toHaveBeenCalled()
   })
+  it.each([
+    ['an unknown mascot with a tie', 'mascot:Z9', 'tie', '#f4c4cf', 'D1', 'Q'],
+    ['an unknown mascot as the artist', 'mascot:Q9', 'artist', null, 'B1', 'Q'],
+    ['a retired mascot', 'mascot:S2', 'reviewer', null, 'S2', 'Q'],
+    ['an upload', 'upload:v1', 'tie', null, undefined, 'Q'],
+    ['an emoji', '🐙', 'tie', null, undefined, '🐙']
+  ])(
+    'draws %s on the own-picture tile as the Bots list does, and saves nothing until a pick',
+    async (_, avatar, avatarOutfit, avatarColor, mascot, fallback) => {
+      const update = vi.fn(async () => null)
+      const stored = bot({ name: 'Quill', avatar, avatarOutfit, avatarColor })
+      const { result, unmount } = renderHook(() => useBotPictureSetting(stored, update))
+
+      expect(result.current.value).toEqual({ kind: 'custom' })
+      expect(result.current.custom?.mascot).toBe(mascot)
+      expect(result.current.custom?.fallback).toBe(fallback)
+      expect(result.current.color).toBe(avatarColor)
+      expect(result.current.outfit).toBe(avatarOutfit)
+
+      unmount()
+      await act(async () => {
+        vi.advanceTimersByTime(BOT_PICTURE_SAVE_DELAY_MS * 4)
+      })
+      expect(update).not.toHaveBeenCalled()
+    }
+  )
+
+  it('keeps a mascot the carousel offers on the carousel, with no own-picture tile', () => {
+    const { result } = renderHook(() => useBotPictureSetting(bot(), vi.fn()))
+    expect(result.current.value).toEqual({ kind: 'mascot', index: 0 })
+    expect(result.current.custom).toBeNull()
+  })
+
+  it('sends only the outfit when one is picked for an unknown mascot', async () => {
+    const update = vi.fn(async () => null)
+    const stored = bot({ avatar: 'mascot:Z9', avatarOutfit: 'tie', avatarColor: '#f4c4cf' })
+    const { result } = renderHook(() => useBotPictureSetting(stored, update))
+
+    act(() => result.current.pickOutfit('artist'))
+    await act(async () => {
+      vi.advanceTimersByTime(BOT_PICTURE_SAVE_DELAY_MS)
+    })
+    expect(update).toHaveBeenCalledTimes(1)
+    // The revision is the save's guard, not a stored field: no avatar, no color.
+    expect(update.mock.calls[0]).toEqual([{ avatarOutfit: 'artist', lookAtRevision: 0 }])
+  })
 })

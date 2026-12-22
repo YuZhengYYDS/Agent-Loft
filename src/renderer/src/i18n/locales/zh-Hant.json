@@ -31016,6 +31016,8 @@
       "previousPicture": "上一張圖片",
       "nextPicture": "下一張圖片",
       "pictureMascot": "吉祥物 {{n}}/{{total}}",
+      "retiredAvatar": "目前頭像（已下架）",
+      "characterGrid": "選擇角色",
       "pictureUpload": "你的圖片",
       "validation": {
         "addName": "新增名稱",
@@ -34594,6 +34596,7 @@
       "close": "關閉像素辦公室",
       "cancel": "取消",
       "save": "儲存",
+      "done": "完成",
       "confirm": "確認"
     },
     "session": {
@@ -34711,7 +34714,7 @@
       "rolePlaceholder": "例如：前端與互動工程師",
       "triggerAria": "成員操作選單",
       "changeAvatar": "更換頭像",
-      "changeAvatarBotPending": "更換頭像（請在 Bot 頁面修改）",
+      "botAvatarUnavailable": "目前環境無法直接編輯此 Bot 的頭像。",
       "setRole": "設定崗位",
       "clearCommander": "取消總指揮身分",
       "setCommander": "設為總指揮",
@@ -34725,7 +34728,7 @@
       "setCommanderTitle": "將 {{name}} 設為總指揮？",
       "clearCommanderDesc": "頂層總指揮辦公室將暫時空置，直到你指定新的總指揮。",
       "setCommanderDesc": "{{name}} 將移至頂層總指揮辦公室，原有工號保持不變。",
-      "removeTitle": "將 {{name}} 從辦公室移出？",
+      "removeTitle": "將 {{name}}（{{employeeNo}}）從辦公室移出？",
       "removeSafeNotice": "此操作僅將成員從像素辦公室介面移出，不會刪除 Bot、工作區或歷史會話，也不會停止任何正在執行的程序。",
       "removeConfirm": "確認移出"
     },

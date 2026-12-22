@@ -260,16 +260,24 @@ describe('Item 3: Max integer device-pixel scale fitting actual stage inner widt
   )
 })
 
-describe('Item 5: tower.details.gettingSetUp wording across en/zh/zh-Hant', () => {
-  it('uses non-progressive nouns Onboarding / 入职准备 / 入職準備', () => {
+describe('Item 5: tower.details.gettingSetUp, tower.badgeMenu.removeTitle, and bots.new.retiredAvatar wording', () => {
+  it('uses updated wording across en/zh/zh-Hant', () => {
     const localesDir = path.resolve(__dirname, '../../../i18n/locales')
-    const readGettingSetUp = (filename: string): string => {
-      const parsed = JSON.parse(readFileSync(path.join(localesDir, filename), 'utf8'))
-      return parsed.tower.details.gettingSetUp
-    }
-    expect(readGettingSetUp('en.json')).toBe('Onboarding')
-    expect(readGettingSetUp('zh.json')).toBe('入职准备')
-    expect(readGettingSetUp('zh-Hant.json')).toBe('入職準備')
+    const readLocale = (filename: string) =>
+      JSON.parse(readFileSync(path.join(localesDir, filename), 'utf8'))
+    const en = readLocale('en.json')
+    const zh = readLocale('zh.json')
+    const zhHant = readLocale('zh-Hant.json')
+
+    expect(en.tower.details.gettingSetUp).toBe('Onboarding')
+    expect(zh.tower.details.gettingSetUp).toBe('入职准备')
+    expect(zhHant.tower.details.gettingSetUp).toBe('入職準備')
+
+    expect(en.tower.badgeMenu.removeTitle).toBe('Remove {{name}} ({{employeeNo}}) from office?')
+    expect(zh.tower.badgeMenu.removeTitle).toBe('将 {{name}}（{{employeeNo}}）从办公室移出？')
+    expect(zhHant.tower.badgeMenu.removeTitle).toBe('將 {{name}}（{{employeeNo}}）從辦公室移出？')
+
+    expect(zhHant.bots.new.retiredAvatar).toBe('目前頭像（已下架）')
   })
 })
 

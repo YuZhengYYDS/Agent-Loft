@@ -30790,6 +30790,8 @@
       "previousPicture": "上一个头像",
       "nextPicture": "下一个头像",
       "pictureMascot": "第 {{n}} 个吉祥物，共 {{total}} 个",
+      "retiredAvatar": "当前头像（已下线）",
+      "characterGrid": "选择角色",
       "pictureUpload": "你的图片",
       "pictureColor": "背景色",
       "pictureColorCustom": "自定义颜色",
@@ -34597,6 +34599,7 @@
       "close": "关闭像素办公室",
       "cancel": "取消",
       "save": "保存",
+      "done": "完成",
       "confirm": "确认"
     },
     "session": {
@@ -34714,7 +34717,7 @@
       "rolePlaceholder": "例如：前端与交互工程师",
       "triggerAria": "成员操作菜单",
       "changeAvatar": "更换头像",
-      "changeAvatarBotPending": "更换头像（请在 Bot 页面修改）",
+      "botAvatarUnavailable": "当前环境无法直接编辑此 Bot 的头像。",
       "setRole": "设置岗位",
       "clearCommander": "取消总指挥身份",
       "setCommander": "设为总指挥",
@@ -34728,7 +34731,7 @@
       "setCommanderTitle": "将 {{name}} 设为总指挥？",
       "clearCommanderDesc": "顶层总指挥办公室将暂时空置，直到你指定新的总指挥。",
       "setCommanderDesc": "{{name}} 将移至顶层总指挥办公室，原有工号保持不变。",
-      "removeTitle": "将 {{name}} 从办公室移出？",
+      "removeTitle": "将 {{name}}（{{employeeNo}}）从办公室移出？",
       "removeSafeNotice": "此操作仅将成员从像素办公室界面移出，不会删除 Bot、工作区或历史会话，也不会停止任何正在运行的进程。",
       "removeConfirm": "确认移出"
     },
