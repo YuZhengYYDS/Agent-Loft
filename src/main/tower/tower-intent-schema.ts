@@ -1,6 +1,7 @@
 // What a window may send to tower:apply. The renderer is untrusted, so nothing reaches the reducer unparsed.
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+import { validateTowerIntent } from '../../shared/tower/tower-intent-validation'
 import type { TowerIntent } from '../../shared/tower/tower-state-contract'
 
 const MAX_TEXT = 1024
@@ -39,8 +40,9 @@ export const towerSessionSourceSchema = (from: 'stored' | 'sent' = 'stored') => 
     hostId: part(),
     worktreeId: part(),
     agent: part(),
+    // A stored blank key is dropped by normalizeTowerState, so it must get past the schema.
     sessionKeys: z
-      .array(part())
+      .array(from === 'sent' ? id() : text())
       .min(from === 'sent' ? 1 : 0)
       .max(MAX_SESSION_KEYS)
   })
@@ -54,6 +56,7 @@ const TowerIntentSchema = lazyZodSchema(() => {
       listing: z.object({
         hostId: id(),
         complete: z.boolean(),
+        readAt: z.number().finite().positive(),
         bots: z
           .array(z.object({ botId: id(), name: text(), createdAt: z.number().finite() }))
           .max(MAX_BOTS_PER_LISTING)
@@ -112,11 +115,19 @@ export class TowerIntentRejected extends Error {
   }
 }
 
-/** Returns a copy holding only known fields, or throws TowerIntentRejected naming the first bad field. */
+/**
+ * Returns a copy holding only known fields, cleaned by the shared rules (duplicate session keys
+ * dropped), or throws TowerIntentRejected naming the first bad field.
+ */
 export function parseTowerIntent(raw: unknown): TowerIntent {
   const parsed = TowerIntentSchema.safeParse(raw)
   if (parsed.success) {
-    return parsed.data
+    // The reducer's own rules, so the two can never disagree about what is blank.
+    const valid = validateTowerIntent(parsed.data)
+    if (!valid) {
+      throw new TowerIntentRejected('a required id is blank')
+    }
+    return valid
   }
   const issue = parsed.error.issues[0]
   const path = issue?.path.join('.') || 'intent'

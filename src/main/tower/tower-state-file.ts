@@ -4,6 +4,7 @@ import { dirname } from 'node:path'
 import { z } from 'zod'
 import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+import { normalizeTowerState } from '../../shared/tower/tower-normalize'
 import { emptyTowerState } from '../../shared/tower/tower-state-reducer'
 import {
   TOWER_ACCEPTED_REQUEST_LIMIT,
@@ -45,35 +46,21 @@ const TowerStateSchema = lazyZodSchema(() => {
     members: z.array(member),
     acceptedRequests: z
       .array(z.object({ requestId: z.string().min(1), memberId: z.string().min(1).nullable() }))
-      .max(TOWER_ACCEPTED_REQUEST_LIMIT)
+      .max(TOWER_ACCEPTED_REQUEST_LIMIT),
+    listingReadAt: z.record(z.string().min(1), z.number().finite().positive())
   })
 })
 
 const VersionedSchema = lazyZodSchema(() => z.object({ schemaVersion: z.number().int() }))
 
-/** Shape alone does not keep the promises the office makes: one person per seat, numbers never reused, a request applied once. */
-function keepsTowerInvariants(state: TowerState): boolean {
-  const ids = new Set<string>()
-  const numbers = new Set<number>()
-  const seats = new Set<string>()
-  for (const member of state.members) {
-    const seat = member.seat ? `${member.seat.floor}:${member.seat.seat}` : null
-    if (
-      ids.has(member.memberId) ||
-      numbers.has(member.employeeNo) ||
-      member.employeeNo >= state.nextEmployeeNo ||
-      (seat !== null && (seats.has(seat) || member.presence !== 'active'))
-    ) {
-      return false
-    }
-    ids.add(member.memberId)
-    numbers.add(member.employeeNo)
-    if (seat !== null) {
-      seats.add(seat)
-    }
-  }
+/** What normalizeTowerState does not look at: a request recorded twice, a seat kept by someone who left. */
+function brokenInvariant(state: TowerState): string | null {
   const requests = new Set(state.acceptedRequests.map((request) => request.requestId))
-  return requests.size === state.acceptedRequests.length
+  if (requests.size !== state.acceptedRequests.length) {
+    return 'a request id is recorded twice'
+  }
+  const seated = state.members.find((member) => member.seat && member.presence !== 'active')
+  return seated ? `member ${seated.memberId} is ${seated.presence} but still has a seat` : null
 }
 
 function futureSchemaVersion(parsed: unknown): number | null {
@@ -91,7 +78,7 @@ export type TowerStateFileDeps = {
 }
 
 export type TowerStateStorage = {
-  /** Rejects only when a bad file could not be moved aside; the caller must then not write. */
+  /** Rejects only when a bad file could not be moved aside or a repaired one not saved; the caller must then not write. */
   load(): Promise<TowerState>
   save(state: TowerState): Promise<void>
 }
@@ -156,14 +143,23 @@ export function createTowerStateFile(
         return emptyTowerState()
       }
       const state = TowerStateSchema.safeParse(parsed)
-      if (state.success && keepsTowerInvariants(state.data)) {
-        return state.data
+      let reason: unknown = state.success ? brokenInvariant(state.data) : state.error.issues[0]
+      if (state.success && reason === null) {
+        const normalized = normalizeTowerState(state.data)
+        if (normalized.kind === 'ok') {
+          if (normalized.repaired) {
+            // Saved before anyone is served it, so what windows see is what a restart reads.
+            await write(path, JSON.stringify(normalized.state))
+            log(
+              `[tower] ${path} was repaired on load and saved (revision ${state.data.revision} to ${normalized.state.revision})`
+            )
+          }
+          return normalized.state
+        }
+        reason = normalized.reason
       }
       const backup = await moveAside('corrupt')
-      log(
-        `[tower] ${path} is not a valid tower state; kept as ${backup}, starting empty`,
-        state.success ? 'broken invariant' : state.error.issues[0]
-      )
+      log(`[tower] ${path} is not a valid tower state; kept as ${backup}, starting empty`, reason)
       return emptyTowerState()
     },
     save(state) {

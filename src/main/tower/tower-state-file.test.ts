@@ -13,7 +13,8 @@ const EMPTY: TowerState = {
   commanderMemberId: null,
   commanderChosenByOwner: false,
   members: [],
-  acceptedRequests: []
+  acceptedRequests: [],
+  listingReadAt: {}
 }
 
 // 2026-12-22T08:09:10.123Z
@@ -23,11 +24,35 @@ const STAMP = '20261222T080910123Z'
 let dir: string
 let file: string
 let logged: string[]
+let reasons: unknown[]
+
+function bot(
+  memberId: string,
+  employeeNo: number,
+  botId: string,
+  seat: { floor: number; seat: number } | null
+) {
+  return {
+    memberId,
+    employeeNo,
+    source: { kind: 'bot', hostId: 'h1', botId },
+    presence: 'active',
+    seat,
+    lastSeat: null,
+    joinedAt: 1,
+    lastKnownName: memberId,
+    roleOverride: null,
+    profile: null
+  }
+}
 
 function storage(write?: (path: string, contents: string) => Promise<void>) {
   return createTowerStateFile(file, {
     now: () => NOW,
-    log: (message) => logged.push(message),
+    log: (message, detail) => {
+      logged.push(message)
+      reasons.push(detail)
+    },
     ...(write ? { write } : {})
   })
 }
@@ -48,6 +73,7 @@ beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'tower-state-'))
   file = join(dir, 'tower-state.json')
   logged = []
+  reasons = []
 })
 
 afterEach(() => {
@@ -120,7 +146,8 @@ describe('tower state file', () => {
         { requestId: 'q1', memberId: 'm1' },
         { requestId: 'q0', memberId: 'm2' },
         { requestId: 'q2', memberId: 'm1' }
-      ]
+      ],
+      listingReadAt: {}
     }
     expect((await service()).getState()).toEqual(expected)
     expect(readdirSync(dir)).toEqual(['tower-state.json'])
@@ -157,16 +184,118 @@ describe('tower state file', () => {
     }
   )
 
+  it('serves a sound file as it is, without writing or logging', async () => {
+    const bytes = JSON.stringify({
+      ...EMPTY,
+      revision: 4,
+      nextEmployeeNo: 2,
+      members: [bot('m1', 1, 'b1', { floor: 1, seat: 0 })],
+      acceptedRequests: [{ requestId: 'q1', memberId: 'm1' }],
+      listingReadAt: { h1: 1700000000000 }
+    })
+    writeFileSync(file, bytes)
+    const state = (await service()).getState()
+    expect(state.revision).toBe(4)
+    expect(state.members[0].seat).toEqual({ floor: 1, seat: 0 })
+    expect(state.listingReadAt).toEqual({ h1: 1700000000000 })
+    expect(readFileSync(file, 'utf8')).toBe(bytes)
+    expect(readdirSync(dir)).toEqual(['tower-state.json'])
+    expect(logged).toEqual([])
+  })
+
+  it('repairs a file that can be repaired and has it on disk before the first read', async () => {
+    writeFileSync(
+      file,
+      JSON.stringify({
+        ...EMPTY,
+        revision: 4,
+        nextEmployeeNo: 3,
+        commanderMemberId: 'gone',
+        members: [bot('m1', 1, 'b1', { floor: 1, seat: 0 }), bot('m2', 2, 'b2', null)],
+        acceptedRequests: [
+          { requestId: 'q1', memberId: 'm1' },
+          { requestId: 'q2', memberId: 'gone' }
+        ]
+      })
+    )
+    const repaired = {
+      schemaVersion: 1,
+      revision: 5,
+      nextEmployeeNo: 3,
+      commanderMemberId: null,
+      commanderChosenByOwner: false,
+      members: [
+        bot('m1', 1, 'b1', { floor: 1, seat: 0 }),
+        bot('m2', 2, 'b2', { floor: 1, seat: 2 })
+      ],
+      acceptedRequests: [{ requestId: 'q1', memberId: 'm1' }],
+      listingReadAt: {}
+    }
+    expect((await service()).getState()).toEqual(repaired)
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual(repaired)
+    expect(readdirSync(dir)).toEqual(['tower-state.json'])
+    expect(logged).toEqual([`[tower] ${file} was repaired on load and saved (revision 4 to 5)`])
+
+    logged = []
+    expect((await service()).getState()).toEqual(repaired)
+    expect(logged).toEqual([])
+  })
+
+  it('does not serve a repaired state it could not save', async () => {
+    const bytes = JSON.stringify({
+      ...EMPTY,
+      revision: 4,
+      nextEmployeeNo: 2,
+      members: [bot('m1', 1, 'b1', null)]
+    })
+    writeFileSync(file, bytes)
+    await expect(
+      service(async () => {
+        throw new Error('disk full')
+      })
+    ).rejects.toThrow('disk full')
+    expect(readFileSync(file, 'utf8')).toBe(bytes)
+    expect(readdirSync(dir)).toEqual(['tower-state.json'])
+  })
+
+  it('moves a file that cannot be repaired aside with its bytes and says why', async () => {
+    const bytes = JSON.stringify({
+      ...EMPTY,
+      revision: 4,
+      nextEmployeeNo: 3,
+      members: [
+        bot('m1', 1, 'b1', { floor: 1, seat: 0 }),
+        bot('m2', 2, 'b1', { floor: 1, seat: 2 })
+      ]
+    })
+    writeFileSync(file, bytes)
+    const started = await service()
+    expect(started.getState()).toEqual(EMPTY)
+    expect(readdirSync(dir)).toEqual([`tower-state.json.corrupt-${STAMP}`])
+    expect(readFileSync(`${file}.corrupt-${STAMP}`, 'utf8')).toBe(bytes)
+    expect(reasons).toEqual(['bot b1 on host h1 is bound to two members'])
+
+    await started.apply({
+      type: 'add-bot',
+      requestId: 'q9',
+      hostId: 'h1',
+      botId: 'b1',
+      name: 'Ada'
+    })
+    expect(readFileSync(`${file}.corrupt-${STAMP}`, 'utf8')).toBe(bytes)
+    expect((await service()).getState().revision).toBe(1)
+  })
+
   it('loads a state holding as many accepted requests as the limit allows', async () => {
     const acceptedRequests = Array.from({ length: 256 }, (_unused, index) => ({
       requestId: `q${index}`,
-      memberId: index === 0 ? 'm1' : null
+      memberId: null
     }))
     writeFileSync(file, JSON.stringify({ ...EMPTY, revision: 256, acceptedRequests }))
     const state = (await service()).getState()
     expect(state.revision).toBe(256)
     expect(state.acceptedRequests).toHaveLength(256)
-    expect(state.acceptedRequests[0]).toEqual({ requestId: 'q0', memberId: 'm1' })
+    expect(state.acceptedRequests[0]).toEqual({ requestId: 'q0', memberId: null })
     expect(state.acceptedRequests[255]).toEqual({ requestId: 'q255', memberId: null })
     expect(readdirSync(dir)).toEqual(['tower-state.json'])
     expect(logged).toEqual([])
@@ -213,6 +342,23 @@ describe('tower state file', () => {
         ...EMPTY,
         revision: 1,
         acceptedRequests: [{ requestId: 'q1', memberId: 7 }]
+      })
+    ],
+    ['a state without its listing times', JSON.stringify({ ...EMPTY, listingReadAt: undefined })],
+    ['a listing time of zero', JSON.stringify({ ...EMPTY, listingReadAt: { h1: 0 } })],
+    ['a negative listing time', JSON.stringify({ ...EMPTY, listingReadAt: { h1: -5 } })],
+    // What JSON makes of NaN.
+    ['a listing time of null', JSON.stringify({ ...EMPTY, listingReadAt: { h1: null } })],
+    ['a listing time as text', JSON.stringify({ ...EMPTY, listingReadAt: { h1: '5' } })],
+    ['a listing time for no host', JSON.stringify({ ...EMPTY, listingReadAt: { '': 5 } })],
+    ['listing times as a list', JSON.stringify({ ...EMPTY, listingReadAt: [5] })],
+    [
+      'a seat kept by a removed member',
+      JSON.stringify({
+        ...EMPTY,
+        revision: 2,
+        nextEmployeeNo: 2,
+        members: [{ ...bot('m1', 1, 'b1', { floor: 1, seat: 0 }), presence: 'removed' }]
       })
     ],
     ['text that is not JSON', '{"schemaVersion":1,"revis'],

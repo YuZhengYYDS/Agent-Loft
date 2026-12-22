@@ -79,12 +79,20 @@ describe('tower:apply', () => {
       }
     ],
     ['an undefined commander', { type: 'set-commander', requestId: 'q1' }],
-    ['a listing without complete', { type: 'sync-bots', listing: { hostId: 'h1', bots: [] } }],
+    [
+      'a listing without complete',
+      { type: 'sync-bots', listing: { hostId: 'h1', readAt: 5, bots: [] } }
+    ],
     [
       'a listed bot without an id',
       {
         type: 'sync-bots',
-        listing: { hostId: 'h1', complete: true, bots: [{ botId: '', name: 'A', createdAt: 1 }] }
+        listing: {
+          hostId: 'h1',
+          complete: true,
+          readAt: 5,
+          bots: [{ botId: '', name: 'A', createdAt: 1 }]
+        }
       }
     ],
     [
@@ -179,13 +187,71 @@ describe('tower:apply', () => {
     ],
     [
       'listing hostId',
-      { type: 'sync-bots', listing: { hostId: '  ', complete: true, bots: [] } },
+      { type: 'sync-bots', listing: { hostId: '  ', complete: true, readAt: 5, bots: [] } },
       'listing.hostId'
     ]
   ])('rejects a blank %s before the service', async (_name, raw, field) => {
     const { apply, applied } = harness()
     await expect(apply(raw)).rejects.toThrow(`Invalid tower intent: ${field}: must not be blank`)
     expect(applied).toEqual([])
+  })
+
+  it.each([
+    ['missing', undefined],
+    ['NaN', Number.NaN],
+    ['infinite', Number.POSITIVE_INFINITY],
+    ['zero', 0],
+    ['negative', -5],
+    ['text', '5'],
+    ['null', null]
+  ])('rejects a listing whose readAt is %s before the service', async (_name, readAt) => {
+    const { apply, applied } = harness()
+    await expect(
+      apply({ type: 'sync-bots', listing: { hostId: 'h1', complete: true, readAt, bots: [] } })
+    ).rejects.toThrow('Invalid tower intent: listing.readAt')
+    expect(applied).toEqual([])
+  })
+
+  it('rejects a listing with one blank bot id among valid ones before the service', async () => {
+    const { apply, applied } = harness()
+    await expect(
+      apply({
+        type: 'sync-bots',
+        listing: {
+          hostId: 'h1',
+          complete: true,
+          readAt: 5,
+          bots: [
+            { botId: 'b1', name: 'A', createdAt: 1 },
+            { botId: ' \t', name: 'B', createdAt: 2 },
+            { botId: 'b3', name: 'C', createdAt: 3 }
+          ]
+        }
+      })
+    ).rejects.toThrow('Invalid tower intent: listing.bots.1.botId: must not be blank')
+    expect(applied).toEqual([])
+  })
+
+  it('drops a repeated session key from a new session member', async () => {
+    const { apply, applied } = harness()
+    await expect(
+      apply({
+        type: 'add-session',
+        requestId: 'q1',
+        source: { ...session, sessionKeys: ['k1', 'k2', 'k1'] },
+        profile,
+        role: null
+      })
+    ).rejects.toThrow('reached the service')
+    expect(applied).toEqual([
+      {
+        type: 'add-session',
+        requestId: 'q1',
+        source: { ...session, sessionKeys: ['k1', 'k2'] },
+        profile,
+        role: null
+      }
+    ])
   })
 
   it('rejects a new session member without any session key', async () => {
@@ -242,7 +308,7 @@ describe('tower:apply', () => {
   })
 
   it.each<TowerIntent>([
-    { type: 'sync-bots', listing: { hostId: 'h1', complete: false, bots: [] } },
+    { type: 'sync-bots', listing: { hostId: 'h1', complete: false, readAt: 5, bots: [] } },
     { type: 'set-commander', requestId: 'q1', memberId: null },
     { type: 'set-role', requestId: 'q1', memberId: 'm1', role: null },
     { type: 'set-profile', requestId: 'q1', memberId: 'm1', profile: { name: 'New' } },
