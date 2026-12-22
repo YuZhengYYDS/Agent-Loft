@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import type { BotMascotId } from '../../../../../shared/bot-avatar'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { towerScene } from './tower-scene'
 import type { CommanderFloorScene, RegularFloorScene } from './tower-scene-contract'
@@ -141,6 +142,67 @@ export const reference = defineFixture({
 export const referenceSelected = defineFixture({
   width: 792,
   render: () => <FullTower selectedIndex={0} pixelScale={2} />
+})
+
+const MULTI_STATUS_COMMANDER: CommanderFloorScene = {
+  kind: 'commander',
+  floor: 2,
+  commander: {
+    memberId: 'sample-commander-m2',
+    person: { mascotId: 'V1' as BotMascotId, outfit: 'detective' },
+    status: 'completed',
+    selected: false
+  },
+  board: { working: 2, needsInput: 1, failed: 1, completed: 2 }
+}
+
+const MULTI_STATUS_REGULAR: RegularFloorScene = {
+  kind: 'regular',
+  floor: 1,
+  seats: [
+    {
+      memberId: 'm2-s0',
+      person: { mascotId: 'F1', outfit: 'scientist' },
+      status: 'thinking',
+      selected: false
+    },
+    {
+      memberId: 'm2-s1',
+      person: { mascotId: 'H2', outfit: 'hard-hat' },
+      status: 'waiting',
+      selected: false
+    },
+    {
+      memberId: 'm2-s2',
+      person: { mascotId: 'I1', outfit: 'party' },
+      status: 'reviewing',
+      selected: false
+    },
+    {
+      memberId: 'm2-s3',
+      person: { mascotId: 'Y1' as BotMascotId, outfit: 'artist' },
+      status: 'failed',
+      selected: true
+    },
+    {
+      memberId: 'm2-s4',
+      person: { mascotId: 'U1' as BotMascotId, outfit: 'security' },
+      status: 'offline',
+      selected: false
+    }
+  ]
+}
+
+export const multiStatus = defineFixture({
+  width: 792,
+  render: () => (
+    <div className="inline-flex flex-col bg-background p-3">
+      <StripCanvas kind="roof" pixelScale={2} />
+      <FloorCanvas scene={MULTI_STATUS_COMMANDER} pixelScale={2} />
+      <FloorCanvas scene={MULTI_STATUS_REGULAR} pixelScale={2} />
+      <StripCanvas kind="ground" pixelScale={2} />
+    </div>
+  )
 })
 
 export const commanderFloor = defineFixture({

@@ -1,6 +1,6 @@
 import { planTowerFloors, planTowerFloorsFromMembers } from './tower-floor-plan'
+import { TOWER_ACCEPTED_REQUEST_LIMIT, TOWER_SESSION_KEY_WRITE_LIMIT } from './tower-limits'
 import {
-  TOWER_ACCEPTED_REQUEST_LIMIT,
   TOWER_SCHEMA_VERSION,
   TOWER_SEATS_PER_FLOOR,
   type TowerIntent,
@@ -208,7 +208,8 @@ export function applyTowerIntent(
             m.source.hostId === target.source.hostId &&
             m.source.sessionKeys.includes(intent.sessionKey)
         )
-        if (taken) {
+        // Before anything changes: a refused bind takes no key from a removed member and is not remembered.
+        if (taken || (!has && keys.length >= TOWER_SESSION_KEY_WRITE_LIMIT)) {
           return fail(state, 'invalid')
         }
         if (!has) {

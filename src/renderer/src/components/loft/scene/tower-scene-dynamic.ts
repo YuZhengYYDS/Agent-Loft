@@ -94,12 +94,7 @@ function drawSeatedPerson(
   const pose = STATUS_POSE[person.status]
   const frames = pixelPeople.poseFrames(pose)
   const frame = frames > 1 ? tick % frames : 0
-  ctx.save()
-  if (person.status === 'offline') {
-    ctx.globalAlpha = 0.56
-  }
   pixelPeople.drawSeated(ctx, person.person, pose, frame, view, x * scale, y * scale, scale)
-  ctx.restore()
 }
 
 function drawStatusBubble(
