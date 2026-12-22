@@ -1,12 +1,12 @@
-import { planTowerFloorsFromMembers } from './tower-floor-plan'
+import { planTowerFloors, planTowerFloorsFromMembers } from './tower-floor-plan'
 import {
+  TOWER_ACCEPTED_REQUEST_LIMIT,
   TOWER_SCHEMA_VERSION,
   TOWER_SEATS_PER_FLOOR,
   type TowerIntent,
   type TowerIntentError,
   type TowerIntentResult,
   type TowerMemberRecord,
-  type TowerSeatIndex,
   type TowerSeatRef,
   type TowerState
 } from './tower-state-contract'
@@ -21,7 +21,8 @@ export function emptyTowerState(): TowerState {
     nextEmployeeNo: 1,
     commanderMemberId: null,
     commanderChosenByOwner: false,
-    members: []
+    members: [],
+    acceptedRequests: []
   }
 }
 
@@ -48,12 +49,20 @@ export function applyTowerIntent(
   intent: TowerIntent,
   env: Env
 ): TowerIntentResult {
+  if (intent.type !== 'sync-bots') {
+    if (!intent.requestId) {
+      return fail(state, 'invalid')
+    }
+    const accepted = state.acceptedRequests.find((r) => r.requestId === intent.requestId)
+    if (accepted) {
+      return unchanged(state, accepted.memberId)
+    }
+  }
   const draft: Draft = {
     members: [...state.members],
     nextEmployeeNo: state.nextEmployeeNo,
     commanderMemberId: state.commanderMemberId,
     commanderChosenByOwner: state.commanderChosenByOwner,
-    addedFloor: false,
     dirty: false
   }
   const find = (memberId: string): TowerMemberRecord | undefined =>
@@ -156,7 +165,7 @@ export function applyTowerIntent(
       if (!seatIsFree(draft, intent.seat)) {
         return fail(state, 'seat-taken')
       }
-      seat(draft, memberId, { floor: intent.seat.floor, seat: intent.seat.seat as TowerSeatIndex })
+      seat(draft, memberId, intent.seat)
       break
     }
     case 'bind-session':
@@ -194,16 +203,21 @@ export function applyTowerIntent(
       }
       break
     }
-    default:
-      return fail(state, 'invalid')
   }
 
-  if (!draft.dirty) {
+  const recorded =
+    intent.type === 'sync-bots'
+      ? state.acceptedRequests
+      : [...state.acceptedRequests, { requestId: intent.requestId, memberId }].slice(
+          -TOWER_ACCEPTED_REQUEST_LIMIT
+        )
+  if (!draft.dirty && intent.type === 'sync-bots') {
     return unchanged(state, memberId)
   }
   return {
     state: {
       ...state,
+      acceptedRequests: recorded,
       revision: state.revision + 1,
       nextEmployeeNo: draft.nextEmployeeNo,
       commanderMemberId: draft.commanderMemberId,
@@ -212,7 +226,9 @@ export function applyTowerIntent(
     },
     changed: true,
     memberId,
-    addedFloor: draft.addedFloor,
+    addedFloor:
+      planTowerFloorsFromMembers(draft.members, draft.commanderMemberId).regularFloors >
+      planTowerFloors(state).regularFloors,
     error: null
   }
 }

@@ -1,0 +1,173 @@
+import type { Translate } from '@/i18n/use-translate'
+import type { TowerStatus } from '../../../../../shared/tower/tower-status-contract'
+import type { TowerMemberView, TowerTaskState } from '../tower-view-contract'
+
+export type IntegerPortraitMetrics = {
+  /** Whole device pixels per art pixel, passed to PixelPeople.portraitUrl. */
+  scale: number
+  /** Exact CSS pixel side so CSS pixels * devicePixelRatio === artSide * scale. */
+  cssSize: number
+}
+
+export function computeIntegerPortraitMetrics(
+  artSide: number,
+  targetCssSize: number,
+  devicePixelRatio: number
+): IntegerPortraitMetrics {
+  const safeArt = Math.max(1, Math.floor(artSide))
+  const safeDpr = Number.isFinite(devicePixelRatio) && devicePixelRatio > 0 ? devicePixelRatio : 1
+  const targetDevicePx = Math.max(safeArt, Math.floor(targetCssSize * safeDpr))
+  const scale = Math.max(1, Math.floor(targetDevicePx / safeArt))
+  const cssSize = (safeArt * scale) / safeDpr
+  return { scale, cssSize }
+}
+
+export type BarcodeBar = { x: number; width: number }
+
+export const BARCODE_VIEWBOX_WIDTH = 180
+
+/** Deterministic decorative barcode bars derived solely from employeeNo. */
+export function generateBarcodeBars(employeeNo: string): readonly BarcodeBar[] {
+  let hash = 2166136261
+  for (let i = 0; i < employeeNo.length; i++) {
+    hash ^= employeeNo.charCodeAt(i)
+    hash = Math.imul(hash, 16777619) >>> 0
+  }
+
+  const bars: BarcodeBar[] = []
+  let x = 2
+  // Start guard pattern
+  bars.push({ x, width: 2 })
+  x += 4
+  bars.push({ x, width: 1.5 })
+  x += 3.5
+
+  let state = hash || 0x9e3779b9
+  let index = 0
+  while (x < BARCODE_VIEWBOX_WIDTH - 12) {
+    state ^= state << 13
+    state ^= state >>> 17
+    state ^= state << 5
+    state = state >>> 0
+    const ch = employeeNo.charCodeAt(index % Math.max(1, employeeNo.length)) || 48
+    const mix = (state ^ (ch * 2654435761)) >>> 0
+    const barW = mix % 5 === 0 ? 3 : mix % 3 === 0 ? 2 : 1.25
+    const gapW = (mix >>> 4) % 4 === 0 ? 2.75 : (mix >>> 4) % 2 === 0 ? 1.75 : 1.25
+    if (x + barW > BARCODE_VIEWBOX_WIDTH - 10) {
+      break
+    }
+    bars.push({ x, width: barW })
+    x += barW + gapW
+    index += 1
+  }
+
+  // End guard pattern
+  bars.push({ x: BARCODE_VIEWBOX_WIDTH - 8, width: 1.5 })
+  bars.push({ x: BARCODE_VIEWBOX_WIDTH - 4.5, width: 2.5 })
+  return bars
+}
+
+export function towerStatusLabel(status: TowerStatus, t: Translate): string {
+  switch (status) {
+    case 'idle':
+      return t('tower.status.idle', 'Idle')
+    case 'running':
+      return t('tower.status.running', 'Working')
+    case 'thinking':
+      return t('tower.status.thinking', 'Thinking')
+    case 'waiting':
+      return t('tower.status.waiting', 'Waiting')
+    case 'needs-input':
+      return t('tower.status.needsInput', 'Needs input')
+    case 'reviewing':
+      return t('tower.status.reviewing', 'Reviewing')
+    case 'completed':
+      return t('tower.status.completed', 'Completed')
+    case 'failed':
+      return t('tower.status.failed', 'Failed')
+    case 'cancelled':
+      return t('tower.status.cancelled', 'Cancelled')
+    case 'offline':
+      return t('tower.status.offline', 'Offline')
+  }
+}
+
+export function towerTaskStateLabel(state: TowerTaskState, t: Translate): string {
+  switch (state) {
+    case 'running':
+      return t('tower.status.running', 'Working')
+    case 'needs-input':
+      return t('tower.status.needsInput', 'Needs input')
+    case 'waiting':
+      return t('tower.status.waiting', 'Waiting')
+    case 'completed':
+      return t('tower.status.completed', 'Completed')
+    case 'failed':
+      return t('tower.status.failed', 'Failed')
+    case 'cancelled':
+      return t('tower.status.cancelled', 'Cancelled')
+  }
+}
+
+export function formatFloorTitle(
+  floor: number,
+  kind: 'regular' | 'commander',
+  t: Translate
+): string {
+  return kind === 'commander'
+    ? t('tower.floor.commanderTitle', "{{floor}}F Commander's Office", { floor })
+    : t('tower.floor.regularTitle', '{{floor}}F Team Office', { floor })
+}
+
+export function formatMemberRole(member: TowerMemberView, t: Translate): string | null {
+  if (member.role) {
+    return member.role
+  }
+  if (member.isCommander) {
+    return t('tower.role.commander', 'Chief Orchestrator')
+  }
+  return null
+}
+
+export function formatMemberLocation(member: TowerMemberView, t: Translate): string {
+  if (member.isCommander || member.seat === null) {
+    return t('tower.location.commander', "{{floor}}F · Commander's Office", {
+      floor: member.floor
+    })
+  }
+  return t('tower.location.regularSeat', '{{floor}}F · Desk {{seat}}', {
+    floor: member.floor,
+    seat: member.seat + 1
+  })
+}
+
+export function filterTowerMembers(
+  members: readonly TowerMemberView[],
+  query: string
+): readonly TowerMemberView[] {
+  const term = query.trim().toLowerCase()
+  if (!term) {
+    return members
+  }
+  return members.filter(
+    (member) =>
+      member.name.toLowerCase().includes(term) ||
+      member.employeeNo.toLowerCase().includes(term) ||
+      (member.role?.toLowerCase().includes(term) ?? false) ||
+      (member.model?.toLowerCase().includes(term) ?? false)
+  )
+}
+
+export function readDocumentTheme(): 'light' | 'dark' {
+  if (typeof document === 'undefined') {
+    return 'light'
+  }
+  return document.documentElement.classList.contains('dark') ? 'dark' : 'light'
+}
+
+export function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false
+  }
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
