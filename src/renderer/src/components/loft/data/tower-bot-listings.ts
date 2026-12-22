@@ -25,6 +25,14 @@ export function towerBotHostSettled(host: TowerBotHost): boolean {
   return host.state !== 'live' || host.listed || host.failed
 }
 
+/** Whether nothing the office shows is still being read: the host directory, then every live host's list. */
+export function towerBotHostsSettled(snapshot: {
+  hydrated: boolean
+  hosts: readonly TowerBotHost[]
+}): boolean {
+  return snapshot.hydrated && snapshot.hosts.every(towerBotHostSettled)
+}
+
 /**
  * The listing to send for a host, or null when this window has not read it, or a live host has not answered
  * since it connected. It is complete only for a live host that answered after this window mounted (by count,

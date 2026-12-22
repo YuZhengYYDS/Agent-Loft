@@ -205,17 +205,34 @@ describe('stale listings', () => {
     expect(replay.state).toBe(state)
   })
 
-  it('records readAt for an incomplete listing only when it is newer and retires nobody', () => {
+  it('an incomplete listing that changes no one is not recorded, and one that renames is', () => {
     const env = makeEnv()
-    let state = apply(emptyTowerState(), list(['b', 'c'], 10), env).state
+    const state = apply(emptyTowerState(), list(['b', 'c'], 10), env).state
     const newer = apply(state, list([], 12, false), env)
-    expect(newer.state.members.map((m) => m.presence)).toEqual(['active', 'active'])
-    expect(newer.state.listingReadAt).toEqual({ h1: 12 })
-    state = newer.state
-    const older = apply(state, list(['z'], 11, false), env)
+    expect(newer.changed).toBe(false)
+    expect(newer.state).toBe(state)
+    const renamed = apply(
+      state,
+      {
+        type: 'sync-bots',
+        listing: {
+          hostId: 'h1',
+          complete: false,
+          readAt: 13,
+          bots: [{ botId: 'b', name: 'B2', createdAt: 0 }]
+        }
+      },
+      env
+    )
+    expect(renamed.state.listingReadAt).toEqual({ h1: 13 })
+    expect(renamed.state.revision).toBe(2)
+    expect(renamed.state.members.map((m) => [m.lastKnownName, m.presence])).toEqual([
+      ['B2', 'active'],
+      ['c', 'active']
+    ])
+    const older = apply(renamed.state, list(['z'], 11, false), env)
     expect(older.changed).toBe(false)
-    expect(older.state).toBe(state)
-    expect(state.members).toHaveLength(2)
+    expect(older.state).toBe(renamed.state)
   })
 
   it('tracks each host on its own', () => {

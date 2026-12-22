@@ -1,4 +1,11 @@
-import { useSyncExternalStore } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
+import { subscribeToBotCatalog } from '@/lib/bot-catalog'
+import { refreshBotHost } from '@/lib/bot-host-refresh'
+import {
+  sharedBotHostsReadFailed,
+  subscribeSharedBotHosts
+} from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import {
   isBotHostListingHydrated,
   readBotHostAnswerCount,
@@ -9,18 +16,21 @@ import {
   readBotHostListFailed,
   readBotHostState,
   readHostBots,
-  subscribeToBotChanges,
   subscribeToBotHostAnswers
 } from '@/lib/bot-catalog-snapshot'
 import type { TowerBotHost } from './tower-bot-listings'
 
 export type TowerBotHostsSnapshot = {
-  /** isBotHostListingHydrated: the host catalog itself has been read. */
+  /** The host directory has been read, or could not be and this computer stands alone. */
   hydrated: boolean
   hosts: readonly TowerBotHost[]
 }
 
+/** The Bots feature is off: no host is listed and nothing is waited for. */
+export const NO_TOWER_BOT_HOSTS: TowerBotHostsSnapshot = { hydrated: true, hosts: [] }
+
 let cached: TowerBotHostsSnapshot | null = null
+let cachedView: TowerBotHostsSnapshot | null = null
 
 function same(a: TowerBotHostsSnapshot, b: TowerBotHostsSnapshot): boolean {
   return (
@@ -40,6 +50,31 @@ function same(a: TowerBotHostsSnapshot, b: TowerBotHostsSnapshot): boolean {
       )
     })
   )
+}
+
+/**
+ * What the office goes by: with the directory unreadable, this computer only and nothing more to wait for;
+ * the other hosts join when a later read of the directory succeeds.
+ */
+export function towerBotHostsView(
+  all: TowerBotHostsSnapshot,
+  directoryFailed: boolean
+): TowerBotHostsSnapshot {
+  return all.hydrated || !directoryFailed
+    ? all
+    : {
+        hydrated: true,
+        hosts: all.hosts.filter((host) => host.hostId === LOCAL_EXECUTION_HOST_ID)
+      }
+}
+
+function readTowerBotHostsView(): TowerBotHostsSnapshot {
+  const value = towerBotHostsView(readTowerBotHosts(), sharedBotHostsReadFailed())
+  if (cachedView && same(cachedView, value)) {
+    return cachedView
+  }
+  cachedView = value
+  return value
 }
 
 // One object per real change, so the store snapshot stays stable between catalog notices.
@@ -72,11 +107,39 @@ export function readTowerBotHosts(): TowerBotHostsSnapshot {
 }
 
 function subscribeToTowerBotHosts(listener: () => void): () => void {
-  const stops = [subscribeToBotChanges(listener), subscribeToBotHostAnswers(listener)]
+  const stops = [
+    // Loads the catalog, so a host's later changes are re-read whatever else is on screen.
+    subscribeToBotCatalog(listener),
+    subscribeToBotHostAnswers(listener),
+    subscribeSharedBotHosts(listener)
+  ]
   return () => stops.forEach((stop) => stop())
 }
 
-/** Every listed host's bots and how far each has been read, one stable object per catalog change. */
-export function useTowerBotHosts(): TowerBotHostsSnapshot {
-  return useSyncExternalStore(subscribeToTowerBotHosts, readTowerBotHosts, readTowerBotHosts)
+const subscribeToNothing = (): (() => void) => () => {}
+const readNoTowerBotHosts = (): TowerBotHostsSnapshot => NO_TOWER_BOT_HOSTS
+
+/**
+ * Every listed host's bots and how far each has been read, one stable object per catalog change.
+ * With the Bots feature off nothing is read or waited for.
+ */
+export function useTowerBotHosts(enabled = true): TowerBotHostsSnapshot {
+  const read = enabled ? readTowerBotHostsView : readNoTowerBotHosts
+  return useSyncExternalStore(enabled ? subscribeToTowerBotHosts : subscribeToNothing, read, read)
+}
+
+/**
+ * Asks every online host for its bot list once per mount, a host that comes online later when it does:
+ * only an answer after the mount can call a list complete, and nothing else is sure to ask for one.
+ */
+export function useTowerBotReads(snapshot: TowerBotHostsSnapshot): void {
+  const asked = useRef(new Set<string>())
+  useEffect(() => {
+    for (const host of snapshot.hosts) {
+      if (host.state === 'live' && !asked.current.has(host.hostId)) {
+        asked.current.add(host.hostId)
+        void refreshBotHost(host.hostId)
+      }
+    }
+  }, [snapshot])
 }

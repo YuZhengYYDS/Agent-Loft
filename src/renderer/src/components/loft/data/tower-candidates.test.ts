@@ -93,6 +93,7 @@ function office(): {
     bridge: () => bridge,
     openSession: () => false,
     openHome: () => false,
+    retry: () => {},
     botName: () => null,
     sessionCandidate: (session) => findSessionCandidate(candidatesOf(rowsNow, state), session),
     sessionPlaces: (session) =>
