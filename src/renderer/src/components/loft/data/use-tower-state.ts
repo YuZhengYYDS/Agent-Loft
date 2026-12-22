@@ -75,18 +75,22 @@ export type TowerStateRead = {
   error: TowerStateError | null
   /** After unreadable, reads again with the same retries; does nothing otherwise. */
   retry: () => void
+  /** How many times retry() started a round. */
+  retries: number
 }
 
 type Held = {
   bridge: TowerBridge | null
   state: TowerState | null
   error: TowerStateError | null
+  retries: number
 }
 
 const fresh = (bridge: TowerBridge | null): Held => ({
   bridge,
   state: null,
-  error: bridge ? null : 'unsupported'
+  error: bridge ? null : 'unsupported',
+  retries: 0
 })
 
 /**
@@ -136,7 +140,7 @@ export function useTowerState(bridge: TowerBridge | null): TowerStateRead {
     again.current = () => {
       if (unreadable) {
         unreadable = false
-        setHeld((cur) => ({ ...own(cur), error: null }))
+        setHeld((cur) => ({ ...own(cur), error: null, retries: own(cur).retries + 1 }))
         startRound()
       }
     }
@@ -150,5 +154,5 @@ export function useTowerState(bridge: TowerBridge | null): TowerStateRead {
     }
   }, [bridge])
   const retry = useCallback(() => again.current(), [])
-  return { state: current.state, error: current.error, retry }
+  return { state: current.state, error: current.error, retry, retries: current.retries }
 }

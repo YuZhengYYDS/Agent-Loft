@@ -49,9 +49,9 @@ function agentLabel(agent: string): string {
 export function useTowerView(): TowerView {
   const bridge = getTowerBridge()
   const t = useTranslate()
-  const { state, error, retry } = useTowerState(bridge)
+  const { state, error, retry, retries } = useTowerState(bridge)
   const botsEnabled = useBotsEnabled()
-  const hostsSnap = useTowerBots(bridge, botsEnabled, state)
+  const hostsSnap = useTowerBots(bridge, botsEnabled, { state, retries })
   const projection = useOfficeProjection()
   const groups = useBotGroups(botsEnabled)
   const snapshot = useLiveDashboardSnapshot()

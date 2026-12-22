@@ -6,12 +6,18 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
 
 /** One bots.list read: its place in send order, and the host's coming-back it was sent in. */
-export type BotHostLinkReadTicket = { sent: number; generation: number }
+export type BotHostLinkReadTicket = {
+  sent: number
+  generation: number
+  /** When (ms) the read was sent: later than every read this window sent before, whatever the clock does. */
+  sentAt: number
+}
 
 let lastSent = 0
+let lastSentAt = -Infinity
 const reads = new Map<ExecutionHostId, { sent: number; ok: boolean }>()
-// The send number of the read each host's shown list came from; a later failed read leaves it.
-const landed = new Map<ExecutionHostId, number>()
+// The read each host's shown list came from; a later failed read leaves it.
+const landed = new Map<ExecutionHostId, BotHostLinkReadTicket>()
 const generations = new Map<ExecutionHostId, number>()
 const listeners = new Set<() => void>()
 const cameBackListeners = new Set<(hostId: ExecutionHostId) => void>()
@@ -39,7 +45,8 @@ export function useBotHostGeneration(hostId: ExecutionHostId): number {
 /** A bots.list read is being sent; its ticket goes to noteBotHostLinkRead once it lands or fails. */
 export function sendBotHostLinkRead(hostId: ExecutionHostId): BotHostLinkReadTicket {
   lastSent += 1
-  return { sent: lastSent, generation: botHostGeneration(hostId) }
+  lastSentAt = Math.max(Date.now(), lastSentAt + 1)
+  return { sent: lastSent, generation: botHostGeneration(hostId), sentAt: lastSentAt }
 }
 
 /** Whether a read sent with `ticket` still answers for the host: it hasn't come back since. */
@@ -66,7 +73,7 @@ export function noteBotHostLinkRead(
   }
   reads.set(hostId, { sent: ticket.sent, ok })
   if (ok) {
-    landed.set(hostId, ticket.sent)
+    landed.set(hostId, ticket)
   }
   notify()
 }
@@ -100,10 +107,11 @@ export function onBotHostCameBack(listener: (hostId: ExecutionHostId) => void): 
 }
 
 /**
- * The send number (botHostLinkReadMark's count) of the read the host's shown list came from; null before one
- * landed, or since the host came back. A list is newer than a moment only if its read was sent after it.
+ * The ticket of the read the host's shown list came from; null before one landed, or since the host came back.
+ * A list is as new as the moment its read was sent (`sentAt`, and `sent` against botHostLinkReadMark), never as
+ * the moment its answer arrived.
  */
-export function botHostLinkReadLanded(hostId: ExecutionHostId): number | null {
+export function botHostLinkReadLanded(hostId: ExecutionHostId): BotHostLinkReadTicket | null {
   return landed.get(hostId) ?? null
 }
 

@@ -24,13 +24,13 @@ const bot = (id: string, createdAt: number): Bot =>
 const B = bot('b', 1)
 const C = bot('c', 2)
 
-function snapshot(bots: Bot[], answeredAt: number, readSent: number): TowerBotHostsSnapshot {
+function snapshot(bots: Bot[], readSentAt: number, readSent: number): TowerBotHostsSnapshot {
   const host: TowerBotHost = {
     hostId: 'runtime:r',
     state: 'live',
     listed: true,
     answered: true,
-    answeredAt,
+    readSentAt,
     readSent,
     failed: false,
     bots
@@ -165,7 +165,7 @@ describe('listing sync with the real reducer', () => {
     expect(sent.length).toBe(2)
   })
 
-  it('retires no one when a read sent before the mount lands after the fresh one', () => {
+  it('drops a read sent earlier that lands after a later one, whether it was sent before the mount or after', () => {
     setBotHostListing(
       { hosts: [{ hostId: 'local', state: 'live' }], updateNeeded: [] },
       undefined,
@@ -173,17 +173,97 @@ describe('listing sync with the real reducer', () => {
     )
     const answer = { threadReplies: false, webhooks: undefined }
     const { bridge, state, sent } = office()
-    const old = sendBotHostLinkRead('local')
+    const beforeMount = sendBotHostLinkRead('local')
     const sync = createTowerListingSync(bridge, botHostLinkReadMark()).offer
-    const fresh = sendBotHostLinkRead('local')
+    const earlier = sendBotHostLinkRead('local')
+    const later = sendBotHostLinkRead('local')
     publishBots([B, C], answer, 'local')
-    noteBotHostLinkRead('local', true, fresh)
+    noteBotHostLinkRead('local', true, later)
     sync(readTowerBotHosts())
     expect(activeIds(state())).toEqual(['b', 'c'])
-    publishBots([B], answer, 'local')
-    noteBotHostLinkRead('local', true, old)
-    sync(readTowerBotHosts())
-    expect(sent.map((i) => i.type === 'sync-bots' && i.listing.complete)).toEqual([true, false])
+    for (const late of [earlier, beforeMount]) {
+      publishBots([B], answer, 'local')
+      noteBotHostLinkRead('local', true, late)
+      sync(readTowerBotHosts())
+    }
+    expect(sent.map((i) => i.type === 'sync-bots' && i.listing.readAt)).toEqual([later.sentAt])
     expect(activeIds(state())).toEqual(['b', 'c'])
+  })
+})
+
+describe('a complete listing the office does not take', () => {
+  /** The real reducer, refusing every sync-bots while `refused`; other intents go through and broadcast. */
+  function strictOffice(): {
+    bridge: TowerBridge
+    state: () => TowerState
+    listings: () => number
+    refuse: (value: boolean) => void
+  } {
+    const inner = office()
+    let refused = true
+    let listings = 0
+    const bridge: TowerBridge = {
+      ...inner.bridge,
+      apply: (intent) => {
+        if (intent.type === 'sync-bots') {
+          listings += 1
+          if (refused) {
+            return Promise.reject(new Error('refused'))
+          }
+        }
+        return inner.bridge.apply(intent)
+      }
+    }
+    return { bridge, state: inner.state, listings: () => listings, refuse: (v) => (refused = v) }
+  }
+  const tick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0))
+
+  it('is sent at most four times however many unrelated changes are broadcast, and starts over only for a readable state, a retry or a newer listing', async () => {
+    const { bridge, state, listings, refuse } = strictOffice()
+    await bridge.apply({ type: 'add-bot', requestId: 'q1', hostId: 'h9', botId: 'x', name: 'X' })
+    const sync = createTowerListingSync(bridge, 0)
+    sync.stateChanged(state())
+    sync.offer(snapshot([B, C], 230, 1))
+    await tick()
+    expect(listings()).toBe(1)
+    for (const [index, total] of [2, 3, 4, 4, 4].entries()) {
+      await bridge.apply({
+        type: 'set-role',
+        requestId: `role-${index}`,
+        memberId: 'm1',
+        role: `Role ${index}`
+      })
+      sync.stateChanged(state())
+      await tick()
+      expect(listings()).toBe(total)
+    }
+    // The same state again is no change.
+    sync.stateChanged(state())
+    await tick()
+    expect(listings()).toBe(4)
+
+    sync.stateChanged(null)
+    sync.stateChanged(state())
+    await tick()
+    expect(listings()).toBe(5)
+    sync.retried()
+    await tick()
+    expect(listings()).toBe(6)
+    sync.offer(snapshot([B, C], 240, 2))
+    await tick()
+    expect(listings()).toBe(7)
+    expect(activeIds(state())).toEqual(['x'])
+
+    refuse(false)
+    sync.retried()
+    await tick()
+    expect(listings()).toBe(8)
+    expect(activeIds(state())).toEqual(['x', 'b', 'c'])
+    expect(state().listingReadAt).toEqual({ 'runtime:r': 240 })
+    // Taken: neither a broadcast nor a retry sends it again.
+    sync.stateChanged(state())
+    sync.retried()
+    await tick()
+    expect(listings()).toBe(8)
   })
 })

@@ -4,96 +4,116 @@ import { towerBotListing } from './tower-bot-listings'
 import { isTowerState } from './tower-intent-result'
 import type { TowerBotHostsSnapshot } from './use-tower-bot-hosts'
 
-/** The wait before each retry of a complete listing the office did not take. */
-export const TOWER_LISTING_RETRY_DELAYS_MS: readonly number[] = [1_000, 2_000, 4_000]
+/** How often one complete listing is handed to the office before it waits for a reason to start over. */
+export const TOWER_LISTING_SEND_LIMIT = 4
 
-// The newest read the office took per host, kept across mounts: a remount does not make a read new.
-const acceptedReads = new WeakMap<TowerBridge, Map<string, number>>()
+// What the office took per host, kept across mounts: a remount does not make a read new.
+const acceptedReads = new WeakMap<TowerBridge, Map<string, { readAt: number; revision: number }>>()
 
 type Pending = {
   listing: TowerBotListing
-  retriesUsed: number
+  sends: number
   inFlight: boolean
-  timer: ReturnType<typeof setTimeout> | null
+  /** Asked for while a send was out: goes again if that one is not taken. */
+  again: boolean
 }
 
 export type TowerListingSync = {
-  /** The catalog as it reads now: each host's newest read goes out once, under its own read time. */
+  /** The catalog as it reads now: each host's newest read goes out once, under the time it was sent. */
   offer: (snapshot: TowerBotHostsSnapshot) => void
-  /** The tower state in hand changed: a complete listing it does not hold yet is sent again. */
+  /**
+   * The tower state in hand: a complete listing it does not hold is sent again, counted against the limit.
+   * A state after none (it became readable) starts the count over.
+   */
   stateChanged: (state: TowerState | null) => void
+  /** The owner asked for the state again: the count starts over and what is missing is sent. */
+  retried: () => void
   stop: () => void
 }
 
 /**
- * Sends each host's newest read once, under its own read time: the same read rendered or remounted again sends
- * nothing, a newer read of the same names is a new listing. A listing is delivered only when the office took it.
- * The newest complete one per host is kept: it goes again, read time unchanged, after each retry delay, and
- * whenever the state in hand does not hold it. An incomplete one only renames, so it is sent once.
+ * Sends each host's newest read once, under the time that read was sent: the same read rendered or remounted
+ * again sends nothing, and a read sent earlier that answers later is dropped. A listing is delivered only when
+ * the office took it. The newest complete one per host is kept and goes again, unchanged, when the state in
+ * hand does not hold it, at most TOWER_LISTING_SEND_LIMIT times; the count starts over only for a newer listing,
+ * a state that became readable, or the owner's retry. An incomplete one only renames, so it is sent once.
  */
 export function createTowerListingSync(bridge: TowerBridge, mountMark: number): TowerListingSync {
-  const accepted = acceptedReads.get(bridge) ?? new Map<string, number>()
+  const accepted =
+    acceptedReads.get(bridge) ?? new Map<string, { readAt: number; revision: number }>()
   acceptedReads.set(bridge, accepted)
   const complete = new Map<string, Pending>()
   const partialTried = new Map<string, number>()
   let state: TowerState | null = null
   let live = true
 
+  const acceptedAt = (hostId: string): number => accepted.get(hostId)?.readAt ?? -Infinity
+
   const apply = (listing: TowerBotListing): Promise<boolean> =>
     new Promise<unknown>((resolve) => resolve(bridge.apply({ type: 'sync-bots', listing }))).then(
       (result) => {
-        const taken =
-          typeof result === 'object' &&
-          result !== null &&
-          'state' in result &&
-          isTowerState(result.state) &&
-          'error' in result &&
-          result.error === null
-        if (taken) {
-          accepted.set(
-            listing.hostId,
-            Math.max(accepted.get(listing.hostId) ?? -Infinity, listing.readAt)
-          )
+        if (
+          typeof result !== 'object' ||
+          result === null ||
+          !('state' in result) ||
+          !isTowerState(result.state) ||
+          !('error' in result) ||
+          result.error !== null
+        ) {
+          return false
         }
-        return taken
+        if (listing.readAt >= acceptedAt(listing.hostId)) {
+          accepted.set(listing.hostId, {
+            readAt: listing.readAt,
+            revision: result.state.revision
+          })
+        }
+        return true
       },
       () => false
     )
 
   const missing = (pending: Pending): boolean => {
     const { hostId, readAt } = pending.listing
-    if (readAt > (accepted.get(hostId) ?? -Infinity)) {
+    const took = accepted.get(hostId)
+    if (!took || readAt > took.readAt) {
       return true
     }
-    // Taken once, yet the state in hand is older than it: the office lost it or was read again from before.
-    const held =
-      state && Object.hasOwn(state.listingReadAt, hostId) ? state.listingReadAt[hostId] : null
-    return state !== null && (held === null || held < readAt)
+    // Taken once, yet a state at least as new as that answer is older than it: the office lost it.
+    if (!state || state.revision < took.revision) {
+      return false
+    }
+    const held = Object.hasOwn(state.listingReadAt, hostId) ? state.listingReadAt[hostId] : null
+    return held === null || held < readAt
   }
 
   const send = (pending: Pending): void => {
-    if (!live || pending.inFlight) {
+    if (!live || pending.sends >= TOWER_LISTING_SEND_LIMIT) {
       return
     }
-    if (pending.timer) {
-      clearTimeout(pending.timer)
-      pending.timer = null
+    if (pending.inFlight) {
+      pending.again = true
+      return
     }
+    pending.sends += 1
     pending.inFlight = true
+    pending.again = false
     void apply(pending.listing).then((taken) => {
       pending.inFlight = false
       // A newer read of the host carries on from here.
-      if (taken || !live || complete.get(pending.listing.hostId) !== pending) {
-        return
-      }
-      if (pending.retriesUsed < TOWER_LISTING_RETRY_DELAYS_MS.length) {
-        pending.timer = setTimeout(() => {
-          pending.timer = null
-          send(pending)
-        }, TOWER_LISTING_RETRY_DELAYS_MS[pending.retriesUsed])
-        pending.retriesUsed += 1
+      if (!taken && pending.again && complete.get(pending.listing.hostId) === pending) {
+        send(pending)
       }
     })
+  }
+
+  const restart = (): void => {
+    for (const pending of complete.values()) {
+      pending.sends = 0
+      if (missing(pending)) {
+        send(pending)
+      }
+    }
   }
 
   return {
@@ -104,46 +124,41 @@ export function createTowerListingSync(bridge: TowerBridge, mountMark: number): 
           continue
         }
         const { hostId, readAt } = listing
+        const newest = Math.max(
+          acceptedAt(hostId),
+          partialTried.get(hostId) ?? -Infinity,
+          complete.get(hostId)?.listing.readAt ?? -Infinity
+        )
+        // Sent no later than a read already handed over: its answer came late and says nothing newer.
+        if (readAt <= newest) {
+          continue
+        }
         if (!listing.complete) {
-          if (
-            readAt > (accepted.get(hostId) ?? -Infinity) &&
-            readAt > (partialTried.get(hostId) ?? -Infinity)
-          ) {
-            partialTried.set(hostId, readAt)
-            void apply(listing)
-          }
+          partialTried.set(hostId, readAt)
+          void apply(listing)
           continue
         }
-        const before = complete.get(hostId)
-        if (
-          before ? readAt <= before.listing.readAt : readAt <= (accepted.get(hostId) ?? -Infinity)
-        ) {
-          continue
-        }
-        if (before?.timer) {
-          clearTimeout(before.timer)
-        }
-        const pending: Pending = { listing, retriesUsed: 0, inFlight: false, timer: null }
+        const pending: Pending = { listing, sends: 0, inFlight: false, again: false }
         complete.set(hostId, pending)
         send(pending)
       }
     },
     stateChanged: (next) => {
+      const becameReadable = state === null && next !== null
       state = next
+      if (becameReadable) {
+        restart()
+        return
+      }
       for (const pending of complete.values()) {
         if (missing(pending)) {
-          pending.retriesUsed = 0
           send(pending)
         }
       }
     },
+    retried: restart,
     stop: () => {
       live = false
-      for (const pending of complete.values()) {
-        if (pending.timer) {
-          clearTimeout(pending.timer)
-        }
-      }
     }
   }
 }

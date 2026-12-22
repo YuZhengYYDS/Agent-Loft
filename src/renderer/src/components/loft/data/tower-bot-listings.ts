@@ -11,10 +11,10 @@ export type TowerBotHost = {
   listed: boolean
   /** readBotHostAnsweredThisConnection: the answer came after the host last went live, not from a kept list. */
   answered: boolean
-  /** readBotHostAnsweredAt: when this window read the list from the host (ms); null before it has. */
-  answeredAt: number | null
-  /** botHostLinkReadLanded: the send number of the read this list came from; null when no ticket says. */
+  /** botHostLinkReadLanded: the send number of the read this list came from; null when no read of this window did. */
   readSent: number | null
+  /** When (ms) that read was sent, which is how old the list is; the answer's arrival says nothing. */
+  readSentAt: number | null
   /** readBotHostListFailed: its first read failed this session. */
   failed: boolean
   bots: readonly Bot[]
@@ -48,7 +48,7 @@ export function towerBotListing(
   if (
     !hydrated ||
     !host.listed ||
-    host.answeredAt === null ||
+    host.readSentAt === null ||
     (host.state === 'live' && !host.answered)
   ) {
     return null
@@ -56,7 +56,7 @@ export function towerBotListing(
   return {
     hostId: host.hostId,
     complete: host.state === 'live' && host.readSent !== null && host.readSent > mountMark,
-    readAt: host.answeredAt,
+    readAt: host.readSentAt,
     bots: host.bots.map((bot) => ({ botId: bot.id, name: bot.name, createdAt: bot.createdAt }))
   }
 }

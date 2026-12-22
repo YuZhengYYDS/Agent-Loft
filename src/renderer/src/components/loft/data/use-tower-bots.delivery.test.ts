@@ -26,6 +26,7 @@ vi.mock('@/runtime/rpc/calls/runtime-rpc-call', async (original) => ({
 }))
 
 const rpc = vi.mocked(callRuntimeRpc)
+const NO_STATE = { state: null, retries: 0 }
 
 const bot = (id: string, createdAt: number, name = id): Bot =>
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the listing reads only id, name and createdAt.
@@ -157,7 +158,7 @@ it('never calls a read sent before the mount complete, though it answers after i
   void refreshBotHost('local')
   expect(readsOf()).toEqual(['local'])
 
-  renderHook(() => useTowerBots(bridge, true, null))
+  renderHook(() => useTowerBots(bridge, true, NO_STATE))
   await settle()
   // The office's own read waits behind the old one.
   expect(readsOf()).toEqual(['local'])
@@ -184,7 +185,7 @@ it('a late old [a, b, c, d, x] neither retires e nor admits x, and the fresh lis
   const answers = heldAnswers()
   void refreshBotHost('local')
 
-  renderHook(() => useTowerBots(bridge, true, null))
+  renderHook(() => useTowerBots(bridge, true, NO_STATE))
   await settle()
   answers[0]([a, b, c, d, x])
   await settle()
@@ -222,7 +223,7 @@ it('asks a host again when its read at the mount fails, and the read that lands 
         : Promise.resolve({ bots: [bot('z', 1)] })
   )
   setBotHostListing(WITH_F, undefined, true)
-  const { result } = renderHook(() => useTowerBots(bridge, true, null))
+  const { result } = renderHook(() => useTowerBots(bridge, true, NO_STATE))
   await pass(0)
   expect(readsOf().filter((host) => host === 'f')).toHaveLength(1)
   expect(hostF(result.current).failed).toBe(true)
@@ -266,7 +267,7 @@ it('gives up on a host whose read keeps failing after three retries, and retires
     undefined,
     true
   )
-  renderHook(() => useTowerBots(bridge, true, null))
+  renderHook(() => useTowerBots(bridge, true, NO_STATE))
   await pass(0)
   await pass(1_000)
   await pass(2_000)
@@ -281,18 +282,18 @@ it('gives up on a host whose read keeps failing after three retries, and retires
 
 const useOffice = (bridge: TowerBridge): { read: TowerStateRead; hosts: TowerBotHostsSnapshot } => {
   const read = useTowerState(bridge)
-  return { read, hosts: useTowerBots(bridge, true, read.state) }
+  return { read, hosts: useTowerBots(bridge, true, read) }
 }
 
-it('sends the complete listing again, read time unchanged, once an automatic retry reads the state', async () => {
+it('sends the complete listing again, send time unchanged, once an automatic retry reads the state', async () => {
   vi.useFakeTimers()
   const { bridge, state, sent, refuse, hang, stateReads } = office()
   refuse(true)
   hang(true)
   const { result } = renderHook(() => useOffice(bridge))
-  // The listing is tried at 0, 1, 3 and 7 seconds and refused each time.
   await pass(9_000)
-  expect(completes(sent)).toEqual([false, true, true, true, true])
+  // One old list from before the mount and the complete one, both refused; no timer sends them again.
+  expect(completes(sent)).toEqual([false, true])
   refuse(false)
   hang(false)
   await pass(3_999)
@@ -302,16 +303,16 @@ it('sends the complete listing again, read time unchanged, once an automatic ret
   await pass(1)
   expect(stateReads()).toBe(3)
   expect(result.current.read.error).toBeNull()
-  expect(completes(sent)).toEqual([false, true, true, true, true, true])
-  expect(new Set(sent.slice(1).map((listing) => listing.readAt)).size).toBe(1)
+  expect(completes(sent)).toEqual([false, true, true])
+  expect(sent[2]).toEqual(sent[1])
   expect(active(state())).toEqual(['fable', 'o1', 'o2', 'o3', 'o4', 'o5'])
   expect(state().revision).toBe(1)
   expect(result.current.read.state?.revision).toBe(1)
   await pass(60_000)
-  expect(sent).toHaveLength(6)
+  expect(sent).toHaveLength(3)
 })
 
-it('stays bounded while everything is refused, then delivers the same listing after a manual retry', async () => {
+it('sends nothing more while everything is refused, then delivers the same listing when the owner retries', async () => {
   vi.useFakeTimers()
   const { bridge, state, sent, refuse, stateReads } = office()
   refuse(true)
@@ -319,21 +320,35 @@ it('stays bounded while everything is refused, then delivers the same listing af
   await pass(7_000)
   expect(result.current.read.error).toBe('unreadable')
   expect(stateReads()).toBe(4)
-  // One old list from before the mount, then the complete one and its three retries.
-  expect(completes(sent)).toEqual([false, true, true, true, true])
+  expect(completes(sent)).toEqual([false, true])
   await pass(60_000)
-  expect(sent).toHaveLength(5)
+  expect(sent).toHaveLength(2)
   expect(stateReads()).toBe(4)
 
   refuse(false)
   await pass(30_000)
-  expect(sent).toHaveLength(5)
+  expect(sent).toHaveLength(2)
   act(() => result.current.read.retry())
   await pass(0)
   expect(result.current.read.error).toBeNull()
-  expect(sent).toHaveLength(6)
-  expect(sent[5]).toEqual(sent[1])
+  expect(sent).toHaveLength(3)
+  expect(sent[2]).toEqual(sent[1])
   expect(active(state())).toEqual(['fable', 'o1', 'o2', 'o3', 'o4', 'o5'])
   expect(state().revision).toBe(1)
   expect(result.current.read.state?.revision).toBe(1)
+  await pass(60_000)
+  expect(sent).toHaveLength(3)
+})
+
+it('starts the count over on a retry click though the state stays unreadable', async () => {
+  vi.useFakeTimers()
+  const { bridge, sent, refuse } = office()
+  refuse(true)
+  const { result } = renderHook(() => useOffice(bridge))
+  await pass(7_000)
+  expect(completes(sent)).toEqual([false, true])
+  act(() => result.current.read.retry())
+  await pass(7_000)
+  expect(result.current.read.error).toBe('unreadable')
+  expect(completes(sent)).toEqual([false, true, true])
 })

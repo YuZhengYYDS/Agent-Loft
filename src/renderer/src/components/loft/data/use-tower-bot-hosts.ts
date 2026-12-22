@@ -16,7 +16,6 @@ import {
 } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import {
   isBotHostListingHydrated,
-  readBotHostAnsweredAt,
   readBotHostAnsweredThisConnection,
   readBotHostIds,
   readBotHostListed,
@@ -50,7 +49,7 @@ function same(a: TowerBotHostsSnapshot, b: TowerBotHostsSnapshot): boolean {
         host.state === other.state &&
         host.listed === other.listed &&
         host.answered === other.answered &&
-        host.answeredAt === other.answeredAt &&
+        host.readSentAt === other.readSentAt &&
         host.readSent === other.readSent &&
         host.failed === other.failed &&
         host.bots === other.bots
@@ -90,6 +89,7 @@ export function readTowerBotHosts(): TowerBotHostsSnapshot {
     hydrated: isBotHostListingHydrated(),
     hosts: readBotHostIds().flatMap((hostId) => {
       const state = readBotHostState(hostId)
+      const read = botHostLinkReadLanded(hostId)
       return state
         ? [
             {
@@ -97,8 +97,8 @@ export function readTowerBotHosts(): TowerBotHostsSnapshot {
               state,
               listed: readBotHostListed(hostId),
               answered: readBotHostAnsweredThisConnection(hostId),
-              answeredAt: readBotHostAnsweredAt(hostId),
-              readSent: botHostLinkReadLanded(hostId),
+              readSent: read?.sent ?? null,
+              readSentAt: read?.sentAt ?? null,
               failed: readBotHostListFailed(hostId),
               bots: readHostBots(hostId)
             }
