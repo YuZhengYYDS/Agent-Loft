@@ -190,7 +190,14 @@ export function buildTowerMemberView(
       botItemNeedsYou: items?.needsYou ?? false
     }),
     paused: bot?.paused ?? false,
-    task: current?.task ?? null,
+    // The item the status waits on names the work when no session is in progress.
+    task:
+      current?.task ??
+      (items?.needsYou
+        ? items.needsYouTitle
+        : itemWaitingShows
+          ? (items?.waitingTitle ?? null)
+          : null),
     // A question already on a session wins over the item's.
     pendingQuestion:
       sessions.find((s) => s.pendingQuestion)?.pendingQuestion ??
