@@ -67,7 +67,6 @@ export function TowerBadgeActionMenu({
 
   const busy = actionBusy || moving
   const emptySeats = collectEmptySeats(floors)
-  const isSessionMember = member.source.kind === 'session'
   const canMoveSeat = !member.isCommander && emptySeats.length > 0
 
   const setDialog = (next: BadgeSubDialogKind): void => {
@@ -115,19 +114,15 @@ export function TowerBadgeActionMenu({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem
-            disabled={!isSessionMember || busy}
+            disabled={busy}
             onSelect={() => {
-              if (isSessionMember && !busy) {
+              if (!busy) {
                 setDialog('avatar')
               }
             }}
           >
             <Palette className="size-3.5" />
-            <span>
-              {isSessionMember
-                ? t('tower.badgeMenu.changeAvatar', 'Change avatar')
-                : t('tower.badgeMenu.changeAvatarBotPending', 'Change avatar (edit on bot)')}
-            </span>
+            <span>{t('tower.badgeMenu.changeAvatar', 'Change avatar')}</span>
           </DropdownMenuItem>
 
           <DropdownMenuItem disabled={busy} onSelect={() => setDialog('role')}>

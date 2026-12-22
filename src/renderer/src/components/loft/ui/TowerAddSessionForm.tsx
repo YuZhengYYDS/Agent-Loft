@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useTranslate } from '@/i18n/use-translate'
 import type { PixelPeople } from '@/lib/pixel-people/pixel-people-contract'
-import type { BotMascotId } from '../../../../../shared/bot-avatar'
+import { PICKABLE_BOT_MASCOT_IDS, type BotMascotId } from '../../../../../shared/bot-avatar'
 import type { TowerMemberProfile } from '../../../../../shared/tower/tower-state-contract'
 import type { TowerSessionCandidate } from '../tower-view-contract'
 import { computeIntegerPortraitMetrics } from './tower-ui-helpers'
@@ -39,7 +39,7 @@ export function TowerAddSessionForm({
   const t = useTranslate()
   const [name, setName] = useState(candidate.title || candidate.agentLabel)
   const [role, setRole] = useState('')
-  const [mascotId, setMascotId] = useState<BotMascotId>(people.mascotIds[0] ?? 'A1')
+  const [mascotId, setMascotId] = useState<BotMascotId>(PICKABLE_BOT_MASCOT_IDS[0] ?? 'A1')
   const [submitted, setSubmitted] = useState(false)
 
   const trimmedName = name.trim()
@@ -141,8 +141,8 @@ export function TowerAddSessionForm({
 
       <div className="space-y-1.5">
         <Label>{t('tower.addMember.avatarLabel', 'Pixel avatar')}</Label>
-        <div className="grid max-h-36 grid-cols-6 gap-1.5 overflow-y-auto rounded-lg border border-border p-1.5 scrollbar-sleek">
-          {people.mascotIds.map((id) => {
+        <div className="grid max-h-36 grid-cols-[repeat(auto-fill,44px)] justify-center gap-1.5 overflow-y-auto rounded-lg border border-border p-1.5 scrollbar-sleek">
+          {PICKABLE_BOT_MASCOT_IDS.map((id) => {
             const src = people.portraitUrl({ mascotId: id, outfit: null }, 'portrait', scale)
             const active = mascotId === id
             return (

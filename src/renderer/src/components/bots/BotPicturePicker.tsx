@@ -52,7 +52,7 @@ function mascotFace(
   key: BotMascotId,
   outfit: BotAvatarOutfit | null,
   color: string | null
-): BotPictureFace {
+): Extract<BotPictureFace, { render?: undefined }> {
   return {
     key,
     src: null,
@@ -154,7 +154,11 @@ export function BotPicturePicker({
       refreshAvatarCapability()
     }
   }, [])
-  const order = pictureFaceOrder(custom ? custom.after : null)
+  const isRetiredMascot =
+    custom?.mascot !== undefined && !PICKABLE_BOT_MASCOT_IDS.includes(custom.mascot)
+  // Keep a retired mascot (e.g. S2) visible only while it is still the active avatar; once switched away it disappears.
+  const includeCustomInOrder = custom !== null && (!isRetiredMascot || showingCustom)
+  const order = pictureFaceOrder(includeCustomInOrder ? custom.after : null)
   const currentKey: PictureFaceKey = showingCustom
     ? CUSTOM_FACE
     : (PICKABLE_BOT_MASCOT_IDS[mascotIndex] ?? PICKABLE_BOT_MASCOT_IDS[0])
@@ -192,8 +196,18 @@ export function BotPicturePicker({
         }
       : key === CUSTOM_FACE
         ? custom?.mascot
-          ? { ...mascotFace(custom.mascot, outfit, color), key }
-          : { key, src: custom?.src ?? null, fallback: custom?.fallback ?? '' }
+          ? {
+              ...mascotFace(custom.mascot, outfit, color),
+              key,
+              retiredOnly: isRetiredMascot,
+              label: custom.description
+            }
+          : {
+              key,
+              src: custom?.src ?? null,
+              fallback: custom?.fallback ?? '',
+              label: custom?.description ?? t('bots.new.pictureUpload', 'Your image')
+            }
         : mascotFace(key, outfit, color)
   )
   // Every picture an intake takes, shared or not and even the same image again, closes the field.
@@ -280,6 +294,12 @@ export function BotPicturePicker({
           faces={faces}
           index={Math.max(0, order.indexOf(currentKey))}
           dropping={dropping}
+          retiredLabel={
+            showingCustom && isRetiredMascot && !generating
+              ? t('bots.new.retiredAvatar', 'Current avatar (retired)')
+              : null
+          }
+          hideGrid={generating}
           description={
             generating
               ? t('bots.avatar.generate.face', 'Generate a picture')
