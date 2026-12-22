@@ -19,6 +19,8 @@ export type TowerSessionRow = {
   task: string | null
   /** The last turn's outcome once its owner has seen it; view.status reads idle by then. */
   endedTurn: TowerEndedTurn | null
+  /** card.finishedAt: when the last turn ended, the same before and after its owner has seen it. */
+  finishedAt: number | null
   paneKey: string | null
   /** The tab's entity: a chat's session id, which a group names its members by. */
   entityId: string
@@ -79,6 +81,7 @@ export function buildTowerSessionRows(
       agent: session.agent === 'agy' ? 'antigravity' : session.agent,
       task: card?.task?.trim() || null,
       endedTurn: towerSeenEndedTurn(card),
+      finishedAt: card?.finishedAt ?? null,
       // A chat keeps its pane address without a card, so a worker can still name it as its parent.
       paneKey: card?.paneKey ?? (row.target.contentType === 'agent-session' ? sessionKey : null),
       entityId: row.tab.entityId,

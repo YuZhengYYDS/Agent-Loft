@@ -71,6 +71,8 @@ function taskStateOf(status: TowerStatus): TowerTaskState | null {
   }
 }
 
+const FINISHED_TASK_STATES: readonly TowerTaskState[] = ['completed', 'failed', 'cancelled']
+
 const isSeatIndex = (seat: number): seat is TowerSeatIndex => seat >= 0 && seat <= 4
 
 function sessionTasks(memberId: string, rows: readonly TowerSessionRow[]): TowerTaskRecord[] {
@@ -86,7 +88,9 @@ function sessionTasks(memberId: string, rows: readonly TowerSessionRow[]): Tower
             id: `session:${row.view.id}`,
             title,
             state,
-            at: ended?.at ?? row.view.updatedAt,
+            // An ended turn keeps its finish time; a status clock moves when the owner looks.
+            at:
+              (FINISHED_TASK_STATES.includes(state) ? row.finishedAt : null) ?? row.view.updatedAt,
             assigneeMemberId: memberId,
             assigneeLabel: null,
             source: 'session'

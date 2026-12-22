@@ -142,26 +142,43 @@ describe('current task and recent tasks of a member', () => {
     expect(adaWith({ ...done, unseen: true })).toEqual({
       status: 'completed',
       task: null,
-      recent: [{ title: 'Getting set up', state: 'completed', at: 500 }]
+      recent: [{ title: 'Getting set up', state: 'completed', at: 400 }]
     })
     expect(adaWith({ ...done, verdict: 'failed' })).toEqual({
       status: 'failed',
       task: null,
-      recent: [{ title: 'Getting set up', state: 'failed', at: 500 }]
+      recent: [{ title: 'Getting set up', state: 'failed', at: 400 }]
     })
     expect(adaWith({ ...done, verdict: 'interrupted' })).toEqual({
       status: 'cancelled',
       task: null,
-      recent: [{ title: 'Getting set up', state: 'cancelled', at: 500 }]
+      recent: [{ title: 'Getting set up', state: 'cancelled', at: 400 }]
     })
   })
 
-  it('keeps the completed record, at its finish time, once the owner has seen the result', () => {
-    expect(adaWith({ bucket: 'idle', dotState: 'done', unseen: false, finishedAt: 400 })).toEqual({
+  it('keeps the same record, at its finish time, when the owner sees the result', () => {
+    const done = { dotState: 'done', finishedAt: 400, statusUpdatedAt: 404 } as const
+    const record = [{ title: 'Getting set up', state: 'completed', at: 400 }]
+    expect(adaWith({ ...done, bucket: 'done', unseen: true })).toEqual({
+      status: 'completed',
+      task: null,
+      recent: record
+    })
+    expect(adaWith({ ...done, bucket: 'idle', unseen: false })).toEqual({
       status: 'idle',
       task: null,
-      recent: [{ title: 'Getting set up', state: 'completed', at: 400 }]
+      recent: record
     })
+  })
+
+  it('times a record by the status clock only when its card has no finish time', () => {
+    expect(
+      adaWith({ bucket: 'done', dotState: 'done', verdict: 'failed', finishedAt: null }).recent
+    ).toEqual([{ title: 'Getting set up', state: 'failed', at: 500 }])
+    // A running card's finishedAt is an earlier turn's.
+    expect(adaWith({ bucket: 'working', dotState: 'working', finishedAt: 400 }).recent).toEqual([
+      { title: 'Getting set up', state: 'running', at: 500 }
+    ])
   })
 
   it('invents no outcome for an idle session whose card reports no ended turn', () => {

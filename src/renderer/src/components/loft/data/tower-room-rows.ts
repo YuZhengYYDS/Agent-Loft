@@ -94,6 +94,7 @@ export function buildTowerRoomRows(
         agent: card.agentType === 'unknown' ? 'claude' : card.agentType,
         task: card.task?.trim() || null,
         endedTurn: towerSeenEndedTurn(card),
+        finishedAt: card.finishedAt ?? null,
         paneKey: card.paneKey,
         entityId: sessionId,
         parentPaneKey: card.parentPaneKey ?? null,

@@ -70,17 +70,17 @@ export const TOWER_IN_PROGRESS_STATUSES: readonly TowerStatus[] = [
   'needs-input'
 ]
 
-export type TowerEndedTurn = { state: 'completed'; at: number | null }
+export type TowerEndedTurn = { state: 'completed' }
 
 /**
  * The turn a card still reports once its owner has seen the result and the status reads idle:
- * card.dotState 'done' with no verdict, ended at card.finishedAt. Null when the card states no ended turn.
+ * card.dotState 'done' with no verdict. Null when the card states no ended turn.
  */
 export function towerSeenEndedTurn(
-  card: Pick<DashboardCard, 'dotState' | 'unseen' | 'verdict' | 'finishedAt'> | undefined
+  card: Pick<DashboardCard, 'dotState' | 'unseen' | 'verdict'> | undefined
 ): TowerEndedTurn | null {
   return card && card.dotState === 'done' && !card.unseen && !card.verdict
-    ? { state: 'completed', at: card.finishedAt }
+    ? { state: 'completed' }
     : null
 }
 
