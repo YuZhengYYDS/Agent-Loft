@@ -362,6 +362,62 @@ describe('M1 integration review fixes (locking, whiteboard counts, plate zone)',
     expect(plate.dataset.compact).toBe('true')
   })
 
+  it('layers front-row seat overlays above back-row seats and bounds hit rects strictly to anchor.hit', () => {
+    const view = sampleTowerView({ regular: 4, language: 'en' })
+    const regularFloor = view.floors[1]
+    if (regularFloor.kind !== 'regular') {
+      throw new Error('Expected regular floor')
+    }
+    const spyScene: TowerSceneModule = {
+      ...blueprintScene,
+      mountFloor: () => ({
+        update: () => {},
+        setVisible: () => {},
+        playConstruction: () => Promise.resolve(),
+        playArrival: () => Promise.resolve(),
+        playCue: () => {},
+        destroy: () => {}
+      })
+    }
+
+    render(
+      <TooltipProvider>
+        <TowerFloorCanvas
+          floor={regularFloor}
+          teamCounts={view.counts}
+          scene={spyScene}
+          options={{ theme: 'light', pixelScale: 1, animate: false }}
+          cssPxPerArtPx={1}
+          cssWidth={384}
+          cssHeight={160}
+          slotHeight={160}
+          instantTransition
+          selectedMemberId={null}
+          highlightedMemberIds={new Set()}
+          mounted
+          visible
+          registerFloorElement={() => {}}
+          registerFloorHandle={() => {}}
+          registerSeatButton={() => {}}
+          onSeatKeyDown={() => {}}
+          onSelectMember={() => {}}
+          onSelectEmptySeat={() => {}}
+          onSelectCommanderBoard={() => {}}
+        />
+      </TooltipProvider>
+    )
+
+    const backSeat2 = document.querySelector<HTMLButtonElement>('[data-tower-seat="1-2"]')!
+    const frontSeat4 = document.querySelector<HTMLButtonElement>('[data-tower-seat="1-4"]')!
+    expect(backSeat2.className).toContain('z-10')
+    expect(frontSeat4.className).toContain('z-20')
+
+    // Plate at 1x narrow width stays strictly within 44x12 CSS px
+    const frontPlate = frontSeat4.querySelector<HTMLElement>('.tower-plate')!
+    expect(frontPlate.style.maxWidth).toBe('44px')
+    expect(frontPlate.style.maxHeight).toBe('12px')
+  })
+
   it('disambiguates identical sessionKeys across hosts and passes { hostId, sessionKey } to addSession', async () => {
     const view = sampleTowerView({ regular: 4, language: 'en' })
     const baseSession = view.candidates.find((c) => c.kind === 'session')!

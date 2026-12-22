@@ -102,22 +102,28 @@ export function TowerTopbar({
   const effectiveEventAnim = eventAnimations && !effectivePaused
 
   return (
-    <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border bg-background px-4 py-2.5">
-      <div className="flex min-w-0 items-center gap-2.5">
-        <TowerBrandIcon className="size-7" />
-        <span className="text-[15px] font-bold tracking-tight text-foreground">Agent Loft</span>
-        <span aria-hidden="true" className="h-4 w-px bg-border" />
-        <DialogTitle size="compact">{t('tower.title', 'Pixel Office')}</DialogTitle>
-        <div className="flex flex-wrap items-center gap-2.5 pl-1 text-xs tabular-nums text-muted-foreground">
-          <span data-tower-count="members">
-            {t('tower.counts.members', '{{count}} members', { count: counts.members })}
+    <header className="tower-topbar border-b border-border bg-background">
+      <div className="tower-topbar-brand">
+        <TowerBrandIcon className="size-6 shrink-0" />
+        <span className="shrink-0 whitespace-nowrap text-[15px] font-bold tracking-tight text-foreground">
+          Agent Loft
+        </span>
+        <span aria-hidden="true" className="h-4 w-px shrink-0 bg-border" />
+        <span className="shrink-0 whitespace-nowrap">
+          <DialogTitle size="compact">{t('tower.title', 'Pixel Office')}</DialogTitle>
+        </span>
+        <div className="flex min-w-0 items-center gap-2 pl-1 text-xs tabular-nums whitespace-nowrap text-muted-foreground">
+          <span data-tower-count="members" className="inline-flex items-center gap-0.5">
+            <span>{counts.members}</span>
+            <span className="tower-count-word">{t('tower.counts.membersUnit', 'members')}</span>
           </span>
           <span
             data-tower-count="working"
             className="inline-flex items-center gap-1 text-muted-foreground"
           >
             <TowerStatusGlyph status="running" compact muted={counts.working === 0} />
-            <span>{t('tower.counts.working', '{{count}} working', { count: counts.working })}</span>
+            <span>{counts.working}</span>
+            <span className="tower-count-word">{t('tower.counts.workingUnit', 'working')}</span>
           </span>
           <span
             data-tower-count="needs-input"
@@ -128,10 +134,9 @@ export function TowerTopbar({
             }
           >
             <TowerStatusGlyph status="needs-input" compact muted={counts.needsInput === 0} />
-            <span>
-              {t('tower.counts.needsInput', '{{count}} needs input', {
-                count: counts.needsInput
-              })}
+            <span>{counts.needsInput}</span>
+            <span className="tower-count-word">
+              {t('tower.counts.needsInputUnit', 'needs input')}
             </span>
           </span>
           <span
@@ -143,12 +148,13 @@ export function TowerTopbar({
             }
           >
             <TowerStatusGlyph status="failed" compact muted={counts.failed === 0} />
-            <span>{t('tower.counts.failed', '{{count}} failed', { count: counts.failed })}</span>
+            <span>{counts.failed}</span>
+            <span className="tower-count-word">{t('tower.counts.failedUnit', 'failed')}</span>
           </span>
         </div>
       </div>
 
-      <div className="ml-auto flex flex-wrap items-center gap-1">
+      <div className="tower-topbar-controls">
         {floors.length > 0 && (
           <DropdownMenu>
             <Tooltip>
@@ -267,7 +273,7 @@ export function TowerTopbar({
           </TooltipContent>
         </Tooltip>
 
-        <span aria-hidden="true" className="mx-0.5 h-4 w-px bg-border" />
+        <span aria-hidden="true" className="mx-0.5 h-4 w-px shrink-0 bg-border" />
 
         <Tooltip>
           <TooltipTrigger asChild>
@@ -291,38 +297,51 @@ export function TowerTopbar({
           </TooltipContent>
         </Tooltip>
 
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          aria-pressed={effectivePaused}
-          disabled={reducedMotion}
-          data-tower-toggle="pause-animations"
-          onClick={onTogglePaused}
-          title={
-            reducedMotion
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              aria-pressed={effectivePaused}
+              disabled={reducedMotion}
+              aria-label={
+                effectivePaused
+                  ? t('tower.animation.resume', 'Resume animation')
+                  : t('tower.animation.pause', 'Pause animation')
+              }
+              data-tower-toggle="pause-animations"
+              onClick={onTogglePaused}
+            >
+              {effectivePaused ? <Play className="size-3.5" /> : <Pause className="size-3.5" />}
+              <span className="tower-pause-label whitespace-nowrap">
+                {effectivePaused
+                  ? t('tower.animation.resume', 'Resume animation')
+                  : t('tower.animation.pause', 'Pause animation')}
+              </span>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" sideOffset={4}>
+            {reducedMotion
               ? t('tower.animation.reducedMotion', 'Paused by system reduced motion')
-              : undefined
-          }
-        >
-          {effectivePaused ? <Play className="size-3.5" /> : <Pause className="size-3.5" />}
-          <span>
-            {effectivePaused
-              ? t('tower.animation.resume', 'Resume animation')
-              : t('tower.animation.pause', 'Pause animation')}
-          </span>
-        </Button>
+              : effectivePaused
+                ? t('tower.animation.resume', 'Resume animation')
+                : t('tower.animation.pause', 'Pause animation')}
+          </TooltipContent>
+        </Tooltip>
 
         <button
           type="button"
           onClick={onRequestAddMember}
           data-tower-add-member=""
-          className="tower-brand-btn inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-semibold"
+          className="tower-brand-btn inline-flex h-8 shrink-0 items-center gap-1 rounded-md px-2.5 text-xs font-semibold whitespace-nowrap"
         >
-          <Plus className="size-3.5" />
+          <Plus className="size-3.5 shrink-0" />
           <span>{t('tower.actions.addMember', 'Add member')}</span>
         </button>
+      </div>
 
+      <div className="tower-topbar-close">
         <DialogClose asChild>
           <Button
             type="button"

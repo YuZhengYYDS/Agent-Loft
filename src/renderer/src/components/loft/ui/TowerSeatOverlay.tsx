@@ -82,6 +82,9 @@ export const TowerSeatOverlay = memo(function TowerSeatOverlay({
     }
   }
 
+  // Front-row seats (3-4) layer above back-row seats (0-2) so front-row bubbles are never intercepted.
+  const isFrontRow = typeof seatIndex === 'number' && seatIndex >= 3
+
   const button = (
     <button
       ref={(element) => registerSeatButton(seatAttr, element)}
@@ -95,7 +98,11 @@ export const TowerSeatOverlay = memo(function TowerSeatOverlay({
       title={member ? `${member.name} · ${statusText}` : undefined}
       onClick={handleClick}
       onKeyDown={(event) => onSeatKeyDown(seatAttr, event)}
-      className="tower-seat-btn absolute cursor-pointer overflow-visible border-0 bg-transparent p-0"
+      className={
+        isFrontRow
+          ? 'tower-seat-btn absolute z-20 m-0 cursor-pointer overflow-visible border-0 bg-transparent p-0'
+          : 'tower-seat-btn absolute z-10 m-0 cursor-pointer overflow-visible border-0 bg-transparent p-0'
+      }
       style={{
         left: pct(anchor.hit.x, TOWER_FLOOR_WIDTH),
         top: pct(anchor.hit.y, TOWER_FLOOR_HEIGHT),

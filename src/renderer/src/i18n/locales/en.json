@@ -34752,7 +34752,11 @@
       "members": "{{count}} members",
       "working": "{{count}} working",
       "needsInput": "{{count}} needs input",
-      "failed": "{{count}} failed"
+      "failed": "{{count}} failed",
+      "membersUnit": "members",
+      "workingUnit": "working",
+      "needsInputUnit": "needs input",
+      "failedUnit": "failed"
     },
     "nav": {
       "floors": "Jump to floor",

@@ -235,3 +235,21 @@ export const badgeRemoveConfirm = makeM3Fixture({
     await new Promise((r) => setTimeout(r, 80))
   }
 })
+
+/** 8. 420x900 narrow window with astra6.3 selected (2-row topbar + Avatar/Name/Role/Status above fold). */
+export const narrow420 = makeM3Fixture({
+  width: 420,
+  height: 900,
+  uiLanguage: 'zh',
+  buildView: () => sampleTowerView({ regular: 4, language: 'zh' }),
+  initialSelection: SAMPLE_TOWER_MEMBER_IDS.astra
+})
+
+/** 9. 568x900 narrow window with astra6.3 selected. */
+export const narrow568 = makeM3Fixture({
+  width: 568,
+  height: 900,
+  uiLanguage: 'zh',
+  buildView: () => sampleTowerView({ regular: 4, language: 'zh' }),
+  initialSelection: SAMPLE_TOWER_MEMBER_IDS.astra
+})

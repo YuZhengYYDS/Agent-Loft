@@ -34630,7 +34630,11 @@
       "members": "{{count}} 位成员",
       "working": "{{count}} 工作中",
       "needsInput": "{{count}} 待回应",
-      "failed": "{{count}} 异常"
+      "failed": "{{count}} 异常",
+      "membersUnit": "位成员",
+      "workingUnit": "工作中",
+      "needsInputUnit": "待回应",
+      "failedUnit": "异常"
     },
     "nav": {
       "floors": "楼层导航",
