@@ -1,12 +1,25 @@
 import type { Translate } from '@/i18n/use-translate'
 import { BOT_CREATED_STATUS_LABEL } from '../../../../../shared/bot-created-kickoff'
 import type { TowerStatus } from '../../../../../shared/tower/tower-status-contract'
+import {
+  TOWER_FLOOR_HEIGHT,
+  TOWER_FLOOR_WIDTH,
+  TOWER_GROUND_HEIGHT,
+  TOWER_ROOF_HEIGHT
+} from '../scene/tower-scene-contract'
 import type {
   TowerActionFailure,
   TowerMemberView,
   TowerSessionView,
   TowerTaskState
 } from '../tower-view-contract'
+
+const DEFAULT_TOWER_ART_DIMENSIONS = {
+  floorWidth: TOWER_FLOOR_WIDTH,
+  floorHeight: TOWER_FLOOR_HEIGHT,
+  roofHeight: TOWER_ROOF_HEIGHT,
+  groundHeight: TOWER_GROUND_HEIGHT
+} as const
 
 export type IntegerPortraitMetrics = {
   /** Whole device pixels per art pixel, passed to PixelPeople.portraitUrl. */
@@ -34,7 +47,7 @@ export function computeTowerViewportMetrics(
     floorHeight: number
     roofHeight: number
     groundHeight: number
-  }
+  } = DEFAULT_TOWER_ART_DIMENSIONS
 ): TowerViewportMetrics {
   const safeDpr = Number.isFinite(dpr) && dpr > 0 ? dpr : 1
   const availableWidth = Number.isFinite(stageInnerWidth) ? Math.max(0, stageInnerWidth) : 0

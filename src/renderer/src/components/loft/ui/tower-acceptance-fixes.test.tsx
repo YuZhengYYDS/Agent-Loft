@@ -50,11 +50,11 @@ describe('Item 1 (Spec D7): Existing-Bot candidate row avatar parity with BotAva
       writable: true,
       value: {
         runtime: {
-          call: vi.fn(async (_target: unknown, method: string) => {
-            if (method === 'bots.avatar.read') {
-              return { ok: true, value: { png: TINY_PNG_BASE64 } }
+          call: vi.fn(async (request: { method: string }) => {
+            if (request.method === 'bots.avatar.read') {
+              return { ok: true, result: { png: TINY_PNG_BASE64 } }
             }
-            return { ok: true, value: {} }
+            return { ok: true, result: {} }
           })
         }
       }
@@ -167,7 +167,12 @@ describe('Item 1 (Spec D7): Existing-Bot candidate row avatar parity with BotAva
 
     const portraitSpy = vi.spyOn(pixelPeople, 'portraitUrl')
     render(
-      <TowerBotCandidateList candidates={candidates} busy={false} error={null} onAddBot={() => {}} />
+      <TowerBotCandidateList
+        candidates={candidates}
+        busy={false}
+        error={null}
+        onAddBot={() => {}}
+      />
     )
 
     const candidateMascotSpecs = portraitSpy.mock.calls.map(([spec]) => ({
@@ -282,7 +287,7 @@ describe('Item 5: tower.details.gettingSetUp, tower.badgeMenu.removeTitle, and b
 })
 
 describe('Item 6: TowerAddMemberDialog & TowerAddSessionForm bounded layout for 600x400', () => {
-  it('bounds dialog height with scrollable candidate list and session profile form + pinned footer', () => {
+  it('bounds dialog height with scrollable candidate list and session profile form + pinned footer', async () => {
     const view = sampleTowerView({ regular: 4, language: 'en' })
     render(
       <TooltipProvider>
@@ -304,12 +309,14 @@ describe('Item 6: TowerAddMemberDialog & TowerAddSessionForm bounded layout for 
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy()
 
     // Switch to Existing sessions and pick a session to open TowerAddSessionForm
-    fireEvent.click(screen.getByRole('tab', { name: 'Existing sessions' }))
+    const sessionsTab = screen.getByRole('tab', { name: 'Existing sessions' })
+    fireEvent.mouseDown(sessionsTab)
+    fireEvent.click(sessionsTab)
     const sessionCandidate = view.candidates.find((item) => item.kind === 'session')!
     if (sessionCandidate.kind !== 'session') {
       throw new Error('Expected sample session candidate')
     }
-    fireEvent.click(screen.getByText(sessionCandidate.title))
+    fireEvent.click(await screen.findByText(sessionCandidate.title))
 
     expect(document.querySelector('[data-tower-add-session-scroll]')).toBeTruthy()
     expect(document.querySelector('[data-tower-add-session-footer]')).toBeTruthy()
@@ -404,7 +411,9 @@ describe('Item 7: empty avatarColor uses DEFAULT_BOT_AVATAR_COLOR in badge, dire
       expect(badgeExplicitFrame.style.backgroundColor.toLowerCase()).toBe(expectedExplicit)
 
       const dirFrames = [
-        ...screen.getByTestId('directory').querySelectorAll<HTMLElement>('[data-tower-portrait-frame]')
+        ...screen
+          .getByTestId('directory')
+          .querySelectorAll<HTMLElement>('[data-tower-portrait-frame]')
       ]
       expect(dirFrames).toHaveLength(2)
       expect(dirFrames[0].style.backgroundColor.toLowerCase()).toBe(expectedDefault)

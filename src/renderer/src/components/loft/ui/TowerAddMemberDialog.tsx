@@ -333,25 +333,27 @@ export function TowerAddMemberDialog({
               </div>
             </TabsContent>
 
-            <TabsContent value="new" className="mt-2 min-h-0 flex-1 overflow-y-auto scrollbar-sleek">
-              {botsEnabled ? (
-                <div className="space-y-3">
-                  <p className="text-xs leading-relaxed text-muted-foreground">
-                    {t(
-                      'tower.addMember.createNewDesc',
-                      'Create a new Agent Loft bot using the standard setup flow. It will automatically join the pixel office once created.'
-                    )}
-                  </p>
-                  <div className="flex justify-start">
-                    <Button type="button" disabled={busy} onClick={() => setNewBotOpen(true)}>
-                      <Plus className="size-4" />
-                      <span>{t('tower.addMember.launchNewBot', 'Create new agent')}</span>
-                    </Button>
+            <TabsContent value="new" className="mt-2 flex min-h-0 flex-1 flex-col">
+              <div className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto">
+                {botsEnabled ? (
+                  <div className="space-y-3">
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      {t(
+                        'tower.addMember.createNewDesc',
+                        'Create a new Agent Loft bot using the standard setup flow. It will automatically join the pixel office once created.'
+                      )}
+                    </p>
+                    <div className="flex justify-start">
+                      <Button type="button" disabled={busy} onClick={() => setNewBotOpen(true)}>
+                        <Plus className="size-4" />
+                        <span>{t('tower.addMember.launchNewBot', 'Create new agent')}</span>
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              ) : (
-                botsDisabledNotice
-              )}
+                ) : (
+                  botsDisabledNotice
+                )}
+              </div>
             </TabsContent>
           </Tabs>
 

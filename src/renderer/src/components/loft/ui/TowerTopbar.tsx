@@ -110,9 +110,9 @@ export function TowerTopbar({
             Agent Loft
           </span>
           <span aria-hidden="true" className="h-4 w-px shrink-0 bg-border" />
-          <DialogTitle size="compact" className="min-w-0 truncate">
-            {t('tower.title', 'Pixel Office')}
-          </DialogTitle>
+          <span className="tower-topbar-title-text min-w-0">
+            <DialogTitle size="compact">{t('tower.title', 'Pixel Office')}</DialogTitle>
+          </span>
         </div>
         <div className="tower-topbar-counts flex shrink-0 items-center gap-2 pl-1 text-xs tabular-nums whitespace-nowrap text-muted-foreground">
           <span data-tower-count="members" className="inline-flex items-center gap-0.5">

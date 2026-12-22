@@ -1,14 +1,10 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef } from 'react'
 import type { TowerCollabEvent } from '../../../../../shared/tower/tower-collab-contract'
-import {
-  TOWER_FLOOR_HEIGHT,
-  TOWER_FLOOR_WIDTH,
-  TOWER_GROUND_HEIGHT,
-  TOWER_ROOF_HEIGHT,
-  type CourierLayerHandle,
-  type FloorSceneHandle,
-  type SceneOptions,
-  type TowerSceneModule
+import type {
+  CourierLayerHandle,
+  FloorSceneHandle,
+  SceneOptions,
+  TowerSceneModule
 } from '../scene/tower-scene-contract'
 import type { TowerFloorView, TowerMemberView, TowerView } from '../tower-view-contract'
 import { TowerFloorCanvas, type CommanderBoardCounts } from './TowerFloorCanvas'
@@ -59,12 +55,6 @@ export type TowerViewportProps = {
 }
 
 const EMPTY_HIGHLIGHTS: ReadonlySet<string> = new Set()
-const TOWER_ART_DIMENSIONS = {
-  floorWidth: TOWER_FLOOR_WIDTH,
-  floorHeight: TOWER_FLOOR_HEIGHT,
-  roofHeight: TOWER_ROOF_HEIGHT,
-  groundHeight: TOWER_GROUND_HEIGHT
-} as const
 
 export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>(
   function TowerViewport(
@@ -135,7 +125,7 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
     )
 
     const { pixelScale, cssScale, cssWidth, floorCssHeight, roofCssHeight, groundCssHeight } =
-      computeTowerViewportMetrics(stageInnerWidth, dpr, scene.pickPixelScale, TOWER_ART_DIMENSIONS)
+      computeTowerViewportMetrics(stageInnerWidth, dpr, scene.pickPixelScale)
 
     const hasActiveFloorAnimations = useCallback(() => activeAnimsRef.current.size > 0, [])
     const {

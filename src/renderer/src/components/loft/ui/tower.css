@@ -142,6 +142,16 @@
   gap: 10px;
 }
 
+.tower-topbar-title-text {
+  overflow: hidden;
+}
+
+.tower-topbar-title-text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .tower-topbar-controls {
   margin-left: auto;
   display: flex;
