@@ -71,7 +71,7 @@ function office(): {
   state: () => TowerState
   add: (
     rows: TowerSessionRow[],
-    session: { hostId: string; sessionKey: string; worktreeId?: string }
+    session: { hostId: string; sessionKey: string; worktreeId: string }
   ) => Promise<unknown>
 } {
   let state = emptyTowerState()
@@ -118,7 +118,11 @@ describe('two sessions with the same key on two hosts', () => {
     const rows = [LOCAL, REMOTE]
     const { state, add } = office()
     for (const hostId of order) {
-      await add(rows, { hostId, sessionKey: 'dup' })
+      await add(rows, {
+        hostId,
+        sessionKey: 'dup',
+        worktreeId: hostId === 'local' ? 'w1' : 'w2'
+      })
     }
     const members = state().members
     expect(members.map((m) => (m.source.kind === 'session' ? m.source.hostId : null))).toEqual(
@@ -134,7 +138,7 @@ describe('two sessions with the same key on two hosts', () => {
 
   it('keeps the member when the same host and key moves to another workspace, and adds no candidate', async () => {
     const { state, add } = office()
-    await add([REMOTE], { hostId: 'runtime:r', sessionKey: 'dup' })
+    await add([REMOTE], { hostId: 'runtime:r', sessionKey: 'dup', worktreeId: 'w2' })
     const moved = row('runtime:r', 'w3', 'dup')
     expect(candidatesOf([moved], state())).toEqual([])
     const [member] = state().members
@@ -149,7 +153,9 @@ describe('two sessions with the same key on two hosts', () => {
 
   it('refuses a session that is gone or named by only one of host and key', async () => {
     const { state, add } = office()
-    await expect(add([LOCAL], { hostId: 'runtime:r', sessionKey: 'dup' })).resolves.toMatchObject({
+    await expect(
+      add([LOCAL], { hostId: 'runtime:r', sessionKey: 'dup', worktreeId: 'w2' })
+    ).resolves.toMatchObject({
       ok: false,
       reason: 'gone'
     })

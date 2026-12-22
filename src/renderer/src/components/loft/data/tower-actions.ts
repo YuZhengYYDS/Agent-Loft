@@ -64,7 +64,7 @@ export function createTowerActions(deps: TowerActionDeps): TowerActions {
           })
     },
     addSession: async (
-      session: { hostId: string; sessionKey: string; worktreeId?: string },
+      session: { hostId: string; sessionKey: string; worktreeId: string },
       profile: TowerMemberProfile,
       role,
       seat?: TowerSeatRef

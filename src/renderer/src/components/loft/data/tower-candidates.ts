@@ -128,7 +128,7 @@ export function sessionCandidatePlaces(inputs: TowerCandidateInputs): Map<string
  */
 export function resolveSessionPlace(
   places: readonly string[] | undefined,
-  picked: string | undefined
+  picked: string
 ): string | null {
   if (!places || places.length === 0) {
     return null
@@ -136,7 +136,7 @@ export function resolveSessionPlace(
   if (places.length === 1) {
     return places[0]
   }
-  return picked !== undefined && places.includes(picked) ? picked : null
+  return places.includes(picked) ? picked : null
 }
 
 /**
