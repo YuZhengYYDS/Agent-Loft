@@ -26,6 +26,7 @@ export type TowerBadgeSubDialogsProps = {
   people: PixelPeople
   actions: Pick<TowerActions, 'setRole' | 'setProfile' | 'setCommander' | 'removeFromOffice'>
   onClose: () => void
+  onCloseAutoFocus?: (event: Event) => void
   onRemoved?: (memberId: string) => void
 }
 
@@ -35,6 +36,7 @@ export function TowerBadgeSubDialogs({
   people,
   actions,
   onClose,
+  onCloseAutoFocus,
   onRemoved
 }: TowerBadgeSubDialogsProps): React.JSX.Element {
   const t = useTranslate()
@@ -85,7 +87,7 @@ export function TowerBadgeSubDialogs({
   return (
     <>
       <Dialog open={activeDialog === 'role'} onOpenChange={(open) => !open && closeCleanly()}>
-        <DialogContent size="confirm" busy={busy}>
+        <DialogContent size="confirm" busy={busy} onCloseAutoFocus={onCloseAutoFocus}>
           <DialogHeader>
             <DialogTitle>{t('tower.badgeMenu.setRoleTitle', 'Set member role')}</DialogTitle>
             <DialogDescription>
@@ -128,7 +130,7 @@ export function TowerBadgeSubDialogs({
       </Dialog>
 
       <Dialog open={activeDialog === 'avatar'} onOpenChange={(open) => !open && closeCleanly()}>
-        <DialogContent size="list" busy={busy}>
+        <DialogContent size="list" busy={busy} onCloseAutoFocus={onCloseAutoFocus}>
           <DialogHeader>
             <DialogTitle>
               {t('tower.badgeMenu.changeAvatarTitle', 'Choose pixel avatar')}
@@ -194,7 +196,7 @@ export function TowerBadgeSubDialogs({
       </Dialog>
 
       <Dialog open={activeDialog === 'commander'} onOpenChange={(open) => !open && closeCleanly()}>
-        <DialogContent size="confirm" busy={busy}>
+        <DialogContent size="confirm" busy={busy} onCloseAutoFocus={onCloseAutoFocus}>
           <DialogHeader>
             <DialogTitle>
               {member.isCommander
@@ -242,7 +244,12 @@ export function TowerBadgeSubDialogs({
       </Dialog>
 
       <Dialog open={activeDialog === 'remove'} onOpenChange={(open) => !open && closeCleanly()}>
-        <DialogContent size="confirm" busy={busy} initialFocus="cancel">
+        <DialogContent
+          size="confirm"
+          busy={busy}
+          initialFocus="cancel"
+          onCloseAutoFocus={onCloseAutoFocus}
+        >
           <DialogHeader>
             <DialogTitle>
               {t('tower.badgeMenu.removeTitle', 'Remove {{name}} from office?', {

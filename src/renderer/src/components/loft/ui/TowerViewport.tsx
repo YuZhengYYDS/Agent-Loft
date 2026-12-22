@@ -1,19 +1,9 @@
-import {
-  forwardRef,
-  useCallback,
-  useEffect,
-  useImperativeHandle,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState
-} from 'react'
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef } from 'react'
 import type { TowerCollabEvent } from '../../../../../shared/tower/tower-collab-contract'
 import type {
   CourierLayerHandle,
   FloorSceneHandle,
   SceneOptions,
-  StripSceneHandle,
   TowerSceneModule
 } from '../scene/tower-scene-contract'
 import {
@@ -23,9 +13,13 @@ import {
   TOWER_ROOF_HEIGHT
 } from '../scene/tower-scene-contract'
 import type { TowerFloorView, TowerMemberView, TowerView } from '../tower-view-contract'
-import { TowerFloorCanvas } from './TowerFloorCanvas'
-import { buildCollabPlaybackPlan } from './tower-collab-runner'
-import { ARRIVAL_HIGHLIGHT_DURATION_MS, diffTowerFloors } from './tower-floor-choreography'
+import { TowerFloorCanvas, TowerStrip, type CommanderBoardCounts } from './TowerFloorCanvas'
+import { buildCollabPlaybackPlan, shouldPlayCollabLandingCue } from './tower-collab-runner'
+import {
+  floorContainsMember,
+  floorHasAnyHighlight,
+  mergeRenderedFloors
+} from './tower-floor-choreography'
 import {
   nextSeatForArrowKey,
   nextSeatForPageKey,
@@ -35,11 +29,13 @@ import {
   type PageDirection,
   type SeatFocusTarget
 } from './tower-navigation'
+import { useTowerFloorChoreography } from './use-tower-floor-choreography'
 import { useTowerFloorVirtualization, useTowerViewportSizing } from './use-tower-floor-visibility'
 
 export type TowerViewportHandle = {
   scrollToFloor: (floor: number) => void
-  focusSeat: (seatKey: string) => void
+  focusSeat: (seatKey: string, preventScroll?: boolean) => boolean
+  navigateFromSeat: (startSeatKey: string, key: ArrowDirection | PageDirection) => boolean
   playCollabEvent: (
     event: TowerCollabEvent,
     memberById: ReadonlyMap<string, TowerMemberView>
@@ -52,6 +48,7 @@ export type TowerViewportProps = {
   scene: TowerSceneModule
   theme: 'light' | 'dark'
   animate: boolean
+  eventAnimations?: boolean
   selectedMemberId: string | null
   onSelectMember: (memberId: string) => void
   onSelectEmptySeat: (floor: number, seatIndex: number | 'commander') => void
@@ -59,54 +56,7 @@ export type TowerViewportProps = {
 }
 
 const STAGE_HORIZONTAL_PADDING = 28
-
-function TowerStrip({
-  kind,
-  scene,
-  options,
-  cssWidth,
-  cssHeight
-}: {
-  kind: 'roof' | 'ground'
-  scene: TowerSceneModule
-  options: SceneOptions
-  cssWidth: number
-  cssHeight: number
-}): React.JSX.Element {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null)
-  const handleRef = useRef<StripSceneHandle | null>(null)
-  const initialOptionsRef = useRef(options)
-  initialOptionsRef.current = options
-
-  useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) {
-      return
-    }
-    const handle =
-      kind === 'roof'
-        ? scene.mountRoof(canvas, initialOptionsRef.current)
-        : scene.mountGround(canvas, initialOptionsRef.current)
-    handleRef.current = handle
-    return () => {
-      handle.destroy()
-      handleRef.current = null
-    }
-  }, [kind, scene])
-
-  useEffect(() => {
-    handleRef.current?.update(options)
-  }, [options])
-
-  return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="tower-pixelated block shrink-0"
-      style={{ width: cssWidth, height: cssHeight }}
-    />
-  )
-}
+const EMPTY_HIGHLIGHTS: ReadonlySet<string> = new Set()
 
 export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>(
   function TowerViewport(
@@ -116,6 +66,7 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
       scene,
       theme,
       animate,
+      eventAnimations = true,
       selectedMemberId,
       onSelectMember,
       onSelectEmptySeat,
@@ -129,11 +80,37 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
     const floorElementsRef = useRef<Map<number, HTMLDivElement>>(new Map())
     const floorHandlesRef = useRef<Map<number, FloorSceneHandle>>(new Map())
     const seatButtonsRef = useRef<Map<string, HTMLButtonElement>>(new Map())
-    const prevFloorsRef = useRef<readonly TowerFloorView[]>(floors)
+    const mountedRef = useRef(true)
+    const floorsRef = useRef(floors)
+    floorsRef.current = floors
+    const animateRef = useRef(animate)
+    animateRef.current = animate
+    const eventAnimationsRef = useRef(eventAnimations)
+    eventAnimationsRef.current = eventAnimations
+    const collabFlightEpochRef = useRef(0)
 
-    const [collapsedFloors, setCollapsedFloors] = useState<ReadonlySet<number>>(() => new Set())
-    const [highlightedMemberIds, setHighlightedMemberIds] = useState<ReadonlySet<string>>(
-      () => new Set()
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        collabFlightEpochRef.current += 1
+        mountedRef.current = false
+      }
+    }, [])
+
+    const effectiveCourierAnimate = animate && eventAnimations
+    useEffect(() => {
+      if (!effectiveCourierAnimate) {
+        collabFlightEpochRef.current += 1
+      }
+    }, [effectiveCourierAnimate])
+
+    const commanderCounts = useMemo<CommanderBoardCounts>(
+      () => ({
+        working: teamCounts.working,
+        needsInput: teamCounts.needsInput,
+        failed: teamCounts.failed
+      }),
+      [teamCounts.failed, teamCounts.needsInput, teamCounts.working]
     )
 
     const { containerWidth, dpr } = useTowerViewportSizing(scrollRef)
@@ -151,19 +128,32 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
     const roofCssHeight = Math.round(TOWER_ROOF_HEIGHT * cssScale)
     const groundCssHeight = Math.round(TOWER_GROUND_HEIGHT * cssScale)
 
+    const { expandingFloors, contractingFloors, highlightedMemberIds } = useTowerFloorChoreography({
+      floors,
+      animate,
+      floorCssHeight,
+      scrollRef,
+      floorHandlesRef,
+      ensureFloorsMounted
+    })
+
     const sceneOptions = useMemo<SceneOptions>(
       () => ({ theme, pixelScale, animate }),
       [theme, pixelScale, animate]
     )
-    const initialOptionsRef = useRef(sceneOptions)
-    initialOptionsRef.current = sceneOptions
+    const courierOptions = useMemo<SceneOptions>(
+      () => ({ theme, pixelScale, animate: effectiveCourierAnimate }),
+      [effectiveCourierAnimate, pixelScale, theme]
+    )
+    const initialCourierOptionsRef = useRef(courierOptions)
+    initialCourierOptionsRef.current = courierOptions
 
     useEffect(() => {
       const host = stackHostRef.current
       if (!host) {
         return
       }
-      const handle = scene.mountCourierLayer(host, initialOptionsRef.current)
+      const handle = scene.mountCourierLayer(host, initialCourierOptionsRef.current)
       courierRef.current = handle
       return () => {
         handle.destroy()
@@ -172,84 +162,8 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
     }, [scene])
 
     useEffect(() => {
-      courierRef.current?.update(sceneOptions)
-    }, [sceneOptions])
-
-    useLayoutEffect(() => {
-      const prev = prevFloorsRef.current
-      prevFloorsRef.current = floors
-      if (prev === floors) {
-        return
-      }
-      const diff = diffTowerFloors(prev, floors)
-      let highlightTimer: number | null = null
-      let raf1 = 0
-      let raf2 = 0
-
-      if (diff.addedRegularFloors.length > 0) {
-        ensureFloorsMounted(diff.addedRegularFloors)
-        if (animate) {
-          const scroller = scrollRef.current
-          if (scroller && scroller.scrollTop > 0) {
-            scroller.scrollTop += diff.addedRegularFloors.length * floorCssHeight
-          }
-          setCollapsedFloors(new Set(diff.addedRegularFloors))
-          raf1 = window.requestAnimationFrame(() => {
-            raf2 = window.requestAnimationFrame(() => {
-              setCollapsedFloors(new Set())
-              for (const floor of diff.addedRegularFloors) {
-                const handle = floorHandlesRef.current.get(floor)
-                const arriving = diff.newlySeated.filter((entry) => entry.floor === floor)
-                if (handle) {
-                  void handle.playConstruction().then(() => {
-                    for (const entry of arriving) {
-                      void handle.playArrival(entry.seat)
-                    }
-                  })
-                }
-              }
-            })
-          })
-        } else {
-          setCollapsedFloors(new Set())
-        }
-      }
-
-      if (diff.newlySeated.length > 0) {
-        const addedSet = new Set(diff.addedRegularFloors)
-        if (animate) {
-          for (const entry of diff.newlySeated) {
-            if (!addedSet.has(entry.floor)) {
-              void floorHandlesRef.current.get(entry.floor)?.playArrival(entry.seat)
-            }
-          }
-        }
-        const ids = diff.newlySeated.map((entry) => entry.memberId)
-        setHighlightedMemberIds((current) => new Set([...current, ...ids]))
-        highlightTimer = window.setTimeout(() => {
-          setHighlightedMemberIds((current) => {
-            const next = new Set(current)
-            for (const id of ids) {
-              next.delete(id)
-            }
-            return next
-          })
-        }, ARRIVAL_HIGHLIGHT_DURATION_MS)
-      }
-
-      return () => {
-        if (raf1) {
-          window.cancelAnimationFrame(raf1)
-        }
-        if (raf2) {
-          window.cancelAnimationFrame(raf2)
-        }
-        if (highlightTimer !== null) {
-          window.clearTimeout(highlightTimer)
-        }
-      }
-      // oxlint-disable-next-line react-hooks/exhaustive-deps -- ensureFloorsMounted only touches state setter
-    }, [animate, floorCssHeight, floors])
+      courierRef.current?.update(courierOptions)
+    }, [courierOptions])
 
     const registerFloorElement = useCallback((floor: number, element: HTMLDivElement | null) => {
       if (element) {
@@ -289,20 +203,46 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
     )
 
     const focusSeat = useCallback(
-      (key: string) => {
-        const target = parseSeatTargetKey(key, floors)
-        if (target) {
+      (key: string, preventScroll = false): boolean => {
+        const target = parseSeatTargetKey(key, floorsRef.current)
+        if (!target) {
+          return false
+        }
+        if (!preventScroll) {
           scrollToFloor(target.floor)
         }
-        seatButtonsRef.current.get(key)?.focus({ preventScroll: false })
+        const button = seatButtonsRef.current.get(key)
+        if (!button) {
+          return false
+        }
+        button.focus({ preventScroll })
+        return true
       },
-      [floors, scrollToFloor]
+      [scrollToFloor]
+    )
+
+    const navigateFromSeat = useCallback(
+      (startSeatKey: string, key: ArrowDirection | PageDirection): boolean => {
+        const liveFloors = floorsRef.current
+        const current = parseSeatTargetKey(startSeatKey, liveFloors)
+        if (!current) {
+          return false
+        }
+        const next =
+          key === 'PageUp' || key === 'PageDown'
+            ? nextSeatForPageKey(liveFloors, current, key)
+            : nextSeatForArrowKey(liveFloors, current, key)
+        const target = next ?? current
+        return focusSeat(seatTargetKey(target))
+      },
+      [focusSeat]
     )
 
     const handleSeatKeyDown = useCallback(
       (currentKey: string, event: React.KeyboardEvent<HTMLButtonElement>) => {
         const key = event.key
-        const current = parseSeatTargetKey(currentKey, floors)
+        const liveFloors = floorsRef.current
+        const current = parseSeatTargetKey(currentKey, liveFloors)
         if (!current) {
           return
         }
@@ -313,9 +253,9 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
           key === 'ArrowUp' ||
           key === 'ArrowDown'
         ) {
-          next = nextSeatForArrowKey(floors, current, key as ArrowDirection)
+          next = nextSeatForArrowKey(liveFloors, current, key as ArrowDirection)
         } else if (key === 'PageUp' || key === 'PageDown') {
-          next = nextSeatForPageKey(floors, current, key as PageDirection)
+          next = nextSeatForPageKey(liveFloors, current, key as PageDirection)
         }
         if (!next) {
           return
@@ -324,19 +264,34 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
         scrollToFloor(next.floor)
         seatButtonsRef.current.get(seatTargetKey(next))?.focus({ preventScroll: false })
       },
-      [floors, scrollToFloor]
+      [scrollToFloor]
     )
 
     const playCollabEvent = useCallback(
       (event: TowerCollabEvent, memberById: ReadonlyMap<string, TowerMemberView>) => {
-        const plan = buildCollabPlaybackPlan(event, floors, memberById, scene.anchors)
+        if (!mountedRef.current || !animateRef.current || !eventAnimationsRef.current) {
+          return
+        }
+        const plan = buildCollabPlaybackPlan(event, floorsRef.current, memberById, scene.anchors)
         if (!plan) {
           return
         }
+        const flightEpoch = collabFlightEpochRef.current
         if (plan.sourceFloor !== null && plan.sourceSeat !== null && plan.sourceCue) {
           floorHandlesRef.current.get(plan.sourceFloor)?.playCue(plan.sourceSeat, plan.sourceCue)
         }
         const triggerTarget = (): void => {
+          if (
+            collabFlightEpochRef.current !== flightEpoch ||
+            !mountedRef.current ||
+            !animateRef.current ||
+            !eventAnimationsRef.current
+          ) {
+            return
+          }
+          if (!shouldPlayCollabLandingCue(plan, floorsRef.current)) {
+            return
+          }
           if (plan.targetFloor !== null && plan.targetSeat !== null && plan.targetCue) {
             floorHandlesRef.current.get(plan.targetFloor)?.playCue(plan.targetSeat, plan.targetCue)
           }
@@ -347,14 +302,19 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
           triggerTarget()
         }
       },
-      [floors, scene.anchors]
+      [scene.anchors]
     )
 
-    useImperativeHandle(ref, () => ({ scrollToFloor, focusSeat, playCollabEvent }), [
-      focusSeat,
-      playCollabEvent,
-      scrollToFloor
-    ])
+    useImperativeHandle(
+      ref,
+      () => ({ scrollToFloor, focusSeat, navigateFromSeat, playCollabEvent }),
+      [focusSeat, navigateFromSeat, playCollabEvent, scrollToFloor]
+    )
+
+    const renderedFloors = useMemo(
+      () => mergeRenderedFloors(floors, contractingFloors),
+      [contractingFloors, floors]
+    )
 
     return (
       <div ref={scrollRef} className="tower-stage scrollbar-sleek min-h-0 px-3.5 py-3">
@@ -367,27 +327,40 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
             kind="roof"
             scene={scene}
             options={sceneOptions}
+            visible={floors.length > 0 && visibleFloors.has(floors[0].floor)}
             cssWidth={cssWidth}
             cssHeight={roofCssHeight}
           />
-          {floors.map((floor) => {
-            const collapsed = collapsedFloors.has(floor.floor)
+          {renderedFloors.map(({ floor, contracting, contractPhase }) => {
+            const isExpandingInitial = !contracting && expandingFloors.has(floor.floor)
+            const isContractingHold = contracting && contractPhase === 'hold'
+            const isContractingCollapse = contracting && contractPhase === 'collapse'
+            const slotHeight = isExpandingInitial || isContractingCollapse ? 0 : floorCssHeight
+            // Frame-0 states commit without transition so expansion goes strictly 0->full and contraction goes strictly full->0.
+            const instantTransition = !animate || isExpandingInitial || isContractingHold
+            const floorSelectedId = floorContainsMember(floor, selectedMemberId)
+              ? selectedMemberId
+              : null
+            const floorHighlights = floorHasAnyHighlight(floor, highlightedMemberIds)
+              ? highlightedMemberIds
+              : EMPTY_HIGHLIGHTS
             return (
               <TowerFloorCanvas
                 key={`${floor.kind}-${floor.floor}`}
                 floor={floor}
-                teamCounts={teamCounts}
+                commanderCounts={floor.kind === 'commander' ? commanderCounts : null}
                 scene={scene}
                 options={sceneOptions}
                 cssPxPerArtPx={cssScale}
                 cssWidth={cssWidth}
                 cssHeight={floorCssHeight}
-                slotHeight={collapsed ? 0 : floorCssHeight}
-                instantTransition={!animate}
-                selectedMemberId={selectedMemberId}
-                highlightedMemberIds={highlightedMemberIds}
-                mounted={mountedFloors.has(floor.floor)}
-                visible={visibleFloors.has(floor.floor)}
+                slotHeight={slotHeight}
+                instantTransition={instantTransition}
+                contracting={contracting}
+                selectedMemberId={floorSelectedId}
+                highlightedMemberIds={floorHighlights}
+                mounted={contracting || mountedFloors.has(floor.floor)}
+                visible={!contracting && visibleFloors.has(floor.floor)}
                 registerFloorElement={registerFloorElement}
                 registerFloorHandle={registerFloorHandle}
                 registerSeatButton={registerSeatButton}
@@ -402,6 +375,7 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
             kind="ground"
             scene={scene}
             options={sceneOptions}
+            visible={floors.length > 0 && visibleFloors.has(floors.at(-1)!.floor)}
             cssWidth={cssWidth}
             cssHeight={groundCssHeight}
           />

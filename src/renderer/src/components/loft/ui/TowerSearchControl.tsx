@@ -31,6 +31,7 @@ export function TowerSearchControl({
 }: TowerSearchControlProps): React.JSX.Element {
   const t = useTranslate()
   const inputRef = useRef<HTMLInputElement>(null)
+  const optionRefs = useRef<Map<number, HTMLButtonElement>>(new Map())
   const [activeIndex, setActiveIndex] = useState(0)
 
   useEffect(() => {
@@ -40,11 +41,21 @@ export function TowerSearchControl({
   }, [open])
 
   const matches = useMemo(
-    () => (query.trim() ? filterTowerMembers(members, query, t).slice(0, 8) : []),
+    () => (query.trim() ? filterTowerMembers(members, query, t) : []),
     [members, query, t]
   )
   const duplicateNames = useMemo(() => duplicateMemberNameSet(members), [members])
   const clampedActiveIndex = matches.length === 0 ? 0 : Math.min(activeIndex, matches.length - 1)
+
+  useEffect(() => {
+    if (!open || matches.length === 0) {
+      return
+    }
+    const activeOption = optionRefs.current.get(clampedActiveIndex)
+    if (activeOption && typeof activeOption.scrollIntoView === 'function') {
+      activeOption.scrollIntoView({ block: 'nearest' })
+    }
+  }, [clampedActiveIndex, matches.length, open])
 
   const pickMatch = (member: TowerMemberView): void => {
     onSelectMember(member.memberId)
@@ -105,7 +116,7 @@ export function TowerSearchControl({
               role="listbox"
               aria-label={t('tower.search.resultsAria', 'Matching members')}
               data-tower-search-results=""
-              className="absolute top-full right-0 z-30 mt-1.5 w-72 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-floating"
+              className="scrollbar-sleek absolute top-full right-0 z-30 mt-1.5 max-h-72 w-72 overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-floating"
             >
               {matches.length > 0 ? (
                 matches.map((member, index) => {
@@ -114,6 +125,13 @@ export function TowerSearchControl({
                   return (
                     <button
                       key={member.memberId}
+                      ref={(el) => {
+                        if (el) {
+                          optionRefs.current.set(index, el)
+                        } else {
+                          optionRefs.current.delete(index)
+                        }
+                      }}
                       type="button"
                       role="option"
                       aria-selected={active}
@@ -160,6 +178,7 @@ export function TowerSearchControl({
               type="button"
               size="icon-sm"
               variant="ghost"
+              data-tower-search-trigger=""
               aria-label={t('tower.search.label', 'Search members')}
               onClick={() => onOpenChange(true)}
             >

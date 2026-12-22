@@ -34743,6 +34743,11 @@
     },
     "description": "Interactive multi-floor pixel office displaying agent status, desks, and employee badges.",
     "loading": "Loading Pixel Office…",
+    "error": {
+      "unsupported": "Pixel Office is not available in this client",
+      "unreadable": "Could not read office data",
+      "retry": "Retry"
+    },
     "panel": {
       "memberDetailsAria": "Member details",
       "directoryAria": "Member directory"
@@ -34816,7 +34821,7 @@
       "addButton": "Add",
       "noSessions": "No standalone sessions are available to add.",
       "createNewDesc": "Create a new Agent Loft bot using the standard setup flow. It will automatically join the pixel office once created.",
-      "createUnavailable": "Creating a new bot requires the desktop runtime.",
+      "botsDisabled": "Bots feature is disabled",
       "launchNewBot": "Create new agent",
       "backToSessions": "Back to sessions",
       "nameLabel": "Name",

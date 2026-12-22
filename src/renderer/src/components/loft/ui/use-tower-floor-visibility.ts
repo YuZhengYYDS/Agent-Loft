@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { TowerFloorView } from '../tower-view-contract'
 
 const INITIAL_EAGER_FLOORS = 4
@@ -46,14 +46,17 @@ export function useTowerFloorVirtualization(
   visibleFloors: ReadonlySet<number>
   ensureFloorsMounted: (floorNumbers: readonly number[]) => void
 } {
-  const [mountedFloors, setMountedFloors] = useState<ReadonlySet<number>>(
+  // Structural key of floor numbers only; member status updates never reset observers or re-mount off-screen floors.
+  const floorListKey = floors.map((floor) => floor.floor).join(',')
+
+  const [rawMountedFloors, setMountedFloors] = useState<ReadonlySet<number>>(
     () => new Set(floors.slice(0, INITIAL_EAGER_FLOORS).map((floor) => floor.floor))
   )
-  const [visibleFloors, setVisibleFloors] = useState<ReadonlySet<number>>(
+  const [rawVisibleFloors, setVisibleFloors] = useState<ReadonlySet<number>>(
     () => new Set(floors.slice(0, INITIAL_EAGER_FLOORS).map((floor) => floor.floor))
   )
 
-  const ensureFloorsMounted = (floorNumbers: readonly number[]): void => {
+  const ensureFloorsMounted = useCallback((floorNumbers: readonly number[]): void => {
     setMountedFloors((prev) => {
       let changed = false
       const next = new Set(prev)
@@ -65,17 +68,7 @@ export function useTowerFloorVirtualization(
       }
       return changed ? next : prev
     })
-  }
-
-  useEffect(() => {
-    setMountedFloors((prev) => {
-      const next = new Set(prev)
-      for (const floor of floors.slice(0, INITIAL_EAGER_FLOORS)) {
-        next.add(floor.floor)
-      }
-      return next
-    })
-  }, [floors])
+  }, [])
 
   useEffect(() => {
     const root = scrollRef.current
@@ -123,7 +116,32 @@ export function useTowerFloorVirtualization(
       mountObserver.disconnect()
       visibilityObserver.disconnect()
     }
-  }, [floorElementsRef, floors, scrollRef])
+  }, [floorElementsRef, floorListKey, scrollRef])
+
+  // Seed initial top floors only when transitioning from an empty office before observers report.
+  const mountedFloors = useMemo<ReadonlySet<number>>(() => {
+    if (rawMountedFloors.size > 0 || floorListKey === '') {
+      return rawMountedFloors
+    }
+    return new Set(
+      floorListKey
+        .split(',')
+        .slice(0, INITIAL_EAGER_FLOORS)
+        .map((token) => Number(token))
+    )
+  }, [floorListKey, rawMountedFloors])
+
+  const visibleFloors = useMemo<ReadonlySet<number>>(() => {
+    if (rawVisibleFloors.size > 0 || floorListKey === '') {
+      return rawVisibleFloors
+    }
+    return new Set(
+      floorListKey
+        .split(',')
+        .slice(0, INITIAL_EAGER_FLOORS)
+        .map((token) => Number(token))
+    )
+  }, [floorListKey, rawVisibleFloors])
 
   return { mountedFloors, visibleFloors, ensureFloorsMounted }
 }
