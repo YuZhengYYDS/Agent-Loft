@@ -11,6 +11,30 @@ export type SeatFocusTarget =
 export type ArrowDirection = 'ArrowLeft' | 'ArrowRight' | 'ArrowUp' | 'ArrowDown'
 export type PageDirection = 'PageUp' | 'PageDown'
 
+export function toTowerSeatIndex(index: number): TowerSeatIndex | null {
+  switch (index) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+      return index
+    default:
+      return null
+  }
+}
+
+export function isTowerNavigationKey(key: string): key is ArrowDirection | PageDirection {
+  return (
+    key === 'ArrowLeft' ||
+    key === 'ArrowRight' ||
+    key === 'ArrowUp' ||
+    key === 'ArrowDown' ||
+    key === 'PageUp' ||
+    key === 'PageDown'
+  )
+}
+
 const BACK_ROW: readonly TowerSeatIndex[] = [0, 1, 2]
 const FRONT_ROW: readonly TowerSeatIndex[] = [3, 4]
 
@@ -31,7 +55,10 @@ export function parseSeatTargetKey(
     return null
   }
   const floorNum = Number(match[1])
-  const seatNum = Number(match[2]) as TowerSeatIndex
+  const seatNum = toTowerSeatIndex(Number(match[2]))
+  if (seatNum === null) {
+    return null
+  }
   const floor = floors.find((entry) => entry.kind === 'regular' && entry.floor === floorNum)
   return floor ? { kind: 'regular', floor: floorNum, seat: seatNum } : null
 }
@@ -164,8 +191,9 @@ export function collectEmptySeats(floors: readonly TowerFloorView[]): readonly T
       continue
     }
     floor.seats.forEach((member, idx) => {
-      if (member === null && idx >= 0 && idx <= 4) {
-        empty.push({ floor: floor.floor, seat: idx as TowerSeatIndex })
+      const seat = toTowerSeatIndex(idx)
+      if (member === null && seat !== null) {
+        empty.push({ floor: floor.floor, seat })
       }
     })
   }

@@ -26,7 +26,7 @@ import {
   type SeatFocusTarget
 } from './tower-navigation'
 import type { FloorSlotAnimation } from './tower-floor-motion'
-import { computeTowerViewportMetrics } from './tower-ui-helpers'
+import { computeTowerViewportMetrics } from './tower-presentation'
 import { useTowerVerticalScrollRoot } from './tower-scroll-root'
 import { setMapEntry, useTowerActiveLocate } from './use-tower-active-locate'
 import { useTowerFloorChoreography } from './use-tower-floor-choreography'

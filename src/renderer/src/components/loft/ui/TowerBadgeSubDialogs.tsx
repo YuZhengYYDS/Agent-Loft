@@ -15,7 +15,7 @@ import type { PixelPeople } from '@/lib/pixel-people/pixel-people-contract'
 import type { TowerActionResult, TowerActions, TowerMemberView } from '../tower-view-contract'
 import { TowerBotAvatarDialog } from './TowerBotAvatarDialog'
 import { TowerSessionAvatarDialog } from './TowerSessionAvatarDialog'
-import { towerActionErrorMessage } from './tower-ui-helpers'
+import { runWithFinally, towerActionErrorMessage } from './tower-presentation'
 
 export type BadgeSubDialogKind = 'role' | 'avatar' | 'commander' | 'remove' | null
 
@@ -60,19 +60,22 @@ export function TowerBadgeSubDialogs({
     }
     setBusy(true)
     setError(null)
-    try {
-      const result = await task()
-      if (result.ok) {
-        onSuccess?.()
-        onClose()
-      } else {
-        setError(towerActionErrorMessage(result.reason, result.message, t))
-      }
-    } catch {
-      setError(towerActionErrorMessage('failed', null, t))
-    } finally {
-      setBusy(false)
-    }
+    await runWithFinally(
+      async () => {
+        try {
+          const result = await task()
+          if (result.ok) {
+            onSuccess?.()
+            onClose()
+          } else {
+            setError(towerActionErrorMessage(result.reason, result.message, t))
+          }
+        } catch {
+          setError(towerActionErrorMessage('failed', null, t))
+        }
+      },
+      () => setBusy(false)
+    )
   }
 
   return (

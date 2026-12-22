@@ -7,7 +7,7 @@ import { DialogContent, DialogDescription } from '@/components/ui/dialog'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { useTranslate } from '@/i18n/use-translate'
 import type { TowerCollabEvent } from '../../../../../shared/tower/tower-collab-contract'
-import type { TowerSeatIndex, TowerSeatRef } from '../../../../../shared/tower/tower-state-contract'
+import type { TowerSeatRef } from '../../../../../shared/tower/tower-state-contract'
 import type { TowerCommanderBoard, TowerShellProps } from '../tower-view-contract'
 import { TowerAddMemberDialog } from './TowerAddMemberDialog'
 import { TowerSidePanel } from './TowerSidePanel'
@@ -18,7 +18,7 @@ import {
   shouldAnimateCollabEvent,
   TOWER_COLLAB_FEED_LIMIT
 } from './tower-collab-runner'
-import { findNextMemberByStatus } from './tower-navigation'
+import { findNextMemberByStatus, toTowerSeatIndex } from './tower-navigation'
 import { useTowerPreferences } from './tower-preferences'
 import { useTowerEnvironment } from './use-tower-environment'
 import { useTowerMemberActionLocks } from './use-tower-member-locks'
@@ -95,7 +95,10 @@ export function TowerShell({
   })
 
   const collabEnvRef = useRef({ memberById, animate, eventAnimations })
-  collabEnvRef.current = { memberById, animate, eventAnimations }
+
+  useEffect(() => {
+    collabEnvRef.current = { memberById, animate, eventAnimations }
+  }, [animate, eventAnimations, memberById])
 
   useEffect(() => {
     if (!subscribeCollab) {
@@ -151,19 +154,15 @@ export function TowerShell({
     }
   }, [commanderFloor, commanderMember, handleSelectMember])
 
-  const handleJumpToNextNeedsInput = useCallback(() => {
-    const next = findNextMemberByStatus(view.members, 'needs-input', selectedMemberId)
-    if (next) {
-      handleSelectMember(next.memberId)
-    }
-  }, [handleSelectMember, selectedMemberId, view.members])
-
-  const handleJumpToNextFailed = useCallback(() => {
-    const next = findNextMemberByStatus(view.members, 'failed', selectedMemberId)
-    if (next) {
-      handleSelectMember(next.memberId)
-    }
-  }, [handleSelectMember, selectedMemberId, view.members])
+  const jumpToNextByStatus = useCallback(
+    (status: 'needs-input' | 'failed') => {
+      const next = findNextMemberByStatus(view.members, status, selectedMemberId)
+      if (next) {
+        handleSelectMember(next.memberId)
+      }
+    },
+    [handleSelectMember, selectedMemberId, view.members]
+  )
 
   const handleSelectCommanderBoard = useCallback(() => {
     if (!commanderMember) {
@@ -188,8 +187,12 @@ export function TowerShell({
         setAssignCommanderFocus(true)
         return
       }
-      captureModalOpener({ floor, seatKey: `${floor}-${seatIndex}` })
-      setAddTargetSeat({ floor, seat: seatIndex as TowerSeatIndex })
+      const seat = toTowerSeatIndex(seatIndex)
+      if (seat === null) {
+        return
+      }
+      captureModalOpener({ floor, seatKey: `${floor}-${seat}` })
+      setAddTargetSeat({ floor, seat })
       setAddMemberOpen(true)
     },
     [captureModalOpener]
@@ -211,28 +214,14 @@ export function TowerShell({
     [focusSelectedMemberSeat, handleSelectMember, memberById]
   )
 
-  const handleOpenSession = useCallback(
-    (sessionId: string) => {
-      if (actions.openSession(sessionId)) {
-        setSessionClosedNotice(false)
+  const leaveIfOpened = useCallback(
+    (opened: boolean) => {
+      setSessionClosedNotice(!opened)
+      if (opened) {
         onLeave()
-      } else {
-        setSessionClosedNotice(true)
       }
     },
-    [actions, onLeave]
-  )
-
-  const handleOpenHome = useCallback(
-    (memberId: string) => {
-      if (actions.openHome(memberId)) {
-        setSessionClosedNotice(false)
-        onLeave()
-      } else {
-        setSessionClosedNotice(true)
-      }
-    },
-    [actions, onLeave]
+    [onLeave]
   )
 
   return (
@@ -281,8 +270,8 @@ export function TowerShell({
           onSearchQueryChange={setSearchQuery}
           onJumpToFloor={handleJumpToFloor}
           onJumpToCommander={handleJumpToCommander}
-          onJumpToNextNeedsInput={handleJumpToNextNeedsInput}
-          onJumpToNextFailed={handleJumpToNextFailed}
+          onJumpToNextNeedsInput={() => jumpToNextByStatus('needs-input')}
+          onJumpToNextFailed={() => jumpToNextByStatus('failed')}
           onSelectMember={handleSelectMemberFromSearch}
           onTogglePaused={() => setPaused(!paused)}
           onToggleEventAnimations={() => setEventAnimations(!eventAnimations)}
@@ -365,8 +354,8 @@ export function TowerShell({
                 setAssignCommanderFocus(false)
                 handleSelectMember(memberId)
               }}
-              onOpenSession={handleOpenSession}
-              onOpenHome={handleOpenHome}
+              onOpenSession={(sessionId) => leaveIfOpened(actions.openSession(sessionId))}
+              onOpenHome={(memberId) => leaveIfOpened(actions.openHome(memberId))}
               onSelectMember={handleSelectMember}
             />
           </div>
@@ -391,11 +380,7 @@ export function TowerShell({
               restoreModalOpener()
             }
           }}
-          onAdded={(memberId) => {
-            if (memberId) {
-              handleSelectMember(memberId)
-            }
-          }}
+          onAdded={(memberId) => memberId && handleSelectMember(memberId)}
           onNotice={setPanelNotice}
         />
       </div>

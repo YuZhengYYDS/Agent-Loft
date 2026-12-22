@@ -49,7 +49,7 @@ export function resolveTowerVerticalScrollRoot(
   return stage
 }
 
-export function measureBuildingStackHeight(stackEl: HTMLElement | null): number {
+function measureBuildingStackHeight(stackEl: HTMLElement | null): number {
   const rectHeight = stackEl?.getBoundingClientRect().height ?? 0
   return rectHeight > 0 ? rectHeight : (stackEl?.offsetHeight ?? 0)
 }

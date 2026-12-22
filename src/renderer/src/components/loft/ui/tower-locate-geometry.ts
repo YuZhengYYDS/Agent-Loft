@@ -2,10 +2,10 @@
 import type { TowerFloorView } from '../tower-view-contract'
 import { floorStableKey } from './tower-floor-choreography'
 
-const PREMOUNT_BUFFER_PX = 420
+export const TOWER_PREMOUNT_BUFFER_PX = 420
 const FALLBACK_NEIGHBOR_RADIUS = 2
 
-export type LocateScrollPlan = {
+type LocateScrollPlan = {
   targetScrollTop: number
   floorTop: number
   floorBottom: number
@@ -73,9 +73,10 @@ export function collectTargetViewportFloorKeys(
     return [targetKey]
   }
   if (scrollEl && plan) {
-    const windowTop = Math.min(plan.floorTop, plan.targetScrollTop) - PREMOUNT_BUFFER_PX
+    const windowTop = Math.min(plan.floorTop, plan.targetScrollTop) - TOWER_PREMOUNT_BUFFER_PX
     const windowBottom =
-      Math.max(plan.floorBottom, plan.targetScrollTop + plan.clientHeight) + PREMOUNT_BUFFER_PX
+      Math.max(plan.floorBottom, plan.targetScrollTop + plan.clientHeight) +
+      TOWER_PREMOUNT_BUFFER_PX
     const keys: string[] = []
     for (const floor of floors) {
       const key = floorStableKey(floor)

@@ -1,5 +1,6 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { TowerActionResult, TowerActions } from '../tower-view-contract'
+import { runWithFinally } from './tower-presentation'
 
 const BUSY_RESULT: TowerActionResult = { ok: false, reason: 'unavailable', message: null }
 
@@ -16,8 +17,11 @@ export function useTowerMemberActionLocks(
 } {
   const pendingRef = useRef(new Set<string>())
   const commanderRef = useRef(currentCommanderId)
-  commanderRef.current = currentCommanderId
   const [pendingMemberIds, setPendingMemberIds] = useState<ReadonlySet<string>>(() => new Set())
+
+  useEffect(() => {
+    commanderRef.current = currentCommanderId
+  }, [currentCommanderId])
 
   const lockedActions = useMemo<TowerActions>(() => {
     const runLocked = async (
@@ -32,14 +36,12 @@ export function useTowerMemberActionLocks(
         pendingRef.current.add(id)
       }
       setPendingMemberIds(new Set(pendingRef.current))
-      try {
-        return await task()
-      } finally {
+      return runWithFinally(task, () => {
         for (const id of unique) {
           pendingRef.current.delete(id)
         }
         setPendingMemberIds(new Set(pendingRef.current))
-      }
+      })
     }
 
     return {

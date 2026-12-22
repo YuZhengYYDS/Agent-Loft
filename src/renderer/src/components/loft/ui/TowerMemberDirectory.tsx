@@ -10,7 +10,7 @@ import {
   formatFloorTitle,
   formatMemberRole,
   towerStatusLabel
-} from './tower-ui-helpers'
+} from './tower-presentation'
 import { useTowerDevicePixelRatio } from './use-tower-dpr'
 
 const ICON_FRAME_PX = 36

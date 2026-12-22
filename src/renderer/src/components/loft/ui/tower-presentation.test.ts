@@ -3,7 +3,7 @@ import {
   BARCODE_VIEWBOX_WIDTH,
   computeIntegerPortraitMetrics,
   generateBarcodeBars
-} from './tower-ui-helpers'
+} from './tower-presentation'
 
 describe('computeIntegerPortraitMetrics', () => {
   it('always yields an exact whole device-pixel multiple with no fractional blur', () => {

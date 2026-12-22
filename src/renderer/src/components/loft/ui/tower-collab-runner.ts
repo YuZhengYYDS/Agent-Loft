@@ -14,13 +14,13 @@ import type { TowerFloorView, TowerMemberView } from '../tower-view-contract'
 /** Events older than this window are recorded on the board but never animated on open. */
 export const TOWER_COLLAB_STALE_MS = 10_000
 /** Small future clock skew tolerance across hosts. */
-export const TOWER_COLLAB_FUTURE_SKEW_MS = 5_000
+const TOWER_COLLAB_FUTURE_SKEW_MS = 5_000
 /** Cap seen event IDs so long sessions never accumulate unbounded memory (P02). */
-export const TOWER_COLLAB_DEDUP_LIMIT = 200
+const TOWER_COLLAB_DEDUP_LIMIT = 200
 /** Cap live collaboration events retained in memory for the commander board. */
 export const TOWER_COLLAB_FEED_LIMIT = 40
 
-export type BoundedIdSet = {
+type BoundedIdSet = {
   has: (id: string) => boolean
   add: (id: string) => void
   size: () => number
@@ -54,7 +54,7 @@ export function createBoundedIdSet(limit = TOWER_COLLAB_DEDUP_LIMIT): BoundedIdS
   }
 }
 
-export function isRecentCollabEvent(event: TowerCollabEvent, now: number): boolean {
+function isRecentCollabEvent(event: TowerCollabEvent, now: number): boolean {
   const age = now - event.at
   return age >= -TOWER_COLLAB_FUTURE_SKEW_MS && age <= TOWER_COLLAB_STALE_MS
 }
@@ -75,7 +75,7 @@ export function shouldAnimateCollabEvent(
 }
 
 /** Computes a seated member's desk point in full-tower art pixels (y=0 at top of roof). */
-export function computeMemberDeskTowerPoint(
+function computeMemberDeskTowerPoint(
   floors: readonly TowerFloorView[],
   member: TowerMemberView,
   anchors: TowerSceneAnchors

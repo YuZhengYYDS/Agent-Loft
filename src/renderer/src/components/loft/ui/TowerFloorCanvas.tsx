@@ -11,7 +11,7 @@ import {
 } from '../scene/tower-scene-contract'
 import type { TowerFloorView, TowerMemberView } from '../tower-view-contract'
 import { TowerSeatOverlay } from './TowerSeatOverlay'
-import { formatFloorTitle } from './tower-ui-helpers'
+import { formatFloorTitle } from './tower-presentation'
 
 export type CommanderBoardCounts = {
   working: number

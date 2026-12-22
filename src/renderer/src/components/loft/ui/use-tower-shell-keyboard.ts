@@ -9,11 +9,7 @@ import {
   type TowerFocusAnchor,
   type TowerFocusRestoreHandle
 } from './tower-focus-restore'
-import {
-  isEditableKeyboardTarget,
-  type ArrowDirection,
-  type PageDirection
-} from './tower-navigation'
+import { isEditableKeyboardTarget, isTowerNavigationKey } from './tower-navigation'
 
 export type UseTowerShellKeyboardOptions = {
   floors: readonly TowerFloorView[]
@@ -40,7 +36,11 @@ export function useTowerShellKeyboard({
   const searchAnchorRef = useRef<TowerFocusAnchor | null>(null)
   const focusRestoreRef = useRef<TowerFocusRestoreHandle | null>(null)
   const overlayOpenRef = useRef(false)
-  overlayOpenRef.current = addMemberOpen || badgeSubDialogOpen || searchOpen
+  const anyOverlayOpen = addMemberOpen || badgeSubDialogOpen || searchOpen
+
+  useEffect(() => {
+    overlayOpenRef.current = anyOverlayOpen
+  }, [anyOverlayOpen])
 
   useEffect(() => () => focusRestoreRef.current?.cancel(), [])
 
@@ -130,22 +130,9 @@ export function useTowerShellKeyboard({
       ) {
         return
       }
-      if (
-        event.key === 'ArrowLeft' ||
-        event.key === 'ArrowRight' ||
-        event.key === 'ArrowUp' ||
-        event.key === 'ArrowDown' ||
-        event.key === 'PageUp' ||
-        event.key === 'PageDown'
-      ) {
+      if (isTowerNavigationKey(event.key)) {
         const startSeatKey = resolveDefaultSeatKey(floors, selectedMember)
-        if (
-          startSeatKey &&
-          viewportRef.current?.navigateFromSeat(
-            startSeatKey,
-            event.key as ArrowDirection | PageDirection
-          )
-        ) {
+        if (startSeatKey && viewportRef.current?.navigateFromSeat(startSeatKey, event.key)) {
           event.preventDefault()
         }
       }

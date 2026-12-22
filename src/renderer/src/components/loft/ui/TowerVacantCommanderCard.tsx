@@ -9,9 +9,10 @@ import { TowerStatusGlyph } from './TowerBrandIcon'
 import {
   computeIntegerPortraitMetrics,
   formatMemberLocation,
+  runWithFinally,
   towerActionErrorMessage,
   towerStatusLabel
-} from './tower-ui-helpers'
+} from './tower-presentation'
 import { useTowerDevicePixelRatio } from './use-tower-dpr'
 
 const AVATAR_PX = 32
@@ -50,18 +51,21 @@ export function TowerVacantCommanderCard({
     }
     setBusyId(memberId)
     setError(null)
-    try {
-      const result = await actions.setCommander(memberId)
-      if (result.ok) {
-        onAssigned(result.memberId ?? memberId)
-      } else {
-        setError(towerActionErrorMessage(result.reason, result.message, t))
-      }
-    } catch {
-      setError(towerActionErrorMessage('failed', null, t))
-    } finally {
-      setBusyId(null)
-    }
+    await runWithFinally(
+      async () => {
+        try {
+          const result = await actions.setCommander(memberId)
+          if (result.ok) {
+            onAssigned(result.memberId ?? memberId)
+          } else {
+            setError(towerActionErrorMessage(result.reason, result.message, t))
+          }
+        } catch {
+          setError(towerActionErrorMessage('failed', null, t))
+        }
+      },
+      () => setBusyId(null)
+    )
   }
 
   return (

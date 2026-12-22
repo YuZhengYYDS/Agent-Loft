@@ -12,18 +12,16 @@ import { SAMPLE_TOWER_MEMBER_IDS, sampleTowerView } from '../tower-sample-view'
 import type { TowerFloorView, TowerView } from '../tower-view-contract'
 import { TowerViewport } from './TowerViewport'
 
-type ObserverCallback = (entries: IntersectionObserverEntry[]) => void
-
 class ControlledIntersectionObserver implements IntersectionObserver {
   static instances: ControlledIntersectionObserver[] = []
   readonly root: Element | Document | null = null
   readonly rootMargin: string
   readonly scrollMargin = '0px'
   readonly thresholds: readonly number[] = [0]
-  readonly callback: ObserverCallback
+  readonly callback: IntersectionObserverCallback
   readonly targets = new Set<Element>()
 
-  constructor(callback: ObserverCallback, options?: IntersectionObserverInit) {
+  constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
     this.callback = callback
     this.rootMargin = options?.rootMargin ?? '0px'
     ControlledIntersectionObserver.instances.push(this)
@@ -46,14 +44,21 @@ class ControlledIntersectionObserver implements IntersectionObserver {
   }
 
   emitIntersecting(visibleFloors: ReadonlySet<number>): void {
-    const entries = [...this.targets].map((target) => {
-      const floorNum = Number((target as HTMLElement).dataset.towerFloor)
+    const emptyRect = new DOMRectReadOnly(0, 0, 0, 0)
+    const entries: IntersectionObserverEntry[] = [...this.targets].map((target) => {
+      const floorNum = Number(target.getAttribute('data-tower-floor'))
+      const isIntersecting = visibleFloors.has(floorNum)
       return {
+        boundingClientRect: emptyRect,
+        intersectionRatio: isIntersecting ? 1 : 0,
+        intersectionRect: emptyRect,
+        isIntersecting,
+        rootBounds: null,
         target,
-        isIntersecting: visibleFloors.has(floorNum)
-      } as IntersectionObserverEntry
+        time: 0
+      }
     })
-    this.callback(entries)
+    this.callback(entries, this)
   }
 }
 
@@ -96,8 +101,7 @@ afterEach(() => {
 
 describe('TowerViewport P01 floor update and virtualization isolation contract', () => {
   it('never remounts off-screen floors (22F-19F) or redraws other floors across 15 R01 updates and count changes', () => {
-    globalThis.IntersectionObserver =
-      ControlledIntersectionObserver as unknown as typeof IntersectionObserver
+    globalThis.IntersectionObserver = ControlledIntersectionObserver
 
     const mountCounts = new Map<number, number>()
     const updateCounts = new Map<number, number>()

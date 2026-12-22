@@ -249,7 +249,7 @@ describe('M1 integration review fixes (locking, whiteboard counts, plate zone)',
         />
       </TooltipProvider>
     )
-    expect((screen.getByLabelText('Member actions') as HTMLButtonElement).disabled).toBe(true)
+    expect(screen.getByRole('button', { name: 'Member actions' })).toHaveProperty('disabled', true)
 
     // Rapid second mutation for the same member is rejected synchronously without invoking underlying action
     const blocked = await result.current.lockedActions.setRole('sample-r01', 'Lead')
@@ -273,7 +273,7 @@ describe('M1 integration review fixes (locking, whiteboard counts, plate zone)',
         />
       </TooltipProvider>
     )
-    expect((screen.getByLabelText('Member actions') as HTMLButtonElement).disabled).toBe(false)
+    expect(screen.getByRole('button', { name: 'Member actions' })).toHaveProperty('disabled', false)
     const afterSettle = await result.current.lockedActions.setRole('sample-r01', 'Lead')
     expect(afterSettle.ok).toBe(true)
     expect(setRole).toHaveBeenCalledTimes(1)

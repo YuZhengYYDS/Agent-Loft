@@ -10,7 +10,7 @@ import {
   duplicateMemberNameSet,
   filterTowerMembers,
   formatMemberLocation
-} from './tower-ui-helpers'
+} from './tower-presentation'
 
 export type TowerSearchControlProps = {
   members: readonly TowerMemberView[]

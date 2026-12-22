@@ -13,7 +13,7 @@ import {
   formatMemberRole,
   generateBarcodeBars,
   towerStatusLabel
-} from './tower-ui-helpers'
+} from './tower-presentation'
 import { useTowerDevicePixelRatio } from './use-tower-dpr'
 
 const PORTRAIT_FRAME_PX = 160

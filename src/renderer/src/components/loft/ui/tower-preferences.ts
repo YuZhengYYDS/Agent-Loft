@@ -2,7 +2,7 @@
 // Mirrors use-bot-panel-fold.ts: single JSON key in window.localStorage with cross-window sync.
 import { useCallback, useSyncExternalStore } from 'react'
 
-export const STORAGE_TOWER_PREFERENCES_V1 = 'loft.tower.preferences.v1'
+const STORAGE_TOWER_PREFERENCES_V1 = 'loft.tower.preferences.v1'
 
 export type TowerPreferences = {
   paused: boolean
@@ -26,12 +26,13 @@ function parsePreferences(raw: string | null): TowerPreferences {
     if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
       return DEFAULT_PREFERENCES
     }
-    const record = parsed as Record<string, unknown>
+    const pausedValue: unknown = Reflect.get(parsed, 'paused')
+    const eventAnimationsValue: unknown = Reflect.get(parsed, 'eventAnimations')
     return {
-      paused: typeof record.paused === 'boolean' ? record.paused : DEFAULT_PREFERENCES.paused,
+      paused: typeof pausedValue === 'boolean' ? pausedValue : DEFAULT_PREFERENCES.paused,
       eventAnimations:
-        typeof record.eventAnimations === 'boolean'
-          ? record.eventAnimations
+        typeof eventAnimationsValue === 'boolean'
+          ? eventAnimationsValue
           : DEFAULT_PREFERENCES.eventAnimations
     }
   } catch {
