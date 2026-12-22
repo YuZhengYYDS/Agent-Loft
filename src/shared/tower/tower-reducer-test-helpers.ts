@@ -2,6 +2,12 @@ import { planTowerFloors } from './tower-floor-plan'
 import { applyTowerIntent, emptyTowerState } from './tower-state-reducer'
 import type { TowerIntent, TowerState } from './tower-state-contract'
 
+let readClock = 0
+export function nextReadAt(): number {
+  readClock += 1
+  return readClock
+}
+
 export function makeEnv() {
   let n = 0
   return { now: 1000, newId: () => `m${++n}` }
