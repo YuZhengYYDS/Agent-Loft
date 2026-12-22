@@ -75,6 +75,7 @@
               "scrollbar-sleek-lg",
               "scrollbar-sleek-parent",
               "toaster",
+              "tower-*",
               "worktree-sidebar-scrollbar",
               "xterm-*"
             ]
