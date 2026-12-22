@@ -16,6 +16,7 @@ const ICON_FRAME_PX = 36
 export type TowerMemberDirectoryProps = {
   floors: readonly TowerFloorView[]
   people: PixelPeople
+  hideVacantCommander?: boolean
   onSelectMember: (memberId: string) => void
 }
 
@@ -29,6 +30,7 @@ function membersOnFloor(floor: TowerFloorView): readonly TowerMemberView[] {
 export const TowerMemberDirectory = memo(function TowerMemberDirectory({
   floors,
   people,
+  hideVacantCommander = false,
   onSelectMember
 }: TowerMemberDirectoryProps): React.JSX.Element {
   const t = useTranslate()
@@ -36,10 +38,12 @@ export const TowerMemberDirectory = memo(function TowerMemberDirectory({
   const artSide = people.portraitSize('icon')
   const { scale, cssSize } = computeIntegerPortraitMetrics(artSide, ICON_FRAME_PX, dpr)
 
-  const groups = floors.map((floor) => ({
-    floor,
-    members: membersOnFloor(floor)
-  }))
+  const groups = floors
+    .filter((floor) => !(hideVacantCommander && floor.kind === 'commander' && !floor.commander))
+    .map((floor) => ({
+      floor,
+      members: membersOnFloor(floor)
+    }))
   const totalMembers = groups.reduce((sum, group) => sum + group.members.length, 0)
 
   return (

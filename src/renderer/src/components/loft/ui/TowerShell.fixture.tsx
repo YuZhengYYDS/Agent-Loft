@@ -3,7 +3,9 @@ import { Dialog } from '@/components/ui/dialog'
 import { PortalContainerContext } from '@/components/ui/portal-container-context'
 import { defineFixture } from '@/component-fixtures/component-fixture'
 import { setRendererUiLanguage } from '@/i18n/i18n'
+import { pixelPeople } from '@/lib/pixel-people/pixel-people'
 import { getDefaultSettings } from '../../../../../shared/loft-profiles/constants'
+import { towerScene } from '../scene/tower-scene'
 import {
   SAMPLE_TOWER_MEMBER_IDS,
   sampleTowerActions,
@@ -11,8 +13,6 @@ import {
   type TowerSampleOptions
 } from '../tower-sample-view'
 import { TowerShell } from './TowerShell'
-import { blueprintPeople } from './fixture-support/blueprint-people'
-import { blueprintScene } from './fixture-support/blueprint-scene'
 
 const fixtureActions = sampleTowerActions()
 
@@ -47,8 +47,8 @@ function TowerFixtureCanvas({
             <TowerShell
               view={view}
               actions={fixtureActions}
-              scene={blueprintScene}
-              people={blueprintPeople}
+              scene={towerScene}
+              people={pixelPeople}
               onLeave={() => {}}
               initialSelection={initialSelection}
             />

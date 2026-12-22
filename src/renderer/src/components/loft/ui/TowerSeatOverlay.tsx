@@ -1,19 +1,29 @@
 import { memo } from 'react'
-import { Plus, Star } from 'lucide-react'
+import { Crown, Plus, Star } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import type { SeatAnchor } from '../scene/tower-scene-contract'
-import { TOWER_FLOOR_HEIGHT, TOWER_FLOOR_WIDTH } from '../scene/tower-scene-contract'
+import {
+  TOWER_FLOOR_HEIGHT,
+  TOWER_FLOOR_WIDTH,
+  TOWER_PLATE_ZONE
+} from '../scene/tower-scene-contract'
 import type { TowerMemberView } from '../tower-view-contract'
 import { TowerStatusGlyph } from './TowerBrandIcon'
 import { towerStatusLabel } from './tower-ui-helpers'
+
+const COMPACT_SCALE_THRESHOLD = 2.5
 
 export type TowerSeatOverlayProps = {
   floor: number
   seatIndex: number | 'commander'
   anchor: SeatAnchor
+  cssPxPerArtPx: number
   member: TowerMemberView | null
   selected: boolean
+  arrivalHighlighted: boolean
+  registerSeatButton: (seatKey: string, element: HTMLButtonElement | null) => void
+  onSeatKeyDown: (seatKey: string, event: React.KeyboardEvent<HTMLButtonElement>) => void
   onSelectMember: (memberId: string) => void
   onSelectEmptySeat?: (floor: number, seatIndex: number | 'commander') => void
 }
@@ -26,8 +36,12 @@ export const TowerSeatOverlay = memo(function TowerSeatOverlay({
   floor,
   seatIndex,
   anchor,
+  cssPxPerArtPx,
   member,
   selected,
+  arrivalHighlighted,
+  registerSeatButton,
+  onSeatKeyDown,
   onSelectMember,
   onSelectEmptySeat
 }: TowerSeatOverlayProps): React.JSX.Element {
@@ -58,6 +72,9 @@ export const TowerSeatOverlay = memo(function TowerSeatOverlay({
 
   const plateLeft = pct(anchor.plate.x - anchor.hit.x, anchor.hit.width)
   const plateTop = pct(anchor.plate.y - anchor.hit.y, anchor.hit.height)
+  const compactPlate = cssPxPerArtPx < COMPACT_SCALE_THRESHOLD
+  const maxPlateWidth = Math.max(1, Math.floor(TOWER_PLATE_ZONE.width * cssPxPerArtPx))
+  const maxPlateHeight = Math.max(1, Math.floor(TOWER_PLATE_ZONE.height * cssPxPerArtPx))
 
   const handleClick = (): void => {
     if (member) {
@@ -69,6 +86,7 @@ export const TowerSeatOverlay = memo(function TowerSeatOverlay({
 
   const button = (
     <button
+      ref={(element) => registerSeatButton(seatAttr, element)}
       type="button"
       data-tower-seat={seatAttr}
       data-tower-seat-state={isCommander ? undefined : member ? 'occupied' : 'empty'}
@@ -76,8 +94,10 @@ export const TowerSeatOverlay = memo(function TowerSeatOverlay({
       data-tower-status={member?.status}
       aria-label={ariaLabel}
       aria-pressed={member ? selected : undefined}
+      title={member ? `${member.name} · ${statusText}` : undefined}
       onClick={handleClick}
-      className="tower-seat-btn absolute cursor-pointer overflow-visible border-0 bg-transparent p-0"
+      onKeyDown={(event) => onSeatKeyDown(seatAttr, event)}
+      className="tower-seat-btn absolute m-0 cursor-pointer overflow-visible border-0 bg-transparent p-0"
       style={{
         left: pct(anchor.hit.x, TOWER_FLOOR_WIDTH),
         top: pct(anchor.hit.y, TOWER_FLOOR_HEIGHT),
@@ -87,23 +107,47 @@ export const TowerSeatOverlay = memo(function TowerSeatOverlay({
     >
       <span
         data-selected={selected ? 'true' : undefined}
-        className="tower-plate pointer-events-auto absolute z-10 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-md px-2.5 py-0.5 text-xs leading-tight font-semibold whitespace-nowrap select-none"
+        data-compact={compactPlate ? 'true' : undefined}
+        data-tower-highlight={arrivalHighlighted ? 'arrival' : undefined}
+        className="tower-plate pointer-events-auto absolute z-20 inline-flex -translate-x-1/2 items-center gap-1.5 px-2 py-0.5 text-xs leading-tight font-semibold whitespace-nowrap select-none"
         style={{
           left: plateLeft,
-          top: plateTop
+          top: plateTop,
+          maxWidth: maxPlateWidth,
+          maxHeight: maxPlateHeight
         }}
       >
         {member ? (
           <>
             {isCommander ? (
-              <Star aria-hidden="true" className="tower-star-icon size-3 shrink-0" />
+              <Star
+                aria-hidden="true"
+                className={
+                  compactPlate
+                    ? 'tower-star-icon size-2.5 shrink-0'
+                    : 'tower-star-icon size-3 shrink-0'
+                }
+              />
             ) : (
               <TowerStatusGlyph status={member.status} compact onSelectedSurface={selected} />
             )}
-            <span className="max-w-28 truncate">{member.name}</span>
+            <span className="min-w-0 truncate">{member.name}</span>
+          </>
+        ) : isCommander ? (
+          <>
+            <Crown
+              aria-hidden="true"
+              className={compactPlate ? 'size-2.5 shrink-0' : 'size-3 shrink-0'}
+            />
+            <span className="min-w-0 truncate">
+              {t('tower.commander.assignTitle', 'Assign commander')}
+            </span>
           </>
         ) : (
-          <Plus aria-hidden="true" className="mx-2 size-3.5 shrink-0" />
+          <Plus
+            aria-hidden="true"
+            className={compactPlate ? 'mx-1 size-3 shrink-0' : 'mx-2 size-3.5 shrink-0'}
+          />
         )}
       </span>
     </button>

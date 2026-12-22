@@ -34574,7 +34574,14 @@
       "completed": "已完成",
       "emptyCompleted": "无已完成任务",
       "dispatches": "最近分派",
-      "emptyDispatches": "尚无分派记录"
+      "emptyDispatches": "尚无分派记录",
+      "workingMembers": "正在工作的成员",
+      "emptyWorkingMembers": "当前没有正在工作的成员",
+      "needsInputMembers": "等待回应的成员",
+      "emptyNeedsInputMembers": "当前没有等待回应的成员",
+      "events": "协作事件",
+      "emptyEvents": "尚未记录协作事件",
+      "locateMember": "定位"
     },
     "details": {
       "pendingQuestion": "待回答问题",
@@ -34585,10 +34592,16 @@
     "actions": {
       "returnToSession": "回到会话",
       "addMember": "新增成员",
-      "close": "关闭像素办公室"
+      "close": "关闭像素办公室",
+      "cancel": "取消",
+      "save": "保存",
+      "confirm": "确认"
     },
     "session": {
-      "closedNotice": "该会话已关闭或不可用。"
+      "closedNotice": "该会话已关闭或不可用。",
+      "originHome": "主会话",
+      "originGroup": "群聊",
+      "originWorker": "工作者"
     },
     "directory": {
       "title": "团队成员",
@@ -34617,22 +34630,33 @@
       "members": "{{count}} 位成员",
       "working": "{{count}} 工作中",
       "needsInput": "{{count}} 待回应",
-      "failed": "{{count}} 异常"
+      "failed": "{{count}} 异常",
+      "membersUnit": "位成员",
+      "workingUnit": "工作中",
+      "needsInputUnit": "待回应",
+      "failedUnit": "异常"
     },
     "nav": {
       "floors": "楼层导航",
-      "commander": "直达总指挥"
+      "commander": "直达总指挥",
+      "nextNeedsInput": "定位下一个待回应",
+      "nextFailed": "定位下一个异常"
     },
     "search": {
       "placeholder": "搜索姓名、工号或岗位",
       "label": "搜索成员",
       "close": "关闭搜索",
-      "empty": "没有匹配的成员"
+      "empty": "没有匹配的成员",
+      "resultsAria": "匹配的成员",
+      "shortcutTooltip": "搜索成员 (/)"
     },
     "animation": {
       "reducedMotion": "已随系统减少动态效果暂停",
       "resume": "继续动画",
-      "pause": "暂停动画"
+      "pause": "暂停动画",
+      "eventsToggle": "事件动画",
+      "eventsOn": "事件动画已开启",
+      "eventsOff": "事件动画已关闭"
     },
     "status": {
       "idle": "待命",
@@ -34653,6 +34677,76 @@
     "location": {
       "commander": "{{floor}}F · 总指挥办公室",
       "regularSeat": "{{floor}}F · {{seat}} 号工位"
+    },
+    "addMember": {
+      "candidateGone": "该会话已被加入或关闭，请重新选择。",
+      "sessionGoneReselect": "该会话已不在所选工作区中，请返回并重新选择。",
+      "selectedWorkspace": "已选位置：{{workspace}}",
+      "liveListWorkspace": "列表当前显示：{{workspace}}",
+      "createdSeatTaken": "{{name}} 已加入办公室，但 {{floor}}F · {{seat}} 号工位已被占用。",
+      "title": "新增成员",
+      "targetSeatDesc": "将安排到 {{floor}}F · {{seat}} 号工位。",
+      "autoSeatDesc": "新成员将优先填补最低楼层的空位，满员时自动扩建新楼层。",
+      "tabBots": "已有 Bot",
+      "tabSessions": "现有会话",
+      "tabNew": "新建成员",
+      "noBots": "所有可用的 Bot 都已入驻办公室。",
+      "addButton": "加入",
+      "noSessions": "当前没有可加入的独立会话。",
+      "createNewDesc": "通过标准创建流程新建一个 Agent Loft Bot，创建完成后将自动入驻像素办公室。",
+      "createUnavailable": "新建成员需要运行在桌面端环境中。",
+      "launchNewBot": "创建新智能体",
+      "backToSessions": "返回会话列表",
+      "nameLabel": "名称",
+      "namePlaceholder": "成员显示名称",
+      "nameRequired": "请输入成员名称。",
+      "roleLabel": "岗位（可选）",
+      "avatarLabel": "像素头像",
+      "seatSessionButton": "加入办公室"
+    },
+    "badgeMenu": {
+      "rolePlaceholder": "例如：前端与交互工程师",
+      "triggerAria": "成员操作菜单",
+      "changeAvatar": "更换头像",
+      "changeAvatarBotPending": "更换头像（请在 Bot 页面修改）",
+      "setRole": "设置岗位",
+      "clearCommander": "取消总指挥身份",
+      "setCommander": "设为总指挥",
+      "moveSeat": "移动到空位",
+      "remove": "从办公室移出",
+      "setRoleTitle": "设置成员岗位",
+      "setRoleHint": "将显示在 {{name}} 的员工工卡姓名下方。",
+      "changeAvatarTitle": "选择像素头像",
+      "changeAvatarHint": "将同步更新 {{name}} 在办公室和工卡上的形象。",
+      "clearCommanderTitle": "取消总指挥身份？",
+      "setCommanderTitle": "将 {{name}} 设为总指挥？",
+      "clearCommanderDesc": "顶层总指挥办公室将暂时空置，直到你指定新的总指挥。",
+      "setCommanderDesc": "{{name}} 将移至顶层总指挥办公室，原有工号保持不变。",
+      "removeTitle": "将 {{name}} 从办公室移出？",
+      "removeSafeNotice": "此操作仅将成员从像素办公室界面移出，不会删除 Bot、工作区或历史会话，也不会停止任何正在运行的进程。",
+      "removeConfirm": "确认移出"
+    },
+    "collab": {
+      "dispatch": "分派任务",
+      "accept": "接收任务",
+      "result": "提交结果",
+      "helpRequest": "请求协助",
+      "handoff": "任务交接",
+      "teamComplete": "团队任务完成"
+    },
+    "commander": {
+      "assignTitle": "指定总指挥",
+      "vacantHeading": "{{floor}}F 总指挥办公室空置",
+      "vacantHint": "从当前团队成员中选择一位入驻顶层总指挥办公室。",
+      "noMembersToAssign": "请先向办公室新增成员，再指定总指挥。",
+      "assignButton": "指定"
+    },
+    "errors": {
+      "cancelled": "操作已取消。",
+      "gone": "该条目已不存在或不可用。",
+      "seatTaken": "该工位刚刚被占用，请选择其他空位。",
+      "unavailable": "当前无法执行此操作。",
+      "failed": "操作未能完成，请重试。"
     }
   }
 }

@@ -2,7 +2,8 @@ import { memo, useMemo } from 'react'
 import { Star } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import type { PixelPeople } from '@/lib/pixel-people/pixel-people-contract'
-import type { TowerMemberView } from '../tower-view-contract'
+import type { TowerActions, TowerFloorView, TowerMemberView } from '../tower-view-contract'
+import { TowerBadgeActionMenu } from './TowerBadgeActionMenu'
 import { TowerStatusGlyph } from './TowerBrandIcon'
 import {
   BARCODE_VIEWBOX_WIDTH,
@@ -17,7 +18,15 @@ const PORTRAIT_FRAME_PX = 160
 
 export type TowerEmployeeBadgeProps = {
   member: TowerMemberView
+  floors: readonly TowerFloorView[]
   people: PixelPeople
+  actions: Pick<
+    TowerActions,
+    'setRole' | 'setProfile' | 'setCommander' | 'moveSeat' | 'removeFromOffice'
+  >
+  actionBusy?: boolean
+  onOpenSubDialogChange?: (open: boolean) => void
+  onRemoved?: (memberId: string) => void
 }
 
 function BadgeClip(): React.JSX.Element {
@@ -25,7 +34,6 @@ function BadgeClip(): React.JSX.Element {
     <div className="relative z-10 flex flex-col items-center" aria-hidden="true">
       <div className="tower-lanyard" />
       <svg viewBox="0 0 56 36" width={56} height={36} className="-mt-2 -mb-5 drop-shadow-xs">
-        {/* Outer silver metal loop */}
         <rect
           x="8"
           y="2"
@@ -37,7 +45,6 @@ function BadgeClip(): React.JSX.Element {
           strokeWidth="1.5"
         />
         <rect x="13" y="6" width="30" height="6" rx="2" fill="var(--tower-panel-bg)" />
-        {/* Vertical clip bar overlapping punch slot */}
         <rect
           x="21"
           y="10"
@@ -57,7 +64,12 @@ function BadgeClip(): React.JSX.Element {
 
 export const TowerEmployeeBadge = memo(function TowerEmployeeBadge({
   member,
-  people
+  floors,
+  people,
+  actions,
+  actionBusy = false,
+  onOpenSubDialogChange,
+  onRemoved
 }: TowerEmployeeBadgeProps): React.JSX.Element {
   const t = useTranslate()
   const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1
@@ -69,6 +81,8 @@ export const TowerEmployeeBadge = memo(function TowerEmployeeBadge({
   const locationText = formatMemberLocation(member, t)
   const statusText = towerStatusLabel(member.status, t)
   const barcodeBars = useMemo(() => generateBarcodeBars(member.employeeNo), [member.employeeNo])
+  const waitingOnText =
+    member.status === 'waiting' && member.waitingOn !== null ? member.waitingOn : null
 
   return (
     <section
@@ -80,10 +94,9 @@ export const TowerEmployeeBadge = memo(function TowerEmployeeBadge({
       className="flex flex-col items-center"
     >
       <BadgeClip />
-      <div className="tower-badge-card w-full max-w-[332px] overflow-hidden rounded-2xl">
+      <div className="tower-badge-card relative w-full max-w-[332px] overflow-hidden rounded-2xl">
         {/* Purple brand header */}
-        <div className="tower-badge-header flex flex-col items-center px-4 pt-3.5 pb-2.5">
-          {/* Card punch slot seated behind clip clasp */}
+        <div className="tower-badge-header relative flex flex-col items-center px-4 pt-3.5 pb-2.5">
           <div aria-hidden="true" className="mb-2 h-1.5 w-11 rounded-full bg-background/20" />
           <div className="inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.14em] uppercase">
             <Star aria-hidden="true" className="tower-star-icon size-3.5" />
@@ -92,8 +105,19 @@ export const TowerEmployeeBadge = memo(function TowerEmployeeBadge({
         </div>
 
         {/* Paper-white card face */}
-        <div className="flex flex-col items-center px-5 pt-3.5 pb-3.5">
-          {/* Square pixel portrait at exact integer art-pixel scale */}
+        <div className="tower-badge-face relative flex flex-col items-center px-5 pt-3.5 pb-3.5">
+          <div className="absolute top-2.5 right-2.5 z-10">
+            <TowerBadgeActionMenu
+              member={member}
+              floors={floors}
+              people={people}
+              actions={actions}
+              actionBusy={actionBusy}
+              onOpenSubDialogChange={onOpenSubDialogChange}
+              onRemoved={onRemoved}
+            />
+          </div>
+
           <div
             className="tower-portrait-frame flex items-center justify-center overflow-hidden rounded-xl"
             style={{
@@ -113,8 +137,7 @@ export const TowerEmployeeBadge = memo(function TowerEmployeeBadge({
             />
           </div>
 
-          {/* Identity */}
-          <div className="mt-2.5 flex max-w-full flex-col items-center text-center">
+          <div className="tower-badge-identity mt-2.5 flex max-w-full flex-col items-center text-center">
             <div className="flex max-w-full items-center gap-1.5">
               <h2 className="truncate text-[21px] leading-tight font-bold tracking-tight">
                 {member.name}
@@ -142,9 +165,16 @@ export const TowerEmployeeBadge = memo(function TowerEmployeeBadge({
                 </span>
               )}
             </div>
+            {waitingOnText && (
+              <p
+                data-tower-waiting-on=""
+                className="tower-badge-muted mt-1 max-w-full break-words text-2xs leading-snug"
+              >
+                {waitingOnText}
+              </p>
+            )}
           </div>
 
-          {/* Key-value metadata rows (null fields omitted cleanly) */}
           <dl className="tower-badge-divider mt-3 w-full space-y-1.5 border-t px-1.5 pt-2.5 text-xs">
             <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-baseline gap-2">
               <dt className="tower-badge-muted font-medium">{t('tower.badge.employeeNo', 'ID')}</dt>
@@ -170,7 +200,6 @@ export const TowerEmployeeBadge = memo(function TowerEmployeeBadge({
             )}
           </dl>
 
-          {/* Deterministic decorative SVG barcode */}
           <svg
             aria-hidden="true"
             viewBox={`0 0 ${BARCODE_VIEWBOX_WIDTH} 28`}
