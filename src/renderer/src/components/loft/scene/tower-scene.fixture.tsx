@@ -301,3 +301,35 @@ export const regularFloor = defineFixture({
     </div>
   )
 })
+
+export const nightExteriorCompare = defineFixture({
+  width: 860,
+  render: () => (
+    <div className="space-y-3 bg-background p-4 text-foreground">
+      <div className="flex items-baseline justify-between border-b border-border pb-1.5">
+        <div className="text-sm font-semibold">
+          Roof &amp; Ground Exterior Strips: Light (Day) vs Dark (Evening Dusk)
+        </div>
+        <div className="font-mono text-2xs text-muted-foreground">
+          terracotta-plum roof · warm skylight glow · dusk slate-stone plinth · warm stoop threshold
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-4">
+        <div className="flex flex-col items-center gap-2 rounded-md border border-border bg-card p-2.5">
+          <span className="self-start font-mono text-2xs text-muted-foreground">
+            Light Theme (Day)
+          </span>
+          <StripCanvas kind="roof" pixelScale={1} themeOverride="light" />
+          <StripCanvas kind="ground" pixelScale={1} themeOverride="light" />
+        </div>
+        <div className="flex flex-col items-center gap-2 rounded-md border border-border bg-card p-2.5">
+          <span className="self-start font-mono text-2xs text-muted-foreground">
+            Dark Theme (Dusk)
+          </span>
+          <StripCanvas kind="roof" pixelScale={1} themeOverride="dark" />
+          <StripCanvas kind="ground" pixelScale={1} themeOverride="dark" />
+        </div>
+      </div>
+    </div>
+  )
+})

@@ -38,13 +38,16 @@ export function useFixtureTheme(): 'light' | 'dark' {
 
 export function StripCanvas({
   kind,
-  pixelScale
+  pixelScale,
+  themeOverride
 }: {
   kind: 'roof' | 'ground'
   pixelScale: number
+  themeOverride?: 'light' | 'dark'
 }): React.JSX.Element {
   const ref = useRef<HTMLCanvasElement | null>(null)
-  const theme = useFixtureTheme()
+  const detectedTheme = useFixtureTheme()
+  const theme = themeOverride ?? detectedTheme
 
   useEffect(() => {
     const canvas = ref.current

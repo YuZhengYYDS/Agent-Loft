@@ -58,6 +58,8 @@ export function buildTowerSessionRows(
         title: session.title,
         kind: session.kind === 'terminal' ? 'terminal' : 'chat',
         origin: 'home',
+        // Only ownership knows whose workspace this is.
+        homeChat: false,
         status,
         workspace: session.workspace,
         model: fact?.model ?? null,

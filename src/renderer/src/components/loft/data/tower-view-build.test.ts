@@ -71,6 +71,7 @@ function row(
       title: `Chat ${sessionKey}`,
       kind: 'chat',
       origin: 'home',
+      homeChat: false,
       status,
       workspace: 'repo / main',
       model: status === 'running' ? 'live-model' : null,
