@@ -1,0 +1,137 @@
+// Shared palette resolution, cached prop sprites, shadows, and cutaway timber frame.
+import paletteData from '../../../assets/pixel-tower/palette.json'
+import spritesData from '../../../assets/pixel-tower/scene-sprites.json'
+import {
+  BoundedCache,
+  rasterizeSprite,
+  type IndexedSprite
+} from '../../../lib/pixel-people/pixel-sprite-decode'
+import { TOWER_FLOOR_HEIGHT, TOWER_FLOOR_WIDTH } from './tower-scene-contract'
+
+export type SceneTheme = 'light' | 'dark'
+
+const PALETTE: Readonly<Record<string, string>> = paletteData.palette
+const DARK_EXTERIOR: Readonly<Record<string, string>> = paletteData.darkOverrides
+const SPRITES = spritesData.sprites as Readonly<Record<string, IndexedSprite>>
+const propSpriteCache = new BoundedCache<HTMLCanvasElement>(128)
+
+export function sceneColor(token: string, theme: SceneTheme = 'light'): string {
+  if (theme === 'dark' && DARK_EXTERIOR[token]) {
+    return DARK_EXTERIOR[token]
+  }
+  return PALETTE[token] ?? '#000000'
+}
+
+export function getSceneSprite(
+  name: string,
+  theme: SceneTheme = 'light'
+): HTMLCanvasElement | null {
+  const key = `${name}|${theme}`
+  const hit = propSpriteCache.get(key)
+  if (hit) {
+    return hit
+  }
+  const src = SPRITES[name]
+  if (!src) {
+    return null
+  }
+  const overrides = theme === 'dark' ? DARK_EXTERIOR : undefined
+  const canvas = rasterizeSprite(src, PALETTE, undefined, overrides)
+  propSpriteCache.set(key, canvas)
+  return canvas
+}
+
+export function drawSpriteAt(
+  ctx: CanvasRenderingContext2D,
+  name: string,
+  x: number,
+  y: number,
+  theme: SceneTheme = 'light'
+): void {
+  const spr = getSceneSprite(name, theme)
+  if (spr) {
+    ctx.drawImage(spr, x, y)
+  }
+}
+
+export function drawGroundedShadow(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number
+): void {
+  ctx.fillStyle = 'rgba(56, 34, 24, 0.24)'
+  ctx.fillRect(x + 1, y, Math.max(0, w - 2), h)
+  if (h >= 3) {
+    ctx.fillRect(x, y + 1, w, h - 2)
+  }
+}
+
+export function drawOuterCutawayFrame(ctx: CanvasRenderingContext2D, theme: SceneTheme): void {
+  const w = TOWER_FLOOR_WIDTH
+  const h = TOWER_FLOOR_HEIGHT
+  // Top ceiling slab beam (y=0..7)
+  ctx.fillStyle = sceneColor('O')
+  ctx.fillRect(0, 0, w, 1)
+  ctx.fillStyle = sceneColor('wf1')
+  ctx.fillRect(1, 1, w - 2, 2)
+  ctx.fillStyle = sceneColor('wf2')
+  ctx.fillRect(1, 3, w - 2, 2)
+  ctx.fillStyle = sceneColor('wf3')
+  ctx.fillRect(1, 5, w - 2, 2)
+  ctx.fillStyle = sceneColor('O')
+  ctx.fillRect(7, 7, w - 14, 1)
+
+  // Bottom floor slab beam (y=153..159)
+  ctx.fillStyle = sceneColor('O')
+  ctx.fillRect(7, h - 7, w - 14, 1)
+  ctx.fillStyle = sceneColor('wf1')
+  ctx.fillRect(1, h - 6, w - 2, 2)
+  ctx.fillStyle = sceneColor('wf2')
+  ctx.fillRect(1, h - 4, w - 2, 2)
+  ctx.fillStyle = sceneColor('wf3')
+  ctx.fillRect(1, h - 2, w - 2, 1)
+  ctx.fillStyle = sceneColor('O')
+  ctx.fillRect(0, h - 1, w, 1)
+
+  // Left and right outer vertical timber columns
+  for (const bx of [0, w - 8]) {
+    ctx.fillStyle = sceneColor('O')
+    ctx.fillRect(bx, 0, 1, h)
+    ctx.fillRect(bx + 7, 0, 1, h)
+    ctx.fillStyle = sceneColor('wf1')
+    ctx.fillRect(bx + 1, 1, 2, h - 2)
+    ctx.fillStyle = sceneColor('wf2')
+    ctx.fillRect(bx + 3, 1, 2, h - 2)
+    ctx.fillStyle = sceneColor('wf3')
+    ctx.fillRect(bx + 5, 1, 2, h - 2)
+  }
+
+  // Corner timber mortise joints & wood grain ticks
+  ctx.fillStyle = sceneColor('wf4')
+  for (const [cx, cy] of [
+    [1, 1],
+    [w - 7, 1],
+    [1, h - 6],
+    [w - 7, h - 6]
+  ]) {
+    ctx.fillRect(cx, cy + 4, 6, 1)
+  }
+  for (let gx = 28; gx < w - 28; gx += 46) {
+    ctx.fillRect(gx, 3, 14, 1)
+    ctx.fillRect(gx + 16, h - 4, 12, 1)
+  }
+  for (let gy = 22; gy < h - 22; gy += 34) {
+    ctx.fillRect(3, gy, 1, 10)
+    ctx.fillRect(w - 5, gy + 10, 1, 10)
+  }
+
+  if (theme === 'dark') {
+    ctx.fillStyle = sceneColor('outerRim', theme)
+    ctx.fillRect(0, 0, 1, 1)
+    ctx.fillRect(w - 1, 0, 1, 1)
+    ctx.fillRect(0, h - 1, 1, 1)
+    ctx.fillRect(w - 1, h - 1, 1, 1)
+  }
+}
