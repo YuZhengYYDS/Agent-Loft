@@ -16,18 +16,6 @@
 - 命令行工具是 `agent-loft`。
 - Windows：目前还没有发布本应用的 Windows 版（旧版本页面上的 Windows ZIP 是已存档的 Python 应用）。自己构建见 [packaging/WINDOWS.md](packaging/WINDOWS.md)；1.8.0 的 Windows 版正在准备（[#76](https://github.com/YuZhengYYDS/Agent-Loft/issues/76)）。
 
-### 升级到 1.8.0
-
-- 升级不能回退：第一次启动会迁移并搬走数据，1.7.x 读不了；启动 1.8.0 后不要用 `install_app.py --rollback`。
-- `orca` 命令已移除，请改用 `agent-loft`（脚本、别名和自建链接要手动改）。
-- 自己设置的环境变量 `ORCA_*` 要改成 `AGENT_LOFT_*`；1.8.0 不再读旧名。
-- macOS：重新授权屏幕录制，1.8.0 的应用签名变了。
-- 内置浏览器的登录状态可能丢失，请备好密码和两步验证。
-- 所有电脑一起升级，远程主机（SSH）、WSL 和多台电脑共用同一主机或同步文件夹时尤其如此。
-- 为 1.7.x 写的插件要更新。
-
-详情见[发布说明](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.8.0/RELEASE-NOTES-1.8.0.md)。
-
 ### 构建
 
 构建 macOS 正式版（需要 Node 24；建议使用独立的 HOME/TMPDIR）：
@@ -52,18 +40,6 @@ Based on [Orca v1.4.312](https://github.com/stablyai/orca/tree/v1.4.312), MIT, �
 - The build is ad hoc signed and not notarized by Apple, so macOS blocks the first open: allow it in System Settings → Privacy & Security → Open Anyway.
 - The command line tool is `agent-loft`.
 - Windows: no Windows build of this app is published yet (the Windows ZIPs on older releases are the archived Python app). To build it yourself, see [packaging/WINDOWS.md](packaging/WINDOWS.md). The 1.8.0 Windows build is in progress ([#76](https://github.com/YuZhengYYDS/Agent-Loft/issues/76)).
-
-### Upgrading to 1.8.0
-
-- The upgrade cannot be undone: the first start migrates and moves your data, which 1.7.x cannot read. Do not use `install_app.py --rollback` after starting 1.8.0.
-- The `orca` command is gone; use `agent-loft` (update scripts, aliases and links you made yourself).
-- Rename environment variables you set yourself from `ORCA_*` to `AGENT_LOFT_*`; 1.8.0 no longer reads the old names.
-- macOS: grant Screen Recording again; the app's signature changed in 1.8.0.
-- Logins in the built-in browser may be lost; keep passwords and two-factor codes at hand.
-- Upgrade every computer together, especially with remote hosts (SSH), WSL, or several computers sharing one host or synced folder.
-- Plugins written for 1.7.x need updating.
-
-Details are in the [release notes](https://github.com/YuZhengYYDS/Agent-Loft/releases/download/v1.8.0/RELEASE-NOTES-1.8.0.md).
 
 ### Build
 
