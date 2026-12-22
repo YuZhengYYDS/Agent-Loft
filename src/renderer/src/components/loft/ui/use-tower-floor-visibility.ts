@@ -140,7 +140,11 @@ export function useTowerFloorVirtualization(
           if (entry.isIntersecting && !next.has(key)) {
             next.add(key)
             changed = true
-          } else if (!entry.isIntersecting && next.has(key)) {
+          } else if (
+            !entry.isIntersecting &&
+            next.has(key) &&
+            (trackSeen || entry.boundingClientRect?.height !== 0)
+          ) {
             next.delete(key)
             changed = true
           }

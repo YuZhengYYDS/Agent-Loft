@@ -369,6 +369,9 @@
 }
 
 .tower-floor-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
 }
 

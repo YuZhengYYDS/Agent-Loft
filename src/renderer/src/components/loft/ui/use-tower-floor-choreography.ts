@@ -126,14 +126,7 @@ export function useTowerFloorChoreography({
       for (const anim of completed) {
         active.delete(anim.floorNum)
         if (anim.kind === 'expand') {
-          const handle = floorHandlesRef.current.get(anim.floorNum)
-          if (handle && animateRef.current) {
-            void handle.playConstruction().then(() => {
-              for (const entry of anim.arriving) {
-                void handle.playArrival(entry.seat)
-              }
-            })
-          }
+          anim.onExpandHeightSettled?.()
         } else {
           finishedContracts.add(anim.floorNum)
         }
@@ -146,7 +139,7 @@ export function useTowerFloorChoreography({
       }
     }
     rafIdRef.current = window.requestAnimationFrame(step)
-  }, [contractingElementsRef, floorElementsRef, floorHandlesRef, scrollRef])
+  }, [contractingElementsRef, floorElementsRef, scrollRef])
 
   useEffect(() => {
     const scrollEl = scrollRef.current
@@ -217,7 +210,9 @@ export function useTowerFloorChoreography({
         floorCssHeight,
         performance.now(),
         floorElementsRef.current,
-        contractingElementsRef.current
+        contractingElementsRef.current,
+        floorHandlesRef.current,
+        () => animateRef.current
       )
       if (cancelEmpty.size > 0) {
         setContractingFloors((current) => current.filter((f) => !cancelEmpty.has(f.floor)))
@@ -286,6 +281,9 @@ export function useTowerFloorChoreography({
     const highlightTimers = highlightTimersRef.current
     return () => {
       stopRaf()
+      for (const anim of active.values()) {
+        anim.cancelPendingArrival?.()
+      }
       active.clear()
       for (const timer of highlightTimers.values()) {
         window.clearTimeout(timer)

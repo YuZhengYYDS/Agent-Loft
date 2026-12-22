@@ -14,7 +14,9 @@ export type TowerFloorDiff = {
   newlySeated: readonly NewlySeatedMember[]
 }
 
-export const FLOOR_EXPANSION_DURATION_MS = 280
+// Expansion spans 440ms linearly so the centered slot stays <= tower-scene-motion's 10fps 25/50/75/100% reveal band.
+export const FLOOR_EXPANSION_DURATION_MS = 440
+export const FLOOR_CONTRACTION_DURATION_MS = 280
 export const ARRIVAL_HIGHLIGHT_DURATION_MS = 2000
 
 export function easeOutCubic(progress: number): number {

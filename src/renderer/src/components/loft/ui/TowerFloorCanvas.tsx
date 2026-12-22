@@ -276,8 +276,8 @@ export const TowerFloorCanvas = memo(function TowerFloorCanvas({
       }
       style={{ width: cssWidth, height: cssHeight }}
     >
-      {/* Inner floor keeps full scaled height so clipped expansion never stretches pixels. */}
-      <div className="relative" style={{ width: cssWidth, height: cssHeight }}>
+      {/* Inner floor keeps full scaled height so centered clipped expansion never stretches pixels. */}
+      <div className="relative shrink-0" style={{ width: cssWidth, height: cssHeight }}>
         {mounted ? (
           <canvas
             ref={canvasRef}

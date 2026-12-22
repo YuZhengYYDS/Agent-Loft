@@ -255,7 +255,7 @@ describe('TowerViewport floor expansion, contraction, and arrival-highlight conv
     expect(expEl).toBeTruthy()
     const expHeights: number[] = [Number.parseFloat(expEl?.style.height ?? '-1')]
 
-    for (let step = 0; step < 22; step += 1) {
+    for (let step = 0; step < 30; step += 1) {
       act(() => {
         vi.advanceTimersByTime(16)
       })
@@ -287,6 +287,55 @@ describe('TowerViewport floor expansion, contraction, and arrival-highlight conv
       expect(conHeights[i]).toBeLessThanOrEqual(conHeights[i - 1])
     }
     expect(document.querySelector('[data-tower-contracting-floor="2"]')).toBeNull()
+  })
+
+  it('starts playConstruction() at t=0 on expansion start and runs playArrival() only after both height and construction settle', async () => {
+    let resolveConstruction: (() => void) | null = null
+    const playConstructionSpy = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveConstruction = resolve
+        })
+    )
+    const playArrivalSpy = vi.fn(() => Promise.resolve())
+    const spyScene: TowerSceneModule = {
+      ...noopScene,
+      mountFloor: (_canvas, initialScene) => ({
+        update: () => {},
+        setVisible: () => {},
+        playConstruction: initialScene.floor === 2 ? playConstructionSpy : () => Promise.resolve(),
+        playArrival: initialScene.floor === 2 ? playArrivalSpy : () => Promise.resolve(),
+        playCue: () => {},
+        destroy: () => {}
+      })
+    }
+
+    const view5 = sampleTowerView({ regular: 5, language: 'en' })
+    const view6 = sampleTowerView({ regular: 6, language: 'en' })
+    const { rerender } = render(viewportElement(view5, true, spyScene))
+
+    // Frame 0 (t=0): playConstruction() is called immediately at expansion start, while slot height is still 0px.
+    rerender(viewportElement(view6, true, spyScene))
+    expect(floorSlotHeight(2)).toBe(0)
+    expect(playConstructionSpy).toHaveBeenCalledTimes(1)
+    expect(playArrivalSpy).not.toHaveBeenCalled()
+
+    // Height expansion finishes (440ms+), but playConstruction() has not settled yet:
+    // playConstruction() must NOT be called a second time and playArrival() still waits.
+    act(() => {
+      vi.advanceTimersByTime(FLOOR_EXPANSION_DURATION_MS + 32)
+    })
+    expect(floorSlotHeight(2)).toBe(320)
+    expect(playConstructionSpy).toHaveBeenCalledTimes(1)
+    expect(playArrivalSpy).not.toHaveBeenCalled()
+
+    // Once playConstruction() resolves, playArrival() runs for the newly seated member.
+    await act(async () => {
+      resolveConstruction?.()
+      await Promise.resolve()
+    })
+    expect(playArrivalSpy).toHaveBeenCalledTimes(1)
+    expect(playArrivalSpy).toHaveBeenCalledWith(0)
   })
 
   it('preserves commander canvas identity and mounts new regular floor canvas synchronously on frame 0', () => {
@@ -357,14 +406,15 @@ describe('TowerViewport floor expansion, contraction, and arrival-highlight conv
     rerender(viewportElement(withMemberStatus(view5, 'sample-r01', 'running'), true))
     expect(scroll.getScrollTop()).toBe(0)
 
-    // 5 -> 6 animated: crosses 960 -> 1096 (+136 overflow)
+    // 5 -> 6 animated: crosses 960 -> 1096 (+136 overflow); advance past crossing point (340ms -> ~247px)
     rerender(viewportElement(view6, true))
     act(() => {
-      vi.advanceTimersByTime(160)
+      vi.advanceTimersByTime(340)
     })
     const midScroll = scroll.getScrollTop()
+    expect(midScroll).toBeGreaterThan(20)
     // Simulate user scrolling up by 20px mid-flight: relative compensation must preserve this offset
-    scroll.setScrollTop(Math.max(0, midScroll - 20))
+    scroll.setScrollTop(midScroll - 20)
     const afterManual = scroll.getScrollTop()
     act(() => {
       vi.advanceTimersByTime(FLOOR_EXPANSION_DURATION_MS)
