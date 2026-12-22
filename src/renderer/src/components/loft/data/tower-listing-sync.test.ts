@@ -8,9 +8,14 @@ import type {
 } from '../../../../../shared/tower/tower-state-contract'
 import { applyTowerIntent, emptyTowerState } from '../../../../../shared/tower/tower-state-reducer'
 import { publishBots, setBotHostListing } from '@/lib/bot-catalog-snapshot'
+import {
+  botHostLinkReadMark,
+  noteBotHostLinkRead,
+  sendBotHostLinkRead
+} from '@/lib/bot-host-link-read'
 import type { TowerBotHost } from './tower-bot-listings'
 import { readTowerBotHosts } from './use-tower-bot-hosts'
-import { createTowerListingSync, towerMountedCounts } from './tower-listing-sync'
+import { createTowerListingSync } from './tower-listing-sync'
 import type { TowerBotHostsSnapshot } from './use-tower-bot-hosts'
 
 const bot = (id: string, createdAt: number): Bot =>
@@ -19,14 +24,14 @@ const bot = (id: string, createdAt: number): Bot =>
 const B = bot('b', 1)
 const C = bot('c', 2)
 
-function snapshot(bots: Bot[], answeredAt: number, answerCount: number): TowerBotHostsSnapshot {
+function snapshot(bots: Bot[], answeredAt: number, readSent: number): TowerBotHostsSnapshot {
   const host: TowerBotHost = {
     hostId: 'runtime:r',
     state: 'live',
     listed: true,
     answered: true,
     answeredAt,
-    answerCount,
+    readSent,
     failed: false,
     bots
   }
@@ -67,7 +72,7 @@ const activeIds = (state: TowerState): string[] =>
 describe('listing sync with the real reducer', () => {
   it('applies a newer read of the same names, so a late older listing from another window is ignored', async () => {
     const { bridge, state, sent } = office()
-    const sync = createTowerListingSync(bridge, new Map())
+    const sync = createTowerListingSync(bridge, 0).offer
     sync(snapshot([B, C], 230, 1))
     expect(state().listingReadAt).toEqual({ 'runtime:r': 230 })
     sync(snapshot([B, C], 300, 2))
@@ -84,7 +89,7 @@ describe('listing sync with the real reducer', () => {
 
   it('sends one apply for the same read rendered twice', () => {
     const { bridge, sent } = office()
-    const sync = createTowerListingSync(bridge, new Map())
+    const sync = createTowerListingSync(bridge, 0).offer
     sync(snapshot([B, C], 230, 1))
     sync(snapshot([B, C], 230, 1))
     expect(sent.length).toBe(1)
@@ -92,8 +97,7 @@ describe('listing sync with the real reducer', () => {
 
   it('does not call an answer complete when this window mounted after it, in the same millisecond', () => {
     const { bridge, sent } = office()
-    const mounted = towerMountedCounts(snapshot([B], 100, 1))
-    const sync = createTowerListingSync(bridge, mounted)
+    const sync = createTowerListingSync(bridge, 1).offer
     sync(snapshot([B], 100, 1))
     const first = sent[0]
     expect(first.type === 'sync-bots' && first.listing.complete).toBe(false)
@@ -106,17 +110,17 @@ describe('listing sync with the real reducer', () => {
     const { bridge, state } = office()
     // Another window applied the complete [b, c] at 230; this one read [b] at 200 and remounts.
     void bridge.apply({ type: 'sync-bots', listing: listing(230, [B, C]) })
-    const sync = createTowerListingSync(bridge, towerMountedCounts(snapshot([B], 200, 1)))
+    const sync = createTowerListingSync(bridge, 1).offer
     sync(snapshot([B], 200, 1))
     expect(activeIds(state())).toEqual(['b', 'c'])
   })
 
-  it('sends a newer read of the same names and never a remounted read again', () => {
+  it('sends a newer read of the same names and never a remounted read again', async () => {
     const { bridge, sent } = office()
-    const mounted = towerMountedCounts(snapshot([B], 240, 1))
-    createTowerListingSync(bridge, new Map())(snapshot([B], 240, 1))
+    createTowerListingSync(bridge, 0).offer(snapshot([B], 240, 1))
+    await new Promise((resolve) => setTimeout(resolve, 0))
     // A remount shows the cached list read at 240 again, and later a real answer at 245.
-    const remounted = createTowerListingSync(bridge, mounted)
+    const remounted = createTowerListingSync(bridge, 1).offer
     remounted(snapshot([B], 240, 1))
     expect(sent.length).toBe(1)
     remounted(snapshot([B], 245, 2))
@@ -136,8 +140,10 @@ describe('listing sync with the real reducer', () => {
       type: 'sync-bots',
       listing: { ...listing(50, [B, C]), hostId: 'runtime:s' }
     })
-    const sync = createTowerListingSync(bridge, towerMountedCounts(readTowerBotHosts()))
+    const sync = createTowerListingSync(bridge, botHostLinkReadMark()).offer
+    const ticket = sendBotHostLinkRead('runtime:s')
     publishBots([B], { threadReplies: false, webhooks: undefined }, 'runtime:s')
+    noteBotHostLinkRead('runtime:s', true, ticket)
     sync(readTowerBotHosts())
     expect(sent.length).toBe(1)
     expect(activeIds(state())).toEqual(['b', 'c'])
@@ -157,5 +163,27 @@ describe('listing sync with the real reducer', () => {
     expect(activeIds(state())).toEqual(['b'])
     sync(readTowerBotHosts())
     expect(sent.length).toBe(2)
+  })
+
+  it('retires no one when a read sent before the mount lands after the fresh one', () => {
+    setBotHostListing(
+      { hosts: [{ hostId: 'local', state: 'live' }], updateNeeded: [] },
+      undefined,
+      true
+    )
+    const answer = { threadReplies: false, webhooks: undefined }
+    const { bridge, state, sent } = office()
+    const old = sendBotHostLinkRead('local')
+    const sync = createTowerListingSync(bridge, botHostLinkReadMark()).offer
+    const fresh = sendBotHostLinkRead('local')
+    publishBots([B, C], answer, 'local')
+    noteBotHostLinkRead('local', true, fresh)
+    sync(readTowerBotHosts())
+    expect(activeIds(state())).toEqual(['b', 'c'])
+    publishBots([B], answer, 'local')
+    noteBotHostLinkRead('local', true, old)
+    sync(readTowerBotHosts())
+    expect(sent.map((i) => i.type === 'sync-bots' && i.listing.complete)).toEqual([true, false])
+    expect(activeIds(state())).toEqual(['b', 'c'])
   })
 })

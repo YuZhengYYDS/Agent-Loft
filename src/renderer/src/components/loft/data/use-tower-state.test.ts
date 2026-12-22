@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TowerBridge } from '../../../../../shared/tower/tower-bridge-types'
 import type { TowerState } from '../../../../../shared/tower/tower-state-contract'
 import { emptyTowerState } from '../../../../../shared/tower/tower-state-reducer'
+import { withFallback } from '@/web/preload-api/web-fallback-api'
+import { getTowerBridge } from './tower-bridge'
 import { newerTowerState, useTowerState } from './use-tower-state'
 
 const at = (revision: number): TowerState => ({ ...emptyTowerState(), revision })
@@ -143,5 +145,81 @@ describe('useTowerState', () => {
     await pass(60_000)
     expect(result.current.error).toBeNull()
     expect(result.current.state?.revision).toBe(9)
+  })
+
+  /** Reads the test answers one by one, in the order they were sent. */
+  function heldReads(): { bridge: TowerBridge; answer: ((state: TowerState) => void)[] } {
+    const answer: ((state: TowerState) => void)[] = []
+    const { bridge } = bridgeOf(() => new Promise((resolve) => answer.push(resolve)))
+    return { bridge, answer }
+  }
+
+  it('ends on the higher revision when a timed-out read answers late, before the retry does', async () => {
+    const { bridge, answer } = heldReads()
+    const { result } = renderHook(() => useTowerState(bridge))
+    await pass(6_000)
+    expect(answer).toHaveLength(2)
+    answer[0](at(2))
+    await pass(0)
+    expect(result.current.state?.revision).toBe(2)
+    answer[1](at(7))
+    await pass(0)
+    expect(result.current.state?.revision).toBe(7)
+    expect(result.current.error).toBeNull()
+  })
+
+  it('ends on the higher revision when the retry answers first and the timed-out read after it', async () => {
+    const { bridge, answer } = heldReads()
+    const { result } = renderHook(() => useTowerState(bridge))
+    await pass(6_000)
+    answer[1](at(7))
+    await pass(0)
+    expect(result.current.state?.revision).toBe(7)
+    answer[0](at(2))
+    await pass(0)
+    expect(result.current.state?.revision).toBe(7)
+  })
+
+  it('takes a state that a read answers with after its round ended unreadable', async () => {
+    const { bridge, answer } = heldReads()
+    const { result } = renderHook(() => useTowerState(bridge))
+    await pass(27_000)
+    expect(result.current.error).toBe('unreadable')
+    answer[3](at(4))
+    await pass(0)
+    expect(result.current.state?.revision).toBe(4)
+    expect(result.current.error).toBeNull()
+  })
+})
+
+describe('getTowerBridge in the web client', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('is unsupported on every render of the real fallback api, which has no tower', async () => {
+    vi.stubGlobal('api', withFallback({}, []))
+    expect(getTowerBridge()).toBeNull()
+    const { result, rerender } = renderHook(() => useTowerState(getTowerBridge()))
+    for (let render = 0; render < 12; render++) {
+      expect(result.current.error).toBe('unsupported')
+      expect(result.current.state).toBeNull()
+      rerender()
+      await act(() => Promise.resolve())
+    }
+  })
+
+  it('hands out one bridge for an api that has a tower, and its state loads', async () => {
+    const { bridge, reads } = bridgeOf(() => Promise.resolve(at(3)))
+    vi.stubGlobal('api', withFallback({ tower: bridge }, []))
+    expect(getTowerBridge()).toBe(getTowerBridge())
+    const { result, rerender } = renderHook(() => useTowerState(getTowerBridge()))
+    for (let render = 0; render < 12; render++) {
+      rerender()
+      await act(() => Promise.resolve())
+    }
+    expect(result.current.state?.revision).toBe(3)
+    expect(result.current.error).toBeNull()
+    expect(reads()).toBe(1)
   })
 })

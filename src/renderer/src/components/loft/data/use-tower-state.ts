@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { TowerBridge } from '../../../../../shared/tower/tower-bridge-types'
 import { isTowerState } from './tower-intent-result'
 import type { TowerState } from '../../../../../shared/tower/tower-state-contract'
@@ -18,19 +18,24 @@ export function newerTowerState(current: TowerState | null, next: TowerState): T
 
 /**
  * One round of reading the state: a read that fails or does not answer in time is retried after each delay,
- * then the round ends unreadable. An answer of `undefined` is a client without the service. Returns the stop.
+ * then the round ends unreadable. An answer of `undefined` is a client without the service.
+ * Every state any read answers with is handed over, however late and in whatever order, even after the round
+ * ended or was stopped: the caller keeps the highest revision. The returned stop ends only the retrying.
  */
 export function readTowerStateWithRetries(
   bridge: Pick<TowerBridge, 'getState'>,
-  done: (result: TowerState | TowerStateError) => void
+  onState: (state: TowerState) => void,
+  onEnd: (error: TowerStateError) => void
 ): () => void {
   let live = true
   let timer: ReturnType<typeof setTimeout> | undefined
-  const finish = (result: TowerState | TowerStateError): void => {
+  const end = (error: TowerStateError | null): void => {
     if (live) {
       live = false
       clearTimeout(timer)
-      done(result)
+      if (error) {
+        onEnd(error)
+      }
     }
   }
   const attempt = (retriesUsed: number): void => {
@@ -42,28 +47,25 @@ export function readTowerStateWithRetries(
       failed = true
       clearTimeout(timer)
       if (retriesUsed >= TOWER_STATE_RETRY_DELAYS_MS.length) {
-        finish('unreadable')
+        end('unreadable')
         return
       }
       timer = setTimeout(() => attempt(retriesUsed + 1), TOWER_STATE_RETRY_DELAYS_MS[retriesUsed])
     }
     timer = setTimeout(fail, TOWER_STATE_READ_TIMEOUT_MS)
-    // A late answer to a read that timed out still ends the round.
     new Promise<unknown>((resolve) => resolve(bridge.getState())).then((first) => {
-      if (first === undefined) {
-        finish('unsupported')
-      } else if (isTowerState(first)) {
-        finish(first)
+      if (isTowerState(first)) {
+        end(null)
+        onState(first)
+      } else if (first === undefined) {
+        end('unsupported')
       } else {
         fail()
       }
     }, fail)
   }
   attempt(0)
-  return () => {
-    live = false
-    clearTimeout(timer)
-  }
+  return () => end(null)
 }
 
 export type TowerStateRead = {
@@ -79,63 +81,74 @@ type Held = {
   bridge: TowerBridge | null
   state: TowerState | null
   error: TowerStateError | null
-  round: number
 }
 
 const fresh = (bridge: TowerBridge | null): Held => ({
   bridge,
   state: null,
-  error: bridge ? null : 'unsupported',
-  round: 0
+  error: bridge ? null : 'unsupported'
 })
 
-/** The office's state as the main process holds it, and why it is missing when it cannot be had. */
+/**
+ * The office's state as the main process holds it, and why it is missing when it cannot be had. Any answer or
+ * broadcast with a higher revision than the one in hand is taken, whichever read returned it.
+ */
 export function useTowerState(bridge: TowerBridge | null): TowerStateRead {
   const [held, setHeld] = useState<Held>(() => fresh(bridge))
   // A state of another bridge says nothing about this one's revisions.
   const current = held.bridge === bridge ? held : fresh(bridge)
-  const { round } = current
+  const again = useRef<() => void>(() => {})
   useEffect(() => {
     if (!bridge) {
       return undefined
     }
-    const take = (next: TowerState): void =>
-      setHeld((cur) => {
-        const own = cur.bridge === bridge ? cur : fresh(bridge)
-        const state = newerTowerState(own.state, next)
-        return own === cur && state === cur.state && cur.error === null
-          ? cur
-          : { ...own, state, error: null }
-      })
-    const stopChanges = bridge.onChanged((next) => {
-      if (isTowerState(next)) {
-        take(next)
-      }
-    })
-    const stopRead = readTowerStateWithRetries(bridge, (result) => {
-      if (typeof result !== 'string') {
-        take(result)
+    let mounted = true
+    let unreadable = false
+    let hasState = false
+    const own = (cur: Held): Held => (cur.bridge === bridge ? cur : fresh(bridge))
+    const take = (next: unknown): void => {
+      if (!mounted || !isTowerState(next)) {
         return
       }
-      // A broadcast that arrived meanwhile is the state; the failed read says nothing more.
+      unreadable = false
+      hasState = true
       setHeld((cur) => {
-        const own = cur.bridge === bridge ? cur : fresh(bridge)
-        return own.state ? own : { ...own, error: result }
+        const mine = own(cur)
+        const state = newerTowerState(mine.state, next)
+        return mine === cur && state === cur.state && cur.error === null
+          ? cur
+          : { ...mine, state, error: null }
       })
-    })
-    return () => {
-      stopChanges()
-      stopRead()
     }
-  }, [bridge, round])
-  const retry = useCallback(
-    () =>
-      setHeld((cur) =>
-        cur.error === 'unreadable' && cur.bridge
-          ? { ...cur, error: null, round: cur.round + 1 }
-          : cur
-      ),
-    []
-  )
+    let stopRound = (): void => {}
+    const startRound = (): void => {
+      // The reads of the round before stay out: a state one of them still answers with is taken.
+      stopRound()
+      stopRound = readTowerStateWithRetries(bridge, take, (error) => {
+        // A broadcast that arrived meanwhile is the state; the failed read says nothing more.
+        if (!mounted || hasState) {
+          return
+        }
+        unreadable = error === 'unreadable'
+        setHeld((cur) => ({ ...own(cur), error }))
+      })
+    }
+    again.current = () => {
+      if (unreadable) {
+        unreadable = false
+        setHeld((cur) => ({ ...own(cur), error: null }))
+        startRound()
+      }
+    }
+    const stopChanges = bridge.onChanged(take)
+    startRound()
+    return () => {
+      mounted = false
+      again.current = () => {}
+      stopChanges()
+      stopRound()
+    }
+  }, [bridge])
+  const retry = useCallback(() => again.current(), [])
   return { state: current.state, error: current.error, retry }
 }

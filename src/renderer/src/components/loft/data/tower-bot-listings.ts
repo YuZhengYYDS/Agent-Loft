@@ -13,8 +13,8 @@ export type TowerBotHost = {
   answered: boolean
   /** readBotHostAnsweredAt: when this window read the list from the host (ms); null before it has. */
   answeredAt: number | null
-  /** readBotHostAnswerCount: which read `answeredAt` belongs to. */
-  answerCount: number
+  /** botHostLinkReadLanded: the send number of the read this list came from; null when no ticket says. */
+  readSent: number | null
   /** readBotHostListFailed: its first read failed this session. */
   failed: boolean
   bots: readonly Bot[]
@@ -35,14 +35,14 @@ export function towerBotHostsSettled(snapshot: {
 
 /**
  * The listing to send for a host, or null when this window has not read it, or a live host has not answered
- * since it connected. It is complete only for a live host that answered after this window mounted (by count,
- * `mountedCount` being the host's answers at the mount): what an earlier window or a cache says is no
- * evidence that a bot is gone.
+ * since it connected. It is complete only for a live host whose list came from a read sent after this office
+ * mounted (`mountMark` being botHostLinkReadMark at the mount): a read sent earlier may answer late with a list
+ * older than what another window applied since, and a cache is no evidence that a bot is gone.
  */
 export function towerBotListing(
   host: TowerBotHost,
   hydrated: boolean,
-  mountedCount: number
+  mountMark: number
 ): TowerBotListing | null {
   // Until the directory is read a list could still turn out complete, and a read is spent once sent.
   if (
@@ -55,7 +55,7 @@ export function towerBotListing(
   }
   return {
     hostId: host.hostId,
-    complete: host.state === 'live' && host.answerCount > mountedCount,
+    complete: host.state === 'live' && host.readSent !== null && host.readSent > mountMark,
     readAt: host.answeredAt,
     bots: host.bots.map((bot) => ({ botId: bot.id, name: bot.name, createdAt: bot.createdAt }))
   }

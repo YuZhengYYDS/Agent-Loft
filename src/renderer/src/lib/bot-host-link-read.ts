@@ -10,6 +10,8 @@ export type BotHostLinkReadTicket = { sent: number; generation: number }
 
 let lastSent = 0
 const reads = new Map<ExecutionHostId, { sent: number; ok: boolean }>()
+// The send number of the read each host's shown list came from; a later failed read leaves it.
+const landed = new Map<ExecutionHostId, number>()
 const generations = new Map<ExecutionHostId, number>()
 const listeners = new Set<() => void>()
 const cameBackListeners = new Set<(hostId: ExecutionHostId) => void>()
@@ -63,6 +65,9 @@ export function noteBotHostLinkRead(
     return
   }
   reads.set(hostId, { sent: ticket.sent, ok })
+  if (ok) {
+    landed.set(hostId, ticket.sent)
+  }
   notify()
 }
 
@@ -74,6 +79,7 @@ export function noteBotHostLinkRead(
 export function advanceBotHostGeneration(hostId: ExecutionHostId): void {
   generations.set(hostId, botHostGeneration(hostId) + 1)
   reads.delete(hostId)
+  landed.delete(hostId)
 }
 
 /**
@@ -92,6 +98,17 @@ export function onBotHostCameBack(listener: (hostId: ExecutionHostId) => void): 
   cameBackListeners.add(listener)
   return () => cameBackListeners.delete(listener)
 }
+
+/**
+ * The send number (botHostLinkReadMark's count) of the read the host's shown list came from; null before one
+ * landed, or since the host came back. A list is newer than a moment only if its read was sent after it.
+ */
+export function botHostLinkReadLanded(hostId: ExecutionHostId): number | null {
+  return landed.get(hostId) ?? null
+}
+
+/** Hears every read that lands or fails, and every coming-back. */
+export const subscribeToBotHostLinkReads = subscribe
 
 /** Whether the host's last read was sent after `mark` (botHostLinkReadMark) and landed. */
 export function botHostLinkReadSince(hostId: ExecutionHostId, mark: number): boolean {

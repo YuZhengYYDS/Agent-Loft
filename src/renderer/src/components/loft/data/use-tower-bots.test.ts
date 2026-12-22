@@ -101,7 +101,7 @@ it('reads the local list once on opening, and that read seats the default comman
   let answer: (value: { bots: Bot[] }) => void = () => {}
   rpc.mockImplementation(() => new Promise((resolve) => (answer = resolve)))
 
-  const { result, rerender } = renderHook(() => useTowerBots(bridge, true))
+  const { result, rerender } = renderHook(() => useTowerBots(bridge, true, null))
   expect(readsOf()).toEqual(['local'])
   // The list from before the mount retires and admits no one.
   expect(sent.map((intent) => intent.type === 'sync-bots' && intent.listing.complete)).toEqual([
@@ -140,7 +140,7 @@ it('reads a host that comes online after the mount when it does, once', async ()
     undefined,
     true
   )
-  const { rerender } = renderHook(() => useTowerBots(bridge, true))
+  const { rerender } = renderHook(() => useTowerBots(bridge, true, null))
   await settle()
   expect(readsOf()).toEqual(['local'])
   act(() => void setBotHostListing(WITH_SERVER, undefined, true))
@@ -155,7 +155,7 @@ it('with the Bots feature off reads and sends nothing, is settled, and shows bot
   sent.length = 0
   const before = state()
 
-  const { result } = renderHook(() => useTowerBots(bridge, false))
+  const { result } = renderHook(() => useTowerBots(bridge, false, null))
   await settle()
   expect(result.current).toBe(NO_TOWER_BOT_HOSTS)
   expect(towerBotHostsSettled(result.current)).toBe(true)
@@ -220,7 +220,7 @@ it('goes on with this computer alone when the host directory cannot be read, and
   try {
     await settle()
     const { bridge, state } = office()
-    const { result } = renderHook(() => useTowerBots(bridge, true))
+    const { result } = renderHook(() => useTowerBots(bridge, true, null))
     await settle()
     expect(result.current.hydrated).toBe(true)
     expect(result.current.hosts.map((host) => host.hostId)).toEqual(['local'])

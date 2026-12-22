@@ -1,14 +1,21 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
+import {
+  LOCAL_EXECUTION_HOST_ID,
+  type ExecutionHostId
+} from '../../../../../shared/execution-host/execution-host'
 import { subscribeToBotCatalog } from '@/lib/bot-catalog'
 import { refreshBotHost } from '@/lib/bot-host-refresh'
+import {
+  botHostLinkReadLanded,
+  botHostLinkReadSince,
+  subscribeToBotHostLinkReads
+} from '@/lib/bot-host-link-read'
 import {
   sharedBotHostsReadFailed,
   subscribeSharedBotHosts
 } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import {
   isBotHostListingHydrated,
-  readBotHostAnswerCount,
   readBotHostAnsweredAt,
   readBotHostAnsweredThisConnection,
   readBotHostIds,
@@ -44,7 +51,7 @@ function same(a: TowerBotHostsSnapshot, b: TowerBotHostsSnapshot): boolean {
         host.listed === other.listed &&
         host.answered === other.answered &&
         host.answeredAt === other.answeredAt &&
-        host.answerCount === other.answerCount &&
+        host.readSent === other.readSent &&
         host.failed === other.failed &&
         host.bots === other.bots
       )
@@ -91,7 +98,7 @@ export function readTowerBotHosts(): TowerBotHostsSnapshot {
               listed: readBotHostListed(hostId),
               answered: readBotHostAnsweredThisConnection(hostId),
               answeredAt: readBotHostAnsweredAt(hostId),
-              answerCount: readBotHostAnswerCount(hostId),
+              readSent: botHostLinkReadLanded(hostId),
               failed: readBotHostListFailed(hostId),
               bots: readHostBots(hostId)
             }
@@ -111,6 +118,8 @@ function subscribeToTowerBotHosts(listener: () => void): () => void {
     // Loads the catalog, so a host's later changes are re-read whatever else is on screen.
     subscribeToBotCatalog(listener),
     subscribeToBotHostAnswers(listener),
+    // A read's ticket is noted just after its list is published.
+    subscribeToBotHostLinkReads(listener),
     subscribeSharedBotHosts(listener)
   ]
   return () => stops.forEach((stop) => stop())
@@ -128,18 +137,47 @@ export function useTowerBotHosts(enabled = true): TowerBotHostsSnapshot {
   return useSyncExternalStore(enabled ? subscribeToTowerBotHosts : subscribeToNothing, read, read)
 }
 
+/** The wait before each retry of a host's read that did not land. */
+export const TOWER_BOT_READ_RETRY_DELAYS_MS: readonly number[] = [1_000, 2_000, 4_000]
+
 /**
  * Asks every online host for its bot list once per mount, a host that comes online later when it does:
- * only an answer after the mount can call a list complete, and nothing else is sure to ask for one.
+ * only a read sent after the mount (`mountMark`) can call a list complete, and nothing else is sure to send one.
+ * A read that does not land is asked again after each delay, then left to the host's next change.
  */
-export function useTowerBotReads(snapshot: TowerBotHostsSnapshot): void {
+export function useTowerBotReads(snapshot: TowerBotHostsSnapshot, mountMark: number): void {
   const asked = useRef(new Set<string>())
+  const mounted = useRef(false)
   useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
+  useEffect(() => {
+    const ask = (hostId: ExecutionHostId, retriesUsed: number): void => {
+      void refreshBotHost(hostId).then(() => {
+        if (
+          !mounted.current ||
+          botHostLinkReadSince(hostId, mountMark) ||
+          readBotHostState(hostId) !== 'live' ||
+          retriesUsed >= TOWER_BOT_READ_RETRY_DELAYS_MS.length
+        ) {
+          return
+        }
+        setTimeout(() => {
+          // Whatever read the host since (its own change, say) has done this one's work.
+          if (mounted.current && !botHostLinkReadSince(hostId, mountMark)) {
+            ask(hostId, retriesUsed + 1)
+          }
+        }, TOWER_BOT_READ_RETRY_DELAYS_MS[retriesUsed])
+      })
+    }
     for (const host of snapshot.hosts) {
       if (host.state === 'live' && !asked.current.has(host.hostId)) {
         asked.current.add(host.hostId)
-        void refreshBotHost(host.hostId)
+        ask(host.hostId, 0)
       }
     }
-  }, [snapshot])
+  }, [snapshot, mountMark])
 }
