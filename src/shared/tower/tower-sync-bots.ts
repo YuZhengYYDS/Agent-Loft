@@ -1,0 +1,94 @@
+import { LOCAL_EXECUTION_HOST_ID } from '../execution-host/execution-host'
+import { TOWER_DEFAULT_COMMANDER_NAME, type TowerBotListing } from './tower-state-contract'
+import {
+  addMember,
+  findBot,
+  patchMember,
+  releaseSeat,
+  restoreMember,
+  type Draft,
+  type Env
+} from './tower-draft'
+
+export function normalizeName(name: string): string {
+  return name.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
+}
+
+export function syncBots(draft: Draft, env: Env, listing: TowerBotListing): void {
+  const seen = new Set<string>()
+  const bots = [...listing.bots]
+    .sort(
+      (a, b) => a.createdAt - b.createdAt || (a.botId < b.botId ? -1 : a.botId > b.botId ? 1 : 0)
+    )
+    .filter((bot) => !seen.has(bot.botId) && !!seen.add(bot.botId))
+
+  let defaultCommanderBotId: string | null = null
+  if (
+    listing.complete &&
+    listing.hostId === LOCAL_EXECUTION_HOST_ID &&
+    !draft.commanderChosenByOwner &&
+    draft.commanderMemberId === null
+  ) {
+    const wanted = normalizeName(TOWER_DEFAULT_COMMANDER_NAME)
+    const matches = bots.filter(
+      (bot) =>
+        normalizeName(bot.name) === wanted &&
+        findBot(draft, listing.hostId, bot.botId)?.presence !== 'removed'
+    )
+    defaultCommanderBotId = matches.length === 1 ? matches[0].botId : null
+  }
+
+  for (const bot of bots) {
+    const asCommander = bot.botId === defaultCommanderBotId
+    const member = findBot(draft, listing.hostId, bot.botId)
+    if (!member) {
+      addMember(
+        draft,
+        env,
+        {
+          source: { kind: 'bot', hostId: listing.hostId, botId: bot.botId },
+          lastKnownName: bot.name,
+          roleOverride: null,
+          profile: null,
+          requestId: null
+        },
+        null,
+        asCommander
+      )
+      continue
+    }
+    if (member.presence === 'removed') {
+      if (member.lastKnownName !== bot.name) {
+        patchMember(draft, member.memberId, { lastKnownName: bot.name })
+      }
+      continue
+    }
+    if (asCommander) {
+      draft.commanderMemberId = member.memberId
+      draft.dirty = true
+      if (member.seat) {
+        releaseSeat(draft, member.memberId)
+      }
+    }
+    if (member.presence === 'retired') {
+      restoreMember(draft, member.memberId, bot.name, null)
+    } else if (member.lastKnownName !== bot.name) {
+      patchMember(draft, member.memberId, { lastKnownName: bot.name })
+    }
+  }
+
+  if (!listing.complete) {
+    return
+  }
+  for (const member of draft.members) {
+    if (
+      member.presence === 'active' &&
+      member.source.kind === 'bot' &&
+      member.source.hostId === listing.hostId &&
+      !seen.has(member.source.botId)
+    ) {
+      releaseSeat(draft, member.memberId)
+      patchMember(draft, member.memberId, { presence: 'retired' })
+    }
+  }
+}
