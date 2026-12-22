@@ -6,7 +6,7 @@ import type { AgentJournalPlainStatusItem } from '../../../../shared/agent-sessi
 import { AGENT_SESSION_TURN_NOTICE_PRESENTATION } from '../../../../shared/agent-session/journal/agent-session-turn-notice'
 import { tuiAgentDisplayName } from '../../../../shared/agent-launch/catalog/tui-agent-display-names'
 import { piModelOptionIdRefusal } from '../../../../shared/agent-session/options/catalog-providers/agent-session-option-catalog-pi'
-import { parseBotAvatar, randomMascotAvatar } from '../../../../shared/bot-avatar'
+import { defaultBotLook } from '../../../../shared/bot-avatar'
 import { BOTS_CREATE_RUNTIME_CAPABILITY } from '../../../../shared/bot-runtime-capabilities'
 import type { BotAgent } from '../../../../shared/bot-types'
 import {
@@ -251,7 +251,8 @@ export const BOT_CREATE_OFFER_METHOD = defineMethod({
         message: `${remote.destination.label} already has a bot named ${proposal.name}; no offer was shown. Pick another name.`
       }
     }
-    const mascot = parseBotAvatar(randomMascotAvatar(null))
+    // Another computer's bots aren't known here; New bot checks the suggestion against them when it opens.
+    const mascot = defaultBotLook(on === undefined ? runtime.bots.list() : []).mascot
     const offeredAt = Date.now()
     const offerId = randomUUID()
     const offer = {
@@ -260,7 +261,7 @@ export const BOT_CREATE_OFFER_METHOD = defineMethod({
       proposal: {
         ...proposal,
         ...(proposal.launch ? { agent } : {}),
-        ...(mascot?.kind === 'mascot' ? { mascot: mascot.id } : {})
+        mascot
       },
       offeredAt
     }

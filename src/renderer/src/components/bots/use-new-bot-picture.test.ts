@@ -60,4 +60,27 @@ describe("a new bot's opening picture", () => {
     act(() => result.current.onChange({ kind: 'mascot', index: 1 }))
     expect(result.current.avatar).toBe(mascotAvatar(PICKABLE_BOT_MASCOT_IDS[1]))
   })
+
+  it("moves off a proposed mascot a bot of the host wears, but never off the bot's own", () => {
+    const [free, ...worn] = PICKABLE_BOT_MASCOT_IDS
+    const taken = worn.map((id) => ({ avatar: mascotAvatar(id) }))
+    const host = { colors: true, outfits: true, taken }
+    const opened = (own?: string, suggested?: string): string =>
+      renderHook(() => useNewBotPicture(host, own, undefined, undefined, suggested)).result.current
+        .avatar
+    expect(opened(undefined, worn[3])).toBe(mascotAvatar(free))
+    expect(opened(undefined, free)).toBe(mascotAvatar(free))
+    expect(
+      renderHook(() =>
+        useNewBotPicture(
+          { colors: true, outfits: true, taken: [] },
+          undefined,
+          undefined,
+          undefined,
+          worn[3]
+        )
+      ).result.current.avatar
+    ).toBe(mascotAvatar(worn[3]))
+    expect(opened(worn[3])).toBe(mascotAvatar(worn[3]))
+  })
 })
