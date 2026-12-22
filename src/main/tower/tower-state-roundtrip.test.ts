@@ -1,8 +1,14 @@
 import { isDeepStrictEqual } from 'node:util'
 import { expect, it } from 'vitest'
 import { applyTowerIntent, emptyTowerState } from '../../shared/tower/tower-state-reducer'
-import type { TowerIntent, TowerState } from '../../shared/tower/tower-state-contract'
+import type {
+  TowerIntent,
+  TowerSeatIndex,
+  TowerState
+} from '../../shared/tower/tower-state-contract'
 import { readTowerState } from './tower-state-file'
+
+const SEATS: readonly TowerSeatIndex[] = [0, 1, 2, 3, 4]
 
 /** A fixed sequence, so a failure names the same step every run. */
 function sequence(seed: number): (bound: number) => number {
@@ -20,7 +26,7 @@ function nextIntent(state: TowerState, pick: (bound: number) => number, step: nu
   const anyMember = members.length ? members[pick(members.length)].memberId : 'nobody'
   const sessions = members.filter((m) => m.source.kind === 'session')
   const sessionMember = sessions.length ? sessions[pick(sessions.length)].memberId : 'nobody'
-  const seat = { floor: pick(4) + 1, seat: [0, 1, 2, 3, 4][pick(5)] as 0 | 1 | 2 | 3 | 4 }
+  const seat = { floor: pick(4) + 1, seat: SEATS[pick(5)] }
   const key = `key-${pick(60)}`
   switch (pick(12)) {
     case 0:
