@@ -8,7 +8,7 @@ const bridges = new WeakMap<object, TowerBridge | null>()
  * Asked by `in`, since the web client's api answers a read of any missing property with a stand-in.
  */
 export function getTowerBridge(): TowerBridge | null {
-  const api: unknown = (window as { api?: unknown }).api
+  const api: unknown = Reflect.get(window, 'api')
   if (typeof api !== 'object' || api === null) {
     return null
   }

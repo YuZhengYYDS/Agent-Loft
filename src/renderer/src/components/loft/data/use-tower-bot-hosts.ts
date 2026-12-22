@@ -140,6 +140,34 @@ export function useTowerBotHosts(enabled = true): TowerBotHostsSnapshot {
 /** The wait before each retry of a host's read that did not land. */
 export const TOWER_BOT_READ_RETRY_DELAYS_MS: readonly number[] = [1_000, 2_000, 4_000]
 
+type TowerBotReads = {
+  mountMark: number
+  live: boolean
+  timers: Set<ReturnType<typeof setTimeout>>
+}
+
+/** Reads the host, and again after each delay while no read sent since the mount has landed. */
+function readTowerBotHost(reads: TowerBotReads, hostId: ExecutionHostId, retriesUsed = 0): void {
+  void refreshBotHost(hostId).then(() => {
+    if (
+      !reads.live ||
+      botHostLinkReadSince(hostId, reads.mountMark) ||
+      readBotHostState(hostId) !== 'live' ||
+      retriesUsed >= TOWER_BOT_READ_RETRY_DELAYS_MS.length
+    ) {
+      return
+    }
+    const timer = setTimeout(() => {
+      reads.timers.delete(timer)
+      // Whatever read the host since (its own change, say) has done this one's work.
+      if (reads.live && !botHostLinkReadSince(hostId, reads.mountMark)) {
+        readTowerBotHost(reads, hostId, retriesUsed + 1)
+      }
+    }, TOWER_BOT_READ_RETRY_DELAYS_MS[retriesUsed])
+    reads.timers.add(timer)
+  })
+}
+
 /**
  * Asks every online host for its bot list once per mount, a host that comes online later when it does:
  * only a read sent after the mount (`mountMark`) can call a list complete, and nothing else is sure to send one.
@@ -147,37 +175,22 @@ export const TOWER_BOT_READ_RETRY_DELAYS_MS: readonly number[] = [1_000, 2_000, 
  */
 export function useTowerBotReads(snapshot: TowerBotHostsSnapshot, mountMark: number): void {
   const asked = useRef(new Set<string>())
-  const mounted = useRef(false)
+  const reads = useRef<TowerBotReads>({ mountMark, live: false, timers: new Set() })
   useEffect(() => {
-    mounted.current = true
+    const own = reads.current
+    own.live = true
     return () => {
-      mounted.current = false
+      own.live = false
+      own.timers.forEach((timer) => clearTimeout(timer))
+      own.timers.clear()
     }
   }, [])
   useEffect(() => {
-    const ask = (hostId: ExecutionHostId, retriesUsed: number): void => {
-      void refreshBotHost(hostId).then(() => {
-        if (
-          !mounted.current ||
-          botHostLinkReadSince(hostId, mountMark) ||
-          readBotHostState(hostId) !== 'live' ||
-          retriesUsed >= TOWER_BOT_READ_RETRY_DELAYS_MS.length
-        ) {
-          return
-        }
-        setTimeout(() => {
-          // Whatever read the host since (its own change, say) has done this one's work.
-          if (mounted.current && !botHostLinkReadSince(hostId, mountMark)) {
-            ask(hostId, retriesUsed + 1)
-          }
-        }, TOWER_BOT_READ_RETRY_DELAYS_MS[retriesUsed])
-      })
-    }
     for (const host of snapshot.hosts) {
       if (host.state === 'live' && !asked.current.has(host.hostId)) {
         asked.current.add(host.hostId)
-        ask(host.hostId, 0)
+        readTowerBotHost(reads.current, host.hostId)
       }
     }
-  }, [snapshot, mountMark])
+  }, [snapshot])
 }
