@@ -22,7 +22,7 @@ import {
   type TowerFocusRestoreHandle
 } from './tower-focus-restore'
 import { collectEmptySeats } from './tower-navigation'
-import { towerActionErrorMessage } from './tower-ui-helpers'
+import { runWithFinally, towerActionErrorMessage } from './tower-presentation'
 
 export type TowerBadgeActionMenuProps = {
   member: TowerMemberView
@@ -84,16 +84,19 @@ export function TowerBadgeActionMenu({
     }
     setMoving(true)
     setMoveError(null)
-    try {
-      const result = await actions.moveSeat(member.memberId, seat)
-      if (!result.ok) {
-        setMoveError(towerActionErrorMessage(result.reason, result.message, t))
-      }
-    } catch {
-      setMoveError(towerActionErrorMessage('failed', null, t))
-    } finally {
-      setMoving(false)
-    }
+    await runWithFinally(
+      async () => {
+        try {
+          const result = await actions.moveSeat(member.memberId, seat)
+          if (!result.ok) {
+            setMoveError(towerActionErrorMessage(result.reason, result.message, t))
+          }
+        } catch {
+          setMoveError(towerActionErrorMessage('failed', null, t))
+        }
+      },
+      () => setMoving(false)
+    )
   }
 
   return (

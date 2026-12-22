@@ -37,6 +37,18 @@ export type TowerViewportMetrics = {
   groundCssHeight: number
 }
 
+/** Runs an async action with a guaranteed finalizer outside React component/hook bodies. */
+export async function runWithFinally<T>(
+  work: () => Promise<T>,
+  onFinally: () => void
+): Promise<T> {
+  try {
+    return await work()
+  } finally {
+    onFinally()
+  }
+}
+
 /** Picks the largest integer device-pixel scale fitting the actual stage inner width (min 1). */
 export function computeTowerViewportMetrics(
   stageInnerWidth: number,

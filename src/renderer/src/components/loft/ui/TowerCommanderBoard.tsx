@@ -11,7 +11,7 @@ import type {
 } from '../tower-view-contract'
 import { TowerStatusGlyph } from './TowerBrandIcon'
 import { mergeCollabEventFeed } from './tower-collab-runner'
-import { formatTowerTaskTitle, towerTaskStateLabel } from './tower-ui-helpers'
+import { formatTowerTaskTitle, towerTaskStateLabel } from './tower-presentation'
 
 export type TowerCommanderBoardProps = {
   board: TowerCommanderBoardData

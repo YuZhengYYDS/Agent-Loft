@@ -22,7 +22,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { TowerFloorView, TowerMemberView, TowerView } from '../tower-view-contract'
 import { TowerBrandIcon, TowerStatusGlyph } from './TowerBrandIcon'
 import { TowerSearchControl } from './TowerSearchControl'
-import { formatFloorTitle } from './tower-ui-helpers'
+import { formatFloorTitle } from './tower-presentation'
 
 export type TowerTopbarProps = {
   counts: TowerView['counts']

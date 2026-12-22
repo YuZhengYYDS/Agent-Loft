@@ -7,7 +7,7 @@ import { DialogContent, DialogDescription } from '@/components/ui/dialog'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { useTranslate } from '@/i18n/use-translate'
 import type { TowerCollabEvent } from '../../../../../shared/tower/tower-collab-contract'
-import type { TowerSeatIndex, TowerSeatRef } from '../../../../../shared/tower/tower-state-contract'
+import type { TowerSeatRef } from '../../../../../shared/tower/tower-state-contract'
 import type { TowerCommanderBoard, TowerShellProps } from '../tower-view-contract'
 import { TowerAddMemberDialog } from './TowerAddMemberDialog'
 import { TowerSidePanel } from './TowerSidePanel'
@@ -18,7 +18,7 @@ import {
   shouldAnimateCollabEvent,
   TOWER_COLLAB_FEED_LIMIT
 } from './tower-collab-runner'
-import { findNextMemberByStatus } from './tower-navigation'
+import { findNextMemberByStatus, toTowerSeatIndex } from './tower-navigation'
 import { useTowerPreferences } from './tower-preferences'
 import { useTowerEnvironment } from './use-tower-environment'
 import { useTowerMemberActionLocks } from './use-tower-member-locks'
@@ -95,7 +95,10 @@ export function TowerShell({
   })
 
   const collabEnvRef = useRef({ memberById, animate, eventAnimations })
-  collabEnvRef.current = { memberById, animate, eventAnimations }
+
+  useEffect(() => {
+    collabEnvRef.current = { memberById, animate, eventAnimations }
+  }, [animate, eventAnimations, memberById])
 
   useEffect(() => {
     if (!subscribeCollab) {
@@ -188,8 +191,12 @@ export function TowerShell({
         setAssignCommanderFocus(true)
         return
       }
-      captureModalOpener({ floor, seatKey: `${floor}-${seatIndex}` })
-      setAddTargetSeat({ floor, seat: seatIndex as TowerSeatIndex })
+      const seat = toTowerSeatIndex(seatIndex)
+      if (seat === null) {
+        return
+      }
+      captureModalOpener({ floor, seatKey: `${floor}-${seat}` })
+      setAddTargetSeat({ floor, seat })
       setAddMemberOpen(true)
     },
     [captureModalOpener]
@@ -391,11 +398,7 @@ export function TowerShell({
               restoreModalOpener()
             }
           }}
-          onAdded={(memberId) => {
-            if (memberId) {
-              handleSelectMember(memberId)
-            }
-          }}
+          onAdded={(memberId) => memberId && handleSelectMember(memberId)}
           onNotice={setPanelNotice}
         />
       </div>

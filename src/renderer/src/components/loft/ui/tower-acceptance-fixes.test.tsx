@@ -23,7 +23,7 @@ import { TowerBadgeSubDialogs } from './TowerBadgeSubDialogs'
 import { TowerEmployeeBadge } from './TowerEmployeeBadge'
 import { TowerMemberDirectory } from './TowerMemberDirectory'
 import { TowerVacantCommanderCard } from './TowerVacantCommanderCard'
-import { computeTowerViewportMetrics } from './tower-ui-helpers'
+import { computeTowerViewportMetrics } from './tower-presentation'
 
 const TINY_PNG_BASE64 =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='

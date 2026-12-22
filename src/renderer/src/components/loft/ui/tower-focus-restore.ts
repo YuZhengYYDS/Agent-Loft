@@ -56,7 +56,7 @@ export function captureTowerFocusAnchor(active: Element | null): TowerFocusAncho
   }
 }
 
-export function resolveTowerFocusElement(
+function resolveTowerFocusElement(
   anchor: TowerFocusAnchor | null,
   officeRoot: HTMLElement | null
 ): HTMLElement | null {

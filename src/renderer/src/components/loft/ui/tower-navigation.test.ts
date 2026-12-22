@@ -8,7 +8,7 @@ import {
   parseSeatTargetKey,
   seatTargetKey
 } from './tower-navigation'
-import { duplicateMemberNameSet, filterTowerMembers } from './tower-ui-helpers'
+import { duplicateMemberNameSet, filterTowerMembers } from './tower-presentation'
 
 describe('tower keyboard grid navigation across arbitrary team sizes', () => {
   it.each([0, 3, 4, 5, 6, 11, 101])(

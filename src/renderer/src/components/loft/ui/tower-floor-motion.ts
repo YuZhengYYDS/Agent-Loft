@@ -51,7 +51,7 @@ export function applyRelativeScrollDelta(
   return { nextScrollHeight, nextScrollTop: scrollEl.scrollTop }
 }
 
-export function startFloorConstruction(
+function startFloorConstruction(
   floorNum: number,
   arriving: readonly NewlySeatedMember[],
   floorHandles: Map<number, FloorSceneHandle>,

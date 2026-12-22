@@ -61,7 +61,11 @@ function createControlledFlightScene() {
   }
 }
 
-function swapSeatsOnFloor1(view: TowerView, seatA: number, seatB: number): TowerView {
+function swapSeatsOnFloor1(
+  view: TowerView,
+  seatA: 0 | 1 | 2 | 3 | 4,
+  seatB: 0 | 1 | 2 | 3 | 4
+): TowerView {
   return {
     ...view,
     floors: view.floors.map((floor) => {
@@ -71,8 +75,8 @@ function swapSeatsOnFloor1(view: TowerView, seatA: number, seatB: number): Tower
       const nextSeats = [...floor.seats]
       const a = nextSeats[seatA]
       const b = nextSeats[seatB]
-      nextSeats[seatA] = b ? { ...b, seat: seatA as 0 | 1 | 2 | 3 | 4 } : null
-      nextSeats[seatB] = a ? { ...a, seat: seatB as 0 | 1 | 2 | 3 | 4 } : null
+      nextSeats[seatA] = b ? { ...b, seat: seatA } : null
+      nextSeats[seatB] = a ? { ...a, seat: seatB } : null
       return { ...floor, seats: nextSeats }
     })
   }

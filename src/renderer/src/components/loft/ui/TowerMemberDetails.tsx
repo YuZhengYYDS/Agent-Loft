@@ -22,7 +22,7 @@ import {
   towerSessionOriginLabel,
   towerStatusLabel,
   towerTaskStateLabel
-} from './tower-ui-helpers'
+} from './tower-presentation'
 
 export type TowerMemberDetailsProps = {
   member: TowerMemberView

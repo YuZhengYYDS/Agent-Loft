@@ -1,6 +1,7 @@
 // Pure diff helpers for floor expansion, contraction, and newly seated arrival highlights.
 import type { TowerSeatIndex } from '../../../../../shared/tower/tower-state-contract'
 import type { TowerFloorView } from '../tower-view-contract'
+import { toTowerSeatIndex } from './tower-navigation'
 
 export type NewlySeatedMember = {
   floor: number
@@ -89,10 +90,11 @@ export function diffTowerFloors(
       }
     } else {
       floor.seats.forEach((member, idx) => {
-        if (member && prevSeats.get(`${floor.floor}-${idx}`) !== member.memberId) {
+        const seat = toTowerSeatIndex(idx)
+        if (member && seat !== null && prevSeats.get(`${floor.floor}-${idx}`) !== member.memberId) {
           newlySeated.push({
             floor: floor.floor,
-            seat: idx as TowerSeatIndex,
+            seat,
             memberId: member.memberId
           })
         }
@@ -126,7 +128,7 @@ export function seatedMemberIdsInFloors(floors: readonly TowerFloorView[]): Set<
   return ids
 }
 
-export function computeNextContractingFloors(
+function computeNextContractingFloors(
   prev: readonly TowerFloorView[],
   diff: TowerFloorDiff,
   contractingFloors: readonly TowerFloorView[]
@@ -157,7 +159,7 @@ export function computeNextContractingFloors(
   return next
 }
 
-export function computeNextConstructingFloors(
+function computeNextConstructingFloors(
   diff: TowerFloorDiff,
   constructingFloors: ReadonlySet<number>,
   prevContractingFloors: readonly TowerFloorView[]

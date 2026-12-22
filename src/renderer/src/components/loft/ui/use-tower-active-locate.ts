@@ -27,7 +27,7 @@ export function setMapEntry<K, V>(map: Map<K, V>, key: K, value: V | null): void
   }
 }
 
-export function observeScrollStageMetrics(
+function observeScrollStageMetrics(
   scrollEl: HTMLDivElement,
   onScroll: () => void,
   onResize: () => void

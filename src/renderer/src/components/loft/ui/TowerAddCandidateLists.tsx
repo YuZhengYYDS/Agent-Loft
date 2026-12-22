@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import type { TowerBotCandidate, TowerSessionCandidate } from '../tower-view-contract'
 import { TowerStatusGlyph } from './TowerBrandIcon'
-import { towerStatusLabel } from './tower-ui-helpers'
+import { towerStatusLabel } from './tower-presentation'
 
 export function TowerBotCandidateList({
   candidates,

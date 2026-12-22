@@ -25,7 +25,7 @@ import { wornBotOutfit, type BotAvatarOutfit } from '../../../../../shared/bots/
 import { avatarMascotId } from '../../../../../shared/tower/tower-stand-in-mascot'
 import type { TowerMemberProfile } from '../../../../../shared/tower/tower-state-contract'
 import type { TowerActions, TowerMemberView } from '../tower-view-contract'
-import { towerActionErrorMessage } from './tower-ui-helpers'
+import { runWithFinally, towerActionErrorMessage } from './tower-presentation'
 
 function sameDisplayedAvatarColor(a: string | null, b: string | null): boolean {
   return (
@@ -130,18 +130,21 @@ export function TowerSessionAvatarDialog({
     }
     setBusy(true)
     setError(null)
-    try {
-      const result = await actions.setProfile(member.memberId, patch)
-      if (result.ok) {
-        onClose()
-      } else {
-        setError(towerActionErrorMessage(result.reason, result.message, t))
-      }
-    } catch {
-      setError(towerActionErrorMessage('failed', null, t))
-    } finally {
-      setBusy(false)
-    }
+    await runWithFinally(
+      async () => {
+        try {
+          const result = await actions.setProfile(member.memberId, patch)
+          if (result.ok) {
+            onClose()
+          } else {
+            setError(towerActionErrorMessage(result.reason, result.message, t))
+          }
+        } catch {
+          setError(towerActionErrorMessage('failed', null, t))
+        }
+      },
+      () => setBusy(false)
+    )
   }
 
   return (

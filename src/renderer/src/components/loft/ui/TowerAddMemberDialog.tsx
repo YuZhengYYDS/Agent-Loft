@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -30,7 +30,13 @@ import {
   TowerSessionCandidateList
 } from './TowerAddCandidateLists'
 import { TowerAddSessionForm } from './TowerAddSessionForm'
-import { towerActionErrorMessage } from './tower-ui-helpers'
+import { runWithFinally, towerActionErrorMessage } from './tower-presentation'
+
+type AddMemberTab = 'bots' | 'sessions' | 'new'
+
+function isAddMemberTab(value: string): value is AddMemberTab {
+  return value === 'bots' || value === 'sessions' || value === 'new'
+}
 
 const LazyNewBotDialog = lazy(() =>
   import('@/components/bots/NewBotDialog').then((mod) => ({ default: mod.NewBotDialog }))
@@ -72,14 +78,17 @@ export function TowerAddMemberDialog({
   onCloseAutoFocus
 }: TowerAddMemberDialogProps): React.JSX.Element {
   const t = useTranslate()
-  const [tab, setTab] = useState<'bots' | 'sessions' | 'new'>('bots')
+  const [tab, setTab] = useState<AddMemberTab>('bots')
   const [pickedSession, setPickedSession] = useState<PickedSessionRef | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [newBotOpen, setNewBotOpen] = useState(false)
   const handledCreatedBotIds = useRef(new Set<string>())
   const membersRef = useRef(members)
-  membersRef.current = members
+
+  useEffect(() => {
+    membersRef.current = members
+  }, [members])
 
   const botCandidates = useMemo(
     () => candidates.filter((item): item is TowerBotCandidate => item.kind === 'bot'),
@@ -123,23 +132,26 @@ export function TowerAddMemberDialog({
     }
     setBusy(true)
     setError(null)
-    try {
-      const result = await actions.addBot(
-        { hostId: candidate.hostId, botId: candidate.botId },
-        targetSeat ?? undefined
-      )
-      if (result.ok) {
-        onAdded(result.memberId)
-        setPickedSession(null)
-        onOpenChange(false)
-      } else {
-        setError(towerActionErrorMessage(result.reason, result.message, t))
-      }
-    } catch {
-      setError(towerActionErrorMessage('failed', null, t))
-    } finally {
-      setBusy(false)
-    }
+    await runWithFinally(
+      async () => {
+        try {
+          const result = await actions.addBot(
+            { hostId: candidate.hostId, botId: candidate.botId },
+            targetSeat ?? undefined
+          )
+          if (result.ok) {
+            onAdded(result.memberId)
+            setPickedSession(null)
+            onOpenChange(false)
+          } else {
+            setError(towerActionErrorMessage(result.reason, result.message, t))
+          }
+        } catch {
+          setError(towerActionErrorMessage('failed', null, t))
+        }
+      },
+      () => setBusy(false)
+    )
   }
 
   const handleAddSession = async (
@@ -151,37 +163,40 @@ export function TowerAddMemberDialog({
     }
     setBusy(true)
     setError(null)
-    try {
-      const result = await actions.addSession(
-        {
-          hostId: pickedSession.hostId,
-          sessionKey: pickedSession.sessionKey,
-          worktreeId: pickedSession.worktreeId
-        },
-        profile,
-        role,
-        targetSeat ?? undefined
-      )
-      if (result.ok) {
-        onAdded(result.memberId)
-        setPickedSession(null)
-        onOpenChange(false)
-      } else if (result.reason === 'gone') {
-        setError(
-          result.message ??
-            t(
-              'tower.addMember.sessionGoneReselect',
-              'That session is no longer available in the selected workspace. Please go back and choose it again.'
+    await runWithFinally(
+      async () => {
+        try {
+          const result = await actions.addSession(
+            {
+              hostId: pickedSession.hostId,
+              sessionKey: pickedSession.sessionKey,
+              worktreeId: pickedSession.worktreeId
+            },
+            profile,
+            role,
+            targetSeat ?? undefined
+          )
+          if (result.ok) {
+            onAdded(result.memberId)
+            setPickedSession(null)
+            onOpenChange(false)
+          } else if (result.reason === 'gone') {
+            setError(
+              result.message ??
+                t(
+                  'tower.addMember.sessionGoneReselect',
+                  'That session is no longer available in the selected workspace. Please go back and choose it again.'
+                )
             )
-        )
-      } else {
-        setError(towerActionErrorMessage(result.reason, result.message, t))
-      }
-    } catch {
-      setError(towerActionErrorMessage('failed', null, t))
-    } finally {
-      setBusy(false)
-    }
+          } else {
+            setError(towerActionErrorMessage(result.reason, result.message, t))
+          }
+        } catch {
+          setError(towerActionErrorMessage('failed', null, t))
+        }
+      },
+      () => setBusy(false)
+    )
   }
 
   const handleCreatedBot = async (bot: Bot): Promise<void> => {
@@ -191,35 +206,38 @@ export function TowerAddMemberDialog({
     }
     handledCreatedBotIds.current.add(key)
     setBusy(true)
-    try {
-      const added = await actions.addBot(
-        { hostId: bot.hostId, botId: bot.id },
-        targetSeat ?? undefined
-      )
-      if (added.ok && added.memberId && targetSeat) {
-        const current = membersRef.current.find((entry) => entry.memberId === added.memberId)
-        const needsMove =
-          !current || current.floor !== targetSeat.floor || current.seat !== targetSeat.seat
-        if (needsMove) {
-          const moved = await actions.moveSeat(added.memberId, targetSeat)
-          if (!moved.ok && moved.reason === 'seat-taken') {
-            onNotice?.(
-              t(
-                'tower.addMember.createdSeatTaken',
-                '{{name}} joined the office, but {{floor}}F · Desk {{seat}} was already taken.',
-                { name: bot.name, floor: targetSeat.floor, seat: targetSeat.seat + 1 }
+    await runWithFinally(
+      async () => {
+        const added = await actions.addBot(
+          { hostId: bot.hostId, botId: bot.id },
+          targetSeat ?? undefined
+        )
+        if (added.ok && added.memberId && targetSeat) {
+          const current = membersRef.current.find((entry) => entry.memberId === added.memberId)
+          const needsMove =
+            !current || current.floor !== targetSeat.floor || current.seat !== targetSeat.seat
+          if (needsMove) {
+            const moved = await actions.moveSeat(added.memberId, targetSeat)
+            if (!moved.ok && moved.reason === 'seat-taken') {
+              onNotice?.(
+                t(
+                  'tower.addMember.createdSeatTaken',
+                  '{{name}} joined the office, but {{floor}}F · Desk {{seat}} was already taken.',
+                  { name: bot.name, floor: targetSeat.floor, seat: targetSeat.seat + 1 }
+                )
               )
-            )
+            }
           }
         }
+        if (added.ok) {
+          onAdded(added.memberId)
+        }
+      },
+      () => {
+        setBusy(false)
+        onOpenChange(false)
       }
-      if (added.ok) {
-        onAdded(added.memberId)
-      }
-    } finally {
-      setBusy(false)
-      onOpenChange(false)
-    }
+    )
   }
 
   const botsDisabledNotice = (
@@ -260,7 +278,9 @@ export function TowerAddMemberDialog({
           <Tabs
             value={tab}
             onValueChange={(value) => {
-              setTab(value as 'bots' | 'sessions' | 'new')
+              if (isAddMemberTab(value)) {
+                setTab(value)
+              }
               setError(null)
               setPickedSession(null)
             }}

@@ -10,7 +10,7 @@ import {
 } from '../scene/tower-scene-contract'
 import type { TowerMemberView } from '../tower-view-contract'
 import { TowerStatusGlyph } from './TowerBrandIcon'
-import { towerStatusLabel } from './tower-ui-helpers'
+import { towerStatusLabel } from './tower-presentation'
 
 const COMPACT_SCALE_THRESHOLD = 2.5
 

@@ -8,7 +8,7 @@ import type { PixelPeople } from '@/lib/pixel-people/pixel-people-contract'
 import { PICKABLE_BOT_MASCOT_IDS, type BotMascotId } from '../../../../../shared/bot-avatar'
 import type { TowerMemberProfile } from '../../../../../shared/tower/tower-state-contract'
 import type { TowerSessionCandidate } from '../tower-view-contract'
-import { computeIntegerPortraitMetrics } from './tower-ui-helpers'
+import { computeIntegerPortraitMetrics } from './tower-presentation'
 import { useTowerDevicePixelRatio } from './use-tower-dpr'
 
 const PICKER_PX = 36
