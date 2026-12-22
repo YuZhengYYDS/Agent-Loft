@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRightLeft, Briefcase, Crown, MoreHorizontal, Palette, UserMinus } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -49,11 +50,27 @@ export function TowerBadgeActionMenu({
   const t = useTranslate()
   const triggerRef = useRef<HTMLButtonElement | null>(null)
   const focusRestoreRef = useRef<TowerFocusRestoreHandle | null>(null)
+  const moveErrorToastRef = useRef<{ id: string | number; memberId: string } | null>(null)
   const [activeDialog, setActiveDialog] = useState<BadgeSubDialogKind>(null)
   const [moving, setMoving] = useState(false)
-  const [moveError, setMoveError] = useState<string | null>(null)
 
   useEffect(() => () => focusRestoreRef.current?.cancel(), [])
+
+  useEffect(() => {
+    const active = moveErrorToastRef.current
+    if (active !== null && active.memberId !== member.memberId) {
+      moveErrorToastRef.current = null
+      toast.dismiss(active.id)
+    }
+  }, [member.memberId])
+
+  const dismissMoveErrorToast = (): void => {
+    const active = moveErrorToastRef.current
+    if (active !== null) {
+      moveErrorToastRef.current = null
+      toast.dismiss(active.id)
+    }
+  }
 
   const restoreTriggerFocus = (): void => {
     const trigger = triggerRef.current
@@ -70,7 +87,7 @@ export function TowerBadgeActionMenu({
   const canMoveSeat = !member.isCommander && emptySeats.length > 0
 
   const setDialog = (next: BadgeSubDialogKind): void => {
-    setMoveError(null)
+    dismissMoveErrorToast()
     setActiveDialog(next)
     onOpenSubDialogChange?.(next !== null)
     if (next === null) {
@@ -82,17 +99,20 @@ export function TowerBadgeActionMenu({
     if (busy) {
       return
     }
+    const targetMemberId = member.memberId
     setMoving(true)
-    setMoveError(null)
+    dismissMoveErrorToast()
     await runWithFinally(
       async () => {
         try {
-          const result = await actions.moveSeat(member.memberId, seat)
+          const result = await actions.moveSeat(targetMemberId, seat)
           if (!result.ok) {
-            setMoveError(towerActionErrorMessage(result.reason, result.message, t))
+            const id = toast.error(towerActionErrorMessage(result.reason, result.message, t))
+            moveErrorToastRef.current = { id, memberId: targetMemberId }
           }
         } catch {
-          setMoveError(towerActionErrorMessage('failed', null, t))
+          const id = toast.error(towerActionErrorMessage('failed', null, t))
+          moveErrorToastRef.current = { id, memberId: targetMemberId }
         }
       },
       () => setMoving(false)
@@ -179,12 +199,6 @@ export function TowerBadgeActionMenu({
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-
-      {moveError && (
-        <span role="alert" className="sr-only">
-          {moveError}
-        </span>
-      )}
 
       {activeDialog && (
         <TowerBadgeSubDialogs
