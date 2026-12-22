@@ -29,6 +29,7 @@ import type {
   TowerView
 } from './tower-view-contract'
 import { buildBoard, buildCandidates } from './tower-sample-parts'
+import { TOWER_IN_PROGRESS_STATUSES } from './data/tower-status'
 
 export { sampleTowerActions } from './tower-sample-parts'
 
@@ -230,7 +231,8 @@ function buildMember(
     person: { mascotId: spec.mascot, outfit: null },
     status,
     paused: false,
-    task: taskText,
+    // As with real data, an ended request is a recent task only.
+    task: TOWER_IN_PROGRESS_STATUSES.includes(status) ? taskText : null,
     pendingQuestion: question,
     waitingOn: status === 'waiting' ? WAITING_ON[lang] : null,
     workspace: 'agent-loft-desktop',

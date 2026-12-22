@@ -49,6 +49,8 @@ function row(
     worktreeId,
     agent: 'claude',
     task: null,
+    endedTurn: null,
+    finishedAt: null,
     paneKey: `pane-${id}`,
     entityId: id,
     parentPaneKey: null,

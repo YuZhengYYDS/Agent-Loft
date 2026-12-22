@@ -38,6 +38,8 @@ function row(hostId: string, worktreeId: string, entityId: string): TowerSession
     worktreeId,
     agent: 'claude',
     task: null,
+    endedTurn: null,
+    finishedAt: null,
     paneKey: null,
     entityId,
     parentPaneKey: null,
