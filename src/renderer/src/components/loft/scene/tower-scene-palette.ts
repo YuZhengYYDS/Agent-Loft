@@ -12,7 +12,7 @@ export type SceneTheme = 'light' | 'dark'
 
 const PALETTE: Readonly<Record<string, string>> = paletteData.palette
 const DARK_EXTERIOR: Readonly<Record<string, string>> = paletteData.darkOverrides
-const SPRITES = spritesData.sprites as Readonly<Record<string, IndexedSprite>>
+const SPRITES: Readonly<Record<string, IndexedSprite>> = spritesData.sprites
 const propSpriteCache = new BoundedCache<HTMLCanvasElement>(128)
 
 export function sceneColor(token: string, theme: SceneTheme = 'light'): string {

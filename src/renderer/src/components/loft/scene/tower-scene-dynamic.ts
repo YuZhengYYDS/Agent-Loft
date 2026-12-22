@@ -38,7 +38,13 @@ export type DynamicPaintOptions = {
   readonly commanderDropY?: number
 }
 
-export const REGULAR_DRAW = layoutsData.regularSeatsDraw as readonly RegularSeatDrawSpec[]
+export const REGULAR_DRAW: readonly RegularSeatDrawSpec[] = layoutsData.regularSeatsDraw.map(
+  (seat): RegularSeatDrawSpec => ({
+    ...seat,
+    facing: seat.facing === 'left' ? 'left' : 'right',
+    prop: seat.prop === 'penCup' ? 'penCup' : 'mug'
+  })
+)
 const CHEER_DURATION_TICKS = 30
 
 const STATUS_POSE: Readonly<Record<TowerStatus, PixelPose>> = {

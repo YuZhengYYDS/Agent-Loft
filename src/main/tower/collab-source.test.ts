@@ -238,7 +238,7 @@ it('plays a help request to the commander and nothing for a refused escalation',
   ])
 })
 
-it('plays a handoff between two members, resolving a group seat, and drops unresolvable ends', async () => {
+it('plays a handoff from the commander to a member as a dispatch, resolving a group seat, and drops unresolvable ends', async () => {
   await open()
   const handoff = db.insertMessage({
     from: address(commanderSession),
@@ -259,7 +259,7 @@ it('plays a handoff between two members, resolving a group seat, and drops unres
   expect(events).toEqual([
     {
       id: handoff.id,
-      kind: 'handoff',
+      kind: 'dispatch',
       at: SQL_TIME_MS,
       fromMemberId: 'm1',
       toMemberId: 'm2',
@@ -336,10 +336,63 @@ it('plays bot-to-bot mail from its request row, and the reply as the result of t
       title
     ])
   ).toEqual([
-    [handoff, 'handoff', SQL_TIME_MS, 'm1', 'm2', 'Please check'],
+    [handoff, 'dispatch', SQL_TIME_MS, 'm1', 'm2', 'Please check'],
     ['msg_reserved', 'help-request', SQL_TIME_MS, 'm2', 'm1', 'Which one?'],
     [reply.id, 'result', SQL_TIME_MS, 'm2', 'm1', 'Checked']
   ])
+})
+
+it('names a handoff a dispatch only when the current commander sends it to another member', async () => {
+  await open()
+  await tower.apply({
+    type: 'add-bot',
+    requestId: 'r4',
+    hostId: 'local',
+    botId: 'bot-outsider',
+    name: 'Outsider'
+  })
+  const sessions = { m1: commanderSession, m2: helperSession, m3: outsiderSession }
+  const botIds = { m1: 'bot-commander', m2: 'bot-helper', m3: 'bot-outsider' }
+  type Member = keyof typeof sessions
+  let sent = 0
+  const kinds = (from: Member, to: Member | 'worker', type: 'handoff' | 'question' = 'handoff') => {
+    events.length = 0
+    const plain = db.insertMessage({
+      from: address(sessions[from]),
+      to: to === 'worker' ? 'dispatch:ctx_x' : address(sessions[to]),
+      subject: 'Yours',
+      type
+    })
+    const ids = [plain.id]
+    if (to !== 'worker') {
+      const admission = db.admitBotRequest({
+        rootKey: `root-${++sent}`,
+        fromBotId: botIds[from],
+        toBotId: botIds[to],
+        purpose: type,
+        depth: 1,
+        record: '{}',
+        message: { from: 'term_sender', to: address(sessions[to]), subject: 'Yours', type }
+      })
+      ids.push(admission.kind === 'sent' ? admission.message.id : 'not sent')
+    }
+    flush()
+    expect(events.map((event) => event.id)).toEqual(ids)
+    return events.map((event) => event.kind)
+  }
+  expect(kinds('m1', 'm2')).toEqual(['dispatch', 'dispatch'])
+  expect(kinds('m2', 'm1')).toEqual(['handoff', 'handoff'])
+  expect(kinds('m2', 'm3')).toEqual(['handoff', 'handoff'])
+  expect(kinds('m1', 'worker')).toEqual(['handoff'])
+  expect(kinds('m1', 'm2', 'question')).toEqual(['help-request', 'help-request'])
+
+  await tower.apply({ type: 'set-commander', requestId: 'r5', memberId: 'm2' })
+  expect(kinds('m1', 'm3')).toEqual(['handoff', 'handoff'])
+  expect(kinds('m2', 'm3')).toEqual(['dispatch', 'dispatch'])
+
+  await tower.apply({ type: 'set-commander', requestId: 'r6', memberId: null })
+  expect(tower.getState().commanderMemberId).toBeNull()
+  expect(kinds('m2', 'm3')).toEqual(['handoff', 'handoff'])
 })
 
 it('drops bot mail sent by a worker, a paired computer, no bot, or to a bot outside the office', async () => {
