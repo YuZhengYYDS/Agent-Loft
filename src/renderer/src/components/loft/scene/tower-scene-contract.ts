@@ -9,6 +9,9 @@ export const TOWER_FLOOR_HEIGHT = 160
 export const TOWER_ROOF_HEIGHT = 32
 export const TOWER_GROUND_HEIGHT = 24
 
+/** Art pixels. The scene keeps this box, centred under each seat's plate point, clear of every other desk's person and bubble; the shell keeps the name plate inside it. */
+export const TOWER_PLATE_ZONE = { width: 44, height: 12 } as const
+
 export type ScenePerson = {
   memberId: string
   person: PixelPersonSpec

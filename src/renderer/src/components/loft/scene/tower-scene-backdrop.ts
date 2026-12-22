@@ -272,15 +272,8 @@ export function buildCommanderFloorBackdrop(floor: number, theme: SceneTheme): H
   drawGroundedShadow(ctx, 299, 89, 16, 4)
   drawSpriteAt(ctx, 'filingCabinet2f', 298, 60, theme)
 
-  // Blank brass architectural plaque frame (NO text!)
-  ctx.fillStyle = sceneColor('O')
-  ctx.fillRect(310, 22, 26, 9)
-  ctx.fillStyle = sceneColor('brs2')
-  ctx.fillRect(311, 23, 24, 7)
-  ctx.fillStyle = sceneColor('wn3')
-  ctx.fillRect(312, 24, 22, 5)
-  ctx.fillStyle = sceneColor('brs1')
-  ctx.fillRect(315, 26, 16, 1)
+  // Commander Office "AGENT LOFT" pixel logo plaque (sole authorized canvas logo mark per §5.2)
+  drawSpriteAt(ctx, 'agentLoftPlaque', 304, 17, theme)
 
   drawSpriteAt(ctx, 'elevatorDoor', 346, 18, theme)
   drawGroundedShadow(ctx, 306, 106, 34, 4)
