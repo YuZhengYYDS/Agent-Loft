@@ -104,15 +104,17 @@ export function TowerTopbar({
   return (
     <header className="tower-topbar border-b border-border bg-background">
       <div className="tower-topbar-brand">
-        <TowerBrandIcon className="size-6 shrink-0" />
-        <span className="shrink-0 whitespace-nowrap text-[15px] font-bold tracking-tight text-foreground">
-          Agent Loft
-        </span>
-        <span aria-hidden="true" className="h-4 w-px shrink-0 bg-border" />
-        <span className="shrink-0 whitespace-nowrap">
-          <DialogTitle size="compact">{t('tower.title', 'Pixel Office')}</DialogTitle>
-        </span>
-        <div className="flex min-w-0 items-center gap-2 pl-1 text-xs tabular-nums whitespace-nowrap text-muted-foreground">
+        <TowerBrandIcon className="tower-topbar-logo size-6 shrink-0" />
+        <div className="tower-topbar-title-group flex min-w-0 items-center gap-2 overflow-hidden">
+          <span className="tower-topbar-brand-name shrink-0 whitespace-nowrap text-[15px] font-bold tracking-tight text-foreground">
+            Agent Loft
+          </span>
+          <span aria-hidden="true" className="h-4 w-px shrink-0 bg-border" />
+          <span className="tower-topbar-title-text min-w-0">
+            <DialogTitle size="compact">{t('tower.title', 'Pixel Office')}</DialogTitle>
+          </span>
+        </div>
+        <div className="tower-topbar-counts flex shrink-0 items-center gap-2 pl-1 text-xs tabular-nums whitespace-nowrap text-muted-foreground">
           <span data-tower-count="members" className="inline-flex items-center gap-0.5">
             <span>{counts.members}</span>
             <span className="tower-count-word">{t('tower.counts.membersUnit', 'members')}</span>
@@ -164,6 +166,7 @@ export function TowerTopbar({
                     type="button"
                     size="sm"
                     variant="ghost"
+                    data-tower-nav="floors"
                     aria-label={t('tower.nav.floors', 'Jump to floor')}
                   >
                     <Layers className="size-4" />
@@ -330,15 +333,25 @@ export function TowerTopbar({
           </TooltipContent>
         </Tooltip>
 
-        <button
-          type="button"
-          onClick={onRequestAddMember}
-          data-tower-add-member=""
-          className="tower-brand-btn inline-flex h-8 shrink-0 items-center gap-1 rounded-md px-2.5 text-xs font-semibold whitespace-nowrap"
-        >
-          <Plus className="size-3.5 shrink-0" />
-          <span>{t('tower.actions.addMember', 'Add member')}</span>
-        </button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              onClick={onRequestAddMember}
+              aria-label={t('tower.actions.addMember', 'Add member')}
+              data-tower-add-member=""
+              className="tower-brand-btn inline-flex h-8 shrink-0 items-center justify-center gap-1 rounded-md px-2.5 text-xs font-semibold whitespace-nowrap"
+            >
+              <Plus className="size-3.5 shrink-0" />
+              <span className="tower-add-member-label">
+                {t('tower.actions.addMember', 'Add member')}
+              </span>
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" sideOffset={4}>
+            {t('tower.actions.addMember', 'Add member')}
+          </TooltipContent>
+        </Tooltip>
       </div>
 
       <div className="tower-topbar-close">

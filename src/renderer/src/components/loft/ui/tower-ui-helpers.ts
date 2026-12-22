@@ -1,6 +1,12 @@
 import type { Translate } from '@/i18n/use-translate'
 import { BOT_CREATED_STATUS_LABEL } from '../../../../../shared/bot-created-kickoff'
 import type { TowerStatus } from '../../../../../shared/tower/tower-status-contract'
+import {
+  TOWER_FLOOR_HEIGHT,
+  TOWER_FLOOR_WIDTH,
+  TOWER_GROUND_HEIGHT,
+  TOWER_ROOF_HEIGHT
+} from '../scene/tower-scene-contract'
 import type {
   TowerActionFailure,
   TowerMemberView,
@@ -8,11 +14,53 @@ import type {
   TowerTaskState
 } from '../tower-view-contract'
 
+const DEFAULT_TOWER_ART_DIMENSIONS = {
+  floorWidth: TOWER_FLOOR_WIDTH,
+  floorHeight: TOWER_FLOOR_HEIGHT,
+  roofHeight: TOWER_ROOF_HEIGHT,
+  groundHeight: TOWER_GROUND_HEIGHT
+} as const
+
 export type IntegerPortraitMetrics = {
   /** Whole device pixels per art pixel, passed to PixelPeople.portraitUrl. */
   scale: number
   /** Exact CSS pixel side so CSS pixels * devicePixelRatio === artSide * scale. */
   cssSize: number
+}
+
+export type TowerViewportMetrics = {
+  pixelScale: number
+  cssScale: number
+  cssWidth: number
+  floorCssHeight: number
+  roofCssHeight: number
+  groundCssHeight: number
+}
+
+/** Picks the largest integer device-pixel scale fitting the actual stage inner width (min 1). */
+export function computeTowerViewportMetrics(
+  stageInnerWidth: number,
+  dpr: number,
+  pickPixelScale: (availableCssWidth: number, devicePixelRatio: number) => number,
+  dimensions: {
+    floorWidth: number
+    floorHeight: number
+    roofHeight: number
+    groundHeight: number
+  } = DEFAULT_TOWER_ART_DIMENSIONS
+): TowerViewportMetrics {
+  const safeDpr = Number.isFinite(dpr) && dpr > 0 ? dpr : 1
+  const availableWidth = Number.isFinite(stageInnerWidth) ? Math.max(0, stageInnerWidth) : 0
+  const pixelScale = Math.max(1, pickPixelScale(availableWidth, safeDpr))
+  const cssScale = pixelScale / safeDpr
+  return {
+    pixelScale,
+    cssScale,
+    cssWidth: Math.round(dimensions.floorWidth * cssScale),
+    floorCssHeight: Math.round(dimensions.floorHeight * cssScale),
+    roofCssHeight: Math.round(dimensions.roofHeight * cssScale),
+    groundCssHeight: Math.round(dimensions.groundHeight * cssScale)
+  }
 }
 
 export function computeIntegerPortraitMetrics(
@@ -114,9 +162,7 @@ export function towerTaskStateLabel(state: TowerTaskState, t: Translate): string
 }
 
 export function formatTowerTaskTitle(title: string, t: Translate): string {
-  return title === BOT_CREATED_STATUS_LABEL
-    ? t('tower.details.gettingSetUp', 'Getting set up')
-    : title
+  return title === BOT_CREATED_STATUS_LABEL ? t('tower.details.gettingSetUp', 'Onboarding') : title
 }
 
 export function towerSessionOriginLabel(

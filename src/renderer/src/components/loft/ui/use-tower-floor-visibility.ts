@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import type { TowerFloorView } from '../tower-view-contract'
 import { floorStableKey } from './tower-floor-choreography'
 import { useTowerDevicePixelRatio } from './use-tower-dpr'
 
 const INITIAL_EAGER_FLOORS = 4
+const INITIAL_STAGE_INNER_WIDTH = 792
 
 function floorKeyFromElement(target: Element): string | null {
   if (!(target instanceof HTMLElement)) {
@@ -47,23 +48,35 @@ function addAdjacentUnseenKeys(
   return next ?? base
 }
 
-export function useTowerViewportSizing(scrollRef: React.RefObject<HTMLDivElement | null>): {
-  containerWidth: number
+export function useTowerViewportSizing(
+  scrollRef: React.RefObject<HTMLDivElement | null>,
+  stageInnerRef?: React.RefObject<HTMLDivElement | null>
+): {
+  stageInnerWidth: number
   dpr: number
 } {
-  const [containerWidth, setContainerWidth] = useState(820)
+  const [stageInnerWidth, setStageInnerWidth] = useState(INITIAL_STAGE_INNER_WIDTH)
   const dpr = useTowerDevicePixelRatio()
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const container = scrollRef.current
     if (!container) {
       return
     }
     const updateSize = (): void => {
       const width = container.clientWidth
-      if (width > 0) {
-        setContainerWidth(width)
+      if (width <= 0) {
+        return
       }
+      const inner = stageInnerRef?.current
+      let horizontalPadding = 0
+      if (inner && typeof window.getComputedStyle === 'function') {
+        const style = window.getComputedStyle(inner)
+        horizontalPadding =
+          (Number.parseFloat(style.paddingLeft) || 0) + (Number.parseFloat(style.paddingRight) || 0)
+      }
+      const nextInner = Math.max(0, width - horizontalPadding)
+      setStageInnerWidth((prev) => (prev === nextInner ? prev : nextInner))
     }
     updateSize()
     const observer = new ResizeObserver(updateSize)
@@ -73,9 +86,9 @@ export function useTowerViewportSizing(scrollRef: React.RefObject<HTMLDivElement
       observer.disconnect()
       window.removeEventListener('resize', updateSize)
     }
-  }, [scrollRef])
+  }, [scrollRef, stageInnerRef])
 
-  return { containerWidth, dpr }
+  return { stageInnerWidth, dpr }
 }
 
 export function useTowerFloorVirtualization(

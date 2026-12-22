@@ -53,7 +53,7 @@ export function TowerAddSessionForm({
 
   return (
     <form
-      className="space-y-3"
+      className="flex min-h-0 flex-1 flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault()
         setSubmitted(true)
@@ -71,115 +71,122 @@ export function TowerAddSessionForm({
         )
       }}
     >
-      <div className="flex items-center gap-2">
-        <Button
-          type="button"
-          size="icon-xs"
-          variant="ghost"
-          disabled={busy}
-          aria-label={t('tower.addMember.backToSessions', 'Back to sessions')}
-          onClick={onBack}
-        >
-          <ArrowLeft className="size-3.5" />
-        </Button>
-        <div className="min-w-0">
-          <div className="truncate text-xs font-semibold text-foreground">{candidate.title}</div>
-          {candidate.worktreeId === pickedWorktreeId ? (
-            <div className="truncate font-mono text-2xs text-muted-foreground">
-              {pickedWorkspace} · {candidate.agentLabel}
-              {candidate.model ? ` · ${candidate.model}` : ''}
-            </div>
-          ) : (
-            <>
+      <div
+        data-tower-add-session-scroll=""
+        className="scrollbar-sleek min-h-0 flex-1 space-y-3 overflow-y-auto pr-0.5"
+      >
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            size="icon-xs"
+            variant="ghost"
+            disabled={busy}
+            aria-label={t('tower.addMember.backToSessions', 'Back to sessions')}
+            onClick={onBack}
+          >
+            <ArrowLeft className="size-3.5" />
+          </Button>
+          <div className="min-w-0">
+            <div className="truncate text-xs font-semibold text-foreground">{candidate.title}</div>
+            {candidate.worktreeId === pickedWorktreeId ? (
               <div className="truncate font-mono text-2xs text-muted-foreground">
-                {t('tower.addMember.selectedWorkspace', 'Selected: {{workspace}}', {
-                  workspace: pickedWorkspace
-                })}{' '}
-                · {candidate.agentLabel}
+                {pickedWorkspace} · {candidate.agentLabel}
                 {candidate.model ? ` · ${candidate.model}` : ''}
               </div>
-              <div className="truncate font-mono text-3xs text-muted-foreground/80">
-                {t('tower.addMember.liveListWorkspace', 'Live list: {{workspace}}', {
-                  workspace: candidate.workspace
-                })}
-              </div>
-            </>
+            ) : (
+              <>
+                <div className="truncate font-mono text-2xs text-muted-foreground">
+                  {t('tower.addMember.selectedWorkspace', 'Selected: {{workspace}}', {
+                    workspace: pickedWorkspace
+                  })}{' '}
+                  · {candidate.agentLabel}
+                  {candidate.model ? ` · ${candidate.model}` : ''}
+                </div>
+                <div className="truncate font-mono text-3xs text-muted-foreground/80">
+                  {t('tower.addMember.liveListWorkspace', 'Live list: {{workspace}}', {
+                    workspace: candidate.workspace
+                  })}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="tower-session-member-name">
+            {t('tower.addMember.nameLabel', 'Name')}
+          </Label>
+          <Input
+            id="tower-session-member-name"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            aria-invalid={nameInvalid || undefined}
+            placeholder={t('tower.addMember.namePlaceholder', 'Member display name')}
+            disabled={busy}
+            autoFocus
+          />
+          {nameInvalid && (
+            <p role="alert" className="text-xs text-destructive">
+              {t('tower.addMember.nameRequired', 'Enter a display name.')}
+            </p>
           )}
         </div>
-      </div>
 
-      <div className="space-y-1.5">
-        <Label htmlFor="tower-session-member-name">{t('tower.addMember.nameLabel', 'Name')}</Label>
-        <Input
-          id="tower-session-member-name"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          aria-invalid={nameInvalid || undefined}
-          placeholder={t('tower.addMember.namePlaceholder', 'Member display name')}
-          disabled={busy}
-          autoFocus
-        />
-        {nameInvalid && (
-          <p role="alert" className="text-xs text-destructive">
-            {t('tower.addMember.nameRequired', 'Enter a display name.')}
-          </p>
-        )}
-      </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="tower-session-member-role">
+            {t('tower.addMember.roleLabel', 'Role (optional)')}
+          </Label>
+          <Input
+            id="tower-session-member-role"
+            value={role}
+            onChange={(event) => setRole(event.target.value)}
+            placeholder={t('tower.badgeMenu.rolePlaceholder', 'e.g. Frontend Engineer')}
+            disabled={busy}
+          />
+        </div>
 
-      <div className="space-y-1.5">
-        <Label htmlFor="tower-session-member-role">
-          {t('tower.addMember.roleLabel', 'Role (optional)')}
-        </Label>
-        <Input
-          id="tower-session-member-role"
-          value={role}
-          onChange={(event) => setRole(event.target.value)}
-          placeholder={t('tower.badgeMenu.rolePlaceholder', 'e.g. Frontend Engineer')}
-          disabled={busy}
-        />
-      </div>
-
-      <div className="space-y-1.5">
-        <Label>{t('tower.addMember.avatarLabel', 'Pixel avatar')}</Label>
-        <div className="grid max-h-36 grid-cols-[repeat(auto-fill,44px)] justify-center gap-1.5 overflow-y-auto rounded-lg border border-border p-1.5 scrollbar-sleek">
-          {PICKABLE_BOT_MASCOT_IDS.map((id) => {
-            const src = people.portraitUrl({ mascotId: id, outfit: null }, 'portrait', scale)
-            const active = mascotId === id
-            return (
-              <button
-                key={id}
-                type="button"
-                disabled={busy}
-                aria-pressed={active}
-                onClick={() => setMascotId(id)}
-                className={
-                  active
-                    ? 'flex items-center justify-center rounded-md border-2 border-ring bg-accent p-1 focus-visible:outline-none'
-                    : 'flex items-center justify-center rounded-md border border-transparent p-1 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
-                }
-              >
-                <img
-                  src={src}
-                  alt={id}
-                  width={cssSize}
-                  height={cssSize}
-                  draggable={false}
-                  className="tower-pixelated block"
-                  style={{ width: cssSize, height: cssSize }}
-                />
-              </button>
-            )
-          })}
+        <div className="space-y-1.5">
+          <Label>{t('tower.addMember.avatarLabel', 'Pixel avatar')}</Label>
+          <div className="grid grid-cols-[repeat(auto-fill,44px)] justify-center gap-1.5 rounded-lg border border-border p-1.5">
+            {PICKABLE_BOT_MASCOT_IDS.map((id) => {
+              const src = people.portraitUrl({ mascotId: id, outfit: null }, 'portrait', scale)
+              const active = mascotId === id
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  disabled={busy}
+                  aria-pressed={active}
+                  onClick={() => setMascotId(id)}
+                  className={
+                    active
+                      ? 'flex items-center justify-center rounded-md border-2 border-ring bg-accent p-1 focus-visible:outline-none'
+                      : 'flex items-center justify-center rounded-md border border-transparent p-1 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
+                  }
+                >
+                  <img
+                    src={src}
+                    alt={id}
+                    width={cssSize}
+                    height={cssSize}
+                    draggable={false}
+                    className="tower-pixelated block"
+                    style={{ width: cssSize, height: cssSize }}
+                  />
+                </button>
+              )
+            })}
+          </div>
         </div>
       </div>
 
       {error && (
-        <p role="alert" className="text-xs text-destructive">
+        <p role="alert" className="shrink-0 text-xs text-destructive">
           {error}
         </p>
       )}
 
-      <div className="flex justify-end gap-2 pt-1">
+      <div data-tower-add-session-footer="" className="flex shrink-0 justify-end gap-2 pt-1">
         <Button type="button" variant="ghost" disabled={busy} onClick={onCancel}>
           {t('tower.actions.cancel', 'Cancel')}
         </Button>

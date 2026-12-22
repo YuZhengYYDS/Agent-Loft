@@ -3,6 +3,7 @@ import { Crown, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import type { PixelPeople } from '@/lib/pixel-people/pixel-people-contract'
+import { DEFAULT_BOT_AVATAR_COLOR } from '../../../../../shared/bots/bot-avatar-color'
 import type { TowerActions, TowerMemberView } from '../tower-view-contract'
 import { TowerStatusGlyph } from './TowerBrandIcon'
 import {
@@ -110,11 +111,12 @@ export function TowerVacantCommanderCard({
                   className="flex items-center gap-2 rounded-lg border border-border bg-background/70 px-2.5 py-2"
                 >
                   <span
-                    className="tower-portrait-frame flex shrink-0 items-center justify-center overflow-hidden rounded-md"
+                    data-tower-portrait-frame=""
+                    className="flex shrink-0 items-center justify-center overflow-hidden rounded-md"
                     style={{
                       width: AVATAR_PX,
                       height: AVATAR_PX,
-                      backgroundColor: member.avatar.avatarColor ?? undefined
+                      backgroundColor: member.avatar.avatarColor ?? DEFAULT_BOT_AVATAR_COLOR
                     }}
                   >
                     <img

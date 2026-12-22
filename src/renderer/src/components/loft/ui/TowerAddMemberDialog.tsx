@@ -239,9 +239,10 @@ export function TowerAddMemberDialog({
           size="list"
           busy={busy}
           data-tower-add-member-dialog=""
+          className="flex max-h-[calc(100%-1.5rem)] flex-col overflow-hidden"
           onCloseAutoFocus={onCloseAutoFocus}
         >
-          <DialogHeader>
+          <DialogHeader className="shrink-0">
             <DialogTitle>{t('tower.addMember.title', 'Add member to office')}</DialogTitle>
             <DialogDescription>
               {targetSeat
@@ -263,8 +264,9 @@ export function TowerAddMemberDialog({
               setError(null)
               setPickedSession(null)
             }}
+            className="flex min-h-0 flex-1 flex-col"
           >
-            <TabsList className="w-full">
+            <TabsList className="w-full shrink-0">
               <TabsTrigger value="bots">
                 {t('tower.addMember.tabBots', 'Existing bots')}
               </TabsTrigger>
@@ -274,11 +276,10 @@ export function TowerAddMemberDialog({
               <TabsTrigger value="new">{t('tower.addMember.tabNew', 'Create new')}</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="bots" className="mt-2">
+            <TabsContent value="bots" className="mt-2 flex min-h-0 flex-1 flex-col">
               {botsEnabled ? (
                 <TowerBotCandidateList
                   candidates={botCandidates}
-                  people={people}
                   busy={busy}
                   error={error}
                   onAddBot={(bot) => void handleAddBot(bot)}
@@ -288,12 +289,12 @@ export function TowerAddMemberDialog({
               )}
             </TabsContent>
 
-            <TabsContent value="sessions" className="mt-2">
-              <div className="space-y-2">
+            <TabsContent value="sessions" className="mt-2 flex min-h-0 flex-1 flex-col">
+              <div className="flex min-h-0 flex-1 flex-col gap-2">
                 {staleNotice && (
                   <p
                     role="status"
-                    className="rounded-md border border-border bg-muted/50 px-2.5 py-1.5 text-xs text-muted-foreground"
+                    className="shrink-0 rounded-md border border-border bg-muted/50 px-2.5 py-1.5 text-xs text-muted-foreground"
                   >
                     {staleNotice}
                   </p>
@@ -332,30 +333,32 @@ export function TowerAddMemberDialog({
               </div>
             </TabsContent>
 
-            <TabsContent value="new" className="mt-2">
-              {botsEnabled ? (
-                <div className="space-y-3">
-                  <p className="text-xs leading-relaxed text-muted-foreground">
-                    {t(
-                      'tower.addMember.createNewDesc',
-                      'Create a new Agent Loft bot using the standard setup flow. It will automatically join the pixel office once created.'
-                    )}
-                  </p>
-                  <div className="flex justify-start">
-                    <Button type="button" disabled={busy} onClick={() => setNewBotOpen(true)}>
-                      <Plus className="size-4" />
-                      <span>{t('tower.addMember.launchNewBot', 'Create new agent')}</span>
-                    </Button>
+            <TabsContent value="new" className="mt-2 flex min-h-0 flex-1 flex-col">
+              <div className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto">
+                {botsEnabled ? (
+                  <div className="space-y-3">
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      {t(
+                        'tower.addMember.createNewDesc',
+                        'Create a new Agent Loft bot using the standard setup flow. It will automatically join the pixel office once created.'
+                      )}
+                    </p>
+                    <div className="flex justify-start">
+                      <Button type="button" disabled={busy} onClick={() => setNewBotOpen(true)}>
+                        <Plus className="size-4" />
+                        <span>{t('tower.addMember.launchNewBot', 'Create new agent')}</span>
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              ) : (
-                botsDisabledNotice
-              )}
+                ) : (
+                  botsDisabledNotice
+                )}
+              </div>
             </TabsContent>
           </Tabs>
 
           {!(tab === 'sessions' && selectedSession) && (
-            <DialogFooter>
+            <DialogFooter className="shrink-0">
               <Button type="button" variant="ghost" disabled={busy} onClick={resetAndClose}>
                 {t('tower.actions.cancel', 'Cancel')}
               </Button>

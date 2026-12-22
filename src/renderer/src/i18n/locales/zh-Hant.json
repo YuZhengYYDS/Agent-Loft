@@ -31016,7 +31016,7 @@
       "previousPicture": "上一張圖片",
       "nextPicture": "下一張圖片",
       "pictureMascot": "吉祥物 {{n}}/{{total}}",
-      "retiredAvatar": "當前頭像（已下架）",
+      "retiredAvatar": "目前頭像（已下架）",
       "characterGrid": "選擇角色",
       "pictureUpload": "你的圖片",
       "validation": {
@@ -34586,7 +34586,7 @@
       "pendingQuestion": "待回答問題",
       "currentTask": "目前任務",
       "noCurrentTask": "暫無",
-      "gettingSetUp": "正在準備",
+      "gettingSetUp": "入職準備",
       "sessions": "關聯會話",
       "recentTasks": "最近任務紀錄"
     },
@@ -34728,7 +34728,7 @@
       "setCommanderTitle": "將 {{name}} 設為總指揮？",
       "clearCommanderDesc": "頂層總指揮辦公室將暫時空置，直到你指定新的總指揮。",
       "setCommanderDesc": "{{name}} 將移至頂層總指揮辦公室，原有工號保持不變。",
-      "removeTitle": "將 {{name}}（{{employeeNo}}）移出辦公樓？",
+      "removeTitle": "將 {{name}}（{{employeeNo}}）從辦公室移出？",
       "removeSafeNotice": "此操作僅將成員從像素辦公室介面移出，不會刪除 Bot、工作區或歷史會話，也不會停止任何正在執行的程序。",
       "removeConfirm": "確認移出"
     },

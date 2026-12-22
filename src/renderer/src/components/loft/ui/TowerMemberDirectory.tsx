@@ -2,6 +2,7 @@ import { memo } from 'react'
 import { Star } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import type { PixelPeople } from '@/lib/pixel-people/pixel-people-contract'
+import { DEFAULT_BOT_AVATAR_COLOR } from '../../../../../shared/bots/bot-avatar-color'
 import type { TowerFloorView, TowerMemberView } from '../tower-view-contract'
 import { TowerStatusGlyph } from './TowerBrandIcon'
 import {
@@ -94,11 +95,12 @@ export const TowerMemberDirectory = memo(function TowerMemberDirectory({
                       className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     >
                       <span
-                        className="tower-portrait-frame flex shrink-0 items-center justify-center overflow-hidden rounded-lg"
+                        data-tower-portrait-frame=""
+                        className="flex shrink-0 items-center justify-center overflow-hidden rounded-lg"
                         style={{
                           width: ICON_FRAME_PX,
                           height: ICON_FRAME_PX,
-                          backgroundColor: member.avatar.avatarColor ?? undefined
+                          backgroundColor: member.avatar.avatarColor ?? DEFAULT_BOT_AVATAR_COLOR
                         }}
                       >
                         <img

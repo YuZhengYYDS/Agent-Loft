@@ -34589,7 +34589,7 @@
       "pendingQuestion": "待回答问题",
       "currentTask": "当前任务",
       "noCurrentTask": "暂无",
-      "gettingSetUp": "正在准备",
+      "gettingSetUp": "入职准备",
       "sessions": "关联会话",
       "recentTasks": "最近任务记录"
     },
@@ -34731,7 +34731,7 @@
       "setCommanderTitle": "将 {{name}} 设为总指挥？",
       "clearCommanderDesc": "顶层总指挥办公室将暂时空置，直到你指定新的总指挥。",
       "setCommanderDesc": "{{name}} 将移至顶层总指挥办公室，原有工号保持不变。",
-      "removeTitle": "将 {{name}}（{{employeeNo}}）移出办公楼？",
+      "removeTitle": "将 {{name}}（{{employeeNo}}）从办公室移出？",
       "removeSafeNotice": "此操作仅将成员从像素办公室界面移出，不会删除 Bot、工作区或历史会话，也不会停止任何正在运行的进程。",
       "removeConfirm": "确认移出"
     },
