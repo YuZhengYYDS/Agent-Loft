@@ -426,3 +426,207 @@ describe('Rule 9c: active-locate cancellation listeners attach to active scroll 
     }
   })
 })
+
+describe('Rule 9b addendum: time-scoped overflow-anchor lock and 1x pre-commit compensation', () => {
+  it('applies strictly 1x compensation (290 -> 450, never 610) when browser scroll anchoring already shifted scrollTop on animate=false commit, and restores overflowAnchor', () => {
+    const { body, stage, stack, cleanupDom } = buildTowerDom()
+    try {
+      body.style.overflowY = 'auto'
+      stage.style.overflowY = 'hidden'
+      let stackHeight = 388
+      Object.defineProperty(body, 'scrollHeight', {
+        configurable: true,
+        get: () => 903 + (stackHeight - 388)
+      })
+      Object.defineProperty(body, 'clientHeight', { configurable: true, get: () => 287 })
+      vi.spyOn(stack, 'getBoundingClientRect').mockImplementation(
+        () => new DOMRect(0, 0, 384, stackHeight)
+      )
+
+      body.scrollTop = 290
+      const scrollRef = { current: stage }
+      const stackHostRef = { current: stack }
+      const activeAnimsRef = { current: new Map<number, FloorSlotAnimation>() }
+      const onProgrammaticScroll = vi.fn()
+
+      const { result, unmount } = renderHook(() =>
+        useScrollStageMetrics(scrollRef, activeAnimsRef, onProgrammaticScroll, stackHostRef, 'body')
+      )
+
+      // Browser scroll anchoring shifts body.scrollTop from 290 -> 450 during animate=false commit (+160 floor)
+      stackHeight = 548
+      body.scrollTop = 450
+
+      act(() => {
+        const preCommitTop = result.current.getPreCommitScrollTop(body)
+        expect(preCommitTop).toBe(290)
+        result.current.setTransitionAnchorLock(body, true)
+        expect(body.style.overflowAnchor).toBe('none')
+        result.current.applyScrollDelta(body, preCommitTop, preCommitTop, true)
+        result.current.setTransitionAnchorLock(null, false)
+      })
+
+      expect(body.scrollTop).toBe(450)
+      expect(body.style.overflowAnchor).toBe('')
+      unmount()
+    } finally {
+      cleanupDom()
+    }
+  })
+
+  it('restores pre-commit scrollTop=101 at animated t=0 when commit shifted scrollTop -> 0, then advances to 261 and releases lock on unmount', () => {
+    const { body, stage, stack, cleanupDom } = buildTowerDom()
+    try {
+      body.style.overflowY = 'auto'
+      stage.style.overflowY = 'hidden'
+      let stackHeight = 388
+      Object.defineProperty(body, 'scrollHeight', {
+        configurable: true,
+        get: () => 903 + (stackHeight - 388)
+      })
+      Object.defineProperty(body, 'clientHeight', { configurable: true, get: () => 287 })
+      vi.spyOn(stack, 'getBoundingClientRect').mockImplementation(
+        () => new DOMRect(0, 0, 384, stackHeight)
+      )
+
+      body.scrollTop = 101
+      const scrollRef = { current: stage }
+      const stackHostRef = { current: stack }
+      const activeAnimsRef = { current: new Map<number, FloorSlotAnimation>() }
+      const onProgrammaticScroll = vi.fn()
+
+      const { result, unmount } = renderHook(() =>
+        useScrollStageMetrics(scrollRef, activeAnimsRef, onProgrammaticScroll, stackHostRef, 'body')
+      )
+
+      // Animated t=0: slot height reset to 0px (stackHeight still 388), commit anchoring had dropped scrollTop 101 -> 0
+      body.scrollTop = 0
+      act(() => {
+        const preCommitTop = result.current.getPreCommitScrollTop(body)
+        expect(preCommitTop).toBe(101)
+        result.current.setTransitionAnchorLock(body, true)
+        result.current.applyScrollDelta(body, preCommitTop, preCommitTop, true)
+      })
+      expect(body.scrollTop).toBe(101)
+      expect(body.style.overflowAnchor).toBe('none')
+
+      // rAF grows 2F from 0 -> 160px
+      stackHeight = 548
+      act(() => {
+        result.current.applyScrollDelta(body, 101, 101)
+      })
+      expect(body.scrollTop).toBe(261)
+
+      // Unmount must always clear overflow-anchor lock
+      unmount()
+      expect(body.style.overflowAnchor).toBe('')
+    } finally {
+      cleanupDom()
+    }
+  })
+})
+
+describe('Rule 9a addendum: app-initiated navigation pre-mounts target viewport neighborhood and jumps directly when far', () => {
+  it('synchronously pre-mounts target floor plus viewport neighbors before scrolling and uses auto for far jumps vs smooth for mounted targets', () => {
+    const { body, stage, stack, cleanupDom } = buildTowerDom()
+    try {
+      body.style.overflowY = 'auto'
+      stage.style.overflowY = 'hidden'
+      const view = sampleTowerView({ regular: 101, language: 'en' })
+      const floorElements = new Map<string, HTMLDivElement>()
+      const calls: { step: string; detail: unknown }[] = []
+
+      Object.defineProperty(body, 'clientHeight', { configurable: true, get: () => 287 })
+      Object.defineProperty(body, 'scrollHeight', { configurable: true, get: () => 4000 })
+      vi.spyOn(body, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 100, 560, 287))
+
+      view.floors.forEach((floor, idx) => {
+        const key = floor.kind === 'commander' ? 'commander' : `regular-${floor.floor}`
+        const el = document.createElement('div')
+        el.dataset.towerFloorKind = floor.kind
+        el.dataset.towerFloor = String(floor.floor)
+        const top = 100 + idx * 160
+        vi.spyOn(el, 'getBoundingClientRect').mockImplementation(
+          () => new DOMRect(0, top - body.scrollTop, 384, 160)
+        )
+        el.scrollIntoView = vi.fn((arg?: boolean | ScrollIntoViewOptions) => {
+          calls.push({ step: 'scrollIntoView', detail: { key, arg } })
+        })
+        stack.appendChild(el)
+        floorElements.set(key, el)
+      })
+
+      body.scrollTop = 3200
+      const mountedSet = new Set<string>(['regular-1', 'regular-2', 'regular-3'])
+      const ensureFloorsMounted = vi.fn((keys: readonly string[], sync?: boolean) => {
+        calls.push({ step: 'ensureFloorsMounted', detail: { keys: [...keys], sync } })
+        for (const k of keys) {
+          mountedSet.add(k)
+        }
+      })
+
+      const scrollRef = { current: stage }
+      const floorElementsRef = { current: floorElements }
+      const floorsRef = { current: view.floors }
+
+      const { result, unmount } = renderHook(() =>
+        useTowerActiveLocate({
+          scrollRef,
+          scrollRootKind: 'body',
+          floorElementsRef,
+          floorsRef,
+          ensureFloorsMounted,
+          isFloorMounted: (key) => mountedSet.has(key),
+          animate: true,
+          hasActiveAnimations: () => false
+        })
+      )
+
+      // 1. Far jump to unmounted 21F: pre-mounts target + neighbors (22F, 21F, 20F, ...) BEFORE scrollIntoView with behavior:'auto'
+      act(() => {
+        result.current.locateFloor(21, null)
+      })
+      expect(calls[0]?.step).toBe('ensureFloorsMounted')
+      expect(calls[1]?.step).toBe('scrollIntoView')
+      expect(ensureFloorsMounted).toHaveBeenCalledWith(
+        expect.arrayContaining(['commander', 'regular-21', 'regular-20']),
+        true
+      )
+      expect(calls[1]?.detail).toEqual({
+        key: 'regular-21',
+        arg: { block: 'nearest', behavior: 'auto' }
+      })
+
+      // 2. Short jump to already-mounted 20F preserves behavior:'smooth'
+      calls.length = 0
+      act(() => {
+        result.current.locateFloor(20, null)
+      })
+      expect(calls.at(-1)?.detail).toEqual({
+        key: 'regular-20',
+        arg: { block: 'nearest', behavior: 'smooth' }
+      })
+
+      // 3. Rapid consecutive PageUp steps from 1F -> 12F pre-mount upper neighbor (floor + 1) BEFORE every scroll
+      mountedSet.clear()
+      mountedSet.add('regular-1')
+      mountedSet.add('regular-2')
+      mountedSet.add('regular-3')
+      body.scrollTop = 3200
+      for (let targetFloor = 2; targetFloor <= 12; targetFloor += 1) {
+        ensureFloorsMounted.mockClear()
+        act(() => {
+          result.current.locateFloor(targetFloor, null)
+        })
+        expect(ensureFloorsMounted).toHaveBeenCalledWith(
+          expect.arrayContaining([`regular-${targetFloor}`, `regular-${targetFloor + 1}`]),
+          true
+        )
+      }
+
+      unmount()
+    } finally {
+      cleanupDom()
+    }
+  })
+})

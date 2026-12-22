@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import type { TowerFloorView } from '../tower-view-contract'
 import { floorStableKey } from './tower-floor-choreography'
 import {
@@ -104,7 +105,8 @@ export function useTowerFloorVirtualization(
 ): {
   mountedFloors: ReadonlySet<string>
   visibleFloors: ReadonlySet<string>
-  ensureFloorsMounted: (floorKeys: readonly string[]) => void
+  ensureFloorsMounted: (floorKeys: readonly string[], sync?: boolean) => void
+  isFloorMounted: (floorKey: string) => boolean
 } {
   // Stable floor keys ('commander' | 'regular-N') keep commander continuously mounted across floor count changes.
   const floorKeys = useMemo(() => floors.map(floorStableKey), [floors])
@@ -124,19 +126,36 @@ export function useTowerFloorVirtualization(
   const [seenByObserver, setSeenByObserver] = useState<ReadonlySet<string>>(
     () => new Set(floors.map(floorStableKey))
   )
+  const mountedFloorsRef = useRef<ReadonlySet<string>>(rawMountedFloors)
 
-  const ensureFloorsMounted = useCallback((keys: readonly string[]): void => {
-    setMountedFloors((prev) => {
-      let changed = false
-      const next = new Set(prev)
-      for (const key of keys) {
-        if (!next.has(key)) {
-          next.add(key)
-          changed = true
+  const isFloorMounted = useCallback(
+    (floorKey: string): boolean => mountedFloorsRef.current.has(floorKey),
+    []
+  )
+
+  const ensureFloorsMounted = useCallback((keys: readonly string[], sync = false): void => {
+    const missing = keys.filter((key) => !mountedFloorsRef.current.has(key))
+    if (missing.length === 0) {
+      return
+    }
+    const apply = (): void => {
+      setMountedFloors((prev) => {
+        let changed = false
+        const next = new Set(prev)
+        for (const key of missing) {
+          if (!next.has(key)) {
+            next.add(key)
+            changed = true
+          }
         }
-      }
-      return changed ? next : prev
-    })
+        return changed ? next : prev
+      })
+    }
+    if (sync) {
+      flushSync(apply)
+    } else {
+      apply()
+    }
   }, [])
 
   useEffect(() => {
@@ -229,6 +248,10 @@ export function useTowerFloorVirtualization(
     return addAdjacentUnseenKeys(base, floorKeys, seenByObserver)
   }, [floorKeys, floorListKey, hasMountObservation, rawMountedFloors, seenByObserver])
 
+  useLayoutEffect(() => {
+    mountedFloorsRef.current = mountedFloors
+  }, [mountedFloors])
+
   const visibleFloors = useMemo<ReadonlySet<string>>(() => {
     const base =
       hasVisibilityObservation || rawVisibleFloors.size > 0 || floorListKey === ''
@@ -237,5 +260,5 @@ export function useTowerFloorVirtualization(
     return addAdjacentUnseenKeys(base, floorKeys, seenByObserver)
   }, [floorKeys, floorListKey, hasVisibilityObservation, rawVisibleFloors, seenByObserver])
 
-  return { mountedFloors, visibleFloors, ensureFloorsMounted }
+  return { mountedFloors, visibleFloors, ensureFloorsMounted, isFloorMounted }
 }

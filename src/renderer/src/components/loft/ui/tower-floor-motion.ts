@@ -35,11 +35,12 @@ export function applyRelativeScrollDelta(
   prevScrollHeight: number,
   beforeScrollTop: number,
   fallbackScrollTop: number,
-  measuredHeight?: number
+  measuredHeight?: number,
+  forceWrite = false
 ): { nextScrollHeight: number; nextScrollTop: number } {
   const nextMeasuredHeight = measuredHeight ?? scrollEl.scrollHeight
   const delta = nextMeasuredHeight - prevScrollHeight
-  if (delta !== 0) {
+  if (delta !== 0 || forceWrite) {
     let baseScrollTop = beforeScrollTop
     if (delta < 0) {
       const newMax = Math.max(0, scrollEl.scrollHeight - scrollEl.clientHeight)
@@ -47,7 +48,10 @@ export function applyRelativeScrollDelta(
         baseScrollTop = Math.max(beforeScrollTop, fallbackScrollTop)
       }
     }
-    scrollEl.scrollTop = Math.max(0, baseScrollTop + delta)
+    const targetTop = Math.max(0, baseScrollTop + delta)
+    if (delta !== 0 || scrollEl.scrollTop !== targetTop) {
+      scrollEl.scrollTop = targetTop
+    }
   }
   return { nextScrollHeight: nextMeasuredHeight, nextScrollTop: scrollEl.scrollTop }
 }

@@ -10,6 +10,9 @@ type PendingLocateTarget = {
   memberId: string | null
 }
 
+const PREMOUNT_BUFFER_PX = 420
+const FALLBACK_NEIGHBOR_RADIUS = 2
+
 const STAGE_SCROLL_KEYS = new Set([
   'ArrowUp',
   'ArrowDown',
@@ -19,6 +22,57 @@ const STAGE_SCROLL_KEYS = new Set([
   'End',
   ' '
 ])
+
+function collectTargetViewportFloorKeys(
+  floors: readonly TowerFloorView[],
+  targetKey: string,
+  floorElements: ReadonlyMap<string, HTMLDivElement>,
+  scrollEl: HTMLElement | null
+): string[] {
+  const targetIdx = floors.findIndex((floor) => floorStableKey(floor) === targetKey)
+  if (targetIdx === -1) {
+    return [targetKey]
+  }
+  const targetEl = floorElements.get(targetKey)
+  if (scrollEl && targetEl) {
+    const scrollRect = scrollEl.getBoundingClientRect()
+    const elRect = targetEl.getBoundingClientRect()
+    const clientHeight = scrollEl.clientHeight || scrollRect.height
+    if (clientHeight > 0 && elRect.height > 0) {
+      const elTop = elRect.top - scrollRect.top + scrollEl.scrollTop
+      const elBottom = elTop + elRect.height
+      let targetScrollTop = scrollEl.scrollTop
+      if (elTop < scrollEl.scrollTop) {
+        targetScrollTop = elTop
+      } else if (elBottom > scrollEl.scrollTop + clientHeight) {
+        targetScrollTop = elBottom - clientHeight
+      }
+      const maxScroll = Math.max(0, scrollEl.scrollHeight - clientHeight)
+      targetScrollTop = Math.max(0, Math.min(maxScroll, targetScrollTop))
+      const windowTop = Math.min(elTop, targetScrollTop) - PREMOUNT_BUFFER_PX
+      const windowBottom = Math.max(elBottom, targetScrollTop + clientHeight) + PREMOUNT_BUFFER_PX
+      const keys: string[] = []
+      for (const floor of floors) {
+        const key = floorStableKey(floor)
+        const el = floorElements.get(key)
+        if (!el) {
+          continue
+        }
+        const rect = el.getBoundingClientRect()
+        const top = rect.top - scrollRect.top + scrollEl.scrollTop
+        if (top + rect.height >= windowTop && top <= windowBottom) {
+          keys.push(key)
+        }
+      }
+      if (keys.length > 0) {
+        return keys
+      }
+    }
+  }
+  const start = Math.max(0, targetIdx - FALLBACK_NEIGHBOR_RADIUS)
+  const end = Math.min(floors.length - 1, targetIdx + FALLBACK_NEIGHBOR_RADIUS)
+  return floors.slice(start, end + 1).map(floorStableKey)
+}
 
 export function setMapEntry<K, V>(map: Map<K, V>, key: K, value: V | null): void {
   if (value) {
@@ -33,14 +87,15 @@ export type UseTowerActiveLocateOptions = {
   scrollRootKind?: TowerScrollRootKind
   floorElementsRef: React.RefObject<Map<string, HTMLDivElement>>
   floorsRef: React.RefObject<readonly TowerFloorView[]>
-  ensureFloorsMounted: (floorKeys: readonly string[]) => void
+  ensureFloorsMounted: (floorKeys: readonly string[], sync?: boolean) => void
+  isFloorMounted?: (floorKey: string) => boolean
   animate: boolean
   hasActiveAnimations: () => boolean
 }
 
 export type TowerActiveLocateCallbacks = {
   onProgrammaticScroll: (scrollTop: number) => void
-  onAnimationsSettled: (committedFloors?: readonly TowerFloorView[]) => void
+  onAnimationsSettled: (committedFloors?: readonly TowerFloorView[], sync?: boolean) => void
   onClearPendingLocate: () => void
 }
 
@@ -50,6 +105,7 @@ export function useTowerActiveLocate({
   floorElementsRef,
   floorsRef,
   ensureFloorsMounted,
+  isFloorMounted,
   animate,
   hasActiveAnimations
 }: UseTowerActiveLocateOptions): {
@@ -79,8 +135,16 @@ export function useTowerActiveLocate({
       if (!element) {
         return
       }
-      ensureFloorsMounted([key])
       const scrollEl = resolveTowerVerticalScrollRoot(scrollRef.current, scrollRootKind)
+      const targetAlreadyMounted = isFloorMounted ? isFloorMounted(key) : true
+      const neighborhoodKeys = collectTargetViewportFloorKeys(
+        floorsRef.current,
+        key,
+        floorElementsRef.current,
+        scrollEl
+      )
+      // Synchronously mount and paint target + viewport neighbors before scrolling so frame 0 has zero blank rooms.
+      ensureFloorsMounted(neighborhoodKeys, true)
       const animating = hasActiveAnimations()
       if (animating) {
         const prev = pendingLocateRef.current
@@ -94,7 +158,9 @@ export function useTowerActiveLocate({
         return
       }
       pendingLocateRef.current = null
-      element.scrollIntoView({ block: 'nearest', behavior: animate ? 'smooth' : 'auto' })
+      // Smooth-scroll only when the target is already within the mounted viewport+buffer range; jump directly otherwise.
+      const behavior = animate && targetAlreadyMounted ? 'smooth' : 'auto'
+      element.scrollIntoView({ block: 'nearest', behavior })
       if (scrollEl) {
         expectedScrollTopRef.current = scrollEl.scrollTop
       }
@@ -105,13 +171,14 @@ export function useTowerActiveLocate({
       floorElementsRef,
       floorsRef,
       hasActiveAnimations,
+      isFloorMounted,
       scrollRef,
       scrollRootKind
     ]
   )
 
   const flushLocateAfterSettlement = useCallback(
-    (committedFloors?: readonly TowerFloorView[]): void => {
+    (committedFloors?: readonly TowerFloorView[], sync = true): void => {
       const pending = pendingLocateRef.current
       pendingLocateRef.current = null
       if (!pending) {
@@ -130,9 +197,15 @@ export function useTowerActiveLocate({
       if (!element) {
         return
       }
-      ensureFloorsMounted([targetKey])
-      element.scrollIntoView({ block: 'nearest', behavior: 'auto' })
       const scrollEl = resolveTowerVerticalScrollRoot(scrollRef.current, scrollRootKind)
+      const neighborhoodKeys = collectTargetViewportFloorKeys(
+        liveFloors,
+        targetKey,
+        floorElementsRef.current,
+        scrollEl
+      )
+      ensureFloorsMounted(neighborhoodKeys, sync)
+      element.scrollIntoView({ block: 'nearest', behavior: 'auto' })
       if (scrollEl) {
         expectedScrollTopRef.current = scrollEl.scrollTop
       }

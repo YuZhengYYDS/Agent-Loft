@@ -120,16 +120,10 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
 
     const scrollRootKind = useTowerVerticalScrollRoot(scrollRef)
     const { stageInnerWidth, dpr } = useTowerViewportSizing(scrollRef, stageInnerRef)
-    const { mountedFloors, visibleFloors, ensureFloorsMounted } = useTowerFloorVirtualization(
-      scrollRef,
-      floorElementsRef,
-      floors,
-      scrollRootKind
-    )
-
+    const { mountedFloors, visibleFloors, ensureFloorsMounted, isFloorMounted } =
+      useTowerFloorVirtualization(scrollRef, floorElementsRef, floors, scrollRootKind)
     const { pixelScale, cssScale, cssWidth, floorCssHeight, roofCssHeight, groundCssHeight } =
       computeTowerViewportMetrics(stageInnerWidth, dpr, scene.pickPixelScale)
-
     const hasActiveFloorAnimations = useCallback(() => activeAnimsRef.current.size > 0, [])
     const {
       locateFloor: scrollToFloor,
@@ -141,6 +135,7 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
       floorElementsRef,
       floorsRef,
       ensureFloorsMounted,
+      isFloorMounted,
       animate,
       hasActiveAnimations: hasActiveFloorAnimations
     })
@@ -223,7 +218,8 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
         if (!button) {
           return false
         }
-        button.focus({ preventScroll })
+        // scrollToFloor already positioned the viewport with pre-mounted neighbors; avoid browser focus re-scroll.
+        button.focus({ preventScroll: true })
         if (!preventScroll) {
           const scrollEl = resolveTowerVerticalScrollRoot(scrollRef.current, scrollRootKind)
           if (scrollEl) {

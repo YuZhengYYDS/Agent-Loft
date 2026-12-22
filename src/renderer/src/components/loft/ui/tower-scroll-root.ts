@@ -1,5 +1,5 @@
 // Single source of truth for the active vertical scroll container across wide (.tower-stage) and narrow (.tower-body) layouts.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { applyRelativeScrollDelta, type FloorSlotAnimation } from './tower-floor-motion'
 
 const TOWER_WIDE_LAYOUT_MIN_WIDTH = 860
@@ -118,10 +118,43 @@ export function useScrollStageMetrics(
   scrollRootKind: TowerScrollRootKind = 'stage'
 ): {
   syncScrollMetrics: (scrollEl: HTMLElement | null) => void
-  applyScrollDelta: (scrollEl: HTMLElement, beforeTop: number, fallbackTop?: number) => void
+  applyScrollDelta: (
+    scrollEl: HTMLElement,
+    beforeTop: number,
+    fallbackTop?: number,
+    forceWrite?: boolean
+  ) => void
+  getPreCommitScrollTop: (scrollEl: HTMLElement) => number
+  setTransitionAnchorLock: (scrollEl: HTMLElement | null, locked: boolean) => void
 } {
   const prevMetricRef = useRef<{ rootKind: TowerScrollRootKind; height: number } | null>(null)
   const lastScrollTopRef = useRef(0)
+  const lockedAnchorElRef = useRef<HTMLElement | null>(null)
+
+  const setTransitionAnchorLock = useCallback(
+    (scrollEl: HTMLElement | null, locked: boolean): void => {
+      const prevLocked = lockedAnchorElRef.current
+      if (!locked || !scrollEl) {
+        if (prevLocked) {
+          prevLocked.style.overflowAnchor = ''
+          lockedAnchorElRef.current = null
+        }
+        return
+      }
+      if (prevLocked && prevLocked !== scrollEl) {
+        prevLocked.style.overflowAnchor = ''
+      }
+      scrollEl.style.overflowAnchor = 'none'
+      lockedAnchorElRef.current = scrollEl
+    },
+    []
+  )
+
+  const getPreCommitScrollTop = useCallback(
+    (scrollEl: HTMLElement): number =>
+      scrollRootKind === 'body' ? lastScrollTopRef.current : scrollEl.scrollTop,
+    [scrollRootKind]
+  )
 
   const readHeight = useCallback(
     (scrollEl: HTMLElement, rootKind: TowerScrollRootKind): number => {
@@ -150,7 +183,7 @@ export function useScrollStageMetrics(
   )
 
   const applyScrollDelta = useCallback(
-    (scrollEl: HTMLElement, beforeTop: number, fallbackTop?: number): void => {
+    (scrollEl: HTMLElement, beforeTop: number, fallbackTop?: number, forceWrite = false): void => {
       const nextHeight = readHeight(scrollEl, scrollRootKind)
       const prev = prevMetricRef.current
       if (!prev || prev.rootKind !== scrollRootKind) {
@@ -163,7 +196,8 @@ export function useScrollStageMetrics(
         prev.height,
         beforeTop,
         fallbackTop ?? lastScrollTopRef.current,
-        nextHeight
+        nextHeight,
+        forceWrite
       )
       prevMetricRef.current = { rootKind: scrollRootKind, height: synced.nextScrollHeight }
       lastScrollTopRef.current = synced.nextScrollTop
@@ -175,10 +209,10 @@ export function useScrollStageMetrics(
   useEffect(() => {
     const scrollEl = resolveTowerVerticalScrollRoot(scrollRef.current, scrollRootKind)
     if (!scrollEl) {
-      return
+      return () => setTransitionAnchorLock(null, false)
     }
     syncScrollMetrics(scrollEl)
-    return observeScrollStageMetrics(
+    const stopObserving = observeScrollStageMetrics(
       scrollEl,
       () => {
         lastScrollTopRef.current = scrollEl.scrollTop
@@ -190,7 +224,21 @@ export function useScrollStageMetrics(
       },
       stackHostRef?.current
     )
-  }, [activeAnimsRef, scrollRef, scrollRootKind, stackHostRef, syncScrollMetrics])
+    return () => {
+      stopObserving()
+      setTransitionAnchorLock(null, false)
+    }
+  }, [
+    activeAnimsRef,
+    scrollRef,
+    scrollRootKind,
+    setTransitionAnchorLock,
+    stackHostRef,
+    syncScrollMetrics
+  ])
 
-  return { syncScrollMetrics, applyScrollDelta }
+  return useMemo(
+    () => ({ syncScrollMetrics, applyScrollDelta, getPreCommitScrollTop, setTransitionAnchorLock }),
+    [applyScrollDelta, getPreCommitScrollTop, setTransitionAnchorLock, syncScrollMetrics]
+  )
 }

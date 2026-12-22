@@ -172,7 +172,6 @@
   flex: 1 1 auto;
   overflow-x: hidden;
   overflow-y: auto;
-  overflow-anchor: none;
   scrollbar-gutter: stable;
 }
 
@@ -181,7 +180,6 @@
   flex: 0 0 auto;
   overflow-x: auto;
   overflow-y: hidden;
-  overflow-anchor: none;
 }
 
 .tower-stage-inner {
@@ -209,6 +207,7 @@
     flex: 1 1 auto;
     overflow-x: auto;
     overflow-y: auto;
+    overflow-anchor: none;
     scrollbar-gutter: stable both-edges;
   }
 
