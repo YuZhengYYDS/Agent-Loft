@@ -59,9 +59,13 @@ export type TowerMemberRecord = {
   lastKnownName: string
   roleOverride: string | null
   profile: TowerMemberProfile | null
-  /** The add request that made this member, so a repeated request returns it instead of adding another. */
-  requestId: string | null
 }
+
+/** How many applied requests the state remembers. */
+export const TOWER_ACCEPTED_REQUEST_LIMIT = 256
+
+/** One owner request that was applied, and the member it returned. */
+export type TowerAcceptedRequest = { requestId: string; memberId: string | null }
 
 export type TowerState = {
   schemaVersion: typeof TOWER_SCHEMA_VERSION
@@ -72,6 +76,8 @@ export type TowerState = {
   /** True once the owner set or cleared the commander, after which the default is never applied again. */
   commanderChosenByOwner: boolean
   members: readonly TowerMemberRecord[]
+  /** Owner requests that were applied, oldest first, at most TOWER_ACCEPTED_REQUEST_LIMIT; the same request again leaves the state unchanged and returns the same member. */
+  acceptedRequests: readonly TowerAcceptedRequest[]
 }
 
 /** One host's bots as a window sees them. Bots are retired only from a complete listing. */
@@ -81,10 +87,17 @@ export type TowerBotListing = {
   bots: readonly { botId: string; name: string; createdAt: number }[]
 }
 
-/** Every change to the tower. Applying the same intent twice leaves the state as after the first. */
+/** Every change to the tower. Each intent but sync-bots carries a requestId and takes effect once: the same requestId again changes nothing and returns the original member. */
 export type TowerIntent =
   | { type: 'sync-bots'; listing: TowerBotListing }
-  | { type: 'add-bot'; hostId: string; botId: string; name: string; seat?: TowerSeatRef }
+  | {
+      type: 'add-bot'
+      requestId: string
+      hostId: string
+      botId: string
+      name: string
+      seat?: TowerSeatRef
+    }
   | {
       type: 'add-session'
       requestId: string
@@ -93,13 +106,18 @@ export type TowerIntent =
       role: string | null
       seat?: TowerSeatRef
     }
-  | { type: 'remove'; memberId: string }
-  | { type: 'set-commander'; memberId: string | null }
-  | { type: 'set-role'; memberId: string; role: string | null }
-  | { type: 'set-profile'; memberId: string; profile: Partial<TowerMemberProfile> }
-  | { type: 'move-seat'; memberId: string; seat: TowerSeatRef }
-  | { type: 'bind-session'; memberId: string; sessionKey: string }
-  | { type: 'unbind-session'; memberId: string; sessionKey: string }
+  | { type: 'remove'; requestId: string; memberId: string }
+  | { type: 'set-commander'; requestId: string; memberId: string | null }
+  | { type: 'set-role'; requestId: string; memberId: string; role: string | null }
+  | {
+      type: 'set-profile'
+      requestId: string
+      memberId: string
+      profile: Partial<TowerMemberProfile>
+    }
+  | { type: 'move-seat'; requestId: string; memberId: string; seat: TowerSeatRef }
+  | { type: 'bind-session'; requestId: string; memberId: string; sessionKey: string }
+  | { type: 'unbind-session'; requestId: string; memberId: string; sessionKey: string }
 
 export type TowerIntentError = 'unknown-member' | 'seat-taken' | 'no-such-seat' | 'invalid'
 
