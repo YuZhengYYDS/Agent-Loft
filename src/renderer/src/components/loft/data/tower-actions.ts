@@ -32,8 +32,8 @@ async function apply(bridge: TowerBridge | null, intent: TowerIntent): Promise<T
   }
   try {
     return towerActionResult(await bridge.apply(intent))
-  } catch (error) {
-    return towerActionFailure(error)
+  } catch {
+    return towerActionFailure()
   }
 }
 

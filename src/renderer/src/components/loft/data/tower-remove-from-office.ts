@@ -13,7 +13,7 @@ export async function removeFromOffice(
   }
   try {
     return towerActionResult(await bridge.apply({ type: 'remove', requestId, memberId }))
-  } catch (error) {
-    return towerActionFailure(error)
+  } catch {
+    return towerActionFailure()
   }
 }

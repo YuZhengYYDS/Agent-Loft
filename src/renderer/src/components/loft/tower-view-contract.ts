@@ -170,7 +170,12 @@ export type TowerActionFailure = 'cancelled' | 'gone' | 'seat-taken' | 'unavaila
 
 export type TowerActionResult =
   | { ok: true; memberId: string | null }
-  | { ok: false; reason: TowerActionFailure; message: string | null }
+  | {
+      ok: false
+      reason: TowerActionFailure
+      /** Text for the user, already in their language, or null so the screen picks its sentence for `reason`; never an error code or exception text. */
+      message: string | null
+    }
 
 /** None of these deletes a bot, a workspace, a session or a process. */
 export type TowerActions = {
