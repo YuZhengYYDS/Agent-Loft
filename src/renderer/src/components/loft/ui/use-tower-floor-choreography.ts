@@ -185,7 +185,6 @@ export function useTowerFloorChoreography({
 
     if (!animate) {
       stopRaf()
-      locateCallbacks.onClearPendingLocate()
       settlePausedExpandHeights(
         active,
         pendingConstructions,
@@ -196,9 +195,14 @@ export function useTowerFloorChoreography({
         hadActiveAnims || diff.addedRegularFloors.length > 0 || diff.removedRegularFloors.length > 0
       if (scrollEl && needsScroll) {
         applyScrollDelta(scrollEl, scrollEl.scrollTop)
-      } else {
-        syncScrollMetrics(scrollEl)
       }
+      // Align any surviving active locate right after snapping floors to final height.
+      if (hadActiveAnims) {
+        locateCallbacks.onAnimationsSettled(floors)
+      } else {
+        locateCallbacks.onClearPendingLocate()
+      }
+      syncScrollMetrics(scrollEl)
     } else {
       if (diff.addedRegularFloors.length > 0) {
         ensureFloorsMounted(diff.addedRegularFloors.map((n) => `regular-${n}`))

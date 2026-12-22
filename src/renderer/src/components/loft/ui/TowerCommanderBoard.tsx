@@ -11,7 +11,7 @@ import type {
 } from '../tower-view-contract'
 import { TowerStatusGlyph } from './TowerBrandIcon'
 import { mergeCollabEventFeed } from './tower-collab-runner'
-import { towerTaskStateLabel } from './tower-ui-helpers'
+import { formatTowerTaskTitle, towerTaskStateLabel } from './tower-ui-helpers'
 
 export type TowerCommanderBoardProps = {
   board: TowerCommanderBoardData
@@ -112,7 +112,7 @@ function TaskListSection({
                 <TowerStatusGlyph status={task.state} compact />
                 <span className="min-w-0 flex-1">
                   <span className="block break-words text-xs font-medium text-foreground">
-                    {task.title}
+                    {formatTowerTaskTitle(task.title, t)}
                   </span>
                   <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-2xs text-muted-foreground">
                     <span>{towerTaskStateLabel(task.state, t)}</span>

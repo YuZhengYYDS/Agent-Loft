@@ -106,7 +106,7 @@ export type UseTowerActiveLocateOptions = {
 
 export type TowerActiveLocateCallbacks = {
   onProgrammaticScroll: (scrollTop: number) => void
-  onAnimationsSettled: () => void
+  onAnimationsSettled: (committedFloors?: readonly TowerFloorView[]) => void
   onClearPendingLocate: () => void
 }
 
@@ -166,31 +166,34 @@ export function useTowerActiveLocate({
     [animate, ensureFloorsMounted, floorElementsRef, floorsRef, hasActiveAnimations, scrollRef]
   )
 
-  const flushLocateAfterSettlement = useCallback((): void => {
-    const pending = pendingLocateRef.current
-    pendingLocateRef.current = null
-    if (!pending) {
-      return
-    }
-    const liveFloors = floorsRef.current
-    const targetFloor =
-      pending.memberId !== null
-        ? liveFloors.find((floor) => floorContainsMember(floor, pending.memberId))
-        : liveFloors.find((floor) => floorStableKey(floor) === pending.floorKey)
-    if (!targetFloor) {
-      return
-    }
-    const targetKey = floorStableKey(targetFloor)
-    const element = floorElementsRef.current.get(targetKey)
-    if (!element) {
-      return
-    }
-    ensureFloorsMounted([targetKey])
-    element.scrollIntoView({ block: 'nearest', behavior: 'auto' })
-    if (scrollRef.current) {
-      expectedScrollTopRef.current = scrollRef.current.scrollTop
-    }
-  }, [ensureFloorsMounted, floorElementsRef, floorsRef, scrollRef])
+  const flushLocateAfterSettlement = useCallback(
+    (committedFloors?: readonly TowerFloorView[]): void => {
+      const pending = pendingLocateRef.current
+      pendingLocateRef.current = null
+      if (!pending) {
+        return
+      }
+      const liveFloors = committedFloors ?? floorsRef.current
+      const targetFloor =
+        pending.memberId !== null
+          ? liveFloors.find((floor) => floorContainsMember(floor, pending.memberId))
+          : liveFloors.find((floor) => floorStableKey(floor) === pending.floorKey)
+      if (!targetFloor) {
+        return
+      }
+      const targetKey = floorStableKey(targetFloor)
+      const element = floorElementsRef.current.get(targetKey)
+      if (!element) {
+        return
+      }
+      ensureFloorsMounted([targetKey])
+      element.scrollIntoView({ block: 'nearest', behavior: 'auto' })
+      if (scrollRef.current) {
+        expectedScrollTopRef.current = scrollRef.current.scrollTop
+      }
+    },
+    [ensureFloorsMounted, floorElementsRef, floorsRef, scrollRef]
+  )
 
   useEffect(() => {
     const scrollEl = scrollRef.current

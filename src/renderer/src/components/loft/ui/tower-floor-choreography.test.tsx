@@ -611,6 +611,60 @@ describe('TowerViewport floor expansion, contraction, and arrival-highlight conv
     expect(spyPassive).not.toHaveBeenCalled()
   })
 
+  it('aligns pending active locate when animate flips false mid-expansion (Pause), unless user scrolled manually', () => {
+    const view10 = sampleTowerView({ regular: 10, language: 'en' })
+    const view11 = sampleTowerView({ regular: 11, language: 'en' })
+    const viewportRef = createRef<TowerViewportHandle>()
+    const { container, rerender } = render(viewportElement(view10, true, noopScene, viewportRef))
+    const scrollEl = container.querySelector<HTMLDivElement>('.tower-stage')!
+
+    // Start 10 -> 11 expansion, active locate at 16ms, then Pause (animate -> false) at 176ms with NO manual scroll
+    rerender(viewportElement(view11, true, noopScene, viewportRef))
+    const floor3El = document.querySelector<HTMLElement>('[data-tower-floor="3"]')!
+    const heightsAtScrollIntoView: number[] = []
+    const scrollSpy = vi.spyOn(floor3El, 'scrollIntoView').mockImplementation(() => {
+      heightsAtScrollIntoView.push(floorSlotHeight(3))
+    })
+
+    act(() => {
+      vi.advanceTimersByTime(16)
+    })
+    viewportRef.current?.scrollToFloor(3, 'sample-r11')
+    expect(scrollSpy).toHaveBeenCalledTimes(1)
+    expect(heightsAtScrollIntoView[0]).toBeLessThan(320)
+
+    act(() => {
+      vi.advanceTimersByTime(160)
+    })
+    // Flip animate -> false mid-expansion: snaps floor 3 to 320px and aligns active locate post-snap
+    rerender(viewportElement(view11, false, noopScene, viewportRef))
+    expect(floorSlotHeight(3)).toBe(320)
+    expect(scrollSpy).toHaveBeenCalledTimes(2)
+    expect(heightsAtScrollIntoView[1]).toBe(320)
+
+    // Repeat with manual wheel scroll before Pause: correction MUST remain cancelled
+    scrollSpy.mockRestore()
+    rerender(viewportElement(view10, true, noopScene, viewportRef))
+    act(() => {
+      vi.advanceTimersByTime(FLOOR_EXPANSION_DURATION_MS + 32)
+    })
+    rerender(viewportElement(view11, true, noopScene, viewportRef))
+    const floor3Manual = document.querySelector<HTMLElement>('[data-tower-floor="3"]')!
+    const manualSpy = vi.spyOn(floor3Manual, 'scrollIntoView').mockImplementation(() => {})
+    act(() => {
+      vi.advanceTimersByTime(16)
+    })
+    viewportRef.current?.scrollToFloor(3, 'sample-r11')
+    expect(manualSpy).toHaveBeenCalledTimes(1)
+    fireEvent.wheel(scrollEl)
+    act(() => {
+      vi.advanceTimersByTime(120)
+    })
+    rerender(viewportElement(view11, false, noopScene, viewportRef))
+    expect(floorSlotHeight(3)).toBe(320)
+    expect(manualSpy).toHaveBeenCalledTimes(1)
+  })
+
   it('plays arrival once and expires highlight after 2s when a contracting floor is re-added mid-contraction', () => {
     const playConstructionSpy = vi.fn(() => Promise.resolve())
     const playArrivalSpy = vi.fn(() => Promise.resolve())

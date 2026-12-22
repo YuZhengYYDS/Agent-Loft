@@ -470,4 +470,113 @@ describe('TowerShell native window minimize/hide visibility semantics', () => {
     })
     expect(bridge.isWindowShown).toHaveBeenCalledTimes(callsBefore)
   })
+
+  it('handles a second minimize cleanly after recovering from fast restore via isWindowShown() without a true event', async () => {
+    vi.useFakeTimers()
+    const bridge = installNativeWindowBridge(true)
+    const bus = createCollabBus()
+    const { scene, cueCalls, courierUpdates, sendSpy, sendResolvers } = createVisibilityTestScene()
+    const view = sampleTowerView({ regular: 5, language: 'en' })
+
+    render(shellElement(view, scene, bus.subscribe))
+
+    // 1st minimize -> fast restore recovered via isWindowShown() === true (no onWindowShownChanged(true))
+    act(() => {
+      bridge.emitShownChanged(false)
+    })
+    expect(courierUpdates.at(-1)?.animate).toBe(false)
+
+    bridge.setNativeShown(true)
+    await act(async () => {
+      vi.advanceTimersByTime(500)
+      await Promise.resolve()
+    })
+    expect(courierUpdates.at(-1)?.animate).toBe(true)
+
+    // Start an in-flight courier after recovery
+    act(() => {
+      bus.emit(makeDispatchEvent('evt-between-minimizes'))
+    })
+    expect(sendSpy).toHaveBeenCalledTimes(1)
+    expect(cueCalls).toEqual([{ floor: 1, seat: 0, cue: 'letter-out' }])
+
+    // 2nd minimize emits onWindowShownChanged(false) -> immediately stops animation & suppresses events
+    act(() => {
+      bridge.emitShownChanged(false)
+    })
+    expect(courierUpdates.at(-1)?.animate).toBe(false)
+
+    act(() => {
+      bus.emit(makeDispatchEvent('evt-during-second-minimize'))
+    })
+    expect(sendSpy).toHaveBeenCalledTimes(1)
+
+    // Old in-flight courier resolving while minimized must NOT fire landing cue
+    await act(async () => {
+      sendResolvers.pop()?.()
+      await Promise.resolve()
+    })
+    expect(cueCalls).toEqual([{ floor: 1, seat: 0, cue: 'letter-out' }])
+  })
+
+  it('tears down recovery listeners and timers cleanly when reconciled onWindowShownChanged(true) arrives before pending isWindowShown() resolves', async () => {
+    vi.useFakeTimers()
+    const bridge = installNativeWindowBridge(true)
+    const pendingProbes: ((shown: boolean) => void)[] = []
+    bridge.isWindowShown.mockImplementation(
+      () =>
+        new Promise<boolean>((resolve) => {
+          pendingProbes.push(resolve)
+        })
+    )
+
+    const bus = createCollabBus()
+    const { scene, courierUpdates, sendSpy } = createVisibilityTestScene()
+    const view = sampleTowerView({ regular: 5, language: 'en' })
+
+    render(shellElement(view, scene, bus.subscribe))
+
+    // Minimize -> kick off an in-flight isWindowShown() probe via focus
+    act(() => {
+      bridge.emitShownChanged(false)
+    })
+    expect(courierUpdates.at(-1)?.animate).toBe(false)
+
+    act(() => {
+      window.dispatchEvent(new Event('focus'))
+    })
+    expect(bridge.isWindowShown).toHaveBeenCalledTimes(1)
+    expect(pendingProbes).toHaveLength(1)
+
+    // Before the pending probe resolves, main process emits reconciled onWindowShownChanged(true)
+    const updatesBeforeTrue = courierUpdates.length
+    act(() => {
+      bridge.emitShownChanged(true)
+    })
+    expect(courierUpdates.at(-1)?.animate).toBe(true)
+    expect(courierUpdates.length).toBe(updatesBeforeTrue + 1)
+
+    // Late resolution of the old probe causes zero duplicate updates and schedules zero leaked timers
+    await act(async () => {
+      pendingProbes.pop()?.(true)
+      await Promise.resolve()
+    })
+    expect(courierUpdates.length).toBe(updatesBeforeTrue + 1)
+
+    // Recovery listeners and timers are fully torn down: wake signals and timers do NOT re-query isWindowShown()
+    await act(async () => {
+      window.dispatchEvent(new Event('focus'))
+      window.dispatchEvent(new Event('pointerdown'))
+      window.dispatchEvent(new Event('keydown'))
+      vi.advanceTimersByTime(5000)
+      await Promise.resolve()
+    })
+    expect(bridge.isWindowShown).toHaveBeenCalledTimes(1)
+
+    // New collab event plays normally
+    act(() => {
+      bus.emit(makeDispatchEvent('evt-after-reconciled-true'))
+    })
+    expect(sendSpy).toHaveBeenCalledTimes(1)
+  })
 })

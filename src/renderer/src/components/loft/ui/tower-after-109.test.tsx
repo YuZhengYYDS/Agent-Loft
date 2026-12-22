@@ -1,13 +1,17 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, render } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { Dialog } from '@/components/ui/dialog'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { pixelPeople } from '@/lib/pixel-people/pixel-people'
 import { BOT_CREATED_STATUS_LABEL } from '../../../../../shared/bot-created-kickoff'
 import type { TowerSceneModule } from '../scene/tower-scene-contract'
 import { towerScene } from '../scene/tower-scene'
-import { sampleTowerView } from '../tower-sample-view'
+import { sampleTowerActions, sampleTowerView } from '../tower-sample-view'
 import { TowerMemberDetails } from './TowerMemberDetails'
+import { TowerShell } from './TowerShell'
 import { TowerViewport } from './TowerViewport'
+import { resetTowerPreferencesCacheForTests } from './tower-preferences'
 
 vi.mock('@/i18n/use-translate', () => ({
   useTranslate: () => (key: string, fallback?: string) => {
@@ -29,21 +33,63 @@ vi.mock('@/i18n/use-translate', () => ({
 }))
 
 afterEach(() => {
+  vi.useRealTimers()
   cleanup()
   vi.restoreAllMocks()
 })
 
 describe('TowerMemberDetails BOT_CREATED_STATUS_LABEL localization', () => {
-  it('localizes BOT_CREATED_STATUS_LABEL while leaving custom task strings unchanged', () => {
+  it('localizes BOT_CREATED_STATUS_LABEL across current task, recentTasks, and TowerCommanderBoard while keeping custom titles and collab event titles unchanged', () => {
     const view = sampleTowerView({ regular: 4, language: 'zh' })
-    const member = view.members[1]
+    const commander = view.members.find((m) => m.isCommander)!
     const nameMap = new Map(view.members.map((m) => [m.memberId, m.name]))
 
-    const { rerender, getByText } = render(
+    const { rerender, getAllByText, getByText } = render(
       <TowerMemberDetails
-        member={{ ...member, task: BOT_CREATED_STATUS_LABEL }}
+        member={{
+          ...commander,
+          task: BOT_CREATED_STATUS_LABEL,
+          recentTasks: [
+            {
+              id: 'rt-setup',
+              title: BOT_CREATED_STATUS_LABEL,
+              state: 'running',
+              assigneeMemberId: commander.memberId,
+              assigneeLabel: commander.name,
+              source: 'bot-item',
+              at: Date.now()
+            }
+          ]
+        }}
         members={view.members}
-        commanderBoard={null}
+        commanderBoard={{
+          coordinating: [
+            {
+              id: 'cb-setup',
+              title: BOT_CREATED_STATUS_LABEL,
+              state: 'running',
+              assigneeMemberId: commander.memberId,
+              assigneeLabel: commander.name,
+              source: 'bot-item',
+              at: Date.now()
+            }
+          ],
+          subtasks: null,
+          failed: null,
+          completed: null,
+          dispatches: null,
+          events: [
+            {
+              id: 'ev-verbatim',
+              kind: 'dispatch',
+              at: Date.now(),
+              fromMemberId: commander.memberId,
+              toMemberId: view.members[1].memberId,
+              title: BOT_CREATED_STATUS_LABEL,
+              evidence: 'orchestration-message'
+            }
+          ]
+        }}
         liveEvents={[]}
         memberNameById={nameMap}
         sessionClosedNotice={false}
@@ -53,11 +99,14 @@ describe('TowerMemberDetails BOT_CREATED_STATUS_LABEL localization', () => {
         onSelectMember={() => {}}
       />
     )
-    expect(getByText('正在准备')).toBeTruthy()
+    // All 3 task surfaces localized: current task + recentTasks + commander board task list
+    expect(getAllByText('正在准备')).toHaveLength(3)
+    // Collaboration event.title remains untouched verbatim
+    expect(getByText(BOT_CREATED_STATUS_LABEL)).toBeTruthy()
 
     rerender(
       <TowerMemberDetails
-        member={{ ...member, task: 'Implement DPR listener' }}
+        member={{ ...commander, task: 'Implement DPR listener', recentTasks: [] }}
         members={view.members}
         commanderBoard={null}
         liveEvents={[]}
@@ -288,5 +337,208 @@ describe('useTowerViewportSizing live devicePixelRatio matchMedia listener', () 
     unmount()
     expect(mediaListeners.get('(resolution: 1dppx)')?.size).toBe(0)
     expect(matchMediaSpy).toHaveBeenCalled()
+  })
+})
+
+describe('TowerShell active locate settlement on Pause and prefers-reduced-motion', () => {
+  it('aligns Search Enter active locate when prefers-reduced-motion or Pause triggers mid-expansion', () => {
+    vi.useFakeTimers()
+    window.localStorage.clear()
+    resetTowerPreferencesCacheForTests()
+
+    let reducedMotion = false
+    const reducedListeners = new Set<EventListenerOrEventListenerObject>()
+    vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => {
+      const isReduced = query === '(prefers-reduced-motion: reduce)'
+      return {
+        get matches() {
+          return isReduced ? reducedMotion : true
+        },
+        media: query,
+        onchange: null,
+        addEventListener: (_event: string, cb: EventListenerOrEventListenerObject) => {
+          if (isReduced) {
+            reducedListeners.add(cb)
+          }
+        },
+        removeEventListener: (_event: string, cb: EventListenerOrEventListenerObject) => {
+          if (isReduced) {
+            reducedListeners.delete(cb)
+          }
+        },
+        addListener: () => {},
+        removeListener: () => {},
+        dispatchEvent: () => true
+      } satisfies MediaQueryList
+    })
+
+    const noopScene: TowerSceneModule = {
+      ...towerScene,
+      pickPixelScale: () => 2,
+      mountFloor: () => ({
+        update: () => {},
+        setVisible: () => {},
+        playConstruction: () => Promise.resolve(),
+        playArrival: () => Promise.resolve(),
+        playCue: () => {},
+        destroy: () => {}
+      }),
+      mountRoof: () => ({ update: () => {}, setVisible: () => {}, destroy: () => {} }),
+      mountGround: () => ({ update: () => {}, setVisible: () => {}, destroy: () => {} }),
+      mountCourierLayer: () => ({
+        send: () => Promise.resolve(),
+        update: () => {},
+        destroy: () => {}
+      })
+    }
+
+    const view10 = sampleTowerView({ regular: 10, language: 'en' })
+    const view11 = sampleTowerView({ regular: 11, language: 'en' })
+    const floor3Member = view11.members.find((m) => m.floor === 3 && !m.isCommander)!
+    const actions = sampleTowerActions()
+    const renderShell = (view: typeof view10) => (
+      <TooltipProvider>
+        <Dialog open onOpenChange={() => {}}>
+          <TowerShell
+            view={view}
+            actions={actions}
+            scene={noopScene}
+            people={pixelPeople}
+            onLeave={() => {}}
+          />
+        </Dialog>
+      </TooltipProvider>
+    )
+
+    const { rerender } = render(renderShell(view10))
+
+    // (a) prefers-reduced-motion: reduce mid-expansion after Search Enter active locate
+    rerender(renderShell(view11))
+    const floor3Reduced = document.querySelector<HTMLElement>('[data-tower-floor="3"]')!
+    const heightsReduced: number[] = []
+    const spyReduced = vi.spyOn(floor3Reduced, 'scrollIntoView').mockImplementation(() => {
+      heightsReduced.push(Number.parseFloat(floor3Reduced.style.height || '0'))
+    })
+
+    act(() => {
+      vi.advanceTimersByTime(16)
+    })
+    fireEvent.click(document.querySelector<HTMLButtonElement>('[data-tower-search-trigger]')!)
+    const input1 = screen.getByRole('textbox')
+    fireEvent.change(input1, { target: { value: floor3Member.employeeNo } })
+    fireEvent.keyDown(input1, { key: 'Enter' })
+
+    act(() => {
+      vi.advanceTimersByTime(160)
+    })
+    const reducedCallsBefore = spyReduced.mock.calls.length
+    expect(reducedCallsBefore).toBeGreaterThanOrEqual(1)
+    expect(heightsReduced.every((h) => h < 320)).toBe(true)
+
+    act(() => {
+      reducedMotion = true
+      const ev = new Event('change')
+      for (const listener of Array.from(reducedListeners)) {
+        if (typeof listener === 'function') {
+          listener(ev)
+        } else {
+          listener.handleEvent(ev)
+        }
+      }
+    })
+    expect(Number.parseFloat(floor3Reduced.style.height || '0')).toBe(320)
+    expect(spyReduced).toHaveBeenCalledTimes(reducedCallsBefore + 1)
+    expect(heightsReduced.at(-1)).toBe(320)
+
+    // (b) Topbar Pause button click mid-expansion after Search Enter active locate
+    spyReduced.mockRestore()
+    act(() => {
+      reducedMotion = false
+      const ev = new Event('change')
+      for (const listener of Array.from(reducedListeners)) {
+        if (typeof listener === 'function') {
+          listener(ev)
+        } else {
+          listener.handleEvent(ev)
+        }
+      }
+    })
+    rerender(renderShell(view10))
+    act(() => {
+      vi.advanceTimersByTime(320)
+    })
+    rerender(renderShell(view11))
+    const floor3Pause = document.querySelector<HTMLElement>('[data-tower-floor="3"]')!
+    const heightsPause: number[] = []
+    const spyPause = vi.spyOn(floor3Pause, 'scrollIntoView').mockImplementation(() => {
+      heightsPause.push(Number.parseFloat(floor3Pause.style.height || '0'))
+    })
+
+    act(() => {
+      vi.advanceTimersByTime(16)
+    })
+    fireEvent.click(document.querySelector<HTMLButtonElement>('[data-tower-search-trigger]')!)
+    const input2 = screen.getByRole('textbox')
+    fireEvent.change(input2, { target: { value: floor3Member.employeeNo } })
+    fireEvent.keyDown(input2, { key: 'Enter' })
+
+    act(() => {
+      vi.advanceTimersByTime(160)
+    })
+    const pauseCallsBefore = spyPause.mock.calls.length
+    expect(pauseCallsBefore).toBeGreaterThanOrEqual(1)
+    expect(heightsPause.every((h) => h < 320)).toBe(true)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pause animation' }))
+    expect(Number.parseFloat(floor3Pause.style.height || '0')).toBe(320)
+    expect(spyPause).toHaveBeenCalledTimes(pauseCallsBefore + 1)
+    expect(heightsPause.at(-1)).toBe(320)
+
+    // (c) Hidden window (document.visibilityState -> 'hidden') mid-expansion after Search Enter active locate
+    spyPause.mockRestore()
+    fireEvent.click(screen.getByRole('button', { name: 'Resume animation' }))
+    rerender(renderShell(view10))
+    act(() => {
+      vi.advanceTimersByTime(320)
+    })
+    rerender(renderShell(view11))
+    const floor3Hidden = document.querySelector<HTMLElement>('[data-tower-floor="3"]')!
+    const heightsHidden: number[] = []
+    const spyHidden = vi.spyOn(floor3Hidden, 'scrollIntoView').mockImplementation(() => {
+      heightsHidden.push(Number.parseFloat(floor3Hidden.style.height || '0'))
+    })
+
+    act(() => {
+      vi.advanceTimersByTime(16)
+    })
+    fireEvent.click(document.querySelector<HTMLButtonElement>('[data-tower-search-trigger]')!)
+    const input3 = screen.getByRole('textbox')
+    fireEvent.change(input3, { target: { value: floor3Member.employeeNo } })
+    fireEvent.keyDown(input3, { key: 'Enter' })
+
+    act(() => {
+      vi.advanceTimersByTime(160)
+    })
+    const hiddenCallsBefore = spyHidden.mock.calls.length
+    expect(hiddenCallsBefore).toBeGreaterThanOrEqual(1)
+    expect(heightsHidden.every((h) => h < 320)).toBe(true)
+
+    act(() => {
+      Object.defineProperty(document, 'visibilityState', {
+        configurable: true,
+        get: () => 'hidden'
+      })
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    expect(Number.parseFloat(floor3Hidden.style.height || '0')).toBe(320)
+    expect(spyHidden).toHaveBeenCalledTimes(hiddenCallsBefore + 1)
+    expect(heightsHidden.at(-1)).toBe(320)
+
+    // Restore visibilityState for subsequent tests
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      get: () => 'visible'
+    })
+    document.dispatchEvent(new Event('visibilitychange'))
   })
 })

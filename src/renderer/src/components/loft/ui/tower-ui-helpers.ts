@@ -1,4 +1,5 @@
 import type { Translate } from '@/i18n/use-translate'
+import { BOT_CREATED_STATUS_LABEL } from '../../../../../shared/bot-created-kickoff'
 import type { TowerStatus } from '../../../../../shared/tower/tower-status-contract'
 import type {
   TowerActionFailure,
@@ -110,6 +111,12 @@ export function towerTaskStateLabel(state: TowerTaskState, t: Translate): string
     case 'cancelled':
       return t('tower.status.cancelled', 'Cancelled')
   }
+}
+
+export function formatTowerTaskTitle(title: string, t: Translate): string {
+  return title === BOT_CREATED_STATUS_LABEL
+    ? t('tower.details.gettingSetUp', 'Getting set up')
+    : title
 }
 
 export function towerSessionOriginLabel(

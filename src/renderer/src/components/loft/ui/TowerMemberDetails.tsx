@@ -10,7 +10,6 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { formatUiShortTimeAgo } from '@/i18n/short-time-ago'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
-import { BOT_CREATED_STATUS_LABEL } from '../../../../../shared/bot-created-kickoff'
 import type { TowerCollabEvent } from '../../../../../shared/tower/tower-collab-contract'
 import type {
   TowerCommanderBoard as TowerCommanderBoardData,
@@ -18,7 +17,12 @@ import type {
 } from '../tower-view-contract'
 import { TowerStatusGlyph } from './TowerBrandIcon'
 import { TowerCommanderBoard } from './TowerCommanderBoard'
-import { towerSessionOriginLabel, towerStatusLabel, towerTaskStateLabel } from './tower-ui-helpers'
+import {
+  formatTowerTaskTitle,
+  towerSessionOriginLabel,
+  towerStatusLabel,
+  towerTaskStateLabel
+} from './tower-ui-helpers'
 
 export type TowerMemberDetailsProps = {
   member: TowerMemberView
@@ -83,9 +87,7 @@ export const TowerMemberDetails = memo(function TowerMemberDetails({
           <div className="space-y-2.5 px-3.5 py-3">
             {member.task && (
               <p className="break-words text-sm leading-snug font-medium text-foreground">
-                {member.task === BOT_CREATED_STATUS_LABEL
-                  ? t('tower.details.gettingSetUp', 'Getting set up')
-                  : member.task}
+                {formatTowerTaskTitle(member.task, t)}
               </p>
             )}
             {(member.workspace || member.updatedAt !== null) && (
@@ -207,7 +209,7 @@ export const TowerMemberDetails = memo(function TowerMemberDetails({
                 <TowerStatusGlyph status={task.state} compact />
                 <span className="min-w-0 flex-1">
                   <span className="block break-words font-medium text-foreground">
-                    {task.title}
+                    {formatTowerTaskTitle(task.title, t)}
                   </span>
                   <span className="mt-0.5 flex items-center gap-1.5 text-2xs text-muted-foreground">
                     <span>{towerTaskStateLabel(task.state, t)}</span>
