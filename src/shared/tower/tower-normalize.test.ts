@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { planTowerFloors } from './tower-floor-plan'
 import { normalizeTowerState } from './tower-normalize'
-import type { TowerMemberRecord, TowerState } from './tower-state-contract'
+import type { TowerMemberRecord, TowerSeatIndex, TowerState } from './tower-state-contract'
 
 function member(
   id: string,
@@ -102,9 +102,8 @@ describe('normalizeTowerState repairs', () => {
   })
 
   it('opens a new floor only when every seat is taken', () => {
-    const full = [0, 1, 2, 3, 4].map((seat, i) =>
-      member(`f${i}`, i + 1, { seat: { floor: 1, seat: seat as 0 | 1 | 2 | 3 | 4 } })
-    )
+    const seats: TowerSeatIndex[] = [0, 1, 2, 3, 4]
+    const full = seats.map((seat, i) => member(`f${i}`, i + 1, { seat: { floor: 1, seat } }))
     const result = ok(stateOf([...full, member('x', 6, { seat: null })]))
     expect(result.state.members[5].seat).toEqual({ floor: 2, seat: 0 })
   })
@@ -225,7 +224,9 @@ describe('normalizeTowerState unrecoverable', () => {
     expect(reason(stateOf([member('m1', 1, { seat: { floor: 0, seat: 0 } })]))).toBe(
       'member m1 has a seat outside the building (floor 0, seat 0)'
     )
-    expect(reason(stateOf([member('m1', 1, { seat: { floor: 1, seat: 5 as 4 } })]))).toBe(
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: deliberately corrupt seat index for the test
+    const corrupt = { floor: 1, seat: 5 as 4 }
+    expect(reason(stateOf([member('m1', 1, { seat: corrupt })]))).toBe(
       'member m1 has a seat outside the building (floor 1, seat 5)'
     )
   })
