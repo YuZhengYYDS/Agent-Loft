@@ -17,6 +17,32 @@ export type ActiveCue = {
   readonly seat: TowerSeatIndex | 'commander'
   readonly cue: SceneCue
   readonly step: number
+  readonly memberId?: string
+}
+
+/** Returns the current occupant's memberId at `seat`, or null when empty or mismatched with floor kind. */
+export function resolveSeatMemberId(
+  scene: FloorScene,
+  seat: TowerSeatIndex | 'commander'
+): string | null {
+  if (scene.kind === 'commander') {
+    return seat === 'commander' ? (scene.commander?.memberId ?? null) : null
+  }
+  if (seat === 'commander') {
+    return null
+  }
+  return scene.seats[seat]?.memberId ?? null
+}
+
+/** Keeps only cues whose seat is still occupied by the same triggering memberId. */
+export function pruneStaleCues(cues: readonly ActiveCue[], scene: FloorScene): ActiveCue[] {
+  return cues.filter((item) => {
+    const occupant = resolveSeatMemberId(scene, item.seat)
+    if (occupant === null) {
+      return false
+    }
+    return item.memberId === undefined || item.memberId === occupant
+  })
 }
 
 export const CUE_DURATION: Readonly<Record<SceneCue, number>> = {
@@ -207,6 +233,10 @@ export function paintFloorCues(
     return
   }
   for (const item of cues) {
+    const occupant = resolveSeatMemberId(scene, item.seat)
+    if (occupant === null || (item.memberId !== undefined && item.memberId !== occupant)) {
+      continue
+    }
     if (item.cue === 'help') {
       const helpAnchor = resolveHelpCueAnchor(scene, item.seat)
       if (helpAnchor) {
