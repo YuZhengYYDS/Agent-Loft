@@ -56,6 +56,12 @@ function canLaunchNewBot(): boolean {
   return typeof api?.bots?.create === 'function'
 }
 
+type PickedSessionRef = {
+  hostId: string
+  sessionKey: string
+  worktreeId: string
+}
+
 export function TowerAddMemberDialog({
   open,
   targetSeat,
@@ -69,7 +75,7 @@ export function TowerAddMemberDialog({
 }: TowerAddMemberDialogProps): React.JSX.Element {
   const t = useTranslate()
   const [tab, setTab] = useState<'bots' | 'sessions' | 'new'>('bots')
-  const [selectedSessionKey, setSelectedSessionKey] = useState<string | null>(null)
+  const [pickedSession, setPickedSession] = useState<PickedSessionRef | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [newBotOpen, setNewBotOpen] = useState(false)
@@ -85,14 +91,18 @@ export function TowerAddMemberDialog({
     () => candidates.filter((item): item is TowerSessionCandidate => item.kind === 'session'),
     [candidates]
   )
-  const selectedSession = useMemo(
-    () =>
-      sessionCandidates.find((item) => sessionCandidateCompositeKey(item) === selectedSessionKey) ??
-      null,
-    [sessionCandidates, selectedSessionKey]
-  )
+  // Match by session identity (hostId + sessionKey) without overwriting the originally picked worktreeId.
+  const selectedSession = useMemo(() => {
+    if (!pickedSession) {
+      return null
+    }
+    const pickedKey = sessionCandidateCompositeKey(pickedSession)
+    return (
+      sessionCandidates.find((item) => sessionCandidateCompositeKey(item) === pickedKey) ?? null
+    )
+  }, [sessionCandidates, pickedSession])
   const staleNotice =
-    selectedSessionKey !== null && selectedSession === null
+    pickedSession !== null && selectedSession === null
       ? t(
           'tower.addMember.candidateGone',
           'That session was already added or closed. Choose another one.'
@@ -104,7 +114,7 @@ export function TowerAddMemberDialog({
       return
     }
     setError(null)
-    setSelectedSessionKey(null)
+    setPickedSession(null)
     setNewBotOpen(false)
     onOpenChange(false)
   }
@@ -122,7 +132,7 @@ export function TowerAddMemberDialog({
       )
       if (result.ok) {
         onAdded(result.memberId)
-        setSelectedSessionKey(null)
+        setPickedSession(null)
         onOpenChange(false)
       } else {
         setError(towerActionErrorMessage(result.reason, result.message, t))
@@ -138,22 +148,34 @@ export function TowerAddMemberDialog({
     profile: TowerMemberProfile,
     role: string | null
   ): Promise<void> => {
-    if (!selectedSession || busy) {
+    if (!pickedSession || !selectedSession || busy) {
       return
     }
     setBusy(true)
     setError(null)
     try {
       const result = await actions.addSession(
-        { hostId: selectedSession.hostId, sessionKey: selectedSession.sessionKey },
+        {
+          hostId: pickedSession.hostId,
+          sessionKey: pickedSession.sessionKey,
+          worktreeId: pickedSession.worktreeId
+        },
         profile,
         role,
         targetSeat ?? undefined
       )
       if (result.ok) {
         onAdded(result.memberId)
-        setSelectedSessionKey(null)
+        setPickedSession(null)
         onOpenChange(false)
+      } else if (result.reason === 'gone') {
+        setError(
+          result.message ??
+            t(
+              'tower.addMember.sessionGoneReselect',
+              'That session is no longer available in the selected workspace. Please go back and choose it again.'
+            )
+        )
       } else {
         setError(towerActionErrorMessage(result.reason, result.message, t))
       }
@@ -228,7 +250,7 @@ export function TowerAddMemberDialog({
             onValueChange={(value) => {
               setTab(value as 'bots' | 'sessions' | 'new')
               setError(null)
-              setSelectedSessionKey(null)
+              setPickedSession(null)
             }}
           >
             <TabsList className="w-full">
@@ -270,7 +292,7 @@ export function TowerAddMemberDialog({
                     error={error}
                     onBack={() => {
                       setError(null)
-                      setSelectedSessionKey(null)
+                      setPickedSession(null)
                     }}
                     onCancel={resetAndClose}
                     onSubmit={handleAddSession}
@@ -279,9 +301,13 @@ export function TowerAddMemberDialog({
                   <TowerSessionCandidateList
                     candidates={sessionCandidates}
                     busy={busy}
-                    onSelect={(key) => {
+                    onSelect={(session) => {
                       setError(null)
-                      setSelectedSessionKey(key)
+                      setPickedSession({
+                        hostId: session.hostId,
+                        sessionKey: session.sessionKey,
+                        worktreeId: session.worktreeId
+                      })
                     }}
                   />
                 )}

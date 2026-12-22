@@ -276,6 +276,7 @@
   background: var(--tower-plate-bg);
   color: var(--tower-plate-fg);
   border: 1.5px solid var(--tower-plate-border);
+  border-radius: 3px;
   box-shadow: var(--tower-plate-shadow);
   box-sizing: border-box;
   overflow: hidden;
@@ -322,6 +323,7 @@
     padding: 0 3px;
     gap: 2px;
     border-width: 1px;
+    border-radius: 2px;
   }
   .tower-floor-chip {
     font-size: 10px;

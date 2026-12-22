@@ -34680,6 +34680,7 @@
     },
     "addMember": {
       "candidateGone": "该会话已被加入或关闭，请重新选择。",
+      "sessionGoneReselect": "该会话已不在所选工作区中，请返回并重新选择。",
       "createdSeatTaken": "{{name}} 已加入办公室，但 {{floor}}F · {{seat}} 号工位已被占用。",
       "title": "新增成员",
       "targetSeatDesc": "将安排到 {{floor}}F · {{seat}} 号工位。",

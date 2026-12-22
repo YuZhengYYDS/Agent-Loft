@@ -84,9 +84,6 @@ export const TowerSeatOverlay = memo(function TowerSeatOverlay({
     }
   }
 
-  // Front-row seats (3-4) layer above back-row seats (0-2) so front-row bubbles are never intercepted.
-  const isFrontRow = typeof seatIndex === 'number' && seatIndex >= 3
-
   const button = (
     <button
       ref={(element) => registerSeatButton(seatAttr, element)}
@@ -100,11 +97,7 @@ export const TowerSeatOverlay = memo(function TowerSeatOverlay({
       title={member ? `${member.name} · ${statusText}` : undefined}
       onClick={handleClick}
       onKeyDown={(event) => onSeatKeyDown(seatAttr, event)}
-      className={
-        isFrontRow
-          ? 'tower-seat-btn absolute z-20 m-0 cursor-pointer overflow-visible border-0 bg-transparent p-0'
-          : 'tower-seat-btn absolute z-10 m-0 cursor-pointer overflow-visible border-0 bg-transparent p-0'
-      }
+      className="tower-seat-btn absolute m-0 cursor-pointer overflow-visible border-0 bg-transparent p-0"
       style={{
         left: pct(anchor.hit.x, TOWER_FLOOR_WIDTH),
         top: pct(anchor.hit.y, TOWER_FLOOR_HEIGHT),
@@ -116,7 +109,7 @@ export const TowerSeatOverlay = memo(function TowerSeatOverlay({
         data-selected={selected ? 'true' : undefined}
         data-compact={compactPlate ? 'true' : undefined}
         data-tower-highlight={arrivalHighlighted ? 'arrival' : undefined}
-        className="tower-plate pointer-events-auto absolute z-10 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-md px-2 py-0.5 text-xs leading-tight font-semibold whitespace-nowrap select-none"
+        className="tower-plate pointer-events-auto absolute z-20 inline-flex -translate-x-1/2 items-center gap-1.5 px-2 py-0.5 text-xs leading-tight font-semibold whitespace-nowrap select-none"
         style={{
           left: plateLeft,
           top: plateTop,

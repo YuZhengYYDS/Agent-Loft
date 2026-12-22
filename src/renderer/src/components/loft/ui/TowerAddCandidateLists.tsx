@@ -124,7 +124,7 @@ export function TowerSessionCandidateList({
 }: {
   candidates: readonly TowerSessionCandidate[]
   busy: boolean
-  onSelect: (compositeKey: string) => void
+  onSelect: (session: TowerSessionCandidate) => void
 }): React.JSX.Element {
   const t = useTranslate()
   if (candidates.length === 0) {
@@ -143,7 +143,7 @@ export function TowerSessionCandidateList({
             key={compositeKey}
             type="button"
             disabled={busy}
-            onClick={() => onSelect(compositeKey)}
+            onClick={() => onSelect(session)}
             className="flex w-full items-start gap-2.5 rounded-lg border border-border px-3 py-2 text-left hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <TerminalSquare

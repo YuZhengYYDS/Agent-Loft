@@ -34802,6 +34802,7 @@
     },
     "addMember": {
       "candidateGone": "That session was already added or closed. Choose another one.",
+      "sessionGoneReselect": "That session is no longer available in the selected workspace. Please go back and choose it again.",
       "createdSeatTaken": "{{name}} joined the office, but {{floor}}F · Desk {{seat}} was already taken.",
       "title": "Add member to office",
       "targetSeatDesc": "Placing into {{floor}}F · Desk {{seat}}.",

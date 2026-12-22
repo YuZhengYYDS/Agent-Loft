@@ -124,8 +124,10 @@ describe('real towerScene bubble-center hit isolation across 1240, 568, and 420 
       const plateRects = buttons.map((btn) => plateCssRect(btn, cssWidth, cssHeight))
 
       for (let i = 0; i < regularFloor.seats.length; i += 1) {
-        expect(buttons[i].className).toContain(i >= 3 ? 'z-20' : 'z-10')
+        // Seat buttons do not create stacking contexts, so every .tower-plate (z-20) stays above all hit boxes.
+        expect(buttons[i].className).not.toMatch(/\bz-\d+\b/)
         const plate = buttons[i].querySelector<HTMLElement>('.tower-plate')!
+        expect(plate.className).toContain('z-20')
         expect(Number.parseFloat(plate.style.maxWidth)).toBeLessThanOrEqual(
           TOWER_PLATE_ZONE.width * cssPxPerArtPx
         )
