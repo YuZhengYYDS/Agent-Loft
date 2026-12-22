@@ -30408,6 +30408,8 @@
       "previousPicture": "Previous picture",
       "nextPicture": "Next picture",
       "pictureMascot": "Mascot {{n}} of {{total}}",
+      "retiredAvatar": "Current avatar (retired)",
+      "characterGrid": "Choose character",
       "pictureUpload": "Your image",
       "pictureColor": "Background color",
       "pictureColorCustom": "Custom color",
@@ -34719,6 +34721,7 @@
       "close": "Close Pixel Office",
       "cancel": "Cancel",
       "save": "Save",
+      "done": "Done",
       "confirm": "Confirm"
     },
     "session": {
@@ -34836,7 +34839,7 @@
       "rolePlaceholder": "e.g. Frontend Engineer",
       "triggerAria": "Member actions",
       "changeAvatar": "Change avatar",
-      "changeAvatarBotPending": "Change avatar (edit on bot)",
+      "botAvatarUnavailable": "Bot avatar editing is unavailable in this environment.",
       "setRole": "Set role",
       "clearCommander": "Clear commander",
       "setCommander": "Set as commander",
@@ -34850,7 +34853,7 @@
       "setCommanderTitle": "Set {{name}} as commander?",
       "clearCommanderDesc": "The top-floor commander office will stay open until you assign another member.",
       "setCommanderDesc": "{{name}} will move to the top-floor commander office. Their employee ID stays the same.",
-      "removeTitle": "Remove {{name}} from office?",
+      "removeTitle": "Remove {{name}} ({{employeeNo}}) from office?",
       "removeSafeNotice": "This only removes the member from the Pixel Office display. It does not delete the bot, workspace, or session history, and will not stop any running process.",
       "removeConfirm": "Remove from office"
     },

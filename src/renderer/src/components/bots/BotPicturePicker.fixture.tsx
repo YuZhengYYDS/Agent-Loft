@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import {
   dragOver,
@@ -14,6 +15,8 @@ import {
   stubGeneration,
   stubUpload
 } from '../../component-fixtures/fixture-bot-picture'
+import type { BotAvatarOutfit } from '../../../../shared/bots/bot-avatar-outfit'
+import { BotPicturePicker, type BotPictureValue } from './BotPicturePicker'
 
 export const newIdle = defineFixture({
   width: 560,
@@ -295,5 +298,77 @@ export const generateAllSignedOutPicker = defineFixture({
     const trigger = document.querySelector<HTMLButtonElement>('[data-slot="dropdown-menu-trigger"]')
     trigger?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
     await settle()
+  }
+})
+
+export const newPickerOpen = defineFixture({
+  width: 560,
+  setup: stubUpload,
+  render: () => <NewBot />,
+  interact: async () => {
+    document
+      .querySelector<HTMLButtonElement>('[role="dialog"] button[aria-haspopup="dialog"]')
+      ?.click()
+    await settle(400)
+  }
+})
+
+export const settingsPickerOpen = defineFixture({
+  width: 420,
+  setup: stubUpload,
+  render: () => <Settings />,
+  interact: async (frame) => {
+    frame.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]')?.click()
+    await settle(400)
+  }
+})
+
+function RetiredS2PickerFixture(): React.JSX.Element {
+  const [value, setValue] = useState<BotPictureValue>({ kind: 'custom' })
+  const [color, setColor] = useState<string | null>('#f4c4cf')
+  const [outfit, setOutfit] = useState<BotAvatarOutfit | null>('detective')
+  return (
+    <div className="w-80 rounded-xl border border-border bg-popover p-3 shadow-md">
+      <BotPicturePicker
+        value={value}
+        custom={{
+          src: null,
+          fallback: '',
+          after: 4,
+          description: 'Current picture',
+          mascot: 'S2'
+        }}
+        onChange={setValue}
+        onUpload={() => {}}
+        color={color}
+        onColorChange={setColor}
+        outfit={outfit}
+        onOutfitChange={setOutfit}
+      />
+    </div>
+  )
+}
+
+export const retiredS2 = defineFixture({
+  width: 420,
+  setup: stubUpload,
+  render: () => (
+    <div className="flex justify-center p-6">
+      <RetiredS2PickerFixture />
+    </div>
+  )
+})
+
+export const retiredS2Outfits = defineFixture({
+  width: 420,
+  setup: stubUpload,
+  render: () => (
+    <div className="flex justify-center p-6">
+      <RetiredS2PickerFixture />
+    </div>
+  ),
+  interact: async () => {
+    document.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')?.click()
+    await settle(400)
   }
 })

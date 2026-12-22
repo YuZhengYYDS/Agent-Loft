@@ -12,14 +12,12 @@ import {
 import { Input } from '@/components/ui/input'
 import { useTranslate } from '@/i18n/use-translate'
 import type { PixelPeople } from '@/lib/pixel-people/pixel-people-contract'
-import type { BotMascotId } from '../../../../../shared/bot-avatar'
 import type { TowerActionResult, TowerActions, TowerMemberView } from '../tower-view-contract'
-import { computeIntegerPortraitMetrics, towerActionErrorMessage } from './tower-ui-helpers'
-import { useTowerDevicePixelRatio } from './use-tower-dpr'
+import { TowerBotAvatarDialog } from './TowerBotAvatarDialog'
+import { TowerSessionAvatarDialog } from './TowerSessionAvatarDialog'
+import { towerActionErrorMessage } from './tower-ui-helpers'
 
 export type BadgeSubDialogKind = 'role' | 'avatar' | 'commander' | 'remove' | null
-
-const PICKER_AVATAR_PX = 40
 
 export type TowerBadgeSubDialogsProps = {
   activeDialog: BadgeSubDialogKind
@@ -34,7 +32,6 @@ export type TowerBadgeSubDialogsProps = {
 export function TowerBadgeSubDialogs({
   activeDialog,
   member,
-  people,
   actions,
   onClose,
   onCloseAutoFocus,
@@ -42,7 +39,6 @@ export function TowerBadgeSubDialogs({
 }: TowerBadgeSubDialogsProps): React.JSX.Element {
   const t = useTranslate()
   const [roleDraft, setRoleDraft] = useState(member.role ?? '')
-  const [selectedMascot, setSelectedMascot] = useState<BotMascotId>(member.person.mascotId)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -77,13 +73,6 @@ export function TowerBadgeSubDialogs({
       setBusy(false)
     }
   }
-
-  const dpr = useTowerDevicePixelRatio()
-  const { scale, cssSize } = computeIntegerPortraitMetrics(
-    people.portraitSize('portrait'),
-    PICKER_AVATAR_PX,
-    dpr
-  )
 
   return (
     <>
@@ -130,71 +119,24 @@ export function TowerBadgeSubDialogs({
         </DialogContent>
       </Dialog>
 
-      <Dialog open={activeDialog === 'avatar'} onOpenChange={(open) => !open && closeCleanly()}>
-        <DialogContent size="list" busy={busy} onCloseAutoFocus={onCloseAutoFocus}>
-          <DialogHeader>
-            <DialogTitle>
-              {t('tower.badgeMenu.changeAvatarTitle', 'Choose pixel avatar')}
-            </DialogTitle>
-            <DialogDescription>
-              {t('tower.badgeMenu.changeAvatarHint', 'Updates {{name}} in the office and badge.', {
-                name: member.name
-              })}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid max-h-64 grid-cols-5 gap-2 overflow-y-auto p-1 scrollbar-sleek">
-            {people.mascotIds.map((mascotId) => {
-              const src = people.portraitUrl({ mascotId, outfit: null }, 'portrait', scale)
-              const active = selectedMascot === mascotId
-              return (
-                <button
-                  key={mascotId}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setSelectedMascot(mascotId)}
-                  className={
-                    active
-                      ? 'flex flex-col items-center justify-center rounded-lg border-2 border-ring bg-accent p-1.5 focus-visible:outline-none'
-                      : 'flex flex-col items-center justify-center rounded-lg border border-border p-1.5 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
-                  }
-                >
-                  <img
-                    src={src}
-                    alt={mascotId}
-                    width={cssSize}
-                    height={cssSize}
-                    draggable={false}
-                    className="tower-pixelated block"
-                    style={{ width: cssSize, height: cssSize }}
-                  />
-                </button>
-              )
-            })}
-          </div>
-          {error && (
-            <p role="alert" className="text-xs text-destructive">
-              {error}
-            </p>
-          )}
-          <DialogFooter>
-            <Button type="button" variant="ghost" disabled={busy} onClick={closeCleanly}>
-              {t('tower.actions.cancel', 'Cancel')}
-            </Button>
-            <Button
-              type="button"
-              disabled={busy}
-              onClick={() =>
-                void runAction(() =>
-                  actions.setProfile(member.memberId, { avatar: `mascot:${selectedMascot}` })
-                )
-              }
-            >
-              {busy ? <Loader2 className="size-3.5 animate-spin" /> : null}
-              <span>{t('tower.actions.save', 'Save')}</span>
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {activeDialog === 'avatar' && member.source.kind === 'bot' ? (
+        <TowerBotAvatarDialog
+          open
+          member={member}
+          onClose={closeCleanly}
+          onCloseAutoFocus={onCloseAutoFocus}
+        />
+      ) : null}
+
+      {activeDialog === 'avatar' && member.source.kind === 'session' ? (
+        <TowerSessionAvatarDialog
+          open
+          member={member}
+          actions={actions}
+          onClose={closeCleanly}
+          onCloseAutoFocus={onCloseAutoFocus}
+        />
+      ) : null}
 
       <Dialog open={activeDialog === 'commander'} onOpenChange={(open) => !open && closeCleanly()}>
         <DialogContent size="confirm" busy={busy} onCloseAutoFocus={onCloseAutoFocus}>
@@ -253,8 +195,9 @@ export function TowerBadgeSubDialogs({
         >
           <DialogHeader>
             <DialogTitle>
-              {t('tower.badgeMenu.removeTitle', 'Remove {{name}} from office?', {
-                name: member.name
+              {t('tower.badgeMenu.removeTitle', 'Remove {{name}} ({{employeeNo}}) from office?', {
+                name: member.name,
+                employeeNo: member.employeeNo
               })}
             </DialogTitle>
             <DialogDescription>
