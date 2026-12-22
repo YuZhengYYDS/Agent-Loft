@@ -120,6 +120,8 @@ function sessionsFor(
     title: taskText ?? spec.name,
     kind: 'chat',
     origin: 'home',
+    // The first session stands for the bot's main chat.
+    homeChat: true,
     status,
     workspace: 'agent-loft-desktop',
     model: spec.model,
@@ -133,6 +135,7 @@ function sessionsFor(
     title: sampleShellTitle(spec.name),
     kind: 'terminal',
     origin: 'home',
+    homeChat: false,
     status: 'idle',
     workspace: 'agent-loft-desktop',
     model: null,

@@ -36,6 +36,7 @@ function row(
       title: id,
       kind: 'chat',
       origin: 'home',
+      homeChat: false,
       status: 'idle',
       workspace: 'w',
       model: null,
@@ -166,6 +167,56 @@ describe('assignTowerSessions', () => {
     expect(idsOf(owned, 'ada').sort()).toEqual([
       ['child', 'worker'],
       ['parent', 'home']
+    ])
+  })
+
+  it('marks only the chat the bot record names as its Home, never a chat by its title', () => {
+    const withSession = applyTowerIntent(
+      state,
+      {
+        type: 'add-session',
+        requestId: 'r-session',
+        source: {
+          kind: 'session',
+          hostId: 'local',
+          worktreeId: 'git-9',
+          agent: 'claude',
+          sessionKeys: ['key-bound']
+        },
+        profile: { name: 'Cy', avatar: null, avatarColor: null, avatarOutfit: null },
+        role: null
+      },
+      { now: 9, newId: () => 'm-session' }
+    ).state
+    const named = (id: string, title: string, kind: 'chat' | 'terminal' = 'chat') => ({
+      view: { ...row(id, 'w').view, title, kind }
+    })
+    const adaHome = folderWorkspaceKey('home-ada')
+    const owned = assignTowerSessions({
+      ...inputs([
+        row('main', adaHome, named('main', 'Renamed by the owner')),
+        row('side', adaHome),
+        row('named-home', adaHome, named('named-home', 'Home')),
+        row('shell', adaHome, { ...named('shell', 'Home', 'terminal'), entityId: 'main' }),
+        row('room-ada', GROUP_WT, named('room-ada', 'Home')),
+        row('worker', 'git-1', { ...named('worker', 'Home'), parentPaneKey: 'pane-main' }),
+        row('bound', 'git-9', named('bound', 'Home'))
+      ]),
+      members: withSession.members,
+      botsByRef: new Map([[botRefKey(ADA), { ...ADA, chatSessionId: 'main' }]])
+    })
+    const flags = [...owned.values()]
+      .flat()
+      .map((r): [string, string, boolean] => [r.view.id, r.view.origin, r.view.homeChat])
+      .sort()
+    expect(flags).toEqual([
+      ['bound', 'home', false],
+      ['main', 'home', true],
+      ['named-home', 'home', false],
+      ['room-ada', 'group', false],
+      ['shell', 'home', false],
+      ['side', 'home', false],
+      ['worker', 'worker', false]
     ])
   })
 })

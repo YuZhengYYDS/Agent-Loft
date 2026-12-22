@@ -27,6 +27,8 @@ export type TowerSessionView = {
   kind: 'chat' | 'terminal'
   /** home is a session in the member own workspace, group is its seat in a group room, worker is a worker it started, in another workspace. */
   origin: 'home' | 'group' | 'worker'
+  /** True for the bot's main chat; the UI shows its title in the interface language. */
+  homeChat: boolean
   status: TowerStatus
   workspace: string
   model: string | null

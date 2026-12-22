@@ -2,6 +2,7 @@ import type { BotGroup } from '../../../../../shared/bots/bot-group-record-schem
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import type { TowerMemberRecord } from '../../../../../shared/tower/tower-state-contract'
 import type { Bot } from '../../../../../shared/bot-types'
+import { isBotHomeTab } from '../../../../../shared/bots/bot-home-tab'
 import { towerBotKey } from './tower-keys'
 import {
   boundSessionRows,
@@ -21,6 +22,22 @@ export type TowerOwnershipInputs = {
 
 const withOrigin = (row: TowerSessionRow, origin: 'home' | 'group' | 'worker'): TowerSessionRow =>
   row.view.origin === origin ? row : { ...row, view: { ...row.view, origin } }
+
+/** The same test the app asks for "this tab is the agent's Home"; never the title. */
+function markHomeChat(rows: readonly TowerSessionRow[], bot: Bot): TowerSessionRow[] {
+  return rows.map((row) =>
+    isBotHomeTab(
+      {
+        contentType: row.view.kind === 'chat' ? 'agent-session' : 'terminal',
+        entityId: row.entityId,
+        worktreeId: row.worktreeId
+      },
+      bot
+    )
+      ? { ...row, view: { ...row.view, homeChat: true } }
+      : row
+  )
+}
 
 /** The group-room sessions a bot holds: its seat in each group, and in each of the group's threads. */
 function groupRows(
@@ -70,10 +87,13 @@ export function assignTowerSessions(inputs: TowerOwnershipInputs): Map<string, T
       owned.set(member.memberId, [
         ...claim(
           bot
-            ? botSessionRows(inputs.rows, {
-                hostId: bot.hostId,
-                worktreeId: folderWorkspaceKey(bot.folderWorkspaceId)
-              })
+            ? markHomeChat(
+                botSessionRows(inputs.rows, {
+                  hostId: bot.hostId,
+                  worktreeId: folderWorkspaceKey(bot.folderWorkspaceId)
+                }),
+                bot
+              )
             : [],
           'home'
         ),

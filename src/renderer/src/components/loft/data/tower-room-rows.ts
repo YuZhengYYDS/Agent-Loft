@@ -76,6 +76,7 @@ export function buildTowerRoomRows(
           title: card.conversationName?.trim() || card.task?.trim() || group.name,
           kind: 'chat',
           origin: 'home',
+          homeChat: false,
           status: towerSessionStatus({
             card,
             launchOutcome: null,
