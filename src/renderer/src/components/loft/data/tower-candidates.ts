@@ -2,12 +2,7 @@ import type { Bot } from '../../../../../shared/bot-types'
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import type { TowerState } from '../../../../../shared/tower/tower-state-contract'
 import { botRefKey } from '@/lib/bot-hosts'
-import {
-  towerBotKey,
-  towerHomeKey,
-  towerSelectionKey,
-  towerSelectionSessionKey
-} from './tower-keys'
+import { towerBotKey, towerHomeKey } from './tower-keys'
 import type {
   TowerAddCandidate,
   TowerBotCandidate,
@@ -73,22 +68,27 @@ export function sessionCandidates(inputs: TowerCandidateInputs): TowerSessionCan
   const bound = new Set<string>()
   for (const member of inputs.state.members) {
     if (member.presence === 'active' && member.source.kind === 'session') {
-      const { hostId, worktreeId, sessionKeys } = member.source
-      sessionKeys.forEach((key) => bound.add(towerHomeKey(towerHomeKey(hostId, worktreeId), key)))
+      const { hostId, sessionKeys } = member.source
+      sessionKeys.forEach((key) => bound.add(towerHomeKey(hostId, key)))
     }
   }
+  // A session is its host and key; the same one seen in two workspaces mid-move is one candidate.
+  const seen = new Set<string>()
   return inputs.sessionRows.flatMap((row): TowerSessionCandidate[] => {
+    const identity = towerHomeKey(row.hostId, row.sessionKey)
     if (
       inputs.ownedIds.has(row.view.id) ||
       homes.has(towerHomeKey(row.hostId, row.worktreeId)) ||
-      bound.has(towerHomeKey(towerHomeKey(row.hostId, row.worktreeId), row.sessionKey))
+      bound.has(identity) ||
+      seen.has(identity)
     ) {
       return []
     }
+    seen.add(identity)
     return [
       {
         kind: 'session',
-        sessionKey: towerSelectionKey(row.hostId, row.worktreeId, row.sessionKey),
+        sessionKey: row.sessionKey,
         hostId: row.hostId,
         worktreeId: row.worktreeId,
         agent: row.agent,
@@ -106,14 +106,14 @@ export function towerCandidates(inputs: TowerCandidateInputs): TowerAddCandidate
   return [...botCandidates(inputs), ...sessionCandidates(inputs)]
 }
 
-/** The one session candidate picked by `selection`, with its own session key; null when none or several match. */
+/** The one session candidate with this host and key; null when none or several match. */
 export function findSessionCandidate(
   candidates: readonly TowerAddCandidate[],
-  selection: string
-): { candidate: TowerSessionCandidate; sessionKey: string } | null {
-  const sessionKey = towerSelectionSessionKey(selection)
+  session: { hostId: string; sessionKey: string }
+): TowerSessionCandidate | null {
   const matches = candidates.filter(
-    (c): c is TowerSessionCandidate => c.kind === 'session' && c.sessionKey === selection
+    (c): c is TowerSessionCandidate =>
+      c.kind === 'session' && c.hostId === session.hostId && c.sessionKey === session.sessionKey
   )
-  return sessionKey !== null && matches.length === 1 ? { candidate: matches[0], sessionKey } : null
+  return matches.length === 1 ? matches[0] : null
 }

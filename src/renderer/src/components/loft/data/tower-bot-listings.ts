@@ -23,9 +23,6 @@ export function towerBotHostSettled(host: TowerBotHost): boolean {
   return host.state !== 'live' || host.listed || host.failed
 }
 
-/** A listing with the moment this window read it from its host: the main process keeps only the newest read. */
-export type TowerReadListing = TowerBotListing & { readAt: number }
-
 /**
  * The listing to send for a host, or null when this window has not read it, or a live host has not answered
  * since it connected. It is complete only for a live host whose list was read after this window mounted: what
@@ -35,7 +32,7 @@ export function towerBotListing(
   host: TowerBotHost,
   hydrated: boolean,
   mountedAt: number
-): TowerReadListing | null {
+): TowerBotListing | null {
   if (!host.listed || host.answeredAt === null || (host.state === 'live' && !host.answered)) {
     return null
   }

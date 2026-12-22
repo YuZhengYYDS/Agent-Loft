@@ -101,16 +101,11 @@ export function botSessionRows(
 /** The sessions a session member has bound, most urgent first. */
 export function boundSessionRows(
   rows: readonly TowerSessionRow[],
-  source: { hostId: string; worktreeId: string; sessionKeys: readonly string[] }
+  source: { hostId: string; sessionKeys: readonly string[] }
 ): TowerSessionRow[] {
   return sortTowerSessionRows(
     source.sessionKeys.flatMap((key) =>
-      rows.filter(
-        (row) =>
-          row.sessionKey === key &&
-          row.hostId === source.hostId &&
-          row.worktreeId === source.worktreeId
-      )
+      rows.filter((row) => row.sessionKey === key && row.hostId === source.hostId)
     )
   )
 }

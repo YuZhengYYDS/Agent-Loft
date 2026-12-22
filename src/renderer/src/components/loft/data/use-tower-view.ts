@@ -247,9 +247,9 @@ export function useTowerActions(): TowerActions {
         },
         botName: (ref) =>
           readTowerLatest()?.botsByRef.get(towerBotKey(ref.hostId, ref.botId))?.name ?? null,
-        sessionCandidate: (key) => {
+        sessionCandidate: (session) => {
           const latest = readTowerLatest()
-          return latest ? findSessionCandidate(latest.view.candidates, key) : null
+          return latest ? findSessionCandidate(latest.view.candidates, session) : null
         },
         newId: () => createNonSecureContextUuid()
       }),

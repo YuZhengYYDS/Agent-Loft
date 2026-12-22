@@ -14,9 +14,10 @@ export type TowerActionDeps = {
   openHome: (memberId: string) => boolean
   /** The bot as its host lists it now; null when it is gone. */
   botName: (ref: { hostId: string; botId: string }) => string | null
-  sessionCandidate: (
-    selection: string
-  ) => { candidate: TowerSessionCandidate; sessionKey: string } | null
+  sessionCandidate: (session: {
+    hostId: string
+    sessionKey: string
+  }) => TowerSessionCandidate | null
   newId: () => string
 }
 
@@ -59,17 +60,17 @@ export function createTowerActions(deps: TowerActionDeps): TowerActions {
             ...(seat ? { seat } : {})
           })
     },
-    addSession: async (selection, profile: TowerMemberProfile, role, seat?: TowerSeatRef) => {
-      const found = deps.sessionCandidate(selection)
+    addSession: async (session, profile: TowerMemberProfile, role, seat?: TowerSeatRef) => {
+      const found = deps.sessionCandidate(session)
       return found
         ? send({
             type: 'add-session',
             source: {
               kind: 'session',
-              hostId: found.candidate.hostId,
-              worktreeId: found.candidate.worktreeId,
-              agent: found.candidate.agent,
-              sessionKeys: [found.sessionKey]
+              hostId: found.hostId,
+              worktreeId: found.worktreeId,
+              agent: found.agent,
+              sessionKeys: [session.sessionKey]
             },
             profile,
             role,

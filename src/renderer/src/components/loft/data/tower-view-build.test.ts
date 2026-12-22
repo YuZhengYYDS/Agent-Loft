@@ -48,6 +48,7 @@ function stateOf(bots: readonly Bot[], extra: readonly TowerIntent[] = []): Towe
       listing: {
         hostId: 'local',
         complete: true,
+        readAt: 1,
         bots: bots.map((b, i) => ({ botId: b.id, name: b.name, createdAt: i + 1 }))
       }
     },
