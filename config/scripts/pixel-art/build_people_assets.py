@@ -32,7 +32,7 @@ from people_outfits import build_all_outfits
 from people_roster_data import ALL_32_IDS, LEGACY_MASCOT_IDS, NEW_MASCOT_IDS, ROSTER_SPECS
 from pixel_canvas import PixelCanvas
 
-ART_VERSION = "m2-v2"
+ART_VERSION = "m2-v3"
 
 TORSO_STYLES: tuple[str, ...] = (
     "blazer_star",
