@@ -92,7 +92,7 @@ function SeatedCanvas({
   return (
     <canvas
       ref={ref}
-      className="rounded border border-border/60 bg-muted/40"
+      className="rounded border border-border/60 bg-muted/60 dark:bg-secondary"
       style={{
         width: dims.width * scale,
         height: dims.height * scale,
