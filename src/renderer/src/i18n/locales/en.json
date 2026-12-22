@@ -34671,5 +34671,110 @@
   },
   "skills": {
     "localEmpty": "The scanned skill folders are empty. Refresh after adding a local skill."
+  },
+  "tower": {
+    "badge": {
+      "ariaLabel": "Employee badge for {{name}}",
+      "paused": "Paused",
+      "employeeNo": "ID",
+      "model": "Model",
+      "location": "Location",
+      "host": "Host"
+    },
+    "role": {
+      "commander": "Chief Orchestrator"
+    },
+    "board": {
+      "openAria": "View commander task board",
+      "title": "Team coordination",
+      "coordinating": "Coordinating",
+      "emptyCoordinating": "No active coordination tasks",
+      "subtasks": "Subtasks",
+      "emptySubtasks": "No active subtasks",
+      "failed": "Failed",
+      "emptyFailed": "No failed tasks",
+      "completed": "Completed",
+      "emptyCompleted": "No completed tasks",
+      "dispatches": "Recent dispatches",
+      "emptyDispatches": "No dispatches yet"
+    },
+    "details": {
+      "pendingQuestion": "Pending question",
+      "currentTask": "Current task",
+      "sessions": "Sessions",
+      "recentTasks": "Recent tasks"
+    },
+    "actions": {
+      "returnToSession": "Return to session",
+      "addMember": "Add member",
+      "close": "Close Pixel Office"
+    },
+    "session": {
+      "closedNotice": "This session is closed or no longer available."
+    },
+    "directory": {
+      "title": "Team directory",
+      "hint": "Select a desk or member to inspect their badge.",
+      "empty": "No members seated yet.",
+      "noCommander": "No commander assigned",
+      "emptyFloor": "All desks open",
+      "showAll": "All members"
+    },
+    "seat": {
+      "commanderOccupiedAria": "{{name}}, {{status}}, {{floor}}F commander office",
+      "regularOccupiedAria": "{{name}}, {{status}}, {{floor}}F desk {{seat}}",
+      "commanderEmptyAria": "{{floor}}F commander office, unassigned",
+      "regularEmptyAria": "{{floor}}F desk {{seat}}, empty",
+      "assignCommander": "Unassigned commander office",
+      "emptyTooltip": "Empty desk — add a member"
+    },
+    "description": "Interactive multi-floor pixel office displaying agent status, desks, and employee badges.",
+    "loading": "Loading Pixel Office…",
+    "panel": {
+      "memberDetailsAria": "Member details",
+      "directoryAria": "Member directory"
+    },
+    "title": "Pixel Office",
+    "counts": {
+      "members": "{{count}} members",
+      "working": "{{count}} working",
+      "needsInput": "{{count}} needs input",
+      "failed": "{{count}} failed"
+    },
+    "nav": {
+      "floors": "Jump to floor",
+      "commander": "Jump to commander"
+    },
+    "search": {
+      "placeholder": "Find member or ID",
+      "label": "Search members",
+      "close": "Close search",
+      "empty": "No matching members"
+    },
+    "animation": {
+      "reducedMotion": "Paused by system reduced motion",
+      "resume": "Resume animation",
+      "pause": "Pause animation"
+    },
+    "status": {
+      "idle": "Idle",
+      "running": "Working",
+      "thinking": "Thinking",
+      "waiting": "Waiting",
+      "needsInput": "Needs input",
+      "reviewing": "Reviewing",
+      "completed": "Completed",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "offline": "Offline"
+    },
+    "floor": {
+      "commanderTitle": "{{floor}}F Commander's Office",
+      "regularTitle": "{{floor}}F Team Office"
+    },
+    "location": {
+      "commander": "{{floor}}F · Commander's Office",
+      "regularSeat": "{{floor}}F · Desk {{seat}}"
+    }
   }
 }
