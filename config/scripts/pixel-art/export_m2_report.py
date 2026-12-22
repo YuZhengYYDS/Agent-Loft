@@ -1,6 +1,6 @@
 """Export M2 visual verification sheets, pure-black silhouette test, and M1.1 invariant proof.
 
-Outputs into /Users/yuzheng/agent-loft/reports/living-pixel-tower/art/m2/:
+Outputs into the directory passed via --out-dir:
   - roster-legacy-20-light.png / roster-legacy-20-dark.png
   - roster-new-12-light.png / roster-new-12-dark.png
   - silhouette-check.png (all 32 characters as pure solid black silhouettes!)
@@ -11,18 +11,17 @@ Outputs into /Users/yuzheng/agent-loft/reports/living-pixel-tower/art/m2/:
 
 from __future__ import annotations
 
+import argparse
 import gzip
 import json
 import shutil
 from pathlib import Path
-from PIL import Image, ImageDraw
 
 from pixel_canvas import PixelCanvas
 
 ROOT = Path(__file__).resolve().parents[3]
 ASSETS_DIR = ROOT / "src/renderer/src/assets/pixel-tower"
-FIXTURES_DIR = ROOT / ".cache/fixtures"
-REPORT_DIR = Path("/Users/yuzheng/agent-loft/reports/living-pixel-tower/art/m2")
+DEFAULT_FIXTURES_DIR = ROOT / ".cache/fixtures"
 
 
 def _decode_layer(
@@ -49,6 +48,8 @@ def generate_silhouette_check(
     parts: dict[str, object], roster: dict[str, object], target: Path
 ) -> None:
     """Render all 32 characters' portraits as pure solid black silhouettes in an 8x4 grid."""
+    from PIL import Image, ImageDraw
+
     all_ids: list[str] = roster["allIds"]  # type: ignore[assignment]
     roster_map: dict[str, dict[str, object]] = roster["roster"]  # type: ignore[assignment]
     portrait_bases: dict[str, dict[str, object]] = parts["portraitBases"]  # type: ignore[assignment]
@@ -222,13 +223,36 @@ def verify_m1_1_invariants_across_m2(
     print("M1.1 + M2 GEOMETRIC INVARIANT CHECK PASS: 0 regressions across all 32 chars x 10 poses x all frames + 9 bubbles!")
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Verify 32x10 pose geometry invariants, render silhouette sheet, and export M2 report PNGs."
+    )
+    parser.add_argument(
+        "--out-dir",
+        type=Path,
+        required=True,
+        help="Output directory for generated silhouette sheet and copied fixture PNGs.",
+    )
+    parser.add_argument(
+        "--fixtures-dir",
+        type=Path,
+        default=DEFAULT_FIXTURES_DIR,
+        help="Directory to search for rendered fixture PNGs (default: <repo>/.cache/fixtures).",
+    )
+    return parser.parse_args()
+
+
 def main() -> None:
-    REPORT_DIR.mkdir(parents=True, exist_ok=True)
+    args = parse_args()
+    out_dir: Path = args.out_dir
+    fixtures_dir: Path = args.fixtures_dir
+
+    out_dir.mkdir(parents=True, exist_ok=True)
     parts = json.loads((ASSETS_DIR / "people-parts.json").read_text(encoding="utf-8"))
     roster = json.loads((ASSETS_DIR / "people-roster.json").read_text(encoding="utf-8"))
     layouts = json.loads((ASSETS_DIR / "scene-layouts.json").read_text(encoding="utf-8"))
 
-    generate_silhouette_check(parts, roster, REPORT_DIR / "silhouette-check.png")
+    generate_silhouette_check(parts, roster, out_dir / "silhouette-check.png")
     verify_m1_1_invariants_across_m2(parts, roster, layouts)
 
     copy_map = {
@@ -244,14 +268,19 @@ def main() -> None:
     }
 
     missing = []
-    for src_name, dst_name in copy_map.items():
-        matches = list(FIXTURES_DIR.rglob(src_name))
-        if not matches:
-            missing.append(src_name)
-            continue
-        shutil.copy2(matches[0], REPORT_DIR / dst_name)
-        im = Image.open(REPORT_DIR / dst_name)
-        print(f"  copied {dst_name:32s} ({im.size[0]}x{im.size[1]})")
+    if fixtures_dir.exists():
+        from PIL import Image
+
+        for src_name, dst_name in copy_map.items():
+            matches = list(fixtures_dir.rglob(src_name))
+            if not matches:
+                missing.append(src_name)
+                continue
+            shutil.copy2(matches[0], out_dir / dst_name)
+            im = Image.open(out_dir / dst_name)
+            print(f"  copied {dst_name:32s} ({im.size[0]}x{im.size[1]})")
+    else:
+        missing = list(copy_map.keys())
 
     if missing:
         print("WARNING: missing fixture shots:", ", ".join(missing))
