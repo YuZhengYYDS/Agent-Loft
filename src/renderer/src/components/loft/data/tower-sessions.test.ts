@@ -6,6 +6,7 @@ import { chatPaneKey } from '../../../../../shared/agent-session/view/chat-pane-
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import { projectOfficeSessions } from '../office-state-model'
 import { botSessionRows, buildTowerSessionRows } from './tower-sessions'
+import { towerNativeQuestion } from './tower-native-questions'
 
 const HOME = folderWorkspaceKey('home-ada')
 
@@ -148,5 +149,52 @@ describe('tower session rows', () => {
     expect(built.find((r) => r.entityId === 'worker-1')?.parentPaneKey).toBe(
       chatPaneKey('room-ada')
     )
+  })
+
+  it('shows a native chat question the status row has no text for, seen or not, and only while it waits', () => {
+    const asking = {
+      status: 'attention',
+      awaitsBlockingQuestion: { text: 'Which one for QA?' }
+    } as const
+    const native = new Map<string, string>()
+    const question = towerNativeQuestion(asking)
+    if (question) {
+      native.set(chatPaneKey('chat-t1'), question)
+    }
+    const waiting = {
+      paneKey: chatPaneKey('chat-t1'),
+      bucket: 'attention',
+      dotState: 'waiting'
+    } as const
+    for (const unseen of [true, false]) {
+      const { rows } = project([chatTab('t1', 'local')], [card({ ...waiting, unseen })], ['local'])
+      const [row] = buildTowerSessionRows(rows, new Map(), native)
+      expect(row.view).toMatchObject({
+        status: 'needs-input',
+        pendingQuestion: 'Which one for QA?'
+      })
+    }
+    const answered = project(
+      [chatTab('t1', 'local')],
+      [card({ paneKey: chatPaneKey('chat-t1'), bucket: 'working', dotState: 'working' })],
+      ['local']
+    )
+    expect(buildTowerSessionRows(answered.rows, new Map(), native)[0].view.pendingQuestion).toBe(
+      null
+    )
+    expect(towerNativeQuestion({ status: 'attention' })).toBe(null)
+    expect(
+      towerNativeQuestion({ status: 'working', awaitsBlockingQuestion: { text: 'Which one?' } })
+    ).toBe(null)
+  })
+
+  it('keeps a hook ask over the native question', () => {
+    const { rows } = project(
+      [chatTab('t1', 'local')],
+      [card({ paneKey: chatPaneKey('chat-t1'), bucket: 'attention', askSummary: 'Approve?' })],
+      ['local']
+    )
+    const native = new Map([[chatPaneKey('chat-t1'), 'Which one?']])
+    expect(buildTowerSessionRows(rows, new Map(), native)[0].view.pendingQuestion).toBe('Approve?')
   })
 })

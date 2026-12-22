@@ -5,6 +5,7 @@ import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/wor
 import type { TowerEntryFact } from './tower-entry-facts'
 import { towerSeenEndedTurn, towerSessionStatus } from './tower-status'
 import { sortTowerSessionRows, type TowerSessionRow } from './tower-sessions'
+import { NO_TOWER_NATIVE_QUESTIONS, towerPendingQuestion } from './tower-native-questions'
 
 /** One member session of a room or thread, with the card its work shows on. */
 export type TowerRoomSession = {
@@ -55,7 +56,8 @@ export const towerRoomSessionId = (entry: TowerRoomSession): string =>
 export function buildTowerRoomRows(
   entries: readonly TowerRoomSession[],
   facts: ReadonlyMap<string, TowerEntryFact>,
-  existing: readonly TowerSessionRow[]
+  existing: readonly TowerSessionRow[],
+  nativeQuestions: ReadonlyMap<string, string> = NO_TOWER_NATIVE_QUESTIONS
 ): TowerSessionRow[] {
   const rows = entries.flatMap((entry): TowerSessionRow[] => {
     const { group, card, sessionId } = entry
@@ -84,7 +86,7 @@ export function buildTowerRoomRows(
           }),
           workspace: group.name,
           model: fact?.model ?? null,
-          pendingQuestion: card.bucket === 'attention' ? (card.askSummary ?? null) : null,
+          pendingQuestion: towerPendingQuestion(card, nativeQuestions.get(chatPaneKey(sessionId))),
           updatedAt: card.statusUpdatedAt || card.finishedAt || card.stateChangedAt || null,
           active: false
         },

@@ -37,6 +37,7 @@ import { useTowerBotItems } from './use-tower-bot-items'
 import { useTowerBots } from './use-tower-bot-sync'
 import { useTowerCollabLog } from './use-tower-collab-log'
 import { useTowerEntryFacts } from './use-tower-entry-facts'
+import { useTowerNativeQuestions } from './use-tower-native-questions'
 import { useTowerState } from './use-tower-state'
 
 const NO_MEMBER_TASKS: never[] = []
@@ -67,10 +68,14 @@ export function useTowerView(): TowerView {
     [projection.rows, roomEntries]
   )
   const facts = useTowerEntryFacts(paneKeys)
+  const nativeQuestions = useTowerNativeQuestions(projection.rows, roomEntries)
   const sessionRows = useMemo(() => {
-    const own = buildTowerSessionRows(projection.rows, facts)
-    return sortTowerSessionRows([...own, ...buildTowerRoomRows(roomEntries, facts, own)])
-  }, [projection.rows, roomEntries, facts])
+    const own = buildTowerSessionRows(projection.rows, facts, nativeQuestions)
+    return sortTowerSessionRows([
+      ...own,
+      ...buildTowerRoomRows(roomEntries, facts, own, nativeQuestions)
+    ])
+  }, [projection.rows, roomEntries, facts, nativeQuestions])
   const bots = useMemo(() => hostsSnap.hosts.flatMap((host) => host.bots), [hostsSnap])
   const botsByRef = useMemo(() => new Map(bots.map((bot) => [botRefKey(bot), bot])), [bots])
   const specialties = useBotPurposes(botsEnabled)

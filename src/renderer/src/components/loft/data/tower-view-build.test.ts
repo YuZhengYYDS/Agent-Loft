@@ -216,8 +216,10 @@ describe('buildTowerView', () => {
     const facts = (over: object) => ({
       needsYou: false,
       question: null,
+      needsYouTitle: null,
       waiting: false,
       waitingOn: null,
+      waitingTitle: null,
       ...over
     })
     const byBot = (f: object) =>
@@ -239,5 +241,29 @@ describe('buildTowerView', () => {
       view(state, [row('s1', 'running', ADA)], byBot({ waiting: true, waitingOn: 'CI' }))
     )
     expect(busy).toMatchObject({ status: 'running', waitingOn: null })
+  })
+
+  it('takes the current task from a session in progress, else the needs-you item, else a shown waiting item', () => {
+    const facts = (over: object) => ({
+      needsYou: false,
+      question: null,
+      needsYouTitle: null,
+      waiting: false,
+      waitingOn: null,
+      waitingTitle: null,
+      ...over
+    })
+    const task = (rows: TowerSessionRow[], over: object) =>
+      view(
+        state,
+        rows,
+        deps({ itemFacts: (key) => (key === botRefKey(ADA) ? facts(over) : null) })
+      ).members.find((m) => m.name === 'Ada')?.task
+    const asks = { needsYou: true, question: 'Which?', needsYouTitle: 'Accept case 12' }
+    const waits = { waiting: true, waitingOn: 'CI', waitingTitle: 'Release 1.2' }
+    expect(task([row('s1', 'running', ADA)], asks)).toBe('Task s1')
+    expect(task([row('s1', 'idle', ADA)], { ...asks, ...waits })).toBe('Accept case 12')
+    expect(task([row('s1', 'idle', ADA)], waits)).toBe('Release 1.2')
+    expect(task([row('s1', 'idle', ADA)], {})).toBe(null)
   })
 })
