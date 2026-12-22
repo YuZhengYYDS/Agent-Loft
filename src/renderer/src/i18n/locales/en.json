@@ -34696,7 +34696,14 @@
       "completed": "Completed",
       "emptyCompleted": "No completed tasks",
       "dispatches": "Recent dispatches",
-      "emptyDispatches": "No dispatches yet"
+      "emptyDispatches": "No dispatches yet",
+      "workingMembers": "Working members",
+      "emptyWorkingMembers": "No members currently working",
+      "needsInputMembers": "Waiting for response",
+      "emptyNeedsInputMembers": "No members waiting for input",
+      "events": "Collaboration events",
+      "emptyEvents": "No collaboration events recorded yet",
+      "locateMember": "Locate"
     },
     "details": {
       "pendingQuestion": "Pending question",
@@ -34707,10 +34714,16 @@
     "actions": {
       "returnToSession": "Return to session",
       "addMember": "Add member",
-      "close": "Close Pixel Office"
+      "close": "Close Pixel Office",
+      "cancel": "Cancel",
+      "save": "Save",
+      "confirm": "Confirm"
     },
     "session": {
-      "closedNotice": "This session is closed or no longer available."
+      "closedNotice": "This session is closed or no longer available.",
+      "originHome": "Home",
+      "originGroup": "Group",
+      "originWorker": "Worker"
     },
     "directory": {
       "title": "Team directory",
@@ -34739,22 +34752,33 @@
       "members": "{{count}} members",
       "working": "{{count}} working",
       "needsInput": "{{count}} needs input",
-      "failed": "{{count}} failed"
+      "failed": "{{count}} failed",
+      "membersUnit": "members",
+      "workingUnit": "working",
+      "needsInputUnit": "needs input",
+      "failedUnit": "failed"
     },
     "nav": {
       "floors": "Jump to floor",
-      "commander": "Jump to commander"
+      "commander": "Jump to commander",
+      "nextNeedsInput": "Locate next needing input",
+      "nextFailed": "Locate next failed"
     },
     "search": {
       "placeholder": "Find member or ID",
       "label": "Search members",
       "close": "Close search",
-      "empty": "No matching members"
+      "empty": "No matching members",
+      "resultsAria": "Matching members",
+      "shortcutTooltip": "Search members (/)"
     },
     "animation": {
       "reducedMotion": "Paused by system reduced motion",
       "resume": "Resume animation",
-      "pause": "Pause animation"
+      "pause": "Pause animation",
+      "eventsToggle": "Event animations",
+      "eventsOn": "Event animations on",
+      "eventsOff": "Event animations off"
     },
     "status": {
       "idle": "Idle",
@@ -34775,6 +34799,76 @@
     "location": {
       "commander": "{{floor}}F · Commander's Office",
       "regularSeat": "{{floor}}F · Desk {{seat}}"
+    },
+    "addMember": {
+      "candidateGone": "That session was already added or closed. Choose another one.",
+      "sessionGoneReselect": "That session is no longer available in the selected workspace. Please go back and choose it again.",
+      "selectedWorkspace": "Selected: {{workspace}}",
+      "liveListWorkspace": "Live list: {{workspace}}",
+      "createdSeatTaken": "{{name}} joined the office, but {{floor}}F · Desk {{seat}} was already taken.",
+      "title": "Add member to office",
+      "targetSeatDesc": "Placing into {{floor}}F · Desk {{seat}}.",
+      "autoSeatDesc": "New members fill the lowest open desk and expand the tower automatically.",
+      "tabBots": "Existing bots",
+      "tabSessions": "Existing sessions",
+      "tabNew": "Create new",
+      "noBots": "All available bots are already seated in the office.",
+      "addButton": "Add",
+      "noSessions": "No standalone sessions are available to add.",
+      "createNewDesc": "Create a new Agent Loft bot using the standard setup flow. It will automatically join the pixel office once created.",
+      "createUnavailable": "Creating a new bot requires the desktop runtime.",
+      "launchNewBot": "Create new agent",
+      "backToSessions": "Back to sessions",
+      "nameLabel": "Name",
+      "namePlaceholder": "Member display name",
+      "nameRequired": "Enter a display name.",
+      "roleLabel": "Role (optional)",
+      "avatarLabel": "Pixel avatar",
+      "seatSessionButton": "Add to office"
+    },
+    "badgeMenu": {
+      "rolePlaceholder": "e.g. Frontend Engineer",
+      "triggerAria": "Member actions",
+      "changeAvatar": "Change avatar",
+      "changeAvatarBotPending": "Change avatar (edit on bot)",
+      "setRole": "Set role",
+      "clearCommander": "Clear commander",
+      "setCommander": "Set as commander",
+      "moveSeat": "Move to empty desk",
+      "remove": "Remove from office",
+      "setRoleTitle": "Set member role",
+      "setRoleHint": "Shown under {{name}} on the employee badge.",
+      "changeAvatarTitle": "Choose pixel avatar",
+      "changeAvatarHint": "Updates {{name}} in the office and badge.",
+      "clearCommanderTitle": "Clear commander role?",
+      "setCommanderTitle": "Set {{name}} as commander?",
+      "clearCommanderDesc": "The top-floor commander office will stay open until you assign another member.",
+      "setCommanderDesc": "{{name}} will move to the top-floor commander office. Their employee ID stays the same.",
+      "removeTitle": "Remove {{name}} from office?",
+      "removeSafeNotice": "This only removes the member from the Pixel Office display. It does not delete the bot, workspace, or session history, and will not stop any running process.",
+      "removeConfirm": "Remove from office"
+    },
+    "collab": {
+      "dispatch": "Dispatched",
+      "accept": "Accepted",
+      "result": "Submitted result",
+      "helpRequest": "Requested help",
+      "handoff": "Handed off",
+      "teamComplete": "Team milestone complete"
+    },
+    "commander": {
+      "assignTitle": "Assign commander",
+      "vacantHeading": "{{floor}}F Commander's Office is open",
+      "vacantHint": "Choose an existing team member to occupy the top-floor commander office.",
+      "noMembersToAssign": "Add a member to the office first, then assign them as commander.",
+      "assignButton": "Assign"
+    },
+    "errors": {
+      "cancelled": "Action cancelled.",
+      "gone": "This item is no longer available.",
+      "seatTaken": "That desk was just taken. Choose another desk.",
+      "unavailable": "This action is unavailable right now.",
+      "failed": "Could not complete the request. Please try again."
     }
   }
 }

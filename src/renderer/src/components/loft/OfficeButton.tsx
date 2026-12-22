@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
-import { useIntlLocale } from '@/i18n/use-translate'
+import { useTranslate } from '@/i18n/use-translate'
 import { Dialog, DialogTrigger } from '@/components/ui/dialog'
 import icon from './loft.svg'
 
@@ -7,8 +7,7 @@ const PixelOffice = lazy(() => import('./PixelOffice'))
 
 export function OfficeButton({ compact }: { compact: boolean }): React.JSX.Element {
   const [open, setOpen] = useState(false)
-  const zh = useIntlLocale().startsWith('zh')
-  const label = zh ? '像素办公室' : 'Pixel office'
+  const label = useTranslate()('tower.title', 'Pixel Office')
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>

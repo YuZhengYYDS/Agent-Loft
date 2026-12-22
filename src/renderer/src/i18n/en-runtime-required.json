@@ -4451,6 +4451,14 @@
       "count_other": "{{count}} running terminals"
     }
   },
+  "tower": {
+    "counts": {
+      "failed": "{{count}} failed",
+      "members": "{{count}} members",
+      "needsInput": "{{count}} needs input",
+      "working": "{{count}} working"
+    }
+  },
   "updates": {
     "failure": {
       "automaticInstallCheckpointFailed": "Agent Loft could not save the current window before restarting. Try installing the update again.",

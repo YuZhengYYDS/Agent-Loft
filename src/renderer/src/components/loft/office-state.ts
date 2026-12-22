@@ -12,7 +12,7 @@ import { projectOfficeSessions, type OfficeTarget, type OfficeSession } from './
 
 export type { OfficeSession } from './office-state-model'
 
-function revealSession(target: OfficeTarget): boolean {
+export function revealSession(target: OfficeTarget): boolean {
   const state = useAppStore.getState()
   const tab = state.unifiedTabsByWorktree[target.worktreeId]?.find(
     (tab) =>
@@ -31,10 +31,7 @@ function revealSession(target: OfficeTarget): boolean {
   return revealDashboardAgent(target)
 }
 
-export function useOfficeSessions(): {
-  sessions: OfficeSession[]
-  openSession: (id: string) => boolean
-} {
+export function useOfficeProjection(): ReturnType<typeof projectOfficeSessions> {
   const snapshot = useLiveDashboardSnapshot()
   const botsEnabled = useBotsEnabled()
   const bots = useBots(botsEnabled)
@@ -67,10 +64,17 @@ export function useOfficeSessions(): {
     'terminalLayoutsByTabId',
     front?.contentType === 'terminal' ? front.entityId : null
   )?.activeLeafId
-  const { sessions, targets } = useMemo(
+  return useMemo(
     () => projectOfficeSessions({ snapshot, bots, tabs, launches, front, activeLeafId }),
     [snapshot, bots, tabs, launches, front, activeLeafId]
   )
+}
+
+export function useOfficeSessions(): {
+  sessions: OfficeSession[]
+  openSession: (id: string) => boolean
+} {
+  const { sessions, targets } = useOfficeProjection()
   const openSession = useCallback(
     (id: string) => {
       const target = targets.get(id)

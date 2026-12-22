@@ -16,6 +16,7 @@ import math
 from pathlib import Path
 
 from pixel_canvas import PixelCanvas
+from scene_variants import build_m3_variant_sprites
 
 
 def _draw_leaf(
@@ -566,12 +567,8 @@ def build_cat_on_rug() -> PixelCanvas:
     c.px(14, 16, "sb")
     c.rect(11, 18, 7, 2, "ctB")
     c.px(14, 19, "rg3")  # paw split
+    # Sleeping cat sprite without static sleep puffs (tower-scene-ambient animates breathing, tail wag & rising puffs!)
     c.auto_outline("O")
-    # Tiny floating translucent-look pixel sleep bubble dots (NO text letters!)
-    c.rect(26, 6, 2, 2, "w")
-    c.px(27, 7, "g")
-    c.rect(30, 3, 3, 2, "w")
-    c.px(32, 4, "g")
     return c
 
 
@@ -986,7 +983,7 @@ def build_layouts() -> dict[str, object]:
     ]
 
     return {
-        "artVersion": "m1-1-v2",
+        "artVersion": "m3-v2",
         "anchors": anchors,
         "regularSeatsDraw": regular_seats_draw,
         "commanderDraw": {
@@ -1050,10 +1047,11 @@ def generate_all(root: Path) -> None:
         "roofPlanter": build_roof_planter().encode(),
         "roofSkylight": build_roof_skylight().encode(),
         "groundBush": build_ground_bush().encode(),
+        **build_m3_variant_sprites(),
     }
 
     (out_dir / "scene-sprites.json").write_text(
-        json.dumps({"artVersion": "m1-1-v1", "sprites": sprites}, separators=(",", ":")) + "\n",
+        json.dumps({"artVersion": "m3-v2", "sprites": sprites}, separators=(",", ":")) + "\n",
         encoding="utf-8",
     )
     (out_dir / "scene-layouts.json").write_text(
