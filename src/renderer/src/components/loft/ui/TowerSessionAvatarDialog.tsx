@@ -16,24 +16,15 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import {
+  mascotAvatar,
   PICKABLE_BOT_MASCOT_IDS,
-  parseBotAvatar,
   type BotMascotId
 } from '../../../../../shared/bot-avatar'
-import {
-  BOT_AVATAR_OUTFITS,
-  type BotAvatarOutfit
-} from '../../../../../shared/bots/bot-avatar-outfit'
+import { wornBotOutfit, type BotAvatarOutfit } from '../../../../../shared/bots/bot-avatar-outfit'
+import { avatarMascotId } from '../../../../../shared/tower/tower-stand-in-mascot'
+import type { TowerMemberProfile } from '../../../../../shared/tower/tower-state-contract'
 import type { TowerActions, TowerMemberView } from '../tower-view-contract'
 import { towerActionErrorMessage } from './tower-ui-helpers'
-
-function initialSessionMascot(member: TowerMemberView): BotMascotId {
-  const parsed = parseBotAvatar(member.avatar.avatar)
-  if (parsed?.kind === 'mascot') {
-    return parsed.id
-  }
-  return member.person.mascotId
-}
 
 export type TowerSessionAvatarDialogProps = {
   open: boolean
@@ -52,22 +43,34 @@ export function TowerSessionAvatarDialog({
 }: TowerSessionAvatarDialogProps): React.JSX.Element {
   const t = useTranslate()
   const tileRefs = useRef<Map<BotMascotId, HTMLButtonElement>>(new Map())
-  const [selectedMascot, setSelectedMascot] = useState<BotMascotId>(() =>
-    initialSessionMascot(member)
-  )
-  const [selectedColor, setSelectedColor] = useState<string | null>(
-    () => member.avatar.avatarColor ?? null
-  )
-  const [selectedOutfit, setSelectedOutfit] = useState<BotAvatarOutfit | null>(
-    () =>
-      BOT_AVATAR_OUTFITS.find((item) => item === member.avatar.avatarOutfit) ??
-      member.person.outfit ??
-      null
-  )
+
+  const liveMascot: BotMascotId = avatarMascotId(member.avatar.avatar) ?? member.person.mascotId
+  const liveColor: string | null = member.avatar.avatarColor ?? null
+  const liveOutfit: BotAvatarOutfit | null = wornBotOutfit(member.avatar.avatarOutfit)
+
+  // Undefined draft means untouched and follows live member updates; defined draft holds the user's explicit choice.
+  const [avatarDraft, setAvatarDraft] = useState<BotMascotId | undefined>(undefined)
+  const [colorDraft, setColorDraft] = useState<string | null | undefined>(undefined)
+  const [outfitDraft, setOutfitDraft] = useState<BotAvatarOutfit | null | undefined>(undefined)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const isRetiredCurrent = !PICKABLE_BOT_MASCOT_IDS.includes(selectedMascot)
+  const displayedMascot = avatarDraft ?? liveMascot
+  const displayedColor = colorDraft !== undefined ? colorDraft : liveColor
+  const displayedOutfit = outfitDraft !== undefined ? outfitDraft : liveOutfit
+  const isRetiredCurrent = !PICKABLE_BOT_MASCOT_IDS.includes(displayedMascot)
+
+  const pickMascot = (mascotId: BotMascotId): void => {
+    setAvatarDraft(mascotId === liveMascot ? undefined : mascotId)
+  }
+
+  const pickColor = (color: string | null): void => {
+    setColorDraft(color === liveColor ? undefined : color)
+  }
+
+  const pickOutfit = (outfit: BotAvatarOutfit | null): void => {
+    setOutfitDraft(outfit === liveOutfit ? undefined : outfit)
+  }
 
   const handleGridKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
@@ -78,11 +81,11 @@ export function TowerSessionAvatarDialog({
     if (total === 0) {
       return
     }
-    const currentIdx = PICKABLE_BOT_MASCOT_IDS.indexOf(selectedMascot)
+    const currentIdx = PICKABLE_BOT_MASCOT_IDS.indexOf(displayedMascot)
     const step = event.key === 'ArrowLeft' ? -1 : 1
     const nextIdx = currentIdx === -1 ? 0 : (currentIdx + step + total) % total
     const nextMascot = PICKABLE_BOT_MASCOT_IDS[nextIdx]
-    setSelectedMascot(nextMascot)
+    pickMascot(nextMascot)
     const nextButton = tileRefs.current.get(nextMascot)
     if (nextButton) {
       nextButton.focus()
@@ -104,14 +107,24 @@ export function TowerSessionAvatarDialog({
     if (busy) {
       return
     }
+    const patch: Partial<TowerMemberProfile> = {}
+    if (avatarDraft !== undefined && avatarDraft !== liveMascot) {
+      patch.avatar = mascotAvatar(avatarDraft)
+    }
+    if (colorDraft !== undefined && colorDraft !== liveColor) {
+      patch.avatarColor = colorDraft
+    }
+    if (outfitDraft !== undefined && outfitDraft !== liveOutfit) {
+      patch.avatarOutfit = outfitDraft
+    }
+    if (Object.keys(patch).length === 0) {
+      onClose()
+      return
+    }
     setBusy(true)
     setError(null)
     try {
-      const result = await actions.setProfile(member.memberId, {
-        avatar: `mascot:${selectedMascot}`,
-        avatarColor: selectedColor,
-        avatarOutfit: selectedOutfit
-      })
+      const result = await actions.setProfile(member.memberId, patch)
       if (result.ok) {
         onClose()
       } else {
@@ -149,11 +162,15 @@ export function TowerSessionAvatarDialog({
           >
             <div className="flex flex-col items-center gap-3">
               <div className="flex flex-col items-center gap-1.5">
-                <div data-tower-avatar-preview={selectedMascot}>
+                <div
+                  data-tower-avatar-preview={displayedMascot}
+                  data-tower-avatar-color={displayedColor ?? ''}
+                  data-tower-avatar-outfit={displayedOutfit ?? ''}
+                >
                   <PixelMascotTile
-                    id={selectedMascot}
-                    color={selectedColor}
-                    outfit={selectedOutfit}
+                    id={displayedMascot}
+                    color={displayedColor}
+                    outfit={displayedOutfit}
                     size="large"
                     className="size-24 rounded-xl"
                   />
@@ -176,7 +193,7 @@ export function TowerSessionAvatarDialog({
                 className="grid w-full max-w-[380px] grid-cols-[repeat(auto-fill,40px)] justify-center gap-1.5 rounded-lg border border-border/70 bg-muted/25 p-1.5"
               >
                 {PICKABLE_BOT_MASCOT_IDS.map((mascotId) => {
-                  const active = selectedMascot === mascotId
+                  const active = displayedMascot === mascotId
                   return (
                     <button
                       key={mascotId}
@@ -193,7 +210,7 @@ export function TowerSessionAvatarDialog({
                       data-tower-mascot={mascotId}
                       aria-label={mascotId}
                       aria-pressed={active}
-                      onClick={() => setSelectedMascot(mascotId)}
+                      onClick={() => pickMascot(mascotId)}
                       className={cn(
                         'flex size-10 cursor-pointer items-center justify-center rounded-lg outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50',
                         active
@@ -203,7 +220,7 @@ export function TowerSessionAvatarDialog({
                     >
                       <PixelMascotTile
                         id={mascotId}
-                        color={selectedColor}
+                        color={displayedColor}
                         outfit={null}
                         size="small"
                         className="size-9 rounded-md"
@@ -214,11 +231,11 @@ export function TowerSessionAvatarDialog({
               </div>
 
               <BotPictureLook
-                id={selectedMascot}
-                color={selectedColor}
-                onColorChange={setSelectedColor}
-                outfit={selectedOutfit}
-                onOutfitChange={setSelectedOutfit}
+                id={displayedMascot}
+                color={displayedColor}
+                onColorChange={pickColor}
+                outfit={displayedOutfit}
+                onOutfitChange={pickOutfit}
                 outfitsOpen
               />
             </div>
