@@ -229,7 +229,8 @@ export function sampleTowerView(options: TowerSampleOptions = {}): TowerView {
     floors.push({ kind: 'regular', floor, seats: rows[floor - 1] })
   }
 
-  const members = commander ? [commander, ...regulars] : regulars
+  const seated = [...regulars].sort((a, b) => a.floor - b.floor || (a.seat ?? 0) - (b.seat ?? 0))
+  const members = commander ? [commander, ...seated] : seated
   const count = (statuses: readonly TowerStatus[]) =>
     members.filter((m) => statuses.includes(m.status)).length
   return {
