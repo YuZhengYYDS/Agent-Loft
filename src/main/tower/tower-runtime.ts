@@ -4,7 +4,11 @@ import { join } from 'node:path'
 import { createTowerStateFile, TOWER_STATE_FILE_NAME } from './tower-state-file'
 import { TowerService } from './tower-service'
 
+/** Starts what feeds collaboration events to an open service; resolves to what stops it. */
+export type TowerCollabStart = (service: TowerService, directory: string) => Promise<() => void>
+
 let profileDirectory: (() => string) | null = null
+let startCollab: TowerCollabStart | null = null
 let opening: Promise<TowerService> | null = null
 
 /** One window failing (closed or crashed mid-send) never keeps the message from the others. */
@@ -23,13 +27,31 @@ export function sendToEveryWindow(channel: string, payload: unknown): void {
 async function open(directory: string): Promise<TowerService> {
   const storage = createTowerStateFile(join(directory, TOWER_STATE_FILE_NAME))
   const service = new TowerService(await storage.load(), { storage, broadcast: sendToEveryWindow })
-  app.once('will-quit', () => service.dispose())
+  let quit = false
+  let stopCollab: (() => void) | null = null
+  app.once('will-quit', () => {
+    quit = true
+    stopCollab?.()
+    service.dispose()
+  })
+  // The tower works without its collaboration events: a failed start is only logged.
+  void startCollab?.(service, directory).then(
+    (stop) => {
+      if (quit) {
+        stop()
+      } else {
+        stopCollab = stop
+      }
+    },
+    (error: unknown) => console.error('[tower] collaboration events could not start', error)
+  )
   return service
 }
 
 /** Names the profile folder; read only when the service is first needed. */
-export function configureTower(directory: () => string): void {
+export function configureTower(directory: () => string, collab?: TowerCollabStart): void {
   profileDirectory ??= directory
+  startCollab ??= collab ?? null
 }
 
 /** Rejects while a bad state file cannot be moved aside, and tries again on the next call. */
