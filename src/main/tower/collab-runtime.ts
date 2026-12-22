@@ -27,7 +27,10 @@ export async function startTowerCollab(
     marks: createTowerCollabMarksFile(join(directory, TOWER_COLLAB_MARKS_FILE_NAME)),
     listening: towerCollabListening
   })
-  setTowerCollabObserver((db, observation) => source.observe(db, observation))
+  setTowerCollabObserver({
+    wanted: towerCollabListening,
+    observe: (db, observation) => source.observe(db, observation)
+  })
   return () => {
     setTowerCollabObserver(null)
     source.dispose()

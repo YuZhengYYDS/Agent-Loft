@@ -145,8 +145,13 @@ function mailDraft(
   if (!message || at === null || db.getBotRequest(messageId)) {
     return null
   }
+  // First of all: a copy of another computer's mail is never this office's event.
+  const fromBotId = resolveHandleToBot(message.from_handle, db, bots)
+  if (isImported(db, message, fromBotId)) {
+    return null
+  }
   if (message.reply_to) {
-    const reply = replyDraft(db, message, at, bots)
+    const reply = replyDraft(db, message, at, fromBotId)
     if (reply !== undefined) {
       return reply
     }
@@ -157,10 +162,6 @@ function mailDraft(
       ? 'handoff'
       : null
   if (!kind) {
-    return null
-  }
-  const fromBotId = resolveHandleToBot(message.from_handle, db, bots)
-  if (isImported(db, message, fromBotId)) {
     return null
   }
   return {
@@ -174,12 +175,15 @@ function mailDraft(
   }
 }
 
-/** A reply to a bot's handoff or question is that request's result; undefined: not such a reply. */
+/**
+ * A reply to a bot's handoff or question is that request's result, but only when its sender is
+ * known to be the bot that was asked: an unresolved sender is nobody. undefined: not such a reply.
+ */
 function replyDraft(
   db: OrchestrationDb,
   reply: MessageRow,
   at: number,
-  bots: HandleToBotDeps
+  replierBotId: string | null
 ): TowerCollabDraft | null | undefined {
   const original = reply.reply_to ? db.getMessageById(reply.reply_to) : undefined
   const request = original ? db.getBotRequest(original.id) : undefined
@@ -193,8 +197,7 @@ function replyDraft(
   ) {
     return null
   }
-  const replier = resolveHandleToBot(reply.from_handle, db, bots)
-  if (replier !== null && replier !== request.to_bot_id) {
+  if (replierBotId === null || replierBotId !== request.to_bot_id) {
     return null
   }
   return {

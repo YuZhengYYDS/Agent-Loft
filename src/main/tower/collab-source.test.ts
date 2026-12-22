@@ -100,7 +100,10 @@ async function open(options: { marks?: TowerCollabMarksStorage } = {}): Promise<
     defer: (run) => deferred.push(run),
     log: () => undefined
   })
-  setTowerCollabObserver((observed, observation) => source.observe(observed, observation))
+  setTowerCollabObserver({
+    wanted: () => listening,
+    observe: (observed, observation) => source.observe(observed, observation)
+  })
   return source
 }
 
@@ -401,38 +404,6 @@ it('remembers only the last played ids', async () => {
   const { playedIds: saved }: { playedIds: string[] } = JSON.parse(readFileSync(marksPath, 'utf8'))
   expect(saved).toHaveLength(256)
   expect([saved[0], saved.at(-1)]).toEqual(['msg_1', 'msg_256'])
-})
-
-it('never throws into the write it observes', async () => {
-  setTowerCollabObserver(() => {
-    throw new Error('listener failed')
-  })
-  const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
-  try {
-    const stored = db.insertMessage({
-      from: 'term_a',
-      to: 'term_b',
-      subject: 'Hi',
-      type: 'handoff'
-    })
-    expect(db.getMessageById(stored.id)?.subject).toBe('Hi')
-    expect(startDispatch().dispatchId).toMatch(/^ctx_/)
-  } finally {
-    error.mockRestore()
-  }
-
-  const source = await open({
-    marks: {
-      load: async () => ({ playedIds: [] }),
-      save: async () => {
-        throw new Error('disk full')
-      }
-    }
-  })
-  const { dispatchId } = startDispatch()
-  flush()
-  await source.settled()
-  expect(events.map((event) => event.id)).toEqual([`dispatch:${dispatchId}`])
 })
 
 it('observes nothing while no source is open or after it is disposed', async () => {

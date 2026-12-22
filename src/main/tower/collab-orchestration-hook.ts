@@ -1,5 +1,7 @@
 // Living Pixel Tower: a read-only tap on the orchestration writes the tower plays. It only names what
 // was written; every read happens later, in the listener, off the write path.
+import { hasSessionAddressPrefix } from '../../shared/agent-session/identity/loft-session-address-prefix'
+import { parseBotAddress } from '../../shared/bot-roster'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 
 export type TowerCollabObservation =
@@ -9,7 +11,11 @@ export type TowerCollabObservation =
   | { kind: 'mail'; messageId: string }
   | { kind: 'bot-mail'; messageId: string }
 
-export type TowerCollabObserver = (db: OrchestrationDb, observation: TowerCollabObservation) => void
+export type TowerCollabObserver = {
+  /** False while no window listens: the write is then not even looked at. */
+  wanted(): boolean
+  observe(db: OrchestrationDb, observation: TowerCollabObservation): void
+}
 
 let observer: TowerCollabObserver | null = null
 let failureLogged = false
@@ -25,9 +31,9 @@ function tell(db: OrchestrationDb, read: () => TowerCollabObservation | null): v
     return
   }
   try {
-    const observation = read()
+    const observation = current.wanted() ? read() : null
     if (observation) {
-      current(db, observation)
+      current.observe(db, observation)
     }
   } catch (error) {
     // The write it observed is already stored and must return as if nobody watched.
@@ -48,6 +54,31 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 const fieldOf = (value: unknown, key: string): unknown => (isRecord(value) ? value[key] : undefined)
+
+const MAIL_TYPES: ReadonlySet<unknown> = new Set([
+  'question',
+  'escalation',
+  'decision_gate',
+  'handoff'
+])
+
+/** Whether an address can be a bot's: its own chat session or `bot:<name>`. Text only, no lookup. */
+const canNameBot = (handle: unknown): boolean =>
+  typeof handle === 'string' &&
+  (hasSessionAddressPrefix(handle) || parseBotAddress(handle) !== null)
+
+/** Mail that can become an event, told from the stored row alone: a plain status never is. */
+function isCollabMail(row: unknown): boolean {
+  const from = fieldOf(row, 'from_handle')
+  const to = fieldOf(row, 'to_handle')
+  if (typeof fieldOf(row, 'reply_to') === 'string' && canNameBot(from)) {
+    return true
+  }
+  return (
+    MAIL_TYPES.has(fieldOf(row, 'type')) &&
+    (canNameBot(from) || canNameBot(to) || (typeof to === 'string' && to.startsWith('run:')))
+  )
+}
 
 type Read = (args: unknown[], result: unknown, startedAt: number) => TowerCollabObservation | null
 
@@ -71,7 +102,7 @@ const taps: Record<string, Read> = {
     typeof dispatchId === 'string' ? { kind: 'result', dispatchId, since: startedAt } : null,
   insertMessage: (_args, result) => {
     const messageId = idOf(result)
-    return messageId && fieldOf(result, 'type') !== 'heartbeat' ? { kind: 'mail', messageId } : null
+    return messageId && isCollabMail(result) ? { kind: 'mail', messageId } : null
   },
   // The bot_requests row is written after the mail, so the request is named here, not at the insert.
   admitBotRequest: (_args, result) => {
