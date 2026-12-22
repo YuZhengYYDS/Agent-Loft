@@ -25,6 +25,8 @@ export type TowerSessionView = {
   id: string
   title: string
   kind: 'chat' | 'terminal'
+  /** home is a session in the member own workspace, group is its seat in a group room, worker is a worker it started, in another workspace. */
+  origin: 'home' | 'group' | 'worker'
   status: TowerStatus
   workspace: string
   model: string | null
@@ -82,6 +84,8 @@ export type TowerMemberView = {
   paused: boolean
   task: string | null
   pendingQuestion: string | null
+  /** What the member says it is waiting on, from its own records; null when nothing real says. */
+  waitingOn: string | null
   workspace: string | null
   updatedAt: number | null
   /** Most urgent first. */
@@ -168,6 +172,7 @@ export type TowerActions = {
   openSession(sessionId: string): boolean
   /** The member's own conversation: a bot's home chat, or a session member's first live session. */
   openHome(memberId: string): boolean
+  /** The seat is used only when the bot is not seated yet; a bot already in the office is left where it is. */
   addBot(bot: { hostId: string; botId: string }, seat?: TowerSeatRef): Promise<TowerActionResult>
   addSession(
     sessionKey: string,
