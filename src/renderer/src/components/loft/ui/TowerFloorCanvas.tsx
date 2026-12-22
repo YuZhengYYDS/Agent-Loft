@@ -8,14 +8,16 @@ import type {
   TowerSceneModule
 } from '../scene/tower-scene-contract'
 import { TOWER_FLOOR_HEIGHT, TOWER_FLOOR_WIDTH } from '../scene/tower-scene-contract'
-import type { TowerFloorView, TowerMemberView } from '../tower-view-contract'
+import type { TowerFloorView, TowerMemberView, TowerView } from '../tower-view-contract'
 import { TowerSeatOverlay } from './TowerSeatOverlay'
 import { formatFloorTitle } from './tower-ui-helpers'
 
 export type TowerFloorCanvasProps = {
   floor: TowerFloorView
+  teamCounts: TowerView['counts']
   scene: TowerSceneModule
   options: SceneOptions
+  cssPxPerArtPx: number
   cssWidth: number
   cssHeight: number
   /** Clipped outer slot height during floor expansion (defaults to cssHeight). */
@@ -49,23 +51,22 @@ function toScenePerson(
   }
 }
 
-function toFloorScene(floor: TowerFloorView, selectedMemberId: string | null): FloorScene {
+function toFloorScene(
+  floor: TowerFloorView,
+  selectedMemberId: string | null,
+  teamCounts: TowerView['counts']
+): FloorScene {
   if (floor.kind === 'commander') {
-    const board = floor.board
     return {
       kind: 'commander',
       floor: floor.floor,
       commander: toScenePerson(floor.commander, selectedMemberId),
-      board: board
-        ? {
-            working:
-              (board.coordinating?.filter((task) => task.state === 'running').length ?? 0) +
-              (board.subtasks?.filter((task) => task.state === 'running').length ?? 0),
-            needsInput: board.subtasks?.filter((task) => task.state === 'needs-input').length ?? 0,
-            failed: board.failed?.length ?? 0,
-            completed: board.completed?.length ?? 0
-          }
-        : null
+      board: {
+        working: teamCounts.working,
+        needsInput: teamCounts.needsInput,
+        failed: teamCounts.failed,
+        completed: floor.board?.completed?.length ?? 0
+      }
     }
   }
   return {
@@ -81,8 +82,10 @@ function pct(value: number, total: number): string {
 
 export const TowerFloorCanvas = memo(function TowerFloorCanvas({
   floor,
+  teamCounts,
   scene,
   options,
+  cssPxPerArtPx,
   cssWidth,
   cssHeight,
   slotHeight,
@@ -103,7 +106,10 @@ export const TowerFloorCanvas = memo(function TowerFloorCanvas({
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const handleRef = useRef<FloorSceneHandle | null>(null)
 
-  const floorScene = useMemo(() => toFloorScene(floor, selectedMemberId), [floor, selectedMemberId])
+  const floorScene = useMemo(
+    () => toFloorScene(floor, selectedMemberId, teamCounts),
+    [floor, selectedMemberId, teamCounts]
+  )
 
   const initialSceneRef = useRef(floorScene)
   const initialOptionsRef = useRef(options)
@@ -191,6 +197,7 @@ export const TowerFloorCanvas = memo(function TowerFloorCanvas({
             floor={floor.floor}
             seatIndex="commander"
             anchor={anchors.commanderSeat}
+            cssPxPerArtPx={cssPxPerArtPx}
             member={floor.commander}
             selected={floor.commander !== null && floor.commander.memberId === selectedMemberId}
             arrivalHighlighted={
@@ -210,6 +217,7 @@ export const TowerFloorCanvas = memo(function TowerFloorCanvas({
                 floor={floor.floor}
                 seatIndex={seatIndex}
                 anchor={anchor}
+                cssPxPerArtPx={cssPxPerArtPx}
                 member={member}
                 selected={member !== null && member.memberId === selectedMemberId}
                 arrivalHighlighted={member !== null && highlightedMemberIds.has(member.memberId)}

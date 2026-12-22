@@ -25,6 +25,7 @@ import {
 import { findNextMemberByStatus, isEditableKeyboardTarget } from './tower-navigation'
 import { useTowerPreferences } from './tower-preferences'
 import { useTowerEnvironment } from './use-tower-environment'
+import { useTowerMemberActionLocks } from './use-tower-member-locks'
 
 export function TowerShell({
   view,
@@ -69,6 +70,11 @@ export function TowerShell({
   const commanderMember = commanderFloor?.kind === 'commander' ? commanderFloor.commander : null
   const commanderBoard: TowerCommanderBoard | null =
     commanderFloor?.kind === 'commander' ? commanderFloor.board : null
+
+  const { lockedActions, pendingMemberIds } = useTowerMemberActionLocks(
+    actions,
+    commanderMember?.memberId ?? null
+  )
 
   const selectedMember = selectedMemberId ? (memberById.get(selectedMemberId) ?? null) : null
   const animate = !paused && !reducedMotion
@@ -284,6 +290,7 @@ export function TowerShell({
             <TowerViewport
               ref={viewportRef}
               floors={view.floors}
+              teamCounts={view.counts}
               scene={scene}
               theme={theme}
               animate={animate}
@@ -329,7 +336,8 @@ export function TowerShell({
                     member={selectedMember}
                     floors={view.floors}
                     people={people}
-                    actions={actions}
+                    actions={lockedActions}
+                    actionBusy={pendingMemberIds.has(selectedMember.memberId)}
                     onOpenSubDialogChange={setBadgeSubDialogOpen}
                     onRemoved={() => setSelectedMemberId(null)}
                   />
@@ -361,7 +369,8 @@ export function TowerShell({
                         floor={commanderFloor.floor}
                         members={view.members}
                         people={people}
-                        actions={actions}
+                        actions={lockedActions}
+                        pendingMemberIds={pendingMemberIds}
                         onAssigned={(memberId) => {
                           setAssignCommanderFocus(false)
                           handleSelectMember(memberId)
@@ -387,7 +396,7 @@ export function TowerShell({
           candidates={view.candidates}
           members={view.members}
           people={people}
-          actions={actions}
+          actions={lockedActions}
           onOpenChange={(next) => {
             setAddMemberOpen(next)
             if (!next) {

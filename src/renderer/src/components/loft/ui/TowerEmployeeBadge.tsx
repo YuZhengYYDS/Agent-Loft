@@ -24,6 +24,7 @@ export type TowerEmployeeBadgeProps = {
     TowerActions,
     'setRole' | 'setProfile' | 'setCommander' | 'moveSeat' | 'removeFromOffice'
   >
+  actionBusy?: boolean
   onOpenSubDialogChange?: (open: boolean) => void
   onRemoved?: (memberId: string) => void
 }
@@ -66,6 +67,7 @@ export const TowerEmployeeBadge = memo(function TowerEmployeeBadge({
   floors,
   people,
   actions,
+  actionBusy = false,
   onOpenSubDialogChange,
   onRemoved
 }: TowerEmployeeBadgeProps): React.JSX.Element {
@@ -103,13 +105,14 @@ export const TowerEmployeeBadge = memo(function TowerEmployeeBadge({
         </div>
 
         {/* Paper-white card face */}
-        <div className="relative flex flex-col items-center px-5 pt-3.5 pb-3.5">
+        <div className="tower-badge-face relative flex flex-col items-center px-5 pt-3.5 pb-3.5">
           <div className="absolute top-2.5 right-2.5 z-10">
             <TowerBadgeActionMenu
               member={member}
               floors={floors}
               people={people}
               actions={actions}
+              actionBusy={actionBusy}
               onOpenSubDialogChange={onOpenSubDialogChange}
               onRemoved={onRemoved}
             />
@@ -134,7 +137,7 @@ export const TowerEmployeeBadge = memo(function TowerEmployeeBadge({
             />
           </div>
 
-          <div className="mt-2.5 flex max-w-full flex-col items-center text-center">
+          <div className="tower-badge-identity mt-2.5 flex max-w-full flex-col items-center text-center">
             <div className="flex max-w-full items-center gap-1.5">
               <h2 className="truncate text-[21px] leading-tight font-bold tracking-tight">
                 {member.name}

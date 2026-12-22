@@ -1,14 +1,27 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor
+} from '@testing-library/react'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import type { FloorScene, TowerSceneModule } from '../scene/tower-scene-contract'
 import type { TowerActionResult } from '../tower-view-contract'
 import { SAMPLE_TOWER_MEMBER_IDS, sampleTowerActions, sampleTowerView } from '../tower-sample-view'
 import { TowerAddMemberDialog } from './TowerAddMemberDialog'
 import { TowerBadgeActionMenu } from './TowerBadgeActionMenu'
 import { TowerEmployeeBadge } from './TowerEmployeeBadge'
+import { TowerFloorCanvas } from './TowerFloorCanvas'
 import { TowerMemberDetails } from './TowerMemberDetails'
+import { TowerSeatOverlay } from './TowerSeatOverlay'
 import { blueprintPeople } from './fixture-support/blueprint-people'
+import { blueprintScene } from './fixture-support/blueprint-scene'
+import { useTowerMemberActionLocks } from './use-tower-member-locks'
 
 afterEach(() => {
   cleanup()
@@ -199,5 +212,153 @@ describe('PR #83 fields and non-destructive remove copy', () => {
     expect(
       await screen.findByText(/does not delete the bot, workspace, or session history/i)
     ).toBeTruthy()
+  })
+})
+
+describe('M1 integration review fixes (locking, whiteboard counts, plate zone)', () => {
+  it('locks per-member mutations while in-flight to prevent rapid A-B-A calls and disables badge trigger', async () => {
+    let resolveMove: ((value: TowerActionResult) => void) | null = null
+    const moveSeat = vi.fn(
+      () =>
+        new Promise<TowerActionResult>((resolve) => {
+          resolveMove = resolve
+        })
+    )
+    const setRole = vi.fn().mockResolvedValue({ ok: true, memberId: 'sample-r01' })
+    const actions = { ...sampleTowerActions(), moveSeat, setRole }
+
+    const { result } = renderHook(() => useTowerMemberActionLocks(actions, 'sample-c'))
+
+    let firstPromise: Promise<TowerActionResult>
+    act(() => {
+      firstPromise = result.current.lockedActions.moveSeat('sample-r01', { floor: 1, seat: 1 })
+    })
+    expect(result.current.pendingMemberIds.has('sample-r01')).toBe(true)
+
+    // Badge action menu trigger is disabled while this member has an in-flight mutation
+    const view = sampleTowerView({ regular: 4, language: 'en' })
+    const helium = view.members.find((m) => m.memberId === 'sample-r01')!
+    const { rerender } = render(
+      <TooltipProvider>
+        <TowerBadgeActionMenu
+          member={helium}
+          floors={view.floors}
+          people={blueprintPeople}
+          actions={result.current.lockedActions}
+          actionBusy={result.current.pendingMemberIds.has('sample-r01')}
+        />
+      </TooltipProvider>
+    )
+    expect((screen.getByLabelText('Member actions') as HTMLButtonElement).disabled).toBe(true)
+
+    // Rapid second mutation for the same member is rejected synchronously without invoking underlying action
+    const blocked = await result.current.lockedActions.setRole('sample-r01', 'Lead')
+    expect(blocked.ok).toBe(false)
+    expect(setRole).not.toHaveBeenCalled()
+
+    await act(async () => {
+      resolveMove!({ ok: true, memberId: 'sample-r01' })
+      await firstPromise!
+    })
+    expect(result.current.pendingMemberIds.has('sample-r01')).toBe(false)
+
+    rerender(
+      <TooltipProvider>
+        <TowerBadgeActionMenu
+          member={helium}
+          floors={view.floors}
+          people={blueprintPeople}
+          actions={result.current.lockedActions}
+          actionBusy={result.current.pendingMemberIds.has('sample-r01')}
+        />
+      </TooltipProvider>
+    )
+    expect((screen.getByLabelText('Member actions') as HTMLButtonElement).disabled).toBe(false)
+    const afterSettle = await result.current.lockedActions.setRole('sample-r01', 'Lead')
+    expect(afterSettle.ok).toBe(true)
+    expect(setRole).toHaveBeenCalledTimes(1)
+  })
+
+  it('passes team counts to commander whiteboard even when floor.board is null', () => {
+    const mountedScenes: FloorScene[] = []
+    const spyScene: TowerSceneModule = {
+      ...blueprintScene,
+      mountFloor: (_canvas, initialScene) => {
+        mountedScenes.push(initialScene)
+        return {
+          update: (nextScene) => mountedScenes.push(nextScene),
+          setVisible: () => {},
+          playConstruction: () => Promise.resolve(),
+          playArrival: () => Promise.resolve(),
+          playCue: () => {},
+          destroy: () => {}
+        }
+      }
+    }
+    const view = sampleTowerView({ regular: 4, language: 'en' })
+    const commanderFloor = { ...view.floors[0], board: null }
+    if (commanderFloor.kind !== 'commander') {
+      throw new Error('Expected commander floor')
+    }
+
+    render(
+      <TooltipProvider>
+        <TowerFloorCanvas
+          floor={commanderFloor}
+          teamCounts={{ members: 5, working: 3, needsInput: 1, failed: 2 }}
+          scene={spyScene}
+          options={{ theme: 'light', pixelScale: 2, animate: false }}
+          cssPxPerArtPx={2}
+          cssWidth={768}
+          cssHeight={320}
+          slotHeight={320}
+          instantTransition
+          selectedMemberId={null}
+          highlightedMemberIds={new Set()}
+          mounted
+          visible
+          registerFloorElement={() => {}}
+          registerFloorHandle={() => {}}
+          registerSeatButton={() => {}}
+          onSeatKeyDown={() => {}}
+          onSelectMember={() => {}}
+          onSelectEmptySeat={() => {}}
+          onSelectCommanderBoard={() => {}}
+        />
+      </TooltipProvider>
+    )
+
+    const last = mountedScenes.at(-1)
+    expect(last?.kind).toBe('commander')
+    if (last?.kind === 'commander') {
+      expect(last.board).toEqual({ working: 3, needsInput: 1, failed: 2, completed: 0 })
+    }
+  })
+
+  it('bounds seat name plate to 44x12 art px and enables compact mode below 2.5 CSS px/art px', () => {
+    const view = sampleTowerView({ regular: 4, language: 'en' })
+    const helium = view.members.find((m) => m.memberId === 'sample-r01')!
+
+    render(
+      <TooltipProvider>
+        <TowerSeatOverlay
+          floor={1}
+          seatIndex={0}
+          anchor={blueprintScene.anchors.regularSeats[0]}
+          cssPxPerArtPx={2}
+          member={helium}
+          selected={false}
+          arrivalHighlighted={false}
+          registerSeatButton={() => {}}
+          onSeatKeyDown={() => {}}
+          onSelectMember={() => {}}
+        />
+      </TooltipProvider>
+    )
+
+    const plate = document.querySelector<HTMLElement>('.tower-plate')!
+    expect(plate.style.maxWidth).toBe('88px')
+    expect(plate.style.maxHeight).toBe('24px')
+    expect(plate.dataset.compact).toBe('true')
   })
 })

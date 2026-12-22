@@ -19,6 +19,7 @@ export type TowerVacantCommanderCardProps = {
   members: readonly TowerMemberView[]
   people: PixelPeople
   actions: Pick<TowerActions, 'setCommander'>
+  pendingMemberIds?: ReadonlySet<string>
   onAssigned: (memberId: string) => void
 }
 
@@ -27,6 +28,7 @@ export function TowerVacantCommanderCard({
   members,
   people,
   actions,
+  pendingMemberIds,
   onAssigned
 }: TowerVacantCommanderCardProps): React.JSX.Element {
   const t = useTranslate()
@@ -144,7 +146,7 @@ export function TowerVacantCommanderCard({
                     type="button"
                     size="xs"
                     variant="outline"
-                    disabled={busyId !== null}
+                    disabled={busyId !== null || Boolean(pendingMemberIds?.has(member.memberId))}
                     onClick={() => void assign(member.memberId)}
                   >
                     {pending ? <Loader2 className="size-3 animate-spin" /> : null}

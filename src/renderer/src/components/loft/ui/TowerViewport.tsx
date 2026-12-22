@@ -22,7 +22,7 @@ import {
   TOWER_GROUND_HEIGHT,
   TOWER_ROOF_HEIGHT
 } from '../scene/tower-scene-contract'
-import type { TowerFloorView, TowerMemberView } from '../tower-view-contract'
+import type { TowerFloorView, TowerMemberView, TowerView } from '../tower-view-contract'
 import { TowerFloorCanvas } from './TowerFloorCanvas'
 import { buildCollabPlaybackPlan } from './tower-collab-runner'
 import { ARRIVAL_HIGHLIGHT_DURATION_MS, diffTowerFloors } from './tower-floor-choreography'
@@ -48,6 +48,7 @@ export type TowerViewportHandle = {
 
 export type TowerViewportProps = {
   floors: readonly TowerFloorView[]
+  teamCounts: TowerView['counts']
   scene: TowerSceneModule
   theme: 'light' | 'dark'
   animate: boolean
@@ -111,6 +112,7 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
   function TowerViewport(
     {
       floors,
+      teamCounts,
       scene,
       theme,
       animate,
@@ -374,8 +376,10 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
               <TowerFloorCanvas
                 key={`${floor.kind}-${floor.floor}`}
                 floor={floor}
+                teamCounts={teamCounts}
                 scene={scene}
                 options={sceneOptions}
+                cssPxPerArtPx={cssScale}
                 cssWidth={cssWidth}
                 cssHeight={floorCssHeight}
                 slotHeight={collapsed ? 0 : floorCssHeight}

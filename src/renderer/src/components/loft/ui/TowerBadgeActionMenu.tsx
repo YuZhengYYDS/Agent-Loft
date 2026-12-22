@@ -27,6 +27,7 @@ export type TowerBadgeActionMenuProps = {
     TowerActions,
     'setRole' | 'setProfile' | 'setCommander' | 'moveSeat' | 'removeFromOffice'
   >
+  actionBusy?: boolean
   onOpenSubDialogChange?: (open: boolean) => void
   onRemoved?: (memberId: string) => void
 }
@@ -36,6 +37,7 @@ export function TowerBadgeActionMenu({
   floors,
   people,
   actions,
+  actionBusy = false,
   onOpenSubDialogChange,
   onRemoved
 }: TowerBadgeActionMenuProps): React.JSX.Element {
@@ -44,6 +46,7 @@ export function TowerBadgeActionMenu({
   const [moving, setMoving] = useState(false)
   const [moveError, setMoveError] = useState<string | null>(null)
 
+  const busy = actionBusy || moving
   const emptySeats = collectEmptySeats(floors)
   const isSessionMember = member.source.kind === 'session'
   const canMoveSeat = !member.isCommander && emptySeats.length > 0
@@ -55,7 +58,7 @@ export function TowerBadgeActionMenu({
   }
 
   const handleMoveSeat = async (seat: TowerSeatRef): Promise<void> => {
-    if (moving) {
+    if (busy) {
       return
     }
     setMoving(true)
@@ -80,6 +83,7 @@ export function TowerBadgeActionMenu({
             type="button"
             size="icon-xs"
             variant="ghost"
+            disabled={busy}
             aria-label={t('tower.badgeMenu.triggerAria', 'Member actions')}
             data-tower-badge-menu-trigger=""
           >
@@ -88,9 +92,9 @@ export function TowerBadgeActionMenu({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem
-            disabled={!isSessionMember}
+            disabled={!isSessionMember || busy}
             onSelect={() => {
-              if (isSessionMember) {
+              if (isSessionMember && !busy) {
                 setDialog('avatar')
               }
             }}
@@ -103,12 +107,12 @@ export function TowerBadgeActionMenu({
             </span>
           </DropdownMenuItem>
 
-          <DropdownMenuItem onSelect={() => setDialog('role')}>
+          <DropdownMenuItem disabled={busy} onSelect={() => setDialog('role')}>
             <Briefcase className="size-3.5" />
             <span>{t('tower.badgeMenu.setRole', 'Set role')}</span>
           </DropdownMenuItem>
 
-          <DropdownMenuItem onSelect={() => setDialog('commander')}>
+          <DropdownMenuItem disabled={busy} onSelect={() => setDialog('commander')}>
             <Crown className="size-3.5" />
             <span>
               {member.isCommander
@@ -119,7 +123,7 @@ export function TowerBadgeActionMenu({
 
           {!member.isCommander && (
             <DropdownMenuSub>
-              <DropdownMenuSubTrigger disabled={!canMoveSeat || moving}>
+              <DropdownMenuSubTrigger disabled={!canMoveSeat || busy}>
                 <ArrowRightLeft className="size-3.5" />
                 <span>{t('tower.badgeMenu.moveSeat', 'Move to empty desk')}</span>
               </DropdownMenuSubTrigger>
@@ -128,6 +132,7 @@ export function TowerBadgeActionMenu({
                   {emptySeats.map((seat) => (
                     <DropdownMenuItem
                       key={`${seat.floor}-${seat.seat}`}
+                      disabled={busy}
                       onSelect={() => void handleMoveSeat(seat)}
                     >
                       {t('tower.location.regularSeat', '{{floor}}F · Desk {{seat}}', {
@@ -143,7 +148,11 @@ export function TowerBadgeActionMenu({
 
           <DropdownMenuSeparator />
 
-          <DropdownMenuItem variant="destructive" onSelect={() => setDialog('remove')}>
+          <DropdownMenuItem
+            variant="destructive"
+            disabled={busy}
+            onSelect={() => setDialog('remove')}
+          >
             <UserMinus className="size-3.5" />
             <span>{t('tower.badgeMenu.remove', 'Remove from office')}</span>
           </DropdownMenuItem>

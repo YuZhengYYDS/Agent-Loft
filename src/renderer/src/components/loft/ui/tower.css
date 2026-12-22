@@ -205,17 +205,50 @@
   color: var(--tower-plate-fg);
   border: 1.5px solid var(--tower-plate-border);
   box-shadow: var(--tower-plate-shadow);
+  box-sizing: border-box;
+  overflow: hidden;
   transition:
     background-color 120ms ease,
     border-color 120ms ease,
     transform 120ms ease;
 }
 
+.tower-plate[data-compact='true'] {
+  font-size: 10px;
+  line-height: 1;
+  padding: 1px 5px;
+  gap: 3px;
+  border-width: 1px;
+}
+
+@container tower (max-width: 859px) {
+  .tower-stage {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  .tower-lanyard {
+    height: 20px;
+  }
+  .tower-badge-header {
+    padding-top: 10px;
+    padding-bottom: 7px;
+  }
+  .tower-badge-face {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .tower-badge-identity {
+    margin-top: 6px;
+  }
+}
+
 @container tower (max-width: 680px) {
   .tower-plate {
-    font-size: 10px;
-    padding: 1px 6px;
-    gap: 3px;
+    font-size: 9.5px;
+    line-height: 1;
+    padding: 0 4px;
+    gap: 2px;
+    border-width: 1px;
   }
   .tower-floor-chip {
     font-size: 10px;
