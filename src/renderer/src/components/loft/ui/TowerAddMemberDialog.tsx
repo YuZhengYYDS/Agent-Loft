@@ -60,6 +60,7 @@ type PickedSessionRef = {
   hostId: string
   sessionKey: string
   worktreeId: string
+  workspace: string
 }
 
 export function TowerAddMemberDialog({
@@ -283,10 +284,12 @@ export function TowerAddMemberDialog({
                     {staleNotice}
                   </p>
                 )}
-                {selectedSession ? (
+                {selectedSession && pickedSession ? (
                   <TowerAddSessionForm
                     key={sessionCandidateCompositeKey(selectedSession)}
                     candidate={selectedSession}
+                    pickedWorktreeId={pickedSession.worktreeId}
+                    pickedWorkspace={pickedSession.workspace}
                     people={people}
                     busy={busy}
                     error={error}
@@ -306,7 +309,8 @@ export function TowerAddMemberDialog({
                       setPickedSession({
                         hostId: session.hostId,
                         sessionKey: session.sessionKey,
-                        worktreeId: session.worktreeId
+                        worktreeId: session.worktreeId,
+                        workspace: session.workspace
                       })
                     }}
                   />

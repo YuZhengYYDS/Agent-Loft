@@ -63,18 +63,18 @@ describe('TowerAddMemberDialog session selection & SID4 worktreeId capture', () 
   })
 
   it.each([
-    { pickedWt: 'w3', refreshedWt: 'w1' },
-    { pickedWt: 'w1', refreshedWt: 'w3' }
+    { pickedWt: 'w3', pickedWs: 'ws-w3', refreshedWt: 'w1', refreshedWs: 'ws-w1' },
+    { pickedWt: 'w1', pickedWs: 'ws-w1', refreshedWt: 'w3', refreshedWs: 'ws-w3' }
   ])(
-    'preserves captured worktreeId=$pickedWt on submit even when candidates refresh to $refreshedWt',
-    async ({ pickedWt, refreshedWt }) => {
+    'preserves captured worktreeId=$pickedWt and displays captured workspace $pickedWs when candidates refresh to $refreshedWt',
+    async ({ pickedWt, pickedWs, refreshedWt, refreshedWs }) => {
       const view = sampleTowerView({ regular: 4, language: 'en' })
       const baseSession = view.candidates.find((c) => c.kind === 'session')!
       if (baseSession.kind !== 'session') {
         throw new Error('Expected session candidate')
       }
-      const initialCandidate = { ...baseSession, worktreeId: pickedWt }
-      const refreshedCandidate = { ...baseSession, worktreeId: refreshedWt }
+      const initialCandidate = { ...baseSession, worktreeId: pickedWt, workspace: pickedWs }
+      const refreshedCandidate = { ...baseSession, worktreeId: refreshedWt, workspace: refreshedWs }
       const addSession = vi.fn().mockResolvedValue({ ok: true, memberId: 'new-sess-sid4' })
 
       const { rerender } = render(
@@ -97,8 +97,10 @@ describe('TowerAddMemberDialog session selection & SID4 worktreeId capture', () 
       fireEvent.click(sessionsTab)
 
       fireEvent.click(await screen.findByText(initialCandidate.title))
+      expect(screen.getByText(new RegExp(`^${pickedWs} ·`))).toBeTruthy()
+      expect(screen.queryByText(/Live list:/)).toBeNull()
 
-      // Refresh candidates with same (hostId, sessionKey) but different worktreeId
+      // Refresh candidates with same (hostId, sessionKey) but different worktreeId & workspace
       rerender(
         <TooltipProvider>
           <TowerAddMemberDialog
@@ -113,6 +115,9 @@ describe('TowerAddMemberDialog session selection & SID4 worktreeId capture', () 
           />
         </TooltipProvider>
       )
+
+      expect(screen.getByText(new RegExp(`Selected: ${pickedWs} ·`))).toBeTruthy()
+      expect(screen.getByText(`Live list: ${refreshedWs}`)).toBeTruthy()
 
       fireEvent.click(screen.getByRole('button', { name: 'Add to office' }))
 

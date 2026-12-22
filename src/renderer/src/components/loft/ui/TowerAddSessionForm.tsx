@@ -14,6 +14,8 @@ const PICKER_PX = 36
 
 export type TowerAddSessionFormProps = {
   candidate: TowerSessionCandidate
+  pickedWorktreeId: string
+  pickedWorkspace: string
   people: PixelPeople
   busy: boolean
   error: string | null
@@ -24,6 +26,8 @@ export type TowerAddSessionFormProps = {
 
 export function TowerAddSessionForm({
   candidate,
+  pickedWorktreeId,
+  pickedWorkspace,
   people,
   busy,
   error,
@@ -79,10 +83,27 @@ export function TowerAddSessionForm({
         </Button>
         <div className="min-w-0">
           <div className="truncate text-xs font-semibold text-foreground">{candidate.title}</div>
-          <div className="truncate font-mono text-2xs text-muted-foreground">
-            {candidate.workspace} · {candidate.agentLabel}
-            {candidate.model ? ` · ${candidate.model}` : ''}
-          </div>
+          {candidate.worktreeId === pickedWorktreeId ? (
+            <div className="truncate font-mono text-2xs text-muted-foreground">
+              {pickedWorkspace} · {candidate.agentLabel}
+              {candidate.model ? ` · ${candidate.model}` : ''}
+            </div>
+          ) : (
+            <>
+              <div className="truncate font-mono text-2xs text-muted-foreground">
+                {t('tower.addMember.selectedWorkspace', 'Selected: {{workspace}}', {
+                  workspace: pickedWorkspace
+                })}{' '}
+                · {candidate.agentLabel}
+                {candidate.model ? ` · ${candidate.model}` : ''}
+              </div>
+              <div className="truncate font-mono text-3xs text-muted-foreground/80">
+                {t('tower.addMember.liveListWorkspace', 'Live list: {{workspace}}', {
+                  workspace: candidate.workspace
+                })}
+              </div>
+            </>
+          )}
         </div>
       </div>
 
