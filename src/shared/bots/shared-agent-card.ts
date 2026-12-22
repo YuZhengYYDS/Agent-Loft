@@ -1,6 +1,6 @@
 // An agent's card (agent-card-contract.ts) from its own picture and links, and back to the avatar fields
 // a teammate's Agent Loft draws it with.
-import { mascotAvatar, parseBotAvatar } from '../bot-avatar'
+import { parseBotAvatar } from '../bot-avatar'
 import { botLinearWorkspaces, botSlackApps, type Bot } from '../bot-types'
 import { AGENT_CARD_SERVICES, type AgentCard, type AgentCardService } from './agent-card-contract'
 import { BotAvatarColorSchema } from './bot-avatar-color'
@@ -42,19 +42,19 @@ export function agentCardOf(agent: CardSource, google = false): AgentCard | unde
   return Object.keys(card).length > 0 ? card : undefined
 }
 
-/** The card's picture as an agent's avatar fields: an unknown mascot or color (from a newer Agent Loft)
- *  draws the agent's initial or the default color, as the agent's own would. */
+/** The card's picture as an agent's avatar fields, drawn as the agent's own row is: an unknown mascot
+ *  (from a newer Agent Loft) keeps its id, which draws its stand-in; an unknown color draws the default. */
 export function agentCardAvatar(
   card: AgentCard | undefined
 ): Pick<Bot, 'avatar' | 'avatarColor' | 'avatarOutfit'> {
-  const picture = card?.mascot ? parseBotAvatar(`mascot:${card.mascot}`) : null
-  if (picture?.kind !== 'mascot') {
+  const avatar = card?.mascot ? `mascot:${card.mascot}` : null
+  if (!avatar) {
     return { avatar: null }
   }
   const color = BotAvatarColorSchema.safeParse(card?.color)
   const outfit = BotStoredOutfitSchema.safeParse(card?.outfit)
   return {
-    avatar: mascotAvatar(picture.id),
+    avatar,
     ...(color.success ? { avatarColor: color.data } : {}),
     ...(outfit.success ? { avatarOutfit: outfit.data } : {})
   }
