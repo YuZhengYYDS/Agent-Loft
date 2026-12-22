@@ -12,8 +12,7 @@ import {
   DEFAULT_BOT_AVATAR_COLOR
 } from '../../../../shared/bots/bot-avatar-color'
 import { BOT_AVATAR_OUTFITS, type BotAvatarOutfit } from '../../../../shared/bots/bot-avatar-outfit'
-import { useBotMascotTileLooks } from './bot-mascot-look'
-import { BotMascotBitmapTile } from './BotMascotBitmapTile'
+import { PixelMascotTile } from './PixelMascotTile'
 
 /** The mascot's tile color: the swatches, then any color. */
 function BotPictureColors({
@@ -110,7 +109,6 @@ function OutfitTile({
   side: 'top' | 'bottom'
   onPick: () => void
 }): React.JSX.Element {
-  const look = useBotMascotTileLooks(outfit)(id)
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -124,13 +122,7 @@ function OutfitTile({
             selected && 'ring-2 ring-foreground ring-offset-2 ring-offset-popover'
           )}
         >
-          <BotMascotBitmapTile
-            id={id}
-            color={color}
-            face={look.face}
-            outfit={look.outfit}
-            className="size-9 rounded-md"
-          />
+          <PixelMascotTile id={id} color={color} outfit={outfit} className="size-9 rounded-md" />
         </button>
       </TooltipTrigger>
       <TooltipContent side={side} sideOffset={4}>

@@ -8,7 +8,6 @@ import { isBotAvatarImage } from '../../shared/bot-avatar'
 import type { Bot } from '../../shared/bot-types'
 import {
   botSlackIconFile,
-  botSlackIconLegacyLook,
   botSlackIconLook,
   isBotSlackIconFile
 } from '../../shared/bots/bot-slack-icon'
@@ -111,7 +110,7 @@ export async function readBotSlackIcon(
 
 function preferredIconLook(bot: LookedBot, requested: string): string | null {
   const look = botSlackIconLook(bot)
-  return look && (look === requested || botSlackIconLegacyLook(look) === requested) ? look : null
+  return look && look === requested ? look : null
 }
 
 /** Whether a window should draw `look`, and whether it is the bot's look at all (a window's newer edit
@@ -294,9 +293,7 @@ export class BotSlackIcons {
     }
     const { filesystem, root } = this.deps
     const folder = root()
-    const icon = await readIconAtLook(filesystem, folder, botId, look)
-    const legacy = icon ? null : botSlackIconLegacyLook(look)
-    return legacy ? readIconAtLook(filesystem, folder, botId, legacy) : icon
+    return readIconAtLook(filesystem, folder, botId, look)
   }
 
   /** The drawing the cloud last took for the bot (its account's hash and mascot), or null. */

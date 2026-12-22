@@ -39,8 +39,8 @@ function OutfitSheet({ outfit }: { outfit: BotAvatarOutfit }): React.JSX.Element
   )
 }
 
-// The outfit's art is read on first use; wait for it and the pictures it dresses.
-const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 4000))
+// The tiles measure themselves after first paint.
+const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 300))
 
 function sheet(outfit: BotAvatarOutfit): ComponentFixture {
   return defineFixture({
