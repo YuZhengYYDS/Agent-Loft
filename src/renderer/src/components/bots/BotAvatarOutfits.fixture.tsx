@@ -7,7 +7,7 @@ import { BotAvatar } from './BotAvatar'
 // and a dark tile: the sheet to check new outfit art against its mock.
 function OutfitSheet({ outfit }: { outfit: BotAvatarOutfit }): React.JSX.Element {
   return (
-    <div className="grid grid-cols-5 gap-4 p-4">
+    <div className="grid grid-cols-8 gap-4 p-4">
       {BOT_MASCOT_IDS.map((id) => (
         <div key={id} className="flex flex-col items-center gap-2">
           <span className="text-xs text-muted-foreground">{id}</span>
@@ -44,7 +44,7 @@ const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve,
 
 function sheet(outfit: BotAvatarOutfit): ComponentFixture {
   return defineFixture({
-    width: 760,
+    width: 1320,
     render: () => <OutfitSheet outfit={outfit} />,
     interact: settle
   })

@@ -43,6 +43,10 @@ export type TowerSampleOptions = {
   language?: 'zh' | 'en'
   /** Status by member id, replacing the built-in one. */
   statuses?: Readonly<Record<string, TowerStatus>>
+  /** Default null. */
+  error?: TowerView['error']
+  /** Default true. */
+  botsEnabled?: boolean
 }
 
 const TASK_STATE: Partial<Record<TowerStatus, TowerTaskState>> = {
@@ -283,6 +287,8 @@ export function sampleTowerView(options: TowerSampleOptions = {}): TowerView {
     members.filter((m) => statuses.includes(m.status)).length
   return {
     ready: true,
+    error: options.error ?? null,
+    botsEnabled: options.botsEnabled ?? true,
     floors,
     members,
     counts: {
