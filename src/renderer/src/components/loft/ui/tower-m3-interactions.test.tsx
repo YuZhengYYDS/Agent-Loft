@@ -304,7 +304,7 @@ describe('M1 integration review fixes (locking, whiteboard counts, plate zone)',
       <TooltipProvider>
         <TowerFloorCanvas
           floor={commanderFloor}
-          teamCounts={{ members: 5, working: 3, needsInput: 1, failed: 2 }}
+          commanderCounts={{ working: 3, needsInput: 1, failed: 2 }}
           scene={spyScene}
           options={{ theme: 'light', pixelScale: 2, animate: false }}
           cssPxPerArtPx={2}

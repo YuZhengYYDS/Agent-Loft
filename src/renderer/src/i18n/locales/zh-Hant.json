@@ -34546,5 +34546,209 @@
   },
   "skills": {
     "localEmpty": "掃描的技能資料夾為空。新增本機技能後，請重新整理清單。"
+  },
+  "tower": {
+    "badge": {
+      "ariaLabel": "{{name}} 的員工識別證",
+      "paused": "已暫停",
+      "employeeNo": "工號",
+      "model": "模型",
+      "location": "位置",
+      "host": "主機"
+    },
+    "role": {
+      "commander": "總指揮"
+    },
+    "board": {
+      "openAria": "檢視總指揮任務白板",
+      "title": "團隊統籌",
+      "coordinating": "統籌中",
+      "emptyCoordinating": "無進行中的統籌任務",
+      "subtasks": "子任務",
+      "emptySubtasks": "無進行中的子任務",
+      "failed": "異常任務",
+      "emptyFailed": "無異常任務",
+      "completed": "已完成",
+      "emptyCompleted": "無已完成任務",
+      "dispatches": "最近分派",
+      "emptyDispatches": "尚無分派紀錄",
+      "workingMembers": "正在工作的成員",
+      "emptyWorkingMembers": "目前沒有正在工作的成員",
+      "needsInputMembers": "等待回應的成員",
+      "emptyNeedsInputMembers": "目前沒有等待回應的成員",
+      "events": "協作事件",
+      "emptyEvents": "尚未記錄協作事件",
+      "locateMember": "定位"
+    },
+    "details": {
+      "pendingQuestion": "待回答問題",
+      "currentTask": "目前任務",
+      "sessions": "關聯會話",
+      "recentTasks": "最近任務紀錄"
+    },
+    "actions": {
+      "returnToSession": "回到會話",
+      "addMember": "新增成員",
+      "close": "關閉像素辦公室",
+      "cancel": "取消",
+      "save": "儲存",
+      "confirm": "確認"
+    },
+    "session": {
+      "closedNotice": "此會話已關閉或無法使用。",
+      "originHome": "主會話",
+      "originGroup": "群聊",
+      "originWorker": "工作者"
+    },
+    "directory": {
+      "title": "團隊成員",
+      "hint": "點擊工位或成員檢視對應識別證。",
+      "empty": "尚無入駐成員。",
+      "noCommander": "尚未指定總指揮",
+      "emptyFloor": "本層尚無入座成員",
+      "showAll": "檢視全部成員"
+    },
+    "seat": {
+      "commanderOccupiedAria": "{{name}}，{{status}}，{{floor}}F 總指揮辦公室",
+      "regularOccupiedAria": "{{name}}，{{status}}，{{floor}}F {{seat}} 號工位",
+      "commanderEmptyAria": "{{floor}}F 總指揮辦公室，未指定",
+      "regularEmptyAria": "{{floor}}F {{seat}} 號工位，空位",
+      "assignCommander": "總指揮辦公室（未指定）",
+      "emptyTooltip": "空工位 — 新增成員"
+    },
+    "description": "互動式多層像素辦公室，顯示代理即時狀態、工位與員工識別證。",
+    "loading": "正在載入像素辦公室…",
+    "error": {
+      "unsupported": "這個用戶端無法使用像素辦公室",
+      "unreadable": "辦公室資料讀取失敗",
+      "retry": "重試"
+    },
+    "panel": {
+      "memberDetailsAria": "成員識別證與詳情",
+      "directoryAria": "成員清單"
+    },
+    "title": "像素辦公室",
+    "counts": {
+      "members": "{{count}} 位成員",
+      "working": "{{count}} 工作中",
+      "needsInput": "{{count}} 待回應",
+      "failed": "{{count}} 異常",
+      "membersUnit": "位成員",
+      "workingUnit": "工作中",
+      "needsInputUnit": "待回應",
+      "failedUnit": "異常"
+    },
+    "nav": {
+      "floors": "樓層導覽",
+      "commander": "直達總指揮",
+      "nextNeedsInput": "定位下一個待回應",
+      "nextFailed": "定位下一個異常"
+    },
+    "search": {
+      "placeholder": "搜尋姓名、工號或崗位",
+      "label": "搜尋成員",
+      "close": "關閉搜尋",
+      "empty": "沒有相符的成員",
+      "resultsAria": "相符的成員",
+      "shortcutTooltip": "搜尋成員 (/)"
+    },
+    "animation": {
+      "reducedMotion": "已隨系統減少動態效果暫停",
+      "resume": "繼續動畫",
+      "pause": "暫停動畫",
+      "eventsToggle": "事件動畫",
+      "eventsOn": "事件動畫已開啟",
+      "eventsOff": "事件動畫已關閉"
+    },
+    "status": {
+      "idle": "待命",
+      "running": "工作中",
+      "thinking": "思考中",
+      "waiting": "等待中",
+      "needsInput": "待回應",
+      "reviewing": "審查中",
+      "completed": "已完成",
+      "failed": "異常",
+      "cancelled": "已中斷",
+      "offline": "離線"
+    },
+    "floor": {
+      "commanderTitle": "{{floor}}F 總指揮辦公室",
+      "regularTitle": "{{floor}}F 團隊辦公室"
+    },
+    "location": {
+      "commander": "{{floor}}F · 總指揮辦公室",
+      "regularSeat": "{{floor}}F · {{seat}} 號工位"
+    },
+    "addMember": {
+      "candidateGone": "此會話已被加入或關閉，請重新選擇。",
+      "sessionGoneReselect": "此會話已不在所選工作區中，請返回並重新選擇。",
+      "selectedWorkspace": "已選位置：{{workspace}}",
+      "liveListWorkspace": "清單目前顯示：{{workspace}}",
+      "createdSeatTaken": "{{name}} 已加入辦公室，但 {{floor}}F · {{seat}} 號工位已被佔用。",
+      "title": "新增成員",
+      "targetSeatDesc": "將安排到 {{floor}}F · {{seat}} 號工位。",
+      "autoSeatDesc": "新成員將優先填補最低樓層的空位，滿員時自動擴建新樓層。",
+      "tabBots": "已有 Bot",
+      "tabSessions": "現有會話",
+      "tabNew": "新建成員",
+      "noBots": "所有可用的 Bot 都已入駐辦公室。",
+      "addButton": "加入",
+      "noSessions": "目前沒有可加入的獨立會話。",
+      "createNewDesc": "透過標準建立流程新建一個 Agent Loft Bot，建立完成後將自動入駐像素辦公室。",
+      "botsDisabled": "Bots 功能已關閉",
+      "launchNewBot": "建立新代理",
+      "backToSessions": "返回會話清單",
+      "nameLabel": "名稱",
+      "namePlaceholder": "成員顯示名稱",
+      "nameRequired": "請輸入成員名稱。",
+      "roleLabel": "崗位（選填）",
+      "avatarLabel": "像素頭像",
+      "seatSessionButton": "加入辦公室"
+    },
+    "badgeMenu": {
+      "rolePlaceholder": "例如：前端與互動工程師",
+      "triggerAria": "成員操作選單",
+      "changeAvatar": "更換頭像",
+      "changeAvatarBotPending": "更換頭像（請在 Bot 頁面修改）",
+      "setRole": "設定崗位",
+      "clearCommander": "取消總指揮身分",
+      "setCommander": "設為總指揮",
+      "moveSeat": "移動到空位",
+      "remove": "從辦公室移出",
+      "setRoleTitle": "設定成員崗位",
+      "setRoleHint": "將顯示在 {{name}} 的員工識別證姓名下方。",
+      "changeAvatarTitle": "選擇像素頭像",
+      "changeAvatarHint": "將同步更新 {{name}} 在辦公室和識別證上的形象。",
+      "clearCommanderTitle": "取消總指揮身分？",
+      "setCommanderTitle": "將 {{name}} 設為總指揮？",
+      "clearCommanderDesc": "頂層總指揮辦公室將暫時空置，直到你指定新的總指揮。",
+      "setCommanderDesc": "{{name}} 將移至頂層總指揮辦公室，原有工號保持不變。",
+      "removeTitle": "將 {{name}} 從辦公室移出？",
+      "removeSafeNotice": "此操作僅將成員從像素辦公室介面移出，不會刪除 Bot、工作區或歷史會話，也不會停止任何正在執行的程序。",
+      "removeConfirm": "確認移出"
+    },
+    "collab": {
+      "dispatch": "分派任務",
+      "accept": "接收任務",
+      "result": "提交結果",
+      "helpRequest": "請求協助",
+      "handoff": "任務交接",
+      "teamComplete": "團隊任務完成"
+    },
+    "commander": {
+      "assignTitle": "指定總指揮",
+      "vacantHeading": "{{floor}}F 總指揮辦公室空置",
+      "vacantHint": "從目前團隊成員中選擇一位入駐頂層總指揮辦公室。",
+      "noMembersToAssign": "請先向辦公室新增成員，再指定總指揮。",
+      "assignButton": "指定"
+    },
+    "errors": {
+      "cancelled": "操作已取消。",
+      "gone": "此項目已不存在或無法使用。",
+      "seatTaken": "此工位剛剛被佔用，請選擇其他空位。",
+      "unavailable": "目前無法執行此操作。",
+      "failed": "操作未能完成，請重試。"
+    }
   }
 }

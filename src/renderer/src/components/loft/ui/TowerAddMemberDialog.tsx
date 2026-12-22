@@ -41,19 +41,14 @@ export type TowerAddMemberDialogProps = {
   targetSeat: TowerSeatRef | null
   candidates: readonly TowerAddCandidate[]
   members: readonly TowerMemberView[]
+  /** False when the Bots feature is turned off; undefined defaults to true. */
+  botsEnabled?: boolean
   people: PixelPeople
   actions: Pick<TowerActions, 'addBot' | 'addSession' | 'moveSeat'>
   onOpenChange: (open: boolean) => void
   onAdded: (memberId: string | null) => void
   onNotice?: (message: string) => void
-}
-
-function canLaunchNewBot(): boolean {
-  if (typeof window === 'undefined') {
-    return false
-  }
-  const api = (window as { api?: { bots?: { create?: unknown } } }).api
-  return typeof api?.bots?.create === 'function'
+  onCloseAutoFocus?: (event: Event) => void
 }
 
 type PickedSessionRef = {
@@ -68,11 +63,13 @@ export function TowerAddMemberDialog({
   targetSeat,
   candidates,
   members,
+  botsEnabled = true,
   people,
   actions,
   onOpenChange,
   onAdded,
-  onNotice
+  onNotice,
+  onCloseAutoFocus
 }: TowerAddMemberDialogProps): React.JSX.Element {
   const t = useTranslate()
   const [tab, setTab] = useState<'bots' | 'sessions' | 'new'>('bots')
@@ -225,12 +222,25 @@ export function TowerAddMemberDialog({
     }
   }
 
-  const runtimeCanCreate = canLaunchNewBot()
+  const botsDisabledNotice = (
+    <p
+      role="status"
+      data-tower-bots-disabled=""
+      className="rounded-lg border border-border bg-muted/40 px-3 py-6 text-center text-xs text-muted-foreground"
+    >
+      {t('tower.addMember.botsDisabled', 'Bots feature is disabled')}
+    </p>
+  )
 
   return (
     <>
       <Dialog open={open && !newBotOpen} onOpenChange={(next) => !next && resetAndClose()}>
-        <DialogContent size="list" busy={busy} data-tower-add-member-dialog="">
+        <DialogContent
+          size="list"
+          busy={busy}
+          data-tower-add-member-dialog=""
+          onCloseAutoFocus={onCloseAutoFocus}
+        >
           <DialogHeader>
             <DialogTitle>{t('tower.addMember.title', 'Add member to office')}</DialogTitle>
             <DialogDescription>
@@ -265,13 +275,17 @@ export function TowerAddMemberDialog({
             </TabsList>
 
             <TabsContent value="bots" className="mt-2">
-              <TowerBotCandidateList
-                candidates={botCandidates}
-                people={people}
-                busy={busy}
-                error={error}
-                onAddBot={(bot) => void handleAddBot(bot)}
-              />
+              {botsEnabled ? (
+                <TowerBotCandidateList
+                  candidates={botCandidates}
+                  people={people}
+                  busy={busy}
+                  error={error}
+                  onAddBot={(bot) => void handleAddBot(bot)}
+                />
+              ) : (
+                botsDisabledNotice
+              )}
             </TabsContent>
 
             <TabsContent value="sessions" className="mt-2">
@@ -319,35 +333,24 @@ export function TowerAddMemberDialog({
             </TabsContent>
 
             <TabsContent value="new" className="mt-2">
-              <div className="space-y-3">
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  {t(
-                    'tower.addMember.createNewDesc',
-                    'Create a new Agent Loft bot using the standard setup flow. It will automatically join the pixel office once created.'
-                  )}
-                </p>
-                {!runtimeCanCreate && (
-                  <p
-                    role="status"
-                    className="rounded-md border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground"
-                  >
+              {botsEnabled ? (
+                <div className="space-y-3">
+                  <p className="text-xs leading-relaxed text-muted-foreground">
                     {t(
-                      'tower.addMember.createUnavailable',
-                      'Creating a new bot requires the desktop runtime.'
+                      'tower.addMember.createNewDesc',
+                      'Create a new Agent Loft bot using the standard setup flow. It will automatically join the pixel office once created.'
                     )}
                   </p>
-                )}
-                <div className="flex justify-start">
-                  <Button
-                    type="button"
-                    disabled={!runtimeCanCreate || busy}
-                    onClick={() => setNewBotOpen(true)}
-                  >
-                    <Plus className="size-4" />
-                    <span>{t('tower.addMember.launchNewBot', 'Create new agent')}</span>
-                  </Button>
+                  <div className="flex justify-start">
+                    <Button type="button" disabled={busy} onClick={() => setNewBotOpen(true)}>
+                      <Plus className="size-4" />
+                      <span>{t('tower.addMember.launchNewBot', 'Create new agent')}</span>
+                    </Button>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                botsDisabledNotice
+              )}
             </TabsContent>
           </Tabs>
 
@@ -361,7 +364,7 @@ export function TowerAddMemberDialog({
         </DialogContent>
       </Dialog>
 
-      {newBotOpen && runtimeCanCreate && (
+      {botsEnabled && newBotOpen && (
         <Suspense fallback={null}>
           <LazyNewBotDialog
             open={newBotOpen}

@@ -34621,6 +34621,11 @@
     },
     "description": "交互式多层像素办公室，展示智能体实时状态、工位与员工工卡。",
     "loading": "正在加载像素办公室…",
+    "error": {
+      "unsupported": "这个客户端里无法使用像素办公室",
+      "unreadable": "办公室数据读取失败",
+      "retry": "重试"
+    },
     "panel": {
       "memberDetailsAria": "成员工卡与详情",
       "directoryAria": "成员列表"
@@ -34694,7 +34699,7 @@
       "addButton": "加入",
       "noSessions": "当前没有可加入的独立会话。",
       "createNewDesc": "通过标准创建流程新建一个 Agent Loft Bot，创建完成后将自动入驻像素办公室。",
-      "createUnavailable": "新建成员需要运行在桌面端环境中。",
+      "botsDisabled": "Bots 功能已关闭",
       "launchNewBot": "创建新智能体",
       "backToSessions": "返回会话列表",
       "nameLabel": "名称",
