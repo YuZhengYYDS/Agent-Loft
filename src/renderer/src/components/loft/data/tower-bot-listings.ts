@@ -9,6 +9,8 @@ export type TowerBotHost = {
   state: BotHostState
   /** readBotHostListed: the host answered its list this session, so a bot missing from it is gone. */
   listed: boolean
+  /** readBotHostAnsweredThisConnection: the answer came after the host last went live, not from a kept list. */
+  answered: boolean
   /** readBotHostListFailed: its first read failed this session. */
   failed: boolean
   bots: readonly Bot[]
@@ -20,11 +22,11 @@ export function towerBotHostSettled(host: TowerBotHost): boolean {
 }
 
 /**
- * The listing to send for a host, or null when nothing was read from it this session.
- * It is complete only while the host is live and answered: a missing bot may then be retired.
+ * The listing to send for a host, or null when nothing was read from it this session or a live host has not
+ * answered since it connected. It is complete only then: a missing bot may be retired.
  */
 export function towerBotListing(host: TowerBotHost, hydrated: boolean): TowerBotListing | null {
-  if (!host.listed) {
+  if (!host.listed || (host.state === 'live' && !host.answered)) {
     return null
   }
   return {

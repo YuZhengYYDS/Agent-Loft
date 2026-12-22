@@ -114,4 +114,55 @@ describe('assignTowerSessions', () => {
     ])
     expect(idsOf(owned, 'ben')).toEqual([])
   })
+
+  it.each([
+    ['a then b', ['ada', 'ben']],
+    ['b then a', ['ben', 'ada']]
+  ])('gives a worker to nobody when its parent pane key is on two hosts (%s)', (_name, order) => {
+    const remoteBen: Bot = { ...BEN, hostId: 'runtime:r' }
+    const members = order.map((botId, i) =>
+      applyTowerIntent(
+        emptyTowerState(),
+        {
+          type: 'add-bot',
+          requestId: `x-${botId}`,
+          hostId: botId === 'ben' ? 'runtime:r' : 'local',
+          botId,
+          name: botId
+        },
+        { now: i, newId: () => `mm-${botId}` }
+      ).state.members[0]
+    )
+    const owned = assignTowerSessions({
+      members,
+      botsByRef: new Map([botRefKey(ADA), botRefKey(remoteBen)].map((k, i) => [k, [ADA, remoteBen][i]])),
+      groups: [],
+      rows: [
+        row('parent-a', folderWorkspaceKey('home-ada'), { paneKey: 'chat:parent' }),
+        row('parent-b', folderWorkspaceKey('home-ben'), {
+          paneKey: 'chat:parent',
+          hostId: 'runtime:r'
+        }),
+        row('child', 'git-1', { parentPaneKey: 'chat:parent', hostId: 'runtime:r' })
+      ]
+    })
+    expect(
+      [...owned.entries()].map(([memberId, rows]) => [memberId, rows.map((r) => r.view.id)])
+    ).toEqual(
+      order.map((botId) => [`mm-${botId}`, [botId === 'ben' ? 'parent-b' : 'parent-a']])
+    )
+  })
+
+  it('keeps a worker with its parent chat that has no card', () => {
+    const owned = assignTowerSessions(
+      inputs([
+        row('parent', folderWorkspaceKey('home-ada'), { paneKey: 'chat:parent' }),
+        row('child', 'git-1', { parentPaneKey: 'chat:parent' })
+      ])
+    )
+    expect(idsOf(owned, 'ada').sort()).toEqual([
+      ['child', 'worker'],
+      ['parent', 'home']
+    ])
+  })
 })

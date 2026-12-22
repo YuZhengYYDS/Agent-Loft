@@ -2,7 +2,12 @@ import type { Bot } from '../../../../../shared/bot-types'
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import type { TowerState } from '../../../../../shared/tower/tower-state-contract'
 import { botRefKey } from '@/lib/bot-hosts'
-import { towerBotKey, towerHomeKey } from './tower-keys'
+import {
+  towerBotKey,
+  towerHomeKey,
+  towerSelectionKey,
+  towerSelectionSessionKey
+} from './tower-keys'
 import type {
   TowerAddCandidate,
   TowerBotCandidate,
@@ -83,7 +88,7 @@ export function sessionCandidates(inputs: TowerCandidateInputs): TowerSessionCan
     return [
       {
         kind: 'session',
-        sessionKey: row.sessionKey,
+        sessionKey: towerSelectionKey(row.hostId, row.worktreeId, row.sessionKey),
         hostId: row.hostId,
         worktreeId: row.worktreeId,
         agent: row.agent,
@@ -99,4 +104,18 @@ export function sessionCandidates(inputs: TowerCandidateInputs): TowerSessionCan
 
 export function towerCandidates(inputs: TowerCandidateInputs): TowerAddCandidate[] {
   return [...botCandidates(inputs), ...sessionCandidates(inputs)]
+}
+
+/** The one session candidate picked by `selection`, with its own session key; null when none or several match. */
+export function findSessionCandidate(
+  candidates: readonly TowerAddCandidate[],
+  selection: string
+): { candidate: TowerSessionCandidate; sessionKey: string } | null {
+  const sessionKey = towerSelectionSessionKey(selection)
+  const matches = candidates.filter(
+    (c): c is TowerSessionCandidate => c.kind === 'session' && c.sessionKey === selection
+  )
+  return sessionKey !== null && matches.length === 1
+    ? { candidate: matches[0], sessionKey }
+    : null
 }

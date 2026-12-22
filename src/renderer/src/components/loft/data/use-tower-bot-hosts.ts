@@ -1,12 +1,14 @@
 import { useSyncExternalStore } from 'react'
 import {
   isBotHostListingHydrated,
+  readBotHostAnsweredThisConnection,
   readBotHostIds,
   readBotHostListed,
   readBotHostListFailed,
   readBotHostState,
   readHostBots,
-  subscribeToBotChanges
+  subscribeToBotChanges,
+  subscribeToBotHostAnswers
 } from '@/lib/bot-catalog-snapshot'
 import type { TowerBotHost } from './tower-bot-listings'
 
@@ -28,6 +30,7 @@ function same(a: TowerBotHostsSnapshot, b: TowerBotHostsSnapshot): boolean {
         host.hostId === other.hostId &&
         host.state === other.state &&
         host.listed === other.listed &&
+        host.answered === other.answered &&
         host.failed === other.failed &&
         host.bots === other.bots
       )
@@ -47,6 +50,7 @@ function read(): TowerBotHostsSnapshot {
               hostId,
               state,
               listed: readBotHostListed(hostId),
+              answered: readBotHostAnsweredThisConnection(hostId),
               failed: readBotHostListFailed(hostId),
               bots: readHostBots(hostId)
             }
@@ -61,7 +65,12 @@ function read(): TowerBotHostsSnapshot {
   return value
 }
 
+function subscribeToTowerBotHosts(listener: () => void): () => void {
+  const stops = [subscribeToBotChanges(listener), subscribeToBotHostAnswers(listener)]
+  return () => stops.forEach((stop) => stop())
+}
+
 /** Every listed host's bots and how far each has been read, one stable object per catalog change. */
 export function useTowerBotHosts(): TowerBotHostsSnapshot {
-  return useSyncExternalStore(subscribeToBotChanges, read, read)
+  return useSyncExternalStore(subscribeToTowerBotHosts, read, read)
 }

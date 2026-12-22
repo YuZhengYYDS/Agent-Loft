@@ -21,6 +21,7 @@ import { openBotHome } from '@/lib/bot-home-open'
 import { useOfficeProjection, revealSession } from '../office-state'
 import { getTowerBridge } from './tower-bridge'
 import { towerBotKey, towerHomeKey } from './tower-keys'
+import { findSessionCandidate } from './tower-candidates'
 import { createTowerActions } from './tower-actions'
 import { towerBotHostSettled } from './tower-bot-listings'
 import { readTowerLatest, publishTowerLatest } from './tower-latest'
@@ -227,10 +228,8 @@ export function useTowerActions(): TowerActions {
         botName: (ref) =>
           readTowerLatest()?.botsByRef.get(towerBotKey(ref.hostId, ref.botId))?.name ?? null,
         sessionCandidate: (key) => {
-          const found = readTowerLatest()?.view.candidates.find(
-            (c) => c.kind === 'session' && c.sessionKey === key
-          )
-          return found?.kind === 'session' ? found : null
+          const latest = readTowerLatest()
+          return latest ? findSessionCandidate(latest.view.candidates, key) : null
         },
         newId: () => createNonSecureContextUuid()
       }),

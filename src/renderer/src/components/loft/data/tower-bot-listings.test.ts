@@ -9,6 +9,7 @@ const host = (over: Partial<TowerBotHost>): TowerBotHost => ({
   hostId: 'local',
   state: 'live',
   listed: true,
+  answered: true,
   failed: false,
   bots: [bot],
   ...over
@@ -24,6 +25,12 @@ describe('towerBotListing', () => {
     expect(towerBotListing(host({}), false)?.complete).toBe(false)
     expect(towerBotListing(host({ state: 'offline' }), true)?.complete).toBe(false)
     expect(towerBotListing(host({ state: 'connecting' }), true)?.complete).toBe(false)
+  })
+
+  it('sends nothing for a live host that has not answered since it connected', () => {
+    expect(towerBotListing(host({ answered: false }), true)).toBeNull()
+    expect(towerBotListing(host({ answered: false, failed: true }), true)).toBeNull()
+    expect(towerBotListing(host({ answered: false, state: 'offline' }), true)?.complete).toBe(false)
   })
 
   it('sends nothing for a host not read this session', () => {

@@ -83,8 +83,19 @@ export function assignTowerSessions(inputs: TowerOwnershipInputs): Map<string, T
       owned.set(member.memberId, claim(boundSessionRows(inputs.rows, source), 'home'))
     }
   }
+  // A pane key held on two hosts names no one pane, so its workers belong to nobody.
+  const hostsOfPane = new Map<string, Set<string>>()
+  for (const row of inputs.rows) {
+    if (row.paneKey) {
+      hostsOfPane.set(row.paneKey, (hostsOfPane.get(row.paneKey) ?? new Set()).add(row.hostId))
+    }
+  }
   for (const [memberId, rows] of owned) {
-    const panes = new Set(rows.flatMap((row) => (row.paneKey ? [row.paneKey] : [])))
+    const panes = new Set(
+      rows.flatMap((row) =>
+        row.paneKey && hostsOfPane.get(row.paneKey)?.size === 1 ? [row.paneKey] : []
+      )
+    )
     const workers = inputs.rows.filter(
       (row) => row.parentPaneKey && panes.has(row.parentPaneKey) && !taken.has(row.view.id)
     )

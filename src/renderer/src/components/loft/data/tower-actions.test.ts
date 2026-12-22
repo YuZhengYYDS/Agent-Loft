@@ -7,7 +7,7 @@ import type {
   TowerIntentError,
   TowerIntentResult
 } from '../../../../../shared/tower/tower-state-contract'
-import { emptyTowerState } from '../../../../../shared/tower/tower-state-reducer'
+import { applyTowerIntent, emptyTowerState } from '../../../../../shared/tower/tower-state-reducer'
 import { createTowerActions } from './tower-actions'
 import { isTowerState } from './tower-intent-result'
 import { removeFromOffice } from './tower-remove-from-office'
@@ -132,15 +132,26 @@ describe('createTowerActions', () => {
     expect(sent).toHaveLength(1)
   })
 
-  it('gives each action its own request id and shares one id between repeats of the same click', async () => {
-    const released: (() => void)[] = []
+  it('sends overlapping calls A, B, A in order with three request ids, and the last A wins', async () => {
+    let state = emptyTowerState()
+    const env = { now: 1, newId: (() => { let k = 0; return () => `m${++k}` })() }
+    for (const botId of ['a', 'b']) {
+      state = applyTowerIntent(
+        state,
+        { type: 'add-bot', requestId: `seed-${botId}`, hostId: 'local', botId, name: botId },
+        env
+      ).state
+    }
+    const [m1, m2] = state.members.map((m) => m.memberId)
     const sent: TowerIntent[] = []
+    const settle: (() => void)[] = []
     const bridge: TowerBridge = {
       apply: (intent) => {
+        // The main process takes each intent as it arrives; only the replies wait.
+        const out = applyTowerIntent(state, intent, env)
+        state = out.state
         sent.push(intent)
-        return new Promise((resolve) => {
-          released.push(() => resolve(result({})))
-        })
+        return new Promise((resolve) => settle.push(() => resolve(out)))
       },
       getState: () => Promise.reject(new Error('unused')),
       onChanged: () => () => {},
@@ -148,22 +159,21 @@ describe('createTowerActions', () => {
     }
     let n = 0
     const actions = createTowerActions({ ...base, bridge: () => bridge, newId: () => `id-${++n}` })
-    const first = actions.setRole('m1', 'Lead')
-    const again = actions.setRole('m1', 'Lead')
-    const other = actions.setRole('m2', 'Lead')
-    expect(sent.map((i) => ('requestId' in i ? i.requestId : null))).toEqual(['id-1', 'id-2'])
-    expect(again).toBe(first)
-    released.forEach((release) => release())
-    await first
-    const third = actions.setRole('m1', 'Lead')
-    released.forEach((release) => release())
-    await third
-    expect(sent.map((i) => ('requestId' in i ? i.requestId : null))).toEqual([
-      'id-1',
-      'id-2',
-      'id-3'
+    const calls = [
+      actions.setCommander(m1),
+      actions.setCommander(m2),
+      actions.setCommander(m1)
+    ]
+    expect(
+      sent.map((i) => (i.type === 'set-commander' ? [i.requestId, i.memberId] : null))
+    ).toEqual([
+      ['id-1', m1],
+      ['id-2', m2],
+      ['id-3', m1]
     ])
-    await other
+    settle.forEach((release) => release())
+    await Promise.all(calls)
+    expect(state.commanderMemberId).toBe(m1)
   })
 
   it('reports unavailable when there is no bridge', async () => {

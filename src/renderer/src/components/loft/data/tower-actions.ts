@@ -14,7 +14,7 @@ export type TowerActionDeps = {
   openHome: (memberId: string) => boolean
   /** The bot as its host lists it now; null when it is gone. */
   botName: (ref: { hostId: string; botId: string }) => string | null
-  sessionCandidate: (sessionKey: string) => TowerSessionCandidate | null
+  sessionCandidate: (selection: string) => { candidate: TowerSessionCandidate; sessionKey: string } | null
   newId: () => string
 }
 
@@ -38,25 +38,10 @@ type TowerIntentBody = TowerIntent extends infer I
   : never
 
 export function createTowerActions(deps: TowerActionDeps): TowerActions {
-  // The same action asked again while it runs is the same click: it shares the one request and its id.
-  const inFlight = new Map<string, Promise<TowerActionResult>>()
-  const once = (
-    key: string,
-    start: () => Promise<TowerActionResult>
-  ): Promise<TowerActionResult> => {
-    const running = inFlight.get(key)
-    if (running) {
-      return running
-    }
-    const request = start().finally(() => inFlight.delete(key))
-    inFlight.set(key, request)
-    return request
-  }
+  // Every call has its own request id and reaches the bridge in the order it was made; the reducer makes repeats safe.
   const send = (body: TowerIntentBody): Promise<TowerActionResult> =>
-    once(JSON.stringify(body), () =>
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the body plus its id is the intent
-      apply(deps.bridge(), { ...body, requestId: deps.newId() } as TowerIntent)
-    )
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the body plus its id is the intent
+    apply(deps.bridge(), { ...body, requestId: deps.newId() } as TowerIntent)
   return {
     openSession: (sessionId) => deps.openSession(sessionId),
     openHome: (memberId) => deps.openHome(memberId),
@@ -72,17 +57,17 @@ export function createTowerActions(deps: TowerActionDeps): TowerActions {
             ...(seat ? { seat } : {})
           })
     },
-    addSession: async (sessionKey, profile: TowerMemberProfile, role, seat?: TowerSeatRef) => {
-      const candidate = deps.sessionCandidate(sessionKey)
-      return candidate
+    addSession: async (selection, profile: TowerMemberProfile, role, seat?: TowerSeatRef) => {
+      const found = deps.sessionCandidate(selection)
+      return found
         ? send({
             type: 'add-session',
             source: {
               kind: 'session',
-              hostId: candidate.hostId,
-              worktreeId: candidate.worktreeId,
-              agent: candidate.agent,
-              sessionKeys: [sessionKey]
+              hostId: found.candidate.hostId,
+              worktreeId: found.candidate.worktreeId,
+              agent: found.candidate.agent,
+              sessionKeys: [found.sessionKey]
             },
             profile,
             role,
@@ -90,8 +75,7 @@ export function createTowerActions(deps: TowerActionDeps): TowerActions {
           })
         : GONE
     },
-    removeFromOffice: (memberId) =>
-      once(`remove:${memberId}`, () => removeFromOffice(deps.bridge(), memberId, deps.newId())),
+    removeFromOffice: (memberId) => removeFromOffice(deps.bridge(), memberId, deps.newId()),
     setCommander: (memberId) => send({ type: 'set-commander', memberId }),
     setRole: (memberId, role) => send({ type: 'set-role', memberId, role }),
     setProfile: (memberId, profile) => send({ type: 'set-profile', memberId, profile }),

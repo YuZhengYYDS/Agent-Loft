@@ -42,6 +42,7 @@ export function buildTowerSessionRows(
 ): TowerSessionRow[] {
   const built = rows.map((row): TowerSessionRow => {
     const { card, session, target } = row
+    const sessionKey = towerSessionKey(row)
     const fact = card ? facts.get(card.paneKey) : undefined
     const outcome = row.terminal?.agentLaunchPane?.outcome?.kind
     const status = towerSessionStatus({
@@ -65,13 +66,14 @@ export function buildTowerSessionRows(
           : null,
         active: session.active
       },
-      sessionKey: towerSessionKey(row),
+      sessionKey,
       hostId: target.executionHostId ?? '',
       worktreeId: target.worktreeId,
       // The office folds antigravity into 'agy'; the rest of the app names it in full.
       agent: session.agent === 'agy' ? 'antigravity' : session.agent,
       task: card?.task?.trim() || null,
-      paneKey: card?.paneKey ?? null,
+      // A chat keeps its pane address without a card, so a worker can still name it as its parent.
+      paneKey: card?.paneKey ?? (row.target.contentType === 'agent-session' ? sessionKey : null),
       entityId: row.tab.entityId,
       parentPaneKey: card?.parentPaneKey ?? null
     }

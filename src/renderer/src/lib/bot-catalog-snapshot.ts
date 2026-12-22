@@ -36,6 +36,22 @@ let flattened: readonly Bot[] = []
 let updateNeeded: readonly ExecutionHostId[] = []
 let listingHydrated = false
 
+// Answers per host, and how many it had when it last went live: an answer past that came from this connection.
+const answerCounts = new Map<ExecutionHostId, number>()
+const connectedAtAnswer = new Map<ExecutionHostId, number>()
+const answerListeners = new Set<() => void>()
+
+/** Whether `hostId` answered its bot list since it last went live: a list read before that may be out of date. */
+export function readBotHostAnsweredThisConnection(hostId: ExecutionHostId): boolean {
+  return (answerCounts.get(hostId) ?? 0) > (connectedAtAnswer.get(hostId) ?? 0)
+}
+
+/** Hears every host answer, even one that changes nothing (which `subscribeToBotChanges` is not told of). */
+export function subscribeToBotHostAnswers(listener: () => void): () => void {
+  answerListeners.add(listener)
+  return () => answerListeners.delete(listener)
+}
+
 export const isBotHostListingHydrated = (): boolean => listingHydrated
 
 function entryOf(hostId: ExecutionHostId): BotHostEntry | undefined {
@@ -80,6 +96,8 @@ export function publishBots(
   // An unchanged bot keeps its object, so a row of one bot never re-renders for another's change.
   entry.bots = reuseEqualJson(entry.bots, stampBotHostEntries(hostId, next))
   if (answer) {
+    answerCounts.set(hostId, (answerCounts.get(hostId) ?? 0) + 1)
+    answerListeners.forEach((listener) => listener())
     entry.listed = 'read'
     entry.threadReplies = answer.threadReplies
     entry.webhooks = answer.webhooks
@@ -174,6 +192,7 @@ export function setBotHostListing(
       changed = true
       if (state === 'live') {
         becameLive.push(hostId)
+        connectedAtAnswer.set(hostId, answerCounts.get(hostId) ?? 0)
       }
     }
     const entry = previous ?? startingBotHostEntry(hostId, state)
