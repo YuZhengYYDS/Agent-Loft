@@ -38,12 +38,17 @@ function harness(save?: (state: TowerState, call: number) => void | Promise<void
   return { service, log, sent, errors, revisions }
 }
 
-const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+/** Takes `turns` turns of the microtask queue, so a save's length is the test's to set and no clock runs. */
+async function takeTurns(turns: number): Promise<void> {
+  for (let turn = 0; turn < turns; turn++) {
+    await Promise.resolve()
+  }
+}
 
 describe('TowerService', () => {
   it('applies intents fired together one at a time, and a repeated intent once', async () => {
     // Later saves finish sooner, so any overlap would reorder them.
-    const { service, log, revisions } = harness((_state, call) => sleep(13 - call))
+    const { service, log, revisions } = harness((_state, call) => takeTurns(13 - call))
     const intents = [addBot(1), addBot(1), ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(addBot)]
     const results = await Promise.all(
       [...intents, addBot(1)].map((intent) => service.apply(intent))
