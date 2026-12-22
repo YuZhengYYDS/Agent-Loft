@@ -269,7 +269,8 @@ export class TowerCollabSource {
     const missing = draft.bothEnds
       ? fromMemberId === null || toMemberId === null
       : fromMemberId === null && toMemberId === null
-    if (missing) {
+    // A bot writing to itself in another chat is not something between two members.
+    if (missing || (fromMemberId !== null && fromMemberId === toMemberId)) {
       return
     }
     // A handoff between two members is a dispatch when the commander sends it.

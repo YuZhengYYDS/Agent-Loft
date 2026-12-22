@@ -193,7 +193,7 @@ it('waits while the outer transaction is open: committed later, one event and on
       title
     ])
   ).toEqual([[asked.id, 'help-request', 'm1', 'm2', 'Which one?']])
-  expect(saves).toEqual([{ playedIds: [asked.id] }])
+  expect(saves).toEqual([{ itemEventCursor: 0, playedIds: [asked.id] }])
 })
 
 it('drops a write whose transaction stays open past the retries, and logs it once', async () => {

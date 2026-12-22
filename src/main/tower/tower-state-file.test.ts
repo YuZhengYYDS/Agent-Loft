@@ -220,6 +220,52 @@ describe('tower state file', () => {
     expect(logged).toEqual([])
   })
 
+  it('repairs a file from before commanderSince to null, saves it once, and changes nothing at a second start', async () => {
+    // As a build before the field wrote it: a commander in post, no start of term.
+    const before = {
+      schemaVersion: 1,
+      revision: 4,
+      nextEmployeeNo: 3,
+      commanderMemberId: 'm1',
+      commanderChosenByOwner: true,
+      members: [bot('m1', 1, 'b1', null), bot('m2', 2, 'b2', { floor: 1, seat: 0 })],
+      acceptedRequests: [],
+      listingReadAt: {}
+    }
+    writeFileSync(file, JSON.stringify(before))
+    const writes: string[] = []
+    const counted = storage(async (path, contents) => {
+      writes.push(contents)
+      writeFileSync(path, contents)
+    })
+    const expected = { ...before, revision: 5, commanderSince: null }
+    expect(await counted.load()).toEqual(expected)
+    expect(writes).toHaveLength(1)
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual(expected)
+    expect(readdirSync(dir)).toEqual(['tower-state.json'])
+
+    const bytes = readFileSync(file, 'utf8')
+    expect(await counted.load()).toEqual(expected)
+    expect(writes).toHaveLength(1)
+    expect(readFileSync(file, 'utf8')).toBe(bytes)
+  })
+
+  it('drops a start of term left behind with no commander, and keeps a recorded one', async () => {
+    writeFileSync(file, JSON.stringify({ ...EMPTY, revision: 2, commanderSince: 1700000000000 }))
+    expect(await storage().load()).toEqual({ ...EMPTY, revision: 3, commanderSince: null })
+
+    const recorded = {
+      ...EMPTY,
+      revision: 7,
+      nextEmployeeNo: 2,
+      commanderMemberId: 'm1',
+      commanderSince: 1700000000000,
+      members: [bot('m1', 1, 'b1', null)]
+    }
+    writeFileSync(file, JSON.stringify(recorded))
+    expect(await storage().load()).toEqual(recorded)
+  })
+
   it('repairs a file that can be repaired and has it on disk before the first read', async () => {
     writeFileSync(
       file,

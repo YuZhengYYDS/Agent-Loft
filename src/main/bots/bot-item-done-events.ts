@@ -15,17 +15,23 @@ export type BotItemDoneEvent = {
   owner: BotItemDoneOwner
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
 function assigneeOf(data: unknown, side: 'from' | 'to'): BotItemDoneOwner {
   try {
-    const end: unknown = (JSON.parse(String(data)) as Record<string, unknown> | null)?.[side]
-    if (typeof end !== 'object' || end === null) {
+    const parsed: unknown = JSON.parse(String(data))
+    const end = isRecord(parsed) ? parsed[side] : null
+    if (!isRecord(end)) {
       return null
     }
-    const { kind, botId } = end as Record<string, unknown>
-    if (kind === 'owner') {
+    if (end.kind === 'owner') {
       return { kind: 'person' }
     }
-    return kind === 'bot' && typeof botId === 'string' && botId ? { kind: 'bot', botId } : null
+    return end.kind === 'bot' && typeof end.botId === 'string' && end.botId
+      ? { kind: 'bot', botId: end.botId }
+      : null
   } catch {
     return null
   }
