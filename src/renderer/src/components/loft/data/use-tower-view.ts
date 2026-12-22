@@ -90,7 +90,10 @@ export function useTowerView(): TowerView {
       }),
     [state, botsByRef]
   )
-  const itemsByBot = useTowerBotItems(memberBots)
+  const itemsByBot = useTowerBotItems(
+    memberBots,
+    commanderBot ? botRefKey(commanderBot) : undefined
+  )
   const items = commanderBot ? (itemsByBot.get(botRefKey(commanderBot)) ?? null) : null
   const events = useTowerCollabLog(bridge)
 
