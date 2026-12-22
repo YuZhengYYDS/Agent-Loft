@@ -1,5 +1,5 @@
 // Pixel avatar preview + direct-click character grid: exact integer pixel scaling throughout, zero CSS scale().
-import React from 'react'
+import React, { useEffect, useRef } from 'react'
 import { Check, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -53,6 +53,20 @@ function ArrowButton({
   )
 }
 
+function findOuterVerticalScroller(start: HTMLElement | null): HTMLElement | null {
+  let node = start?.parentElement ?? null
+  while (node) {
+    if (node.scrollHeight > node.clientHeight) {
+      const overflowY = getComputedStyle(node).overflowY
+      if (overflowY === 'auto' || overflowY === 'scroll') {
+        return node
+      }
+    }
+    node = node.parentElement
+  }
+  return null
+}
+
 /** Focused integer-scaled hero preview with ←/→ stepping and a scrollable multi-column character grid below. */
 export function BotPictureCarousel({
   faces,
@@ -82,17 +96,41 @@ export function BotPictureCarousel({
   onPick?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const gridRef = useRef<HTMLDivElement>(null)
+  const gridButtonRefs = useRef<Map<string, HTMLButtonElement>>(new Map())
+  const pendingGridFocusKeyRef = useRef<string | null>(null)
   const count = faces.length
   const safeIndex = count > 0 ? Math.min(Math.max(0, index), count - 1) : 0
   const currentFace = faces[safeIndex]
 
-  const go = (next: number): void => {
+  useEffect(() => {
+    const targetKey = pendingGridFocusKeyRef.current
+    if (!targetKey) {
+      return
+    }
+    pendingGridFocusKeyRef.current = null
+    const targetButton =
+      gridButtonRefs.current.get(targetKey) ??
+      (currentFace ? gridButtonRefs.current.get(currentFace.key) : undefined)
+    if (targetButton) {
+      targetButton.focus()
+      if (typeof targetButton.scrollIntoView === 'function') {
+        targetButton.scrollIntoView({ block: 'nearest' })
+      }
+    }
+  }, [currentFace, safeIndex])
+
+  const go = (next: number, syncGridFocus = false): void => {
     if (count <= 0) {
       return
     }
     const target = ((next % count) + count) % count
     if (target === safeIndex) {
       return
+    }
+    if (syncGridFocus) {
+      const targetFace = faces[target]
+      pendingGridFocusKeyRef.current = targetFace?.key ?? null
     }
     onIndexChange(target)
   }
@@ -116,7 +154,11 @@ export function BotPictureCarousel({
       onKeyDown={(event) => {
         if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
           event.preventDefault()
-          go(safeIndex + (event.key === 'ArrowLeft' ? -1 : 1))
+          const focusInGrid =
+            gridRef.current !== null &&
+            document.activeElement instanceof Node &&
+            gridRef.current.contains(document.activeElement)
+          go(safeIndex + (event.key === 'ArrowLeft' ? -1 : 1), focusInGrid)
         } else if (
           pick &&
           (event.key === 'Enter' || event.key === ' ') &&
@@ -204,16 +246,43 @@ export function BotPictureCarousel({
 
       {!hideGrid && gridEntries.length > 1 ? (
         <div
+          ref={gridRef}
           role="group"
           aria-label={t('bots.new.characterGrid', 'Choose character')}
           data-bot-picture-grid=""
-          className="scrollbar-sleek grid max-h-[146px] grid-cols-6 justify-items-center gap-1.5 overflow-y-auto rounded-lg border border-border/70 bg-muted/25 p-1.5"
+          onWheel={(event) => {
+            const el = event.currentTarget
+            if (el.scrollHeight <= el.clientHeight) {
+              return
+            }
+            const maxScrollTop = el.scrollHeight - el.clientHeight
+            const nextScrollTop = Math.max(0, Math.min(maxScrollTop, el.scrollTop + event.deltaY))
+            if (nextScrollTop === el.scrollTop) {
+              const outer = findOuterVerticalScroller(el)
+              if (outer) {
+                const outerMax = outer.scrollHeight - outer.clientHeight
+                const nextOuter = Math.max(0, Math.min(outerMax, outer.scrollTop + event.deltaY))
+                if (nextOuter !== outer.scrollTop) {
+                  event.preventDefault()
+                  outer.scrollTop = nextOuter
+                }
+              }
+            }
+          }}
+          className="scrollbar-sleek grid max-h-[146px] w-full grid-cols-[repeat(auto-fill,40px)] justify-center gap-1.5 overflow-y-auto rounded-lg border border-border/70 bg-muted/25 p-1.5"
         >
           {gridEntries.map(({ face, faceIndex }) => {
             const selected = faceIndex === safeIndex
             return (
               <button
                 key={face.key}
+                ref={(node) => {
+                  if (node) {
+                    gridButtonRefs.current.set(face.key, node)
+                  } else {
+                    gridButtonRefs.current.delete(face.key)
+                  }
+                }}
                 type="button"
                 data-face={selected ? undefined : face.key}
                 data-grid-face={face.key}

@@ -283,67 +283,69 @@ export const botsDisabled = makeM3Fixture({
   }
 })
 
+function sampleWithSessionMember(): TowerView {
+  const base = sampleTowerView({ regular: 4, language: 'zh' })
+  const members = base.members.map((m) =>
+    m.memberId === SAMPLE_TOWER_MEMBER_IDS.helium
+      ? {
+          ...m,
+          source: {
+            kind: 'session' as const,
+            hostId: 'local',
+            worktreeId: 'wt-session-1',
+            agent: 'claude',
+            sessionKeys: ['sess-1']
+          }
+        }
+      : m
+  )
+  const floors = base.floors.map((floor) =>
+    floor.kind === 'regular'
+      ? {
+          ...floor,
+          seats: floor.seats.map((seat) =>
+            seat?.memberId === SAMPLE_TOWER_MEMBER_IDS.helium
+              ? (members.find((m) => m.memberId === seat.memberId) ?? seat)
+              : seat
+          )
+        }
+      : floor
+  )
+  return { ...base, members, floors }
+}
+
+async function openBadgeChangeAvatar(frame: HTMLElement): Promise<void> {
+  const trigger = frame.querySelector<HTMLButtonElement>('[data-tower-badge-menu-trigger]')
+  if (trigger) {
+    trigger.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+    trigger.click()
+  }
+  await new Promise((r) => setTimeout(r, 80))
+  const items = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+  const avatarItem = items.find((el) => el.textContent?.includes('更换头像'))
+  avatarItem?.click()
+  await new Promise((r) => setTimeout(r, 120))
+}
+
 /** 13. Office badge Change Avatar modal on a session member (31-character grid, colors, 9 outfits — no upload/generate). */
 export const sessionAvatarPicker = makeM3Fixture({
-  buildView: () => {
-    const base = sampleTowerView({ regular: 4, language: 'zh' })
-    const members = base.members.map((m) =>
-      m.memberId === SAMPLE_TOWER_MEMBER_IDS.helium
-        ? {
-            ...m,
-            source: {
-              kind: 'session' as const,
-              hostId: 'local',
-              worktreeId: 'wt-session-1',
-              agent: 'claude',
-              sessionKeys: ['sess-1']
-            }
-          }
-        : m
-    )
-    const floors = base.floors.map((floor) =>
-      floor.kind === 'regular'
-        ? {
-            ...floor,
-            seats: floor.seats.map((seat) =>
-              seat?.memberId === SAMPLE_TOWER_MEMBER_IDS.helium
-                ? (members.find((m) => m.memberId === seat.memberId) ?? seat)
-                : seat
-            )
-          }
-        : floor
-    )
-    return { ...base, members, floors }
-  },
+  buildView: sampleWithSessionMember,
   initialSelection: SAMPLE_TOWER_MEMBER_IDS.helium,
-  afterReady: async (frame) => {
-    const trigger = frame.querySelector<HTMLButtonElement>('[data-tower-badge-menu-trigger]')
-    if (trigger) {
-      trigger.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
-      trigger.click()
-    }
-    await new Promise((r) => setTimeout(r, 80))
-    const items = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
-    const avatarItem = items.find((el) => el.textContent?.includes('更换头像'))
-    avatarItem?.click()
-    await new Promise((r) => setTimeout(r, 120))
-  }
+  afterReady: openBadgeChangeAvatar
 })
 
 /** 14. Office badge Change Avatar modal on a Bot/Commander member in headless fixture (safe unavailable fallback). */
 export const botAvatarPickerFallback = makeM3Fixture({
   buildView: () => sampleTowerView({ regular: 4, language: 'zh' }),
   initialSelection: SAMPLE_TOWER_MEMBER_IDS.commander,
-  afterReady: async (frame) => {
-    const trigger = frame.querySelector<HTMLButtonElement>('[data-tower-badge-menu-trigger]')
-    if (trigger) {
-      trigger.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
-      trigger.click()
-    }
-    await new Promise((r) => setTimeout(r, 80))
-    const items = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
-    const avatarItem = items.find((el) => el.textContent?.includes('更换头像'))
-    avatarItem?.click()
-    await new Promise((r) => setTimeout(r, 120))
-  }
+  afterReady: openBadgeChangeAvatar
+})
+
+/** 15. Session avatar picker at minimum native desktop window 600x400 (scrollable body + pinned footer). */
+export const sessionAvatarPicker600x400 = makeM3Fixture({
+  width: 600,
+  height: 400,
+  buildView: sampleWithSessionMember,
+  initialSelection: SAMPLE_TOWER_MEMBER_IDS.helium,
+  afterReady: openBadgeChangeAvatar
 })

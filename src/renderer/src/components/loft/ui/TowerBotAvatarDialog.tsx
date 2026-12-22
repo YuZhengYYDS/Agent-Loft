@@ -127,9 +127,10 @@ export function TowerBotAvatarDialog({
       <DialogContent
         size="confirm"
         data-tower-bot-avatar-dialog=""
+        className="flex max-h-[calc(100%-1.5rem)] flex-col overflow-hidden"
         onCloseAutoFocus={onCloseAutoFocus}
       >
-        <DialogHeader>
+        <DialogHeader className="shrink-0">
           <DialogTitle>{t('tower.badgeMenu.changeAvatarTitle', 'Choose pixel avatar')}</DialogTitle>
           <DialogDescription>
             {t('tower.badgeMenu.changeAvatarHint', 'Updates {{name}} in the office and badge.', {
@@ -138,25 +139,30 @@ export function TowerBotAvatarDialog({
           </DialogDescription>
         </DialogHeader>
 
-        {bot ? (
-          <TowerBotAvatarEditor bot={bot} onDone={onClose} />
-        ) : (
-          <div
-            role="status"
-            data-tower-bot-avatar-unavailable=""
-            className="flex flex-col items-center gap-2 rounded-lg border border-border bg-muted/40 px-4 py-6 text-center text-xs text-muted-foreground"
-          >
-            <AlertCircle aria-hidden="true" className="size-5 text-muted-foreground" />
-            <p>
-              {t(
-                'tower.badgeMenu.botAvatarUnavailable',
-                'Bot avatar editing is unavailable in this environment.'
-              )}
-            </p>
-          </div>
-        )}
+        <div
+          data-tower-avatar-scroll=""
+          className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto px-0.5 py-1"
+        >
+          {bot ? (
+            <TowerBotAvatarEditor bot={bot} onDone={onClose} />
+          ) : (
+            <div
+              role="status"
+              data-tower-bot-avatar-unavailable=""
+              className="flex flex-col items-center gap-2 rounded-lg border border-border bg-muted/40 px-4 py-6 text-center text-xs text-muted-foreground"
+            >
+              <AlertCircle aria-hidden="true" className="size-5 text-muted-foreground" />
+              <p>
+                {t(
+                  'tower.badgeMenu.botAvatarUnavailable',
+                  'Bot avatar editing is unavailable in this environment.'
+                )}
+              </p>
+            </div>
+          )}
+        </div>
 
-        <DialogFooter>
+        <DialogFooter className="shrink-0">
           <Button type="button" variant="outline" onClick={onClose}>
             {t('tower.actions.done', 'Done')}
           </Button>

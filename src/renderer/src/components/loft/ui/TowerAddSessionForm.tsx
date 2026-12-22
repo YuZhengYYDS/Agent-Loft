@@ -141,7 +141,7 @@ export function TowerAddSessionForm({
 
       <div className="space-y-1.5">
         <Label>{t('tower.addMember.avatarLabel', 'Pixel avatar')}</Label>
-        <div className="grid max-h-36 grid-cols-6 gap-1.5 overflow-y-auto rounded-lg border border-border p-1.5 scrollbar-sleek">
+        <div className="grid max-h-36 grid-cols-[repeat(auto-fill,44px)] justify-center gap-1.5 overflow-y-auto rounded-lg border border-border p-1.5 scrollbar-sleek">
           {PICKABLE_BOT_MASCOT_IDS.map((id) => {
             const src = people.portraitUrl({ mascotId: id, outfit: null }, 'portrait', scale)
             const active = mascotId === id

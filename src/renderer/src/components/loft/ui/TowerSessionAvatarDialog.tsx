@@ -1,5 +1,5 @@
 // Pixel-only avatar picker modal for session members (character, background color, and 9 pixel outfits — no upload/generate).
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { BotPictureLook } from '@/components/bots/BotPictureLook'
 import { PixelMascotTile } from '@/components/bots/PixelMascotTile'
@@ -51,6 +51,7 @@ export function TowerSessionAvatarDialog({
   onCloseAutoFocus
 }: TowerSessionAvatarDialogProps): React.JSX.Element {
   const t = useTranslate()
+  const tileRefs = useRef<Map<BotMascotId, HTMLButtonElement>>(new Map())
   const [selectedMascot, setSelectedMascot] = useState<BotMascotId>(() =>
     initialSessionMascot(member)
   )
@@ -67,6 +68,29 @@ export function TowerSessionAvatarDialog({
   const [error, setError] = useState<string | null>(null)
 
   const isRetiredCurrent = !PICKABLE_BOT_MASCOT_IDS.includes(selectedMascot)
+
+  const handleGridKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
+      return
+    }
+    event.preventDefault()
+    const total = PICKABLE_BOT_MASCOT_IDS.length
+    if (total === 0) {
+      return
+    }
+    const currentIdx = PICKABLE_BOT_MASCOT_IDS.indexOf(selectedMascot)
+    const step = event.key === 'ArrowLeft' ? -1 : 1
+    const nextIdx = currentIdx === -1 ? 0 : (currentIdx + step + total) % total
+    const nextMascot = PICKABLE_BOT_MASCOT_IDS[nextIdx]
+    setSelectedMascot(nextMascot)
+    const nextButton = tileRefs.current.get(nextMascot)
+    if (nextButton) {
+      nextButton.focus()
+      if (typeof nextButton.scrollIntoView === 'function') {
+        nextButton.scrollIntoView({ block: 'nearest' })
+      }
+    }
+  }
 
   const closeCleanly = (): void => {
     if (busy) {
@@ -106,9 +130,10 @@ export function TowerSessionAvatarDialog({
         size="list"
         busy={busy}
         data-tower-session-avatar-dialog=""
+        className="flex max-h-[calc(100%-1.5rem)] flex-col overflow-hidden"
         onCloseAutoFocus={onCloseAutoFocus}
       >
-        <DialogHeader>
+        <DialogHeader className="shrink-0">
           <DialogTitle>{t('tower.badgeMenu.changeAvatarTitle', 'Choose pixel avatar')}</DialogTitle>
           <DialogDescription>
             {t('tower.badgeMenu.changeAvatarHint', 'Updates {{name}} in the office and badge.', {
@@ -118,81 +143,95 @@ export function TowerSessionAvatarDialog({
         </DialogHeader>
 
         <TooltipProvider skipDelayDuration={300}>
-          <div className="flex flex-col items-center gap-3">
-            <div className="flex flex-col items-center gap-1.5">
-              <div data-tower-avatar-preview={selectedMascot}>
-                <PixelMascotTile
-                  id={selectedMascot}
-                  color={selectedColor}
-                  outfit={selectedOutfit}
-                  size="large"
-                  className="size-24 rounded-xl"
-                />
-              </div>
-              {isRetiredCurrent ? (
-                <span
-                  data-tower-avatar-retired=""
-                  className="inline-flex items-center rounded-full border border-border bg-muted px-2 py-0.5 text-2xs font-medium text-muted-foreground"
-                >
-                  {t('bots.new.retiredAvatar', 'Current avatar (retired)')}
-                </span>
-              ) : null}
-            </div>
-
-            <div
-              role="group"
-              aria-label={t('bots.new.characterGrid', 'Choose character')}
-              className="scrollbar-sleek grid max-h-[196px] w-fit grid-cols-8 justify-items-center gap-1.5 overflow-y-auto rounded-lg border border-border/70 bg-muted/25 p-1.5"
-            >
-              {PICKABLE_BOT_MASCOT_IDS.map((mascotId) => {
-                const active = selectedMascot === mascotId
-                return (
-                  <button
-                    key={mascotId}
-                    type="button"
-                    disabled={busy}
-                    autoFocus={active}
-                    data-tower-mascot={mascotId}
-                    aria-label={mascotId}
-                    aria-pressed={active}
-                    onClick={() => setSelectedMascot(mascotId)}
-                    className={cn(
-                      'flex size-10 cursor-pointer items-center justify-center rounded-lg outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50',
-                      active
-                        ? 'ring-2 ring-foreground ring-offset-1 ring-offset-popover'
-                        : 'opacity-85 hover:opacity-100'
-                    )}
+          <div
+            data-tower-avatar-scroll=""
+            className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto px-0.5 py-1"
+          >
+            <div className="flex flex-col items-center gap-3">
+              <div className="flex flex-col items-center gap-1.5">
+                <div data-tower-avatar-preview={selectedMascot}>
+                  <PixelMascotTile
+                    id={selectedMascot}
+                    color={selectedColor}
+                    outfit={selectedOutfit}
+                    size="large"
+                    className="size-24 rounded-xl"
+                  />
+                </div>
+                {isRetiredCurrent ? (
+                  <span
+                    data-tower-avatar-retired=""
+                    className="inline-flex items-center rounded-full border border-border bg-muted px-2 py-0.5 text-2xs font-medium text-muted-foreground"
                   >
-                    <PixelMascotTile
-                      id={mascotId}
-                      color={selectedColor}
-                      outfit={null}
-                      size="small"
-                      className="size-9 rounded-md"
-                    />
-                  </button>
-                )
-              })}
-            </div>
+                    {t('bots.new.retiredAvatar', 'Current avatar (retired)')}
+                  </span>
+                ) : null}
+              </div>
 
-            <BotPictureLook
-              id={selectedMascot}
-              color={selectedColor}
-              onColorChange={setSelectedColor}
-              outfit={selectedOutfit}
-              onOutfitChange={setSelectedOutfit}
-              outfitsOpen
-            />
+              <div
+                role="group"
+                aria-label={t('bots.new.characterGrid', 'Choose character')}
+                data-tower-mascot-grid=""
+                onKeyDown={handleGridKeyDown}
+                className="grid w-full max-w-[380px] grid-cols-[repeat(auto-fill,40px)] justify-center gap-1.5 rounded-lg border border-border/70 bg-muted/25 p-1.5"
+              >
+                {PICKABLE_BOT_MASCOT_IDS.map((mascotId) => {
+                  const active = selectedMascot === mascotId
+                  return (
+                    <button
+                      key={mascotId}
+                      ref={(node) => {
+                        if (node) {
+                          tileRefs.current.set(mascotId, node)
+                        } else {
+                          tileRefs.current.delete(mascotId)
+                        }
+                      }}
+                      type="button"
+                      disabled={busy}
+                      autoFocus={active}
+                      data-tower-mascot={mascotId}
+                      aria-label={mascotId}
+                      aria-pressed={active}
+                      onClick={() => setSelectedMascot(mascotId)}
+                      className={cn(
+                        'flex size-10 cursor-pointer items-center justify-center rounded-lg outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                        active
+                          ? 'ring-2 ring-foreground ring-offset-1 ring-offset-popover'
+                          : 'opacity-85 hover:opacity-100'
+                      )}
+                    >
+                      <PixelMascotTile
+                        id={mascotId}
+                        color={selectedColor}
+                        outfit={null}
+                        size="small"
+                        className="size-9 rounded-md"
+                      />
+                    </button>
+                  )
+                })}
+              </div>
+
+              <BotPictureLook
+                id={selectedMascot}
+                color={selectedColor}
+                onColorChange={setSelectedColor}
+                outfit={selectedOutfit}
+                onOutfitChange={setSelectedOutfit}
+                outfitsOpen
+              />
+            </div>
           </div>
         </TooltipProvider>
 
         {error && (
-          <p role="alert" className="text-xs text-destructive">
+          <p role="alert" className="shrink-0 text-xs text-destructive">
             {error}
           </p>
         )}
 
-        <DialogFooter>
+        <DialogFooter className="shrink-0">
           <Button type="button" variant="ghost" disabled={busy} onClick={closeCleanly}>
             {t('tower.actions.cancel', 'Cancel')}
           </Button>

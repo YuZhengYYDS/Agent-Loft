@@ -195,4 +195,93 @@ describe('M2 office badge Change Avatar, retired S2 handling, and remove confirm
       screen.getByText(`Remove ${helium.name} (${helium.employeeNo}) from office?`)
     ).toBeTruthy()
   })
+
+  it('TowerSessionAvatarDialog syncs DOM focus on ArrowRight in the character grid so Enter keeps B1', () => {
+    const view = sampleTowerView({ regular: 4, language: 'en' })
+    const sessionMember = makeSessionMember(
+      view.members.find((m) => m.memberId === SAMPLE_TOWER_MEMBER_IDS.helium)!,
+      'mascot:D1'
+    )
+
+    render(
+      <TooltipProvider>
+        <TowerBadgeSubDialogs
+          activeDialog="avatar"
+          member={sessionMember}
+          people={pixelPeople}
+          actions={sampleTowerActions()}
+          onClose={() => {}}
+        />
+      </TooltipProvider>
+    )
+
+    const tileA1 = document.querySelector<HTMLButtonElement>('[data-tower-mascot="A1"]')!
+    tileA1.focus()
+    fireEvent.click(tileA1)
+    expect(
+      document
+        .querySelector('[data-tower-avatar-preview]')
+        ?.getAttribute('data-tower-avatar-preview')
+    ).toBe('A1')
+
+    fireEvent.keyDown(tileA1, { key: 'ArrowRight' })
+    const tileB1 = document.querySelector<HTMLButtonElement>('[data-tower-mascot="B1"]')!
+    expect(
+      document
+        .querySelector('[data-tower-avatar-preview]')
+        ?.getAttribute('data-tower-avatar-preview')
+    ).toBe('B1')
+    expect(document.activeElement).toBe(tileB1)
+
+    if (document.activeElement instanceof HTMLElement) {
+      fireEvent.click(document.activeElement)
+    }
+    expect(
+      document
+        .querySelector('[data-tower-avatar-preview]')
+        ?.getAttribute('data-tower-avatar-preview')
+    ).toBe('B1')
+  })
+
+  it('bounds both TowerSessionAvatarDialog and TowerBotAvatarDialog to viewport height with scrollable body and pinned footer', () => {
+    const view = sampleTowerView({ regular: 4, language: 'en' })
+    const sessionMember = makeSessionMember(
+      view.members.find((m) => m.memberId === SAMPLE_TOWER_MEMBER_IDS.helium)!
+    )
+    const commander = view.members.find((m) => m.memberId === SAMPLE_TOWER_MEMBER_IDS.commander)!
+
+    const { rerender } = render(
+      <TooltipProvider>
+        <TowerBadgeSubDialogs
+          activeDialog="avatar"
+          member={sessionMember}
+          people={pixelPeople}
+          actions={sampleTowerActions()}
+          onClose={() => {}}
+        />
+      </TooltipProvider>
+    )
+
+    const sessionDialog = document.querySelector<HTMLElement>('[data-tower-session-avatar-dialog]')!
+    expect(sessionDialog.className).toContain('max-h-[calc(100%-1.5rem)]')
+    expect(sessionDialog.querySelector('[data-tower-avatar-scroll]')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Save' })).toBeTruthy()
+
+    rerender(
+      <TooltipProvider>
+        <TowerBadgeSubDialogs
+          activeDialog="avatar"
+          member={commander}
+          people={pixelPeople}
+          actions={sampleTowerActions()}
+          onClose={() => {}}
+        />
+      </TooltipProvider>
+    )
+
+    const botDialog = document.querySelector<HTMLElement>('[data-tower-bot-avatar-dialog]')!
+    expect(botDialog.className).toContain('max-h-[calc(100%-1.5rem)]')
+    expect(botDialog.querySelector('[data-tower-avatar-scroll]')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Done' })).toBeTruthy()
+  })
 })
