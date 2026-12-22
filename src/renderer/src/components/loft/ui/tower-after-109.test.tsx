@@ -599,7 +599,7 @@ describe('TowerShell active locate settlement on Pause and prefers-reduced-motio
 })
 
 describe('Single-source devicePixelRatio invariants across scene and ui', () => {
-  it('updates DPR and pixelScale via device-pixel-content-box ResizeObserver, resize, hidden->visible, and post-render fallback without misalignment', () => {
+  it('updates DPR and pixelScale cleanly via resize, hidden->visible, and non-width-changing re-render without misalignment', () => {
     let currentDpr = 1
     Object.defineProperty(window, 'devicePixelRatio', {
       configurable: true,
@@ -610,159 +610,135 @@ describe('Single-source devicePixelRatio invariants across scene and ui', () => 
       get: () => 'visible'
     })
 
-    const origResizeObserver = globalThis.ResizeObserver
-    const dpcbCallbacks: ResizeObserverCallback[] = []
-    class MockResizeObserver {
-      private readonly cb: ResizeObserverCallback
-      constructor(cb: ResizeObserverCallback) {
-        this.cb = cb
-      }
-      observe(_target: Element, options?: ResizeObserverOptions): void {
-        if (options?.box === 'device-pixel-content-box') {
-          dpcbCallbacks.push(this.cb)
+    const floorOptions: SceneOptions[] = []
+    const courierOptions: SceneOptions[] = []
+    const spyScene: TowerSceneModule = {
+      ...towerScene,
+      pickPixelScale: (_w, dpr) => Math.max(1, Math.round(2 * dpr)),
+      mountFloor: (_canvas, _scene, opts) => {
+        floorOptions.push(opts)
+        return {
+          update: (_nextScene, nextOpts) => {
+            floorOptions.push(nextOpts)
+          },
+          setVisible: () => {},
+          playConstruction: () => Promise.resolve(),
+          playArrival: () => Promise.resolve(),
+          playCue: () => {},
+          destroy: () => {}
+        }
+      },
+      mountRoof: () => ({ update: () => {}, setVisible: () => {}, destroy: () => {} }),
+      mountGround: () => ({ update: () => {}, setVisible: () => {}, destroy: () => {} }),
+      mountCourierLayer: (_host, opts) => {
+        courierOptions.push(opts)
+        return {
+          send: () => Promise.resolve(),
+          update: (nextOpts) => {
+            courierOptions.push(nextOpts)
+          },
+          destroy: () => {}
         }
       }
-      unobserve(): void {}
-      disconnect(): void {}
     }
-    globalThis.ResizeObserver = MockResizeObserver
 
-    try {
-      const floorOptions: SceneOptions[] = []
-      const courierOptions: SceneOptions[] = []
-      const spyScene: TowerSceneModule = {
-        ...towerScene,
-        pickPixelScale: (_w, dpr) => Math.max(1, Math.round(2 * dpr)),
-        mountFloor: (_canvas, _scene, opts) => {
-          floorOptions.push(opts)
-          return {
-            update: (_nextScene, nextOpts) => {
-              floorOptions.push(nextOpts)
-            },
-            setVisible: () => {},
-            playConstruction: () => Promise.resolve(),
-            playArrival: () => Promise.resolve(),
-            playCue: () => {},
-            destroy: () => {}
-          }
-        },
-        mountRoof: () => ({ update: () => {}, setVisible: () => {}, destroy: () => {} }),
-        mountGround: () => ({ update: () => {}, setVisible: () => {}, destroy: () => {} }),
-        mountCourierLayer: (_host, opts) => {
-          courierOptions.push(opts)
-          return {
-            send: () => Promise.resolve(),
-            update: (nextOpts) => {
-              courierOptions.push(nextOpts)
-            },
-            destroy: () => {}
-          }
-        }
-      }
+    const view = sampleTowerView({ regular: 4, language: 'en' })
+    const { rerender } = render(
+      <TooltipProvider>
+        <TowerViewport
+          floors={view.floors}
+          teamCounts={view.counts}
+          scene={spyScene}
+          theme="light"
+          animate={false}
+          selectedMemberId={null}
+          onSelectMember={() => {}}
+          onSelectEmptySeat={() => {}}
+          onSelectCommanderBoard={() => {}}
+        />
+      </TooltipProvider>
+    )
 
-      const view = sampleTowerView({ regular: 4, language: 'en' })
-      const { rerender } = render(
-        <TooltipProvider>
-          <TowerViewport
-            floors={view.floors}
-            teamCounts={view.counts}
-            scene={spyScene}
-            theme="light"
-            animate={false}
-            selectedMemberId={null}
-            onSelectMember={() => {}}
-            onSelectEmptySeat={() => {}}
-            onSelectCommanderBoard={() => {}}
-          />
-        </TooltipProvider>
-      )
+    expect(floorOptions.at(-1)).toMatchObject({ pixelScale: 2, devicePixelRatio: 1 })
+    expect(courierOptions.at(-1)).toMatchObject({ pixelScale: 2, devicePixelRatio: 1 })
 
-      expect(dpcbCallbacks.length).toBeGreaterThanOrEqual(1)
-      expect(floorOptions.at(-1)).toMatchObject({ pixelScale: 2, devicePixelRatio: 1 })
-      expect(courierOptions.at(-1)).toMatchObject({ pixelScale: 2, devicePixelRatio: 1 })
-
-      // 1. Primary trigger: device-pixel-content-box ResizeObserver fires on DPR 1 -> 2 with NO resize/matchMedia
-      currentDpr = 2
-      act(() => {
-        for (const cb of dpcbCallbacks) {
-          cb([], new MockResizeObserver(cb))
-        }
-      })
-      expect(floorOptions.at(-1)).toMatchObject({ pixelScale: 4, devicePixelRatio: 2 })
-      expect(courierOptions.at(-1)).toMatchObject({ pixelScale: 4, devicePixelRatio: 2 })
-
-      // 2. Hidden -> visible transition updates DPR 2 -> 1.5 without resize/matchMedia
-      act(() => {
-        Object.defineProperty(document, 'visibilityState', {
-          configurable: true,
-          get: () => 'hidden'
-        })
-        document.dispatchEvent(new Event('visibilitychange'))
-      })
-      currentDpr = 1.5
-      act(() => {
-        Object.defineProperty(document, 'visibilityState', {
-          configurable: true,
-          get: () => 'visible'
-        })
-        document.dispatchEvent(new Event('visibilitychange'))
-      })
-      expect(floorOptions.at(-1)).toMatchObject({ pixelScale: 3, devicePixelRatio: 1.5 })
-      expect(courierOptions.at(-1)).toMatchObject({ pixelScale: 3, devicePixelRatio: 1.5 })
-
-      // 3. Silent DPR flip (1.5 -> 2, NO event) + normal rerender: every emitted options pair stays self-consistent
-      // (pixelScale === 2 * devicePixelRatio on every update), and post-render fallback converges to (4, 2)
-      floorOptions.length = 0
-      currentDpr = 2
-      rerender(
-        <TooltipProvider>
-          <TowerViewport
-            floors={view.floors}
-            teamCounts={{ ...view.counts, working: view.counts.working + 1 }}
-            scene={spyScene}
-            theme="light"
-            animate={false}
-            selectedMemberId={null}
-            onSelectMember={() => {}}
-            onSelectEmptySeat={() => {}}
-            onSelectCommanderBoard={() => {}}
-          />
-        </TooltipProvider>
-      )
-      for (const opts of floorOptions) {
-        expect(opts.pixelScale).toBe(Math.round(2 * opts.devicePixelRatio))
-      }
-      expect(floorOptions.at(-1)).toMatchObject({ pixelScale: 4, devicePixelRatio: 2 })
-      expect(courierOptions.at(-1)).toMatchObject({ pixelScale: 4, devicePixelRatio: 2 })
-
-      // 4. Window resize updates DPR 2 -> 1
-      currentDpr = 1
-      act(() => {
-        window.dispatchEvent(new Event('resize'))
-      })
-      expect(floorOptions.at(-1)).toMatchObject({ pixelScale: 2, devicePixelRatio: 1 })
-      expect(courierOptions.at(-1)).toMatchObject({ pixelScale: 2, devicePixelRatio: 1 })
-    } finally {
-      globalThis.ResizeObserver = origResizeObserver
+    // 1. Silent DPR flip (1 -> 2, NO event): until a re-render occurs, scene stays aligned on (2, 1);
+    // on the next non-width-changing re-render (e.g. selecting another seat), useSyncExternalStore picks up (4, 2) synchronously.
+    floorOptions.length = 0
+    currentDpr = 2
+    rerender(
+      <TooltipProvider>
+        <TowerViewport
+          floors={view.floors}
+          teamCounts={view.counts}
+          scene={spyScene}
+          theme="light"
+          animate={false}
+          selectedMemberId={view.members[1].memberId}
+          onSelectMember={() => {}}
+          onSelectEmptySeat={() => {}}
+          onSelectCommanderBoard={() => {}}
+        />
+      </TooltipProvider>
+    )
+    for (const opts of floorOptions) {
+      expect(opts.pixelScale).toBe(Math.round(2 * opts.devicePixelRatio))
     }
+    expect(floorOptions.at(-1)).toMatchObject({ pixelScale: 4, devicePixelRatio: 2 })
+    expect(courierOptions.at(-1)).toMatchObject({ pixelScale: 4, devicePixelRatio: 2 })
+
+    // 2. Hidden -> visible transition updates DPR 2 -> 1.5 without resize/matchMedia
+    act(() => {
+      Object.defineProperty(document, 'visibilityState', {
+        configurable: true,
+        get: () => 'hidden'
+      })
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    currentDpr = 1.5
+    act(() => {
+      Object.defineProperty(document, 'visibilityState', {
+        configurable: true,
+        get: () => 'visible'
+      })
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    expect(floorOptions.at(-1)).toMatchObject({ pixelScale: 3, devicePixelRatio: 1.5 })
+    expect(courierOptions.at(-1)).toMatchObject({ pixelScale: 3, devicePixelRatio: 1.5 })
+
+    // 3. Window resize updates DPR 1.5 -> 1
+    currentDpr = 1
+    act(() => {
+      window.dispatchEvent(new Event('resize'))
+    })
+    expect(floorOptions.at(-1)).toMatchObject({ pixelScale: 2, devicePixelRatio: 1 })
+    expect(courierOptions.at(-1)).toMatchObject({ pixelScale: 2, devicePixelRatio: 1 })
   })
 
-  it('restricts window.devicePixelRatio reads in loft/scene and loft/ui exclusively to use-tower-dpr.ts', () => {
+  it('restricts window.devicePixelRatio to use-tower-dpr.ts and forbids custom dppx or device-pixel-content-box code in loft/scene and loft/ui', () => {
     const loftDir = path.resolve(import.meta.dirname, '..')
     const roots = [path.join(loftDir, 'scene'), path.join(loftDir, 'ui')]
-    const matches: string[] = []
+    const dprMatches: string[] = []
+    const dppxMatches: string[] = []
+    const dpcbMatches: string[] = []
 
     const walk = (dir: string): void => {
       for (const entry of readdirSync(dir, { withFileTypes: true })) {
         const full = path.join(dir, entry.name)
         if (entry.isDirectory()) {
           walk(full)
-        } else if (
-          /\.(ts|tsx)$/.test(entry.name) &&
-          !entry.name.includes('.test.') &&
-          readFileSync(full, 'utf8').includes('window.devicePixelRatio')
-        ) {
-          matches.push(path.relative(loftDir, full).replaceAll('\\', '/'))
+        } else if (/\.(ts|tsx)$/.test(entry.name) && !entry.name.includes('.test.')) {
+          const text = readFileSync(full, 'utf8')
+          const rel = path.relative(loftDir, full).replaceAll('\\', '/')
+          if (text.includes('window.devicePixelRatio')) {
+            dprMatches.push(rel)
+          }
+          if (text.includes('dppx')) {
+            dppxMatches.push(rel)
+          }
+          if (text.includes('device-pixel-content-box')) {
+            dpcbMatches.push(rel)
+          }
         }
       }
     }
@@ -771,6 +747,8 @@ describe('Single-source devicePixelRatio invariants across scene and ui', () => 
       walk(root)
     }
 
-    expect(matches).toEqual(['ui/use-tower-dpr.ts'])
+    expect(dprMatches).toEqual(['ui/use-tower-dpr.ts'])
+    expect(dppxMatches).toEqual([])
+    expect(dpcbMatches).toEqual([])
   })
 })

@@ -52,7 +52,7 @@ export function useTowerViewportSizing(scrollRef: React.RefObject<HTMLDivElement
   dpr: number
 } {
   const [containerWidth, setContainerWidth] = useState(820)
-  const dpr = useTowerDevicePixelRatio(scrollRef)
+  const dpr = useTowerDevicePixelRatio()
 
   useEffect(() => {
     const container = scrollRef.current
