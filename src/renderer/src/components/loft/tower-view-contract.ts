@@ -174,8 +174,9 @@ export type TowerActions = {
   openHome(memberId: string): boolean
   /** The seat is used only when the bot is not seated yet; a bot already in the office is left where it is. */
   addBot(bot: { hostId: string; botId: string }, seat?: TowerSeatRef): Promise<TowerActionResult>
+  /** A session is named by its host and key together; the same key on two hosts is two sessions. */
   addSession(
-    sessionKey: string,
+    session: { hostId: string; sessionKey: string },
     profile: TowerMemberProfile,
     role: string | null,
     seat?: TowerSeatRef
