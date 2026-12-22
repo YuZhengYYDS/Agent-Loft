@@ -97,6 +97,7 @@ async function open(options: { marks?: TowerCollabMarksStorage } = {}): Promise<
     },
     items: async () => null,
     listening: () => listening,
+    listeningCycle: () => (listening ? 1 : null),
     marks: options.marks ?? createTowerCollabMarksFile(marksPath),
     defer: (run) => deferred.push(run),
     log: () => undefined

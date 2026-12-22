@@ -28,10 +28,26 @@ let clock: number
 let events: TowerCollabEvent[]
 let logs: string[]
 let listening: boolean
+let cycle: number
+
+/** As the window registry does: a window beginning to listen after none did starts a new cycle. */
+function listen(on: boolean): void {
+  cycle += on && !listening ? 1 : 0
+  listening = on
+}
 let reads: { lastEventId: number; doneEvents: number }
 let failReads: boolean
 /** Holds a batch between its read and its return. */
-let gate: { reached: () => void; released: Promise<void> } | null
+type Gate = { reached: () => void; released: Promise<void> }
+let gate: Gate | null
+/** Hold the next `items()` call before it answers, and the next marks write before it is written. */
+let itemsGate: Gate | null
+let saveGate: Gate | null
+
+async function pass(held: Gate | null): Promise<void> {
+  held?.reached()
+  await held?.released
+}
 let sources: TowerCollabSource[]
 
 beforeEach(async () => {
@@ -43,8 +59,11 @@ beforeEach(async () => {
   logs = []
   sources = []
   listening = true
+  cycle = 1
   failReads = false
   gate = null
+  itemsGate = null
+  saveGate = null
   reads = { lastEventId: 0, doneEvents: 0 }
   clock = 500
   tower = await office(emptyTowerState())
@@ -107,13 +126,32 @@ const reader: TowerCollabItemReader = {
   }
 }
 
+function heldMarks(): TowerCollabMarksStorage {
+  const file = createTowerCollabMarksFile(marksPath)
+  return {
+    load: () => file.load(),
+    save: async (saved) => {
+      const held = saveGate
+      saveGate = null
+      await pass(held)
+      await file.save(saved)
+    }
+  }
+}
+
 async function open(marks?: TowerCollabMarksStorage): Promise<TowerCollabSource> {
   const source = await TowerCollabSource.open({
     tower,
     bots: { bots: () => [], groupMemberBot: () => null, homeChatBot: () => null },
-    marks: marks ?? createTowerCollabMarksFile(marksPath),
-    items: async () => reader,
+    marks: marks ?? heldMarks(),
+    items: async () => {
+      const held = itemsGate
+      itemsGate = null
+      await pass(held)
+      return reader
+    },
     listening: () => listening,
+    listeningCycle: () => (listening ? cycle : null),
     log: (message, detail) => void logs.push(`${message} ${String(detail)}`)
   })
   sources.push(source)
@@ -351,7 +389,7 @@ it('celebrates nothing and reads nothing while the term has no recorded start, n
   // The owner names A again: its term starts now, and the done before it stays unplayed.
   clock = 4000
   await tower.apply({ type: 'set-commander', requestId: 'r5', memberId: 'm1' })
-  listening = false
+  listen(false)
   done(second, A, 4001)
   await source.itemsChanged(ITEMS_NOTICE)
   await source.itemsChanged({ kinds: ['chats'] })
@@ -359,8 +397,8 @@ it('celebrates nothing and reads nothing while the term has no recorded start, n
   expect(played()).toEqual([])
 
   // A window is back: what was done while none listened is never played.
-  listening = true
-  await source.listeningChanged(true)
+  listen(true)
+  await source.listeningChanged()
   done(third, A, 4002)
   await source.itemsChanged(ITEMS_NOTICE)
   expect(played()).toEqual([['item:3:done:6', 4002, 'm1']])
@@ -380,8 +418,8 @@ it('stops when the last window leaves during a read: the batch in flight is drop
   const reading = source.itemsChanged(ITEMS_NOTICE)
   await reached
   // doneEvents(0, 2) has read event 2 and has not returned it yet.
-  listening = false
-  void source.listeningChanged(false)
+  listen(false)
+  void source.listeningChanged()
   gate = null
   expect(done(add(A, 'After the window left', 1300), A, 1400)).toBe(4)
   release()
@@ -398,8 +436,8 @@ it('stops when the last window leaves during a read: the batch in flight is drop
   expect(marks().itemEventCursor).toBe(0)
 
   // A window is back: the cursor starts over at event 6 and none of the three is ever played.
-  listening = true
-  await source.listeningChanged(true)
+  listen(true)
+  await source.listeningChanged()
   await source.settled()
   expect(marks()).toEqual({ version: 1, itemEventCursor: 6, playedIds: [] })
   await source.itemsChanged(ITEMS_NOTICE)
@@ -411,23 +449,45 @@ it('stops when the last window leaves during a read: the batch in flight is drop
   expect(marks()).toEqual({ version: 1, itemEventCursor: 8, playedIds: ['item:4:done:8'] })
 })
 
-/** Event 2 is read and held; `leave` runs; event 4 is written; `comeBack` runs; the read is let go; event 6 is written. */
-async function heldRead(
+type Held = 'read' | 'save' | 'items'
+
+/**
+ * A round for event 2 is held at `at`; with `again`, a second notice comes while it is held; `leave`
+ * runs; event 4 is written; `comeBack` runs; the round is let go; event 6 is written.
+ */
+async function heldRound(
   source: TowerCollabSource,
-  leave: () => void,
-  comeBack: () => void
+  at: Held,
+  windows: 'close and reopen' | 'one stays',
+  again = false
 ): Promise<void> {
   expect(done(add(A, 'Held', 1100), A, 1200)).toBe(2)
   let release = (): void => undefined
   const reached = new Promise<void>((resolve) => {
-    gate = { reached: resolve, released: new Promise((free) => (release = free)) }
+    const held = { reached: resolve, released: new Promise<void>((free) => (release = free)) }
+    gate = at === 'read' ? held : null
+    saveGate = at === 'save' ? held : null
+    itemsGate = at === 'items' ? held : null
   })
   const reading = source.itemsChanged(ITEMS_NOTICE)
   await reached
   gate = null
-  leave()
+  if (again) {
+    void source.itemsChanged(ITEMS_NOTICE)
+  }
+  if (windows === 'close and reopen') {
+    listen(false)
+    void source.listeningChanged()
+  }
   expect(done(add(A, 'While held', 1300), A, 1400)).toBe(4)
-  comeBack()
+  if (windows === 'close and reopen') {
+    listen(true)
+    void source.listeningChanged()
+  }
+  if (at === 'items' && windows === 'close and reopen') {
+    // The new cycle's baseline is on disk before the old round goes on.
+    await vi.waitFor(() => expect(marks().itemEventCursor).toBe(4))
+  }
   release()
   await reading
   await source.settled()
@@ -436,33 +496,112 @@ async function heldRead(
   await source.settled()
 }
 
-it('drops a read held while the office was closed and opened again: only what came after the window returned plays', async () => {
-  const source = await open()
-  await heldRead(
-    source,
-    () => {
-      listening = false
-      void source.listeningChanged(false)
-    },
-    () => {
-      listening = true
-      void source.listeningChanged(true)
-    }
-  )
-  expect(played()).toEqual([['item:3:done:6', 1600, 'm1']])
-  expect(marks()).toEqual({ version: 1, itemEventCursor: 6, playedIds: ['item:3:done:6'] })
-})
+const ONLY_6 = [['item:3:done:6', 1600, 'm1']]
+const ALL_3 = [
+  ['item:1:done:2', 1200, 'm1'],
+  ['item:2:done:4', 1400, 'm1'],
+  ['item:3:done:6', 1600, 'm1']
+]
 
-it('plays all of a held read when another window kept listening the whole time', async () => {
+it.each<[Held, boolean]>([
+  ['read', false],
+  ['read', true],
+  ['save', false],
+  ['save', true],
+  ['items', false],
+  ['items', true]
+])(
+  'a round held at its %s (second notice meanwhile: %s) while the office was closed and opened again plays only what came after the window returned',
+  async (at, again) => {
+    const source = await open()
+    await heldRound(source, at, 'close and reopen', again)
+    expect(played()).toEqual(ONLY_6)
+    expect(marks()).toEqual({ version: 1, itemEventCursor: 6, playedIds: ['item:3:done:6'] })
+  }
+)
+
+it.each<[Held, boolean]>([
+  ['read', false],
+  ['save', true],
+  ['items', true]
+])(
+  'a round held at its %s (second notice meanwhile: %s) plays everything when another window kept listening the whole time',
+  async (at, again) => {
+    const source = await open()
+    // One of two windows leaves and returns: the count never reaches zero, so nothing is announced.
+    await heldRound(source, at, 'one stays', again)
+    expect(played()).toEqual(ALL_3)
+  }
+)
+
+it.each<['close and reopen' | 'one stays', unknown[]]>([
+  ['close and reopen', [['item:4:done:8', 1800, 'm1']]],
+  [
+    'one stays',
+    [
+      ['item:3:done:6', 1600, 'm1'],
+      ['item:4:done:8', 1800, 'm1']
+    ]
+  ]
+])(
+  'startup with the first marks write held (%s): what is recorded in a gap with no window never plays',
+  async (windows, expected) => {
+    // The run before left the cursor at 2; event 4 is recorded while the app is closed.
+    expect(done(add(A, 'Before', 1100), A, 1200)).toBe(2)
+    writeFileSync(marksPath, '{"version":1,"itemEventCursor":2,"playedIds":[]}')
+    expect(done(add(A, 'While closed', 1300), A, 1400)).toBe(4)
+    // A window already listens. The startup baseline's save of 4 is held.
+    let release = (): void => undefined
+    const reached = new Promise<void>((resolve) => {
+      saveGate = { reached: resolve, released: new Promise<void>((free) => (release = free)) }
+    })
+    const opening = open()
+    await reached
+    // While the source opens nothing tells it of windows leaving and coming.
+    if (windows === 'close and reopen') {
+      listen(false)
+    }
+    expect(done(add(A, 'In the gap', 1500), A, 1600)).toBe(6)
+    if (windows === 'close and reopen') {
+      listen(true)
+    }
+    release()
+    const source = await opening
+    // As the runtime does once the source is open.
+    void source.listeningChanged()
+    await source.itemsChanged(ITEMS_NOTICE)
+    await source.settled()
+    expect(done(add(A, 'After', 1700), A, 1800)).toBe(8)
+    await source.itemsChanged(ITEMS_NOTICE)
+    await source.settled()
+    expect(played()).toEqual(expected)
+  }
+)
+
+it('a notice in a new cycle gets its own round while a round of the cycle before still waits', async () => {
   const source = await open()
-  // One of two windows leaves and returns: the count never reaches zero, so nothing is announced.
-  const nothing = (): void => undefined
-  await heldRead(source, nothing, nothing)
-  expect(played()).toEqual([
-    ['item:1:done:2', 1200, 'm1'],
-    ['item:2:done:4', 1400, 'm1'],
-    ['item:3:done:6', 1600, 'm1']
-  ])
+  expect(done(add(A, 'Held', 1100), A, 1200)).toBe(2)
+  let release = (): void => undefined
+  const reached = new Promise<void>((resolve) => {
+    saveGate = { reached: resolve, released: new Promise<void>((free) => (release = free)) }
+  })
+  void source.itemsChanged(ITEMS_NOTICE)
+  await reached
+  // A second round of the old cycle waits behind the held one.
+  void source.itemsChanged(ITEMS_NOTICE)
+  listen(false)
+  void source.listeningChanged()
+  listen(true)
+  void source.listeningChanged()
+  // The new cycle's baseline has read the newest event (2) and waits behind the held save.
+  await new Promise((resolve) => setImmediate(resolve))
+  // Recorded and noticed in the new cycle, while the old rounds have not ended.
+  expect(done(add(A, 'New cycle', 1300), A, 1400)).toBe(4)
+  const noticed = source.itemsChanged(ITEMS_NOTICE)
+  release()
+  await noticed
+  await source.settled()
+  expect(played()).toEqual([['item:2:done:4', 1400, 'm1']])
 })
 
 it('takes the newest event when the window returns, not when a held read ends: what is done after the return plays', async () => {
@@ -475,10 +614,10 @@ it('takes the newest event when the window returns, not when a held read ends: w
   const reading = source.itemsChanged(ITEMS_NOTICE)
   await reached
   gate = null
-  listening = false
-  void source.listeningChanged(false)
-  listening = true
-  void source.listeningChanged(true)
+  listen(false)
+  void source.listeningChanged()
+  listen(true)
+  void source.listeningChanged()
   // The baseline is taken while the old read is still held.
   await vi.waitFor(() => expect(marks().itemEventCursor).toBe(2))
   expect(done(add(A, 'After the return', 1300), A, 1400)).toBe(4)
@@ -491,10 +630,10 @@ it('takes the newest event when the window returns, not when a held read ends: w
 
 it('starts over at the newest event at the first notice after a gap when nothing told it a window came back', async () => {
   const source = await open()
-  listening = false
+  listen(false)
   expect(done(add(A, 'Unwatched', 1100), A, 1200)).toBe(2)
   await source.itemsChanged(ITEMS_NOTICE)
-  listening = true
+  listen(true)
   expect(done(add(A, 'First after the gap', 1300), A, 1400)).toBe(4)
   await source.itemsChanged(ITEMS_NOTICE)
   await source.settled()
@@ -550,7 +689,7 @@ it('restart with an old cursor and no window: the first window to arrive starts 
   await source.settled()
   source.dispose()
 
-  listening = false
+  listen(false)
   done(b, A, 2102)
   source = await open()
   reads = { lastEventId: 0, doneEvents: 0 }
@@ -559,8 +698,8 @@ it('restart with an old cursor and no window: the first window to arrive starts 
   expect(reads).toEqual({ lastEventId: 0, doneEvents: 0 })
   expect(marks().itemEventCursor).toBe(101)
 
-  listening = true
-  await source.listeningChanged(true)
+  listen(true)
+  await source.listeningChanged()
   // One read of the newest event id, and no other read before it.
   expect(reads).toEqual({ lastEventId: 1, doneEvents: 0 })
   await source.settled()
@@ -577,13 +716,13 @@ it('one done with no window, a window arrives, a second done: only the second pl
   const first = add(A, 'With nobody listening')
   const second = add(A, 'With a window listening')
   const source = await open()
-  listening = false
-  await source.listeningChanged(false)
+  listen(false)
+  await source.listeningChanged()
   nextEventId(101)
   done(first, A, 2101)
   await source.itemsChanged(ITEMS_NOTICE)
-  listening = true
-  await source.listeningChanged(true)
+  listen(true)
+  await source.listeningChanged()
   done(second, A, 2102)
   await source.itemsChanged(ITEMS_NOTICE)
   await source.itemsChanged(ITEMS_NOTICE)

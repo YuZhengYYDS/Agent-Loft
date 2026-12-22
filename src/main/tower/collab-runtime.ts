@@ -4,7 +4,11 @@ import { join } from 'node:path'
 import { runtimeBotGroups } from '../bots/bot-group-runtime'
 import { botOfSession } from '../bots/bot-session-tabs'
 import type { LoftRuntimeService } from '../runtime/loft-runtime'
-import { setTowerCollabListeningChanged, towerCollabListening } from './collab-listeners'
+import {
+  setTowerCollabListeningChanged,
+  towerCollabListening,
+  towerCollabListeningCycle
+} from './collab-listeners'
 import { createTowerCollabMarksFile, TOWER_COLLAB_MARKS_FILE_NAME } from './collab-marks'
 import { setTowerCollabObserver } from './collab-orchestration-hook'
 import { TowerCollabSource } from './collab-source'
@@ -26,15 +30,16 @@ export async function startTowerCollab(
     },
     marks: createTowerCollabMarksFile(join(directory, TOWER_COLLAB_MARKS_FILE_NAME)),
     items: () => runtime.botItems.existingStore(false),
-    listening: towerCollabListening
+    listening: towerCollabListening,
+    listeningCycle: towerCollabListeningCycle
   })
   setTowerCollabObserver({
     wanted: towerCollabListening,
     observe: (db, observation) => source.observe(db, observation)
   })
-  setTowerCollabListeningChanged((listening) => void source.listeningChanged(listening))
-  // A window that began listening while the source opened was not announced.
-  void source.listeningChanged(towerCollabListening())
+  setTowerCollabListeningChanged(() => void source.listeningChanged())
+  // A change while the source opened was not announced; its cycle number says so.
+  void source.listeningChanged()
   const stopItems = runtime.onClientEvent(
     (event) => {
       if (event.type === 'botsChanged') {

@@ -10,12 +10,11 @@ export type TowerCollabListenerWindow = {
 
 const listeners = new Map<number, number>()
 const watched = new WeakSet<TowerCollabListenerWindow>()
-let changed: ((listening: boolean) => void) | null = null
+let changed: (() => void) | null = null
+let cycle = 0
 
 /** Told each time the first window starts listening or the last one stops. */
-export function setTowerCollabListeningChanged(
-  listener: ((listening: boolean) => void) | null
-): void {
+export function setTowerCollabListeningChanged(listener: (() => void) | null): void {
   changed = listener
 }
 
@@ -23,8 +22,18 @@ function change(apply: () => void): void {
   const before = listeners.size > 0
   apply()
   if (listeners.size > 0 !== before) {
-    changed?.(!before)
+    // Numbered here, where windows register, so no reader can miss a cycle it was not told about.
+    cycle += before ? 0 : 1
+    changed?.()
   }
+}
+
+/**
+ * The number of the listening cycle now: it goes up each time a window begins to listen after none
+ * did. Null while no window listens.
+ */
+export function towerCollabListeningCycle(): number | null {
+  return listeners.size > 0 ? cycle : null
 }
 
 export function towerCollabListening(): boolean {

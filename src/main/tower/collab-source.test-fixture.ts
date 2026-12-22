@@ -66,6 +66,7 @@ export async function collabRig(
     },
     items: async () => null,
     listening,
+    listeningCycle: () => (listening() ? 1 : null),
     defer: (run) => deferred.push(run),
     retry: (run) => deferred.push(run),
     log: (message) => void logs.push(message),

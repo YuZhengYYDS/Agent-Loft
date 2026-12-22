@@ -1,14 +1,19 @@
 // Living Pixel Tower: when the bot items' done events are read. A done event is handed on only if a
-// window was listening when it was recorded: whatever is recorded with nobody listening is jumped
-// over by moving the cursor to the newest event as soon as a window listens again.
+// window was listening when it was recorded. That holds by structure: listening time is cut into
+// numbered cycles where windows register, every read round belongs to the cycle it was asked in,
+// each cycle first moves the cursor to the newest event, and a round or baseline found in another
+// cycle, or with nobody listening, is void: it saves no cursor and sends nothing.
 import type { BotItemDoneEvent } from '../bots/bot-item-done-events'
 import { walkItemDoneEvents, type TowerCollabItemReader } from './collab-item-done'
 
 export type TowerItemDoneReadsDeps = {
   /** This computer's bot items; null while this profile has no items file. */
   items: () => Promise<TowerCollabItemReader | null>
-  /** Whether a window listens now; false for good once the source is disposed. */
-  listening: () => boolean
+  /**
+   * The number of the listening cycle now: it goes up, at once, each time a window begins to listen
+   * after none did. Null while nobody listens, and for good once the source is disposed.
+   */
+  cycle: () => number | null
   /** Every item event up to this id was examined; null until a baseline is saved. */
   cursor: () => number | null
   /** Resolves false when the cursor could not be put on disk; it then has not moved. */
@@ -18,104 +23,113 @@ export type TowerItemDoneReadsDeps = {
 }
 
 export class TowerItemDoneReads {
-  /** What follows the cursor was recorded, or may have been, with no window listening. */
-  private unwatched = true
-  /** Counts the times a window began listening after none did; a read round belongs to one. */
-  private cycle = 0
-  private reads: Promise<void> = Promise.resolve()
-  private readQueued = false
+  /** The cycle `baselined` is for. */
+  private baselineCycle: number | null = null
+  /** That cycle's move of the cursor to the newest event: true once it is saved. */
+  private baselined: Promise<boolean> = Promise.resolve(false)
+  /** The cycle a round is waiting to run for: one waiting round for each cycle. */
+  private queuedCycle: number | null = null
+  private rounds: Promise<void> = Promise.resolve()
 
   constructor(private readonly deps: TowerItemDoneReadsDeps) {}
 
   /** On opening: nothing recorded before now is ever played, whatever cursor was left on disk. */
   start(): Promise<void> {
-    if (this.deps.cursor() === null || this.deps.listening()) {
-      this.reads = this.baseline().catch((error: unknown) => this.deps.fail(error))
+    if (this.look() === null && this.deps.cursor() === null) {
+      // No cycle yet; this only leaves a cursor on disk.
+      this.baselined = this.baseline(null)
     }
-    return this.reads
+    return this.settled()
   }
 
-  /** A notice that items changed: one read is queued at a time. */
+  /** A notice that items changed: a round is queued for the cycle the notice came in. */
   noticed(): Promise<void> {
-    if (this.watched() && !this.readQueued) {
-      this.readQueued = true
-      this.reads = this.reads
+    const cycle = this.look()
+    // A round still waiting for an earlier cycle never stands for this notice: it is void.
+    if (cycle !== null && this.queuedCycle !== cycle) {
+      this.queuedCycle = cycle
+      this.rounds = this.rounds
         .then(() => {
-          this.readQueued = false
-          return this.read()
+          if (this.queuedCycle === cycle) {
+            this.queuedCycle = null
+          }
+          return this.round(cycle)
         })
         .catch((error: unknown) => this.deps.fail(error))
     }
-    return this.reads
+    return this.settled()
   }
 
-  /** The first window started listening, or the last one stopped. */
-  listeningChanged(listening: boolean): Promise<void> {
-    if (!listening) {
-      this.unwatched = true
-    } else if (this.unwatched) {
-      // A new cycle. The cursor goes to the newest event as of now, not after a round still under
-      // way: that round belongs to the cycle before and stops. Every later read waits for this.
-      this.cycle++
-      const baseline = this.baseline().catch((error: unknown) => this.deps.fail(error))
-      this.reads = Promise.all([this.reads, baseline]).then(() => undefined)
+  /** The first window started listening, or the last one stopped: a prompt to look at the cycle. */
+  listeningChanged(): Promise<void> {
+    this.look()
+    return this.settled()
+  }
+
+  /** Every round and baseline asked for so far has ended. */
+  async settled(): Promise<void> {
+    let rounds: Promise<void>
+    let baselined: Promise<boolean>
+    do {
+      rounds = this.rounds
+      baselined = this.baselined
+      await Promise.all([rounds, baselined])
+    } while (rounds !== this.rounds || baselined !== this.baselined)
+  }
+
+  /** The cycle now; one seen for the first time starts with its baseline, before any of its reads. */
+  private look(): number | null {
+    const cycle = this.deps.cycle()
+    if (cycle !== null && cycle !== this.baselineCycle) {
+      this.baselineCycle = cycle
+      this.baselined = this.baseline(cycle)
     }
-    return this.reads
+    return cycle
   }
 
-  settled(): Promise<void> {
-    return this.reads
-  }
-
-  private watched(): boolean {
-    if (!this.deps.listening()) {
-      this.unwatched = true
-      return false
-    }
-    return true
-  }
-
-  private async baseline(): Promise<void> {
-    // Taken with nobody listening it covers nothing after it; cleared first, so a window lost
-    // while this reads sets it again.
-    this.unwatched = !this.deps.listening()
+  /** Never rejects. False when it was not saved; void when its cycle is over. */
+  private async baseline(cycle: number | null): Promise<boolean> {
     try {
       const store = await this.deps.items()
-      if (!(await this.deps.saveCursor(store ? await store.lastEventId() : 0))) {
-        this.unwatched = true
+      const newest = store ? await store.lastEventId() : 0
+      if (cycle !== null && this.deps.cycle() !== cycle) {
+        return false
       }
+      return await this.deps.saveCursor(newest)
     } catch (error) {
-      this.unwatched = true
-      throw error
+      this.deps.fail(error)
+      return false
     }
   }
 
-  private async read(): Promise<void> {
-    if (!this.watched()) {
+  /** One round of the cycle its notice came in. */
+  private async round(cycle: number): Promise<void> {
+    const valid = (): boolean => this.deps.cycle() === cycle
+    if (!valid()) {
       return
     }
-    const cursor = this.deps.cursor()
-    if (cursor === null || this.unwatched) {
-      // No baseline was saved yet for the time since a window last listened.
-      await this.baseline()
+    // Valid, so `baselined` is this cycle's: the notice looked before queueing.
+    if (!(await this.baselined)) {
+      if (valid()) {
+        // It could not be read or saved: taken again, and what was recorded until now is not played.
+        this.baselined = this.baseline(cycle)
+      }
       return
     }
     const store = await this.deps.items()
-    if (!store) {
+    // Read only now: nothing from before a wait is used after it.
+    const cursor = this.deps.cursor()
+    if (!store || cursor === null || !valid()) {
       return
     }
-    // Listening now is not enough: the window may have left and come back while a batch was read.
-    const cycle = this.cycle
-    const wanted = (): boolean => this.watched() && !this.unwatched && this.cycle === cycle
     const examined = async (events: BotItemDoneEvent[], through: number): Promise<boolean> => {
-      // A batch read while the last window left is dropped: not played, and the cursor stays.
       // Saved before it is played: an event is never played again after a restart.
-      if (!wanted() || !(await this.deps.saveCursor(through)) || !wanted()) {
+      if (!valid() || !(await this.deps.saveCursor(through)) || !valid()) {
         return false
       }
       events.forEach((event) => this.deps.play(event))
       return true
     }
-    await walkItemDoneEvents(store, cursor, examined, wanted)
+    await walkItemDoneEvents(store, cursor, examined, valid)
   }
 }

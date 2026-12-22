@@ -28,6 +28,8 @@ export type TowerCollabSourceDeps = {
   items: () => Promise<TowerCollabItemReader | null>
   /** Whether a window asked for the events now; with none, nothing is queued or read. */
   listening: () => boolean
+  /** The number of the listening cycle now, null while no window listens (see collab-listeners). */
+  listeningCycle: () => number | null
   /** Runs the reads after the write that was observed has returned. */
   defer?: (run: () => void) => void
   /** Runs them again a little later, for a write whose transaction was still open. */
@@ -71,7 +73,7 @@ export class TowerCollabSource {
     this.itemEventCursor = marks.itemEventCursor
     this.itemReads = new TowerItemDoneReads({
       items: deps.items,
-      listening: () => !this.disposed && deps.listening(),
+      cycle: () => (this.disposed ? null : deps.listeningCycle()),
       cursor: () => this.itemEventCursor,
       saveCursor: (cursor) => this.saveCursor(cursor),
       play: (event) => this.playItemDone(event),
@@ -150,8 +152,8 @@ export class TowerCollabSource {
   }
 
   /** The first window started listening, or the last one stopped. */
-  listeningChanged(listening: boolean): Promise<void> {
-    return this.disposed ? this.itemReads.settled() : this.itemReads.listeningChanged(listening)
+  listeningChanged(): Promise<void> {
+    return this.itemReads.listeningChanged()
   }
 
   /** Everything queued so far has been read and the marks are saved. */
