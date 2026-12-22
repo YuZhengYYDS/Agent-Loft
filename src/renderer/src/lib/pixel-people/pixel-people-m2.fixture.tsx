@@ -1,14 +1,15 @@
 import { useEffect, useRef } from 'react'
-import type { BotMascotId } from '../../../../shared/bot-avatar'
+import { isBotMascotId, type BotMascotId } from '../../../../shared/bot-avatar'
 import { BOT_AVATAR_OUTFITS, type BotAvatarOutfit } from '../../../../shared/bots/bot-avatar-outfit'
 import rosterData from '../../assets/pixel-tower/people-roster.json'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { pixelPeople } from './pixel-people'
 import type { PixelBubble, PixelPortraitKind, PixelPose, PixelView } from './pixel-people-contract'
+import { ROSTER } from './pixel-people-data'
 
-const LEGACY_IDS = rosterData.legacyIds as readonly string[]
-const NEW_IDS = rosterData.newIds as readonly string[]
-const MATRIX_CHARS: readonly string[] = ['R3', 'L2', 'N1', 'E1']
+const LEGACY_IDS: readonly BotMascotId[] = rosterData.legacyIds.filter(isBotMascotId)
+const NEW_IDS: readonly BotMascotId[] = rosterData.newIds.filter(isBotMascotId)
+const MATRIX_CHARS: readonly BotMascotId[] = ['R3', 'L2', 'N1', 'E1']
 const ALL_POSES: readonly PixelPose[] = [
   'idle',
   'typing',
@@ -33,17 +34,13 @@ const ALL_BUBBLES: readonly PixelBubble[] = [
   'file'
 ]
 
-function asMascot(id: string): BotMascotId {
-  return id as BotMascotId
-}
-
 function PortraitTile({
   id,
   outfit = null,
   kind,
   scale
 }: {
-  id: string
+  id: BotMascotId
   outfit?: BotAvatarOutfit | null
   kind: PixelPortraitKind
   scale: number
@@ -64,7 +61,7 @@ function PortraitTile({
     }
     ctx.imageSmoothingEnabled = false
     ctx.clearRect(0, 0, canvas.width, canvas.height)
-    pixelPeople.drawPortrait(ctx, { mascotId: asMascot(id), outfit }, kind, 0, 0, scale)
+    pixelPeople.drawPortrait(ctx, { mascotId: id, outfit }, kind, 0, 0, scale)
   }, [id, kind, outfit, scale, size])
 
   return (
@@ -84,7 +81,7 @@ function SeatedTile({
   view,
   scale
 }: {
-  id: string
+  id: BotMascotId
   outfit?: BotAvatarOutfit | null
   pose: PixelPose
   frame?: number
@@ -107,7 +104,7 @@ function SeatedTile({
     }
     ctx.imageSmoothingEnabled = false
     ctx.clearRect(0, 0, canvas.width, canvas.height)
-    pixelPeople.drawSeated(ctx, { mascotId: asMascot(id), outfit }, pose, frame, view, 0, 0, scale)
+    pixelPeople.drawSeated(ctx, { mascotId: id, outfit }, pose, frame, view, 0, 0, scale)
   }, [dims.height, dims.width, frame, id, outfit, pose, scale, view])
 
   return (
@@ -160,7 +157,13 @@ function BubbleTile({
   )
 }
 
-function RosterGrid({ title, ids }: { title: string; ids: readonly string[] }): React.JSX.Element {
+function RosterGrid({
+  title,
+  ids
+}: {
+  title: string
+  ids: readonly BotMascotId[]
+}): React.JSX.Element {
   return (
     <div className="space-y-2 bg-background p-2.5 text-foreground">
       <div className="flex items-baseline justify-between border-b border-border pb-1">
@@ -181,7 +184,7 @@ function RosterGrid({ title, ids }: { title: string; ids: readonly string[] }): 
             <div className="flex items-center justify-between">
               <span className="font-mono text-xs font-semibold">{id}</span>
               <span className="font-mono text-3xs text-muted-foreground">
-                {(rosterData.roster as Record<string, { hairStyle: string }>)[id]?.hairStyle ?? ''}
+                {ROSTER[id]?.hairStyle ?? ''}
               </span>
             </div>
             <div className="flex items-end gap-1">
