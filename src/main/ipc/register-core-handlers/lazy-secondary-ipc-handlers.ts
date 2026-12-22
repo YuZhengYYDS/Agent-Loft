@@ -67,7 +67,7 @@ export const AVATAR_GENERATION_IPC_CHANNELS = [
   'avatarGeneration:cancel'
 ] as const
 
-export const TOWER_IPC_CHANNELS = ['tower:get-state', 'tower:apply'] as const
+export const TOWER_IPC_CHANNELS = ['tower:get-state', 'tower:apply', 'tower:collab-listen'] as const
 
 export function registerLazySecondaryIpcHandlers(
   store: Store,

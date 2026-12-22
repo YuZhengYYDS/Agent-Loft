@@ -24,6 +24,8 @@ export type TowerCollabSourceDeps = {
   marks: TowerCollabMarksStorage
   /** Null while this profile has no items file. */
   items: () => Promise<TowerCollabItemReader | null>
+  /** Whether a window asked for the events now; with none, nothing is queued or read. */
+  listening: () => boolean
   now?: () => number
   /** Runs the reads after the write that was observed has returned. */
   defer?: (run: () => void) => void
@@ -64,7 +66,7 @@ export class TowerCollabSource {
 
   /** Called on the write path: only queues. */
   observe(db: OrchestrationDb, observation: TowerCollabObservation): void {
-    if (this.disposed) {
+    if (this.disposed || !this.deps.listening()) {
       return
     }
     this.pending.push({ db, observation })
@@ -77,7 +79,7 @@ export class TowerCollabSource {
   /** Reads what the queued writes left stored; a write that was rolled back left nothing. */
   drain(): void {
     this.drainScheduled = false
-    const pending = this.pending
+    const pending = this.deps.listening() ? this.pending : []
     this.pending = []
     for (const { db, observation } of pending) {
       if (this.disposed) {
@@ -98,7 +100,8 @@ export class TowerCollabSource {
 
   /** A bot items notice: the commander's items it covers are checked for a first done. */
   itemsChanged(scope: BotChangeScope): Promise<void> {
-    if (this.disposed || (scope.kinds && !scope.kinds.includes('items'))) {
+    const skipped = scope.kinds && !scope.kinds.includes('items')
+    if (this.disposed || skipped || !this.deps.listening()) {
       return this.itemReads
     }
     this.itemReads = this.itemReads

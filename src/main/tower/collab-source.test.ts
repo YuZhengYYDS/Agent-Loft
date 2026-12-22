@@ -48,6 +48,7 @@ let events: TowerCollabEvent[]
 let deferred: (() => void)[]
 let marksPath: string
 let files = 0
+let listening = true
 const stores: BotItemsStore[] = []
 
 beforeEach(async () => {
@@ -55,6 +56,7 @@ beforeEach(async () => {
   db = new OrchestrationDb(':memory:')
   events = []
   deferred = []
+  listening = true
   marksPath = join(dir, `marks-${++files}.json`)
   let members = 0
   tower = new TowerService(emptyTowerState(), {
@@ -104,6 +106,7 @@ async function open(
       groupMemberBot: (sessionId) => (sessionId === GROUP_SEAT ? 'bot-helper' : null),
       homeChatBot: (sessionId) => homes[sessionId] ?? null
     },
+    listening: () => listening,
     marks: options.marks ?? createTowerCollabMarksFile(marksPath),
     items: async () => reader,
     defer: (run) => deferred.push(run),

@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { runtimeBotGroups } from '../bots/bot-group-runtime'
 import { botOfSession } from '../bots/bot-session-tabs'
 import type { LoftRuntimeService } from '../runtime/loft-runtime'
+import { towerCollabListening } from './collab-listeners'
 import { createTowerCollabMarksFile, TOWER_COLLAB_MARKS_FILE_NAME } from './collab-marks'
 import { setTowerCollabObserver } from './collab-orchestration-hook'
 import { TowerCollabSource } from './collab-source'
@@ -24,7 +25,8 @@ export async function startTowerCollab(
       homeChatBot: (sessionId) => botOfSession(runtime.bots, sessionId)?.id ?? null
     },
     marks: createTowerCollabMarksFile(join(directory, TOWER_COLLAB_MARKS_FILE_NAME)),
-    items: () => runtime.botItems.existingStore(false)
+    items: () => runtime.botItems.existingStore(false),
+    listening: towerCollabListening
   })
   setTowerCollabObserver((db, observation) => source.observe(db, observation))
   const stopItems = runtime.onClientEvent(
