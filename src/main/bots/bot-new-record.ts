@@ -1,6 +1,6 @@
 // A new bot's record before its home exists: its id, defaults, and what an import made it from.
 import { randomUUID } from 'node:crypto'
-import { randomMascotAvatar } from '../../shared/bot-avatar'
+import { defaultBotLook, mascotAvatar, type BotLook } from '../../shared/bot-avatar'
 import type { Bot } from '../../shared/bot-types'
 import type { BotImportedFrom } from '../../shared/bots/bot-import'
 import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
@@ -14,10 +14,15 @@ function importedFrom({
   return { ...from, ...(reply?.trim() ? { reply: true } : {}) }
 }
 
+/** `taken` is the looks of the bots this computer already has: a bot made without a picture avoids them. */
 export function newBotRecord(
   input: BotCreateParams,
-  now: number
+  now: number,
+  taken: readonly BotLook[] = []
 ): Omit<Bot, 'folder' | 'folderWorkspaceId'> {
+  const look = input.avatar === undefined ? defaultBotLook(taken) : null
+  const avatarColor = input.avatarColor ?? look?.color
+  const avatarOutfit = input.avatarOutfit ?? look?.outfit
   return {
     id: randomUUID(),
     name: input.name,
@@ -25,9 +30,9 @@ export function newBotRecord(
     agent: input.agent ?? 'claude',
     ...(input.launch ? { launch: input.launch } : {}),
     ...(input.permissionMode ? { permissionMode: input.permissionMode } : {}),
-    avatar: input.avatar === undefined ? randomMascotAvatar(null) : input.avatar,
-    ...(input.avatarColor ? { avatarColor: input.avatarColor } : {}),
-    ...(input.avatarOutfit ? { avatarOutfit: input.avatarOutfit } : {}),
+    avatar: look ? mascotAvatar(look.mascot) : (input.avatar ?? null),
+    ...(avatarColor ? { avatarColor } : {}),
+    ...(avatarOutfit ? { avatarOutfit } : {}),
     ...(input.projectId ? { projectId: input.projectId } : {}),
     paused: false,
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },

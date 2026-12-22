@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { PICKABLE_BOT_MASCOT_IDS, mascotAvatar } from '../../../../shared/bot-avatar'
 import { useNewBotPicture } from './use-new-bot-picture'
 
 const shared = { color: '#f4c4cf', outfit: 'tie' as const }
@@ -47,5 +48,16 @@ describe('unsaved-picture tracking', () => {
     act(() => result.current.reset())
     act(() => result.current.descriptionDraft.onChange('a fox in a scarf'))
     expect(result.current.dirty).toBe(true)
+  })
+})
+
+describe("a new bot's opening picture", () => {
+  it("is the one mascot the host's bots left, and stays where the owner moves it", () => {
+    const [free, ...worn] = PICKABLE_BOT_MASCOT_IDS
+    const taken = worn.map((id) => ({ avatar: mascotAvatar(id) }))
+    const { result } = renderHook(() => useNewBotPicture({ colors: true, outfits: true, taken }))
+    expect(result.current.avatar).toBe(mascotAvatar(free))
+    act(() => result.current.onChange({ kind: 'mascot', index: 1 }))
+    expect(result.current.avatar).toBe(mascotAvatar(PICKABLE_BOT_MASCOT_IDS[1]))
   })
 })
