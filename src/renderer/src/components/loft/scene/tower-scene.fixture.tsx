@@ -1,7 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { renderFloorSnapshot, towerScene } from './tower-scene'
-import type { CommanderFloorScene, FloorScene, RegularFloorScene } from './tower-scene-contract'
+import {
+  TOWER_FLOOR_HEIGHT,
+  TOWER_FLOOR_WIDTH,
+  TOWER_GROUND_HEIGHT,
+  TOWER_ROOF_HEIGHT,
+  type CommanderFloorScene,
+  type CourierRoute,
+  type FloorScene,
+  type RegularFloorScene
+} from './tower-scene-contract'
+import { drawCourierOnCanvas } from './tower-scene-courier'
+import type { ActiveCue } from './tower-scene-cues'
 import {
   COMMANDER_5F,
   MULTI_STATUS_COMMANDER,
@@ -84,12 +95,14 @@ function SnapshotFloorCanvas({
   scene,
   pixelScale,
   tick,
-  motion = null
+  motion = null,
+  cues
 }: {
   scene: FloorScene
   pixelScale: number
   tick: number
   motion?: MotionOverlay | null
+  cues?: readonly ActiveCue[]
 }): React.JSX.Element {
   const ref = useRef<HTMLCanvasElement | null>(null)
   const theme = useFixtureTheme()
@@ -99,10 +112,86 @@ function SnapshotFloorCanvas({
     if (!canvas) {
       return
     }
-    renderFloorSnapshot(canvas, scene, { theme, pixelScale, animate: tick > 0 }, tick, motion)
-  }, [motion, pixelScale, scene, theme, tick])
+    renderFloorSnapshot(canvas, scene, { theme, pixelScale, animate: tick > 0 }, tick, motion, cues)
+  }, [cues, motion, pixelScale, scene, theme, tick])
 
   return <canvas ref={ref} />
+}
+
+const LETTER_DOWN_ROUTE: CourierRoute = {
+  kind: 'letter',
+  from: {
+    x: towerScene.anchors.commanderSeat.desk.x,
+    y: TOWER_ROOF_HEIGHT + towerScene.anchors.commanderSeat.desk.y
+  },
+  to: {
+    x: towerScene.anchors.regularSeats[4].desk.x,
+    y: TOWER_ROOF_HEIGHT + TOWER_FLOOR_HEIGHT + towerScene.anchors.regularSeats[4].desk.y
+  }
+}
+
+const FILE_UP_ROUTE: CourierRoute = {
+  kind: 'file',
+  from: LETTER_DOWN_ROUTE.to,
+  to: LETTER_DOWN_ROUTE.from
+}
+
+function CollabPanel({
+  label,
+  route,
+  progress,
+  cmdCues,
+  regCues
+}: {
+  label: string
+  route?: CourierRoute
+  progress?: number
+  cmdCues?: readonly ActiveCue[]
+  regCues?: readonly ActiveCue[]
+}): React.JSX.Element {
+  const overlayRef = useRef<HTMLCanvasElement | null>(null)
+  const theme = useFixtureTheme()
+  const totalH = TOWER_ROOF_HEIGHT + TOWER_FLOOR_HEIGHT * 2 + TOWER_GROUND_HEIGHT
+
+  useEffect(() => {
+    const canvas = overlayRef.current
+    if (!canvas) {
+      return
+    }
+    canvas.width = TOWER_FLOOR_WIDTH
+    canvas.height = totalH
+    const ctx = canvas.getContext('2d')
+    if (!ctx) {
+      return
+    }
+    ctx.imageSmoothingEnabled = false
+    ctx.clearRect(0, 0, canvas.width, canvas.height)
+    if (route && progress !== undefined) {
+      drawCourierOnCanvas(ctx, route, progress, 1, theme)
+    }
+  }, [progress, route, theme, totalH])
+
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="font-mono text-2xs text-muted-foreground">{label}</span>
+      <div className="relative inline-flex flex-col" style={{ width: TOWER_FLOOR_WIDTH }}>
+        <StripCanvas kind="roof" pixelScale={1} />
+        <SnapshotFloorCanvas scene={REFERENCE_COMMANDER} pixelScale={1} tick={12} cues={cmdCues} />
+        <SnapshotFloorCanvas
+          scene={makeReferenceRegular(null)}
+          pixelScale={1}
+          tick={12}
+          cues={regCues}
+        />
+        <StripCanvas kind="ground" pixelScale={1} />
+        <canvas
+          ref={overlayRef}
+          className="pointer-events-none absolute inset-0"
+          style={{ width: TOWER_FLOOR_WIDTH, height: totalH, imageRendering: 'pixelated' }}
+        />
+      </div>
+    </div>
+  )
 }
 
 function FullTower({
@@ -226,6 +315,55 @@ export const constructionSteps = defineFixture({
             />
           </div>
         ))}
+      </div>
+    </div>
+  )
+})
+
+export const collabStory = defineFixture({
+  width: 1200,
+  render: () => (
+    <div className="space-y-2 bg-background p-2.5 text-foreground">
+      <div className="flex items-baseline justify-between border-b border-border pb-1">
+        <div className="text-sm font-semibold">
+          M5 Event-Driven Collaboration: mountCourierLayer &amp; playCue Storyboard
+        </div>
+        <div className="font-mono text-2xs text-muted-foreground">
+          1. depart 2F · 2. shaft down · 3. land + letter-in · 4. file up shaft · 5. celebrate burst
+        </div>
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        <CollabPanel
+          label="1/5 Depart 2F Commander (letter-out + courier)"
+          route={LETTER_DOWN_ROUTE}
+          progress={0.16}
+          cmdCues={[{ seat: 'commander', cue: 'letter-out', step: 3 }]}
+        />
+        <CollabPanel
+          label="2/5 Ride Elevator Column Down (x=360)"
+          route={LETTER_DOWN_ROUTE}
+          progress={0.5}
+        />
+        <CollabPanel
+          label="3/5 Land at 1F Seat 4 (letter-in sparkle)"
+          route={LETTER_DOWN_ROUTE}
+          progress={0.94}
+          regCues={[{ seat: 4, cue: 'letter-in', step: 5 }]}
+        />
+        <CollabPanel
+          label="4/5 Return File Up Elevator (file-out + shaft)"
+          route={FILE_UP_ROUTE}
+          progress={0.52}
+          regCues={[{ seat: 4, cue: 'file-out', step: 3 }]}
+        />
+        <CollabPanel
+          label="5/5 Celebrate Burst Cue (Commander & 1F)"
+          cmdCues={[
+            { seat: 'commander', cue: 'file-in', step: 5 },
+            { seat: 'commander', cue: 'celebrate', step: 5 }
+          ]}
+          regCues={[{ seat: 4, cue: 'celebrate', step: 5 }]}
+        />
       </div>
     </div>
   )

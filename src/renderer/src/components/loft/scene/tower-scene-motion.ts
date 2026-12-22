@@ -13,6 +13,7 @@ import {
 import { resolveRegularVariant } from './tower-scene-backdrop'
 import { paintCommanderDynamic } from './tower-scene-commander'
 import { TOWER_FLOOR_HEIGHT, TOWER_FLOOR_WIDTH, type FloorScene } from './tower-scene-contract'
+import { paintFloorCues, type ActiveCue } from './tower-scene-cues'
 import { paintRegularDynamic, type DynamicPaintOptions } from './tower-scene-dynamic'
 import { getSceneSprite, sceneColor, type SceneTheme } from './tower-scene-palette'
 import type { TowerSeatIndex } from '../../../../../shared/tower/tower-state-contract'
@@ -178,7 +179,8 @@ export function renderFloorFrame(
   tick: number,
   getBackdrop: BackdropLookup,
   dynOpts?: DynamicPaintOptions,
-  motion?: MotionOverlay | null
+  motion?: MotionOverlay | null,
+  cues?: readonly ActiveCue[]
 ): void {
   if (motion?.kind === 'construction' && motion.step < CONSTRUCTION_TICKS - 1) {
     if (scene.kind === 'regular') {
@@ -225,4 +227,6 @@ export function renderFloorFrame(
       scale
     )
   }
+
+  paintFloorCues(ctx, scene, scale, theme, cues)
 }

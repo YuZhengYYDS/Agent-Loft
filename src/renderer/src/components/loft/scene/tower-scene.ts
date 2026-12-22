@@ -8,7 +8,6 @@ import {
   TOWER_GROUND_HEIGHT,
   TOWER_ROOF_HEIGHT,
   type CourierLayerHandle,
-  type CourierRoute,
   type FloorScene,
   type FloorSceneHandle,
   type SceneCue,
@@ -17,6 +16,8 @@ import {
   type TowerSceneAnchors,
   type TowerSceneModule
 } from './tower-scene-contract'
+import { createCourierLayer } from './tower-scene-courier'
+import { CUE_DURATION, type ActiveCue } from './tower-scene-cues'
 import {
   ARRIVAL_TICKS,
   CONSTRUCTION_TICKS,
@@ -121,6 +122,7 @@ export const towerScene: TowerSceneModule = {
     let destroyed = false
     let unsubscribeClock: (() => void) | null = null
     const completedSince = new Map<string, number>()
+    let activeCues: ActiveCue[] = []
 
     type ActiveMotion = { overlay: MotionOverlay; maxSteps: number; resolve: () => void }
     let activeMotion: ActiveMotion | null = null
@@ -153,7 +155,8 @@ export const towerScene: TowerSceneModule = {
         options.animate ? tick : 0,
         (k, f, t, s, sh) => getCachedBackdrop(k, f, t, s, sh),
         { animate: options.animate, completedSince },
-        activeMotion?.overlay ?? null
+        activeMotion?.overlay ?? null,
+        activeCues
       )
     }
 
@@ -165,6 +168,11 @@ export const towerScene: TowerSceneModule = {
         } else {
           activeMotion.overlay = { ...activeMotion.overlay, step: nextStep }
         }
+      }
+      if (activeCues.length > 0) {
+        activeCues = activeCues
+          .map((item) => ({ ...item, step: item.step + 1 }))
+          .filter((item) => item.step < CUE_DURATION[item.cue])
       }
       render(tick)
     }
@@ -194,6 +202,7 @@ export const towerScene: TowerSceneModule = {
         updateCompletedMap(scene, completedSince, nowTick)
         if (!options.animate) {
           finishMotion()
+          activeCues = []
         }
         syncClock()
         render(nowTick)
@@ -205,6 +214,7 @@ export const towerScene: TowerSceneModule = {
         visible = nextVisible
         if (!visible) {
           finishMotion()
+          activeCues = []
         }
         syncClock()
       },
@@ -245,12 +255,18 @@ export const towerScene: TowerSceneModule = {
           syncClock()
         })
       },
-      playCue(_seat: TowerSeatIndex | 'commander', _cue: SceneCue): void {
-        // Deferred to M5; no-op in M3.
+      playCue(seat: TowerSeatIndex | 'commander', cue: SceneCue): void {
+        if (destroyed || !options.animate || !visible) {
+          return
+        }
+        activeCues.push({ seat, cue, step: 0 })
+        render(currentTowerTick())
+        syncClock()
       },
       destroy(): void {
         destroyed = true
         finishMotion()
+        activeCues = []
         completedSince.clear()
         if (unsubscribeClock) {
           unsubscribeClock()
@@ -270,17 +286,7 @@ export const towerScene: TowerSceneModule = {
     return mountStrip(canvas, 'ground', TOWER_GROUND_HEIGHT, options)
   },
 
-  mountCourierLayer(_host: HTMLElement, _options: SceneOptions): CourierLayerHandle {
-    return {
-      send(_route: CourierRoute): Promise<void> {
-        return Promise.resolve()
-      },
-      update(_nextOptions: SceneOptions): void {
-        // Deferred to M5.
-      },
-      destroy(): void {
-        // Deferred to M5.
-      }
-    }
+  mountCourierLayer(host: HTMLElement, options: SceneOptions): CourierLayerHandle {
+    return createCourierLayer(host, options)
   }
 }

@@ -13,6 +13,7 @@ import {
   type FloorScene,
   type SceneOptions
 } from './tower-scene-contract'
+import type { ActiveCue } from './tower-scene-cues'
 import { renderFloorFrame, type MotionOverlay } from './tower-scene-motion'
 
 const ART_VERSION = layoutsData.artVersion
@@ -87,7 +88,8 @@ export function renderFloorSnapshot(
   scene: FloorScene,
   options: SceneOptions,
   tick: number,
-  motion?: MotionOverlay | null
+  motion?: MotionOverlay | null,
+  cues?: readonly ActiveCue[]
 ): void {
   const scale = sizeCanvas(canvas, TOWER_FLOOR_WIDTH, TOWER_FLOOR_HEIGHT, options.pixelScale)
   const ctx = canvas.getContext('2d')
@@ -104,6 +106,7 @@ export function renderFloorSnapshot(
     tick,
     (k, f, t, s, sh) => getCachedBackdrop(k, f, t, s, sh),
     { animate: tick > 0 },
-    motion
+    motion,
+    cues
   )
 }
