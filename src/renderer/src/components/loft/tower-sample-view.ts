@@ -291,6 +291,6 @@ export function sampleTowerView(options: TowerSampleOptions = {}): TowerView {
       needsInput: count(['needs-input']),
       failed: count(['failed'])
     },
-    candidates: buildCandidates(lang)
+    candidates: buildCandidates(lang, regularCount)
   }
 }
