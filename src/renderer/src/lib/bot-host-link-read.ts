@@ -49,6 +49,20 @@ export function sendBotHostLinkRead(hostId: ExecutionHostId): BotHostLinkReadTic
   return { sent: lastSent, generation: botHostGeneration(hostId), sentAt: lastSentAt }
 }
 
+/**
+ * A read that waited for its turn goes out now: its ticket keeps the coming-back it was asked in, and takes
+ * the number and time of this moment, since its answer is as new as the call, not as the asking.
+ */
+export function restampBotHostLinkRead(ticket: BotHostLinkReadTicket): BotHostLinkReadTicket {
+  // It did not wait: no read was sent since and the clock has not moved.
+  if (ticket.sent === lastSent && Date.now() <= ticket.sentAt) {
+    return ticket
+  }
+  lastSent += 1
+  lastSentAt = Math.max(Date.now(), lastSentAt + 1)
+  return { sent: lastSent, generation: ticket.generation, sentAt: lastSentAt }
+}
+
 /** Whether a read sent with `ticket` still answers for the host: it hasn't come back since. */
 export function botHostLinkReadCurrent(
   hostId: ExecutionHostId,
