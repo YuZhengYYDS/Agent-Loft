@@ -12,6 +12,31 @@ export type SceneTheme = 'light' | 'dark'
 
 const PALETTE: Readonly<Record<string, string>> = paletteData.palette
 const DARK_EXTERIOR: Readonly<Record<string, string>> = paletteData.darkOverrides
+// Dusk palette overrides scoped strictly to roof & ground exterior strips in dark mode.
+const DARK_EXTERIOR_STRIP_OVERRIDES: Readonly<Record<string, string>> = {
+  ...DARK_EXTERIOR,
+  rf1: '#824C4A',
+  rf2: '#63373E',
+  rf3: '#462532',
+  rf4: '#361D29',
+  st1: '#6A6578',
+  st2: '#504C5E',
+  st3: '#393545',
+  st4: '#2D2938',
+  wf1: '#9E6E52',
+  wf2: '#805442',
+  wf3: '#613D34',
+  wf4: '#472B29',
+  lf1: '#567E61',
+  lf2: '#3C614B',
+  lf3: '#294639',
+  lf4: '#1C302B',
+  cN1: '#B86D70',
+  mu1: '#C9A45C',
+  sky2: '#24305A',
+  sky3: '#3B4A7E',
+  cld1: '#6476A8'
+}
 const SPRITES: Readonly<Record<string, IndexedSprite>> = spritesData.sprites
 const propSpriteCache = new BoundedCache<HTMLCanvasElement>(128)
 
@@ -20,6 +45,13 @@ export function sceneColor(token: string, theme: SceneTheme = 'light'): string {
     return DARK_EXTERIOR[token]
   }
   return PALETTE[token] ?? '#000000'
+}
+
+export function exteriorColor(token: string, theme: SceneTheme = 'light'): string {
+  if (theme === 'dark' && DARK_EXTERIOR_STRIP_OVERRIDES[token]) {
+    return DARK_EXTERIOR_STRIP_OVERRIDES[token]
+  }
+  return sceneColor(token, theme)
 }
 
 export function getSceneSprite(
@@ -52,6 +84,30 @@ export function drawSpriteAt(
   if (spr) {
     ctx.drawImage(spr, x, y)
   }
+}
+
+export function drawExteriorSpriteAt(
+  ctx: CanvasRenderingContext2D,
+  name: string,
+  x: number,
+  y: number,
+  theme: SceneTheme = 'light'
+): void {
+  if (theme !== 'dark') {
+    drawSpriteAt(ctx, name, x, y, theme)
+    return
+  }
+  const key = `${name}|dark|ext`
+  let spr = propSpriteCache.get(key)
+  if (!spr) {
+    const src = SPRITES[name]
+    if (!src) {
+      return
+    }
+    spr = rasterizeSprite(src, PALETTE, undefined, DARK_EXTERIOR_STRIP_OVERRIDES)
+    propSpriteCache.set(key, spr)
+  }
+  ctx.drawImage(spr, x, y)
 }
 
 export function drawGroundedShadow(
