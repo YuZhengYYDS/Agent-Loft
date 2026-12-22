@@ -1,4 +1,5 @@
 import { attachCrewMutationNotifications } from '../crew/crew-mutation-notifications'
+import { attachTowerCollabHook } from '../../../tower/collab-orchestration-hook'
 import { attachAttemptObservationStore } from './attempt-observation-store'
 import { attachBotGroupStoreDb } from './bot-groups/bot-group-store-db'
 import { attachBotRequestStore } from './bot-requests/bot-request-store'
@@ -144,4 +145,5 @@ export function attachOrchestrationDbMethods(ctor: { prototype: object }): void 
   attachCoordinatorRunStore(ctor)
   attachOrchestrationReset(ctor)
   attachCrewMutationNotifications(ctor)
+  attachTowerCollabHook(ctor)
 }
