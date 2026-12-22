@@ -21,14 +21,3 @@ export const BOT_AVATAR_COLORS = [
 ] as const
 
 export const BotAvatarColorSchema = lazyZodSchema(() => z.string().regex(/^#[0-9a-f]{6}$/))
-
-function channel(hex: string): number {
-  const c = Number.parseInt(hex, 16) / 255
-  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
-}
-
-/** Dark enough that a dark mascot would sink into it, so the mascot gets a light rim. */
-export function isDarkBotAvatarColor(color: string): boolean {
-  const [r, g, b] = [1, 3, 5].map((i) => channel(color.slice(i, i + 2)))
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.18
-}
