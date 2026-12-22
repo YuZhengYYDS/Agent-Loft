@@ -19,7 +19,7 @@ const state = ['ada', 'ben'].reduce(
   (s, botId, i) =>
     applyTowerIntent(
       s,
-      { type: 'add-bot', hostId: 'local', botId, name: botId },
+      { type: 'add-bot', requestId: `r-${botId}`, hostId: 'local', botId, name: botId },
       { now: i, newId: () => `m-${botId}-${++n}` }
     ).state,
   emptyTowerState()

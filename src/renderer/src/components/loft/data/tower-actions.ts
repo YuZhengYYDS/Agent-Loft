@@ -31,8 +31,32 @@ async function apply(bridge: TowerBridge | null, intent: TowerIntent): Promise<T
 
 const GONE: TowerActionResult = { ok: false, reason: 'gone', message: null }
 
+type TowerIntentBody = TowerIntent extends infer I
+  ? I extends unknown
+    ? Omit<I, 'requestId'>
+    : never
+  : never
+
 export function createTowerActions(deps: TowerActionDeps): TowerActions {
-  const send = (intent: TowerIntent): Promise<TowerActionResult> => apply(deps.bridge(), intent)
+  // The same action asked again while it runs is the same click: it shares the one request and its id.
+  const inFlight = new Map<string, Promise<TowerActionResult>>()
+  const once = (
+    key: string,
+    start: () => Promise<TowerActionResult>
+  ): Promise<TowerActionResult> => {
+    const running = inFlight.get(key)
+    if (running) {
+      return running
+    }
+    const request = start().finally(() => inFlight.delete(key))
+    inFlight.set(key, request)
+    return request
+  }
+  const send = (body: TowerIntentBody): Promise<TowerActionResult> =>
+    once(JSON.stringify(body), () =>
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the body plus its id is the intent
+      apply(deps.bridge(), { ...body, requestId: deps.newId() } as TowerIntent)
+    )
   return {
     openSession: (sessionId) => deps.openSession(sessionId),
     openHome: (memberId) => deps.openHome(memberId),
@@ -53,7 +77,6 @@ export function createTowerActions(deps: TowerActionDeps): TowerActions {
       return candidate
         ? send({
             type: 'add-session',
-            requestId: deps.newId(),
             source: {
               kind: 'session',
               hostId: candidate.hostId,
@@ -67,7 +90,8 @@ export function createTowerActions(deps: TowerActionDeps): TowerActions {
           })
         : GONE
     },
-    removeFromOffice: (memberId) => removeFromOffice(deps.bridge(), memberId),
+    removeFromOffice: (memberId) =>
+      once(`remove:${memberId}`, () => removeFromOffice(deps.bridge(), memberId, deps.newId())),
     setCommander: (memberId) => send({ type: 'set-commander', memberId }),
     setRole: (memberId, role) => send({ type: 'set-role', memberId, role }),
     setProfile: (memberId, profile) => send({ type: 'set-profile', memberId, profile }),

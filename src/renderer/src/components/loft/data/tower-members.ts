@@ -63,7 +63,10 @@ function taskStateOf(status: TowerStatus): TowerTaskState | null {
     case 'failed':
     case 'cancelled':
       return status
-    default:
+    case 'idle':
+    case 'offline':
+    case 'reviewing':
+    case 'thinking':
       return null
   }
 }

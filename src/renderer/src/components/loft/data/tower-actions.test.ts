@@ -48,18 +48,21 @@ function recordingBridge(answer: () => Promise<TowerIntentResult>): {
 describe('removeFromOffice', () => {
   it('sends one remove intent and nothing else', async () => {
     const { bridge, sent } = recordingBridge(() => Promise.resolve(result({})))
-    await expect(removeFromOffice(bridge, 'm1')).resolves.toEqual({ ok: true, memberId: 'm1' })
-    expect(sent).toEqual([{ type: 'remove', memberId: 'm1' }])
+    await expect(removeFromOffice(bridge, 'm1', 'req-9')).resolves.toEqual({
+      ok: true,
+      memberId: 'm1'
+    })
+    expect(sent).toEqual([{ type: 'remove', requestId: 'req-9', memberId: 'm1' }])
   })
 
   it('reports unavailable without a bridge and failed when the call throws', async () => {
-    await expect(removeFromOffice(null, 'm1')).resolves.toEqual({
+    await expect(removeFromOffice(null, 'm1', 'req-9')).resolves.toEqual({
       ok: false,
       reason: 'unavailable',
       message: null
     })
     const { bridge } = recordingBridge(() => Promise.reject(new Error('boom')))
-    await expect(removeFromOffice(bridge, 'm1')).resolves.toEqual({
+    await expect(removeFromOffice(bridge, 'm1', 'req-9')).resolves.toEqual({
       ok: false,
       reason: 'failed',
       message: 'boom'
@@ -113,13 +116,54 @@ describe('createTowerActions', () => {
     const actions = createTowerActions({ ...base, bridge: () => bridge })
     await actions.addBot({ hostId: 'local', botId: 'b1' }, { floor: 1, seat: 2 })
     expect(sent).toEqual([
-      { type: 'add-bot', hostId: 'local', botId: 'b1', name: 'Ada', seat: { floor: 1, seat: 2 } }
+      {
+        type: 'add-bot',
+        requestId: 'req-1',
+        hostId: 'local',
+        botId: 'b1',
+        name: 'Ada',
+        seat: { floor: 1, seat: 2 }
+      }
     ])
     await expect(actions.addBot({ hostId: 'local', botId: 'zz' })).resolves.toMatchObject({
       ok: false,
       reason: 'gone'
     })
     expect(sent).toHaveLength(1)
+  })
+
+  it('gives each action its own request id and shares one id between repeats of the same click', async () => {
+    const released: (() => void)[] = []
+    const sent: TowerIntent[] = []
+    const bridge: TowerBridge = {
+      apply: (intent) => {
+        sent.push(intent)
+        return new Promise((resolve) => {
+          released.push(() => resolve(result({})))
+        })
+      },
+      getState: () => Promise.reject(new Error('unused')),
+      onChanged: () => () => {},
+      onCollabEvent: () => () => {}
+    }
+    let n = 0
+    const actions = createTowerActions({ ...base, bridge: () => bridge, newId: () => `id-${++n}` })
+    const first = actions.setRole('m1', 'Lead')
+    const again = actions.setRole('m1', 'Lead')
+    const other = actions.setRole('m2', 'Lead')
+    expect(sent.map((i) => ('requestId' in i ? i.requestId : null))).toEqual(['id-1', 'id-2'])
+    expect(again).toBe(first)
+    released.forEach((release) => release())
+    await first
+    const third = actions.setRole('m1', 'Lead')
+    released.forEach((release) => release())
+    await third
+    expect(sent.map((i) => ('requestId' in i ? i.requestId : null))).toEqual([
+      'id-1',
+      'id-2',
+      'id-3'
+    ])
+    await other
   })
 
   it('reports unavailable when there is no bridge', async () => {
@@ -139,7 +183,9 @@ describe('createTowerActions', () => {
       reason: 'unavailable',
       message: null
     })
-    await expect(removeFromOffice(bridge, 'm1')).resolves.toMatchObject({ reason: 'unavailable' })
+    await expect(removeFromOffice(bridge, 'm1', 'req-9')).resolves.toMatchObject({
+      reason: 'unavailable'
+    })
   })
 
   it('accepts only a real tower state as state', () => {

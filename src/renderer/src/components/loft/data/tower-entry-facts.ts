@@ -27,5 +27,6 @@ export function packTowerEntryFact(fact: TowerEntryFact | null): string {
 }
 
 export function unpackTowerEntryFact(packed: string): TowerEntryFact | null {
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: packTowerEntryFact is the only writer of this string.
   return packed ? (JSON.parse(packed) as TowerEntryFact) : null
 }

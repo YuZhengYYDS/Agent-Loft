@@ -27,6 +27,7 @@ function bot(id: string, name: string, over: Partial<Bot> = {}): Bot {
   } as Bot
 }
 
+// oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only the model is read from launch.
 const ADA = bot('a1', 'Ada', { launch: { model: 'opus-picked' } as Bot['launch'] })
 const BEN = bot('b2', 'Ben', {
   paused: true,
@@ -182,7 +183,11 @@ describe('buildTowerView', () => {
 
   it('lists removed bots as candidates with their old number', () => {
     const ben = state.members.find((m) => m.lastKnownName === 'Ben')!
-    const removed = applyTowerIntent(state, { type: 'remove', memberId: ben.memberId }, env).state
+    const removed = applyTowerIntent(
+      state,
+      { type: 'remove', requestId: 'r-remove', memberId: ben.memberId },
+      env
+    ).state
     const v = view(removed, [])
     expect(v.members.map((m) => m.name)).toEqual(['Fable 5.2', 'Ada'])
     expect(v.candidates).toEqual([
