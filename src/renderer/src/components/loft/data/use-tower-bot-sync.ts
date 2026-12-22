@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { TowerBridge } from '../../../../../shared/tower/tower-bridge-types'
 import { towerBotListing, towerListingFingerprint } from './tower-bot-listings'
 import type { TowerBotHostsSnapshot } from './use-tower-bot-hosts'
@@ -9,6 +9,8 @@ import type { TowerBotHostsSnapshot } from './use-tower-bot-hosts'
  */
 export function useTowerBotSync(bridge: TowerBridge | null, snapshot: TowerBotHostsSnapshot): void {
   const sentRef = useRef(new Map<string, string>())
+  // A list read before this window mounted may be older than what another window applied since.
+  const [mountedAt] = useState(() => Date.now())
   // A new bridge starts from nothing applied.
   useEffect(() => sentRef.current.clear(), [bridge])
   useEffect(() => {
@@ -17,7 +19,7 @@ export function useTowerBotSync(bridge: TowerBridge | null, snapshot: TowerBotHo
       return
     }
     for (const host of snapshot.hosts) {
-      const listing = towerBotListing(host, snapshot.hydrated)
+      const listing = towerBotListing(host, snapshot.hydrated, mountedAt)
       if (!listing) {
         continue
       }
@@ -32,5 +34,5 @@ export function useTowerBotSync(bridge: TowerBridge | null, snapshot: TowerBotHo
         }
       })
     }
-  }, [bridge, snapshot])
+  }, [bridge, snapshot, mountedAt])
 }

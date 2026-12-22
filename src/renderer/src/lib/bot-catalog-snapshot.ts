@@ -40,6 +40,11 @@ let listingHydrated = false
 const answerCounts = new Map<ExecutionHostId, number>()
 const connectedAtAnswer = new Map<ExecutionHostId, number>()
 const answerListeners = new Set<() => void>()
+const answeredAtMs = new Map<ExecutionHostId, number>()
+
+/** When (ms) this window last read `hostId`'s bot list from it; null until it has. A kept list is not a read. */
+export const readBotHostAnsweredAt = (hostId: ExecutionHostId): number | null =>
+  answeredAtMs.get(hostId) ?? null
 
 /** Whether `hostId` answered its bot list since it last went live: a list read before that may be out of date. */
 export function readBotHostAnsweredThisConnection(hostId: ExecutionHostId): boolean {
@@ -97,6 +102,7 @@ export function publishBots(
   entry.bots = reuseEqualJson(entry.bots, stampBotHostEntries(hostId, next))
   if (answer) {
     answerCounts.set(hostId, (answerCounts.get(hostId) ?? 0) + 1)
+    answeredAtMs.set(hostId, Date.now())
     answerListeners.forEach((listener) => listener())
     entry.listed = 'read'
     entry.threadReplies = answer.threadReplies

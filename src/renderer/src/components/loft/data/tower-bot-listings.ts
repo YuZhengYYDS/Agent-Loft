@@ -11,6 +11,8 @@ export type TowerBotHost = {
   listed: boolean
   /** readBotHostAnsweredThisConnection: the answer came after the host last went live, not from a kept list. */
   answered: boolean
+  /** readBotHostAnsweredAt: when this window read the list from the host (ms); null before it has. */
+  answeredAt: number | null
   /** readBotHostListFailed: its first read failed this session. */
   failed: boolean
   bots: readonly Bot[]
@@ -21,17 +23,26 @@ export function towerBotHostSettled(host: TowerBotHost): boolean {
   return host.state !== 'live' || host.listed || host.failed
 }
 
+/** A listing with the moment this window read it from its host: the main process keeps only the newest read. */
+export type TowerReadListing = TowerBotListing & { readAt: number }
+
 /**
- * The listing to send for a host, or null when nothing was read from it this session or a live host has not
- * answered since it connected. It is complete only then: a missing bot may be retired.
+ * The listing to send for a host, or null when this window has not read it, or a live host has not answered
+ * since it connected. It is complete only for a live host whose list was read after this window mounted: what
+ * an earlier window or a cache says is no evidence that a bot is gone.
  */
-export function towerBotListing(host: TowerBotHost, hydrated: boolean): TowerBotListing | null {
-  if (!host.listed || (host.state === 'live' && !host.answered)) {
+export function towerBotListing(
+  host: TowerBotHost,
+  hydrated: boolean,
+  mountedAt: number
+): TowerReadListing | null {
+  if (!host.listed || host.answeredAt === null || (host.state === 'live' && !host.answered)) {
     return null
   }
   return {
     hostId: host.hostId,
-    complete: hydrated && host.state === 'live',
+    complete: hydrated && host.state === 'live' && host.answeredAt >= mountedAt,
+    readAt: host.answeredAt,
     bots: host.bots.map((bot) => ({ botId: bot.id, name: bot.name, createdAt: bot.createdAt }))
   }
 }

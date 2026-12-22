@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import {
   isBotHostListingHydrated,
+  readBotHostAnsweredAt,
   readBotHostAnsweredThisConnection,
   readBotHostIds,
   readBotHostListed,
@@ -31,6 +32,7 @@ function same(a: TowerBotHostsSnapshot, b: TowerBotHostsSnapshot): boolean {
         host.state === other.state &&
         host.listed === other.listed &&
         host.answered === other.answered &&
+        host.answeredAt === other.answeredAt &&
         host.failed === other.failed &&
         host.bots === other.bots
       )
@@ -51,6 +53,7 @@ function read(): TowerBotHostsSnapshot {
               state,
               listed: readBotHostListed(hostId),
               answered: readBotHostAnsweredThisConnection(hostId),
+              answeredAt: readBotHostAnsweredAt(hostId),
               failed: readBotHostListFailed(hostId),
               bots: readHostBots(hostId)
             }
