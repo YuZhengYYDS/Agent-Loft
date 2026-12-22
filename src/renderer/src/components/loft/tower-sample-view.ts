@@ -55,6 +55,10 @@ const TASK_STATE: Partial<Record<TowerStatus, TowerTaskState>> = {
   cancelled: 'cancelled'
 }
 
+// Sample session names are data, not interface copy.
+const SAMPLE_GROUP_ROOM = 'Agent Loft开发'
+const sampleShellTitle = (name: string): string => `${name} shell`
+
 const WORKER_SESSIONS: Record<
   string,
   { title: Record<SampleLanguage, string>; status: TowerStatus }
@@ -122,7 +126,7 @@ function sessionsFor(
   const worker = WORKER_SESSIONS[spec.memberId]
   const second: TowerSessionView = {
     id: `${spec.memberId}-s2`,
-    title: `${spec.name} shell`,
+    title: sampleShellTitle(spec.name),
     kind: 'terminal',
     origin: 'home',
     status: 'idle',
@@ -133,7 +137,7 @@ function sessionsFor(
     active: false
   }
   if (spec.memberId === SAMPLE_TOWER_MEMBER_IDS.commander) {
-    return [first, { ...second, kind: 'chat', origin: 'group', title: 'Agent Loft开发' }]
+    return [first, { ...second, kind: 'chat', origin: 'group', title: SAMPLE_GROUP_ROOM }]
   }
   if (worker) {
     return [
