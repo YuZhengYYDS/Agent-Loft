@@ -1,7 +1,7 @@
 import { memo, useRef, type JSX } from 'react'
 import { ChevronDown, ListTodo, MessagesSquare, Plug, Plus, Square } from 'lucide-react'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
-import { BOT_MASCOT_URLS } from '@/components/bots/bot-mascots'
+import { PixelMascotTile } from '@/components/bots/PixelMascotTile'
 import { BotItemStatusIcon } from '@/components/bots/items/BotItemStatusIcon'
 import { NativeChatBotItemNoteRow } from '@/components/native-chat/bot-items/NativeChatBotItemNoteRow'
 import { NativeChatEventRow } from '@/components/native-chat/messages/events/NativeChatEventRow'
@@ -174,7 +174,7 @@ export const BotsTipItemsVisual = memo(function BotsTipItemsVisual({
         <div className="bt-win bt-win-items dark">
           <div className="bt-center">
             <BotsTipWindowTabs>
-              <img src={BOT_MASCOT_URLS.A1} alt="" className="size-3.5 rounded-[4px]" />
+              <PixelMascotTile id="A1" color={null} className="size-3.5 rounded-[4px]" />
               <span>{demo.bot.name}</span>
             </BotsTipWindowTabs>
             <div className="bt-chat">
@@ -297,7 +297,7 @@ export const BotsTipItemsVisual = memo(function BotsTipItemsVisual({
             </div>
             <div className="bt-rbody">
               <div className="bt-rhead">
-                <img src={BOT_MASCOT_URLS.A1} alt="" className="size-9 rounded-[9px]" />
+                <PixelMascotTile id="A1" color={null} className="size-9 rounded-[9px]" />
                 <div>
                   <div className="bt-rname">{demo.bot.name}</div>
                   <div className="bt-rsub">{subtitles[subtitle]}</div>

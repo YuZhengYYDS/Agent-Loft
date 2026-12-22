@@ -18286,7 +18286,6 @@
     "src/shared/backend",
     "src/shared/background-worker",
     "src/shared/bitbucket",
-    "src/shared/bot-mascots",
     "src/shared/bots",
     "src/shared/browser",
     "src/shared/cli",

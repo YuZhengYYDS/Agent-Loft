@@ -11,7 +11,6 @@ import { useBots, useCardBot } from '@/lib/bot-catalog'
 import { useSharedBotHostOf } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { cn } from '@/lib/class-names'
 import { BotAvatar, BotAvatarTile } from '../bots/BotAvatar'
-import { BOT_MASCOT_URLS } from '../bots/bot-mascots'
 import { botErrorMessage } from '../bots/bot-presentation'
 import { useBotOfferCard } from '../bots/use-bot-offer-card'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
@@ -82,9 +81,10 @@ export function ProposalAvatar({
   proposal: BotProposal
   className?: string
 }): React.JSX.Element {
-  const src =
-    proposal.mascot && isBotMascotId(proposal.mascot) ? BOT_MASCOT_URLS[proposal.mascot] : null
-  return <BotAvatarTile src={src} fallback={botInitial(proposal.name)} className={className} />
+  const id = proposal.mascot && isBotMascotId(proposal.mascot) ? proposal.mascot : null
+  const mascot = id && { id, color: null, outfit: null }
+  const fallback = botInitial(proposal.name)
+  return <BotAvatarTile src={null} mascot={mascot} fallback={fallback} className={className} />
 }
 
 type OfferCardProps = {

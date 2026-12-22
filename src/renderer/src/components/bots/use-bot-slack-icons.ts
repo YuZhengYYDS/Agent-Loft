@@ -24,8 +24,7 @@ import {
 } from '../../../../shared/execution-host/execution-host'
 import { BOTS_SLACK_ICON_RUNTIME_CAPABILITY } from '../../../../shared/bot-runtime-capabilities'
 import { wornBotOutfit } from '../../../../shared/bots/bot-avatar-outfit'
-import { botSlackIconLegacyLook, botSlackIconLook } from '../../../../shared/bots/bot-slack-icon'
-import { allowOutfitReadsAgain } from './bot-outfit-art'
+import { botSlackIconLook } from '../../../../shared/bots/bot-slack-icon'
 import { drawBotSlackIcon } from './bot-slack-icon-raster'
 import { botSlackIconWanted, uploadBotSlackIcon } from './bot-slack-icon-rpc'
 
@@ -128,13 +127,7 @@ async function publish(bot: Bot, look: string, attempt: number): Promise<void> {
   }
   try {
     const parsed = parseBotAvatar(bot.avatar)
-    let requestedLook = look
-    let want = parsed?.kind === 'mascot' ? await botSlackIconWanted(bot, look) : null
-    const legacy = want?.current === false ? botSlackIconLegacyLook(look) : null
-    if (legacy && stillCurrent(bot, attempt)) {
-      requestedLook = legacy
-      want = await botSlackIconWanted(bot, legacy)
-    }
+    const want = parsed?.kind === 'mascot' ? await botSlackIconWanted(bot, look) : null
     if (!stillCurrent(bot, attempt)) {
       forget(bot, attempt)
       return
@@ -158,7 +151,7 @@ async function publish(bot: Bot, look: string, attempt: number): Promise<void> {
       forget(bot, attempt)
       return
     }
-    if (png && (await uploadBotSlackIcon(bot, requestedLook, png))) {
+    if (png && (await uploadBotSlackIcon(bot, look, png))) {
       if (stillCurrent(bot, attempt)) {
         clearFailure(bot)
       }
@@ -203,7 +196,6 @@ export function publishBotSlackIcon(bot: Bot): void {
 
 // A real step for this bot: what this window knew of its icon is dropped, and its host is asked again.
 function askAgain(bot: Bot): void {
-  allowOutfitReadsAgain()
   handled.delete(botRefKey(bot))
   clearFailure(bot)
   publishBotSlackIcon(bot)

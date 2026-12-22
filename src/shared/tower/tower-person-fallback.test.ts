@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BOT_MASCOT_IDS } from '../bot-avatar'
+import { avatarMascotId } from './tower-stand-in-mascot'
 import { towerPersonMascotId } from './tower-person-fallback'
 
 describe('towerPersonMascotId', () => {
@@ -24,8 +25,28 @@ describe('towerPersonMascotId', () => {
       'E1'
     )
     expect(
-      towerPersonMascotId({ avatar: 'mascot:ZZ', generatedOverMascot: 'nope', memberId: 'a' })
+      towerPersonMascotId({ avatar: 'upload:3', generatedOverMascot: 'nope', memberId: 'a' })
     ).toBe('R3')
+  })
+
+  it('draws the same stand-in for an unknown mascot id as the avatar does, whatever the member', () => {
+    const fromAvatar = avatarMascotId('mascot:Z9')
+    expect(fromAvatar).toBe('D1')
+    for (const memberId of ['member-1', 'sample-r01']) {
+      expect(
+        towerPersonMascotId({ avatar: 'mascot:Z9', generatedOverMascot: 'E1', memberId })
+      ).toBe('D1')
+    }
+  })
+
+  it('still varies an upload with no generated-over mascot by member id', () => {
+    const faces = new Set(
+      ['member-1', 'sample-r01', 'a', 'héllo'].map((memberId) =>
+        towerPersonMascotId({ avatar: 'upload:3', memberId })
+      )
+    )
+    expect(faces.size).toBeGreaterThan(1)
+    expect(towerPersonMascotId({ avatar: 'upload:3', memberId: 'sample-r01' })).toBe('H1')
   })
 
   it('returns the same face when fed its own output', () => {
