@@ -58,6 +58,9 @@ function findUnrecoverable(state: TowerState): string | null {
     }
     if (m.source.kind === 'session' && m.presence === 'active') {
       for (const key of new Set(m.source.sessionKeys)) {
+        if (key.trim() === '') {
+          continue
+        }
         const scoped = `${m.source.hostId}\u0000${key}`
         if (sessionKeys.has(scoped)) {
           return `session key ${JSON.stringify(key)} on host ${m.source.hostId} is held by two active members`

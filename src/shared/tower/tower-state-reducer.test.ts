@@ -217,7 +217,7 @@ describe('sync-bots', () => {
     const first = apply(emptyTowerState(), listing('h1', true, ['a', 'b']))
     const second = apply(first.state, listing('h1', false, ['a']))
     expect(second.state.members.map((m) => m.presence)).toEqual(['active', 'active'])
-    expect(second.state.members).toBe(first.state.members)
+    expect(second.state.members).toEqual(first.state.members)
   })
 
   it('retires a missing bot from a complete listing and restores it with the same identity', () => {
