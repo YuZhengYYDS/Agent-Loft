@@ -132,7 +132,31 @@ export function findBot(
   hostId: string,
   botId: string
 ): TowerMemberRecord | undefined {
-  return draft.members.find(
+  const records = draft.members.filter(
     (m) => m.source.kind === 'bot' && m.source.hostId === hostId && m.source.botId === botId
   )
+  // A bot has one record; if a corrupt state has more, an active one wins and no other is restored.
+  return records.find((m) => m.presence === 'active') ?? records[0]
+}
+
+/** A session key lives on one record per host: when a member takes it, removed members of that host lose it. */
+export function stripKeyFromRemoved(
+  draft: Draft,
+  hostId: string,
+  key: string,
+  exceptMemberId: string
+): void {
+  for (const m of draft.members) {
+    if (
+      m.presence === 'removed' &&
+      m.memberId !== exceptMemberId &&
+      m.source.kind === 'session' &&
+      m.source.hostId === hostId &&
+      m.source.sessionKeys.includes(key)
+    ) {
+      patchMember(draft, m.memberId, {
+        source: { ...m.source, sessionKeys: m.source.sessionKeys.filter((k) => k !== key) }
+      })
+    }
+  }
 }

@@ -78,9 +78,28 @@ describe('intent validation', () => {
     }
   })
 
-  it('treats duplicate session keys in one request as one', () => {
-    const result = apply(emptyTowerState(), session('r', 'h1', ['d', 'd']), makeEnv())
-    expect(keysOf(result.state, 0)).toEqual(['d'])
+  it('requires exactly one key and non-blank source fields in add-session', () => {
+    const state = apply(emptyTowerState(), session('ok', 'h1', ['k']), makeEnv()).state
+    const withSource = (
+      source: Partial<Extract<TowerIntent, { type: 'add-session' }>['source']>
+    ): TowerIntent => {
+      const base = session('r', 'h1', ['k2'])
+      return base.type === 'add-session' ? { ...base, source: { ...base.source, ...source } } : base
+    }
+    const bad: TowerIntent[] = [
+      session('r', 'h1', []),
+      session('r', 'h1', ['a', 'b']),
+      session('r', 'h1', ['d', 'd']),
+      session('r', 'h1', [' ']),
+      session('r', ' ', ['k2']),
+      session('r', 'h1', ['k2'], ' '),
+      withSource({ agent: '  ' })
+    ]
+    for (const intent of bad) {
+      const result = apply(state, intent, makeEnv())
+      expect(result.error).toBe('invalid')
+      expect(result.state).toBe(state)
+    }
   })
 })
 
@@ -208,5 +227,126 @@ describe('stale listings', () => {
       env
     ).state
     expect(state.listingReadAt).toEqual({ h1: 10, h2: 3 })
+  })
+})
+
+describe('sync-bots batch validation', () => {
+  const botList = (
+    ids: string[],
+    readAt: number,
+    hostId = 'h1'
+  ): Extract<TowerIntent, { type: 'sync-bots' }> => ({
+    type: 'sync-bots',
+    listing: {
+      hostId,
+      complete: true,
+      readAt,
+      bots: ids.map((id, i) => ({ botId: id, name: id, createdAt: i }))
+    }
+  })
+
+  it('rejects the whole listing when one botId is blank and retires nobody', () => {
+    const env = makeEnv()
+    const state = apply(emptyTowerState(), botList(['a', 'b'], 10), env).state
+    const result = apply(state, botList(['a', '  ', 'b'], 11), env)
+    expect(result.error).toBe('invalid')
+    expect(result.state).toBe(state)
+    expect(result.state.members.map((m) => m.presence)).toEqual(['active', 'active'])
+    expect(apply(state, botList(['a', ''], 12), env).error).toBe('invalid')
+  })
+
+  it('rejects a blank host and a readAt that is not a finite positive number', () => {
+    const state = emptyTowerState()
+    const stringReadAt: number = JSON.parse('"5"')
+    for (const bad of [
+      botList(['a'], 5, ' '),
+      botList(['a'], Number.NaN),
+      botList(['a'], 0),
+      botList(['a'], -3),
+      botList(['a'], stringReadAt)
+    ]) {
+      const result = apply(state, bad, makeEnv())
+      expect(result.error).toBe('invalid')
+      expect(result.state).toBe(state)
+    }
+  })
+})
+
+describe('one record per bot and one record per session key', () => {
+  it('never restores another record when the bot already has an active one', () => {
+    const rec = (id: string, no: number, presence: 'active' | 'retired') => ({
+      memberId: id,
+      employeeNo: no,
+      source: { kind: 'bot' as const, hostId: 'h1', botId: 'b' },
+      presence,
+      seat: presence === 'active' ? { floor: 1 as const, seat: 0 as const } : null,
+      lastSeat: null,
+      joinedAt: 1,
+      lastKnownName: 'b',
+      roleOverride: null,
+      profile: null
+    })
+    const corrupt: TowerState = {
+      ...emptyTowerState(),
+      nextEmployeeNo: 3,
+      members: [rec('m1', 1, 'retired'), rec('m2', 2, 'active')]
+    }
+    const env = makeEnv()
+    const added = apply(
+      corrupt,
+      { type: 'add-bot', requestId: 'a', hostId: 'h1', botId: 'b', name: 'b' },
+      env
+    )
+    expect(added.memberId).toBe('m2')
+    expect(added.state.members.map((m) => m.presence)).toEqual(['retired', 'active'])
+    const synced = apply(
+      corrupt,
+      {
+        type: 'sync-bots',
+        listing: {
+          hostId: 'h1',
+          complete: true,
+          readAt: 5,
+          bots: [{ botId: 'b', name: 'b', createdAt: 1 }]
+        }
+      },
+      env
+    )
+    expect(synced.state.members.map((m) => m.presence)).toEqual(['retired', 'active'])
+  })
+
+  it('moves a key from a removed member to the member it is bound to', () => {
+    const env = makeEnv()
+    let state = apply(emptyTowerState(), session('a', 'h1', ['k']), env).state
+    state = apply(state, { type: 'remove', requestId: 'x1', memberId: 'm1' }, env).state
+    state = apply(state, session('b', 'h1', ['other']), env).state
+    state = apply(
+      state,
+      { type: 'bind-session', requestId: 'x2', memberId: 'm2', sessionKey: 'k' },
+      env
+    ).state
+    expect(keysOf(state, 0)).toEqual([])
+    expect(keysOf(state, 1)).toEqual(['other', 'k'])
+    const again = apply(state, session('c', 'h1', ['k']), env)
+    expect(again.memberId).toBe('m2')
+    expect(again.state.members).toHaveLength(2)
+  })
+
+  it('has a single restore candidate after a chain of owners', () => {
+    const env = makeEnv()
+    let state = apply(emptyTowerState(), session('a', 'h1', ['k']), env).state
+    state = apply(state, { type: 'remove', requestId: 'x1', memberId: 'm1' }, env).state
+    state = apply(state, session('b', 'h1', ['y']), env).state
+    state = apply(
+      state,
+      { type: 'bind-session', requestId: 'x2', memberId: 'm2', sessionKey: 'k' },
+      env
+    ).state
+    state = apply(state, { type: 'remove', requestId: 'x3', memberId: 'm2' }, env).state
+    const back = apply(state, session('c', 'h1', ['k']), env)
+    expect(back.memberId).toBe('m2')
+    expect(keysOf(back.state, 0)).toEqual([])
+    expect(keysOf(back.state, 1)).toEqual(['y', 'k'])
+    expect(back.state.members.map((m) => m.presence)).toEqual(['removed', 'active'])
   })
 })
