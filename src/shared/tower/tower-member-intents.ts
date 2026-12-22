@@ -1,5 +1,4 @@
-import { isValidTowerSeat, planTowerFloorsFromMembers } from './tower-floor-plan'
-import type { TowerIntent, TowerSeatRef, TowerSessionSource } from './tower-state-contract'
+import type { TowerIntent, TowerSessionSource } from './tower-state-contract'
 import {
   addMember,
   findBot,
@@ -8,9 +7,7 @@ import {
   patchMember,
   releaseSeat,
   restoreMember,
-  sameSeat,
   seat,
-  seatIsFree,
   type Draft,
   type Env
 } from './tower-draft'
@@ -40,20 +37,8 @@ export function addBot(
     restoreMember(draft, member.memberId, intent.name, intent.seat)
     return member.memberId
   }
-  if (
-    member.seat &&
-    isValidTowerSeat(intent.seat) &&
-    !sameSeat(member.seat, intent.seat) &&
-    pickSeatIsExplicit(draft, intent.seat)
-  ) {
-    seat(draft, member.memberId, intent.seat)
-  }
+  // Only move-seat moves a seated member, so repeating an add never changes anything.
   return member.memberId
-}
-
-function pickSeatIsExplicit(draft: Draft, ref: TowerSeatRef): boolean {
-  const { regularFloors } = planTowerFloorsFromMembers(draft.members, draft.commanderMemberId)
-  return ref.floor <= regularFloors && seatIsFree(draft, ref)
 }
 
 export function addSession(
@@ -84,8 +69,18 @@ export function addSession(
       m.source.worktreeId === worktreeId &&
       m.source.sessionKeys.some((key) => keys.has(key))
   )
-  if (returning) {
+  const previous = returning?.source
+  if (returning && previous?.kind === 'session') {
+    const held = new Set(
+      draft.members.flatMap((m) =>
+        m.presence === 'active' && m.source.kind === 'session' ? m.source.sessionKeys : []
+      )
+    )
+    const sessionKeys = [...new Set([...previous.sessionKeys, ...keys])].filter(
+      (key) => !held.has(key)
+    )
     patchMember(draft, returning.memberId, {
+      source: { ...previous, sessionKeys },
       profile: { ...intent.profile },
       roleOverride: intent.role,
       requestId: intent.requestId
