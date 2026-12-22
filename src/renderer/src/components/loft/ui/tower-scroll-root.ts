@@ -54,62 +54,6 @@ export function measureBuildingStackHeight(stackEl: HTMLElement | null): number 
   return rectHeight > 0 ? rectHeight : (stackEl?.offsetHeight ?? 0)
 }
 
-export type LocateScrollPlan = {
-  targetScrollTop: number
-  floorTop: number
-  floorBottom: number
-  clientHeight: number
-  scrollRect: DOMRect
-  directScroll: boolean
-}
-
-export function computeLocateScrollPlan(
-  scrollEl: HTMLElement | null,
-  targetEl: HTMLElement,
-  plateEl?: HTMLElement | null
-): LocateScrollPlan | null {
-  if (!scrollEl) {
-    return null
-  }
-  const scrollRect = scrollEl.getBoundingClientRect()
-  const floorRect = targetEl.getBoundingClientRect()
-  const clientHeight = scrollEl.clientHeight || scrollRect.height
-  if (clientHeight <= 0 || floorRect.height <= 0) {
-    return null
-  }
-  const currentTop = scrollEl.scrollTop
-  const floorTop = floorRect.top - scrollRect.top + currentTop
-  const floorBottom = floorTop + floorRect.height
-  const spansViewport = floorTop < currentTop && floorBottom > currentTop + clientHeight
-  const floorTarget = spansViewport
-    ? currentTop
-    : floorTop < currentTop
-      ? floorTop
-      : floorBottom > currentTop + clientHeight
-        ? floorBottom - clientHeight
-        : currentTop
-  const maxScroll = Math.max(0, scrollEl.scrollHeight - clientHeight)
-  let targetScrollTop = Math.max(0, Math.min(maxScroll, floorTarget))
-  let directScroll = false
-  const plateRect = plateEl?.getBoundingClientRect()
-  if (plateRect && plateRect.height > 0) {
-    const plateTop = plateRect.top - scrollRect.top + currentTop
-    const plateBottom = plateTop + plateRect.height
-    const clippedBottom = plateBottom > targetScrollTop + clientHeight
-    const clippedTop =
-      plateTop < (clippedBottom ? Math.ceil(plateBottom - clientHeight) : targetScrollTop)
-    if (clippedBottom) {
-      targetScrollTop = Math.ceil(plateBottom - clientHeight)
-    }
-    if (clippedTop) {
-      targetScrollTop = Math.floor(plateTop)
-    }
-    targetScrollTop = Math.max(0, Math.min(maxScroll, targetScrollTop))
-    directScroll = clippedBottom || clippedTop || floorRect.height > clientHeight
-  }
-  return { targetScrollTop, floorTop, floorBottom, clientHeight, scrollRect, directScroll }
-}
-
 /** Tracks wide <-> narrow layout switches and returns the active vertical scroll root kind. */
 export function useTowerVerticalScrollRoot(
   scrollRef: React.RefObject<HTMLDivElement | null>

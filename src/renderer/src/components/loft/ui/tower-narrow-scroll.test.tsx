@@ -805,4 +805,87 @@ describe('Rule 9a addendum: app-initiated navigation pre-mounts target viewport 
       cleanupDom()
     }
   })
+
+  it('aligns focusSeat nameplate horizontally inside .tower-stage when stage overflows horizontally (narrow zoomed 1x)', () => {
+    const { body, stage, cleanupDom } = buildTowerDom()
+    try {
+      const view = sampleTowerView({ regular: 10, commander: true })
+      const floorElements = new Map<string, HTMLDivElement>()
+
+      Object.defineProperty(body, 'clientHeight', { configurable: true, value: 180 })
+      Object.defineProperty(body, 'scrollHeight', { configurable: true, value: 900 })
+      body.getBoundingClientRect = () => new DOMRect(0, 60, 347, 180)
+      let currentTop = 0
+      Object.defineProperty(body, 'scrollTop', {
+        configurable: true,
+        get: () => currentTop,
+        set: (v: number) => {
+          currentTop = Math.max(0, Math.min(720, v))
+        }
+      })
+
+      // .tower-stage is narrower than 384px floor -> horizontal overflow (maxScrollLeft = 64)
+      Object.defineProperty(stage, 'clientWidth', { configurable: true, value: 320 })
+      Object.defineProperty(stage, 'scrollWidth', { configurable: true, value: 384 })
+      stage.getBoundingClientRect = () => new DOMRect(12, 60, 320, 900)
+      let currentLeft = 0
+      Object.defineProperty(stage, 'scrollLeft', {
+        configurable: true,
+        get: () => currentLeft,
+        set: (v: number) => {
+          currentLeft = Math.max(0, Math.min(64, v))
+        }
+      })
+
+      view.floors.forEach((floor, idx) => {
+        const key = floor.kind === 'commander' ? 'commander' : `regular-${floor.floor}`
+        const el = document.createElement('div')
+        const top = idx * 160
+        el.getBoundingClientRect = () =>
+          new DOMRect(12 - currentLeft, 60 + top - currentTop, 384, 160)
+        floorElements.set(key, el)
+      })
+
+      const { result, unmount } = renderHook(() =>
+        useTowerActiveLocate({
+          scrollRef: { current: stage },
+          scrollRootKind: 'body',
+          floorElementsRef: { current: floorElements },
+          floorsRef: { current: view.floors },
+          ensureFloorsMounted: vi.fn(),
+          isFloorMounted: () => true,
+          animate: false,
+          hasActiveAnimations: () => false
+        })
+      )
+
+      // 1. Focus rightmost seat plate (left=310, width=44 -> right=354 > clientWidth 320)
+      const rightPlate = document.createElement('span')
+      rightPlate.getBoundingClientRect = () =>
+        new DOMRect(12 + 310 - currentLeft, 60 + 240 - currentTop, 44, 12)
+      act(() => {
+        result.current.locateFloor(1, null, rightPlate)
+      })
+      expect(stage.scrollLeft).toBe(34)
+      const rr = rightPlate.getBoundingClientRect()
+      expect(rr.left).toBeGreaterThanOrEqual(12)
+      expect(rr.right).toBeLessThanOrEqual(332)
+
+      // 2. Focus leftmost seat plate (left=18, width=44) while stage is scrolled right (scrollLeft=34)
+      const leftPlate = document.createElement('span')
+      leftPlate.getBoundingClientRect = () =>
+        new DOMRect(12 + 18 - currentLeft, 60 + 240 - currentTop, 44, 12)
+      act(() => {
+        result.current.locateFloor(1, null, leftPlate)
+      })
+      expect(stage.scrollLeft).toBe(18)
+      const lr = leftPlate.getBoundingClientRect()
+      expect(lr.left).toBeGreaterThanOrEqual(12)
+      expect(lr.right).toBeLessThanOrEqual(332)
+
+      unmount()
+    } finally {
+      cleanupDom()
+    }
+  })
 })
