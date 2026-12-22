@@ -12,7 +12,6 @@ export type Draft = {
   nextEmployeeNo: number
   commanderMemberId: string | null
   commanderChosenByOwner: boolean
-  addedFloor: boolean
   dirty: boolean
 }
 
@@ -60,7 +59,7 @@ export function pickSeat(
   const { regularFloors } = planTowerFloorsFromMembers(draft.members, draft.commanderMemberId)
   if (
     isValidTowerSeat(explicit) &&
-    explicit.floor <= regularFloors + 1 &&
+    explicit.floor <= regularFloors &&
     seatIsFree(draft, explicit)
   ) {
     return explicit
@@ -76,20 +75,13 @@ export function pickSeat(
 }
 
 export function seat(draft: Draft, memberId: string, ref: TowerSeatRef): void {
-  const { regularFloors } = planTowerFloorsFromMembers(draft.members, draft.commanderMemberId)
-  if (ref.floor > regularFloors) {
-    draft.addedFloor = true
-  }
   patchMember(draft, memberId, { seat: ref })
 }
 
 export function addMember(
   draft: Draft,
   env: Env,
-  fields: Pick<
-    TowerMemberRecord,
-    'source' | 'lastKnownName' | 'roleOverride' | 'profile' | 'requestId'
-  >,
+  fields: Pick<TowerMemberRecord, 'source' | 'lastKnownName' | 'roleOverride' | 'profile'>,
   explicitSeat: TowerSeatRef | null | undefined,
   asCommander: boolean
 ): string {
@@ -113,6 +105,9 @@ export function addMember(
   return memberId
 }
 
+// A commander that is not active leaves the top office vacant (its member id stays bound). When it
+// returns it is the commander again with no regular seat, unless the owner named someone else meanwhile,
+// in which case it comes back as an ordinary member and is seated by the normal rule.
 export function restoreMember(
   draft: Draft,
   memberId: string,

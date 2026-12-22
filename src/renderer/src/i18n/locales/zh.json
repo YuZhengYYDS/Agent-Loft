@@ -34549,5 +34549,110 @@
   },
   "skills": {
     "localEmpty": "扫描的技能文件夹为空。添加本地技能后，请刷新列表。"
+  },
+  "tower": {
+    "badge": {
+      "ariaLabel": "{{name}} 的员工工卡",
+      "paused": "已暂停",
+      "employeeNo": "工号",
+      "model": "模型",
+      "location": "位置",
+      "host": "主机"
+    },
+    "role": {
+      "commander": "总指挥"
+    },
+    "board": {
+      "openAria": "查看总指挥任务白板",
+      "title": "团队统筹",
+      "coordinating": "统筹中",
+      "emptyCoordinating": "无进行中的统筹任务",
+      "subtasks": "子任务",
+      "emptySubtasks": "无进行中的子任务",
+      "failed": "异常任务",
+      "emptyFailed": "无异常任务",
+      "completed": "已完成",
+      "emptyCompleted": "无已完成任务",
+      "dispatches": "最近分派",
+      "emptyDispatches": "尚无分派记录"
+    },
+    "details": {
+      "pendingQuestion": "待回答问题",
+      "currentTask": "当前任务",
+      "sessions": "关联会话",
+      "recentTasks": "最近任务记录"
+    },
+    "actions": {
+      "returnToSession": "回到会话",
+      "addMember": "新增成员",
+      "close": "关闭像素办公室"
+    },
+    "session": {
+      "closedNotice": "该会话已关闭或不可用。"
+    },
+    "directory": {
+      "title": "团队成员",
+      "hint": "点击工位或成员查看对应工卡。",
+      "empty": "暂无入驻成员。",
+      "noCommander": "尚未指定总指挥",
+      "emptyFloor": "本层暂无入座成员",
+      "showAll": "查看全部成员"
+    },
+    "seat": {
+      "commanderOccupiedAria": "{{name}}，{{status}}，{{floor}}F 总指挥办公室",
+      "regularOccupiedAria": "{{name}}，{{status}}，{{floor}}F {{seat}} 号工位",
+      "commanderEmptyAria": "{{floor}}F 总指挥办公室，未指定",
+      "regularEmptyAria": "{{floor}}F {{seat}} 号工位，空位",
+      "assignCommander": "总指挥办公室（未指定）",
+      "emptyTooltip": "空工位 — 新增成员"
+    },
+    "description": "交互式多层像素办公室，展示智能体实时状态、工位与员工工卡。",
+    "loading": "正在加载像素办公室…",
+    "panel": {
+      "memberDetailsAria": "成员工卡与详情",
+      "directoryAria": "成员列表"
+    },
+    "title": "像素办公室",
+    "counts": {
+      "members": "{{count}} 位成员",
+      "working": "{{count}} 工作中",
+      "needsInput": "{{count}} 待回应",
+      "failed": "{{count}} 异常"
+    },
+    "nav": {
+      "floors": "楼层导航",
+      "commander": "直达总指挥"
+    },
+    "search": {
+      "placeholder": "搜索姓名、工号或岗位",
+      "label": "搜索成员",
+      "close": "关闭搜索",
+      "empty": "没有匹配的成员"
+    },
+    "animation": {
+      "reducedMotion": "已随系统减少动态效果暂停",
+      "resume": "继续动画",
+      "pause": "暂停动画"
+    },
+    "status": {
+      "idle": "待命",
+      "running": "工作中",
+      "thinking": "思考中",
+      "waiting": "等待中",
+      "needsInput": "待回应",
+      "reviewing": "审查中",
+      "completed": "已完成",
+      "failed": "异常",
+      "cancelled": "已中断",
+      "offline": "离线"
+    },
+    "floor": {
+      "commanderTitle": "{{floor}}F 总指挥办公室",
+      "regularTitle": "{{floor}}F 团队办公室"
+    },
+    "location": {
+      "commander": "{{floor}}F · 总指挥办公室",
+      "regularSeat": "{{floor}}F · {{seat}} 号工位"
+    }
   }
 }

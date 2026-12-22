@@ -1,5 +1,4 @@
-import { isValidTowerSeat, planTowerFloorsFromMembers } from './tower-floor-plan'
-import type { TowerIntent, TowerSeatRef, TowerSessionSource } from './tower-state-contract'
+import type { TowerIntent, TowerSessionSource } from './tower-state-contract'
 import {
   addMember,
   findBot,
@@ -8,9 +7,7 @@ import {
   patchMember,
   releaseSeat,
   restoreMember,
-  sameSeat,
   seat,
-  seatIsFree,
   type Draft,
   type Env
 } from './tower-draft'
@@ -29,8 +26,7 @@ export function addBot(
         source: { kind: 'bot', hostId: intent.hostId, botId: intent.botId },
         lastKnownName: intent.name,
         roleOverride: null,
-        profile: null,
-        requestId: null
+        profile: null
       },
       intent.seat,
       false
@@ -40,20 +36,8 @@ export function addBot(
     restoreMember(draft, member.memberId, intent.name, intent.seat)
     return member.memberId
   }
-  if (
-    member.seat &&
-    isValidTowerSeat(intent.seat) &&
-    !sameSeat(member.seat, intent.seat) &&
-    pickSeatIsExplicit(draft, intent.seat)
-  ) {
-    seat(draft, member.memberId, intent.seat)
-  }
+  // Only move-seat moves a seated member, so repeating an add never changes anything.
   return member.memberId
-}
-
-function pickSeatIsExplicit(draft: Draft, ref: TowerSeatRef): boolean {
-  const { regularFloors } = planTowerFloorsFromMembers(draft.members, draft.commanderMemberId)
-  return ref.floor <= regularFloors + 1 && seatIsFree(draft, ref)
 }
 
 export function addSession(
@@ -61,10 +45,6 @@ export function addSession(
   env: Env,
   intent: Extract<TowerIntent, { type: 'add-session' }>
 ): string | null {
-  const byRequest = draft.members.find((m) => m.requestId === intent.requestId)
-  if (byRequest) {
-    return byRequest.memberId
-  }
   const keys = new Set(intent.source.sessionKeys)
   const bound = draft.members.find(
     (m) =>
@@ -74,6 +54,33 @@ export function addSession(
   )
   if (bound) {
     return bound.memberId
+  }
+  const { hostId, worktreeId } = intent.source
+  const returning = draft.members.find(
+    (m) =>
+      m.presence === 'removed' &&
+      m.source.kind === 'session' &&
+      m.source.hostId === hostId &&
+      m.source.worktreeId === worktreeId &&
+      m.source.sessionKeys.some((key) => keys.has(key))
+  )
+  const previous = returning?.source
+  if (returning && previous?.kind === 'session') {
+    const held = new Set(
+      draft.members.flatMap((m) =>
+        m.presence === 'active' && m.source.kind === 'session' ? m.source.sessionKeys : []
+      )
+    )
+    const sessionKeys = [...new Set([...previous.sessionKeys, ...keys])].filter(
+      (key) => !held.has(key)
+    )
+    patchMember(draft, returning.memberId, {
+      source: { ...previous, sessionKeys },
+      profile: { ...intent.profile },
+      roleOverride: intent.role
+    })
+    restoreMember(draft, returning.memberId, intent.profile.name, intent.seat)
+    return returning.memberId
   }
   const source: TowerSessionSource = {
     ...intent.source,
@@ -86,8 +93,7 @@ export function addSession(
       source,
       lastKnownName: intent.profile.name,
       roleOverride: intent.role,
-      profile: { ...intent.profile },
-      requestId: intent.requestId
+      profile: { ...intent.profile }
     },
     intent.seat,
     false
@@ -112,6 +118,8 @@ export function removeMember(draft: Draft, memberId: string): void {
   }
 }
 
+// Naming a commander while the bound one is not active is allowed: the top office is vacant then, and the
+// old commander is not seated until it returns.
 export function setCommander(draft: Draft, memberId: string | null): void {
   const previous = draft.commanderMemberId
   if (previous === memberId && draft.commanderChosenByOwner) {
