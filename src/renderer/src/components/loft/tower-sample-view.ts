@@ -55,6 +55,33 @@ const TASK_STATE: Partial<Record<TowerStatus, TowerTaskState>> = {
   cancelled: 'cancelled'
 }
 
+const WORKER_SESSIONS: Record<
+  string,
+  { title: Record<SampleLanguage, string>; status: TowerStatus }
+> = {
+  [SAMPLE_TOWER_MEMBER_IDS.helium]: {
+    title: { zh: '生成办公室贴图', en: 'Generating office sprites' },
+    status: 'running'
+  },
+  [SAMPLE_TOWER_MEMBER_IDS.opus]: {
+    title: { zh: '校验工号迁移', en: 'Checking employee-number migration' },
+    status: 'running'
+  },
+  [SAMPLE_TOWER_MEMBER_IDS.neon]: {
+    title: { zh: '预览工卡面板', en: 'Previewing the badge panel' },
+    status: 'running'
+  },
+  [SAMPLE_TOWER_MEMBER_IDS.astra]: {
+    title: { zh: '整理验收记录', en: 'Collecting acceptance notes' },
+    status: 'idle'
+  }
+}
+
+const WAITING_ON: Record<SampleLanguage, string> = {
+  zh: '等待上游评审结果',
+  en: 'Waiting for the upstream review result'
+}
+
 const HISTORY: readonly { zh: string; en: string }[] = [
   { zh: '整理上一轮评审意见', en: 'Sorted out the last round of review notes' },
   { zh: '补齐接口说明', en: 'Filled in the interface notes' }
@@ -76,13 +103,15 @@ function sessionsFor(
   status: TowerStatus,
   question: string | null,
   taskText: string | null,
-  position: number
+  position: number,
+  lang: SampleLanguage
 ): TowerSessionView[] {
   const updatedAt = BASE_TIME - position * MINUTE
   const first: TowerSessionView = {
     id: `${spec.memberId}-s1`,
     title: taskText ?? spec.name,
     kind: 'chat',
+    origin: 'home',
     status,
     workspace: 'agent-loft-desktop',
     model: spec.model,
@@ -90,16 +119,34 @@ function sessionsFor(
     updatedAt,
     active: position % 2 === 0
   }
+  const worker = WORKER_SESSIONS[spec.memberId]
   const second: TowerSessionView = {
     id: `${spec.memberId}-s2`,
     title: `${spec.name} shell`,
     kind: 'terminal',
+    origin: 'home',
     status: 'idle',
     workspace: 'agent-loft-desktop',
     model: null,
     pendingQuestion: null,
     updatedAt: updatedAt - 5 * MINUTE,
     active: false
+  }
+  if (spec.memberId === SAMPLE_TOWER_MEMBER_IDS.commander) {
+    return [first, { ...second, kind: 'chat', origin: 'group', title: 'Agent Loft开发' }]
+  }
+  if (worker) {
+    return [
+      first,
+      {
+        ...second,
+        kind: 'chat',
+        origin: 'worker',
+        title: worker.title[lang],
+        status: worker.status,
+        workspace: 'agent-loft-desktop/lpt-sample'
+      }
+    ]
   }
   return position % 3 === 2 ? [first] : [first, second]
 }
@@ -174,9 +221,10 @@ function buildMember(
     paused: false,
     task: taskText,
     pendingQuestion: question,
+    waitingOn: status === 'waiting' ? WAITING_ON[lang] : null,
     workspace: 'agent-loft-desktop',
     updatedAt: BASE_TIME - position * MINUTE,
-    sessions: sessionsFor(spec, status, question, taskText, position),
+    sessions: sessionsFor(spec, status, question, taskText, position, lang),
     recentTasks: tasksFor(spec, status, taskText, lang, position)
   }
 }
