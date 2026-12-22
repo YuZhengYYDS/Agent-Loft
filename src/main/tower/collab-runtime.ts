@@ -25,20 +25,10 @@ export async function startTowerCollab(
       homeChatBot: (sessionId) => botOfSession(runtime.bots, sessionId)?.id ?? null
     },
     marks: createTowerCollabMarksFile(join(directory, TOWER_COLLAB_MARKS_FILE_NAME)),
-    items: () => runtime.botItems.existingStore(false),
     listening: towerCollabListening
   })
   setTowerCollabObserver((db, observation) => source.observe(db, observation))
-  const stopItems = runtime.onClientEvent(
-    (event) => {
-      if (event.type === 'botsChanged') {
-        void source.itemsChanged(event)
-      }
-    },
-    { consumesTerminalSideEffects: false }
-  )
   return () => {
-    stopItems()
     setTowerCollabObserver(null)
     source.dispose()
   }

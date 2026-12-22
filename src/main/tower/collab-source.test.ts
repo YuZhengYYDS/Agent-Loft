@@ -14,7 +14,6 @@ import {
   type TowerCollabMarksStorage
 } from './collab-marks'
 import { setTowerCollabObserver } from './collab-orchestration-hook'
-import type { TowerCollabItemReader } from './collab-item-done'
 import { TowerCollabSource } from './collab-source'
 import { TowerService } from './tower-service'
 
@@ -49,7 +48,6 @@ let deferred: (() => void)[]
 let marksPath: string
 let files = 0
 let listening = true
-const stores: BotItemsStore[] = []
 
 beforeEach(async () => {
   vi.useFakeTimers({ now: NOW, toFake: ['Date'] })
@@ -86,19 +84,10 @@ beforeEach(async () => {
 afterEach(() => {
   setTowerCollabObserver(null)
   db.close()
-  stores.splice(0).forEach((store) => store.dispose())
   vi.useRealTimers()
 })
 
-async function open(
-  options: { marks?: TowerCollabMarksStorage; items?: BotItemsStore | null } = {}
-): Promise<TowerCollabSource> {
-  const store = options.items ?? null
-  const reader: TowerCollabItemReader | null = store && {
-    get: async (uid) => store.get(uid),
-    events: async (uid, afterId, limit) => store.events(uid, afterId, limit),
-    list: async (query) => store.list(query)
-  }
+async function open(options: { marks?: TowerCollabMarksStorage } = {}): Promise<TowerCollabSource> {
   const source = await TowerCollabSource.open({
     tower,
     bots: {
@@ -108,7 +97,6 @@ async function open(
     },
     listening: () => listening,
     marks: options.marks ?? createTowerCollabMarksFile(marksPath),
-    items: async () => reader,
     defer: (run) => deferred.push(run),
     log: () => undefined
   })
@@ -378,7 +366,6 @@ it('plays the same fact once: a repeat in one run, and after a restart with the 
   await first.settled()
   expect(JSON.parse(readFileSync(marksPath, 'utf8'))).toEqual({
     version: 1,
-    lastItemEventId: 0,
     playedIds: [`dispatch:${dispatchId}`]
   })
 
@@ -436,7 +423,7 @@ it('never throws into the write it observes', async () => {
 
   const source = await open({
     marks: {
-      load: async () => ({ lastItemEventId: 0, playedIds: [] }),
+      load: async () => ({ playedIds: [] }),
       save: async () => {
         throw new Error('disk full')
       }
@@ -457,95 +444,28 @@ it('observes nothing while no source is open or after it is disposed', async () 
   expect(events).toEqual([])
 })
 
-const COMMANDER: BotItemBotActor = { kind: 'bot', botId: 'bot-commander', chatId: 'home' }
-const HELPER: BotItemBotActor = { kind: 'bot', botId: 'bot-helper', chatId: 'home' }
-
-function itemStore(): BotItemsStore {
+it('produces nothing when a commander item changes to done', async () => {
+  await open()
   const store = BotItemsStore.open(':memory:')
-  stores.push(store)
-  return store
-}
-
-function addItem(store: BotItemsStore, actor: BotItemBotActor, title: string): string {
-  return store.add(
-    {
-      ownerBotId: actor.botId,
-      chatId: actor.chatId,
-      source: { kind: 'home', title: null },
-      title,
-      status: 'working',
-      links: []
-    },
-    actor,
-    NOW
-  ).uid
-}
-
-const notice = (botId: string, uids: string[]) => ({
-  botIds: [botId],
-  kinds: ['items' as const],
-  itemUids: { [botId]: uids }
-})
-
-it('plays team-complete for the first done of a commander item only', async () => {
-  const store = itemStore()
-  const source = await open({ items: store })
-  const shipped = addItem(store, COMMANDER, 'Ship the tower')
-  const canceled = addItem(store, COMMANDER, 'Old idea')
-  const helpers = addItem(store, HELPER, 'Helper work')
-  await source.itemsChanged(notice('bot-commander', [shipped, canceled]))
-  expect(events).toEqual([])
-
-  store.close(shipped, 'done', undefined, COMMANDER, undefined, NOW + 5000)
-  store.ownerStatus({ uids: [canceled], to: 'canceled' }, { kind: 'owner' }, NOW + 5000)
-  store.close(helpers, 'done', undefined, HELPER, undefined, NOW + 5000)
-  await source.itemsChanged(notice('bot-commander', [shipped, canceled]))
-  await source.itemsChanged(notice('bot-helper', [helpers]))
-  expect(events).toEqual([
-    {
-      id: `item:${shipped}:done`,
-      kind: 'team-complete',
-      at: 1796126405000,
-      fromMemberId: 'm1',
-      toMemberId: null,
-      title: 'Ship the tower',
-      evidence: 'bot-item'
-    }
-  ])
-
-  // Reopened and done again: not a second team-complete, in this run or after a restart.
-  store.set(shipped, { status: 'working' }, COMMANDER, NOW + 6000)
-  store.close(shipped, 'done', undefined, COMMANDER, undefined, NOW + 7000)
-  await source.itemsChanged(notice('bot-commander', [shipped]))
-  await source.settled()
-  expect(JSON.parse(readFileSync(marksPath, 'utf8'))).toMatchObject({
-    playedIds: [`item:${shipped}:done`]
-  })
-  const restarted = await open({ items: store })
-  await restarted.itemsChanged(notice('bot-commander', [shipped]))
-  expect(events).toHaveLength(1)
-})
-
-it('finds the done item of a notice that names no items, and skips one done before it opened', async () => {
-  const store = itemStore()
-  const before = addItem(store, COMMANDER, 'Finished earlier')
-  store.close(before, 'done', undefined, COMMANDER, undefined, NOW - 60_000)
-  const source = await open({ items: store })
-  const fresh = addItem(store, COMMANDER, 'Finished now')
-  store.close(fresh, 'done', undefined, COMMANDER, undefined, NOW + 1000)
-  await source.itemsChanged({ kinds: ['items'] })
-  await source.itemsChanged({ kinds: ['workers'] })
-  expect(events.map(({ id, at, title }) => [id, at, title])).toEqual([
-    [`item:${fresh}:done`, 1796126401000, 'Finished now']
-  ])
-})
-
-it('plays no team-complete without a commander', async () => {
-  const store = itemStore()
-  const source = await open({ items: store })
-  await tower.apply({ type: 'set-commander', requestId: 'r4', memberId: null })
-  const uid = addItem(store, COMMANDER, 'Ship the tower')
-  store.close(uid, 'done', undefined, COMMANDER, undefined, NOW + 1000)
-  await source.itemsChanged(notice('bot-commander', [uid]))
+  try {
+    const actor: BotItemBotActor = { kind: 'bot', botId: 'bot-commander', chatId: 'home' }
+    const { uid } = store.add(
+      {
+        ownerBotId: 'bot-commander',
+        chatId: 'home',
+        source: { kind: 'home', title: null },
+        title: 'Ship the tower',
+        status: 'working',
+        links: []
+      },
+      actor
+    )
+    store.close(uid, 'done', undefined, actor)
+    expect(store.get(uid)?.status).toBe('done')
+  } finally {
+    store.dispose()
+  }
+  expect(deferred).toEqual([])
+  flush()
   expect(events).toEqual([])
 })

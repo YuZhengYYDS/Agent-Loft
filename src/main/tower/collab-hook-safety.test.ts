@@ -67,10 +67,9 @@ async function open(overrides: Partial<TowerCollabSourceDeps> = {}): Promise<Tow
       }
     },
     marks: {
-      load: async () => ({ lastItemEventId: 0, playedIds: [] }),
+      load: async () => ({ playedIds: [] }),
       save: async () => undefined
     },
-    items: async () => null,
     listening: () => true,
     defer: (run) => deferred.push(run),
     log: () => undefined,
@@ -188,7 +187,7 @@ it('keeps going when resolving, pushing to the tower or saving the marks throws'
       }
     },
     marks: {
-      load: async () => ({ lastItemEventId: 0, playedIds: [] }),
+      load: async () => ({ playedIds: [] }),
       save: async () => {
         throw new Error('disk full')
       }

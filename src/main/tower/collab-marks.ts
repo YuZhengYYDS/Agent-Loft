@@ -13,8 +13,6 @@ export const TOWER_COLLAB_PLAYED_ID_LIMIT = 256
 const MARKS_VERSION = 1
 
 export type TowerCollabMarks = {
-  /** The newest `item_events` id a team-complete was played for. */
-  lastItemEventId: number
   /** The last played event ids, oldest first, at most TOWER_COLLAB_PLAYED_ID_LIMIT. */
   playedIds: readonly string[]
 }
@@ -26,25 +24,22 @@ export type TowerCollabMarksStorage = {
 }
 
 export function emptyTowerCollabMarks(): TowerCollabMarks {
-  return { lastItemEventId: 0, playedIds: [] }
+  return { playedIds: [] }
 }
 
 function readMarks(parsed: unknown): TowerCollabMarks {
   if (!isRecord(parsed)) {
     return emptyTowerCollabMarks()
   }
-  const { version, lastItemEventId, playedIds } = parsed
+  const { version, playedIds } = parsed
   if (
     version !== MARKS_VERSION ||
-    typeof lastItemEventId !== 'number' ||
-    !Number.isSafeInteger(lastItemEventId) ||
-    lastItemEventId < 0 ||
     !Array.isArray(playedIds) ||
     !playedIds.every((id): id is string => typeof id === 'string')
   ) {
     return emptyTowerCollabMarks()
   }
-  return { lastItemEventId, playedIds: playedIds.slice(-TOWER_COLLAB_PLAYED_ID_LIMIT) }
+  return { playedIds: playedIds.slice(-TOWER_COLLAB_PLAYED_ID_LIMIT) }
 }
 
 async function writeAtomically(target: string, contents: string): Promise<void> {
