@@ -36,9 +36,10 @@ def _build_icon_outfit(oid: str) -> tuple[PixelCanvas, PixelCanvas]:
     torso = PixelCanvas(16, 16)
     head = PixelCanvas(16, 16)
     if oid == "tie":
-        torso.rect(6, 14, 4, 2, "w")
-        torso.rect(7, 14, 2, 2, "cRed2")
-        torso.px(7, 14, "cRed1")
+        # Drawn in head layer (after hair) so C2's scarf collar + tail stay intact while the tie pops at 16x16.
+        head.rect(6, 14, 4, 2, "w")
+        head.px(7, 14, "cRed1"); head.px(8, 14, "cRed2")
+        head.px(7, 15, "gold1"); head.px(8, 15, "cRed3")
     elif oid == "detective":
         head.ellipse(8.0, 4.4, 5.2, 2.4, "cTau2")
         head.hline(5, 10, 3, "cTau1")
@@ -259,7 +260,10 @@ def _build_seated_right_outfit(oid: str) -> tuple[PixelCanvas, PixelCanvas]:
     head = PixelCanvas(28, 40)
     if oid == "tie":
         torso.rect(14, 20, 4, 9, "w")
-        torso.rect(15, 21, 3, 7, "cRed2"); torso.vline(16, 21, 27, "cRed1"); torso.px(16, 24, "gold1")
+        torso.rect(16, 21, 2, 7, "cRed2"); torso.vline(16, 21, 27, "cRed1"); torso.hline(16, 17, 24, "gold1")
+        # Foreground tie strip below scarf collar (after hair, before arms) so C2+tie is visible in every pose.
+        head.rect(15, 22, 3, 4, "w")
+        head.rect(16, 22, 2, 4, "cRed2"); head.vline(16, 22, 25, "cRed1"); head.hline(16, 17, 24, "gold1")
     elif oid == "detective":
         head.ellipse(12.2, 7.2, 7.0, 3.8, "cTau2"); head.ellipse(10.8, 5.8, 3.4, 1.5, "cTau1")
         head.hline(6, 18, 9, "cTau4"); head.rect(4, 9, 17, 2, "cTau2"); head.hline(4, 21, 10, "cTau3")
