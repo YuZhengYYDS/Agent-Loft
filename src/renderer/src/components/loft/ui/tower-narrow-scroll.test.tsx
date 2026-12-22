@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, renderHook } from '@testing-library/react'
+import type { FloorSceneHandle } from '../scene/tower-scene-contract'
 import { sampleTowerView } from '../tower-sample-view'
 import type { FloorSlotAnimation } from './tower-floor-motion'
 import {
@@ -9,6 +10,7 @@ import {
   useScrollStageMetrics
 } from './tower-scroll-root'
 import { useTowerActiveLocate } from './use-tower-active-locate'
+import { useTowerFloorChoreography } from './use-tower-floor-choreography'
 import { useTowerFloorVirtualization } from './use-tower-floor-visibility'
 
 afterEach(() => {
@@ -623,6 +625,180 @@ describe('Rule 9a addendum: app-initiated navigation pre-mounts target viewport 
           true
         )
       }
+
+      unmount()
+    } finally {
+      cleanupDom()
+    }
+  })
+
+  it('preserves 1x wide-layout bottom contraction when browser already clamped scrollTop on animate=false (695->375, 375->55, 491->171)', () => {
+    const cases = [
+      { prevHeight: 1495, nextHeight: 1175, clientHeight: 800, startTop: 695, expectedTop: 375 },
+      { prevHeight: 1175, nextHeight: 855, clientHeight: 800, startTop: 375, expectedTop: 55 },
+      { prevHeight: 1515, nextHeight: 1195, clientHeight: 1024, startTop: 491, expectedTop: 171 }
+    ]
+    for (const c of cases) {
+      const { stage, stack, cleanupDom } = buildTowerDom()
+      try {
+        let stageScrollHeight = c.prevHeight
+        let stageScrollTop = 0
+        Object.defineProperty(stage, 'clientHeight', {
+          configurable: true,
+          get: () => c.clientHeight
+        })
+        Object.defineProperty(stage, 'scrollHeight', {
+          configurable: true,
+          get: () => stageScrollHeight
+        })
+        Object.defineProperty(stage, 'scrollTop', {
+          configurable: true,
+          get: () => stageScrollTop,
+          set: (v: number) => {
+            const max = Math.max(0, stageScrollHeight - c.clientHeight)
+            stageScrollTop = Math.max(0, Math.min(v, max))
+          }
+        })
+
+        const view11 = sampleTowerView({ regular: 11, commander: true })
+        const view10 = sampleTowerView({ regular: 10, commander: true })
+        const activeAnimsRef = { current: new Map<number, FloorSlotAnimation>() }
+        const scrollRef = { current: stage }
+        const stackHostRef = { current: stack }
+        const floorElementsRef = { current: new Map<string, HTMLDivElement>() }
+        const contractingElementsRef = { current: new Map<number, HTMLDivElement>() }
+        const floorHandlesRef = { current: new Map<number, FloorSceneHandle>() }
+
+        const { rerender, unmount } = renderHook(
+          ({ floors }: { floors: typeof view11.floors }) =>
+            useTowerFloorChoreography({
+              floors,
+              animate: false,
+              floorCssHeight: 320,
+              scrollRef,
+              stackHostRef,
+              scrollRootKind: 'stage',
+              floorElementsRef,
+              contractingElementsRef,
+              floorHandlesRef,
+              activeAnimsRef,
+              ensureFloorsMounted: vi.fn(),
+              locateCallbacks: {
+                onProgrammaticScroll: vi.fn(),
+                onAnimationsSettled: vi.fn(),
+                onClearPendingLocate: vi.fn()
+              }
+            }),
+          { initialProps: { floors: view11.floors } }
+        )
+
+        // User scrolls to the bottom of the wide stage (fires scroll event -> lastScrollTopRef = startTop)
+        stage.scrollTop = c.startTop
+        act(() => {
+          stage.dispatchEvent(new Event('scroll'))
+        })
+        expect(stage.scrollTop).toBe(c.startTop)
+
+        // React removes the contracted floor during commit -> browser clamps stage.scrollTop to newMax before useLayoutEffect
+        stageScrollHeight = c.nextHeight
+        stageScrollTop = Math.min(stageScrollTop, c.nextHeight - c.clientHeight)
+        expect(stage.scrollTop).toBe(c.expectedTop)
+
+        rerender({ floors: view10.floors })
+
+        // Must stay at expectedTop (1x delta from pre-commit startTop), NEVER subtracted a second time
+        expect(stage.scrollTop).toBe(c.expectedTop)
+        unmount()
+      } finally {
+        cleanupDom()
+      }
+    }
+  })
+
+  it('aligns focusSeat nameplate inside scroll viewport and pre-mounts neighbors when floor is taller than viewport', () => {
+    const { stage, cleanupDom } = buildTowerDom()
+    try {
+      const view = sampleTowerView({ regular: 25, commander: true })
+      const floorElements = new Map<string, HTMLDivElement>()
+      const calls: { step: string; scrollTop: number; keys?: readonly string[] }[] = []
+
+      Object.defineProperty(stage, 'clientHeight', { configurable: true, value: 200 })
+      Object.defineProperty(stage, 'scrollHeight', { configurable: true, value: 2600 })
+      stage.getBoundingClientRect = () => new DOMRect(0, 60, 1200, 200)
+      let currentTop = 0
+      Object.defineProperty(stage, 'scrollTop', {
+        configurable: true,
+        get: () => currentTop,
+        set: (v: number) => {
+          currentTop = Math.max(0, Math.min(2400, v))
+          calls.push({ step: 'setScrollTop', scrollTop: currentTop })
+        }
+      })
+
+      view.floors.forEach((floor, idx) => {
+        const key = floor.kind === 'commander' ? 'commander' : `regular-${floor.floor}`
+        const el = document.createElement('div')
+        const top = idx * 320
+        el.getBoundingClientRect = () => new DOMRect(0, 60 + top - currentTop, 768, 320)
+        floorElements.set(key, el)
+      })
+
+      const ensureFloorsMounted = vi.fn((keys: readonly string[]) => {
+        calls.push({ step: 'ensureFloorsMounted', scrollTop: currentTop, keys })
+      })
+
+      const { result, unmount } = renderHook(() =>
+        useTowerActiveLocate({
+          scrollRef: { current: stage },
+          scrollRootKind: 'stage',
+          floorElementsRef: { current: floorElements },
+          floorsRef: { current: view.floors },
+          ensureFloorsMounted,
+          isFloorMounted: () => true,
+          animate: false,
+          hasActiveAnimations: () => false
+        })
+      )
+
+      // 1. Moving DOWN to floor 3 (top=960..1280) with lower-row plate at 1270..1290 (> floor bottom 1280):
+      const lowerPlate = document.createElement('span')
+      lowerPlate.getBoundingClientRect = () => new DOMRect(100, 60 + 1270 - currentTop, 80, 20)
+      act(() => {
+        result.current.locateFloor(3, null, lowerPlate)
+      })
+      expect(calls[0]?.step).toBe('ensureFloorsMounted')
+      expect(calls[1]?.step).toBe('setScrollTop')
+      // Plate bottom 1290 - clientHeight 200 = 1090 -> plate sits at [180, 200] inside [0, 200]
+      expect(stage.scrollTop).toBe(1090)
+      const lowerRect = lowerPlate.getBoundingClientRect()
+      expect(lowerRect.top).toBeGreaterThanOrEqual(60)
+      expect(lowerRect.bottom).toBeLessThanOrEqual(260)
+
+      // 2. Moving UP to upper-row plate on the SAME tall floor 3 (plate at 1010..1030, above viewport 1090):
+      calls.length = 0
+      const upperPlate = document.createElement('span')
+      upperPlate.getBoundingClientRect = () => new DOMRect(100, 60 + 1010 - currentTop, 80, 20)
+      act(() => {
+        result.current.locateFloor(3, null, upperPlate)
+      })
+      expect(calls[0]?.step).toBe('ensureFloorsMounted')
+      expect(stage.scrollTop).toBe(960)
+      const upperRect = upperPlate.getBoundingClientRect()
+      expect(upperRect.top).toBeGreaterThanOrEqual(60)
+      expect(upperRect.bottom).toBeLessThanOrEqual(260)
+
+      // 3. Moving UP from floor 2 (scrollTop=1400) to lower-row plate on tall floor 3 (1270..1290):
+      // Floor-only nearest would align to floorTop=960 (clipping 1270..1290 below 1160); plate adjustment shifts to 1090.
+      currentTop = 1400
+      calls.length = 0
+      act(() => {
+        result.current.locateFloor(3, null, lowerPlate)
+      })
+      expect(calls[0]?.step).toBe('ensureFloorsMounted')
+      expect(stage.scrollTop).toBe(1090)
+      const upLowerRect = lowerPlate.getBoundingClientRect()
+      expect(upLowerRect.top).toBeGreaterThanOrEqual(60)
+      expect(upLowerRect.bottom).toBeLessThanOrEqual(260)
 
       unmount()
     } finally {

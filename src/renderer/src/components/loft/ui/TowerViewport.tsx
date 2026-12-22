@@ -27,7 +27,7 @@ import {
 } from './tower-navigation'
 import type { FloorSlotAnimation } from './tower-floor-motion'
 import { computeTowerViewportMetrics } from './tower-ui-helpers'
-import { resolveTowerVerticalScrollRoot, useTowerVerticalScrollRoot } from './tower-scroll-root'
+import { useTowerVerticalScrollRoot } from './tower-scroll-root'
 import { setMapEntry, useTowerActiveLocate } from './use-tower-active-locate'
 import { useTowerFloorChoreography } from './use-tower-floor-choreography'
 import { useTowerFloorVirtualization, useTowerViewportSizing } from './use-tower-floor-visibility'
@@ -125,11 +125,7 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
     const { pixelScale, cssScale, cssWidth, floorCssHeight, roofCssHeight, groundCssHeight } =
       computeTowerViewportMetrics(stageInnerWidth, dpr, scene.pickPixelScale)
     const hasActiveFloorAnimations = useCallback(() => activeAnimsRef.current.size > 0, [])
-    const {
-      locateFloor: scrollToFloor,
-      notifyProgrammaticScroll,
-      callbacks: locateCallbacks
-    } = useTowerActiveLocate({
+    const { locateFloor: scrollToFloor, callbacks: locateCallbacks } = useTowerActiveLocate({
       scrollRef,
       scrollRootKind,
       floorElementsRef,
@@ -211,24 +207,19 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
         if (!target) {
           return false
         }
-        if (!preventScroll) {
-          scrollToFloor(target.floor)
-        }
         const button = seatButtonsRef.current.get(key)
+        if (!preventScroll) {
+          const plateEl = button?.querySelector<HTMLElement>('.tower-plate') ?? button ?? null
+          scrollToFloor(target.floor, undefined, plateEl)
+        }
         if (!button) {
           return false
         }
-        // scrollToFloor already positioned the viewport with pre-mounted neighbors; avoid browser focus re-scroll.
+        // scrollToFloor already positioned the viewport (including the seat nameplate) with pre-mounted neighbors.
         button.focus({ preventScroll: true })
-        if (!preventScroll) {
-          const scrollEl = resolveTowerVerticalScrollRoot(scrollRef.current, scrollRootKind)
-          if (scrollEl) {
-            notifyProgrammaticScroll(scrollEl.scrollTop)
-          }
-        }
         return true
       },
-      [notifyProgrammaticScroll, scrollRootKind, scrollToFloor]
+      [scrollToFloor]
     )
 
     const navigateFromSeat = useCallback(
@@ -266,13 +257,9 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
           return
         }
         event.preventDefault()
-        scrollToFloor(next.floor)
-        seatButtonsRef.current.get(seatTargetKey(next))?.focus({ preventScroll: false })
-        if (scrollRef.current) {
-          notifyProgrammaticScroll(scrollRef.current.scrollTop)
-        }
+        focusSeat(seatTargetKey(next))
       },
-      [notifyProgrammaticScroll, scrollToFloor]
+      [focusSeat]
     )
 
     const playCollabEvent = useCallback(

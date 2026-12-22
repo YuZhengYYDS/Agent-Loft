@@ -209,7 +209,7 @@ export function useTowerFloorChoreography({
         floorCssHeight
       )
       if (scrollEl && needsTransitionScroll) {
-        scrollMetrics.applyScrollDelta(scrollEl, preCommitTop, preCommitTop, true)
+        scrollMetrics.applyScrollDelta(scrollEl, preCommitTop, undefined, true)
       }
       scrollMetrics.setTransitionAnchorLock(null, false)
       // Align any surviving active locate right after snapping floors to final height (inside commit, sync=false).
@@ -238,12 +238,7 @@ export function useTowerFloorChoreography({
         setContractingFloors((current) => current.filter((f) => !cancelEmpty.has(f.floor)))
       }
       if (scrollEl && needsTransitionScroll) {
-        scrollMetrics.applyScrollDelta(
-          scrollEl,
-          preCommitTop,
-          preCommitTop,
-          scrollRootKind === 'body'
-        )
+        scrollMetrics.applyScrollDelta(scrollEl, preCommitTop, undefined, scrollRootKind === 'body')
       } else {
         scrollMetrics.syncScrollMetrics(scrollEl)
       }
