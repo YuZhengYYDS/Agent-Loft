@@ -328,16 +328,125 @@ describe('tower-scene completed member pose', () => {
     }
   })
 
-  it('mounts already-completed members as idle without re-cheering once clock >= 30, while live running->completed updates still cheer for 30 ticks', () => {
+  it('does not cheer when mounting an already-completed regular or commander member while clock < 30', async () => {
+    vi.resetModules()
+    const [{ towerScene: freshTowerScene }, { currentTowerTick }, { pixelPeople: freshPeople }] =
+      await Promise.all([
+        import('./tower-scene'),
+        import('./tower-scene-clock'),
+        import('../../../lib/pixel-people/pixel-people')
+      ])
+    const drawSeatedSpy = vi.spyOn(freshPeople, 'drawSeated')
+    const drawBubbleSpy = vi.spyOn(freshPeople, 'drawBubble')
+
+    expect(currentTowerTick()).toBe(0)
+
+    const regCanvas = document.createElement('canvas')
+    const regHandle = freshTowerScene.mountFloor(
+      regCanvas,
+      makeRegularScene([makePerson('m-fresh-done', 'completed'), null, null, null, null]),
+      ANIMATED_OPTIONS
+    )
+    handles.push(regHandle)
+    expect(drawSeatedSpy).toHaveBeenCalledTimes(1)
+    expect(drawSeatedSpy.mock.calls[0]?.[2]).toBe('idle')
+    expect(drawBubbleSpy.mock.calls[0]?.[1]).toBe('check')
+
+    for (let t = 0; t < 5; t++) {
+      drawSeatedSpy.mockClear()
+      drawBubbleSpy.mockClear()
+      vi.advanceTimersByTime(TICK_MS)
+      expect(currentTowerTick()).toBeLessThan(30)
+      expect(drawSeatedSpy.mock.calls[0]?.[2]).toBe('idle')
+      expect(drawBubbleSpy.mock.calls[0]?.[1]).toBe('check')
+    }
+
+    drawSeatedSpy.mockClear()
+    drawBubbleSpy.mockClear()
+    const cmdCanvas = document.createElement('canvas')
+    const cmdHandle = freshTowerScene.mountFloor(
+      cmdCanvas,
+      makeCommanderScene(makePerson('cmd-fresh-done', 'completed')),
+      ANIMATED_OPTIONS
+    )
+    handles.push(cmdHandle)
+    expect(currentTowerTick()).toBeLessThan(30)
+    expect(drawSeatedSpy).toHaveBeenCalledTimes(1)
+    expect(drawSeatedSpy.mock.calls[0]?.[2]).toBe('idle')
+    expect(drawSeatedSpy.mock.calls[0]?.[4]).toBe('front')
+    expect(drawBubbleSpy.mock.calls[0]?.[1]).toBe('check')
+
+    drawSeatedSpy.mockClear()
+    vi.advanceTimersByTime(3 * TICK_MS)
+    expect(currentTowerTick()).toBeLessThan(30)
+    expect(drawSeatedSpy).toHaveBeenCalled()
+    expect(drawSeatedSpy.mock.calls.every((call) => call[2] === 'idle')).toBe(true)
+  })
+
+  it('does not cheer when a completed member arrives from another floor or is re-added after removal', () => {
+    const drawSeatedSpy = vi.spyOn(pixelPeople, 'drawSeated')
+    const drawBubbleSpy = vi.spyOn(pixelPeople, 'drawBubble')
+
+    const regHandle = mount(
+      makeRegularScene([makePerson('m-stay', 'running'), null, null, null, null]),
+      ANIMATED_OPTIONS
+    )
+
+    // Another member moves onto this floor already completed -> settled idle + check, no cheer.
+    drawSeatedSpy.mockClear()
+    drawBubbleSpy.mockClear()
+    regHandle.update(
+      makeRegularScene([
+        makePerson('m-stay', 'running'),
+        makePerson('m-moved-done', 'completed'),
+        null,
+        null,
+        null
+      ]),
+      ANIMATED_OPTIONS
+    )
+    expect(drawSeatedSpy.mock.calls[1]?.[2]).toBe('idle')
+    expect(drawBubbleSpy.mock.calls[0]?.[1]).toBe('check')
+
+    drawSeatedSpy.mockClear()
+    vi.advanceTimersByTime(5 * TICK_MS)
+    expect(drawSeatedSpy.mock.calls.at(-1)?.[2]).toBe('idle')
+
+    // Removing m-stay and later re-adding m-stay as completed does not cheer.
+    regHandle.update(
+      makeRegularScene([null, makePerson('m-moved-done', 'completed'), null, null, null]),
+      ANIMATED_OPTIONS
+    )
+    drawSeatedSpy.mockClear()
+    regHandle.update(
+      makeRegularScene([
+        makePerson('m-stay', 'completed'),
+        makePerson('m-moved-done', 'completed'),
+        null,
+        null,
+        null
+      ]),
+      ANIMATED_OPTIONS
+    )
+    expect(drawSeatedSpy.mock.calls[0]?.[2]).toBe('idle')
+    expect(drawSeatedSpy.mock.calls[1]?.[2]).toBe('idle')
+
+    drawSeatedSpy.mockClear()
+    vi.advanceTimersByTime(3 * TICK_MS)
+    expect(drawSeatedSpy.mock.calls.every((call) => call[2] === 'idle')).toBe(true)
+
+    // Commander office swapping to a different already-completed commander does not cheer.
+    const cmdHandle = mount(makeCommanderScene(makePerson('cmd-a', 'running')), ANIMATED_OPTIONS)
+    drawSeatedSpy.mockClear()
+    drawBubbleSpy.mockClear()
+    cmdHandle.update(makeCommanderScene(makePerson('cmd-b', 'completed')), ANIMATED_OPTIONS)
+    expect(drawSeatedSpy.mock.calls[0]?.[2]).toBe('idle')
+    expect(drawBubbleSpy.mock.calls[0]?.[1]).toBe('check')
+  })
+
+  it('mounts already-completed members as idle without re-cheering while live running->completed updates on the same floor still cheer for 30 ticks', () => {
     const drawSeatedSpy = vi.spyOn(pixelPeople, 'drawSeated')
 
-    // Advance the shared clock past 30 ticks before mounting a new floor.
-    const ticker = mount(makeRegularScene([null, null, null, null, null]), ANIMATED_OPTIONS)
-    vi.advanceTimersByTime(35 * TICK_MS)
-    ticker.destroy()
-
-    // Remounting with an already-completed member renders idle immediately (no 1-frame cheer flash) and stays idle.
-    drawSeatedSpy.mockClear()
     const handle = mount(
       makeRegularScene([
         makePerson('m-already-done', 'completed'),
