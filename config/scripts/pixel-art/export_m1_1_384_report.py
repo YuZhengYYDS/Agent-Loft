@@ -1,14 +1,15 @@
 """Verify hit-box containment, pairwise disjointness, and 44x12 TOWER_PLATE_ZONE invariants.
 
-Programmatically asserts ALL THREE geometry invariants across 1F (seats 0..4) and 2F (commander):
-  1. Each seat's hit rect FULLY CONTAINS its own person (all 5 heroes x 3 poses, incl. hair/bun/cap/hand),
+Programmatically asserts ALL FOUR geometry invariants across 1F (seats 0..4) and 2F (commander):
+  1. Each seat's hit rect FULLY CONTAINS its own person (all roster characters x all poses/frames),
      chair (including empty rear chair), desk, monitor, AND 16x16 status bubble rect.
-  2. ALL regular seats' hit rects (0..4) are pairwise DISJOINT (zero pixel overlap).
+  2. ALL regular seats' hit rects (0..4) are pairwise DISJOINT (zero pixel overlap), and
+     2F commander hit is disjoint from commanderBoard.
   3. NO seat's 16x16 status bubble overlaps ANY OTHER seat's hit rect OR ANY seat's 44x12 plate zone
      ([plate.x - 22, plate.y, 44, 12]), and no OTHER seat's person/chair overlaps ANY seat's 44x12 plate zone.
   4. Every seat's plate.y >= its desk front bottom edge.
 
-Draws plate-zone-debug.png with:
+When fixture screenshots are available, draws plate-zone-debug.png into --out-dir with:
   - BLUE   = hit rects
   - GREEN  = 44x12 TOWER_PLATE_ZONE rects
   - ORANGE = 16x16 status bubble rects
@@ -16,21 +17,28 @@ Draws plate-zone-debug.png with:
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
-from PIL import Image, ImageDraw
+from typing import TYPE_CHECKING
 
-OUT_DIR = Path("/Users/yuzheng/agent-loft/reports/living-pixel-tower/art/m1-1-384")
+from pixel_canvas import PixelCanvas
+
+if TYPE_CHECKING:
+    from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[3]
+DEFAULT_FIXTURES_DIR = ROOT / ".cache/fixtures/m1-1-384"
 PLATE_W = 44
 PLATE_H = 12
 BUBBLE_SIZE = 16
-HEROES = ("R3", "L2", "D1", "N1", "E1")
-POSES = ("idle", "typing", "raise-hand")
 
 Rect = tuple[int, int, int, int]  # (x, y, w, h)
 
 
 def nearest_scale(img: Image.Image, factor: int) -> Image.Image:
+    from PIL import Image
+
     return img.resize((img.width * factor, img.height * factor), Image.Resampling.NEAREST)
 
 
@@ -71,11 +79,63 @@ def rect_distance(pt: tuple[int, int], r: Rect) -> int:
     return max(dx, dy)
 
 
+def _stamp_layer(spr: dict[str, object], canvas: PixelCanvas, ox: int = 0, oy: int = 0) -> None:
+    rows: list[str] = spr["rows"]  # type: ignore[assignment]
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                canvas.px(x + ox, y + oy, "X")
+
+
+def union_person_pixels(
+    parts: dict[str, object], roster: dict[str, object], *, side: bool
+) -> set[tuple[int, int]]:
+    """Compute union of occupied local pixels across all roster characters x all pose frames."""
+    all_ids: list[str] = roster["allIds"]  # type: ignore[assignment]
+    roster_map: dict[str, dict[str, object]] = roster["roster"]  # type: ignore[assignment]
+    poses: dict[str, dict[str, object]] = parts["poses"]  # type: ignore[assignment]
+    w, h = (28, 40) if side else (32, 40)
+    union: set[tuple[int, int]] = set()
+    for cid in all_ids:
+        entry = roster_map[cid]
+        ts = str(entry["torsoStyle"])
+        hs = str(entry["hairStyle"])
+        for pspec in poses.values():
+            for f in pspec["frames"]:  # type: ignore[index]
+                c = PixelCanvas(w, h)
+                if side:
+                    _stamp_layer(parts["seatedRightTorsos"][ts], c)  # type: ignore[index]
+                    _stamp_layer(parts["seatedRightHeads"][f["expr"]], c, f["sideDx"], f["sideDy"])  # type: ignore[index]
+                    _stamp_layer(parts["hair"]["seatedRight"][hs], c, f["sideDx"], f["sideDy"])  # type: ignore[index]
+                    _stamp_layer(parts["sideArms"][f["sideArm"]], c)  # type: ignore[index]
+                else:
+                    _stamp_layer(parts["seatedFrontTorsos"][ts], c)  # type: ignore[index]
+                    _stamp_layer(parts["seatedFrontHeads"][f["expr"]], c, f["frontDx"], 2 + f["frontDy"])  # type: ignore[index]
+                    _stamp_layer(parts["hair"]["portrait"][hs], c, f["frontDx"], 2 + f["frontDy"])  # type: ignore[index]
+                    _stamp_layer(parts["frontArms"][f["frontArm"]], c)  # type: ignore[index]
+                c.auto_outline("O")
+                for y in range(h):
+                    for x in range(w):
+                        if c.grid[y][x] != ".":
+                            union.add((x, y))
+    return union
+
+
+def placed_union_pixels(
+    local_pts: set[tuple[int, int]], w: int, x0: int, y0: int, flip_x: bool = False
+) -> set[tuple[int, int]]:
+    return {(x0 + (w - 1 - x if flip_x else x), y0 + y) for x, y in local_pts}
+
+
 def verify_all_invariants(repo_root: Path) -> list[dict[str, object]]:
     assets = repo_root / "src/renderer/src/assets/pixel-tower"
     layouts = json.loads((assets / "scene-layouts.json").read_text())
-    people = json.loads((assets / "people-parts.json").read_text())["sprites"]
+    parts = json.loads((assets / "people-parts.json").read_text())
+    roster = json.loads((assets / "people-roster.json").read_text())
     sprites = json.loads((assets / "scene-sprites.json").read_text())["sprites"]
+
+    side_union = union_person_pixels(parts, roster, side=True)
+    front_union = union_person_pixels(parts, roster, side=False)
 
     desk_spr = sprites["desk1f"]
     exec_spr = sprites["execDesk"]
@@ -124,11 +184,7 @@ def verify_all_invariants(repo_root: Path) -> list[dict[str, object]]:
         own_pts |= occupied_pixels(sprites[chair_key], d["chairX"], d["chairY"])
         if "emptyChairX" in d:
             own_pts |= occupied_pixels(sprites["chairBack"], d["emptyChairX"], d["emptyChairY"])
-        for hero in HEROES:
-            for pose in POSES:
-                own_pts |= occupied_pixels(
-                    people[f"seated-right:{hero}:{pose}"], d["personX"], d["personY"], flip_x=not is_right
-                )
+        own_pts |= placed_union_pixels(side_union, 28, d["personX"], d["personY"], flip_x=not is_right)
         outside = [p for p in own_pts if not rect_contains_pt(hit, p)]
         if outside:
             xs = (min(p[0] for p in outside), max(p[0] for p in outside))
@@ -155,12 +211,8 @@ def verify_all_invariants(repo_root: Path) -> list[dict[str, object]]:
             jr = dj["facing"] == "right"
             for pt in occupied_pixels(sprites["chairRight" if jr else "chairLeft"], dj["chairX"], dj["chairY"]):
                 min_other_chair = min(min_other_chair, rect_distance(pt, zone))
-            for hero in HEROES:
-                for pose in POSES:
-                    for pt in occupied_pixels(
-                        people[f"seated-right:{hero}:{pose}"], dj["personX"], dj["personY"], flip_x=not jr
-                    ):
-                        min_other_person = min(min_other_person, rect_distance(pt, zone))
+            for pt in placed_union_pixels(side_union, 28, dj["personX"], dj["personY"], flip_x=not jr):
+                min_other_person = min(min_other_person, rect_distance(pt, zone))
 
         if min_other_person == 0:
             errors.append(f"Rule 3 FAIL: Seat {i} plate zone {zone} overlaps another seat's person")
@@ -195,9 +247,7 @@ def verify_all_invariants(repo_root: Path) -> list[dict[str, object]]:
         errors.append(f"Rule 1 FAIL: Commander hit {c_hit} does not contain bubble {c_bubble}")
     c_own_pts = set(c_desk_pts)
     c_own_pts |= occupied_pixels(sprites["execChair"], cd["chairX"], cd["chairY"])
-    for hero in HEROES:
-        for pose in POSES:
-            c_own_pts |= occupied_pixels(people[f"seated-front:{hero}:{pose}"], cd["personX"], cd["personY"])
+    c_own_pts |= placed_union_pixels(front_union, 32, cd["personX"], cd["personY"])
     c_outside = [p for p in c_own_pts if not rect_contains_pt(c_hit, p)]
     if c_outside:
         errors.append(f"Rule 1 FAIL: Commander has {len(c_outside)} own pixels outside hit {c_hit}")
@@ -243,6 +293,8 @@ def verify_all_invariants(repo_root: Path) -> list[dict[str, object]]:
 
 def build_plate_zone_debug(repo_root: Path, tower_2x_path: Path) -> Image.Image:
     """Overlay BLUE hit rects, GREEN 44x12 plate zones, and ORANGE 16x16 bubble rects."""
+    from PIL import Image, ImageDraw
+
     layouts = json.loads(
         (repo_root / "src/renderer/src/assets/pixel-tower/scene-layouts.json").read_text()
     )
@@ -296,26 +348,61 @@ def build_plate_zone_debug(repo_root: Path, tower_2x_path: Path) -> Image.Image:
     return Image.alpha_composite(base, overlay)
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Verify 384x160 hit/plate/bubble invariants and export debug overlay images."
+    )
+    parser.add_argument(
+        "--out-dir",
+        type=Path,
+        required=True,
+        help="Output directory for exported verification images.",
+    )
+    parser.add_argument(
+        "--fixtures-dir",
+        type=Path,
+        default=None,
+        help="Directory containing rendered fixture PNGs (default: <repo>/.cache/fixtures/m1-1-384).",
+    )
+    return parser.parse_args()
+
+
 def main() -> None:
-    repo_root = Path(__file__).resolve().parents[3]
-    verify_all_invariants(repo_root)
+    args = parse_args()
+    out_dir: Path = args.out_dir
+    fixtures_dir: Path = args.fixtures_dir if args.fixtures_dir is not None else DEFAULT_FIXTURES_DIR
 
-    src_dir = repo_root / ".cache/fixtures/m1-1-384"
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    verify_all_invariants(ROOT)
+    out_dir.mkdir(parents=True, exist_ok=True)
 
-    ref_light = Image.open(src_dir / "loft__scene__tower-scene--reference.light.png").convert("RGBA")
-    ref_dark = Image.open(src_dir / "loft__scene__tower-scene--reference.dark.png").convert("RGBA")
-    sel_light = Image.open(src_dir / "loft__scene__tower-scene--referenceSelected.light.png").convert("RGBA")
-    sel_dark = Image.open(src_dir / "loft__scene__tower-scene--referenceSelected.dark.png").convert("RGBA")
+    required_shots = [
+        "loft__scene__tower-scene--reference.light.png",
+        "loft__scene__tower-scene--reference.dark.png",
+        "loft__scene__tower-scene--referenceSelected.light.png",
+        "loft__scene__tower-scene--referenceSelected.dark.png",
+    ]
+    missing = [name for name in required_shots if not (fixtures_dir / name).exists()]
+    if missing:
+        if args.fixtures_dir is not None:
+            raise FileNotFoundError(f"Missing fixture screenshots in {fixtures_dir}: {', '.join(missing)}")
+        print(f"WARNING: skipping fixture image export; missing shots in {fixtures_dir}: {', '.join(missing)}")
+        return
 
-    ref_light.save(OUT_DIR / "tower-full-light.png")
-    nearest_scale(ref_light, 2).save(OUT_DIR / "tower-full-light-2x.png")
-    nearest_scale(ref_dark, 2).save(OUT_DIR / "tower-full-dark-2x.png")
-    nearest_scale(sel_light, 2).save(OUT_DIR / "tower-selected-light-2x.png")
-    nearest_scale(sel_dark, 2).save(OUT_DIR / "tower-selected-dark-2x.png")
+    from PIL import Image
 
-    build_plate_zone_debug(repo_root, OUT_DIR / "tower-full-light.png").save(
-        OUT_DIR / "plate-zone-debug.png"
+    ref_light = Image.open(fixtures_dir / required_shots[0]).convert("RGBA")
+    ref_dark = Image.open(fixtures_dir / required_shots[1]).convert("RGBA")
+    sel_light = Image.open(fixtures_dir / required_shots[2]).convert("RGBA")
+    sel_dark = Image.open(fixtures_dir / required_shots[3]).convert("RGBA")
+
+    ref_light.save(out_dir / "tower-full-light.png")
+    nearest_scale(ref_light, 2).save(out_dir / "tower-full-light-2x.png")
+    nearest_scale(ref_dark, 2).save(out_dir / "tower-full-dark-2x.png")
+    nearest_scale(sel_light, 2).save(out_dir / "tower-selected-light-2x.png")
+    nearest_scale(sel_dark, 2).save(out_dir / "tower-selected-dark-2x.png")
+
+    build_plate_zone_debug(ROOT, out_dir / "tower-full-light.png").save(
+        out_dir / "plate-zone-debug.png"
     )
 
     optional_copies = [
@@ -325,10 +412,10 @@ def main() -> None:
         ("lib__pixel-people__pixel-people--heroSheet.dark.png", "people-sheet-dark.png"),
     ]
     for src_name, dst_name in optional_copies:
-        p = src_dir / src_name
+        p = fixtures_dir / src_name
         if p.exists():
-            Image.open(p).convert("RGBA").save(OUT_DIR / dst_name)
-    print(f"Exported M1.1-384 images to {OUT_DIR}")
+            Image.open(p).convert("RGBA").save(out_dir / dst_name)
+    print(f"Exported M1.1-384 images to {out_dir}")
 
 
 if __name__ == "__main__":

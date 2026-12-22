@@ -1,6 +1,6 @@
 """Verify `help` SceneCue geometry across all 6 seats & 20 frames and export visual report PNGs.
 
-Outputs into /Users/yuzheng/agent-loft/reports/living-pixel-tower/art/cue-help/:
+Outputs into the directory passed via --out-dir:
   - help-vs-question-light-2x.png  (Before/After 2x nearest-neighbor + 4x zoomed inset)
   - help-vs-question-dark-2x.png   (Before/After 2x nearest-neighbor + 4x zoomed inset in dark dusk)
   - help-geometry-proof.png        (2x real floors overlaid with blue hit, green 44x12 plate,
@@ -9,14 +9,17 @@ Outputs into /Users/yuzheng/agent-loft/reports/living-pixel-tower/art/cue-help/:
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
-from PIL import Image, ImageDraw
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[3]
 ASSETS_DIR = ROOT / "src/renderer/src/assets/pixel-tower"
-FIXTURES_DIR = ROOT / ".cache/fixtures"
-REPORT_DIR = Path("/Users/yuzheng/agent-loft/reports/living-pixel-tower/art/cue-help")
+DEFAULT_FIXTURES_DIR = ROOT / ".cache/fixtures"
 
 FLOOR_W = 384
 FLOOR_H = 160
@@ -172,14 +175,16 @@ def verify_all_frames() -> list[dict[str, object]]:
     return rows
 
 
-def find_fixture(name: str) -> Path:
-    matches = list(FIXTURES_DIR.rglob(name))
-    if not matches:
-        raise FileNotFoundError(f"Missing fixture screenshot: {name}")
-    return matches[0]
+def find_fixture(fixtures_dir: Path, name: str) -> Path | None:
+    if not fixtures_dir.exists():
+        return None
+    matches = list(fixtures_dir.rglob(name))
+    return matches[0] if matches else None
 
 
 def nearest_scale(im: Image.Image, factor: int) -> Image.Image:
+    from PIL import Image
+
     return im.resize((im.width * factor, im.height * factor), Image.Resampling.NEAREST)
 
 
@@ -200,6 +205,8 @@ def crop_exact_art_canvas(im: Image.Image) -> Image.Image:
 
 
 def compose_compare_with_inset(compare_src: Path, clean_src: Path, dst: Path, theme: str) -> None:
+    from PIL import Image, ImageDraw
+
     comp = Image.open(compare_src).convert("RGB")
     clean = crop_exact_art_canvas(Image.open(clean_src)).convert("RGB")
     comp_2x = nearest_scale(comp, 2)
@@ -258,6 +265,8 @@ def draw_rect_2x(draw: ImageDraw.ImageDraw, rect: Rect, y_off: int, color: tuple
 
 
 def build_geometry_proof(clean_src: Path, dst: Path) -> None:
+    from PIL import Image, ImageDraw
+
     layouts = json.loads((ASSETS_DIR / "scene-layouts.json").read_text(encoding="utf-8"))
     anchors = layouts["anchors"]
     reg_seats = anchors["regularSeats"]
@@ -321,20 +330,60 @@ def build_geometry_proof(clean_src: Path, dst: Path) -> None:
     print(f"  wrote {dst.name:34s} ({out.size[0]}x{out.size[1]})")
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Verify `help` SceneCue 20-frame geometry across all 6 seats and export report PNGs."
+    )
+    parser.add_argument(
+        "--out-dir",
+        type=Path,
+        required=True,
+        help="Output directory for exported `help` cue visual report PNGs.",
+    )
+    parser.add_argument(
+        "--fixtures-dir",
+        type=Path,
+        default=None,
+        help="Directory to search for rendered fixture PNGs (default: <repo>/.cache/fixtures).",
+    )
+    return parser.parse_args()
+
+
 def main() -> None:
-    REPORT_DIR.mkdir(parents=True, exist_ok=True)
+    args = parse_args()
+    out_dir: Path = args.out_dir
+    fixtures_dir: Path = args.fixtures_dir if args.fixtures_dir is not None else DEFAULT_FIXTURES_DIR
+
     verify_all_frames()
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    needed = [
+        "loft__scene__tower-scene--helpCueCompare.light.png",
+        "loft__scene__tower-scene--helpCueCleanFloors.light.png",
+        "loft__scene__tower-scene--helpCueCompare.dark.png",
+        "loft__scene__tower-scene--helpCueCleanFloors.dark.png",
+    ]
+    resolved = {name: find_fixture(fixtures_dir, name) for name in needed}
+    missing = [name for name, path in resolved.items() if path is None]
+    if missing:
+        if args.fixtures_dir is not None:
+            raise FileNotFoundError(f"Missing fixture screenshots in {fixtures_dir}: {', '.join(missing)}")
+        print(f"WARNING: skipping fixture image export; missing shots in {fixtures_dir}: {', '.join(missing)}")
+        return
+
     for theme in ("light", "dark"):
-        compare_src = find_fixture(f"loft__scene__tower-scene--helpCueCompare.{theme}.png")
-        clean_src = find_fixture(f"loft__scene__tower-scene--helpCueCleanFloors.{theme}.png")
+        compare_src = resolved[f"loft__scene__tower-scene--helpCueCompare.{theme}.png"]
+        clean_src = resolved[f"loft__scene__tower-scene--helpCueCleanFloors.{theme}.png"]
+        assert compare_src is not None and clean_src is not None
         compose_compare_with_inset(
             compare_src,
             clean_src,
-            REPORT_DIR / f"help-vs-question-{theme}-2x.png",
+            out_dir / f"help-vs-question-{theme}-2x.png",
             theme,
         )
-    clean_light = find_fixture("loft__scene__tower-scene--helpCueCleanFloors.light.png")
-    build_geometry_proof(clean_light, REPORT_DIR / "help-geometry-proof.png")
+    clean_light = resolved["loft__scene__tower-scene--helpCueCleanFloors.light.png"]
+    assert clean_light is not None
+    build_geometry_proof(clean_light, out_dir / "help-geometry-proof.png")
 
 
 if __name__ == "__main__":
