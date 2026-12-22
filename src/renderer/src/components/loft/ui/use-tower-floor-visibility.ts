@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { flushSync } from 'react-dom'
 import type { TowerFloorView } from '../tower-view-contract'
 import { floorStableKey } from './tower-floor-choreography'
+import { TOWER_PREMOUNT_BUFFER_PX } from './tower-locate-geometry'
 import {
   resolveTowerVerticalScrollRoot,
   useTowerVerticalScrollRoot,
@@ -223,7 +224,7 @@ export function useTowerFloorVirtualization(
 
     const mountObserver = new IntersectionObserver(
       (entries) => updateSet(setMountedFloors, entries, true),
-      { root, rootMargin: '420px 0px', threshold: 0 }
+      { root, rootMargin: `${TOWER_PREMOUNT_BUFFER_PX}px 0px`, threshold: 0 }
     )
     const visibilityObserver = new IntersectionObserver(
       (entries) => updateSet(setVisibleFloors, entries, false),

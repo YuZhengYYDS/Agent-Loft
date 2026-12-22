@@ -154,19 +154,15 @@ export function TowerShell({
     }
   }, [commanderFloor, commanderMember, handleSelectMember])
 
-  const handleJumpToNextNeedsInput = useCallback(() => {
-    const next = findNextMemberByStatus(view.members, 'needs-input', selectedMemberId)
-    if (next) {
-      handleSelectMember(next.memberId)
-    }
-  }, [handleSelectMember, selectedMemberId, view.members])
-
-  const handleJumpToNextFailed = useCallback(() => {
-    const next = findNextMemberByStatus(view.members, 'failed', selectedMemberId)
-    if (next) {
-      handleSelectMember(next.memberId)
-    }
-  }, [handleSelectMember, selectedMemberId, view.members])
+  const jumpToNextByStatus = useCallback(
+    (status: 'needs-input' | 'failed') => {
+      const next = findNextMemberByStatus(view.members, status, selectedMemberId)
+      if (next) {
+        handleSelectMember(next.memberId)
+      }
+    },
+    [handleSelectMember, selectedMemberId, view.members]
+  )
 
   const handleSelectCommanderBoard = useCallback(() => {
     if (!commanderMember) {
@@ -218,28 +214,14 @@ export function TowerShell({
     [focusSelectedMemberSeat, handleSelectMember, memberById]
   )
 
-  const handleOpenSession = useCallback(
-    (sessionId: string) => {
-      if (actions.openSession(sessionId)) {
-        setSessionClosedNotice(false)
+  const leaveIfOpened = useCallback(
+    (opened: boolean) => {
+      setSessionClosedNotice(!opened)
+      if (opened) {
         onLeave()
-      } else {
-        setSessionClosedNotice(true)
       }
     },
-    [actions, onLeave]
-  )
-
-  const handleOpenHome = useCallback(
-    (memberId: string) => {
-      if (actions.openHome(memberId)) {
-        setSessionClosedNotice(false)
-        onLeave()
-      } else {
-        setSessionClosedNotice(true)
-      }
-    },
-    [actions, onLeave]
+    [onLeave]
   )
 
   return (
@@ -288,8 +270,8 @@ export function TowerShell({
           onSearchQueryChange={setSearchQuery}
           onJumpToFloor={handleJumpToFloor}
           onJumpToCommander={handleJumpToCommander}
-          onJumpToNextNeedsInput={handleJumpToNextNeedsInput}
-          onJumpToNextFailed={handleJumpToNextFailed}
+          onJumpToNextNeedsInput={() => jumpToNextByStatus('needs-input')}
+          onJumpToNextFailed={() => jumpToNextByStatus('failed')}
           onSelectMember={handleSelectMemberFromSearch}
           onTogglePaused={() => setPaused(!paused)}
           onToggleEventAnimations={() => setEventAnimations(!eventAnimations)}
@@ -372,8 +354,8 @@ export function TowerShell({
                 setAssignCommanderFocus(false)
                 handleSelectMember(memberId)
               }}
-              onOpenSession={handleOpenSession}
-              onOpenHome={handleOpenHome}
+              onOpenSession={(sessionId) => leaveIfOpened(actions.openSession(sessionId))}
+              onOpenHome={(memberId) => leaveIfOpened(actions.openHome(memberId))}
               onSelectMember={handleSelectMember}
             />
           </div>

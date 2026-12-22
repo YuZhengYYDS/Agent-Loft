@@ -38,10 +38,7 @@ export type TowerViewportMetrics = {
 }
 
 /** Runs an async action with a guaranteed finalizer outside React component/hook bodies. */
-export async function runWithFinally<T>(
-  work: () => Promise<T>,
-  onFinally: () => void
-): Promise<T> {
+export async function runWithFinally<T>(work: () => Promise<T>, onFinally: () => void): Promise<T> {
   try {
     return await work()
   } finally {

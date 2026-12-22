@@ -126,32 +126,30 @@ export function TowerAddMemberDialog({
       : null
 
   const resetAndClose = (): void => {
-    if (busy) {
-      return
+    if (!busy) {
+      setError(null)
+      setPickedSession(null)
+      setNewBotOpen(false)
+      onOpenChange(false)
     }
-    setError(null)
-    setPickedSession(null)
-    setNewBotOpen(false)
-    onOpenChange(false)
   }
 
-  const handleAddBot = async (candidate: TowerBotCandidate): Promise<void> => {
-    if (busy) {
-      return
-    }
+  const runAddAction = async (
+    run: () => Promise<Awaited<ReturnType<TowerActions['addBot']>>>,
+    goneMessage?: string
+  ): Promise<void> => {
     setBusy(true)
     setError(null)
     await runWithFinally(
       async () => {
         try {
-          const result = await actions.addBot(
-            { hostId: candidate.hostId, botId: candidate.botId },
-            targetSeat ?? undefined
-          )
+          const result = await run()
           if (result.ok) {
             onAdded(result.memberId)
             setPickedSession(null)
             onOpenChange(false)
+          } else if (result.reason === 'gone' && goneMessage) {
+            setError(result.message ?? goneMessage)
           } else {
             setError(towerActionErrorMessage(result.reason, result.message, t))
           }
@@ -163,6 +161,17 @@ export function TowerAddMemberDialog({
     )
   }
 
+  const handleAddBot = async (candidate: TowerBotCandidate): Promise<void> => {
+    if (!busy) {
+      await runAddAction(() =>
+        actions.addBot(
+          { hostId: candidate.hostId, botId: candidate.botId },
+          targetSeat ?? undefined
+        )
+      )
+    }
+  }
+
   const handleAddSession = async (
     profile: TowerMemberProfile,
     role: string | null
@@ -170,41 +179,19 @@ export function TowerAddMemberDialog({
     if (!pickedSession || !selectedSession || busy) {
       return
     }
-    setBusy(true)
-    setError(null)
-    await runWithFinally(
-      async () => {
-        try {
-          const result = await actions.addSession(
-            {
-              hostId: pickedSession.hostId,
-              sessionKey: pickedSession.sessionKey,
-              worktreeId: pickedSession.worktreeId
-            },
-            profile,
-            role,
-            targetSeat ?? undefined
-          )
-          if (result.ok) {
-            onAdded(result.memberId)
-            setPickedSession(null)
-            onOpenChange(false)
-          } else if (result.reason === 'gone') {
-            setError(
-              result.message ??
-                t(
-                  'tower.addMember.sessionGoneReselect',
-                  'That session is no longer available in the selected workspace. Please go back and choose it again.'
-                )
-            )
-          } else {
-            setError(towerActionErrorMessage(result.reason, result.message, t))
-          }
-        } catch {
-          setError(towerActionErrorMessage('failed', null, t))
-        }
-      },
-      () => setBusy(false)
+    const { hostId, sessionKey, worktreeId } = pickedSession
+    await runAddAction(
+      () =>
+        actions.addSession(
+          { hostId, sessionKey, worktreeId },
+          profile,
+          role,
+          targetSeat ?? undefined
+        ),
+      t(
+        'tower.addMember.sessionGoneReselect',
+        'That session is no longer available in the selected workspace. Please go back and choose it again.'
+      )
     )
   }
 
@@ -349,14 +336,9 @@ export function TowerAddMemberDialog({
                   <TowerSessionCandidateList
                     candidates={sessionCandidates}
                     busy={busy}
-                    onSelect={(session) => {
+                    onSelect={({ hostId, sessionKey, worktreeId, workspace }) => {
                       setError(null)
-                      setPickedSession({
-                        hostId: session.hostId,
-                        sessionKey: session.sessionKey,
-                        worktreeId: session.worktreeId,
-                        workspace: session.workspace
-                      })
+                      setPickedSession({ hostId, sessionKey, worktreeId, workspace })
                     }}
                   />
                 )}
@@ -409,9 +391,7 @@ export function TowerAddMemberDialog({
                 }
               }
             }}
-            onCreated={(bot) => {
-              void handleCreatedBot(bot)
-            }}
+            onCreated={(bot) => void handleCreatedBot(bot)}
           />
         </Suspense>
       )}
