@@ -26,8 +26,7 @@ export function addBot(
         source: { kind: 'bot', hostId: intent.hostId, botId: intent.botId },
         lastKnownName: intent.name,
         roleOverride: null,
-        profile: null,
-        requestId: null
+        profile: null
       },
       intent.seat,
       false
@@ -46,10 +45,6 @@ export function addSession(
   env: Env,
   intent: Extract<TowerIntent, { type: 'add-session' }>
 ): string | null {
-  const byRequest = draft.members.find((m) => m.requestId === intent.requestId)
-  if (byRequest) {
-    return byRequest.memberId
-  }
   const keys = new Set(intent.source.sessionKeys)
   const bound = draft.members.find(
     (m) =>
@@ -82,8 +77,7 @@ export function addSession(
     patchMember(draft, returning.memberId, {
       source: { ...previous, sessionKeys },
       profile: { ...intent.profile },
-      roleOverride: intent.role,
-      requestId: intent.requestId
+      roleOverride: intent.role
     })
     restoreMember(draft, returning.memberId, intent.profile.name, intent.seat)
     return returning.memberId
@@ -99,8 +93,7 @@ export function addSession(
       source,
       lastKnownName: intent.profile.name,
       roleOverride: intent.role,
-      profile: { ...intent.profile },
-      requestId: intent.requestId
+      profile: { ...intent.profile }
     },
     intent.seat,
     false

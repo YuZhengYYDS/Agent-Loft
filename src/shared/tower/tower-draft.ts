@@ -81,10 +81,7 @@ export function seat(draft: Draft, memberId: string, ref: TowerSeatRef): void {
 export function addMember(
   draft: Draft,
   env: Env,
-  fields: Pick<
-    TowerMemberRecord,
-    'source' | 'lastKnownName' | 'roleOverride' | 'profile' | 'requestId'
-  >,
+  fields: Pick<TowerMemberRecord, 'source' | 'lastKnownName' | 'roleOverride' | 'profile'>,
   explicitSeat: TowerSeatRef | null | undefined,
   asCommander: boolean
 ): string {

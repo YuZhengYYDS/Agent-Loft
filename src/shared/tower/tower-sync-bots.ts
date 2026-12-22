@@ -74,8 +74,7 @@ export function syncBots(draft: Draft, env: Env, listing: TowerBotListing): void
           source: { kind: 'bot', hostId: listing.hostId, botId: bot.botId },
           lastKnownName: bot.name,
           roleOverride: null,
-          profile: null,
-          requestId: null
+          profile: null
         },
         null,
         asCommander
