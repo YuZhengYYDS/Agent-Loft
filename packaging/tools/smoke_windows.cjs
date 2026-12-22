@@ -80,6 +80,21 @@ async function checkSystemPreview(page, onboarding) {
   await page.locator('html.light').waitFor({ timeout: 10000 })
 }
 
+// A fresh profile has no bots: a vacant commander floor above one regular floor of five empty desks.
+async function checkTower(page) {
+  const view = page.locator('[data-office-view]')
+  await view.waitFor({ timeout: 15000 })
+  const regular = view.locator('[data-tower-floor-kind="regular"]')
+  await regular.first().waitFor({ timeout: 45000 })
+  assert.equal(await view.locator('[data-tower-floor-kind="commander"]').count(), 1)
+  const floors = await regular.count()
+  assert.ok(floors >= 1)
+  for (let index = 0; index < floors; index += 1) {
+    const seats = regular.nth(index).locator('[data-tower-seat]:not([data-tower-seat="commander"])')
+    assert.equal(await seats.count(), 5, 'A regular floor has five desks')
+  }
+}
+
 async function launch(env, first) {
   const app = await _electron.launch({
     executablePath: exe, cwd: home, env, timeout: 60000,
@@ -106,8 +121,7 @@ async function launch(env, first) {
     }
     await onboarding.waitFor({ state: 'hidden', timeout: 10000 })
     await office.click({ timeout: 10000 })
-    await page.locator('[data-office-view] [data-desk]').first().waitFor({ timeout: 15000 })
-    assert.equal(await page.locator('[data-office-view] [data-desk]').count(), 3)
+    await checkTower(page)
     const status = JSON.parse(cli(env, 'status', '--json'))
     assert.ok(status.ok && status.result.runtime.reachable)
     // Playwright may return the Windows cmd.exe wrapper from app.process().
@@ -140,7 +154,7 @@ async function main() {
     // Offline hook commands load main-process modules the packaged CLI must find unpacked.
     const hooks = JSON.parse(cli(env, 'agent', 'hooks', 'status', '--json'))
     assert.ok(hooks.ok && hooks.result.appliedBy === 'offline')
-    console.log('Windows x64 packaged CLI, desktop, pixel office and profile restart passed')
+    console.log('Windows x64 packaged CLI, desktop, pixel tower and profile restart passed')
   } finally {
     fs.rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 400 })
   }
