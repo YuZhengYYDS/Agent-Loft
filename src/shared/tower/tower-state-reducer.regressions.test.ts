@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { planTowerFloors } from './tower-floor-plan'
-import { apply, addBots, floors, makeEnv, seatOf } from './tower-reducer-test-helpers'
+import { apply, addBots, floors, makeEnv, nextReadAt, seatOf } from './tower-reducer-test-helpers'
 import { emptyTowerState } from './tower-state-reducer'
 import type { TowerIntent, TowerState } from './tower-state-contract'
 
@@ -37,7 +37,7 @@ describe('review regressions', () => {
       sess('r3', ['k']),
       { type: 'bind-session', requestId: 'q36', memberId: 'm2', sessionKey: 'k' },
       { type: 'bind-session', requestId: 'q37', memberId: 'm1', sessionKey: 'x' },
-      sess('r4', ['x', 'k'])
+      sess('r4', ['x'])
     ]
     let state = emptyTowerState()
     for (const step of steps) {
@@ -98,6 +98,7 @@ describe('review regressions', () => {
       listing: {
         hostId: 'h1',
         complete: true,
+        readAt: nextReadAt(),
         bots: [...ids].map((id, i) => ({ botId: id, name: id, createdAt: i }))
       }
     })
@@ -200,6 +201,7 @@ describe('review regressions', () => {
         listing: {
           hostId: 'local',
           complete: true,
+          readAt: nextReadAt(),
           bots: [{ botId: 'a', name: 'A', createdAt: 1 }]
         }
       },
@@ -238,6 +240,7 @@ describe('review regressions', () => {
       listing: {
         hostId: 'local',
         complete: true,
+        readAt: nextReadAt(),
         bots: names.map((n, i) => ({ botId: `b-${n}`, name: n, createdAt: i }))
       }
     })
@@ -259,6 +262,7 @@ describe('review regressions', () => {
     listing: {
       hostId: 'local',
       complete,
+      readAt: nextReadAt(),
       bots: bots.map(([name, createdAt]) => ({ botId: `b-${name}`, name, createdAt }))
     }
   })
@@ -298,14 +302,15 @@ describe('review regressions', () => {
 
   it('does not promote one of two namesakes after the other is removed from the office', () => {
     const env = makeEnv()
-    const listing = localList(true, [
-      ['Fable 5.2', 1],
-      ['fable 5.2', 2]
-    ])
-    let state = apply(emptyTowerState(), listing, env).state
+    const listing = () =>
+      localList(true, [
+        ['Fable 5.2', 1],
+        ['fable 5.2', 2]
+      ])
+    let state = apply(emptyTowerState(), listing(), env).state
     expect(state.commanderMemberId).toBeNull()
     state = apply(state, { type: 'remove', requestId: 'q55', memberId: 'm1' }, env).state
-    state = apply(state, listing, env).state
+    state = apply(state, listing(), env).state
     expect(state.commanderMemberId).toBeNull()
     expect(state.members[1].seat).not.toBeNull()
   })

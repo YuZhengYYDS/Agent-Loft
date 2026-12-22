@@ -10,8 +10,17 @@ import {
   type TowerSeatRef,
   type TowerState
 } from './tower-state-contract'
-import { patchMember, sameSeat, seat, seatIsFree, type Draft, type Env } from './tower-draft'
+import {
+  patchMember,
+  sameSeat,
+  seat,
+  seatIsFree,
+  stripKeyFromRemoved,
+  type Draft,
+  type Env
+} from './tower-draft'
 import { addBot, addSession, removeMember, setCommander } from './tower-member-intents'
+import { validateTowerIntent } from './tower-intent-validation'
 import { syncBots } from './tower-sync-bots'
 
 export function emptyTowerState(): TowerState {
@@ -22,7 +31,8 @@ export function emptyTowerState(): TowerState {
     commanderMemberId: null,
     commanderChosenByOwner: false,
     members: [],
-    acceptedRequests: []
+    acceptedRequests: [],
+    listingReadAt: {}
   }
 }
 
@@ -46,13 +56,21 @@ function checkSeatRef(ref: TowerSeatRef): boolean {
 
 export function applyTowerIntent(
   state: TowerState,
-  intent: TowerIntent,
+  rawIntent: TowerIntent,
   env: Env
 ): TowerIntentResult {
-  if (intent.type !== 'sync-bots') {
-    if (!intent.requestId) {
-      return fail(state, 'invalid')
+  const intent = validateTowerIntent(rawIntent)
+  if (!intent) {
+    return fail(state, 'invalid')
+  }
+  if (intent.type === 'sync-bots') {
+    const seenAt = Object.hasOwn(state.listingReadAt, intent.listing.hostId)
+      ? state.listingReadAt[intent.listing.hostId]
+      : null
+    if (seenAt !== null && intent.listing.readAt <= seenAt) {
+      return unchanged(state, null)
     }
+  } else {
     const accepted = state.acceptedRequests.find((r) => r.requestId === intent.requestId)
     if (accepted) {
       return unchanged(state, accepted.memberId)
@@ -72,6 +90,7 @@ export function applyTowerIntent(
   switch (intent.type) {
     case 'sync-bots':
       syncBots(draft, env, intent.listing)
+      draft.dirty = true
       break
     case 'add-bot':
       if (!intent.hostId || !intent.botId) {
@@ -186,6 +205,7 @@ export function applyTowerIntent(
             m.memberId !== target.memberId &&
             m.presence === 'active' &&
             m.source.kind === 'session' &&
+            m.source.hostId === target.source.hostId &&
             m.source.sessionKeys.includes(intent.sessionKey)
         )
         if (taken) {
@@ -195,6 +215,7 @@ export function applyTowerIntent(
           patchMember(draft, memberId, {
             source: { ...target.source, sessionKeys: [...keys, intent.sessionKey] }
           })
+          stripKeyFromRemoved(draft, target.source.hostId, intent.sessionKey, memberId)
         }
       } else if (has) {
         patchMember(draft, memberId, {
@@ -218,6 +239,10 @@ export function applyTowerIntent(
     state: {
       ...state,
       acceptedRequests: recorded,
+      listingReadAt:
+        intent.type === 'sync-bots'
+          ? { ...state.listingReadAt, [intent.listing.hostId]: intent.listing.readAt }
+          : state.listingReadAt,
       revision: state.revision + 1,
       nextEmployeeNo: draft.nextEmployeeNo,
       commanderMemberId: draft.commanderMemberId,
