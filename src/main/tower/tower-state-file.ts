@@ -1,53 +1,55 @@
 // The tower's one file in the profile folder. A file this build cannot use is moved aside, never overwritten.
 import { lstat, mkdir, readFile, rename } from 'node:fs/promises'
 import { dirname } from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
 import { z } from 'zod'
 import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+import { TOWER_ACCEPTED_REQUEST_LIMIT } from '../../shared/tower/tower-intent-validation'
 import { normalizeTowerState } from '../../shared/tower/tower-normalize'
 import { emptyTowerState } from '../../shared/tower/tower-state-reducer'
-import {
-  TOWER_ACCEPTED_REQUEST_LIMIT,
-  TOWER_SCHEMA_VERSION,
-  type TowerState
-} from '../../shared/tower/tower-state-contract'
+import { TOWER_SCHEMA_VERSION, type TowerState } from '../../shared/tower/tower-state-contract'
 import { writePluginFileAtomically } from '../plugins/installation/plugin-atomic-file-write'
 import {
   towerMemberProfileSchema,
   towerSeatRefSchema,
-  towerSessionSourceSchema
+  towerSessionSourceSchema,
+  towerStoredId,
+  towerText
 } from './tower-intent-schema'
 
 export const TOWER_STATE_FILE_NAME = 'tower-state.json'
 
+// Shape only, and never stricter than what the reducer can write: every count and length here is a
+// shared limit the reducer enforces too, and members and hosts have none.
 const TowerStateSchema = lazyZodSchema(() => {
   const seat = towerSeatRefSchema().nullable()
   const member = z.object({
-    memberId: z.string().min(1),
+    memberId: towerStoredId(),
     employeeNo: z.number().int().min(1),
     source: z.discriminatedUnion('kind', [
-      z.object({ kind: z.literal('bot'), hostId: z.string().min(1), botId: z.string().min(1) }),
+      z.object({ kind: z.literal('bot'), hostId: towerStoredId(), botId: towerStoredId() }),
       towerSessionSourceSchema()
     ]),
     presence: z.enum(['active', 'removed', 'retired']),
     seat,
     lastSeat: seat,
     joinedAt: z.number().finite(),
-    lastKnownName: z.string(),
-    roleOverride: z.string().nullable(),
+    lastKnownName: towerText(),
+    roleOverride: towerText().nullable(),
     profile: towerMemberProfileSchema().nullable()
   })
   return z.object({
     schemaVersion: z.literal(TOWER_SCHEMA_VERSION),
     revision: z.number().int().min(0),
     nextEmployeeNo: z.number().int().min(1),
-    commanderMemberId: z.string().min(1).nullable(),
+    commanderMemberId: towerStoredId().nullable(),
     commanderChosenByOwner: z.boolean(),
     members: z.array(member),
     acceptedRequests: z
-      .array(z.object({ requestId: z.string().min(1), memberId: z.string().min(1).nullable() }))
+      .array(z.object({ requestId: towerStoredId(), memberId: towerStoredId().nullable() }))
       .max(TOWER_ACCEPTED_REQUEST_LIMIT),
-    listingReadAt: z.record(z.string().min(1), z.number().finite().positive())
+    listingReadAt: z.record(towerStoredId(), z.number().finite().positive())
   })
 })
 
@@ -59,11 +61,27 @@ function brokenInvariant(state: TowerState): string | null {
   return requests.size === state.acceptedRequests.length ? null : 'a request id is recorded twice'
 }
 
-function futureSchemaVersion(parsed: unknown): number | null {
+export type TowerStateRead =
+  | { kind: 'ok'; state: TowerState; repaired: boolean }
+  | { kind: 'newer'; schemaVersion: number }
+  | { kind: 'invalid'; reason: unknown }
+
+/** What a parsed file is worth: shape first, then normalizeTowerState, then what it leaves unchecked. */
+export function readTowerState(parsed: unknown): TowerStateRead {
   const versioned = VersionedSchema.safeParse(parsed)
-  return versioned.success && versioned.data.schemaVersion > TOWER_SCHEMA_VERSION
-    ? versioned.data.schemaVersion
-    : null
+  if (versioned.success && versioned.data.schemaVersion > TOWER_SCHEMA_VERSION) {
+    return { kind: 'newer', schemaVersion: versioned.data.schemaVersion }
+  }
+  const shaped = TowerStateSchema.safeParse(parsed)
+  if (!shaped.success) {
+    return { kind: 'invalid', reason: shaped.error.issues[0] }
+  }
+  const normalized = normalizeTowerState(shaped.data)
+  if (normalized.kind === 'unrecoverable') {
+    return { kind: 'invalid', reason: normalized.reason }
+  }
+  const broken = brokenInvariant(normalized.state)
+  return broken ? { kind: 'invalid', reason: broken } : normalized
 }
 
 export type TowerStateFileDeps = {
@@ -76,6 +94,7 @@ export type TowerStateFileDeps = {
 export type TowerStateStorage = {
   /** Rejects only when a bad file could not be moved aside or a repaired one not saved; the caller must then not write. */
   load(): Promise<TowerState>
+  /** Rejects, writing nothing, for a state that load would not give back exactly as it is. */
   save(state: TowerState): Promise<void>
 }
 
@@ -130,36 +149,40 @@ export function createTowerStateFile(
       } catch {
         parsed = undefined
       }
-      const newer = futureSchemaVersion(parsed)
-      if (newer !== null) {
-        const backup = await moveAside(`newer-v${newer}`)
+      const read = readTowerState(parsed)
+      if (read.kind === 'newer') {
+        const backup = await moveAside(`newer-v${read.schemaVersion}`)
         log(
-          `[tower] ${path} has schemaVersion ${newer}, newer than ${TOWER_SCHEMA_VERSION}; kept untouched as ${backup}, starting empty`
+          `[tower] ${path} has schemaVersion ${read.schemaVersion}, newer than ${TOWER_SCHEMA_VERSION}; kept untouched as ${backup}, starting empty`
         )
         return emptyTowerState()
       }
-      const state = TowerStateSchema.safeParse(parsed)
-      let reason: unknown = state.success ? brokenInvariant(state.data) : state.error.issues[0]
-      if (state.success && reason === null) {
-        const normalized = normalizeTowerState(state.data)
-        if (normalized.kind === 'ok') {
-          if (normalized.repaired) {
-            // Saved before anyone is served it, so what windows see is what a restart reads.
-            await write(path, JSON.stringify(normalized.state))
-            log(
-              `[tower] ${path} was repaired on load and saved (revision ${state.data.revision} to ${normalized.state.revision})`
-            )
-          }
-          return normalized.state
-        }
-        reason = normalized.reason
+      if (read.kind === 'invalid') {
+        const backup = await moveAside('corrupt')
+        log(
+          `[tower] ${path} is not a valid tower state; kept as ${backup}, starting empty`,
+          read.reason
+        )
+        return emptyTowerState()
       }
-      const backup = await moveAside('corrupt')
-      log(`[tower] ${path} is not a valid tower state; kept as ${backup}, starting empty`, reason)
-      return emptyTowerState()
+      if (read.repaired) {
+        // Saved before anyone is served it, so what windows see is what a restart reads.
+        await write(path, JSON.stringify(read.state))
+        log(`[tower] ${path} was repaired on load and saved (now revision ${read.state.revision})`)
+      }
+      return read.state
     },
-    save(state) {
-      return write(path, JSON.stringify(state))
+    async save(state) {
+      const text = JSON.stringify(state)
+      // A last guard: the limits are enforced by the reducer, this only keeps a gap from reaching the disk.
+      const stored: unknown = JSON.parse(text)
+      const back = readTowerState(stored)
+      if (back.kind !== 'ok' || back.repaired || !isDeepStrictEqual(back.state, stored)) {
+        throw new Error('Refusing to save a tower state that would not read back as written', {
+          cause: back.kind === 'invalid' ? back.reason : back.kind
+        })
+      }
+      await write(path, text)
     }
   }
 }

@@ -224,14 +224,15 @@ describe('tower state file', () => {
       JSON.stringify({
         ...EMPTY,
         revision: 4,
-        nextEmployeeNo: 6,
+        nextEmployeeNo: 7,
         commanderMemberId: 'gone',
         members: [
           bot('m1', 1, 'b1', { floor: 1, seat: 0 }),
           bot('m2', 2, 'b2', null),
           { ...bot('m3', 3, 'b3', { floor: 1, seat: 3 }), presence: 'removed' },
           sessionMember('m4', 4, 'active', { floor: 1, seat: 4 }, ['k1', 'k1', ' ']),
-          sessionMember('m5', 5, 'removed', null, ['k1', 'k2'])
+          sessionMember('m5', 5, 'removed', null, ['k1', 'k2']),
+          { ...bot('m6', 6, 'b6', { floor: 2, seat: 0 }), presence: 'retired' }
         ],
         acceptedRequests: [
           { requestId: 'q1', memberId: 'm1' },
@@ -242,7 +243,7 @@ describe('tower state file', () => {
     const repaired = {
       schemaVersion: 1,
       revision: 5,
-      nextEmployeeNo: 6,
+      nextEmployeeNo: 7,
       commanderMemberId: null,
       commanderChosenByOwner: false,
       members: [
@@ -254,7 +255,12 @@ describe('tower state file', () => {
           lastSeat: { floor: 1, seat: 3 }
         },
         sessionMember('m4', 4, 'active', { floor: 1, seat: 4 }, ['k1']),
-        sessionMember('m5', 5, 'removed', null, ['k2'])
+        sessionMember('m5', 5, 'removed', null, ['k2']),
+        {
+          ...bot('m6', 6, 'b6', null),
+          presence: 'retired',
+          lastSeat: { floor: 2, seat: 0 }
+        }
       ],
       acceptedRequests: [{ requestId: 'q1', memberId: 'm1' }],
       listingReadAt: {}
@@ -262,11 +268,28 @@ describe('tower state file', () => {
     expect((await service()).getState()).toEqual(repaired)
     expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual(repaired)
     expect(readdirSync(dir)).toEqual(['tower-state.json'])
-    expect(logged).toEqual([`[tower] ${file} was repaired on load and saved (revision 4 to 5)`])
+    expect(logged).toEqual([`[tower] ${file} was repaired on load and saved (now revision 5)`])
 
     logged = []
     expect((await service()).getState()).toEqual(repaired)
     expect(logged).toEqual([])
+  })
+
+  it('moves a file where two active members hold one session key on a host aside', async () => {
+    const bytes = JSON.stringify({
+      ...EMPTY,
+      revision: 4,
+      nextEmployeeNo: 3,
+      members: [
+        sessionMember('m1', 1, 'active', { floor: 1, seat: 0 }, ['k1']),
+        sessionMember('m2', 2, 'active', { floor: 1, seat: 2 }, ['k9', 'k1'])
+      ]
+    })
+    writeFileSync(file, bytes)
+    expect((await service()).getState()).toEqual(EMPTY)
+    expect(readdirSync(dir)).toEqual([`tower-state.json.corrupt-${STAMP}`])
+    expect(readFileSync(`${file}.corrupt-${STAMP}`, 'utf8')).toBe(bytes)
+    expect(reasons).toEqual(['session key "k1" on host h1 is held by two active members'])
   })
 
   it('does not serve a repaired state it could not save', async () => {
