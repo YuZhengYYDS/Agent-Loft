@@ -1,12 +1,6 @@
-// Canvas scene module for Living Pixel Tower: integer-scaled floors, cached backdrops, shared clock.
+// Canvas scene module for Living Pixel Tower: integer-scaled floors, cached backdrops, shared 10fps clock & motion.
 import layoutsData from '../../../assets/pixel-tower/scene-layouts.json'
-import { BoundedCache, createPixelCanvas } from '../../../lib/pixel-people/pixel-sprite-decode'
-import {
-  buildCommanderFloorBackdrop,
-  buildGroundBackdrop,
-  buildRegularFloorBackdrop,
-  buildRoofBackdrop
-} from './tower-scene-backdrop'
+import { getCachedBackdrop, renderFloorSnapshot, sizeCanvas } from './tower-scene-cache'
 import { currentTowerTick, subscribeTowerClock } from './tower-scene-clock'
 import {
   TOWER_FLOOR_HEIGHT,
@@ -23,74 +17,38 @@ import {
   type TowerSceneAnchors,
   type TowerSceneModule
 } from './tower-scene-contract'
-import { paintCommanderDynamic, paintRegularDynamic } from './tower-scene-dynamic'
+import {
+  ARRIVAL_TICKS,
+  CONSTRUCTION_TICKS,
+  renderFloorFrame,
+  type MotionOverlay
+} from './tower-scene-motion'
 import type { TowerSeatIndex } from '../../../../../shared/tower/tower-state-contract'
 
-const ART_VERSION = layoutsData.artVersion
+export { renderFloorSnapshot }
+
 const ANCHORS = layoutsData.anchors as TowerSceneAnchors
 
-const backdropCache = new BoundedCache<HTMLCanvasElement>(48)
-
-function normalizeScale(pixelScale: number): number {
-  return Math.max(1, Math.floor(Number.isFinite(pixelScale) ? pixelScale : 1))
-}
-
-function sizeCanvas(
-  canvas: HTMLCanvasElement,
-  artWidth: number,
-  artHeight: number,
-  pixelScale: number
-): number {
-  const scale = normalizeScale(pixelScale)
-  const targetW = artWidth * scale
-  const targetH = artHeight * scale
-  if (canvas.width !== targetW) {
-    canvas.width = targetW
+function updateCompletedMap(
+  scene: FloorScene,
+  completedSince: Map<string, number>,
+  nowTick: number
+): void {
+  const activeCompleted = new Set<string>()
+  const people = scene.kind === 'commander' ? [scene.commander] : scene.seats
+  for (const person of people) {
+    if (person && person.status === 'completed') {
+      activeCompleted.add(person.memberId)
+      if (!completedSince.has(person.memberId)) {
+        completedSince.set(person.memberId, nowTick)
+      }
+    }
   }
-  if (canvas.height !== targetH) {
-    canvas.height = targetH
+  for (const memberId of completedSince.keys()) {
+    if (!activeCompleted.has(memberId)) {
+      completedSince.delete(memberId)
+    }
   }
-  const dpr =
-    typeof window !== 'undefined' && window.devicePixelRatio > 0 ? window.devicePixelRatio : 1
-  canvas.style.width = `${targetW / dpr}px`
-  canvas.style.height = `${targetH / dpr}px`
-  canvas.style.display = 'block'
-  canvas.style.imageRendering = 'pixelated'
-  return scale
-}
-
-function getCachedBackdrop(
-  kind: 'regular' | 'commander' | 'roof' | 'ground',
-  floor: number,
-  theme: 'light' | 'dark',
-  pixelScale: number
-): HTMLCanvasElement {
-  const scale = normalizeScale(pixelScale)
-  const key = `${ART_VERSION}|${kind}|${floor}|${theme}|${scale}`
-  const hit = backdropCache.get(key)
-  if (hit) {
-    return hit
-  }
-  const base =
-    kind === 'regular'
-      ? buildRegularFloorBackdrop(floor, theme)
-      : kind === 'commander'
-        ? buildCommanderFloorBackdrop(floor, theme)
-        : kind === 'roof'
-          ? buildRoofBackdrop(theme)
-          : buildGroundBackdrop(theme)
-  if (scale === 1) {
-    backdropCache.set(key, base)
-    return base
-  }
-  const scaled = createPixelCanvas(base.width * scale, base.height * scale)
-  const sctx = scaled.getContext('2d')
-  if (sctx) {
-    sctx.imageSmoothingEnabled = false
-    sctx.drawImage(base, 0, 0, scaled.width, scaled.height)
-  }
-  backdropCache.set(key, scaled)
-  return scaled
 }
 
 function mountStrip(
@@ -113,8 +71,7 @@ function mountStrip(
     }
     ctx.imageSmoothingEnabled = false
     ctx.clearRect(0, 0, canvas.width, canvas.height)
-    const backdrop = getCachedBackdrop(kind, 0, options.theme, scale)
-    ctx.drawImage(backdrop, 0, 0)
+    ctx.drawImage(getCachedBackdrop(kind, 0, options.theme, scale), 0, 0)
   }
 
   draw()
@@ -134,7 +91,7 @@ function mountStrip(
       }
     },
     setVisible(_visible: boolean): void {
-      // Static strip in M1; ambient cloud/plant motion arrives in M3.
+      // Roof & ground strips are cached static architectural trim.
     },
     destroy(): void {
       destroyed = true
@@ -163,6 +120,19 @@ export const towerScene: TowerSceneModule = {
     let visible = true
     let destroyed = false
     let unsubscribeClock: (() => void) | null = null
+    const completedSince = new Map<string, number>()
+
+    type ActiveMotion = { overlay: MotionOverlay; maxSteps: number; resolve: () => void }
+    let activeMotion: ActiveMotion | null = null
+
+    const finishMotion = (): void => {
+      if (!activeMotion) {
+        return
+      }
+      const done = activeMotion.resolve
+      activeMotion = null
+      done()
+    }
 
     const render = (tick: number): void => {
       if (destroyed) {
@@ -175,30 +145,41 @@ export const towerScene: TowerSceneModule = {
       }
       ctx.imageSmoothingEnabled = false
       ctx.clearRect(0, 0, canvas.width, canvas.height)
+      renderFloorFrame(
+        ctx,
+        scene,
+        scale,
+        options.theme,
+        options.animate ? tick : 0,
+        (k, f, t, s, sh) => getCachedBackdrop(k, f, t, s, sh),
+        { animate: options.animate, completedSince },
+        activeMotion?.overlay ?? null
+      )
+    }
 
-      const backdrop = getCachedBackdrop(scene.kind, scene.floor, options.theme, scale)
-      ctx.drawImage(backdrop, 0, 0)
-
-      const effectiveTick = options.animate ? tick : 0
-      if (scene.kind === 'regular') {
-        paintRegularDynamic(ctx, scene, scale, options.theme, effectiveTick)
-      } else {
-        paintCommanderDynamic(ctx, scene, scale, options.theme, effectiveTick)
+    const onTick = (tick: number): void => {
+      if (activeMotion) {
+        const nextStep = activeMotion.overlay.step + 1
+        if (nextStep >= activeMotion.maxSteps) {
+          finishMotion()
+        } else {
+          activeMotion.overlay = { ...activeMotion.overlay, step: nextStep }
+        }
       }
+      render(tick)
     }
 
     const syncClock = (): void => {
       const shouldTick = !destroyed && visible && options.animate
       if (shouldTick && !unsubscribeClock) {
-        unsubscribeClock = subscribeTowerClock((tick) => {
-          render(tick)
-        })
+        unsubscribeClock = subscribeTowerClock(onTick)
       } else if (!shouldTick && unsubscribeClock) {
         unsubscribeClock()
         unsubscribeClock = null
       }
     }
 
+    updateCompletedMap(scene, completedSince, 0)
     render(0)
     syncClock()
 
@@ -209,29 +190,68 @@ export const towerScene: TowerSceneModule = {
         }
         scene = nextScene
         options = nextOptions
+        const nowTick = options.animate ? currentTowerTick() : 0
+        updateCompletedMap(scene, completedSince, nowTick)
+        if (!options.animate) {
+          finishMotion()
+        }
         syncClock()
-        render(options.animate ? currentTowerTick() : 0)
+        render(nowTick)
       },
       setVisible(nextVisible: boolean): void {
         if (destroyed || visible === nextVisible) {
           return
         }
         visible = nextVisible
+        if (!visible) {
+          finishMotion()
+        }
         syncClock()
       },
       playConstruction(): Promise<void> {
-        // Deferred to M3; resolves immediately in M1.
-        return Promise.resolve()
+        if (destroyed || !options.animate || !visible) {
+          return Promise.resolve()
+        }
+        finishMotion()
+        return new Promise<void>((resolve) => {
+          activeMotion = {
+            overlay: { kind: 'construction', step: 0 },
+            maxSteps: CONSTRUCTION_TICKS,
+            resolve
+          }
+          render(currentTowerTick())
+          syncClock()
+        })
       },
-      playArrival(_seat: TowerSeatIndex | 'commander'): Promise<void> {
-        // Deferred to M3; resolves immediately in M1.
-        return Promise.resolve()
+      playArrival(seat: TowerSeatIndex | 'commander'): Promise<void> {
+        if (destroyed || !options.animate || !visible) {
+          return Promise.resolve()
+        }
+        const hasPerson =
+          scene.kind === 'commander'
+            ? seat === 'commander' && scene.commander !== null
+            : seat !== 'commander' && (scene.seats[seat] ?? null) !== null
+        if (!hasPerson) {
+          return Promise.resolve()
+        }
+        finishMotion()
+        return new Promise<void>((resolve) => {
+          activeMotion = {
+            overlay: { kind: 'arrival', seat, step: 0 },
+            maxSteps: ARRIVAL_TICKS,
+            resolve
+          }
+          render(currentTowerTick())
+          syncClock()
+        })
       },
       playCue(_seat: TowerSeatIndex | 'commander', _cue: SceneCue): void {
-        // Deferred to M5; no-op in M1.
+        // Deferred to M5; no-op in M3.
       },
       destroy(): void {
         destroyed = true
+        finishMotion()
+        completedSince.clear()
         if (unsubscribeClock) {
           unsubscribeClock()
           unsubscribeClock = null
@@ -251,16 +271,15 @@ export const towerScene: TowerSceneModule = {
   },
 
   mountCourierLayer(_host: HTMLElement, _options: SceneOptions): CourierLayerHandle {
-    // Deferred to M5; clean contract-compliant stub in M1.
     return {
       send(_route: CourierRoute): Promise<void> {
         return Promise.resolve()
       },
       update(_nextOptions: SceneOptions): void {
-        // no-op in M1
+        // Deferred to M5.
       },
       destroy(): void {
-        // no-op in M1
+        // Deferred to M5.
       }
     }
   }

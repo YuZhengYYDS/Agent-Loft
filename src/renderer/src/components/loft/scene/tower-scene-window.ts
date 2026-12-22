@@ -1,27 +1,27 @@
-// Panoramic skyline windows, roof cornice strip, and stone ground strip painters.
+// Panoramic skyline windows (elevation-aware + drifting clouds), roof strip, and ground strip.
 import { createPixelCanvas } from '../../../lib/pixel-people/pixel-sprite-decode'
 import { TOWER_FLOOR_WIDTH, TOWER_GROUND_HEIGHT, TOWER_ROOF_HEIGHT } from './tower-scene-contract'
 import { drawSpriteAt, sceneColor, type SceneTheme } from './tower-scene-palette'
 
 const FAR_TOWERS = [
-  [4, 24, 14],
-  [22, 30, 12],
-  [38, 22, 16],
-  [58, 34, 14],
-  [76, 26, 15],
-  [95, 32, 13],
-  [112, 24, 16],
-  [132, 29, 14]
+  [4, 20, 14],
+  [22, 26, 12],
+  [38, 18, 16],
+  [58, 30, 14],
+  [76, 22, 15],
+  [95, 28, 13],
+  [112, 20, 16],
+  [132, 25, 14]
 ] as const
 
 const NEAR_TOWERS = [
-  [10, 18, 12],
-  [30, 24, 13],
-  [50, 20, 11],
-  [68, 26, 14],
-  [88, 21, 13],
-  [106, 25, 14],
-  [126, 19, 15]
+  [10, 15, 12],
+  [30, 21, 13],
+  [50, 17, 11],
+  [68, 23, 14],
+  [88, 18, 13],
+  [106, 22, 14],
+  [126, 16, 15]
 ] as const
 
 const DUSK_STARS = [
@@ -29,8 +29,66 @@ const DUSK_STARS = [
   [42, 8],
   [78, 4],
   [112, 9],
-  [138, 6]
+  [138, 6],
+  [58, 6],
+  [96, 5]
 ] as const
+
+/** Draws drifting pixel clouds strictly inside the upper glass panes (1px drift every 14 ticks). */
+export function drawDriftingWindowClouds(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  panes: number,
+  floorNum: number,
+  theme: SceneTheme,
+  scale: number,
+  tick: number
+): void {
+  const ix = x + 2
+  const iy = y + 2
+  const iw = w - 4
+  const ih = h - 4
+  const transomY = iy + Math.floor(ih * 0.45)
+  const paneW = iw / panes
+  const drift = Math.floor(tick / 14)
+  const baseShift = (floorNum * 17) % iw
+  const clouds = [
+    [((10 + baseShift + drift) % (iw + 28)) - 24, 5, 22, 6],
+    [((66 + baseShift + Math.floor(drift * 0.7)) % (iw + 32)) - 26, 9, 26, 7],
+    [((118 + baseShift + Math.floor(drift * 1.2)) % (iw + 26)) - 22, 4, 20, 6]
+  ]
+
+  // Clip strictly inside each individual upper glass pane so clouds pass seamlessly behind mullions.
+  for (let p = 0; p < panes; p++) {
+    const px0 = p === 0 ? ix : Math.round(ix + p * paneW) + 3
+    const px1 = p === panes - 1 ? ix + iw : Math.round(ix + (p + 1) * paneW) - 1
+    const pw = px1 - px0
+    const ph = Math.max(4, transomY - iy)
+    if (pw <= 0) {
+      continue
+    }
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(px0 * scale, iy * scale, pw * scale, ph * scale)
+    ctx.clip()
+
+    for (const [cx, cy, cw, ch] of clouds) {
+      const rx = ix + cx
+      const ry = iy + cy
+      ctx.fillStyle = sceneColor('cld3', theme)
+      ctx.fillRect((rx + 1) * scale, (ry + ch - 2) * scale, (cw - 2) * scale, 2 * scale)
+      ctx.fillStyle = sceneColor('cld2', theme)
+      ctx.fillRect(rx * scale, (ry + 2) * scale, cw * scale, (ch - 3) * scale)
+      ctx.fillStyle = sceneColor('cld1', theme)
+      ctx.fillRect((rx + 3) * scale, ry * scale, (cw - 7) * scale, 3 * scale)
+      ctx.fillRect((rx + 6) * scale, (ry - 1) * scale, Math.max(4, cw - 13) * scale, 2 * scale)
+    }
+    ctx.restore()
+  }
+}
 
 export function drawPanoramicWindow(
   ctx: CanvasRenderingContext2D,
@@ -53,8 +111,9 @@ export function drawPanoramicWindow(
   const iy = y + 2
   const iw = w - 4
   const ih = h - 4
-  const b1 = Math.floor(ih * 0.36)
-  const b2 = Math.floor(ih * 0.7)
+  const elevation = Math.max(0, Math.min(4, floorNum - 1))
+  const b1 = Math.floor(ih * (0.36 + elevation * 0.03))
+  const b2 = Math.floor(ih * (0.7 + elevation * 0.03))
 
   ctx.fillStyle = sceneColor('sky1', theme)
   ctx.fillRect(ix, iy, iw, b1)
@@ -72,44 +131,29 @@ export function drawPanoramicWindow(
     }
   }
 
-  const cloudShift = (floorNum * 13) % 24
-  const clouds = [
-    [12 + cloudShift, 7, 22, 6],
-    [68 + (cloudShift >> 1), 10, 26, 7],
-    [118 - (cloudShift >> 1), 6, 20, 6]
-  ]
-  for (const [cx, cy, cw, ch] of clouds) {
-    if (cx + cw < iw - 2) {
-      ctx.fillStyle = sceneColor('cld3', theme)
-      ctx.fillRect(ix + cx + 1, iy + cy + ch - 2, cw - 2, 2)
-      ctx.fillStyle = sceneColor('cld2', theme)
-      ctx.fillRect(ix + cx, iy + cy + 2, cw, ch - 3)
-      ctx.fillStyle = sceneColor('cld1', theme)
-      ctx.fillRect(ix + cx + 3, iy + cy, cw - 7, 3)
-      ctx.fillRect(ix + cx + 6, iy + cy - 1, Math.max(4, cw - 13), 2)
-    }
-  }
-
+  // Elevation progression: higher floors reveal taller distant skyline & receding horizon haze
   const baseLine = iy + ih
-  const heightBoost = floorNum > 1 ? 5 : 0
-  for (const [tx, th, tw] of FAR_TOWERS) {
-    if (tx + tw <= iw) {
-      const bh = Math.min(ih - 8, th + heightBoost)
-      ctx.fillStyle = sceneColor('cty1', theme)
-      ctx.fillRect(ix + tx, baseLine - bh, tw, bh)
-    }
+  const farBoost = elevation * 3
+  const nearBoost = elevation === 0 ? 0 : elevation === 1 ? 3 : elevation === 2 ? 5 : 4
+  const towerShift = (elevation * 9) % 20
+  for (const [tx0, th, tw] of FAR_TOWERS) {
+    const tx = (tx0 + towerShift) % Math.max(1, iw - tw)
+    const bh = Math.min(ih - 8, th + farBoost)
+    ctx.fillStyle = sceneColor('cty1', theme)
+    ctx.fillRect(ix + tx, baseLine - bh, tw, bh)
   }
   for (const [tx, th, tw] of NEAR_TOWERS) {
     if (tx + tw > iw) {
       continue
     }
-    const bh = Math.min(ih - 10, th + (heightBoost >> 1))
+    const bh = Math.min(ih - 10, th + nearBoost)
     ctx.fillStyle = sceneColor('cty2', theme)
     ctx.fillRect(ix + tx, baseLine - bh, tw, bh)
     ctx.fillStyle = sceneColor('cty3', theme)
     ctx.fillRect(ix + tx + tw - 2, baseLine - bh, 2, bh)
     ctx.fillStyle = sceneColor('ctyW', theme)
-    for (let wy = baseLine - bh + 3; wy < baseLine - 9; wy += 4) {
+    const winStop = elevation >= 3 ? baseLine - 4 : baseLine - 9
+    for (let wy = baseLine - bh + 3; wy < winStop; wy += 4) {
       for (let wx = ix + tx + 2; wx < ix + tx + tw - 3; wx += 3) {
         if ((wx + wy + floorNum) % 2 === 0 || theme === 'light') {
           ctx.fillRect(wx, wy, 2, 2)
@@ -118,37 +162,45 @@ export function drawPanoramicWindow(
     }
   }
 
-  // Organic multi-layered rounded pixel treetop canopy
-  const treeHi = theme === 'dark' ? '#3E6B47' : sceneColor('lf1')
-  const treeMid = theme === 'dark' ? '#2A4F36' : sceneColor('lf2')
-  const treeDk = theme === 'dark' ? '#1B3626' : sceneColor('lf3')
-  const treeDeep = theme === 'dark' ? '#12241A' : sceneColor('lf4')
-  const drawCluster = (cx: number, r: number, ch: number): void => {
-    for (let dy = -ch; dy <= 0; dy++) {
-      const yy = baseLine + dy
-      if (yy < iy || yy >= baseLine) {
-        continue
-      }
-      const ny = (dy + ch * 0.35) / Math.max(1, ch)
-      const span = Math.round(r * Math.sqrt(Math.max(0, 1 - ny * ny * 0.85)))
-      const x0 = Math.max(ix, cx - span)
-      const x1 = Math.min(ix + iw, cx + span)
-      if (x1 <= x0) {
-        continue
-      }
-      ctx.fillStyle = dy > -3 ? treeDeep : dy > -ch + 4 ? treeDk : treeMid
-      ctx.fillRect(x0, yy, x1 - x0, 1)
-      if (dy < -ch + 5 && x1 - x0 > 3) {
-        ctx.fillStyle = dy < -ch + 3 ? treeHi : treeMid
-        ctx.fillRect(x0 + 1, yy, Math.max(2, Math.floor((x1 - x0) * 0.65)), 1)
+  // Treeline recedes smoothly with floor elevation (full canopy on 1F, shorter on 2F, tips on 3F, above treeline on 4F+)
+  if (elevation < 3) {
+    const canopyScale = elevation === 0 ? 1 : elevation === 1 ? 0.65 : 0.35
+    const treeHi = theme === 'dark' ? '#3E6B47' : sceneColor('lf1')
+    const treeMid = theme === 'dark' ? '#2A4F36' : sceneColor('lf2')
+    const treeDk = theme === 'dark' ? '#1B3626' : sceneColor('lf3')
+    const treeDeep = theme === 'dark' ? '#12241A' : sceneColor('lf4')
+    const drawCluster = (cx: number, r: number, ch: number): void => {
+      const scaledH = Math.max(3, Math.round(ch * canopyScale))
+      for (let dy = -scaledH; dy <= 0; dy++) {
+        const yy = baseLine + dy
+        if (yy < iy || yy >= baseLine) {
+          continue
+        }
+        const ny = (dy + scaledH * 0.35) / Math.max(1, scaledH)
+        const span = Math.round(r * Math.sqrt(Math.max(0, 1 - ny * ny * 0.85)))
+        const x0 = Math.max(ix, cx - span)
+        const x1 = Math.min(ix + iw, cx + span)
+        if (x1 <= x0) {
+          continue
+        }
+        ctx.fillStyle = dy > -3 ? treeDeep : dy > -scaledH + 4 ? treeDk : treeMid
+        ctx.fillRect(x0, yy, x1 - x0, 1)
+        if (dy < -scaledH + 5 && x1 - x0 > 3) {
+          ctx.fillStyle = dy < -scaledH + 3 ? treeHi : treeMid
+          ctx.fillRect(x0 + 1, yy, Math.max(2, Math.floor((x1 - x0) * 0.65)), 1)
+        }
       }
     }
-  }
-  for (let tx = 4; tx < iw; tx += 11) {
-    drawCluster(ix + tx, 7 + ((tx * 5 + floorNum * 3) % 5), 7 + ((tx * 7 + floorNum * 5) % 7))
-  }
-  for (let tx = 9; tx < iw - 4; tx += 13) {
-    drawCluster(ix + tx, 6 + ((tx * 3 + floorNum * 7) % 4), 5 + ((tx * 11 + floorNum * 2) % 5))
+    for (let tx = 4; tx < iw; tx += 11) {
+      drawCluster(ix + tx, 7 + ((tx * 5 + floorNum * 3) % 5), 7 + ((tx * 7 + floorNum * 5) % 7))
+    }
+    for (let tx = 9; tx < iw - 4; tx += 13) {
+      drawCluster(ix + tx, 6 + ((tx * 3 + floorNum * 7) % 4), 5 + ((tx * 11 + floorNum * 2) % 5))
+    }
+  } else {
+    // High-floor distant horizon mist band
+    ctx.fillStyle = theme === 'dark' ? 'rgba(92, 82, 134, 0.28)' : 'rgba(225, 242, 255, 0.34)'
+    ctx.fillRect(ix, baseLine - 5, iw, 5)
   }
 
   // Subtle diagonal glass highlight streaks
@@ -190,7 +242,6 @@ export function buildRoofBackdrop(theme: SceneTheme): HTMLCanvasElement {
     return canvas
   }
   ctx.imageSmoothingEnabled = false
-
   ctx.fillStyle = sceneColor('O')
   ctx.fillRect(6, 14, TOWER_FLOOR_WIDTH - 12, 18)
   ctx.fillStyle = sceneColor('rf1')
@@ -206,7 +257,6 @@ export function buildRoofBackdrop(theme: SceneTheme): HTMLCanvasElement {
     ctx.fillStyle = sceneColor('rf1')
     ctx.fillRect(tx + 1, 16, 1, 8)
   }
-
   ctx.fillStyle = sceneColor('O')
   ctx.fillRect(0, 26, TOWER_FLOOR_WIDTH, 6)
   ctx.fillStyle = sceneColor('wf1')
@@ -229,7 +279,6 @@ export function buildGroundBackdrop(theme: SceneTheme): HTMLCanvasElement {
     return canvas
   }
   ctx.imageSmoothingEnabled = false
-
   ctx.fillStyle = sceneColor('O')
   ctx.fillRect(0, 0, TOWER_FLOOR_WIDTH, 19)
   ctx.fillStyle = sceneColor('st1')
