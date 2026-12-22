@@ -141,7 +141,7 @@ function checkTowerOrderRule() {
       'Regular floor 1 (top edge 472) is drawn where floor 2 belongs']
   ]
   for (const [name, floors, expected] of samples) {
-    assert.equal(towerOrderProblem(floors), expected, `Tower order rule, sample "${name}"`)
+    assert.equal(towerOrderProblem(floors), expected, `Tower order rule, sample "${String(name)}"`)
   }
   return samples
 }
