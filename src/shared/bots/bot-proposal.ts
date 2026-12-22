@@ -125,6 +125,9 @@ export type ProposalCreateTarget = {
   templateNameShown?: string
   /** From a bot's card: that card. */
   fromOffer?: BotCreateParams['fromOffer']
+  /** The mascot is Agent Loft's suggestion on a bot's card, created as it stands, and every host that
+   *  reads the request takes `suggestedMascot`: the creating host checks it against its bots. */
+  mascotSuggested?: boolean
 }
 
 /** The one bots.create request every proposal makes. An older host gets the seed only, and a templateId
@@ -143,7 +146,9 @@ export function proposalCreateParams(
     agent,
     ...(agent === proposal.agent && proposal.launch ? { launch: proposal.launch } : {}),
     ...(proposal.mascot && isBotMascotId(proposal.mascot)
-      ? { avatar: mascotAvatar(proposal.mascot) }
+      ? target.mascotSuggested
+        ? { suggestedMascot: proposal.mascot }
+        : { avatar: mascotAvatar(proposal.mascot) }
       : {}),
     ...(proposal.worktrees?.length ? { handOff: proposal.worktrees } : {}),
     seed,

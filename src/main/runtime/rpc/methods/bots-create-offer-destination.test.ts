@@ -5,6 +5,11 @@ import {
   botCreateOfferOf,
   proposalCreateParams
 } from '../../../../shared/bots/bot-proposal'
+import {
+  PICKABLE_BOT_MASCOT_IDS,
+  mascotAvatar,
+  type BotMascotId
+} from '../../../../shared/bot-avatar'
 import { BOTS_CREATE_RUNTIME_CAPABILITY } from '../../../../shared/bot-runtime-capabilities'
 import { BotAgentChoices } from '../../../../shared/rpc-contract/bots-lifecycle-params'
 import { makeTestBot } from '../../../../shared/bots/bot.test-fixture'
@@ -73,6 +78,7 @@ const makePairing = (id: string, now: number) =>
 
 function pairedFixture(
   options: {
+    worn?: readonly BotMascotId[]
     old?: boolean
     legacyNameCheck?: boolean
     unavailable?: boolean
@@ -183,7 +189,10 @@ function pairedFixture(
   })
   vi.spyOn(runtime.bots, 'list').mockReturnValue([
     proposer,
-    makeTestBot({ id: 'source-namesake', name, folderWorkspaceId: 'w2' })
+    makeTestBot({ id: 'source-namesake', name, folderWorkspaceId: 'w2' }),
+    ...(options.worn ?? []).map((id) =>
+      makeTestBot({ id: `wears-${id}`, name: id, avatar: mascotAvatar(id) })
+    )
   ])
   const dispatcher = new RpcDispatcher({ runtime, methods: [BOT_CREATE_OFFER_METHOD] })
   const offer = (params: Record<string, unknown>, pairedDeviceId?: string) =>
@@ -318,5 +327,11 @@ describe('a bot offering to create on a paired server', () => {
     expect(proposalCreateParams(saved.proposal, 'codex', target).launch).toEqual(launch)
     expect(proposalCreateParams(saved.proposal, 'claude', target)).not.toHaveProperty('launch')
     expect(methods).toEqual([])
+  })
+  it("proposes a mascot none of this computer's bots wears", async () => {
+    const [free, ...worn] = PICKABLE_BOT_MASCOT_IDS
+    const { offer } = pairedFixture({ worn })
+    expect(await offer({ name: 'Local proposal' })).toMatchObject({ result: { offered: true } })
+    expect(botCreateOfferOf(savedStatus())?.proposal.mascot).toBe(free)
   })
 })
