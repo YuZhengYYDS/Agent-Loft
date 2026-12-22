@@ -1,0 +1,216 @@
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import type { TowerState } from '../../shared/tower/tower-state-contract'
+import { TowerService } from './tower-service'
+import { createTowerStateFile } from './tower-state-file'
+
+const EMPTY: TowerState = {
+  schemaVersion: 1,
+  revision: 0,
+  nextEmployeeNo: 1,
+  commanderMemberId: null,
+  commanderChosenByOwner: false,
+  members: []
+}
+
+// 2026-12-22T08:09:10.123Z
+const NOW = 1797926950123
+const STAMP = '20261222T080910123Z'
+
+let dir: string
+let file: string
+let logged: string[]
+
+function storage(write?: (path: string, contents: string) => Promise<void>) {
+  return createTowerStateFile(file, {
+    now: () => NOW,
+    log: (message) => logged.push(message),
+    ...(write ? { write } : {})
+  })
+}
+
+async function service(write?: (path: string, contents: string) => Promise<void>) {
+  let ids = 0
+  const file = storage(write)
+  return new TowerService(await file.load(), {
+    storage: file,
+    broadcast: () => {},
+    now: () => 1000,
+    newId: () => `m${++ids}`,
+    log: (message) => logged.push(message)
+  })
+}
+
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), 'tower-state-'))
+  file = join(dir, 'tower-state.json')
+  logged = []
+})
+
+afterEach(() => {
+  rmSync(dir, { recursive: true, force: true })
+})
+
+describe('tower state file', () => {
+  it('starts empty without a file and writes none until something changes', async () => {
+    expect((await service()).getState()).toEqual(EMPTY)
+    expect(readdirSync(dir)).toEqual([])
+  })
+
+  it('gives a restarted service the state the last one saved', async () => {
+    const first = await service()
+    await first.apply({ type: 'add-bot', hostId: 'h1', botId: 'b1', name: 'Ada' })
+    await first.apply({
+      type: 'add-session',
+      requestId: 'r1',
+      source: {
+        kind: 'session',
+        hostId: 'h1',
+        worktreeId: 'w1',
+        agent: 'codex',
+        sessionKeys: ['k1']
+      },
+      profile: { name: 'Solo', avatar: null, avatarColor: null, avatarOutfit: null },
+      role: 'Reviewer'
+    })
+    await first.apply({ type: 'remove', memberId: 'm1' })
+
+    const expected: TowerState = {
+      schemaVersion: 1,
+      revision: 3,
+      nextEmployeeNo: 3,
+      commanderMemberId: null,
+      commanderChosenByOwner: false,
+      members: [
+        {
+          memberId: 'm1',
+          employeeNo: 1,
+          source: { kind: 'bot', hostId: 'h1', botId: 'b1' },
+          presence: 'removed',
+          seat: null,
+          lastSeat: { floor: 1, seat: 0 },
+          joinedAt: 1000,
+          lastKnownName: 'Ada',
+          roleOverride: null,
+          profile: null,
+          requestId: null
+        },
+        {
+          memberId: 'm2',
+          employeeNo: 2,
+          source: {
+            kind: 'session',
+            hostId: 'h1',
+            worktreeId: 'w1',
+            agent: 'codex',
+            sessionKeys: ['k1']
+          },
+          presence: 'active',
+          seat: { floor: 1, seat: 2 },
+          lastSeat: null,
+          joinedAt: 1000,
+          lastKnownName: 'Solo',
+          roleOverride: 'Reviewer',
+          profile: { name: 'Solo', avatar: null, avatarColor: null, avatarOutfit: null },
+          requestId: 'r1'
+        }
+      ]
+    }
+    expect((await service()).getState()).toEqual(expected)
+    expect(readdirSync(dir)).toEqual(['tower-state.json'])
+    expect(logged).toEqual([])
+  })
+
+  it('leaves the saved file whole and no partial file when a write is interrupted', async () => {
+    await (await service()).apply({ type: 'add-bot', hostId: 'h1', botId: 'b1', name: 'Ada' })
+    const saved = readFileSync(file, 'utf8')
+
+    const failing = await service(async () => {
+      throw new Error('interrupted')
+    })
+    await expect(
+      failing.apply({ type: 'add-bot', hostId: 'h1', botId: 'b2', name: 'Bo' })
+    ).rejects.toThrow('The tower state could not be saved')
+    expect(readFileSync(file, 'utf8')).toBe(saved)
+    expect(readdirSync(dir)).toEqual(['tower-state.json'])
+    expect((await service()).getState().revision).toBe(1)
+  })
+
+  // Windows retries a refused rename for a while first.
+  it.skipIf(process.platform === 'win32')(
+    'leaves no temp file when the real atomic write cannot finish',
+    async () => {
+      // A folder under the target name makes the final rename fail after the temp file is written.
+      const blocked = join(dir, 'blocked')
+      mkdirSync(join(blocked, 'tower-state.json', 'inner'), { recursive: true })
+      const target = createTowerStateFile(join(blocked, 'tower-state.json'))
+      await expect(target.save(EMPTY)).rejects.toThrow()
+      expect(readdirSync(blocked)).toEqual(['tower-state.json'])
+    }
+  )
+
+  it.each([
+    ['text that is not JSON', '{"schemaVersion":1,"revis'],
+    ['a state missing its members', '{"schemaVersion":1,"revision":4,"nextEmployeeNo":2}'],
+    [
+      'two members in one seat',
+      JSON.stringify({
+        ...EMPTY,
+        revision: 2,
+        nextEmployeeNo: 3,
+        members: ['m1', 'm2'].map((memberId, index) => ({
+          memberId,
+          employeeNo: index + 1,
+          source: { kind: 'bot', hostId: 'h1', botId: memberId },
+          presence: 'active',
+          seat: { floor: 1, seat: 0 },
+          lastSeat: null,
+          joinedAt: 1,
+          lastKnownName: memberId,
+          roleOverride: null,
+          profile: null,
+          requestId: null
+        }))
+      })
+    ],
+    ['a schema version below the first', '{"schemaVersion":0,"revision":0}']
+  ])('moves %s aside and starts empty', async (_name, bytes) => {
+    writeFileSync(file, bytes)
+    const started = await service()
+    expect(started.getState()).toEqual(EMPTY)
+    expect(readdirSync(dir)).toEqual([`tower-state.json.corrupt-${STAMP}`])
+    expect(readFileSync(join(dir, `tower-state.json.corrupt-${STAMP}`), 'utf8')).toBe(bytes)
+    expect(logged).toHaveLength(1)
+
+    await started.apply({ type: 'add-bot', hostId: 'h1', botId: 'b1', name: 'Ada' })
+    expect(readFileSync(join(dir, `tower-state.json.corrupt-${STAMP}`), 'utf8')).toBe(bytes)
+    expect((await service()).getState().revision).toBe(1)
+  })
+
+  it('moves a file from a newer build aside untouched and never writes over it', async () => {
+    const bytes = '{"schemaVersion":2,"revision":7,"floors":[{"future":true}]}'
+    writeFileSync(file, bytes)
+    const started = await service()
+    expect(started.getState()).toEqual(EMPTY)
+    expect(readdirSync(dir)).toEqual([`tower-state.json.newer-v2-${STAMP}`])
+    expect(logged).toHaveLength(1)
+    expect(logged[0]).toContain('schemaVersion 2')
+
+    await started.apply({ type: 'add-bot', hostId: 'h1', botId: 'b1', name: 'Ada' })
+    expect(readFileSync(join(dir, `tower-state.json.newer-v2-${STAMP}`), 'utf8')).toBe(bytes)
+    expect(readdirSync(dir).sort()).toEqual([
+      'tower-state.json',
+      `tower-state.json.newer-v2-${STAMP}`
+    ])
+  })
+
+  it('never replaces an earlier backup made in the same millisecond', async () => {
+    writeFileSync(`${file}.corrupt-${STAMP}`, 'first')
+    writeFileSync(file, 'second')
+    await storage().load()
+    expect(readFileSync(`${file}.corrupt-${STAMP}`, 'utf8')).toBe('first')
+    expect(readFileSync(`${file}.corrupt-${STAMP}-1`, 'utf8')).toBe('second')
+  })
+})

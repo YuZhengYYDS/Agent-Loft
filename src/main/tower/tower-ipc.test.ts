@@ -1,0 +1,128 @@
+import type { IpcMainInvokeEvent } from 'electron'
+import { describe, expect, it, vi } from 'vitest'
+import type { TowerIntent } from '../../shared/tower/tower-state-contract'
+import type { IpcHandleListener } from '../ipc/lazy-ipc-handle-group'
+import { registerTowerHandlers } from './tower-ipc'
+
+vi.mock('electron', () => ({ ipcMain: {} }))
+
+function harness() {
+  const handlers = new Map<string, IpcHandleListener>()
+  const applied: TowerIntent[] = []
+  registerTowerHandlers(
+    async () => ({
+      getState: () => {
+        throw new Error('not read here')
+      },
+      apply: async (intent) => {
+        applied.push(intent)
+        throw new Error('reached the service')
+      }
+    }),
+    { handle: (channel, listener) => handlers.set(channel, listener) }
+  )
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the handler never reads the event.
+  const event = {} as IpcMainInvokeEvent
+  const apply = async (raw: unknown): Promise<unknown> => handlers.get('tower:apply')?.(event, raw)
+  return { apply, applied }
+}
+
+const session = {
+  kind: 'session',
+  hostId: 'h1',
+  worktreeId: 'w1',
+  agent: 'codex',
+  sessionKeys: ['k1']
+}
+const profile = { name: 'Solo', avatar: null, avatarColor: null, avatarOutfit: null }
+
+describe('tower:apply', () => {
+  it.each([
+    ['nothing', undefined],
+    ['a string', 'remove'],
+    ['an unknown type', { type: 'delete-bot', botId: 'b1' }],
+    ['no type', { memberId: 'm1' }],
+    ['an empty member id', { type: 'remove', memberId: '' }],
+    ['a numeric member id', { type: 'remove', memberId: 7 }],
+    ['an empty bot id', { type: 'add-bot', hostId: 'h1', botId: '', name: 'Ada' }],
+    ['an empty host id', { type: 'add-bot', hostId: '', botId: 'b1', name: 'Ada' }],
+    ['a missing name', { type: 'add-bot', hostId: 'h1', botId: 'b1' }],
+    ['floor 0', { type: 'move-seat', memberId: 'm1', seat: { floor: 0, seat: 0 } }],
+    ['floor 1.5', { type: 'move-seat', memberId: 'm1', seat: { floor: 1.5, seat: 0 } }],
+    ['seat 5', { type: 'move-seat', memberId: 'm1', seat: { floor: 1, seat: 5 } }],
+    ['seat -1', { type: 'move-seat', memberId: 'm1', seat: { floor: 1, seat: -1 } }],
+    ['a seat as text', { type: 'move-seat', memberId: 'm1', seat: { floor: 1, seat: '2' } }],
+    [
+      'a bad optional seat',
+      { type: 'add-bot', hostId: 'h1', botId: 'b1', name: 'Ada', seat: { floor: 1, seat: 9 } }
+    ],
+    ['an undefined commander', { type: 'set-commander' }],
+    ['a listing without complete', { type: 'sync-bots', listing: { hostId: 'h1', bots: [] } }],
+    [
+      'a listed bot without an id',
+      {
+        type: 'sync-bots',
+        listing: { hostId: 'h1', complete: true, bots: [{ botId: '', name: 'A', createdAt: 1 }] }
+      }
+    ],
+    [
+      'a session source of the wrong kind',
+      {
+        type: 'add-session',
+        requestId: 'r1',
+        source: { ...session, kind: 'bot' },
+        profile,
+        role: null
+      }
+    ],
+    [
+      'an empty request id',
+      { type: 'add-session', requestId: '', source: session, profile, role: null }
+    ],
+    ['an empty session key', { type: 'bind-session', memberId: 'm1', sessionKey: '' }],
+    [
+      'a profile avatar as a number',
+      { type: 'set-profile', memberId: 'm1', profile: { avatar: 3 } }
+    ]
+  ])('rejects %s before the service', async (_name, raw) => {
+    const { apply, applied } = harness()
+    await expect(apply(raw)).rejects.toThrow('Invalid tower intent')
+    expect(applied).toEqual([])
+  })
+
+  it('names the bad field', async () => {
+    const { apply } = harness()
+    await expect(
+      apply({ type: 'move-seat', memberId: 'm1', seat: { floor: 0, seat: 0 } })
+    ).rejects.toThrow('Invalid tower intent: seat.floor')
+  })
+
+  it('passes a valid intent on without fields the contract does not have', async () => {
+    const { apply, applied } = harness()
+    await expect(
+      apply({
+        type: 'add-bot',
+        hostId: 'h1',
+        botId: 'b1',
+        name: 'Ada',
+        seat: { floor: 2, seat: 4, extra: 1 },
+        employeeNo: 99
+      })
+    ).rejects.toThrow('reached the service')
+    expect(applied).toEqual([
+      { type: 'add-bot', hostId: 'h1', botId: 'b1', name: 'Ada', seat: { floor: 2, seat: 4 } }
+    ])
+  })
+
+  it.each<TowerIntent>([
+    { type: 'sync-bots', listing: { hostId: 'h1', complete: false, bots: [] } },
+    { type: 'set-commander', memberId: null },
+    { type: 'set-role', memberId: 'm1', role: null },
+    { type: 'set-profile', memberId: 'm1', profile: { name: 'New' } },
+    { type: 'unbind-session', memberId: 'm1', sessionKey: 'k1' }
+  ])('accepts $type', async (intent) => {
+    const { apply, applied } = harness()
+    await expect(apply(intent)).rejects.toThrow('reached the service')
+    expect(applied).toEqual([intent])
+  })
+})
