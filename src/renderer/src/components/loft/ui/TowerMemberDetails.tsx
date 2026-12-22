@@ -7,176 +7,41 @@ import {
   MessagesSquare,
   TerminalSquare
 } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
 import { formatUiShortTimeAgo } from '@/i18n/short-time-ago'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
-import type { TowerCommanderBoard, TowerMemberView, TowerTaskRecord } from '../tower-view-contract'
+import type { TowerCollabEvent } from '../../../../../shared/tower/tower-collab-contract'
+import type {
+  TowerCommanderBoard as TowerCommanderBoardData,
+  TowerMemberView
+} from '../tower-view-contract'
 import { TowerStatusGlyph } from './TowerBrandIcon'
-import { towerStatusLabel, towerTaskStateLabel } from './tower-ui-helpers'
+import { TowerCommanderBoard } from './TowerCommanderBoard'
+import { towerSessionOriginLabel, towerStatusLabel, towerTaskStateLabel } from './tower-ui-helpers'
 
 export type TowerMemberDetailsProps = {
   member: TowerMemberView
-  commanderBoard: TowerCommanderBoard | null
+  members: readonly TowerMemberView[]
+  commanderBoard: TowerCommanderBoardData | null
+  liveEvents: readonly TowerCollabEvent[]
   memberNameById: ReadonlyMap<string, string>
   sessionClosedNotice: boolean
+  notice: string | null
+  boardRef?: React.RefObject<HTMLElement | null>
   onOpenSession: (sessionId: string) => void
   onOpenHome: (memberId: string) => void
   onSelectMember: (memberId: string) => void
 }
 
-function TaskListSection({
-  title,
-  tasks,
-  emptyLabel,
-  locale,
-  memberNameById,
-  onSelectMember
-}: {
-  title: string
-  tasks: readonly TowerTaskRecord[]
-  emptyLabel: string
-  locale: string
-  memberNameById: ReadonlyMap<string, string>
-  onSelectMember: (memberId: string) => void
-}): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    <div className="space-y-1.5">
-      <div className="flex items-center justify-between text-2xs font-semibold tracking-wide text-muted-foreground uppercase">
-        <span>{title}</span>
-        <span className="tabular-nums">{tasks.length}</span>
-      </div>
-      {tasks.length === 0 ? (
-        <p className="text-xs text-muted-foreground">{emptyLabel}</p>
-      ) : (
-        <ul className="space-y-1">
-          {tasks.map((task) => {
-            const assigneeName =
-              (task.assigneeMemberId ? memberNameById.get(task.assigneeMemberId) : null) ??
-              task.assigneeLabel
-            const rowContent = (
-              <>
-                <TowerStatusGlyph status={task.state} compact />
-                <span className="min-w-0 flex-1">
-                  <span className="block break-words text-xs font-medium text-foreground">
-                    {task.title}
-                  </span>
-                  <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-2xs text-muted-foreground">
-                    <span>{towerTaskStateLabel(task.state, t)}</span>
-                    {assigneeName && <span>· {assigneeName}</span>}
-                    {task.at !== null && <span>· {formatUiShortTimeAgo(task.at, locale)}</span>}
-                  </span>
-                </span>
-              </>
-            )
-            return (
-              <li key={task.id}>
-                {task.assigneeMemberId ? (
-                  <button
-                    type="button"
-                    onClick={() => onSelectMember(task.assigneeMemberId!)}
-                    className="flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                  >
-                    {rowContent}
-                  </button>
-                ) : (
-                  <div className="flex items-start gap-2 px-2 py-1.5">{rowContent}</div>
-                )}
-              </li>
-            )
-          })}
-        </ul>
-      )}
-    </div>
-  )
-}
-
-function CommanderBoardCard({
-  board,
-  locale,
-  memberNameById,
-  onSelectMember
-}: {
-  board: TowerCommanderBoard
-  locale: string
-  memberNameById: ReadonlyMap<string, string>
-  onSelectMember: (memberId: string) => void
-}): React.JSX.Element | null {
-  const t = useTranslate()
-  const hasAnySection =
-    board.coordinating !== null ||
-    board.subtasks !== null ||
-    board.completed !== null ||
-    board.failed !== null ||
-    board.dispatches !== null
-  if (!hasAnySection) {
-    return null
-  }
-  return (
-    <section className="tower-section-card overflow-hidden rounded-xl">
-      <div className="tower-section-header px-3.5 py-2 text-xs font-semibold">
-        {t('tower.board.title', 'Team coordination')}
-      </div>
-      <div className="space-y-3 px-3.5 py-3">
-        {board.coordinating !== null && (
-          <TaskListSection
-            title={t('tower.board.coordinating', 'Coordinating')}
-            tasks={board.coordinating}
-            emptyLabel={t('tower.board.emptyCoordinating', 'No active coordination tasks')}
-            locale={locale}
-            memberNameById={memberNameById}
-            onSelectMember={onSelectMember}
-          />
-        )}
-        {board.subtasks !== null && (
-          <TaskListSection
-            title={t('tower.board.subtasks', 'Subtasks')}
-            tasks={board.subtasks}
-            emptyLabel={t('tower.board.emptySubtasks', 'No active subtasks')}
-            locale={locale}
-            memberNameById={memberNameById}
-            onSelectMember={onSelectMember}
-          />
-        )}
-        {board.failed !== null && (
-          <TaskListSection
-            title={t('tower.board.failed', 'Failed')}
-            tasks={board.failed}
-            emptyLabel={t('tower.board.emptyFailed', 'No failed tasks')}
-            locale={locale}
-            memberNameById={memberNameById}
-            onSelectMember={onSelectMember}
-          />
-        )}
-        {board.completed !== null && (
-          <TaskListSection
-            title={t('tower.board.completed', 'Completed')}
-            tasks={board.completed}
-            emptyLabel={t('tower.board.emptyCompleted', 'No completed tasks')}
-            locale={locale}
-            memberNameById={memberNameById}
-            onSelectMember={onSelectMember}
-          />
-        )}
-        {board.dispatches !== null && (
-          <TaskListSection
-            title={t('tower.board.dispatches', 'Recent dispatches')}
-            tasks={board.dispatches}
-            emptyLabel={t('tower.board.emptyDispatches', 'No dispatches yet')}
-            locale={locale}
-            memberNameById={memberNameById}
-            onSelectMember={onSelectMember}
-          />
-        )}
-      </div>
-    </section>
-  )
-}
-
 export const TowerMemberDetails = memo(function TowerMemberDetails({
   member,
+  members,
   commanderBoard,
+  liveEvents,
   memberNameById,
   sessionClosedNotice,
+  notice,
+  boardRef,
   onOpenSession,
   onOpenHome,
   onSelectMember
@@ -186,7 +51,15 @@ export const TowerMemberDetails = memo(function TowerMemberDetails({
 
   return (
     <div className="mx-auto mt-4 flex w-full max-w-[332px] flex-col gap-3">
-      {/* Pending question (omitted when null) */}
+      {notice && (
+        <p
+          role="status"
+          className="rounded-lg border border-border bg-muted/60 px-3 py-2 text-xs text-foreground"
+        >
+          {notice}
+        </p>
+      )}
+
       {member.pendingQuestion && (
         <section
           role="region"
@@ -201,7 +74,6 @@ export const TowerMemberDetails = memo(function TowerMemberDetails({
         </section>
       )}
 
-      {/* Current task card + workspace / updated metadata (omitted when all null) */}
       {(member.task || member.workspace || member.updatedAt !== null) && (
         <section className="tower-section-card overflow-hidden rounded-xl">
           <div className="tower-section-header px-3.5 py-2 text-xs font-semibold">
@@ -223,7 +95,7 @@ export const TowerMemberDetails = memo(function TowerMemberDetails({
                 )}
                 {member.updatedAt !== null && (
                   <span className="inline-flex shrink-0 items-center gap-1 tabular-nums">
-                    <Clock aria-hidden="true" className="size-3 shrink-0" />
+                    <Clock aria-hidden="true" className="size-3.5 shrink-0" />
                     <span className="text-2xs">
                       {formatUiShortTimeAgo(member.updatedAt, locale)}
                     </span>
@@ -235,7 +107,6 @@ export const TowerMemberDetails = memo(function TowerMemberDetails({
         </section>
       )}
 
-      {/* Primary return-to-session CTA matching reference.png placement */}
       <button
         type="button"
         onClick={() => onOpenHome(member.memberId)}
@@ -254,7 +125,6 @@ export const TowerMemberDetails = memo(function TowerMemberDetails({
         </p>
       )}
 
-      {/* Linked sessions (omitted when empty) */}
       {member.sessions.length > 0 && (
         <section className="tower-section-card overflow-hidden rounded-xl">
           <div className="tower-section-header flex items-center justify-between px-3.5 py-2 text-xs font-semibold">
@@ -269,6 +139,7 @@ export const TowerMemberDetails = memo(function TowerMemberDetails({
                   key={session.id}
                   type="button"
                   data-tower-session={session.id}
+                  data-tower-session-origin={session.origin}
                   onClick={() => onOpenSession(session.id)}
                   className="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
@@ -277,10 +148,15 @@ export const TowerMemberDetails = memo(function TowerMemberDetails({
                     className="mt-0.5 size-3.5 shrink-0 text-muted-foreground"
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="block break-words text-xs font-medium text-foreground">
-                      {session.title}
+                    <span className="flex items-start justify-between gap-1.5">
+                      <span className="break-words text-xs font-medium text-foreground">
+                        {session.title}
+                      </span>
+                      <Badge variant="secondary" className="shrink-0">
+                        {towerSessionOriginLabel(session.origin, t)}
+                      </Badge>
                     </span>
-                    <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-2xs text-muted-foreground">
+                    <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-2xs text-muted-foreground">
                       <span className="inline-flex items-center gap-1">
                         <TowerStatusGlyph status={session.status} compact />
                         <span>{towerStatusLabel(session.status, t)}</span>
@@ -299,17 +175,17 @@ export const TowerMemberDetails = memo(function TowerMemberDetails({
         </section>
       )}
 
-      {/* Commander coordination board (only for commander when real board exists) */}
       {member.isCommander && commanderBoard && (
-        <CommanderBoardCard
+        <TowerCommanderBoard
           board={commanderBoard}
-          locale={locale}
+          members={members}
           memberNameById={memberNameById}
+          liveEvents={liveEvents}
+          boardRef={boardRef}
           onSelectMember={onSelectMember}
         />
       )}
 
-      {/* Recent tasks (omitted when empty) */}
       {member.recentTasks.length > 0 && (
         <section className="tower-section-card overflow-hidden rounded-xl">
           <div className="tower-section-header flex items-center justify-between px-3.5 py-2 text-xs font-semibold">

@@ -1,6 +1,11 @@
 import type { Translate } from '@/i18n/use-translate'
 import type { TowerStatus } from '../../../../../shared/tower/tower-status-contract'
-import type { TowerMemberView, TowerTaskState } from '../tower-view-contract'
+import type {
+  TowerActionFailure,
+  TowerMemberView,
+  TowerSessionView,
+  TowerTaskState
+} from '../tower-view-contract'
 
 export type IntegerPortraitMetrics = {
   /** Whole device pixels per art pixel, passed to PixelPeople.portraitUrl. */
@@ -36,7 +41,6 @@ export function generateBarcodeBars(employeeNo: string): readonly BarcodeBar[] {
 
   const bars: BarcodeBar[] = []
   let x = 2
-  // Start guard pattern
   bars.push({ x, width: 2 })
   x += 4
   bars.push({ x, width: 1.5 })
@@ -61,7 +65,6 @@ export function generateBarcodeBars(employeeNo: string): readonly BarcodeBar[] {
     index += 1
   }
 
-  // End guard pattern
   bars.push({ x: BARCODE_VIEWBOX_WIDTH - 8, width: 1.5 })
   bars.push({ x: BARCODE_VIEWBOX_WIDTH - 4.5, width: 2.5 })
   return bars
@@ -109,6 +112,39 @@ export function towerTaskStateLabel(state: TowerTaskState, t: Translate): string
   }
 }
 
+export function towerSessionOriginLabel(origin: TowerSessionView['origin'], t: Translate): string {
+  switch (origin) {
+    case 'home':
+      return t('tower.session.originHome', 'Home')
+    case 'group':
+      return t('tower.session.originGroup', 'Group')
+    case 'worker':
+      return t('tower.session.originWorker', 'Worker')
+  }
+}
+
+export function towerActionErrorMessage(
+  reason: TowerActionFailure,
+  message: string | null,
+  t: Translate
+): string {
+  if (message) {
+    return message
+  }
+  switch (reason) {
+    case 'cancelled':
+      return t('tower.errors.cancelled', 'Action cancelled.')
+    case 'gone':
+      return t('tower.errors.gone', 'This item is no longer available.')
+    case 'seat-taken':
+      return t('tower.errors.seatTaken', 'That desk was just taken. Choose another desk.')
+    case 'unavailable':
+      return t('tower.errors.unavailable', 'This action is unavailable right now.')
+    case 'failed':
+      return t('tower.errors.failed', 'Could not complete the request. Please try again.')
+  }
+}
+
 export function formatFloorTitle(
   floor: number,
   kind: 'regular' | 'commander',
@@ -143,19 +179,40 @@ export function formatMemberLocation(member: TowerMemberView, t: Translate): str
 
 export function filterTowerMembers(
   members: readonly TowerMemberView[],
-  query: string
+  query: string,
+  t?: Translate
 ): readonly TowerMemberView[] {
   const term = query.trim().toLowerCase()
   if (!term) {
     return members
   }
+  const commanderTitle = t
+    ? t('tower.role.commander', 'Chief Orchestrator').toLowerCase()
+    : 'chief orchestrator'
   return members.filter(
     (member) =>
       member.name.toLowerCase().includes(term) ||
       member.employeeNo.toLowerCase().includes(term) ||
       (member.role?.toLowerCase().includes(term) ?? false) ||
-      (member.model?.toLowerCase().includes(term) ?? false)
+      (member.specialty?.toLowerCase().includes(term) ?? false) ||
+      (member.model?.toLowerCase().includes(term) ?? false) ||
+      (member.isCommander && commanderTitle.includes(term))
   )
+}
+
+export function duplicateMemberNameSet(members: readonly TowerMemberView[]): ReadonlySet<string> {
+  const counts = new Map<string, number>()
+  for (const member of members) {
+    const key = member.name.trim().toLowerCase()
+    counts.set(key, (counts.get(key) ?? 0) + 1)
+  }
+  const duplicates = new Set<string>()
+  for (const [key, count] of counts) {
+    if (count > 1) {
+      duplicates.add(key)
+    }
+  }
+  return duplicates
 }
 
 export function readDocumentTheme(): 'light' | 'dark' {

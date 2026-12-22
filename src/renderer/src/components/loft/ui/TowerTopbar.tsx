@@ -1,5 +1,14 @@
-import { useEffect, useRef } from 'react'
-import { Crown, Layers, Pause, Play, Plus, Search, X } from 'lucide-react'
+import {
+  AlertCircle,
+  Crown,
+  HelpCircle,
+  Layers,
+  Pause,
+  Play,
+  Plus,
+  Sparkles,
+  X
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DialogClose, DialogTitle } from '@/components/ui/dialog'
 import {
@@ -8,12 +17,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { Input } from '@/components/ui/input'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import type { TowerFloorView, TowerMemberView, TowerView } from '../tower-view-contract'
 import { TowerBrandIcon, TowerStatusGlyph } from './TowerBrandIcon'
-import { filterTowerMembers, formatFloorTitle } from './tower-ui-helpers'
+import { TowerSearchControl } from './TowerSearchControl'
+import { formatFloorTitle } from './tower-ui-helpers'
 
 export type TowerTopbarProps = {
   counts: TowerView['counts']
@@ -21,6 +30,7 @@ export type TowerTopbarProps = {
   members: readonly TowerMemberView[]
   hasCommander: boolean
   paused: boolean
+  eventAnimations: boolean
   reducedMotion: boolean
   searchOpen: boolean
   searchQuery: string
@@ -28,9 +38,42 @@ export type TowerTopbarProps = {
   onSearchQueryChange: (query: string) => void
   onJumpToFloor: (floor: number) => void
   onJumpToCommander: () => void
+  onJumpToNextNeedsInput: () => void
+  onJumpToNextFailed: () => void
   onSelectMember: (memberId: string) => void
   onTogglePaused: () => void
+  onToggleEventAnimations: () => void
   onRequestAddMember: () => void
+}
+
+function floorSummary(floor: TowerFloorView): {
+  occupied: number
+  needsInput: number
+  failed: number
+} {
+  if (floor.kind === 'commander') {
+    const member = floor.commander
+    return {
+      occupied: member ? 1 : 0,
+      needsInput: member?.status === 'needs-input' ? 1 : 0,
+      failed: member?.status === 'failed' ? 1 : 0
+    }
+  }
+  let occupied = 0
+  let needsInput = 0
+  let failed = 0
+  for (const member of floor.seats) {
+    if (!member) {
+      continue
+    }
+    occupied += 1
+    if (member.status === 'needs-input') {
+      needsInput += 1
+    } else if (member.status === 'failed') {
+      failed += 1
+    }
+  }
+  return { occupied, needsInput, failed }
 }
 
 export function TowerTopbar({
@@ -39,6 +82,7 @@ export function TowerTopbar({
   members,
   hasCommander,
   paused,
+  eventAnimations,
   reducedMotion,
   searchOpen,
   searchQuery,
@@ -46,21 +90,16 @@ export function TowerTopbar({
   onSearchQueryChange,
   onJumpToFloor,
   onJumpToCommander,
+  onJumpToNextNeedsInput,
+  onJumpToNextFailed,
   onSelectMember,
   onTogglePaused,
+  onToggleEventAnimations,
   onRequestAddMember
 }: TowerTopbarProps): React.JSX.Element {
   const t = useTranslate()
-  const searchInputRef = useRef<HTMLInputElement>(null)
   const effectivePaused = paused || reducedMotion
-
-  useEffect(() => {
-    if (searchOpen) {
-      searchInputRef.current?.focus()
-    }
-  }, [searchOpen])
-
-  const matches = searchQuery.trim() ? filterTowerMembers(members, searchQuery).slice(0, 6) : []
+  const effectiveEventAnim = eventAnimations && !effectivePaused
 
   return (
     <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border bg-background px-4 py-2.5">
@@ -109,7 +148,7 @@ export function TowerTopbar({
         </div>
       </div>
 
-      <div className="ml-auto flex flex-wrap items-center gap-1.5">
+      <div className="ml-auto flex flex-wrap items-center gap-1">
         {floors.length > 0 && (
           <DropdownMenu>
             <Tooltip>
@@ -130,99 +169,41 @@ export function TowerTopbar({
                 {t('tower.nav.floors', 'Jump to floor')}
               </TooltipContent>
             </Tooltip>
-            <DropdownMenuContent align="end">
-              {floors.map((floor) => (
-                <DropdownMenuItem key={floor.floor} onSelect={() => onJumpToFloor(floor.floor)}>
-                  {formatFloorTitle(floor.floor, floor.kind, t)}
-                </DropdownMenuItem>
-              ))}
+            <DropdownMenuContent align="end" className="min-w-56">
+              <div className="max-h-72 overflow-y-auto scrollbar-sleek">
+                {floors.map((floor) => {
+                  const summary = floorSummary(floor)
+                  return (
+                    <DropdownMenuItem
+                      key={`${floor.kind}-${floor.floor}`}
+                      onSelect={() => onJumpToFloor(floor.floor)}
+                    >
+                      <span className="min-w-0 flex-1 truncate">
+                        {formatFloorTitle(floor.floor, floor.kind, t)}
+                      </span>
+                      <span className="ml-2 inline-flex shrink-0 items-center gap-1.5 text-2xs tabular-nums text-muted-foreground">
+                        {summary.needsInput > 0 && (
+                          <TowerStatusGlyph status="needs-input" compact />
+                        )}
+                        {summary.failed > 0 && <TowerStatusGlyph status="failed" compact />}
+                        <span>{summary.occupied}</span>
+                      </span>
+                    </DropdownMenuItem>
+                  )
+                })}
+              </div>
             </DropdownMenuContent>
           </DropdownMenu>
         )}
 
-        <div className="relative flex items-center">
-          {searchOpen ? (
-            <div className="relative flex items-center gap-1">
-              <Input
-                ref={searchInputRef}
-                density="compact"
-                value={searchQuery}
-                onChange={(event) => onSearchQueryChange(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Escape') {
-                    event.stopPropagation()
-                    onSearchQueryChange('')
-                    onSearchOpenChange(false)
-                  } else if (event.key === 'Enter' && matches[0]) {
-                    onSelectMember(matches[0].memberId)
-                    onSearchQueryChange('')
-                    onSearchOpenChange(false)
-                  }
-                }}
-                placeholder={t('tower.search.placeholder', 'Find member or ID')}
-                aria-label={t('tower.search.label', 'Search members')}
-                className="w-44"
-              />
-              <Button
-                type="button"
-                size="icon-xs"
-                variant="ghost"
-                aria-label={t('tower.search.close', 'Close search')}
-                onClick={() => {
-                  onSearchQueryChange('')
-                  onSearchOpenChange(false)
-                }}
-              >
-                <X className="size-3.5" />
-              </Button>
-              {searchQuery.trim() && (
-                <div className="absolute top-full right-0 z-30 mt-1.5 w-60 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-floating">
-                  {matches.length > 0 ? (
-                    matches.map((member) => (
-                      <button
-                        key={member.memberId}
-                        type="button"
-                        onClick={() => {
-                          onSelectMember(member.memberId)
-                          onSearchQueryChange('')
-                          onSearchOpenChange(false)
-                        }}
-                        className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                      >
-                        <TowerStatusGlyph status={member.status} compact />
-                        <span className="min-w-0 flex-1 truncate font-medium">{member.name}</span>
-                        <span className="shrink-0 font-mono text-2xs text-muted-foreground">
-                          {member.employeeNo}
-                        </span>
-                      </button>
-                    ))
-                  ) : (
-                    <div className="px-2 py-2 text-xs text-muted-foreground">
-                      {t('tower.search.empty', 'No matching members')}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          ) : (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type="button"
-                  size="icon-sm"
-                  variant="ghost"
-                  aria-label={t('tower.search.label', 'Search members')}
-                  onClick={() => onSearchOpenChange(true)}
-                >
-                  <Search className="size-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" sideOffset={4}>
-                {t('tower.search.label', 'Search members')}
-              </TooltipContent>
-            </Tooltip>
-          )}
-        </div>
+        <TowerSearchControl
+          members={members}
+          open={searchOpen}
+          query={searchQuery}
+          onOpenChange={onSearchOpenChange}
+          onQueryChange={onSearchQueryChange}
+          onSelectMember={onSelectMember}
+        />
 
         <Tooltip>
           <TooltipTrigger asChild>
@@ -242,7 +223,73 @@ export function TowerTopbar({
           </TooltipContent>
         </Tooltip>
 
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              disabled={counts.needsInput === 0}
+              aria-label={t('tower.nav.nextNeedsInput', 'Locate next needing input')}
+              data-tower-nav="next-needs-input"
+              onClick={onJumpToNextNeedsInput}
+            >
+              <HelpCircle
+                data-status="needs-input"
+                className={counts.needsInput > 0 ? 'tower-status-text size-4' : 'size-4'}
+              />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" sideOffset={4}>
+            {t('tower.nav.nextNeedsInput', 'Locate next needing input')}
+          </TooltipContent>
+        </Tooltip>
+
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              disabled={counts.failed === 0}
+              aria-label={t('tower.nav.nextFailed', 'Locate next failed')}
+              data-tower-nav="next-failed"
+              onClick={onJumpToNextFailed}
+            >
+              <AlertCircle
+                data-status="failed"
+                className={counts.failed > 0 ? 'tower-status-text size-4' : 'size-4'}
+              />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" sideOffset={4}>
+            {t('tower.nav.nextFailed', 'Locate next failed')}
+          </TooltipContent>
+        </Tooltip>
+
         <span aria-hidden="true" className="mx-0.5 h-4 w-px bg-border" />
+
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              aria-pressed={effectiveEventAnim}
+              disabled={reducedMotion}
+              aria-label={t('tower.animation.eventsToggle', 'Event animations')}
+              data-tower-toggle="event-animations"
+              onClick={onToggleEventAnimations}
+            >
+              <Sparkles className={effectiveEventAnim ? 'size-4' : 'size-4 opacity-40'} />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" sideOffset={4}>
+            {effectiveEventAnim
+              ? t('tower.animation.eventsOn', 'Event animations on')
+              : t('tower.animation.eventsOff', 'Event animations off')}
+          </TooltipContent>
+        </Tooltip>
 
         <Button
           type="button"
@@ -250,6 +297,7 @@ export function TowerTopbar({
           variant="ghost"
           aria-pressed={effectivePaused}
           disabled={reducedMotion}
+          data-tower-toggle="pause-animations"
           onClick={onTogglePaused}
           title={
             reducedMotion
@@ -268,6 +316,7 @@ export function TowerTopbar({
         <button
           type="button"
           onClick={onRequestAddMember}
+          data-tower-add-member=""
           className="tower-brand-btn inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-semibold"
         >
           <Plus className="size-3.5" />
