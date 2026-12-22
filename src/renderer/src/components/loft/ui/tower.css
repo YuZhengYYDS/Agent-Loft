@@ -368,10 +368,13 @@
     0 3px 10px rgba(246, 201, 69, 0.45);
 }
 
+.tower-plate[data-tower-plate-hidden='true'] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .tower-floor-slot {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   overflow: hidden;
 }
 

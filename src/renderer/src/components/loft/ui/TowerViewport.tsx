@@ -140,16 +140,17 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
     const roofCssHeight = Math.round(TOWER_ROOF_HEIGHT * cssScale)
     const groundCssHeight = Math.round(TOWER_GROUND_HEIGHT * cssScale)
 
-    const { contractingFloors, highlightedMemberIds } = useTowerFloorChoreography({
-      floors,
-      animate,
-      floorCssHeight,
-      scrollRef,
-      floorElementsRef,
-      contractingElementsRef,
-      floorHandlesRef,
-      ensureFloorsMounted
-    })
+    const { contractingFloors, constructingFloors, highlightedMemberIds } =
+      useTowerFloorChoreography({
+        floors,
+        animate,
+        floorCssHeight,
+        scrollRef,
+        floorElementsRef,
+        contractingElementsRef,
+        floorHandlesRef,
+        ensureFloorsMounted
+      })
 
     const sceneOptions = useMemo<SceneOptions>(
       () => ({ theme, pixelScale, animate }),
@@ -326,9 +327,8 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
       [contractingFloors, floors]
     )
 
-    const topFloor = floors.at(0)
+    const topFloorKey = floors[0] ? floorStableKey(floors[0]) : null
     const bottomFloor = floors.at(-1)
-    const topFloorKey = topFloor ? floorStableKey(topFloor) : null
     const bottomFloorKey = bottomFloor ? floorStableKey(bottomFloor) : null
 
     return (
@@ -367,6 +367,7 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
                   cssWidth={cssWidth}
                   cssHeight={floorCssHeight}
                   contracting={contracting}
+                  constructing={!contracting && constructingFloors.has(floor.floor)}
                   selectedMemberId={floorSelectedId}
                   highlightedMemberIds={floorHighlights}
                   mounted={contracting || mountedFloors.has(floorKey)}

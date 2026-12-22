@@ -14,9 +14,7 @@ export type TowerFloorDiff = {
   newlySeated: readonly NewlySeatedMember[]
 }
 
-// Expansion spans 440ms linearly so the centered slot stays <= tower-scene-motion's 10fps 25/50/75/100% reveal band.
-export const FLOOR_EXPANSION_DURATION_MS = 440
-export const FLOOR_CONTRACTION_DURATION_MS = 280
+export const FLOOR_EXPANSION_DURATION_MS = 280
 export const ARRIVAL_HIGHLIGHT_DURATION_MS = 2000
 
 export function easeOutCubic(progress: number): number {
@@ -157,6 +155,27 @@ export function computeNextContractingFloors(
   }
 
   return next
+}
+
+export function computeNextConstructingFloors(
+  diff: TowerFloorDiff,
+  constructingFloors: ReadonlySet<number>,
+  prevContractingFloors: readonly TowerFloorView[]
+): ReadonlySet<number> {
+  if (diff.addedRegularFloors.length === 0 && diff.removedRegularFloors.length === 0) {
+    return constructingFloors
+  }
+  const updated = new Set(constructingFloors)
+  for (const floorNum of diff.removedRegularFloors) {
+    updated.delete(floorNum)
+  }
+  const wasContracting = new Set(prevContractingFloors.map((f) => f.floor))
+  for (const floorNum of diff.addedRegularFloors) {
+    if (!wasContracting.has(floorNum)) {
+      updated.add(floorNum)
+    }
+  }
+  return updated
 }
 
 export function mergeRenderedFloors(

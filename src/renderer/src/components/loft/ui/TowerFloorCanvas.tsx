@@ -32,6 +32,8 @@ export type TowerFloorCanvasProps = {
   cssHeight: number
   /** True while a removed regular floor is visually collapsing out; omits live selectors and refs. */
   contracting?: boolean
+  /** True while a newly expanded regular floor is playing playConstruction(); hides seat plates & `+` pills. */
+  constructing?: boolean
   selectedMemberId: string | null
   highlightedMemberIds: ReadonlySet<string>
   mounted: boolean
@@ -150,6 +152,7 @@ export const TowerFloorCanvas = memo(function TowerFloorCanvas({
   cssWidth,
   cssHeight,
   contracting = false,
+  constructing = false,
   selectedMemberId,
   highlightedMemberIds,
   mounted,
@@ -276,8 +279,8 @@ export const TowerFloorCanvas = memo(function TowerFloorCanvas({
       }
       style={{ width: cssWidth, height: cssHeight }}
     >
-      {/* Inner floor keeps full scaled height so centered clipped expansion never stretches pixels. */}
-      <div className="relative shrink-0" style={{ width: cssWidth, height: cssHeight }}>
+      {/* Inner floor keeps full scaled height so clipped expansion never stretches pixels. */}
+      <div className="relative" style={{ width: cssWidth, height: cssHeight }}>
         {mounted ? (
           <canvas
             ref={canvasRef}
@@ -344,6 +347,7 @@ export const TowerFloorCanvas = memo(function TowerFloorCanvas({
                   member={member}
                   selected={member !== null && member.memberId === selectedMemberId}
                   arrivalHighlighted={member !== null && highlightedMemberIds.has(member.memberId)}
+                  hidePlate={constructing}
                   registerSeatButton={registerSeatButton}
                   onSeatKeyDown={onSeatKeyDown}
                   onSelectMember={onSelectMember}

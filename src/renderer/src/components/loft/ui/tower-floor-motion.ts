@@ -1,12 +1,22 @@
-// DOM/rAF slot animation and relative scroll-compensation helpers for Living Pixel Tower.
+// DOM/rAF slot animation, construction choreography, and relative scroll-compensation helpers.
 import type { FloorSceneHandle } from '../scene/tower-scene-contract'
 import {
   easeOutCubic,
-  FLOOR_CONTRACTION_DURATION_MS,
   FLOOR_EXPANSION_DURATION_MS,
   type NewlySeatedMember,
   type TowerFloorDiff
 } from './tower-floor-choreography'
+
+export type ConstructionLifecycleCallbacks = {
+  isAnimateActive: () => boolean
+  onConstructionSettled: (floorNum: number, arriving: readonly NewlySeatedMember[]) => void
+}
+
+export type PendingConstructionEntry = {
+  floorNum: number
+  arriving: NewlySeatedMember[]
+  cancel: () => void
+}
 
 export type FloorSlotAnimation = {
   kind: 'expand' | 'contract'
@@ -15,26 +25,9 @@ export type FloorSlotAnimation = {
   toHeight: number
   currentHeight: number
   startTime: number
-  durationMs: number
-  onExpandHeightSettled?: () => void
-  cancelPendingArrival?: () => void
-}
-
-export function scheduleTrackedTimer<K>(
-  registry: Map<K, number>,
-  key: K,
-  delayMs: number,
-  onFire: () => void
-): void {
-  const existing = registry.get(key)
-  if (existing !== undefined) {
-    window.clearTimeout(existing)
-  }
-  const timer = window.setTimeout(() => {
-    registry.delete(key)
-    onFire()
-  }, delayMs)
-  registry.set(key, timer)
+  /** False while an expansion from 0px is still waiting for its FloorSceneHandle so playConstruction() runs before height > 0. */
+  constructionStarted: boolean
+  pendingArriving: readonly NewlySeatedMember[]
 }
 
 export function applyRelativeScrollDelta(
@@ -58,25 +51,95 @@ export function applyRelativeScrollDelta(
   return { nextScrollHeight, nextScrollTop: scrollEl.scrollTop }
 }
 
+export function startFloorConstruction(
+  floorNum: number,
+  arriving: readonly NewlySeatedMember[],
+  floorHandles: Map<number, FloorSceneHandle>,
+  pendingConstructions: Map<number, PendingConstructionEntry>,
+  callbacks: ConstructionLifecycleCallbacks
+): boolean {
+  const handle = floorHandles.get(floorNum)
+  if (!handle) {
+    return false
+  }
+  pendingConstructions.get(floorNum)?.cancel()
+  let cancelled = false
+  const entry: PendingConstructionEntry = {
+    floorNum,
+    arriving: [...arriving],
+    cancel: () => {
+      cancelled = true
+      if (pendingConstructions.get(floorNum) === entry) {
+        pendingConstructions.delete(floorNum)
+      }
+    }
+  }
+  pendingConstructions.set(floorNum, entry)
+  void handle.playConstruction().then(() => {
+    if (pendingConstructions.get(floorNum) === entry) {
+      pendingConstructions.delete(floorNum)
+    }
+    if (cancelled) {
+      return
+    }
+    if (callbacks.isAnimateActive()) {
+      const liveHandle = floorHandles.get(floorNum)
+      if (liveHandle) {
+        for (const seatEntry of entry.arriving) {
+          void liveHandle.playArrival(seatEntry.seat)
+        }
+      }
+    }
+    callbacks.onConstructionSettled(floorNum, entry.arriving)
+  })
+  return true
+}
+
 export function stepFloorAnimations(
   active: Map<number, FloorSlotAnimation>,
   now: number,
   floorElements: Map<string, HTMLDivElement>,
-  contractingElements: Map<number, HTMLDivElement>
+  contractingElements: Map<number, HTMLDivElement>,
+  floorHandles: Map<number, FloorSceneHandle>,
+  pendingConstructions: Map<number, PendingConstructionEntry>,
+  callbacks: ConstructionLifecycleCallbacks
 ): FloorSlotAnimation[] {
   const completed: FloorSlotAnimation[] = []
   for (const anim of active.values()) {
-    const elapsed = Math.max(0, now - anim.startTime)
-    const progress = Math.min(1, elapsed / anim.durationMs)
-    const curve = anim.kind === 'expand' ? progress : easeOutCubic(progress)
-    const nextHeight =
-      progress >= 1
-        ? anim.toHeight
-        : Math.round(anim.fromHeight + (anim.toHeight - anim.fromHeight) * curve)
     const slotEl =
       anim.kind === 'expand'
         ? floorElements.get(`regular-${anim.floorNum}`)
         : contractingElements.get(anim.floorNum)
+
+    // Never reveal height > 0 before playConstruction() has painted the empty room shell.
+    if (anim.kind === 'expand' && !anim.constructionStarted) {
+      if (!slotEl || slotEl.querySelector('canvas') === null) {
+        // Off-screen unmounted floor: do not stall rAF or leave plates hidden.
+        anim.constructionStarted = true
+        callbacks.onConstructionSettled(anim.floorNum, anim.pendingArriving)
+      } else {
+        const started = startFloorConstruction(
+          anim.floorNum,
+          anim.pendingArriving,
+          floorHandles,
+          pendingConstructions,
+          callbacks
+        )
+        if (!started) {
+          slotEl.style.height = '0px'
+          continue
+        }
+        anim.constructionStarted = true
+        anim.startTime = now
+      }
+    }
+
+    const elapsed = Math.max(0, now - anim.startTime)
+    const progress = Math.min(1, elapsed / FLOOR_EXPANSION_DURATION_MS)
+    const nextHeight =
+      progress >= 1
+        ? anim.toHeight
+        : Math.round(anim.fromHeight + (anim.toHeight - anim.fromHeight) * easeOutCubic(progress))
     if (slotEl) {
       slotEl.style.height = `${nextHeight}px`
     }
@@ -88,52 +151,6 @@ export function stepFloorAnimations(
   return completed
 }
 
-function createExpandConstructionCoordinator(
-  floorNum: number,
-  fromHeight: number,
-  arriving: readonly NewlySeatedMember[],
-  floorHandles: Map<number, FloorSceneHandle>,
-  isAnimateActive: () => boolean
-): { onExpandHeightSettled: () => void; cancelPendingArrival: () => void } {
-  let heightSettled = false
-  let constructionSettled = false
-  let cancelled = false
-
-  const tryPlayArrival = (): void => {
-    if (cancelled || !heightSettled || !constructionSettled || !isAnimateActive()) {
-      return
-    }
-    const liveHandle = floorHandles.get(floorNum)
-    if (!liveHandle) {
-      return
-    }
-    for (const entry of arriving) {
-      void liveHandle.playArrival(entry.seat)
-    }
-  }
-
-  // Trigger playConstruction() at t=0 only for fresh expansions from 0px so it unfolds once inside the centered slot.
-  const handle = fromHeight === 0 ? floorHandles.get(floorNum) : undefined
-  if (handle) {
-    void handle.playConstruction().then(() => {
-      constructionSettled = true
-      tryPlayArrival()
-    })
-  } else {
-    constructionSettled = true
-  }
-
-  return {
-    onExpandHeightSettled: () => {
-      heightSettled = true
-      tryPlayArrival()
-    },
-    cancelPendingArrival: () => {
-      cancelled = true
-    }
-  }
-}
-
 export function applyAnimatedFloorDiff(
   diff: TowerFloorDiff,
   active: Map<number, FloorSlotAnimation>,
@@ -142,13 +159,14 @@ export function applyAnimatedFloorDiff(
   floorElements: Map<string, HTMLDivElement>,
   contractingElements: Map<number, HTMLDivElement>,
   floorHandles: Map<number, FloorSceneHandle>,
-  isAnimateActive: () => boolean
+  pendingConstructions: Map<number, PendingConstructionEntry>,
+  callbacks: ConstructionLifecycleCallbacks
 ): Set<number> {
   const cancelEmptyContracts = new Set<number>()
 
   for (const floorNum of diff.removedRegularFloors) {
+    pendingConstructions.get(floorNum)?.cancel()
     const existing = active.get(floorNum)
-    existing?.cancelPendingArrival?.()
     if (existing?.kind === 'expand' && existing.currentHeight <= 0) {
       active.delete(floorNum)
       const el = contractingElements.get(floorNum)
@@ -170,26 +188,34 @@ export function applyAnimatedFloorDiff(
       toHeight: 0,
       currentHeight: fromHeight,
       startTime: now,
-      durationMs: FLOOR_CONTRACTION_DURATION_MS
+      constructionStarted: true,
+      pendingArriving: []
     })
   }
 
   for (const floorNum of diff.addedRegularFloors) {
     const existing = active.get(floorNum)
-    existing?.cancelPendingArrival?.()
     const fromHeight = existing?.kind === 'contract' ? existing.currentHeight : 0
     const slotEl = floorElements.get(`regular-${floorNum}`)
     if (slotEl) {
       slotEl.style.height = `${fromHeight}px`
     }
     const arriving = diff.newlySeated.filter((entry) => entry.floor === floorNum)
-    const coordinator = createExpandConstructionCoordinator(
-      floorNum,
-      fromHeight,
-      arriving,
-      floorHandles,
-      isAnimateActive
-    )
+    const hasCanvas = slotEl?.querySelector('canvas') !== null && slotEl !== undefined
+    let constructionStarted = true
+    if (fromHeight === 0) {
+      if (hasCanvas) {
+        constructionStarted = startFloorConstruction(
+          floorNum,
+          arriving,
+          floorHandles,
+          pendingConstructions,
+          callbacks
+        )
+      } else {
+        callbacks.onConstructionSettled(floorNum, arriving)
+      }
+    }
     active.set(floorNum, {
       kind: 'expand',
       floorNum,
@@ -197,9 +223,8 @@ export function applyAnimatedFloorDiff(
       toHeight: floorCssHeight,
       currentHeight: fromHeight,
       startTime: now,
-      durationMs: FLOOR_EXPANSION_DURATION_MS,
-      onExpandHeightSettled: coordinator.onExpandHeightSettled,
-      cancelPendingArrival: coordinator.cancelPendingArrival
+      constructionStarted,
+      pendingArriving: arriving
     })
   }
 
@@ -222,11 +247,14 @@ export function applyAnimatedFloorDiff(
 
 export function settlePausedExpandHeights(
   active: Map<number, FloorSlotAnimation>,
+  pendingConstructions: Map<number, PendingConstructionEntry>,
   floorElements: Map<string, HTMLDivElement>,
   floorCssHeight: number
 ): void {
+  for (const entry of pendingConstructions.values()) {
+    entry.cancel()
+  }
   for (const anim of active.values()) {
-    anim.cancelPendingArrival?.()
     if (anim.kind === 'expand') {
       const slotEl = floorElements.get(`regular-${anim.floorNum}`)
       if (slotEl) {
@@ -237,17 +265,26 @@ export function settlePausedExpandHeights(
   active.clear()
 }
 
-export function pruneDepartedHighlightTimers(
-  timers: Map<string, number>,
-  presentIds: ReadonlySet<string>
-): string[] {
-  const departed: string[] = []
-  for (const [id, timer] of timers) {
-    if (!presentIds.has(id)) {
-      window.clearTimeout(timer)
-      timers.delete(id)
-      departed.push(id)
+export function routeNewlySeatedMembers(
+  diff: TowerFloorDiff,
+  animate: boolean,
+  pendingConstructions: Map<number, PendingConstructionEntry>,
+  floorHandles: Map<number, FloorSceneHandle>
+): NewlySeatedMember[] {
+  const addedSet = new Set(diff.addedRegularFloors)
+  const immediate: NewlySeatedMember[] = []
+  for (const entry of diff.newlySeated) {
+    if (animate && (addedSet.has(entry.floor) || pendingConstructions.has(entry.floor))) {
+      const pending = pendingConstructions.get(entry.floor)
+      if (pending && !addedSet.has(entry.floor)) {
+        pending.arriving.push(entry)
+      }
+      continue
+    }
+    immediate.push(entry)
+    if (animate) {
+      void floorHandles.get(entry.floor)?.playArrival(entry.seat)
     }
   }
-  return departed
+  return immediate
 }

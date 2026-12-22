@@ -1,12 +1,13 @@
 // @vitest-environment happy-dom
+import { createRef } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, render } from '@testing-library/react'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import type { TowerSceneModule } from '../scene/tower-scene-contract'
 import { towerScene } from '../scene/tower-scene'
 import { sampleTowerView } from '../tower-sample-view'
 import type { TowerView } from '../tower-view-contract'
-import { TowerViewport } from './TowerViewport'
+import { TowerViewport, type TowerViewportHandle } from './TowerViewport'
 import {
   ARRIVAL_HIGHLIGHT_DURATION_MS,
   FLOOR_EXPANSION_DURATION_MS
@@ -32,10 +33,16 @@ const noopScene: TowerSceneModule = {
   })
 }
 
-function viewportElement(view: TowerView, animate = true, scene: TowerSceneModule = noopScene) {
+function viewportElement(
+  view: TowerView,
+  animate = true,
+  scene: TowerSceneModule = noopScene,
+  ref?: React.RefObject<TowerViewportHandle | null>
+) {
   return (
     <TooltipProvider>
       <TowerViewport
+        ref={ref}
         floors={view.floors}
         teamCounts={view.counts}
         scene={scene}
@@ -53,6 +60,10 @@ function viewportElement(view: TowerView, animate = true, scene: TowerSceneModul
 function floorSlotHeight(floor: number): number {
   const el = document.querySelector<HTMLElement>(`[data-tower-floor="${floor}"]`)
   return el ? Number.parseFloat(el.style.height) : -1
+}
+
+function floorPlates(floor: number): HTMLElement[] {
+  return [...document.querySelectorAll<HTMLElement>(`[data-tower-floor="${floor}"] .tower-plate`)]
 }
 
 function withMemberStatus(
@@ -125,13 +136,17 @@ describe('TowerViewport floor expansion, contraction, and arrival-highlight conv
     vi.useRealTimers()
   })
 
-  it('converges 5->6 expansion to full height and clears highlight when a new view arrives on frame 1', () => {
+  it('converges 5->6 expansion to full height and clears highlight when a new view arrives on frame 1', async () => {
     const view5 = sampleTowerView({ regular: 5, language: 'en' })
     const view6 = sampleTowerView({ regular: 6, language: 'en' })
     const { rerender } = render(viewportElement(view5, true))
 
     rerender(viewportElement(view6, true))
     expect(floorSlotHeight(2)).toBe(0)
+    // Flush noopScene's resolved playConstruction() promise
+    await act(async () => {
+      await Promise.resolve()
+    })
     expect(
       document.querySelector('[data-tower-seat="2-0"] [data-tower-highlight="arrival"]')
     ).toBeTruthy()
@@ -158,17 +173,21 @@ describe('TowerViewport floor expansion, contraction, and arrival-highlight conv
     rerender(viewportElement(view6, true))
     expect(floorSlotHeight(2)).toBe(0)
 
-    // Pause before rAF fires: must immediately settle to 320px without waiting for timers
+    // Pause before rAF fires: must immediately settle to 320px and show all plates
     rerender(viewportElement(view6, false))
     expect(floorSlotHeight(2)).toBe(320)
+    expect(floorPlates(2).every((p) => p.dataset.towerPlateHidden === undefined)).toBe(true)
   })
 
-  it('converges 5->6 expansion and clears highlight across 10 consecutive frame view updates', () => {
+  it('converges 5->6 expansion and clears highlight across 10 consecutive frame view updates', async () => {
     const view5 = sampleTowerView({ regular: 5, language: 'en' })
     const view6 = sampleTowerView({ regular: 6, language: 'en' })
     const { rerender } = render(viewportElement(view5, true))
 
     rerender(viewportElement(view6, true))
+    await act(async () => {
+      await Promise.resolve()
+    })
     const observedHeights: number[] = [floorSlotHeight(2)]
     for (let frame = 0; frame < 10; frame += 1) {
       rerender(
@@ -233,7 +252,6 @@ describe('TowerViewport floor expansion, contraction, and arrival-highlight conv
     })
     expect(document.querySelector('[data-tower-contracting-floor]')).toBeNull()
 
-    // Re-expand then contract and verify Pause settles contraction immediately
     rerender(viewportElement(view6, true))
     act(() => {
       vi.advanceTimersByTime(FLOOR_EXPANSION_DURATION_MS + 64)
@@ -255,7 +273,7 @@ describe('TowerViewport floor expansion, contraction, and arrival-highlight conv
     expect(expEl).toBeTruthy()
     const expHeights: number[] = [Number.parseFloat(expEl?.style.height ?? '-1')]
 
-    for (let step = 0; step < 30; step += 1) {
+    for (let step = 0; step < 22; step += 1) {
       act(() => {
         vi.advanceTimersByTime(16)
       })
@@ -289,14 +307,15 @@ describe('TowerViewport floor expansion, contraction, and arrival-highlight conv
     expect(document.querySelector('[data-tower-contracting-floor="2"]')).toBeNull()
   })
 
-  it('starts playConstruction() at t=0 on expansion start and runs playArrival() only after both height and construction settle', async () => {
+  it('calls playConstruction() before height > 0, hides seat plates while keeping keyboard/search focus working, then reveals plates and starts 2s highlight on resolve', async () => {
     let resolveConstruction: (() => void) | null = null
-    const playConstructionSpy = vi.fn(
-      () =>
-        new Promise<void>((resolve) => {
-          resolveConstruction = resolve
-        })
-    )
+    let heightAtConstructionCall = -1
+    const playConstructionSpy = vi.fn(() => {
+      heightAtConstructionCall = floorSlotHeight(2)
+      return new Promise<void>((resolve) => {
+        resolveConstruction = resolve
+      })
+    })
     const playArrivalSpy = vi.fn(() => Promise.resolve())
     const spyScene: TowerSceneModule = {
       ...noopScene,
@@ -310,32 +329,140 @@ describe('TowerViewport floor expansion, contraction, and arrival-highlight conv
       })
     }
 
+    const viewportRef = createRef<TowerViewportHandle>()
     const view5 = sampleTowerView({ regular: 5, language: 'en' })
     const view6 = sampleTowerView({ regular: 6, language: 'en' })
-    const { rerender } = render(viewportElement(view5, true, spyScene))
+    const { rerender } = render(viewportElement(view5, true, spyScene, viewportRef))
 
-    // Frame 0 (t=0): playConstruction() is called immediately at expansion start, while slot height is still 0px.
-    rerender(viewportElement(view6, true, spyScene))
-    expect(floorSlotHeight(2)).toBe(0)
+    // Frame 0: playConstruction() is called BEFORE height > 0; floor chip stays visible; all 5 seat plates/+ pills hidden.
+    rerender(viewportElement(view6, true, spyScene, viewportRef))
     expect(playConstructionSpy).toHaveBeenCalledTimes(1)
-    expect(playArrivalSpy).not.toHaveBeenCalled()
+    expect(heightAtConstructionCall).toBe(0)
+    expect(document.querySelector('[data-tower-floor="2"] .tower-floor-chip')).toBeTruthy()
+    const hiddenPlates = floorPlates(2)
+    expect(hiddenPlates.length).toBe(5)
+    expect(hiddenPlates.every((p) => p.dataset.towerPlateHidden === 'true')).toBe(true)
+    // Highlight does NOT start while plates are hidden during construction.
+    expect(document.querySelector('[data-tower-highlight="arrival"]')).toBeNull()
 
-    // Height expansion finishes (440ms+), but playConstruction() has not settled yet:
-    // playConstruction() must NOT be called a second time and playArrival() still waits.
+    // Keyboard navigation and search-locate to the newly added member work cleanly during construction.
+    expect(viewportRef.current?.focusSeat('2-0', true)).toBe(true)
+    const seat20 = document.querySelector<HTMLButtonElement>('[data-tower-seat="2-0"]')!
+    expect(document.activeElement).toBe(seat20)
+    fireEvent.keyDown(seat20, { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(document.querySelector('[data-tower-seat="2-1"]'))
+
+    // Even after 280ms height expansion finishes and 1500ms passes while playConstruction() is still pending,
+    // plates remain hidden and highlight has not started or expired prematurely.
     act(() => {
-      vi.advanceTimersByTime(FLOOR_EXPANSION_DURATION_MS + 32)
+      vi.advanceTimersByTime(1500)
     })
     expect(floorSlotHeight(2)).toBe(320)
     expect(playConstructionSpy).toHaveBeenCalledTimes(1)
+    expect(floorPlates(2).every((p) => p.dataset.towerPlateHidden === 'true')).toBe(true)
     expect(playArrivalSpy).not.toHaveBeenCalled()
 
-    // Once playConstruction() resolves, playArrival() runs for the newly seated member.
+    // When playConstruction() resolves: plates & '+' pills appear together, playArrival(0) runs, and 2s highlight starts NOW.
     await act(async () => {
       resolveConstruction?.()
       await Promise.resolve()
     })
+    expect(floorPlates(2).every((p) => p.dataset.towerPlateHidden === undefined)).toBe(true)
     expect(playArrivalSpy).toHaveBeenCalledTimes(1)
     expect(playArrivalSpy).toHaveBeenCalledWith(0)
+    expect(
+      document.querySelector('[data-tower-seat="2-0"] [data-tower-highlight="arrival"]')
+    ).toBeTruthy()
+
+    // Still highlighted after 1.5s, then clears after full 2s.
+    act(() => {
+      vi.advanceTimersByTime(1500)
+    })
+    expect(
+      document.querySelector('[data-tower-seat="2-0"] [data-tower-highlight="arrival"]')
+    ).toBeTruthy()
+    act(() => {
+      vi.advanceTimersByTime(600)
+    })
+    expect(document.querySelector('[data-tower-highlight="arrival"]')).toBeNull()
+  })
+
+  it('clears hidden plates without leaks across all 4 interruptions and shows plates immediately when animate=false', async () => {
+    const constructionResolvers: (() => void)[] = []
+    const playArrivalSpy = vi.fn(() => Promise.resolve())
+    const spyScene: TowerSceneModule = {
+      ...noopScene,
+      mountFloor: (_canvas, initialScene) => ({
+        update: () => {},
+        setVisible: () => {},
+        playConstruction:
+          initialScene.floor === 2
+            ? () =>
+                new Promise<void>((resolve) => {
+                  constructionResolvers.push(resolve)
+                })
+            : () => Promise.resolve(),
+        playArrival: initialScene.floor === 2 ? playArrivalSpy : () => Promise.resolve(),
+        playCue: () => {},
+        destroy: () => {}
+      })
+    }
+
+    const view5 = sampleTowerView({ regular: 5, language: 'en' })
+    const view6 = sampleTowerView({ regular: 6, language: 'en' })
+
+    // (0) animate=false from start: frame 1 is final state with all plates visible immediately.
+    const r0 = render(viewportElement(view5, false, spyScene))
+    r0.rerender(viewportElement(view6, false, spyScene))
+    expect(floorSlotHeight(2)).toBe(320)
+    expect(floorPlates(2).every((p) => p.dataset.towerPlateHidden === undefined)).toBe(true)
+    r0.unmount()
+
+    // (a) animate flips true -> false mid-construction: plates immediately return to visible; stale resolve does not fire arrival.
+    const r1 = render(viewportElement(view5, true, spyScene))
+    r1.rerender(viewportElement(view6, true, spyScene))
+    expect(floorPlates(2).every((p) => p.dataset.towerPlateHidden === 'true')).toBe(true)
+    r1.rerender(viewportElement(view6, false, spyScene))
+    expect(floorPlates(2).every((p) => p.dataset.towerPlateHidden === undefined)).toBe(true)
+    await act(async () => {
+      constructionResolvers.pop()?.()
+      await Promise.resolve()
+    })
+    expect(playArrivalSpy).not.toHaveBeenCalled()
+    r1.unmount()
+
+    // (b) 5 -> 6 -> 5 contraction mid-construction: clears construction cleanly; stale resolve does not fire arrival.
+    const r2 = render(viewportElement(view5, true, spyScene))
+    r2.rerender(viewportElement(view6, true, spyScene))
+    r2.rerender(viewportElement(view5, true, spyScene))
+    await act(async () => {
+      constructionResolvers.pop()?.()
+      await Promise.resolve()
+    })
+    expect(playArrivalSpy).not.toHaveBeenCalled()
+    r2.unmount()
+
+    // (c) Scroll-out resolves playConstruction() early: plates immediately return to visible.
+    const r3 = render(viewportElement(view5, true, spyScene))
+    r3.rerender(viewportElement(view6, true, spyScene))
+    expect(floorPlates(2).every((p) => p.dataset.towerPlateHidden === 'true')).toBe(true)
+    await act(async () => {
+      constructionResolvers.pop()?.()
+      await Promise.resolve()
+    })
+    expect(floorPlates(2).every((p) => p.dataset.towerPlateHidden === undefined)).toBe(true)
+    r3.unmount()
+
+    // (d) Unmount mid-construction: stale resolve causes no errors or arrival calls.
+    playArrivalSpy.mockClear()
+    const r4 = render(viewportElement(view5, true, spyScene))
+    r4.rerender(viewportElement(view6, true, spyScene))
+    r4.unmount()
+    await act(async () => {
+      constructionResolvers.pop()?.()
+      await Promise.resolve()
+    })
+    expect(playArrivalSpy).not.toHaveBeenCalled()
   })
 
   it('preserves commander canvas identity and mounts new regular floor canvas synchronously on frame 0', () => {
@@ -370,7 +497,6 @@ describe('TowerViewport floor expansion, contraction, and arrival-highlight conv
     expect(commanderCanvasBefore).toBeInstanceOf(HTMLCanvasElement)
     expect(commanderMounts).toBe(1)
 
-    // 5 -> 6: commander stays the exact same canvas (zero unmount/remount), new 2F canvas mounts immediately on frame 0
     rerender(viewportElement(view6, true, spyScene))
     const commanderCanvasAfterExpand = document.querySelector(
       '[data-tower-floor-kind="commander"] canvas'
@@ -385,7 +511,6 @@ describe('TowerViewport floor expansion, contraction, and arrival-highlight conv
       vi.advanceTimersByTime(FLOOR_EXPANSION_DURATION_MS + 32)
     })
 
-    // 6 -> 5: commander still preserves the exact same canvas instance
     rerender(viewportElement(view5, true, spyScene))
     expect(document.querySelector('[data-tower-floor-kind="commander"] canvas')).toBe(
       commanderCanvasBefore
@@ -399,31 +524,26 @@ describe('TowerViewport floor expansion, contraction, and arrival-highlight conv
     const { container, rerender } = render(viewportElement(view5, true))
     const scrollEl = container.querySelector<HTMLDivElement>('.tower-stage')
     expect(scrollEl).toBeTruthy()
-    // 1536x1024-style desktop stage: clientHeight=960, roof(64)+ground(48)+padding(24)=136; 5-member height=776 (<960)
     const scroll = attachDynamicScrollMetrics(scrollEl!, 960, 136)
 
-    // Sync initial metrics via a benign rerender (scrollHeight=960)
     rerender(viewportElement(withMemberStatus(view5, 'sample-r01', 'running'), true))
     expect(scroll.getScrollTop()).toBe(0)
 
-    // 5 -> 6 animated: crosses 960 -> 1096 (+136 overflow); advance past crossing point (340ms -> ~247px)
+    // 5 -> 6 animated (280ms easeOutCubic): at 160ms height is ~295px (scrollTop ~111 > 20)
     rerender(viewportElement(view6, true))
     act(() => {
-      vi.advanceTimersByTime(340)
+      vi.advanceTimersByTime(160)
     })
     const midScroll = scroll.getScrollTop()
     expect(midScroll).toBeGreaterThan(20)
-    // Simulate user scrolling up by 20px mid-flight: relative compensation must preserve this offset
     scroll.setScrollTop(midScroll - 20)
     const afterManual = scroll.getScrollTop()
     act(() => {
       vi.advanceTimersByTime(FLOOR_EXPANSION_DURATION_MS)
     })
-    // Remaining scrollHeight growth adds on top of user's adjusted offset rather than snapping back to 136
     expect(scroll.getScrollTop()).toBeLessThan(136)
     expect(scroll.getScrollTop()).toBeGreaterThanOrEqual(afterManual)
 
-    // Reset to exact bottom (136), then contract 6 -> 5: clamps cleanly to 0
     scroll.setScrollTop(136)
     rerender(viewportElement(view5, true))
     act(() => {
@@ -431,7 +551,6 @@ describe('TowerViewport floor expansion, contraction, and arrival-highlight conv
     })
     expect(scroll.getScrollTop()).toBe(0)
 
-    // animate=false: reaches exact final ground-anchored scrollTop (136) synchronously on frame 1, and returns to 0 on 6->5
     rerender(viewportElement(view5, false))
     rerender(viewportElement(view6, false))
     expect(floorSlotHeight(2)).toBe(320)
