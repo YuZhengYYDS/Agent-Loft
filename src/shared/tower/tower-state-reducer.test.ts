@@ -284,8 +284,18 @@ describe('sync-bots', () => {
 
     it('binds an already seated bot once its listing completes, then keeps it through a rename', () => {
       const env = makeEnv()
-      let s = apply(emptyTowerState(), listing(local, false, ['Fable 5.2']), env).state
-      expect(s.members[0].seat).not.toBeNull()
+      let s = apply(
+        emptyTowerState(),
+        {
+          type: 'add-bot',
+          requestId: 'q-seat',
+          hostId: local,
+          botId: 'b-Fable 5.2',
+          name: 'Fable 5.2'
+        },
+        env
+      ).state
+      expect(s.members[0].seat).toEqual({ floor: 1, seat: 0 })
       s = apply(s, listing(local, true, ['Fable 5.2']), env).state
       expect(s.commanderMemberId).toBe(s.members[0].memberId)
       expect(s.members[0].seat).toBeNull()

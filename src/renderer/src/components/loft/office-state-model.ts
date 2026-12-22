@@ -23,8 +23,6 @@ export type OfficeSession = {
   kind: 'terminal' | 'chat' | 'bot'
 }
 
-const priority = { running: 0, queued: 1, failed: 2, succeeded: 3, cancelled: 4, idle: 5 }
-
 function officeAgent(agent: string): string {
   switch (agent) {
     case 'antigravity':
@@ -100,7 +98,6 @@ export function projectOfficeSessions({
   front,
   activeLeafId
 }: OfficeInputs): {
-  sessions: OfficeSession[]
   targets: Map<string, OfficeTarget>
   rows: OfficeRow[]
 } {
@@ -122,7 +119,6 @@ export function projectOfficeSessions({
     launches.map((term) => [JSON.stringify([term.worktreeId, term.id]), term])
   )
   const targets = new Map<string, OfficeTarget>()
-  const sessions: OfficeSession[] = []
   const rows: OfficeRow[] = []
   for (const tab of tabs) {
     const chat = tab.contentType === 'agent-session'
@@ -210,11 +206,9 @@ export function projectOfficeSessions({
         entityId: tab.entityId,
         contentType: tab.contentType
       }
-      sessions.push(session)
       targets.set(id, target)
       rows.push({ session, target, card, terminal, tab })
     }
   }
-  sessions.sort((a, b) => priority[a.status] - priority[b.status] || b.timestamp - a.timestamp)
-  return { sessions, targets, rows }
+  return { targets, rows }
 }

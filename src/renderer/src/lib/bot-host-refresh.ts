@@ -26,6 +26,7 @@ import { botHostTarget } from './bot-hosts'
 import {
   botHostLinkReadCurrent,
   noteBotHostLinkRead,
+  restampBotHostLinkRead,
   sendBotHostLinkRead
 } from './bot-host-link-read'
 
@@ -98,12 +99,17 @@ async function readBotHost(hostId: ExecutionHostId, state: HostRefresh): Promise
     return
   }
   const edits = state.edits
-  const ticket = sendBotHostLinkRead(hostId)
+  // Taken now for the host's coming-back; a paired server's read may wait for a slot before it is sent.
+  let ticket = sendBotHostLinkRead(hostId)
   try {
-    const read = (): Promise<BotsListAnswer> =>
-      callRuntimeRpc<BotsListAnswer>(botHostTarget(hostId), 'bots.list', undefined, {
+    const read = (): Promise<BotsListAnswer> => {
+      if (hostId !== LOCAL_EXECUTION_HOST_ID) {
+        ticket = restampBotHostLinkRead(ticket)
+      }
+      return callRuntimeRpc<BotsListAnswer>(botHostTarget(hostId), 'bots.list', undefined, {
         timeoutMs: BOTS_LIST_TIMEOUT_MS
       })
+    }
     const result = await (hostId === LOCAL_EXECUTION_HOST_ID ? read() : withPairedReadSlot(read))
     // While an update is out the shown list is newer than any answer; the last one to land refreshes.
     // A read sent before the host went away answers for a host that may have changed: its re-read follows.

@@ -26,6 +26,9 @@ let views: readonly SharedBotHostView[] = NO_HOSTS
 let requests: readonly SharedBotRequestView[] = NO_REQUESTS
 // Until main first answers, the list says nothing about which shares are gone.
 let hydrated = false
+// Main could not say: readers that cannot wait go on with this computer alone until a later answer lands.
+let readFailed = false
+let installs = 0
 // Main's first answer, which catalogs listing every host wait for (none outside a desktop window).
 let firstAnswer: Promise<void> = Promise.resolve()
 const listeners = new Set<() => void>()
@@ -44,6 +47,7 @@ function setState(_next: SharedBotHostsState): void {
   views = NO_HOSTS
   requests = NO_REQUESTS
   hydrated = true
+  readFailed = false
   markListed()
   applyHosts(before)
   for (const listener of listeners) {
@@ -69,9 +73,22 @@ export function installSharedBotHostCatalog(
 ): () => void {
   hostsChanged = onHostsChanged
   const stop = window.api.sharedBotHosts.onChanged(setState)
-  firstAnswer = window.api.sharedBotHosts.list().then(setState, () => {})
+  installs += 1
+  const install = installs
+  firstAnswer = window.api.sharedBotHosts.list().then(setState, () => {
+    // A change main sent meanwhile already answered.
+    if (install !== installs || hydrated) {
+      return
+    }
+    readFailed = true
+    for (const listener of listeners) {
+      listener()
+    }
+  })
   return () => {
     stop()
+    installs += 1
+    readFailed = false
     firstAnswer = Promise.resolve()
     const before = new Set(views.map((view) => view.environmentId))
     views = NO_HOSTS
@@ -89,6 +106,11 @@ export function installSharedBotHostCatalog(
 /** Whether main has said which agents are shared with this account, so a missing one is gone. */
 export function sharedBotHostsHydrated(): boolean {
   return hydrated
+}
+
+/** Whether main's list could not be read and nothing has answered since: the shared hosts are unknown, not none. */
+export function sharedBotHostsReadFailed(): boolean {
+  return readFailed
 }
 
 /** Settles once main has first answered (or failed to), so a listing of every host includes these. */

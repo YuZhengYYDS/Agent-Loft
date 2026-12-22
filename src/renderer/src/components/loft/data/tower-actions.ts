@@ -22,6 +22,8 @@ export type TowerActionDeps = {
   /** The workspaces the session is open in now, resolved again at submit. */
   sessionPlaces: (session: { hostId: string; sessionKey: string }) => readonly string[] | undefined
   newId: () => string
+  /** Reads the tower state again; does nothing unless the last round ended unreadable. */
+  retry: () => void
 }
 
 async function apply(bridge: TowerBridge | null, intent: TowerIntent): Promise<TowerActionResult> {
@@ -49,6 +51,7 @@ export function createTowerActions(deps: TowerActionDeps): TowerActions {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the body plus its id is the intent
     apply(deps.bridge(), { ...body, requestId: deps.newId() } as TowerIntent)
   return {
+    retry: () => deps.retry(),
     openSession: (sessionId) => deps.openSession(sessionId),
     openHome: (memberId) => deps.openHome(memberId),
     addBot: async (bot, seat?: TowerSeatRef) => {
