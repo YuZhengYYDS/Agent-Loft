@@ -272,9 +272,17 @@ export class TowerCollabSource {
     if (missing) {
       return
     }
+    // A handoff between two members is a dispatch when the commander sends it.
+    const kind =
+      draft.kind === 'handoff' &&
+      fromMemberId !== null &&
+      toMemberId !== null &&
+      fromMemberId === this.deps.tower.getState().commanderMemberId
+        ? 'dispatch'
+        : draft.kind
     this.deps.tower.publishCollabEvent({
       id: draft.id,
-      kind: draft.kind,
+      kind,
       at: draft.at,
       fromMemberId,
       toMemberId,
