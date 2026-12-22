@@ -12,7 +12,7 @@
 
 1. 在 PowerShell 执行 `Get-FileHash .\Agent-Loft-1.7.0-Windows-x64.zip -Algorithm SHA256`，与可信构建产出的同名 `.sha256` 文件核对。当前 Windows 包未做 Authenticode 签名，请核对来源和文件完整性。
 2. 完整解压至较短的本地路径，打开 `Agent Loft\Agent Loft.exe`。请保留整个文件夹。运行桌面版无需安装 Python、Node、Rust 或 macOS 辅助程序。
-3. 安装 Git for Windows 以及计划使用的智能体 CLI，完成各自的登录。在工作台中添加本地目录或 Git 仓库。点击标题栏的「像素办公室」切换工位，按 `Ctrl+Shift+G` 打开源代码控制。
+3. 安装 Git for Windows 以及计划使用的智能体 CLI，完成各自的登录。在工作台中添加本地目录或 Git 仓库。点击标题栏的「像素办公室」打开办公楼，查看各成员的工位与状态，按 `Ctrl+Shift+G` 打开源代码控制。
 4. 可在设置中注册 CLI。`orca.exe` 自 1.8.0 起已删除，脚本请改用 `agent-loft.exe`。若同时安装了 Orca，建议用完整路径调用，避免两个程序的命令互相覆盖。
 
 在解压后的 `Agent Loft` 目录、工作台运行期间，可执行以下检查。
