@@ -7,10 +7,15 @@ import { TowerService } from './tower-service'
 let profileDirectory: (() => string) | null = null
 let opening: Promise<TowerService> | null = null
 
-function sendToEveryWindow(channel: string, payload: unknown): void {
+/** One window failing (closed or crashed mid-send) never keeps the message from the others. */
+export function sendToEveryWindow(channel: string, payload: unknown): void {
   for (const window of BrowserWindow.getAllWindows()) {
-    if (!window.isDestroyed() && !window.webContents.isDestroyed()) {
-      window.webContents.send(channel, payload)
+    try {
+      if (!window.isDestroyed() && !window.webContents.isDestroyed()) {
+        window.webContents.send(channel, payload)
+      }
+    } catch (error) {
+      console.error(`[tower] could not send ${channel} to a window`, error)
     }
   }
 }

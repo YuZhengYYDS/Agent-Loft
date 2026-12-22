@@ -41,7 +41,7 @@ function fakeWindow(state: { closed: boolean }) {
   return { received, window }
 }
 
-it('tells open windows only, keeps one quit hook, and goes quiet after quit', async () => {
+it('tells open windows only and keeps one quit hook', async () => {
   await expect(towerService()).rejects.toThrow('The tower has no profile folder yet')
   configureTower(() => dir)
   const service = await towerService()
@@ -63,10 +63,72 @@ it('tells open windows only, keeps one quit hook, and goes quiet after quit', as
     'tower:changed {"schemaVersion":1,"revision":2'
   ])
   expect(b.received).toHaveLength(1)
+})
+
+it('still reaches the other windows when one throws on send', async () => {
+  const service = await towerService()
+  const broken: FakeWindow = {
+    isDestroyed: () => false,
+    webContents: {
+      isDestroyed: () => false,
+      send: () => {
+        throw new Error('Render frame was disposed')
+      }
+    }
+  }
+  const second = fakeWindow({ closed: false })
+  const third = fakeWindow({ closed: false })
+  const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+  electron.windows.splice(0, electron.windows.length, broken, second.window, third.window)
+
+  const result = await service.apply({
+    type: 'add-bot',
+    requestId: 'q3',
+    hostId: 'h1',
+    botId: 'b3',
+    name: 'Cy'
+  })
+  service.publishCollabEvent({
+    id: 'e1',
+    kind: 'dispatch',
+    at: 5,
+    fromMemberId: null,
+    toMemberId: null,
+    title: null,
+    evidence: 'worker-state'
+  })
+
+  const expected = [
+    'tower:changed {"schemaVersion":1,"revision":3',
+    'tower:collab-event {"id":"e1","kind":"dispatch","a'
+  ]
+  expect(result.changed).toBe(true)
+  expect(second.received).toEqual(expected)
+  expect(third.received).toEqual(expected)
+  expect(errors.mock.calls.map(([message]) => message)).toEqual([
+    '[tower] could not send tower:changed to a window',
+    '[tower] could not send tower:collab-event to a window'
+  ])
+  errors.mockRestore()
+})
+
+it('goes quiet after quit', async () => {
+  const service = await towerService()
+  const open = fakeWindow({ closed: false })
+  electron.windows.splice(0, electron.windows.length, open.window)
 
   electron.quitListeners[0]()
   await expect(
-    service.apply({ type: 'add-bot', requestId: 'q3', hostId: 'h1', botId: 'b3', name: 'Cy' })
+    service.apply({ type: 'add-bot', requestId: 'q4', hostId: 'h1', botId: 'b4', name: 'Di' })
   ).rejects.toThrow('The tower is closed')
-  expect(a.received).toHaveLength(2)
+  service.publishCollabEvent({
+    id: 'e2',
+    kind: 'dispatch',
+    at: 6,
+    fromMemberId: null,
+    toMemberId: null,
+    title: null,
+    evidence: 'worker-state'
+  })
+  expect(open.received).toEqual([])
 })

@@ -7,7 +7,14 @@ const MAX_TEXT = 1024
 const MAX_BOTS_PER_LISTING = 10_000
 const MAX_SESSION_KEYS = 1000
 
-const id = () => z.string().min(1).max(MAX_TEXT)
+/** As stored: a file written before blank ids were refused must still load, to be repaired. */
+const storedId = () => z.string().min(1).max(MAX_TEXT)
+/** As sent by a window: spaces alone name nothing. */
+const id = () =>
+  z
+    .string()
+    .max(MAX_TEXT)
+    .refine((value) => value.trim().length > 0, 'must not be blank')
 const text = () => z.string().max(MAX_TEXT)
 
 export const towerSeatRefSchema = () =>
@@ -24,14 +31,20 @@ export const towerMemberProfileSchema = () =>
     avatarOutfit: text().nullable()
   })
 
-export const towerSessionSourceSchema = () =>
-  z.object({
+/** A stored member may have lost every key to unbind-session; a new one must bring at least one. */
+export const towerSessionSourceSchema = (from: 'stored' | 'sent' = 'stored') => {
+  const part = from === 'sent' ? id : storedId
+  return z.object({
     kind: z.literal('session'),
-    hostId: id(),
-    worktreeId: id(),
-    agent: id(),
-    sessionKeys: z.array(id()).max(MAX_SESSION_KEYS)
+    hostId: part(),
+    worktreeId: part(),
+    agent: part(),
+    sessionKeys: z
+      .array(part())
+      .min(from === 'sent' ? 1 : 0)
+      .max(MAX_SESSION_KEYS)
   })
+}
 
 const TowerIntentSchema = lazyZodSchema(() => {
   const seat = towerSeatRefSchema()
@@ -57,7 +70,7 @@ const TowerIntentSchema = lazyZodSchema(() => {
     z.object({
       type: z.literal('add-session'),
       requestId: id(),
-      source: towerSessionSourceSchema(),
+      source: towerSessionSourceSchema('sent'),
       profile: towerMemberProfileSchema(),
       role: text().nullable(),
       seat: seat.optional()

@@ -138,6 +138,77 @@ describe('tower:apply', () => {
     expect(applied).toEqual([{ ...body, requestId: 'q1' }])
   })
 
+  it.each([
+    ['requestId', { type: 'remove', requestId: ' \t', memberId: 'm1' }, 'requestId'],
+    ['memberId', { type: 'remove', requestId: 'q1', memberId: '  ' }, 'memberId'],
+    [
+      'memberId of a commander',
+      { type: 'set-commander', requestId: 'q1', memberId: '\n' },
+      'memberId'
+    ],
+    [
+      'sessionKey to bind',
+      { type: 'bind-session', requestId: 'q1', memberId: 'm1', sessionKey: '   ' },
+      'sessionKey'
+    ],
+    [
+      'sessionKey to unbind',
+      { type: 'unbind-session', requestId: 'q1', memberId: 'm1', sessionKey: '\t' },
+      'sessionKey'
+    ],
+    [
+      'hostId',
+      { type: 'add-bot', requestId: 'q1', hostId: ' ', botId: 'b1', name: 'Ada' },
+      'hostId'
+    ],
+    [
+      'botId',
+      { type: 'add-bot', requestId: 'q1', hostId: 'h1', botId: '  ', name: 'Ada' },
+      'botId'
+    ],
+    [
+      'session key of a new session member',
+      {
+        type: 'add-session',
+        requestId: 'q1',
+        source: { ...session, sessionKeys: ['k1', '  '] },
+        profile,
+        role: null
+      },
+      'source.sessionKeys.1'
+    ],
+    [
+      'listing hostId',
+      { type: 'sync-bots', listing: { hostId: '  ', complete: true, bots: [] } },
+      'listing.hostId'
+    ]
+  ])('rejects a blank %s before the service', async (_name, raw, field) => {
+    const { apply, applied } = harness()
+    await expect(apply(raw)).rejects.toThrow(`Invalid tower intent: ${field}: must not be blank`)
+    expect(applied).toEqual([])
+  })
+
+  it('rejects a new session member without any session key', async () => {
+    const { apply, applied } = harness()
+    await expect(
+      apply({
+        type: 'add-session',
+        requestId: 'q1',
+        source: { ...session, sessionKeys: [] },
+        profile,
+        role: null
+      })
+    ).rejects.toThrow('Invalid tower intent: source.sessionKeys')
+    expect(applied).toEqual([])
+  })
+
+  it('passes ids on exactly as sent, spaces around them included', async () => {
+    const { apply, applied } = harness()
+    const intent = { type: 'bind-session', requestId: ' q1 ', memberId: 'm 1', sessionKey: ' k1' }
+    await expect(apply(intent)).rejects.toThrow('reached the service')
+    expect(applied).toEqual([intent])
+  })
+
   it('names the bad field', async () => {
     const { apply } = harness()
     await expect(
