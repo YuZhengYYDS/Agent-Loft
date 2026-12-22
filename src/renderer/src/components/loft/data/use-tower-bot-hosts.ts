@@ -43,7 +43,7 @@ function same(a: TowerBotHostsSnapshot, b: TowerBotHostsSnapshot): boolean {
 }
 
 // One object per real change, so the store snapshot stays stable between catalog notices.
-function read(): TowerBotHostsSnapshot {
+export function readTowerBotHosts(): TowerBotHostsSnapshot {
   const value: TowerBotHostsSnapshot = {
     hydrated: isBotHostListingHydrated(),
     hosts: readBotHostIds().flatMap((hostId) => {
@@ -78,5 +78,5 @@ function subscribeToTowerBotHosts(listener: () => void): () => void {
 
 /** Every listed host's bots and how far each has been read, one stable object per catalog change. */
 export function useTowerBotHosts(): TowerBotHostsSnapshot {
-  return useSyncExternalStore(subscribeToTowerBotHosts, read, read)
+  return useSyncExternalStore(subscribeToTowerBotHosts, readTowerBotHosts, readTowerBotHosts)
 }

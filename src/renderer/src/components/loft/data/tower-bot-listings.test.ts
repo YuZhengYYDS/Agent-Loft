@@ -18,14 +18,14 @@ const host = (over: Partial<TowerBotHost>): TowerBotHost => ({
 })
 
 describe('towerBotListing', () => {
-  it('is complete only for a live host that answered, once the catalog is hydrated', () => {
+  it('is complete only for a live host that answered, and waits for the catalog to be hydrated', () => {
     expect(towerBotListing(host({}), true, 0)).toEqual({
       hostId: 'local',
       complete: true,
       readAt: 100,
       bots: [{ botId: 'b1', name: 'Ada', createdAt: 7 }]
     })
-    expect(towerBotListing(host({}), false, 0)?.complete).toBe(false)
+    expect(towerBotListing(host({}), false, 0)).toBeNull()
     expect(towerBotListing(host({ state: 'offline' }), true, 0)?.complete).toBe(false)
     expect(towerBotListing(host({ state: 'connecting' }), true, 0)?.complete).toBe(false)
   })

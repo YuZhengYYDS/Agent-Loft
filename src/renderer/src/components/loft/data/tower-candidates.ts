@@ -57,8 +57,10 @@ export function botCandidates(inputs: TowerCandidateInputs): TowerBotCandidate[]
   })
 }
 
-/** Sessions outside every bot's home that no active session member has bound. */
-export function sessionCandidates(inputs: TowerCandidateInputs): TowerSessionCandidate[] {
+/** Open sessions outside every bot's home that no active session member has bound, by host and key. */
+export function sessionCandidateGroups(
+  inputs: TowerCandidateInputs
+): Map<string, TowerSessionRow[]> {
   const homes = new Set(
     inputs.bots.map((bot) => towerHomeKey(bot.hostId, folderWorkspaceKey(bot.folderWorkspaceId)))
   )
@@ -72,35 +74,84 @@ export function sessionCandidates(inputs: TowerCandidateInputs): TowerSessionCan
       sessionKeys.forEach((key) => bound.add(towerHomeKey(hostId, key)))
     }
   }
-  // A session is its host and key; the same one seen in two workspaces mid-move is one candidate.
-  const seen = new Set<string>()
-  return inputs.sessionRows.flatMap((row): TowerSessionCandidate[] => {
+  const groups = new Map<string, TowerSessionRow[]>()
+  for (const row of inputs.sessionRows) {
     const identity = towerHomeKey(row.hostId, row.sessionKey)
     if (
       inputs.ownedIds.has(row.view.id) ||
       homes.has(towerHomeKey(row.hostId, row.worktreeId)) ||
-      bound.has(identity) ||
-      seen.has(identity)
+      bound.has(identity)
     ) {
-      return []
+      continue
     }
-    seen.add(identity)
-    return [
-      {
-        kind: 'session',
-        sessionKey: row.sessionKey,
-        hostId: row.hostId,
-        worktreeId: row.worktreeId,
-        agent: row.agent,
-        agentLabel: inputs.agentLabel(row.agent),
-        title: row.view.title,
-        workspace: row.view.workspace,
-        model: row.view.model,
-        status: row.view.status
-      }
-    ]
+    groups.set(identity, [...(groups.get(identity) ?? []), row])
+  }
+  return groups
+}
+
+/** A session is its host and key: one candidate however many places it is open in, shown by its first workspace by name. */
+export function sessionCandidates(inputs: TowerCandidateInputs): TowerSessionCandidate[] {
+  return [...sessionCandidateGroups(inputs).values()].map((rows): TowerSessionCandidate => {
+    const row = rows.reduce((first, next) => (next.worktreeId < first.worktreeId ? next : first))
+    return {
+      kind: 'session',
+      sessionKey: row.sessionKey,
+      hostId: row.hostId,
+      worktreeId: row.worktreeId,
+      agent: row.agent,
+      agentLabel: inputs.agentLabel(row.agent),
+      title: row.view.title,
+      workspace: row.view.workspace,
+      model: row.view.model,
+      status: row.view.status
+    }
   })
 }
+
+/** Where each candidate session is open now: the workspaces of its places, by host and key. */
+export function sessionCandidatePlaces(inputs: TowerCandidateInputs): Map<string, string[]> {
+  return new Map(
+    [...sessionCandidateGroups(inputs)].map(([identity, rows]) => [
+      identity,
+      [...new Set(rows.map((row) => row.worktreeId))].sort()
+    ])
+  )
+}
+
+/**
+ * The workspace a session is added in: its only place, or the place the user picked when it is open in
+ * several; null when there is none or the pick is gone. Never a guess by order.
+ */
+export function resolveSessionPlace(
+  places: readonly string[] | undefined,
+  picked: string | undefined
+): string | null {
+  if (!places || places.length === 0) {
+    return null
+  }
+  if (places.length === 1) {
+    return places[0]
+  }
+  return picked !== undefined && places.includes(picked) ? picked : null
+}
+
+/** The place of a session member's home to open: the one recorded on the member, else the only live one. */
+export function pickHomePlace<T extends { worktreeId: string; status: string }>(
+  places: readonly T[],
+  recordedWorktreeId: string
+): T | null {
+  if (places.length === 1) {
+    return places[0]
+  }
+  const recorded = places.filter((place) => place.worktreeId === recordedWorktreeId)
+  if (recorded.length === 1) {
+    return recorded[0]
+  }
+  const live = places.filter((place) => LIVE.has(place.status))
+  return live.length === 1 ? live[0] : null
+}
+
+const LIVE = new Set(['running', 'needs-input', 'waiting'])
 
 export function towerCandidates(inputs: TowerCandidateInputs): TowerAddCandidate[] {
   return [...botCandidates(inputs), ...sessionCandidates(inputs)]

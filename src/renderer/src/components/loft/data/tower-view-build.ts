@@ -8,7 +8,11 @@ import type {
   TowerMemberView,
   TowerView
 } from '../tower-view-contract'
-import { towerCandidates, type TowerCandidateInputs } from './tower-candidates'
+import {
+  sessionCandidatePlaces,
+  towerCandidates,
+  type TowerCandidateInputs
+} from './tower-candidates'
 import { assignTowerSessions } from './tower-ownership'
 import { buildTowerMemberViews, type TowerMemberInputs } from './tower-members'
 
@@ -29,9 +33,18 @@ export type TowerViewInputs = Omit<TowerMemberInputs, 'ownedRows'> &
 const countOf = (members: readonly TowerMemberView[], statuses: readonly TowerStatus[]): number =>
   members.filter((member) => statuses.includes(member.status)).length
 
-export function buildTowerView(inputs: TowerViewInputs): TowerView {
+export type TowerViewParts = {
+  view: TowerView
+  /** Where each candidate session is open, by host and key; what adding it resolves again at submit. */
+  places: ReadonlyMap<string, string[]>
+}
+
+export const buildTowerView = (inputs: TowerViewInputs): TowerView =>
+  buildTowerViewParts(inputs).view
+
+export function buildTowerViewParts(inputs: TowerViewInputs): TowerViewParts {
   if (!inputs.ready) {
-    return NOT_READY_TOWER_VIEW
+    return { view: NOT_READY_TOWER_VIEW, places: new Map() }
   }
   const { plan, deps } = inputs
   const ownedRows = assignTowerSessions({
@@ -56,7 +69,16 @@ export function buildTowerView(inputs: TowerViewInputs): TowerView {
       seats: floor.seats.map((_, seat) => bySeat.get(`${floor.floor}:${seat}`) ?? null)
     }))
   ]
-  return {
+  const candidateInputs: TowerCandidateInputs = {
+    state: inputs.state,
+    bots: inputs.bots,
+    sessionRows: inputs.sessionRows,
+    groups: inputs.groups,
+    ownedIds: new Set([...ownedRows.values()].flatMap((rows) => rows.map((row) => row.view.id))),
+    agentLabel: deps.agentLabel,
+    formatEmployeeNo: deps.formatEmployeeNo
+  }
+  const view: TowerView = {
     ready: true,
     floors,
     members,
@@ -66,14 +88,7 @@ export function buildTowerView(inputs: TowerViewInputs): TowerView {
       needsInput: countOf(members, ['needs-input']),
       failed: countOf(members, ['failed'])
     },
-    candidates: towerCandidates({
-      state: inputs.state,
-      bots: inputs.bots,
-      sessionRows: inputs.sessionRows,
-      groups: inputs.groups,
-      ownedIds: new Set([...ownedRows.values()].flatMap((rows) => rows.map((row) => row.view.id))),
-      agentLabel: deps.agentLabel,
-      formatEmployeeNo: deps.formatEmployeeNo
-    })
+    candidates: towerCandidates(candidateInputs)
   }
+  return { view, places: sessionCandidatePlaces(candidateInputs) }
 }

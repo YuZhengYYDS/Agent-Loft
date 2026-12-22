@@ -32,15 +32,29 @@ it('does not count an answer from before a reconnect, not even an identical one 
   expect(readBotHostAnsweredThisConnection(REMOTE)).toBe(true)
 })
 
-it('records the moment of each read, never the moment it is looked up', () => {
+it('gives every read its own, later time, whatever the clock does', () => {
+  const host: ExecutionHostId = 'runtime:t'
+  setBotHostListing({
+    hosts: [
+      { hostId: 'local', state: 'live' },
+      { hostId: host, state: 'live' }
+    ],
+    updateNeeded: []
+  })
   vi.useFakeTimers()
   try {
-    vi.setSystemTime(1_000)
-    publishBots([], answer, REMOTE)
+    vi.setSystemTime(200)
+    publishBots([], answer, host)
+    expect(readBotHostAnsweredAt(host)).toBe(200)
+    publishBots([], answer, host)
+    expect(readBotHostAnsweredAt(host)).toBe(201)
+    vi.setSystemTime(199)
+    publishBots([], answer, host)
+    expect(readBotHostAnsweredAt(host)).toBe(202)
     vi.setSystemTime(5_000)
-    expect(readBotHostAnsweredAt(REMOTE)).toBe(1_000)
-    publishBots([], answer, REMOTE)
-    expect(readBotHostAnsweredAt(REMOTE)).toBe(5_000)
+    expect(readBotHostAnsweredAt(host)).toBe(202)
+    publishBots([], answer, host)
+    expect(readBotHostAnsweredAt(host)).toBe(5_000)
   } finally {
     vi.useRealTimers()
   }

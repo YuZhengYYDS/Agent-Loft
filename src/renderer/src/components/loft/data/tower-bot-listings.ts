@@ -36,18 +36,19 @@ export function towerBotListing(
   hydrated: boolean,
   mountedCount: number
 ): TowerBotListing | null {
-  if (!host.listed || host.answeredAt === null || (host.state === 'live' && !host.answered)) {
+  // Until the directory is read a list could still turn out complete, and a read is spent once sent.
+  if (
+    !hydrated ||
+    !host.listed ||
+    host.answeredAt === null ||
+    (host.state === 'live' && !host.answered)
+  ) {
     return null
   }
   return {
     hostId: host.hostId,
-    complete: hydrated && host.state === 'live' && host.answerCount > mountedCount,
+    complete: host.state === 'live' && host.answerCount > mountedCount,
     readAt: host.answeredAt,
     bots: host.bots.map((bot) => ({ botId: bot.id, name: bot.name, createdAt: bot.createdAt }))
   }
-}
-
-/** A listing is its read, not its names: the same read seen again is the same listing, a new read of the same names is not. */
-export function towerListingIdentity(host: TowerBotHost, listing: TowerBotListing): string {
-  return JSON.stringify([listing.hostId, listing.complete, listing.readAt, host.answerCount])
 }

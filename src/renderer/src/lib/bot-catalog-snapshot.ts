@@ -106,7 +106,8 @@ export function publishBots(
   entry.bots = reuseEqualJson(entry.bots, stampBotHostEntries(hostId, next))
   if (answer) {
     answerCounts.set(hostId, (answerCounts.get(hostId) ?? 0) + 1)
-    answeredAtMs.set(hostId, Date.now())
+    // Every read has its own time, later than the one before even if the clock stood still or went back.
+    answeredAtMs.set(hostId, Math.max(Date.now(), (answeredAtMs.get(hostId) ?? -Infinity) + 1))
     answerListeners.forEach((listener) => listener())
     entry.listed = 'read'
     entry.threadReplies = answer.threadReplies

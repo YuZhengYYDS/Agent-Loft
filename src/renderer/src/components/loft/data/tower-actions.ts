@@ -6,6 +6,7 @@ import type {
 } from '../../../../../shared/tower/tower-state-contract'
 import type { TowerActionResult, TowerActions, TowerSessionCandidate } from '../tower-view-contract'
 import { TOWER_UNAVAILABLE, towerActionFailure, towerActionResult } from './tower-intent-result'
+import { resolveSessionPlace } from './tower-candidates'
 import { removeFromOffice } from './tower-remove-from-office'
 
 export type TowerActionDeps = {
@@ -18,6 +19,8 @@ export type TowerActionDeps = {
     hostId: string
     sessionKey: string
   }) => TowerSessionCandidate | null
+  /** The workspaces the session is open in now, resolved again at submit. */
+  sessionPlaces: (session: { hostId: string; sessionKey: string }) => readonly string[] | undefined
   newId: () => string
 }
 
@@ -60,15 +63,22 @@ export function createTowerActions(deps: TowerActionDeps): TowerActions {
             ...(seat ? { seat } : {})
           })
     },
-    addSession: async (session, profile: TowerMemberProfile, role, seat?: TowerSeatRef) => {
+    addSession: async (
+      session: { hostId: string; sessionKey: string; worktreeId?: string },
+      profile: TowerMemberProfile,
+      role,
+      seat?: TowerSeatRef
+    ) => {
       const found = deps.sessionCandidate(session)
-      return found
+      // Resolved again now: the place may have moved or closed since the candidate was drawn.
+      const worktreeId = resolveSessionPlace(deps.sessionPlaces(session), session.worktreeId)
+      return found && worktreeId !== null
         ? send({
             type: 'add-session',
             source: {
               kind: 'session',
               hostId: found.hostId,
-              worktreeId: found.worktreeId,
+              worktreeId,
               agent: found.agent,
               sessionKeys: [session.sessionKey]
             },

@@ -7,7 +7,9 @@ import type {
   TowerState
 } from '../../../../../shared/tower/tower-state-contract'
 import { applyTowerIntent, emptyTowerState } from '../../../../../shared/tower/tower-state-reducer'
+import { publishBots, setBotHostListing } from '@/lib/bot-catalog-snapshot'
 import type { TowerBotHost } from './tower-bot-listings'
+import { readTowerBotHosts } from './use-tower-bot-hosts'
 import { createTowerListingSync, towerMountedCounts } from './tower-listing-sync'
 import type { TowerBotHostsSnapshot } from './use-tower-bot-hosts'
 
@@ -95,7 +97,7 @@ describe('listing sync with the real reducer', () => {
     sync(snapshot([B], 100, 1))
     const first = sent[0]
     expect(first.type === 'sync-bots' && first.listing.complete).toBe(false)
-    sync(snapshot([B, C], 100, 2))
+    sync(snapshot([B, C], 101, 2))
     const second = sent[1]
     expect(second.type === 'sync-bots' && second.listing.complete).toBe(true)
   })
@@ -107,5 +109,53 @@ describe('listing sync with the real reducer', () => {
     const sync = createTowerListingSync(bridge, towerMountedCounts(snapshot([B], 200, 1)))
     sync(snapshot([B], 200, 1))
     expect(activeIds(state())).toEqual(['b', 'c'])
+  })
+
+  it('sends a newer read of the same names and never a remounted read again', () => {
+    const { bridge, sent } = office()
+    const mounted = towerMountedCounts(snapshot([B], 240, 1))
+    createTowerListingSync(bridge, new Map())(snapshot([B], 240, 1))
+    // A remount shows the cached list read at 240 again, and later a real answer at 245.
+    const remounted = createTowerListingSync(bridge, mounted)
+    remounted(snapshot([B], 240, 1))
+    expect(sent.length).toBe(1)
+    remounted(snapshot([B], 245, 2))
+    expect(sent.length).toBe(2)
+  })
+
+  it('does not retire a bot on the first answer before the directory is ready, then retires it once, complete, with that read time', () => {
+    setBotHostListing({
+      hosts: [
+        { hostId: 'local', state: 'live' },
+        { hostId: 'runtime:s', state: 'live' }
+      ],
+      updateNeeded: []
+    })
+    const { bridge, state, sent } = office()
+    void bridge.apply({
+      type: 'sync-bots',
+      listing: { ...listing(50, [B, C]), hostId: 'runtime:s' }
+    })
+    const sync = createTowerListingSync(bridge, towerMountedCounts(readTowerBotHosts()))
+    publishBots([B], { threadReplies: false, webhooks: undefined }, 'runtime:s')
+    sync(readTowerBotHosts())
+    expect(sent.length).toBe(1)
+    expect(activeIds(state())).toEqual(['b', 'c'])
+    setBotHostListing(
+      {
+        hosts: [
+          { hostId: 'local', state: 'live' },
+          { hostId: 'runtime:s', state: 'live' }
+        ],
+        updateNeeded: []
+      },
+      undefined,
+      true
+    )
+    sync(readTowerBotHosts())
+    expect(sent.length).toBe(2)
+    expect(activeIds(state())).toEqual(['b'])
+    sync(readTowerBotHosts())
+    expect(sent.length).toBe(2)
   })
 })

@@ -3,8 +3,19 @@ import { applyTowerIntent, emptyTowerState } from '../../../../../shared/tower/t
 import type { TowerBridge } from '../../../../../shared/tower/tower-bridge-types'
 import type { TowerState } from '../../../../../shared/tower/tower-state-contract'
 import { createTowerActions } from './tower-actions'
+import { chatPaneKey } from '../../../../../shared/agent-session/view/chat-pane-address'
 import { assignTowerSessions } from './tower-ownership'
-import { findSessionCandidate, sessionCandidates } from './tower-candidates'
+import { towerHomeKey } from './tower-keys'
+import { projectOfficeSessions } from '../office-state-model'
+import { buildTowerSessionRows } from './tower-sessions'
+import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
+import {
+  findSessionCandidate,
+  pickHomePlace,
+  sessionCandidatePlaces,
+  sessionCandidates,
+  type TowerCandidateInputs
+} from './tower-candidates'
 import type { TowerSessionRow } from './tower-sessions'
 
 function row(hostId: string, worktreeId: string, entityId: string): TowerSessionRow {
@@ -35,19 +46,21 @@ function row(hostId: string, worktreeId: string, entityId: string): TowerSession
 const LOCAL = row('local', 'w1', 'dup')
 const REMOTE = row('runtime:r', 'w2', 'dup')
 
+const inputsOf = (rows: TowerSessionRow[], state: TowerState): TowerCandidateInputs => ({
+  state,
+  bots: [],
+  sessionRows: rows,
+  groups: [],
+  ownedIds: new Set(),
+  agentLabel: (agent) => agent,
+  formatEmployeeNo: String
+})
+
 function candidatesOf(
   rows: TowerSessionRow[],
   state: TowerState = emptyTowerState()
 ): ReturnType<typeof sessionCandidates> {
-  return sessionCandidates({
-    state,
-    bots: [],
-    sessionRows: rows,
-    groups: [],
-    ownedIds: new Set(),
-    agentLabel: (agent) => agent,
-    formatEmployeeNo: String
-  })
+  return sessionCandidates(inputsOf(rows, state))
 }
 
 const profile = { name: 'S', avatar: null, avatarColor: null, avatarOutfit: null }
@@ -55,7 +68,10 @@ const profile = { name: 'S', avatar: null, avatarColor: null, avatarOutfit: null
 /** The office as the main process would hold it, with the real reducer behind the bridge. */
 function office(): {
   state: () => TowerState
-  add: (rows: TowerSessionRow[], hostId: string) => Promise<unknown>
+  add: (
+    rows: TowerSessionRow[],
+    session: { hostId: string; sessionKey: string; worktreeId?: string }
+  ) => Promise<unknown>
 } {
   let state = emptyTowerState()
   let n = 0
@@ -78,13 +94,17 @@ function office(): {
     openHome: () => false,
     botName: () => null,
     sessionCandidate: (session) => findSessionCandidate(candidatesOf(rowsNow, state), session),
+    sessionPlaces: (session) =>
+      sessionCandidatePlaces(inputsOf(rowsNow, state)).get(
+        towerHomeKey(session.hostId, session.sessionKey)
+      ),
     newId: () => `req-${++ids}`
   })
   return {
     state: () => state,
-    add: (rows, hostId) => {
+    add: (rows, session) => {
       rowsNow = rows
-      return actions.addSession({ hostId, sessionKey: 'dup' }, profile, null)
+      return actions.addSession(session, profile, null)
     }
   }
 }
@@ -97,7 +117,7 @@ describe('two sessions with the same key on two hosts', () => {
     const rows = [LOCAL, REMOTE]
     const { state, add } = office()
     for (const hostId of order) {
-      await add(rows, hostId)
+      await add(rows, { hostId, sessionKey: 'dup' })
     }
     const members = state().members
     expect(members.map((m) => (m.source.kind === 'session' ? m.source.hostId : null))).toEqual(
@@ -113,7 +133,7 @@ describe('two sessions with the same key on two hosts', () => {
 
   it('keeps the member when the same host and key moves to another workspace, and adds no candidate', async () => {
     const { state, add } = office()
-    await add([REMOTE], 'runtime:r')
+    await add([REMOTE], { hostId: 'runtime:r', sessionKey: 'dup' })
     const moved = row('runtime:r', 'w3', 'dup')
     expect(candidatesOf([moved], state())).toEqual([])
     const [member] = state().members
@@ -128,7 +148,105 @@ describe('two sessions with the same key on two hosts', () => {
 
   it('refuses a session that is gone or named by only one of host and key', async () => {
     const { state, add } = office()
-    await expect(add([LOCAL], 'runtime:r')).resolves.toMatchObject({ ok: false, reason: 'gone' })
+    await expect(add([LOCAL], { hostId: 'runtime:r', sessionKey: 'dup' })).resolves.toMatchObject({
+      ok: false,
+      reason: 'gone'
+    })
     expect(state().members).toEqual([])
+  })
+})
+
+/** The raw session projection: one chat entity open in several workspaces of one host, as real rows. */
+function projected(worktrees: string[]): TowerSessionRow[] {
+  const { rows } = projectOfficeSessions({
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the projection reads only cards and workspaces.
+    snapshot: {
+      cards: [],
+      workspaces: worktrees.map((worktreeId) => ({
+        repoId: 'r',
+        worktreeId,
+        repoName: 'repo',
+        worktreeName: worktreeId,
+        executionHostId: 'local'
+      }))
+    } as never,
+    bots: [],
+    tabs: worktrees.map(
+      (worktreeId) =>
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the projection reads only these fields.
+        ({
+          id: `tab-${worktreeId}`,
+          entityId: 'dup',
+          contentType: 'agent-session',
+          worktreeId,
+          label: 'Chat',
+          createdAt: 1,
+          agentSessionAgent: 'claude',
+          executionHostId: 'local'
+        }) as Tab
+    ),
+    launches: [],
+    front: null
+  })
+  return buildTowerSessionRows(rows, new Map())
+}
+
+const KEY = chatPaneKey('dup')
+
+describe('the same session open in several workspaces of one host', () => {
+  it.each([
+    ['w1 then w3', ['w1', 'w3']],
+    ['w3 then w1', ['w3', 'w1']]
+  ])('is one candidate, added at the place picked, and opened there (%s)', async (_name, order) => {
+    const { state, add } = office()
+    expect(candidatesOf(projected(order)).length).toBe(1)
+    await add(projected(order), { hostId: 'local', sessionKey: KEY, worktreeId: 'w1' })
+    const [member] = state().members
+    expect(member.source).toMatchObject({ kind: 'session', worktreeId: 'w1' })
+    const revision = state().revision
+    // The rows come back in the other order: nothing is written, and the same place opens.
+    const reversed = projected([...order].reverse())
+    expect(state().revision).toBe(revision)
+    const owned = assignTowerSessions({
+      members: state().members,
+      botsByRef: new Map(),
+      groups: [],
+      rows: reversed
+    })
+    const places = (owned.get(member.memberId) ?? []).map((r) => ({
+      id: r.view.id,
+      worktreeId: r.worktreeId,
+      status: r.view.status
+    }))
+    expect(places.length).toBe(2)
+    expect(pickHomePlace(places, 'w1')?.worktreeId).toBe('w1')
+  })
+
+  it.each([
+    ['w3 then w4', ['w3', 'w4']],
+    ['w4 then w3', ['w4', 'w3']]
+  ])('is gone when the place picked has closed and several remain (%s)', async (_name, order) => {
+    const { state, add } = office()
+    await expect(
+      add(projected(order), { hostId: 'local', sessionKey: KEY, worktreeId: 'w1' })
+    ).resolves.toMatchObject({ ok: false, reason: 'gone' })
+    expect(state().members).toEqual([])
+  })
+
+  it('uses the only place left when the one picked has closed', async () => {
+    const { state, add } = office()
+    await add(projected(['w3']), { hostId: 'local', sessionKey: KEY, worktreeId: 'w1' })
+    expect(state().members[0].source).toMatchObject({ kind: 'session', worktreeId: 'w3' })
+  })
+
+  it('opens the only live place when none is the recorded one', () => {
+    const places = [
+      { id: 'a', worktreeId: 'w3', status: 'idle' },
+      { id: 'b', worktreeId: 'w4', status: 'running' }
+    ]
+    expect(pickHomePlace(places, 'w1')?.id).toBe('b')
+    expect(
+      pickHomePlace([...places, { id: 'c', worktreeId: 'w5', status: 'waiting' }], 'w1')
+    ).toBeNull()
   })
 })

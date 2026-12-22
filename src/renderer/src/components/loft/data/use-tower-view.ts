@@ -21,7 +21,7 @@ import { openBotHome } from '@/lib/bot-home-open'
 import { useOfficeProjection, revealSession } from '../office-state'
 import { getTowerBridge } from './tower-bridge'
 import { towerBotKey, towerHomeKey } from './tower-keys'
-import { findSessionCandidate } from './tower-candidates'
+import { findSessionCandidate, pickHomePlace } from './tower-candidates'
 import { createTowerActions } from './tower-actions'
 import { towerBotHostSettled } from './tower-bot-listings'
 import { readTowerLatest, publishTowerLatest } from './tower-latest'
@@ -31,7 +31,7 @@ import { useLiveDashboardSnapshot } from '@/components/dashboard/snapshot/useLiv
 import { openBotGroup } from '@/lib/bot-group-catalog'
 import { towerItemFacts } from './tower-item-facts'
 import { buildCommanderBoard } from './tower-tasks'
-import { buildTowerView, NOT_READY_TOWER_VIEW } from './tower-view-build'
+import { buildTowerViewParts, NOT_READY_TOWER_VIEW } from './tower-view-build'
 import { useTowerBotHosts } from './use-tower-bot-hosts'
 import { useTowerBotItems } from './use-tower-bot-items'
 import { useTowerBotSync } from './use-tower-bot-sync'
@@ -111,9 +111,9 @@ export function useTowerView(): TowerView {
 
   const ready = state !== null && hostsSnap.hydrated && hostsSnap.hosts.every(towerBotHostSettled)
   const previous = useRef<TowerView>(NOT_READY_TOWER_VIEW)
-  const view = useMemo(() => {
+  const parts = useMemo(() => {
     if (!state || !ready) {
-      return NOT_READY_TOWER_VIEW
+      return { view: NOT_READY_TOWER_VIEW, places: new Map<string, string[]>() }
     }
     const botMembers = new Map<string, string>()
     const homeMembers = new Map<string, string>()
@@ -152,7 +152,7 @@ export function useTowerView(): TowerView {
       ...(board.completed ?? []),
       ...(board.failed ?? [])
     ]
-    const next = buildTowerView({
+    const next = buildTowerViewParts({
       ready: true,
       state,
       plan: planTowerFloors(state),
@@ -180,7 +180,7 @@ export function useTowerView(): TowerView {
       }
     })
     // Members whose view did not change keep their object, so only the changed one re-renders.
-    return reuseEqualJson(previous.current, next)
+    return { view: reuseEqualJson(previous.current, next.view), places: next.places }
   }, [
     state,
     ready,
@@ -198,6 +198,7 @@ export function useTowerView(): TowerView {
     events,
     t
   ])
+  const { view, places } = parts
   previous.current = view
 
   const { targets } = projection
@@ -206,6 +207,8 @@ export function useTowerView(): TowerView {
       publishTowerLatest({
         view,
         botsByRef,
+        places,
+        sessionRows,
         openTarget: (id) => {
           const target = targets.get(id)
           if (target) {
@@ -220,7 +223,7 @@ export function useTowerView(): TowerView {
           return true
         }
       }),
-    [view, botsByRef, targets, roomEntries]
+    [view, botsByRef, places, sessionRows, targets, roomEntries]
   )
   return view
 }
@@ -242,8 +245,16 @@ export function useTowerActions(): TowerActions {
             const bot = latest.botsByRef.get(towerBotKey(member.source.hostId, member.source.botId))
             return bot ? openBotHome(bot) : false
           }
-          const first = member.sessions[0]
-          return first ? latest.openTarget(first.id) : false
+          // Open in several places, a session has no first one: the recorded place, else the only live one.
+          const places = member.sessions.flatMap((session) => {
+            const row = latest.sessionRows.find((r) => r.view.id === session.id)
+            return row && session.origin === 'home'
+              ? [{ id: session.id, worktreeId: row.worktreeId, status: row.view.status }]
+              : []
+          })
+          const recorded = member.source.kind === 'session' ? member.source.worktreeId : ''
+          const place = pickHomePlace(places, recorded)
+          return place ? latest.openTarget(place.id) : false
         },
         botName: (ref) =>
           readTowerLatest()?.botsByRef.get(towerBotKey(ref.hostId, ref.botId))?.name ?? null,
@@ -251,6 +262,8 @@ export function useTowerActions(): TowerActions {
           const latest = readTowerLatest()
           return latest ? findSessionCandidate(latest.view.candidates, session) : null
         },
+        sessionPlaces: (session) =>
+          readTowerLatest()?.places.get(towerHomeKey(session.hostId, session.sessionKey)),
         newId: () => createNonSecureContextUuid()
       }),
     []
