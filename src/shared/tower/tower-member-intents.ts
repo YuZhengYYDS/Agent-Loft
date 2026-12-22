@@ -53,7 +53,7 @@ export function addBot(
 
 function pickSeatIsExplicit(draft: Draft, ref: TowerSeatRef): boolean {
   const { regularFloors } = planTowerFloorsFromMembers(draft.members, draft.commanderMemberId)
-  return ref.floor <= regularFloors + 1 && seatIsFree(draft, ref)
+  return ref.floor <= regularFloors && seatIsFree(draft, ref)
 }
 
 export function addSession(
@@ -74,6 +74,24 @@ export function addSession(
   )
   if (bound) {
     return bound.memberId
+  }
+  const { hostId, worktreeId } = intent.source
+  const returning = draft.members.find(
+    (m) =>
+      m.presence === 'removed' &&
+      m.source.kind === 'session' &&
+      m.source.hostId === hostId &&
+      m.source.worktreeId === worktreeId &&
+      m.source.sessionKeys.some((key) => keys.has(key))
+  )
+  if (returning) {
+    patchMember(draft, returning.memberId, {
+      profile: { ...intent.profile },
+      roleOverride: intent.role,
+      requestId: intent.requestId
+    })
+    restoreMember(draft, returning.memberId, intent.profile.name, intent.seat)
+    return returning.memberId
   }
   const source: TowerSessionSource = {
     ...intent.source,
@@ -112,6 +130,8 @@ export function removeMember(draft: Draft, memberId: string): void {
   }
 }
 
+// Naming a commander while the bound one is not active is allowed: the top office is vacant then, and the
+// old commander is not seated until it returns.
 export function setCommander(draft: Draft, memberId: string | null): void {
   const previous = draft.commanderMemberId
   if (previous === memberId && draft.commanderChosenByOwner) {

@@ -60,7 +60,7 @@ export function pickSeat(
   const { regularFloors } = planTowerFloorsFromMembers(draft.members, draft.commanderMemberId)
   if (
     isValidTowerSeat(explicit) &&
-    explicit.floor <= regularFloors + 1 &&
+    explicit.floor <= regularFloors &&
     seatIsFree(draft, explicit)
   ) {
     return explicit
@@ -113,6 +113,9 @@ export function addMember(
   return memberId
 }
 
+// A commander that is not active leaves the top office vacant (its member id stays bound). When it
+// returns it is the commander again with no regular seat, unless the owner named someone else meanwhile,
+// in which case it comes back as an ordinary member and is seated by the normal rule.
 export function restoreMember(
   draft: Draft,
   memberId: string,

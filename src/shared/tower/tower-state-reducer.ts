@@ -146,7 +146,7 @@ export function applyTowerIntent(
         return fail(state, 'invalid')
       }
       const { regularFloors } = planTowerFloorsFromMembers(draft.members, draft.commanderMemberId)
-      if (!checkSeatRef(intent.seat) || intent.seat.floor > regularFloors + 1) {
+      if (!checkSeatRef(intent.seat) || intent.seat.floor > regularFloors) {
         return fail(state, 'no-such-seat')
       }
       memberId = intent.memberId

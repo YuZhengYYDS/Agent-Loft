@@ -361,3 +361,119 @@ describe('errors', () => {
     expect(moved.state.members[0].seat).toEqual({ floor: 1, seat: 1 })
   })
 })
+
+describe('explicit seats never create a floor', () => {
+  it('reclaims floor 2 when its only member moves into a free seat on floor 1', () => {
+    const { state, env } = addBots(6)
+    const freed = apply(state, { type: 'remove', memberId: 'm2' }, env).state
+    const moved = apply(
+      freed,
+      { type: 'move-seat', memberId: 'm6', seat: { floor: 1, seat: 2 } },
+      env
+    )
+    expect(moved.state.members[5].seat).toEqual({ floor: 1, seat: 2 })
+    expect(floors(moved.state)).toEqual([1, 2])
+    expect(moved.addedFloor).toBe(false)
+  })
+
+  it('rejects move-seat to the floor above the building', () => {
+    const { state, env } = addBots(6)
+    const result = apply(
+      state,
+      { type: 'move-seat', memberId: 'm1', seat: { floor: 3, seat: 0 } },
+      env
+    )
+    expect(result.error).toBe('no-such-seat')
+    expect(result.changed).toBe(false)
+    expect(result.state).toBe(state)
+  })
+
+  it('seats an add-bot with an explicit seat above the building on a free existing seat', () => {
+    const { state, env } = addBots(3)
+    const result = apply(
+      state,
+      { type: 'add-bot', hostId: 'h1', botId: 'x', name: 'X', seat: { floor: 2, seat: 0 } },
+      env
+    )
+    expect(seatOf(result.state, result.memberId!)).toEqual({ floor: 1, seat: 4 })
+    expect(result.addedFloor).toBe(false)
+    expect(floors(result.state)).toEqual([1, 2])
+  })
+})
+
+describe('session re-entry', () => {
+  const profile = { name: 'S', avatar: null, avatarColor: null, avatarOutfit: null }
+  const session = (requestId: string, name: string, role: string | null): TowerIntent => ({
+    type: 'add-session',
+    requestId,
+    source: { kind: 'session', hostId: 'h1', worktreeId: 'w', agent: 'codex', sessionKeys: ['k1'] },
+    profile: { ...profile, name },
+    role
+  })
+
+  it('restores the removed member with its employee number and takes the new profile', () => {
+    const env = makeEnv()
+    const first = apply(emptyTowerState(), session('r1', 'Old', 'a'), env)
+    const removed = apply(first.state, { type: 'remove', memberId: first.memberId! }, env).state
+    const back = apply(removed, session('r2', 'New', 'b'), env)
+    expect(back.memberId).toBe(first.memberId)
+    expect(back.state.members).toHaveLength(1)
+    expect(back.state.members[0]).toMatchObject({
+      employeeNo: 1,
+      presence: 'active',
+      requestId: 'r2',
+      roleOverride: 'b',
+      lastKnownName: 'New',
+      seat: { floor: 1, seat: 0 }
+    })
+    expect(back.state.members[0].profile?.name).toBe('New')
+    expect(back.state.nextEmployeeNo).toBe(2)
+  })
+})
+
+describe('retired commander', () => {
+  const local = (names: string[], complete = true): TowerIntent => ({
+    type: 'sync-bots',
+    listing: {
+      hostId: 'local',
+      complete,
+      bots: names.map((n, i) => ({ botId: `b-${n}`, name: n, createdAt: i }))
+    }
+  })
+
+  function withCommander() {
+    const env = makeEnv()
+    const state = apply(emptyTowerState(), local(['Fable 5.2', 'A', 'B']), env).state
+    return { state, env }
+  }
+
+  it('keeps the plan and regular members still while the commander is retired', () => {
+    const { state, env } = withCommander()
+    const before = planTowerFloors(state)
+    const gone = apply(state, local(['A', 'B']), env).state
+    expect(gone.commanderMemberId).toBe('m1')
+    expect(gone.members[0].presence).toBe('retired')
+    expect(planTowerFloors(gone)).toEqual(before)
+    expect(gone.members.slice(1).map((m) => m.seat)).toEqual(
+      state.members.slice(1).map((m) => m.seat)
+    )
+  })
+
+  it('is the commander again, without a seat, when the bot reappears', () => {
+    const { state, env } = withCommander()
+    const gone = apply(state, local(['A', 'B']), env).state
+    const back = apply(gone, local(['Fable 5.2', 'A', 'B']), env).state
+    expect(back.commanderMemberId).toBe('m1')
+    expect(back.members[0]).toMatchObject({ presence: 'active', seat: null })
+  })
+
+  it('returns as an ordinary member when another commander was named meanwhile', () => {
+    const { state, env } = withCommander()
+    const gone = apply(state, local(['A', 'B']), env).state
+    const named = apply(gone, { type: 'set-commander', memberId: 'm2' }, env).state
+    expect(named.commanderMemberId).toBe('m2')
+    const back = apply(named, local(['Fable 5.2', 'A', 'B']), env).state
+    expect(back.commanderMemberId).toBe('m2')
+    expect(back.members[0]).toMatchObject({ presence: 'active', seat: { floor: 1, seat: 0 } })
+  })
+})
