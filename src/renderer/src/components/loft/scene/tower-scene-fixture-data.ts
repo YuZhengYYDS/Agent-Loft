@@ -1,5 +1,4 @@
 // Deterministic fixture presets for Living Pixel Tower visual verification sheets.
-import type { BotMascotId } from '../../../../../shared/bot-avatar'
 import type { CommanderFloorScene, RegularFloorScene } from './tower-scene-contract'
 
 export const REFERENCE_COMMANDER: CommanderFloorScene = {
@@ -58,7 +57,7 @@ export const MULTI_STATUS_COMMANDER: CommanderFloorScene = {
   floor: 2,
   commander: {
     memberId: 'sample-commander-m2',
-    person: { mascotId: 'V1' as BotMascotId, outfit: 'detective' },
+    person: { mascotId: 'V1', outfit: 'detective' },
     status: 'completed',
     selected: false
   },
@@ -89,13 +88,13 @@ export const MULTI_STATUS_REGULAR: RegularFloorScene = {
     },
     {
       memberId: 'm2-s3',
-      person: { mascotId: 'Y1' as BotMascotId, outfit: 'artist' },
+      person: { mascotId: 'Y1', outfit: 'artist' },
       status: 'failed',
       selected: true
     },
     {
       memberId: 'm2-s4',
-      person: { mascotId: 'U1' as BotMascotId, outfit: 'security' },
+      person: { mascotId: 'U1', outfit: 'security' },
       status: 'offline',
       selected: false
     }
@@ -188,31 +187,31 @@ export function makeVariantFloor(floor: number): RegularFloorScene {
     [
       {
         memberId: 'v4-a',
-        person: { mascotId: 'U1' as BotMascotId, outfit: null },
+        person: { mascotId: 'U1', outfit: null },
         status: 'running',
         selected: false
       },
       {
         memberId: 'v4-b',
-        person: { mascotId: 'Y1' as BotMascotId, outfit: 'reviewer' },
+        person: { mascotId: 'Y1', outfit: 'reviewer' },
         status: 'reviewing',
         selected: false
       },
       {
         memberId: 'v4-c',
-        person: { mascotId: 'X1' as BotMascotId, outfit: 'security' },
+        person: { mascotId: 'X1', outfit: 'security' },
         status: 'running',
         selected: false
       },
       {
         memberId: 'v4-d',
-        person: { mascotId: 'B2' as BotMascotId, outfit: null },
+        person: { mascotId: 'B2', outfit: null },
         status: 'failed',
         selected: false
       },
       {
         memberId: 'v4-e',
-        person: { mascotId: 'E2' as BotMascotId, outfit: 'night-shift' },
+        person: { mascotId: 'E2', outfit: 'night-shift' },
         status: 'offline',
         selected: false
       }

@@ -28,7 +28,7 @@ import type { TowerSeatIndex } from '../../../../../shared/tower/tower-state-con
 
 export { renderFloorSnapshot }
 
-const ANCHORS = layoutsData.anchors as TowerSceneAnchors
+const ANCHORS: TowerSceneAnchors = layoutsData.anchors
 
 function updateCompletedMap(
   scene: FloorScene,
