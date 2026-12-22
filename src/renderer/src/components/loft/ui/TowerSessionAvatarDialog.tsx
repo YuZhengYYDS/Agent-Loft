@@ -20,11 +20,18 @@ import {
   PICKABLE_BOT_MASCOT_IDS,
   type BotMascotId
 } from '../../../../../shared/bot-avatar'
+import { DEFAULT_BOT_AVATAR_COLOR } from '../../../../../shared/bots/bot-avatar-color'
 import { wornBotOutfit, type BotAvatarOutfit } from '../../../../../shared/bots/bot-avatar-outfit'
 import { avatarMascotId } from '../../../../../shared/tower/tower-stand-in-mascot'
 import type { TowerMemberProfile } from '../../../../../shared/tower/tower-state-contract'
 import type { TowerActions, TowerMemberView } from '../tower-view-contract'
 import { towerActionErrorMessage } from './tower-ui-helpers'
+
+function sameDisplayedAvatarColor(a: string | null, b: string | null): boolean {
+  return (
+    (a ?? DEFAULT_BOT_AVATAR_COLOR).toLowerCase() === (b ?? DEFAULT_BOT_AVATAR_COLOR).toLowerCase()
+  )
+}
 
 export type TowerSessionAvatarDialogProps = {
   open: boolean
@@ -65,7 +72,7 @@ export function TowerSessionAvatarDialog({
   }
 
   const pickColor = (color: string | null): void => {
-    setColorDraft(color === liveColor ? undefined : color)
+    setColorDraft(sameDisplayedAvatarColor(color, liveColor) ? undefined : color)
   }
 
   const pickOutfit = (outfit: BotAvatarOutfit | null): void => {
@@ -111,7 +118,7 @@ export function TowerSessionAvatarDialog({
     if (avatarDraft !== undefined && avatarDraft !== liveMascot) {
       patch.avatar = mascotAvatar(avatarDraft)
     }
-    if (colorDraft !== undefined && colorDraft !== liveColor) {
+    if (colorDraft !== undefined && !sameDisplayedAvatarColor(colorDraft, liveColor)) {
       patch.avatarColor = colorDraft
     }
     if (outfitDraft !== undefined && outfitDraft !== liveOutfit) {

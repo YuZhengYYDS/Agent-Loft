@@ -392,6 +392,37 @@ describe('Rule A: TowerSessionAvatarDialog sparse setProfile + live preview (8-r
       },
       expectedPreview: { mascot: 'A1', color: null, outfit: null },
       expectedPatch: null
+    },
+    {
+      row: 9,
+      label: 'explicit #b3dbf4 + re-click already-pressed Sky -> no setProfile call',
+      initial: { avatar: 'mascot:A1', color: '#b3dbf4', outfit: 'tie' },
+      userActions: () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Sky' }))
+      },
+      expectedPreview: { mascot: 'A1', color: '#b3dbf4', outfit: 'tie' },
+      expectedPatch: null
+    },
+    {
+      row: 10,
+      label: 'stored null + click Sky (default) -> no setProfile call',
+      initial: { avatar: 'mascot:A1', color: null, outfit: 'tie' },
+      userActions: () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Sky' }))
+      },
+      expectedPreview: { mascot: 'A1', color: null, outfit: 'tie' },
+      expectedPatch: null
+    },
+    {
+      row: 11,
+      label: 'explicit #b3dbf4 -> Pink -> Sky -> returns to unchanged -> no setProfile call',
+      initial: { avatar: 'mascot:A1', color: '#b3dbf4', outfit: 'tie' },
+      userActions: () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Pink' }))
+        fireEvent.click(screen.getByRole('button', { name: 'Sky' }))
+      },
+      expectedPreview: { mascot: 'A1', color: '#b3dbf4', outfit: 'tie' },
+      expectedPatch: null
     }
   ]
 
