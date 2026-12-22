@@ -3,8 +3,10 @@ import { Dialog } from '@/components/ui/dialog'
 import { PortalContainerContext } from '@/components/ui/portal-container-context'
 import { defineFixture } from '@/component-fixtures/component-fixture'
 import { setRendererUiLanguage } from '@/i18n/i18n'
+import { pixelPeople } from '@/lib/pixel-people/pixel-people'
 import { getDefaultSettings } from '../../../../../shared/loft-profiles/constants'
 import type { TowerCollabEvent } from '../../../../../shared/tower/tower-collab-contract'
+import { towerScene } from '../scene/tower-scene'
 import {
   SAMPLE_TOWER_MEMBER_IDS,
   sampleTowerActions,
@@ -13,8 +15,6 @@ import {
 } from '../tower-sample-view'
 import type { TowerView } from '../tower-view-contract'
 import { TowerShell } from './TowerShell'
-import { blueprintPeople } from './fixture-support/blueprint-people'
-import { blueprintScene } from './fixture-support/blueprint-scene'
 
 const fixtureActions = sampleTowerActions()
 
@@ -48,8 +48,8 @@ function M3FixtureStage({
             <TowerShell
               view={view}
               actions={fixtureActions}
-              scene={blueprintScene}
-              people={blueprintPeople}
+              scene={towerScene}
+              people={pixelPeople}
               onLeave={() => {}}
               initialSelection={initialSelection}
             />

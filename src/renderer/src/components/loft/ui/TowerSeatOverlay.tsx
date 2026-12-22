@@ -3,13 +3,15 @@ import { Crown, Plus, Star } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import type { SeatAnchor } from '../scene/tower-scene-contract'
-import { TOWER_FLOOR_HEIGHT, TOWER_FLOOR_WIDTH } from '../scene/tower-scene-contract'
+import {
+  TOWER_FLOOR_HEIGHT,
+  TOWER_FLOOR_WIDTH,
+  TOWER_PLATE_ZONE
+} from '../scene/tower-scene-contract'
 import type { TowerMemberView } from '../tower-view-contract'
 import { TowerStatusGlyph } from './TowerBrandIcon'
 import { towerStatusLabel } from './tower-ui-helpers'
 
-// Matches Helium TOWER_PLATE_ZONE ({ width: 44, height: 12 } on 384x160); swap to contract import once merged.
-const FALLBACK_PLATE_ZONE = { width: 44, height: 12 } as const
 const COMPACT_SCALE_THRESHOLD = 2.5
 
 export type TowerSeatOverlayProps = {
@@ -71,8 +73,8 @@ export const TowerSeatOverlay = memo(function TowerSeatOverlay({
   const plateLeft = pct(anchor.plate.x - anchor.hit.x, anchor.hit.width)
   const plateTop = pct(anchor.plate.y - anchor.hit.y, anchor.hit.height)
   const compactPlate = cssPxPerArtPx < COMPACT_SCALE_THRESHOLD
-  const maxPlateWidth = Math.max(24, Math.floor(FALLBACK_PLATE_ZONE.width * cssPxPerArtPx))
-  const maxPlateHeight = Math.max(10, Math.floor(FALLBACK_PLATE_ZONE.height * cssPxPerArtPx))
+  const maxPlateWidth = Math.max(1, Math.floor(TOWER_PLATE_ZONE.width * cssPxPerArtPx))
+  const maxPlateHeight = Math.max(1, Math.floor(TOWER_PLATE_ZONE.height * cssPxPerArtPx))
 
   const handleClick = (): void => {
     if (member) {

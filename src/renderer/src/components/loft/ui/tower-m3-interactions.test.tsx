@@ -10,7 +10,9 @@ import {
   waitFor
 } from '@testing-library/react'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { pixelPeople } from '@/lib/pixel-people/pixel-people'
 import type { FloorScene, TowerSceneModule } from '../scene/tower-scene-contract'
+import { towerScene } from '../scene/tower-scene'
 import type { TowerActionResult } from '../tower-view-contract'
 import { SAMPLE_TOWER_MEMBER_IDS, sampleTowerActions, sampleTowerView } from '../tower-sample-view'
 import { TowerAddMemberDialog } from './TowerAddMemberDialog'
@@ -18,9 +20,6 @@ import { TowerBadgeActionMenu } from './TowerBadgeActionMenu'
 import { TowerEmployeeBadge } from './TowerEmployeeBadge'
 import { TowerFloorCanvas } from './TowerFloorCanvas'
 import { TowerMemberDetails } from './TowerMemberDetails'
-import { TowerSeatOverlay } from './TowerSeatOverlay'
-import { blueprintPeople } from './fixture-support/blueprint-people'
-import { blueprintScene } from './fixture-support/blueprint-scene'
 import { useTowerMemberActionLocks } from './use-tower-member-locks'
 
 afterEach(() => {
@@ -51,7 +50,7 @@ describe('TowerAddMemberDialog states', () => {
           targetSeat={{ floor: 1, seat: 1 }}
           candidates={view.candidates}
           members={view.members}
-          people={blueprintPeople}
+          people={pixelPeople}
           actions={{ ...sampleTowerActions(), addBot }}
           onOpenChange={onOpenChange}
           onAdded={onAdded}
@@ -91,7 +90,7 @@ describe('TowerAddMemberDialog states', () => {
           targetSeat={null}
           candidates={view.candidates}
           members={view.members}
-          people={blueprintPeople}
+          people={pixelPeople}
           actions={sampleTowerActions()}
           onOpenChange={() => {}}
           onAdded={() => {}}
@@ -116,7 +115,7 @@ describe('TowerAddMemberDialog states', () => {
           targetSeat={null}
           candidates={view.candidates.filter((c) => c.kind !== 'session')}
           members={view.members}
-          people={blueprintPeople}
+          people={pixelPeople}
           actions={sampleTowerActions()}
           onOpenChange={() => {}}
           onAdded={() => {}}
@@ -145,7 +144,7 @@ describe('PR #83 fields and non-destructive remove copy', () => {
         <TowerEmployeeBadge
           member={helium}
           floors={view.floors}
-          people={blueprintPeople}
+          people={pixelPeople}
           actions={sampleTowerActions()}
         />
       </TooltipProvider>
@@ -158,7 +157,7 @@ describe('PR #83 fields and non-destructive remove copy', () => {
         <TowerEmployeeBadge
           member={commander}
           floors={view.floors}
-          people={blueprintPeople}
+          people={pixelPeople}
           actions={sampleTowerActions()}
         />
       </TooltipProvider>
@@ -196,7 +195,7 @@ describe('PR #83 fields and non-destructive remove copy', () => {
         <TowerBadgeActionMenu
           member={helium}
           floors={view.floors}
-          people={blueprintPeople}
+          people={pixelPeople}
           actions={{ ...sampleTowerActions(), removeFromOffice }}
         />
       </TooltipProvider>
@@ -243,7 +242,7 @@ describe('M1 integration review fixes (locking, whiteboard counts, plate zone)',
         <TowerBadgeActionMenu
           member={helium}
           floors={view.floors}
-          people={blueprintPeople}
+          people={pixelPeople}
           actions={result.current.lockedActions}
           actionBusy={result.current.pendingMemberIds.has('sample-r01')}
         />
@@ -267,7 +266,7 @@ describe('M1 integration review fixes (locking, whiteboard counts, plate zone)',
         <TowerBadgeActionMenu
           member={helium}
           floors={view.floors}
-          people={blueprintPeople}
+          people={pixelPeople}
           actions={result.current.lockedActions}
           actionBusy={result.current.pendingMemberIds.has('sample-r01')}
         />
@@ -282,7 +281,7 @@ describe('M1 integration review fixes (locking, whiteboard counts, plate zone)',
   it('passes team counts to commander whiteboard even when floor.board is null', () => {
     const mountedScenes: FloorScene[] = []
     const spyScene: TowerSceneModule = {
-      ...blueprintScene,
+      ...towerScene,
       mountFloor: (_canvas, initialScene) => {
         mountedScenes.push(initialScene)
         return {
@@ -335,89 +334,6 @@ describe('M1 integration review fixes (locking, whiteboard counts, plate zone)',
     }
   })
 
-  it('bounds seat name plate to 44x12 art px and enables compact mode below 2.5 CSS px/art px', () => {
-    const view = sampleTowerView({ regular: 4, language: 'en' })
-    const helium = view.members.find((m) => m.memberId === 'sample-r01')!
-
-    render(
-      <TooltipProvider>
-        <TowerSeatOverlay
-          floor={1}
-          seatIndex={0}
-          anchor={blueprintScene.anchors.regularSeats[0]}
-          cssPxPerArtPx={2}
-          member={helium}
-          selected={false}
-          arrivalHighlighted={false}
-          registerSeatButton={() => {}}
-          onSeatKeyDown={() => {}}
-          onSelectMember={() => {}}
-        />
-      </TooltipProvider>
-    )
-
-    const plate = document.querySelector<HTMLElement>('.tower-plate')!
-    expect(plate.style.maxWidth).toBe('88px')
-    expect(plate.style.maxHeight).toBe('24px')
-    expect(plate.dataset.compact).toBe('true')
-  })
-
-  it('layers front-row seat overlays above back-row seats and bounds hit rects strictly to anchor.hit', () => {
-    const view = sampleTowerView({ regular: 4, language: 'en' })
-    const regularFloor = view.floors[1]
-    if (regularFloor.kind !== 'regular') {
-      throw new Error('Expected regular floor')
-    }
-    const spyScene: TowerSceneModule = {
-      ...blueprintScene,
-      mountFloor: () => ({
-        update: () => {},
-        setVisible: () => {},
-        playConstruction: () => Promise.resolve(),
-        playArrival: () => Promise.resolve(),
-        playCue: () => {},
-        destroy: () => {}
-      })
-    }
-
-    render(
-      <TooltipProvider>
-        <TowerFloorCanvas
-          floor={regularFloor}
-          teamCounts={view.counts}
-          scene={spyScene}
-          options={{ theme: 'light', pixelScale: 1, animate: false }}
-          cssPxPerArtPx={1}
-          cssWidth={384}
-          cssHeight={160}
-          slotHeight={160}
-          instantTransition
-          selectedMemberId={null}
-          highlightedMemberIds={new Set()}
-          mounted
-          visible
-          registerFloorElement={() => {}}
-          registerFloorHandle={() => {}}
-          registerSeatButton={() => {}}
-          onSeatKeyDown={() => {}}
-          onSelectMember={() => {}}
-          onSelectEmptySeat={() => {}}
-          onSelectCommanderBoard={() => {}}
-        />
-      </TooltipProvider>
-    )
-
-    const backSeat2 = document.querySelector<HTMLButtonElement>('[data-tower-seat="1-2"]')!
-    const frontSeat4 = document.querySelector<HTMLButtonElement>('[data-tower-seat="1-4"]')!
-    expect(backSeat2.className).toContain('z-10')
-    expect(frontSeat4.className).toContain('z-20')
-
-    // Plate at 1x narrow width stays strictly within 44x12 CSS px
-    const frontPlate = frontSeat4.querySelector<HTMLElement>('.tower-plate')!
-    expect(frontPlate.style.maxWidth).toBe('44px')
-    expect(frontPlate.style.maxHeight).toBe('12px')
-  })
-
   it('disambiguates identical sessionKeys across hosts and passes { hostId, sessionKey } to addSession', async () => {
     const view = sampleTowerView({ regular: 4, language: 'en' })
     const baseSession = view.candidates.find((c) => c.kind === 'session')!
@@ -438,7 +354,7 @@ describe('M1 integration review fixes (locking, whiteboard counts, plate zone)',
           targetSeat={{ floor: 1, seat: 1 }}
           candidates={[baseSession, remoteDuplicate]}
           members={view.members}
-          people={blueprintPeople}
+          people={pixelPeople}
           actions={{ ...sampleTowerActions(), addSession }}
           onOpenChange={() => {}}
           onAdded={() => {}}

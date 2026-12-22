@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { TowerCollabEvent } from '../../../../../shared/tower/tower-collab-contract'
 import { TOWER_FLOOR_HEIGHT, TOWER_ROOF_HEIGHT } from '../scene/tower-scene-contract'
+import { towerScene } from '../scene/tower-scene'
 import { sampleTowerView } from '../tower-sample-view'
-import { blueprintScene } from './fixture-support/blueprint-scene'
 import {
   buildCollabPlaybackPlan,
   createBoundedIdSet,
@@ -84,18 +84,17 @@ describe('collaboration event gating, dedup, and route calculation', () => {
   it('computes exact tower art-pixel route coordinates across floors', () => {
     const view = sampleTowerView({ regular: 6 }) // 3F commander (idx 0), 2F (idx 1), 1F (idx 2)
     const map = new Map(view.members.map((m) => [m.memberId, m]))
-    const plan = buildCollabPlaybackPlan(baseEvent, view.floors, map, blueprintScene.anchors)
+    const plan = buildCollabPlaybackPlan(baseEvent, view.floors, map, towerScene.anchors)
     expect(plan).not.toBeNull()
     expect(plan!.route).toEqual({
       kind: 'letter',
       from: {
-        x: blueprintScene.anchors.commanderSeat.desk.x,
-        y: TOWER_ROOF_HEIGHT + 0 * TOWER_FLOOR_HEIGHT + blueprintScene.anchors.commanderSeat.desk.y
+        x: towerScene.anchors.commanderSeat.desk.x,
+        y: TOWER_ROOF_HEIGHT + 0 * TOWER_FLOOR_HEIGHT + towerScene.anchors.commanderSeat.desk.y
       },
       to: {
-        x: blueprintScene.anchors.regularSeats[0].desk.x,
-        y:
-          TOWER_ROOF_HEIGHT + 2 * TOWER_FLOOR_HEIGHT + blueprintScene.anchors.regularSeats[0].desk.y
+        x: towerScene.anchors.regularSeats[0].desk.x,
+        y: TOWER_ROOF_HEIGHT + 2 * TOWER_FLOOR_HEIGHT + towerScene.anchors.regularSeats[0].desk.y
       }
     })
     expect(plan!.targetFloor).toBe(1)
