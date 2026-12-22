@@ -41,6 +41,7 @@ export function TowerBadgeSubDialogs({
   onRemoved
 }: TowerBadgeSubDialogsProps): React.JSX.Element {
   const t = useTranslate()
+  const initialRole = (member.role ?? '').trim()
   const [roleDraft, setRoleDraft] = useState(member.role ?? '')
   const [selectedMascot, setSelectedMascot] = useState<BotMascotId>(member.person.mascotId)
   const [busy, setBusy] = useState(false)
@@ -101,7 +102,12 @@ export function TowerBadgeSubDialogs({
             className="space-y-3"
             onSubmit={(event) => {
               event.preventDefault()
-              void runAction(() => actions.setRole(member.memberId, roleDraft.trim() || null))
+              const trimmed = roleDraft.trim()
+              if (trimmed === initialRole) {
+                closeCleanly()
+                return
+              }
+              void runAction(() => actions.setRole(member.memberId, trimmed || null))
             }}
           >
             <Input

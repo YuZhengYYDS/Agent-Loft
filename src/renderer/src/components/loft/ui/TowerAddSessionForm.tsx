@@ -53,7 +53,7 @@ export function TowerAddSessionForm({
 
   return (
     <form
-      className="space-y-3"
+      className="flex min-h-0 flex-1 flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault()
         setSubmitted(true)
@@ -71,7 +71,11 @@ export function TowerAddSessionForm({
         )
       }}
     >
-      <div className="flex items-center gap-2">
+      <div
+        data-tower-add-session-scroll=""
+        className="scrollbar-sleek min-h-0 flex-1 space-y-3 overflow-y-auto pr-0.5"
+      >
+        <div className="flex items-center gap-2">
         <Button
           type="button"
           size="icon-xs"
@@ -141,7 +145,7 @@ export function TowerAddSessionForm({
 
       <div className="space-y-1.5">
         <Label>{t('tower.addMember.avatarLabel', 'Pixel avatar')}</Label>
-        <div className="grid max-h-36 grid-cols-6 gap-1.5 overflow-y-auto rounded-lg border border-border p-1.5 scrollbar-sleek">
+        <div className="grid grid-cols-[repeat(auto-fill,44px)] justify-center gap-1.5 rounded-lg border border-border p-1.5">
           {people.mascotIds.map((id) => {
             const src = people.portraitUrl({ mascotId: id, outfit: null }, 'portrait', scale)
             const active = mascotId === id
@@ -172,14 +176,15 @@ export function TowerAddSessionForm({
           })}
         </div>
       </div>
+      </div>
 
       {error && (
-        <p role="alert" className="text-xs text-destructive">
+        <p role="alert" className="shrink-0 text-xs text-destructive">
           {error}
         </p>
       )}
 
-      <div className="flex justify-end gap-2 pt-1">
+      <div data-tower-add-session-footer="" className="flex shrink-0 justify-end gap-2 pt-1">
         <Button type="button" variant="ghost" disabled={busy} onClick={onCancel}>
           {t('tower.actions.cancel', 'Cancel')}
         </Button>

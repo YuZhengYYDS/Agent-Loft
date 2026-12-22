@@ -30,6 +30,7 @@ import {
   type SeatFocusTarget
 } from './tower-navigation'
 import type { FloorSlotAnimation } from './tower-floor-motion'
+import { computeTowerViewportMetrics } from './tower-ui-helpers'
 import { setMapEntry, useTowerActiveLocate } from './use-tower-active-locate'
 import { useTowerFloorChoreography } from './use-tower-floor-choreography'
 import { useTowerFloorVirtualization, useTowerViewportSizing } from './use-tower-floor-visibility'
@@ -57,8 +58,13 @@ export type TowerViewportProps = {
   onSelectCommanderBoard: () => void
 }
 
-const STAGE_HORIZONTAL_PADDING = 28
 const EMPTY_HIGHLIGHTS: ReadonlySet<string> = new Set()
+const TOWER_ART_DIMENSIONS = {
+  floorWidth: TOWER_FLOOR_WIDTH,
+  floorHeight: TOWER_FLOOR_HEIGHT,
+  roofHeight: TOWER_ROOF_HEIGHT,
+  groundHeight: TOWER_GROUND_HEIGHT
+} as const
 
 export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>(
   function TowerViewport(
@@ -77,6 +83,7 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
     ref
   ): React.JSX.Element {
     const scrollRef = useRef<HTMLDivElement | null>(null)
+    const stageInnerRef = useRef<HTMLDivElement | null>(null)
     const stackHostRef = useRef<HTMLDivElement | null>(null)
     const courierRef = useRef<CourierLayerHandle | null>(null)
     const floorElementsRef = useRef<Map<string, HTMLDivElement>>(new Map())
@@ -120,20 +127,15 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
       [teamCounts.failed, teamCounts.needsInput, teamCounts.working]
     )
 
-    const { containerWidth, dpr } = useTowerViewportSizing(scrollRef)
+    const { stageInnerWidth, dpr } = useTowerViewportSizing(scrollRef, stageInnerRef)
     const { mountedFloors, visibleFloors, ensureFloorsMounted } = useTowerFloorVirtualization(
       scrollRef,
       floorElementsRef,
       floors
     )
 
-    const availableWidth = Math.max(TOWER_FLOOR_WIDTH, containerWidth - STAGE_HORIZONTAL_PADDING)
-    const pixelScale = Math.max(1, scene.pickPixelScale(availableWidth, dpr))
-    const cssScale = pixelScale / dpr
-    const cssWidth = Math.round(TOWER_FLOOR_WIDTH * cssScale)
-    const floorCssHeight = Math.round(TOWER_FLOOR_HEIGHT * cssScale)
-    const roofCssHeight = Math.round(TOWER_ROOF_HEIGHT * cssScale)
-    const groundCssHeight = Math.round(TOWER_GROUND_HEIGHT * cssScale)
+    const { pixelScale, cssScale, cssWidth, floorCssHeight, roofCssHeight, groundCssHeight } =
+      computeTowerViewportMetrics(stageInnerWidth, dpr, scene.pickPixelScale, TOWER_ART_DIMENSIONS)
 
     const hasActiveFloorAnimations = useCallback(() => activeAnimsRef.current.size > 0, [])
     const {
@@ -333,7 +335,7 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
 
     return (
       <div ref={scrollRef} className="tower-stage scrollbar-sleek min-h-0">
-        <div className="tower-stage-inner">
+        <div ref={stageInnerRef} className="tower-stage-inner">
           <div
             ref={stackHostRef}
             className="relative mx-auto flex flex-col items-center"

@@ -18,7 +18,7 @@ import { resetTowerPreferencesCacheForTests } from './tower-preferences'
 vi.mock('@/i18n/use-translate', () => ({
   useTranslate: () => (key: string, fallback?: string) => {
     if (key === 'tower.details.gettingSetUp') {
-      return '正在准备'
+      return '入职准备'
     }
     if (key === 'tower.details.noCurrentTask') {
       return '暂无'
@@ -110,7 +110,7 @@ describe('TowerMemberDetails BOT_CREATED_STATUS_LABEL localization', () => {
       />
     )
     // All 3 task surfaces localized: current task + recentTasks + commander board task list
-    expect(getAllByText('正在准备')).toHaveLength(3)
+    expect(getAllByText('入职准备')).toHaveLength(3)
     // Collaboration event.title remains untouched verbatim
     expect(getByText(BOT_CREATED_STATUS_LABEL)).toBeTruthy()
 

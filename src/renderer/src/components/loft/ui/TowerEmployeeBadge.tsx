@@ -2,6 +2,7 @@ import { memo, useMemo } from 'react'
 import { Star } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import type { PixelPeople } from '@/lib/pixel-people/pixel-people-contract'
+import { DEFAULT_BOT_AVATAR_COLOR } from '../../../../../shared/bots/bot-avatar-color'
 import type { TowerActions, TowerFloorView, TowerMemberView } from '../tower-view-contract'
 import { TowerBadgeActionMenu } from './TowerBadgeActionMenu'
 import { TowerStatusGlyph } from './TowerBrandIcon'
@@ -120,11 +121,12 @@ export const TowerEmployeeBadge = memo(function TowerEmployeeBadge({
           </div>
 
           <div
-            className="tower-portrait-frame flex items-center justify-center overflow-hidden rounded-xl"
+            data-tower-portrait-frame=""
+            className="flex items-center justify-center overflow-hidden rounded-xl"
             style={{
               width: PORTRAIT_FRAME_PX,
               height: PORTRAIT_FRAME_PX,
-              backgroundColor: member.avatar.avatarColor ?? undefined
+              backgroundColor: member.avatar.avatarColor ?? DEFAULT_BOT_AVATAR_COLOR
             }}
           >
             <img

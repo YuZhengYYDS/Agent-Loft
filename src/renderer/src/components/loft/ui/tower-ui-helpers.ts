@@ -15,6 +15,41 @@ export type IntegerPortraitMetrics = {
   cssSize: number
 }
 
+export type TowerViewportMetrics = {
+  pixelScale: number
+  cssScale: number
+  cssWidth: number
+  floorCssHeight: number
+  roofCssHeight: number
+  groundCssHeight: number
+}
+
+/** Picks the largest integer device-pixel scale fitting the actual stage inner width (min 1). */
+export function computeTowerViewportMetrics(
+  stageInnerWidth: number,
+  dpr: number,
+  pickPixelScale: (availableCssWidth: number, devicePixelRatio: number) => number,
+  dimensions: {
+    floorWidth: number
+    floorHeight: number
+    roofHeight: number
+    groundHeight: number
+  }
+): TowerViewportMetrics {
+  const safeDpr = Number.isFinite(dpr) && dpr > 0 ? dpr : 1
+  const availableWidth = Number.isFinite(stageInnerWidth) ? Math.max(0, stageInnerWidth) : 0
+  const pixelScale = Math.max(1, pickPixelScale(availableWidth, safeDpr))
+  const cssScale = pixelScale / safeDpr
+  return {
+    pixelScale,
+    cssScale,
+    cssWidth: Math.round(dimensions.floorWidth * cssScale),
+    floorCssHeight: Math.round(dimensions.floorHeight * cssScale),
+    roofCssHeight: Math.round(dimensions.roofHeight * cssScale),
+    groundCssHeight: Math.round(dimensions.groundHeight * cssScale)
+  }
+}
+
 export function computeIntegerPortraitMetrics(
   artSide: number,
   targetCssSize: number,
@@ -114,9 +149,7 @@ export function towerTaskStateLabel(state: TowerTaskState, t: Translate): string
 }
 
 export function formatTowerTaskTitle(title: string, t: Translate): string {
-  return title === BOT_CREATED_STATUS_LABEL
-    ? t('tower.details.gettingSetUp', 'Getting set up')
-    : title
+  return title === BOT_CREATED_STATUS_LABEL ? t('tower.details.gettingSetUp', 'Onboarding') : title
 }
 
 export function towerSessionOriginLabel(
