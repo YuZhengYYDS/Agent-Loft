@@ -58,7 +58,8 @@ def _draw_leaf(
 
 
 def build_desk_1f() -> PixelCanvas:
-    c = PixelCanvas(52, 26)
+    """52x24 front-elevated 3/4 honey-oak office desk (sleek 24px height for crisp plate zone clearance)."""
+    c = PixelCanvas(52, 24)
     # Warm sunlit honey-oak tabletop
     c.rect(2, 2, 48, 7, "dk2")
     c.hline(3, 48, 2, "dk1")
@@ -68,20 +69,20 @@ def build_desk_1f() -> PixelCanvas:
     c.hline(7, 17, 5, "dk1")
     c.hline(26, 38, 6, "dk3")
     # Modesty apron
-    c.rect(5, 10, 42, 5, "dk3")
+    c.rect(5, 10, 42, 4, "dk3")
     c.hline(6, 45, 10, "dk4")
-    c.hline(6, 45, 14, "dk4")
-    # Sturdy tapered legs + back depth legs
-    c.rect(3, 10, 4, 15, "dk3")
-    c.vline(3, 10, 24, "dk2")
-    c.vline(6, 10, 24, "dk4")
-    c.rect(45, 10, 4, 15, "dk3")
-    c.vline(45, 10, 24, "dk2")
-    c.vline(48, 10, 24, "dk4")
-    c.rect(9, 15, 3, 7, "dk5")
-    c.rect(40, 15, 3, 7, "dk5")
+    c.hline(6, 45, 13, "dk4")
+    # Sturdy tapered legs + back depth legs (bottom fill y=22, outline y=23)
+    c.rect(3, 10, 4, 13, "dk3")
+    c.vline(3, 10, 22, "dk2")
+    c.vline(6, 10, 22, "dk4")
+    c.rect(45, 10, 4, 13, "dk3")
+    c.vline(45, 10, 22, "dk2")
+    c.vline(48, 10, 22, "dk4")
+    c.rect(9, 14, 3, 6, "dk5")
+    c.rect(40, 14, 3, 6, "dk5")
     # Right side pedestal drawers with subtle wood pulls
-    c.rect(35, 10, 10, 11, "dk3")
+    c.rect(35, 10, 10, 10, "dk3")
     c.box(36, 11, 8, 4, "dk4", "dk2")
     c.hline(39, 41, 13, "dk5")
     c.box(36, 16, 8, 4, "dk4", "dk2")
@@ -585,7 +586,7 @@ def build_bookcase(variant: str) -> PixelCanvas:
         c.vline(49, 14, 65, "dk4")
         book_colors = ["bkR", "bkB", "bkY", "bkG", "bkP", "bkO", "bkT", "bkC"]
         for shelf_idx, sy in enumerate((17, 29, 41, 53)):
-            c.rect(5, sy, 42, 9, "dk5")
+            c.rect(5, sy, 42, 9, "dk3")
             c.hline(5, 46, sy + 9, "dk2")
             c.hline(5, 46, sy + 10, "dk4")
             bx = 6
@@ -767,6 +768,48 @@ def build_sunset_painting(skewed: bool = False) -> PixelCanvas:
     return c
 
 
+def build_agent_loft_plaque() -> PixelCanvas:
+    """40x19 brass-and-walnut framed 'AGENT LOFT' brand plaque with pixel building mark (2F wall)."""
+    c = PixelCanvas(40, 19)
+    # Outer walnut & brass frame
+    c.rect(1, 1, 38, 17, "wn3")
+    c.hline(2, 37, 1, "brs2")
+    c.hline(2, 37, 17, "wn5")
+    c.box(2, 2, 36, 15, "brs2", "cR4")
+    c.hline(3, 36, 2, "brs1")
+    c.hline(3, 36, 3, "cR3")
+    # Tiny 7x11 Agent Loft pixel building icon on left (x=4..10, y=4..14)
+    c.rect(4, 6, 7, 9, "cR2")
+    c.hline(5, 9, 5, "cR1")
+    c.hline(6, 8, 4, "brs1")
+    c.rect(5, 7, 2, 2, "gold1")
+    c.rect(8, 7, 2, 2, "gold1")
+    c.rect(5, 10, 2, 2, "gold1")
+    c.rect(8, 10, 2, 2, "gold1")
+    c.rect(7, 13, 2, 2, "brs2")
+    # Crisp 4x5 uppercase "AGENT" (y=4..8, x=13..35, with 2px right margin before brass frame!)
+    letters_row1 = [
+        (13, [".##.", "#..#", "####", "#..#", "#..#"]),  # A
+        (18, [".###", "#...", "#.##", "#..#", ".###"]),  # G
+        (23, ["####", "#...", "###.", "#...", "####"]),  # E
+        (28, ["#..#", "##.#", "#.##", "#..#", "#..#"]),  # N
+        (33, ["###", ".#.", ".#.", ".#.", ".#."]),       # T
+    ]
+    for lx, glyph in letters_row1:
+        c.stamp_ascii(lx, 4, glyph, {"#": "w"})
+    # Crisp 4x5 uppercase "LOFT" in warm gold-cream (y=10..14, x=16..34)
+    letters_row2 = [
+        (16, ["#...", "#...", "#...", "#...", "####"]),  # L
+        (21, [".##.", "#..#", "#..#", "#..#", ".##."]),  # O
+        (26, ["####", "#...", "###.", "#...", "#..."]),  # F
+        (31, ["###", ".#.", ".#.", ".#.", ".#."]),       # T
+    ]
+    for lx, glyph in letters_row2:
+        c.stamp_ascii(lx, 10, glyph, {"#": "gold1"})
+    c.auto_outline("O")
+    return c
+
+
 def build_elevator_door() -> PixelCanvas:
     c = PixelCanvas(28, 66)
     c.rect(8, 1, 12, 5, "wn3")
@@ -846,38 +889,42 @@ def build_ground_bush() -> PixelCanvas:
 
 
 def build_layouts() -> dict[str, object]:
+    """384x160 layout with verified >=5px 44x12 TOWER_PLATE_ZONE clearance for every seat."""
     anchors = {
         "regularSeats": [
+            # Back row: deskY=64, desk bottom=87, plate.y=87 (zone y=87..98, 5px clear above front heads y>=103!)
             {
-                "hit": {"x": 54, "y": 50, "width": 74, "height": 50},
-                "plate": {"x": 96, "y": 94},
-                "desk": {"x": 102, "y": 77},
+                "hit": {"x": 54, "y": 40, "width": 74, "height": 50},
+                "plate": {"x": 96, "y": 87},
+                "desk": {"x": 102, "y": 67},
             },
             {
-                "hit": {"x": 164, "y": 50, "width": 68, "height": 50},
-                "plate": {"x": 200, "y": 94},
-                "desk": {"x": 204, "y": 77},
+                "hit": {"x": 164, "y": 40, "width": 68, "height": 50},
+                "plate": {"x": 200, "y": 87},
+                "desk": {"x": 204, "y": 67},
             },
             {
-                "hit": {"x": 258, "y": 50, "width": 74, "height": 50},
-                "plate": {"x": 296, "y": 94},
-                "desk": {"x": 284, "y": 77},
+                "hit": {"x": 258, "y": 40, "width": 74, "height": 50},
+                "plate": {"x": 296, "y": 87},
+                "desk": {"x": 284, "y": 67},
+            },
+            # Front row: deskY=123, desk bottom=146, plate.y=146 (zone y=146..157, cleanly inside 160px!)
+            {
+                "hit": {"x": 100, "y": 99, "width": 74, "height": 50},
+                "plate": {"x": 142, "y": 146},
+                "desk": {"x": 148, "y": 126},
             },
             {
-                "hit": {"x": 100, "y": 96, "width": 74, "height": 50},
-                "plate": {"x": 142, "y": 138},
-                "desk": {"x": 148, "y": 121},
-            },
-            {
-                "hit": {"x": 214, "y": 96, "width": 74, "height": 50},
-                "plate": {"x": 253, "y": 138},
-                "desk": {"x": 242, "y": 121},
+                "hit": {"x": 214, "y": 99, "width": 74, "height": 50},
+                "plate": {"x": 253, "y": 146},
+                "desk": {"x": 242, "y": 126},
             },
         ],
+        # Commander: deskY=76, execDesk bottom=129, plate.y=129 (zone y=129..140)
         "commanderSeat": {
-            "hit": {"x": 126, "y": 42, "width": 156, "height": 96},
-            "plate": {"x": 204, "y": 120},
-            "desk": {"x": 204, "y": 84},
+            "hit": {"x": 126, "y": 38, "width": 156, "height": 96},
+            "plate": {"x": 204, "y": 129},
+            "desk": {"x": 204, "y": 80},
         },
         "commanderBoard": {"x": 304, "y": 50, "width": 38, "height": 60},
         "floorLabel": {"x": 14, "y": 12},
@@ -887,67 +934,67 @@ def build_layouts() -> dict[str, object]:
     regular_seats_draw = [
         {
             "facing": "right",
-            "chairX": 56, "chairY": 64,
-            "personX": 58, "personY": 54,
-            "deskX": 74, "deskY": 74,
-            "monitorX": 96, "monitorY": 60,
-            "keyboardX": 82, "keyboardY": 76,
-            "prop": "mug", "propX": 117, "propY": 72,
+            "chairX": 56, "chairY": 54,
+            "personX": 58, "personY": 44,
+            "deskX": 74, "deskY": 64,
+            "monitorX": 96, "monitorY": 50,
+            "keyboardX": 82, "keyboardY": 66,
+            "prop": "mug", "propX": 117, "propY": 62,
         },
         {
             "facing": "right",
-            "emptyChairX": 175, "emptyChairY": 66,
-            "chairX": 162, "chairY": 64,
-            "personX": 164, "personY": 54,
-            "deskX": 176, "deskY": 74,
-            "monitorX": 199, "monitorY": 60,
-            "keyboardX": 184, "keyboardY": 76,
-            "prop": "penCup", "propX": 220, "propY": 70,
+            "emptyChairX": 175, "emptyChairY": 56,
+            "chairX": 162, "chairY": 54,
+            "personX": 164, "personY": 44,
+            "deskX": 176, "deskY": 64,
+            "monitorX": 199, "monitorY": 50,
+            "keyboardX": 184, "keyboardY": 66,
+            "prop": "penCup", "propX": 220, "propY": 60,
         },
         {
             "facing": "left",
-            "chairX": 304, "chairY": 64,
-            "personX": 298, "personY": 54,
-            "deskX": 260, "deskY": 74,
-            "monitorX": 268, "monitorY": 60,
-            "keyboardX": 290, "keyboardY": 76,
-            "prop": "mug", "propX": 261, "propY": 72,
+            "chairX": 304, "chairY": 54,
+            "personX": 298, "personY": 44,
+            "deskX": 260, "deskY": 64,
+            "monitorX": 268, "monitorY": 50,
+            "keyboardX": 290, "keyboardY": 66,
+            "prop": "mug", "propX": 261, "propY": 62,
         },
         {
             "facing": "right",
-            "chairX": 100, "chairY": 108,
-            "personX": 102, "personY": 98,
-            "deskX": 118, "deskY": 118,
-            "monitorX": 140, "monitorY": 104,
-            "keyboardX": 126, "keyboardY": 120,
-            "prop": "mug", "propX": 161, "propY": 116,
+            "chairX": 100, "chairY": 113,
+            "personX": 102, "personY": 103,
+            "deskX": 118, "deskY": 123,
+            "monitorX": 140, "monitorY": 109,
+            "keyboardX": 126, "keyboardY": 125,
+            "prop": "mug", "propX": 161, "propY": 121,
         },
         {
             "facing": "left",
-            "chairX": 260, "chairY": 108,
-            "personX": 254, "personY": 98,
-            "deskX": 216, "deskY": 118,
-            "monitorX": 224, "monitorY": 104,
-            "keyboardX": 246, "keyboardY": 120,
-            "prop": "penCup", "propX": 217, "propY": 114,
+            "chairX": 260, "chairY": 113,
+            "personX": 254, "personY": 103,
+            "deskX": 216, "deskY": 123,
+            "monitorX": 224, "monitorY": 109,
+            "keyboardX": 246, "keyboardY": 125,
+            "prop": "penCup", "propX": 217, "propY": 119,
         },
     ]
 
     return {
-        "artVersion": "m1-v4",
+        "artVersion": "m1-1-v1",
         "anchors": anchors,
         "regularSeatsDraw": regular_seats_draw,
         "commanderDraw": {
-            "chairX": 185, "chairY": 48,
-            "personX": 188, "personY": 42,
-            "deskX": 126, "deskY": 80,
-            "monitorLeftX": 146, "monitorLeftY": 62,
-            "monitorRightX": 228, "monitorRightY": 62,
-            "keyboardX": 197, "keyboardY": 82,
-            "foldersX": 130, "foldersY": 76,
-            "mugX": 181, "mugY": 76,
-            "lampX": 256, "lampY": 54,
-            "penCupX": 250, "penCupY": 75,
+            "chairX": 185, "chairY": 44,
+            "personX": 188, "personY": 38,
+            "deskX": 126, "deskY": 76,
+            "monitorLeftX": 146, "monitorLeftY": 58,
+            "monitorRightX": 228, "monitorRightY": 58,
+            "keyboardX": 197, "keyboardY": 78,
+            "foldersX": 130, "foldersY": 72,
+            "mugX": 181, "mugY": 72,
+            "lampX": 256, "lampY": 50,
+            "penCupX": 250, "penCupY": 71,
         },
     }
 
@@ -992,6 +1039,7 @@ def generate_all(root: Path) -> None:
         "kanban1f": build_kanban_board().encode(),
         "clock1f": build_wall_clock().encode(),
         "paintingSkew": build_sunset_painting(True).encode(),
+        "agentLoftPlaque": build_agent_loft_plaque().encode(),
         "elevatorDoor": build_elevator_door().encode(),
         "roofPlanter": build_roof_planter().encode(),
         "roofSkylight": build_roof_skylight().encode(),
@@ -999,7 +1047,7 @@ def generate_all(root: Path) -> None:
     }
 
     (out_dir / "scene-sprites.json").write_text(
-        json.dumps({"artVersion": "m1-v4", "sprites": sprites}, separators=(",", ":")) + "\n",
+        json.dumps({"artVersion": "m1-1-v1", "sprites": sprites}, separators=(",", ":")) + "\n",
         encoding="utf-8",
     )
     (out_dir / "scene-layouts.json").write_text(

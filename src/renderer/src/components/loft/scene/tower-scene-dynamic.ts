@@ -3,7 +3,7 @@ import layoutsData from '../../../assets/pixel-tower/scene-layouts.json'
 import { pixelPeople } from '../../../lib/pixel-people/pixel-people'
 import type { PixelBubble, PixelPose } from '../../../lib/pixel-people/pixel-people-contract'
 import type { TowerStatus } from '../../../../../shared/tower/tower-status-contract'
-import { getSceneSprite } from './tower-scene-palette'
+import { drawSelectionGlow, getSceneSprite } from './tower-scene-palette'
 import type { CommanderFloorScene, RegularFloorScene, ScenePerson } from './tower-scene-contract'
 
 type RegularSeatDrawSpec = {
@@ -80,25 +80,6 @@ function drawDeskShadow(
   ctx.fillRect((x + 1) * scale, y * scale, (w - 2) * scale, h * scale)
 }
 
-function drawSelectionHalo(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  scale: number
-): void {
-  ctx.fillStyle = 'rgba(111, 87, 178, 0.16)'
-  ctx.fillRect((x + 1) * scale, (y + 1) * scale, (w - 2) * scale, (h - 2) * scale)
-  ctx.fillStyle = '#6F57B2'
-  ctx.fillRect((x + 1) * scale, y * scale, (w - 2) * scale, scale)
-  ctx.fillRect((x + 1) * scale, (y + h - 1) * scale, (w - 2) * scale, scale)
-  ctx.fillRect(x * scale, (y + 1) * scale, scale, (h - 2) * scale)
-  ctx.fillRect((x + w - 1) * scale, (y + 1) * scale, scale, (h - 2) * scale)
-  ctx.fillStyle = '#B29CEB'
-  ctx.fillRect((x + 2) * scale, (y + 1) * scale, (w - 4) * scale, scale)
-}
-
 function drawSeatedPerson(
   ctx: CanvasRenderingContext2D,
   person: ScenePerson,
@@ -145,13 +126,14 @@ function drawRegularSeat(
   tick: number
 ): void {
   const isRight = spec.facing === 'right'
-  const haloX = isRight ? spec.chairX - 2 : spec.deskX - 2
+  const glowCx = isRight ? spec.deskX + 18 : spec.deskX + 34
+  const glowCy = spec.deskY + 19
 
   if (person?.selected) {
-    drawSelectionHalo(ctx, haloX, spec.deskY + 11, 74, 13, scale)
+    drawSelectionGlow(ctx, glowCx, glowCy, 40, 8, scale, theme)
   }
 
-  drawDeskShadow(ctx, spec.deskX + 1, spec.deskY + 23, 50, 4, scale)
+  drawDeskShadow(ctx, spec.deskX + 1, spec.deskY + 21, 50, 4, scale)
   const cx = person ? spec.chairX : (spec.emptyChairX ?? spec.chairX)
   const cy = person ? spec.chairY : (spec.emptyChairY ?? spec.chairY)
   drawDeskShadow(ctx, cx + 2, cy + 31, person ? 20 : 18, 4, scale)
@@ -185,7 +167,8 @@ function drawRegularSeat(
   drawSprite(ctx, spec.prop, spec.propX, spec.propY, scale, theme)
   drawSeatedPerson(ctx, person, spec.facing, spec.personX, spec.personY, scale, tick)
 
-  const bubbleX = isRight ? spec.personX + 12 : spec.personX - 4
+  // Keep bubbles cleanly outside every seat's 44x12 TOWER_PLATE_ZONE (and clear at 1x narrow too).
+  const bubbleX = isRight ? spec.personX + 20 : spec.personX - 11
   drawStatusBubble(ctx, person.status, bubbleX, spec.personY - 14, scale, tick)
 }
 
@@ -215,10 +198,11 @@ function drawWhiteboardNotes(
       notes.push(color)
     }
   }
-  pushNotes(board.working, '#8CE084', 4)
-  pushNotes(board.needsInput, '#FCE068', 3)
-  pushNotes(board.failed, '#FF8C82', 3)
-  pushNotes(board.completed, '#A6D6FA', 3)
+  // Per-category caps sum to 9 (3x3 grid), keeping every non-zero category visible simultaneously.
+  pushNotes(board.working, '#8CE084', 3)
+  pushNotes(board.needsInput, '#FCE068', 2)
+  pushNotes(board.failed, '#FF8C82', 2)
+  pushNotes(board.completed, '#A6D6FA', 2)
 
   const bx = BOARD_RECT.x + 7
   const by = BOARD_RECT.y + 9
@@ -246,7 +230,7 @@ export function paintCommanderDynamic(
   const commander = scene.commander
 
   if (commander?.selected) {
-    drawSelectionHalo(ctx, c.deskX - 4, c.deskY + 38, 164, 22, scale)
+    drawSelectionGlow(ctx, c.deskX + 78, c.deskY + 51, 84, 10, scale, theme)
   }
   drawDeskShadow(ctx, c.deskX + 2, c.deskY + 52, 152, 6, scale)
   drawSprite(ctx, 'execChair', c.chairX, c.chairY, scale, theme)

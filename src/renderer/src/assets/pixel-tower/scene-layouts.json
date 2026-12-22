@@ -1,102 +1,102 @@
 {
-  "artVersion": "m1-v4",
+  "artVersion": "m1-1-v1",
   "anchors": {
     "regularSeats": [
       {
         "hit": {
           "x": 54,
-          "y": 50,
+          "y": 40,
           "width": 74,
           "height": 50
         },
         "plate": {
           "x": 96,
-          "y": 94
+          "y": 87
         },
         "desk": {
           "x": 102,
-          "y": 77
+          "y": 67
         }
       },
       {
         "hit": {
           "x": 164,
-          "y": 50,
+          "y": 40,
           "width": 68,
           "height": 50
         },
         "plate": {
           "x": 200,
-          "y": 94
+          "y": 87
         },
         "desk": {
           "x": 204,
-          "y": 77
+          "y": 67
         }
       },
       {
         "hit": {
           "x": 258,
-          "y": 50,
+          "y": 40,
           "width": 74,
           "height": 50
         },
         "plate": {
           "x": 296,
-          "y": 94
+          "y": 87
         },
         "desk": {
           "x": 284,
-          "y": 77
+          "y": 67
         }
       },
       {
         "hit": {
           "x": 100,
-          "y": 96,
+          "y": 99,
           "width": 74,
           "height": 50
         },
         "plate": {
           "x": 142,
-          "y": 138
+          "y": 146
         },
         "desk": {
           "x": 148,
-          "y": 121
+          "y": 126
         }
       },
       {
         "hit": {
           "x": 214,
-          "y": 96,
+          "y": 99,
           "width": 74,
           "height": 50
         },
         "plate": {
           "x": 253,
-          "y": 138
+          "y": 146
         },
         "desk": {
           "x": 242,
-          "y": 121
+          "y": 126
         }
       }
     ],
     "commanderSeat": {
       "hit": {
         "x": 126,
-        "y": 42,
+        "y": 38,
         "width": 156,
         "height": 96
       },
       "plate": {
         "x": 204,
-        "y": 120
+        "y": 129
       },
       "desk": {
         "x": 204,
-        "y": 84
+        "y": 80
       }
     },
     "commanderBoard": {
@@ -118,106 +118,106 @@
     {
       "facing": "right",
       "chairX": 56,
-      "chairY": 64,
+      "chairY": 54,
       "personX": 58,
-      "personY": 54,
+      "personY": 44,
       "deskX": 74,
-      "deskY": 74,
+      "deskY": 64,
       "monitorX": 96,
-      "monitorY": 60,
+      "monitorY": 50,
       "keyboardX": 82,
-      "keyboardY": 76,
+      "keyboardY": 66,
       "prop": "mug",
       "propX": 117,
-      "propY": 72
+      "propY": 62
     },
     {
       "facing": "right",
       "emptyChairX": 175,
-      "emptyChairY": 66,
+      "emptyChairY": 56,
       "chairX": 162,
-      "chairY": 64,
+      "chairY": 54,
       "personX": 164,
-      "personY": 54,
+      "personY": 44,
       "deskX": 176,
-      "deskY": 74,
+      "deskY": 64,
       "monitorX": 199,
-      "monitorY": 60,
+      "monitorY": 50,
       "keyboardX": 184,
-      "keyboardY": 76,
+      "keyboardY": 66,
       "prop": "penCup",
       "propX": 220,
-      "propY": 70
+      "propY": 60
     },
     {
       "facing": "left",
       "chairX": 304,
-      "chairY": 64,
+      "chairY": 54,
       "personX": 298,
-      "personY": 54,
+      "personY": 44,
       "deskX": 260,
-      "deskY": 74,
+      "deskY": 64,
       "monitorX": 268,
-      "monitorY": 60,
+      "monitorY": 50,
       "keyboardX": 290,
-      "keyboardY": 76,
+      "keyboardY": 66,
       "prop": "mug",
       "propX": 261,
-      "propY": 72
+      "propY": 62
     },
     {
       "facing": "right",
       "chairX": 100,
-      "chairY": 108,
+      "chairY": 113,
       "personX": 102,
-      "personY": 98,
+      "personY": 103,
       "deskX": 118,
-      "deskY": 118,
+      "deskY": 123,
       "monitorX": 140,
-      "monitorY": 104,
+      "monitorY": 109,
       "keyboardX": 126,
-      "keyboardY": 120,
+      "keyboardY": 125,
       "prop": "mug",
       "propX": 161,
-      "propY": 116
+      "propY": 121
     },
     {
       "facing": "left",
       "chairX": 260,
-      "chairY": 108,
+      "chairY": 113,
       "personX": 254,
-      "personY": 98,
+      "personY": 103,
       "deskX": 216,
-      "deskY": 118,
+      "deskY": 123,
       "monitorX": 224,
-      "monitorY": 104,
+      "monitorY": 109,
       "keyboardX": 246,
-      "keyboardY": 120,
+      "keyboardY": 125,
       "prop": "penCup",
       "propX": 217,
-      "propY": 114
+      "propY": 119
     }
   ],
   "commanderDraw": {
     "chairX": 185,
-    "chairY": 48,
+    "chairY": 44,
     "personX": 188,
-    "personY": 42,
+    "personY": 38,
     "deskX": 126,
-    "deskY": 80,
+    "deskY": 76,
     "monitorLeftX": 146,
-    "monitorLeftY": 62,
+    "monitorLeftY": 58,
     "monitorRightX": 228,
-    "monitorRightY": 62,
+    "monitorRightY": 58,
     "keyboardX": 197,
-    "keyboardY": 82,
+    "keyboardY": 78,
     "foldersX": 130,
-    "foldersY": 76,
+    "foldersY": 72,
     "mugX": 181,
-    "mugY": 76,
+    "mugY": 72,
     "lampX": 256,
-    "lampY": 54,
+    "lampY": 50,
     "penCupX": 250,
-    "penCupY": 75
+    "penCupY": 71
   }
 }

@@ -68,6 +68,64 @@ export function drawGroundedShadow(
   }
 }
 
+function drawPixelEllipse(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  scale: number,
+  color: string
+): void {
+  ctx.fillStyle = color
+  for (let dy = -ry; dy <= ry; dy++) {
+    const ny = dy / Math.max(1, ry)
+    const span = Math.round(rx * Math.sqrt(Math.max(0, 1 - ny * ny)))
+    if (span > 0) {
+      ctx.fillRect((cx - span) * scale, (cy + dy) * scale, span * 2 * scale, scale)
+    }
+  }
+}
+
+export function drawSelectionGlow(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  scale: number,
+  theme: SceneTheme
+): void {
+  // Soft stepped pixel-art lavender floor glow grounded beneath desk and chair (no wireframe box).
+  drawPixelEllipse(
+    ctx,
+    cx,
+    cy,
+    rx,
+    ry,
+    scale,
+    theme === 'dark' ? 'rgba(170, 140, 235, 0.18)' : 'rgba(138, 104, 198, 0.16)'
+  )
+  drawPixelEllipse(
+    ctx,
+    cx,
+    cy,
+    Math.max(4, rx - 5),
+    Math.max(2, ry - 2),
+    scale,
+    theme === 'dark' ? 'rgba(196, 170, 248, 0.24)' : 'rgba(154, 122, 214, 0.22)'
+  )
+  drawPixelEllipse(
+    ctx,
+    cx,
+    cy,
+    Math.max(3, rx - 12),
+    Math.max(1, ry - 4),
+    scale,
+    theme === 'dark' ? 'rgba(232, 218, 255, 0.20)' : 'rgba(224, 206, 255, 0.26)'
+  )
+}
+
 export function drawOuterCutawayFrame(ctx: CanvasRenderingContext2D, theme: SceneTheme): void {
   const w = TOWER_FLOOR_WIDTH
   const h = TOWER_FLOOR_HEIGHT
