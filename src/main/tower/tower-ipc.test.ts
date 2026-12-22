@@ -179,11 +179,11 @@ describe('tower:apply', () => {
       {
         type: 'add-session',
         requestId: 'q1',
-        source: { ...session, sessionKeys: ['k1', '  '] },
+        source: { ...session, sessionKeys: ['  '] },
         profile,
         role: null
       },
-      'source.sessionKeys.1'
+      'source.sessionKeys.0'
     ],
     [
       'listing hostId',
@@ -232,26 +232,22 @@ describe('tower:apply', () => {
     expect(applied).toEqual([])
   })
 
-  it('drops a repeated session key from a new session member', async () => {
+  it.each([
+    ['two session keys', ['k1', 'k2']],
+    ['the same session key twice', ['k1', 'k1']],
+    ['three session keys', ['k1', 'k2', 'k3']]
+  ])('rejects a new session member with %s before the service', async (_name, sessionKeys) => {
     const { apply, applied } = harness()
     await expect(
       apply({
         type: 'add-session',
         requestId: 'q1',
-        source: { ...session, sessionKeys: ['k1', 'k2', 'k1'] },
+        source: { ...session, sessionKeys },
         profile,
         role: null
       })
-    ).rejects.toThrow('reached the service')
-    expect(applied).toEqual([
-      {
-        type: 'add-session',
-        requestId: 'q1',
-        source: { ...session, sessionKeys: ['k1', 'k2'] },
-        profile,
-        role: null
-      }
-    ])
+    ).rejects.toThrow('Invalid tower intent: source.sessionKeys')
+    expect(applied).toEqual([])
   })
 
   it('rejects a new session member without any session key', async () => {

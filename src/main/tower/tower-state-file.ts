@@ -53,14 +53,10 @@ const TowerStateSchema = lazyZodSchema(() => {
 
 const VersionedSchema = lazyZodSchema(() => z.object({ schemaVersion: z.number().int() }))
 
-/** What normalizeTowerState does not look at: a request recorded twice, a seat kept by someone who left. */
+/** The one rule normalizeTowerState does not look at. */
 function brokenInvariant(state: TowerState): string | null {
   const requests = new Set(state.acceptedRequests.map((request) => request.requestId))
-  if (requests.size !== state.acceptedRequests.length) {
-    return 'a request id is recorded twice'
-  }
-  const seated = state.members.find((member) => member.seat && member.presence !== 'active')
-  return seated ? `member ${seated.memberId} is ${seated.presence} but still has a seat` : null
+  return requests.size === state.acceptedRequests.length ? null : 'a request id is recorded twice'
 }
 
 function futureSchemaVersion(parsed: unknown): number | null {

@@ -46,6 +46,21 @@ function bot(
   }
 }
 
+function sessionMember(
+  memberId: string,
+  employeeNo: number,
+  presence: 'active' | 'removed',
+  seat: { floor: number; seat: number } | null,
+  sessionKeys: string[]
+) {
+  return {
+    ...bot(memberId, employeeNo, 'unused', seat),
+    source: { kind: 'session', hostId: 'h1', worktreeId: 'w1', agent: 'codex', sessionKeys },
+    presence,
+    profile: { name: memberId, avatar: null, avatarColor: null, avatarOutfit: null }
+  }
+}
+
 function storage(write?: (path: string, contents: string) => Promise<void>) {
   return createTowerStateFile(file, {
     now: () => NOW,
@@ -209,9 +224,15 @@ describe('tower state file', () => {
       JSON.stringify({
         ...EMPTY,
         revision: 4,
-        nextEmployeeNo: 3,
+        nextEmployeeNo: 6,
         commanderMemberId: 'gone',
-        members: [bot('m1', 1, 'b1', { floor: 1, seat: 0 }), bot('m2', 2, 'b2', null)],
+        members: [
+          bot('m1', 1, 'b1', { floor: 1, seat: 0 }),
+          bot('m2', 2, 'b2', null),
+          { ...bot('m3', 3, 'b3', { floor: 1, seat: 3 }), presence: 'removed' },
+          sessionMember('m4', 4, 'active', { floor: 1, seat: 4 }, ['k1', 'k1', ' ']),
+          sessionMember('m5', 5, 'removed', null, ['k1', 'k2'])
+        ],
         acceptedRequests: [
           { requestId: 'q1', memberId: 'm1' },
           { requestId: 'q2', memberId: 'gone' }
@@ -221,12 +242,19 @@ describe('tower state file', () => {
     const repaired = {
       schemaVersion: 1,
       revision: 5,
-      nextEmployeeNo: 3,
+      nextEmployeeNo: 6,
       commanderMemberId: null,
       commanderChosenByOwner: false,
       members: [
         bot('m1', 1, 'b1', { floor: 1, seat: 0 }),
-        bot('m2', 2, 'b2', { floor: 1, seat: 2 })
+        bot('m2', 2, 'b2', { floor: 1, seat: 2 }),
+        {
+          ...bot('m3', 3, 'b3', null),
+          presence: 'removed',
+          lastSeat: { floor: 1, seat: 3 }
+        },
+        sessionMember('m4', 4, 'active', { floor: 1, seat: 4 }, ['k1']),
+        sessionMember('m5', 5, 'removed', null, ['k2'])
       ],
       acceptedRequests: [{ requestId: 'q1', memberId: 'm1' }],
       listingReadAt: {}
@@ -264,7 +292,7 @@ describe('tower state file', () => {
       revision: 4,
       nextEmployeeNo: 3,
       members: [
-        bot('m1', 1, 'b1', { floor: 1, seat: 0 }),
+        { ...bot('m1', 1, 'b1', null), presence: 'retired' },
         bot('m2', 2, 'b1', { floor: 1, seat: 2 })
       ]
     })
@@ -273,7 +301,7 @@ describe('tower state file', () => {
     expect(started.getState()).toEqual(EMPTY)
     expect(readdirSync(dir)).toEqual([`tower-state.json.corrupt-${STAMP}`])
     expect(readFileSync(`${file}.corrupt-${STAMP}`, 'utf8')).toBe(bytes)
-    expect(reasons).toEqual(['bot b1 on host h1 is bound to two members'])
+    expect(reasons).toEqual(['bot b1 on host h1 has two member records'])
 
     await started.apply({
       type: 'add-bot',
@@ -352,15 +380,6 @@ describe('tower state file', () => {
     ['a listing time as text', JSON.stringify({ ...EMPTY, listingReadAt: { h1: '5' } })],
     ['a listing time for no host', JSON.stringify({ ...EMPTY, listingReadAt: { '': 5 } })],
     ['listing times as a list', JSON.stringify({ ...EMPTY, listingReadAt: [5] })],
-    [
-      'a seat kept by a removed member',
-      JSON.stringify({
-        ...EMPTY,
-        revision: 2,
-        nextEmployeeNo: 2,
-        members: [{ ...bot('m1', 1, 'b1', { floor: 1, seat: 0 }), presence: 'removed' }]
-      })
-    ],
     ['text that is not JSON', '{"schemaVersion":1,"revis'],
     ['a state missing its members', '{"schemaVersion":1,"revision":4,"nextEmployeeNo":2}'],
     [

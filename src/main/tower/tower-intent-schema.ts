@@ -32,7 +32,7 @@ export const towerMemberProfileSchema = () =>
     avatarOutfit: text().nullable()
   })
 
-/** A stored member may have lost every key to unbind-session; a new one must bring at least one. */
+/** A stored member holds any number of keys; a new one brings exactly one and gets more through bind-session. */
 export const towerSessionSourceSchema = (from: 'stored' | 'sent' = 'stored') => {
   const part = from === 'sent' ? id : storedId
   return z.object({
@@ -44,7 +44,7 @@ export const towerSessionSourceSchema = (from: 'stored' | 'sent' = 'stored') => 
     sessionKeys: z
       .array(from === 'sent' ? id() : text())
       .min(from === 'sent' ? 1 : 0)
-      .max(MAX_SESSION_KEYS)
+      .max(from === 'sent' ? 1 : MAX_SESSION_KEYS)
   })
 }
 
@@ -115,17 +115,14 @@ export class TowerIntentRejected extends Error {
   }
 }
 
-/**
- * Returns a copy holding only known fields, cleaned by the shared rules (duplicate session keys
- * dropped), or throws TowerIntentRejected naming the first bad field.
- */
+/** Returns a copy holding only known fields, or throws TowerIntentRejected naming the first bad field. */
 export function parseTowerIntent(raw: unknown): TowerIntent {
   const parsed = TowerIntentSchema.safeParse(raw)
   if (parsed.success) {
     // The reducer's own rules, so the two can never disagree about what is blank.
     const valid = validateTowerIntent(parsed.data)
     if (!valid) {
-      throw new TowerIntentRejected('a required id is blank')
+      throw new TowerIntentRejected('refused by the shared intent rules')
     }
     return valid
   }
