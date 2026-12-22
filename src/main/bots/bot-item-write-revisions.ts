@@ -39,6 +39,8 @@ const OP_MARK_REACH: Record<BotItemsOp, BotItemMarkReach> = {
   usageLimitWaitUids: 'none',
   ownerCommentByRequest: 'none',
   latestEventId: 'none',
+  lastEventId: 'none',
+  doneEvents: 'none',
   owedMail: 'none',
   owedCommentAttachmentUploads: 'none',
   prWatchByPr: 'none',

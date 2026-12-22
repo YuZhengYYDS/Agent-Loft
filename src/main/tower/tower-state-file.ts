@@ -44,6 +44,8 @@ const TowerStateSchema = lazyZodSchema(() => {
     revision: z.number().int().min(0),
     nextEmployeeNo: z.number().int().min(1),
     commanderMemberId: towerStoredId().nullable(),
+    // Absent in a file written before the field existed: normalizeTowerState repairs it to null.
+    commanderSince: z.number().finite().nullable().optional(),
     commanderChosenByOwner: z.boolean(),
     members: z.array(member),
     acceptedRequests: z

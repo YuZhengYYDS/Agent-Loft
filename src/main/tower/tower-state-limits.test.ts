@@ -76,6 +76,7 @@ function storedState(keyCount: number): string {
     revision: 1,
     nextEmployeeNo: 2,
     commanderMemberId: null,
+    commanderSince: null,
     commanderChosenByOwner: false,
     members: [storedSessionMember(keyCount)],
     acceptedRequests: [],

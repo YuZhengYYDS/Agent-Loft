@@ -117,7 +117,7 @@ it('keeps going when resolving, pushing to the tower or saving the marks throws'
         }
       },
       marks: {
-        load: async () => ({ playedIds: [] }),
+        load: async () => ({ itemEventCursor: 0, playedIds: [] }),
         save: async () => {
           throw new Error('disk full')
         }

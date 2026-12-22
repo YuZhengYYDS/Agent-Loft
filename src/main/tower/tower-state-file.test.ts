@@ -11,6 +11,7 @@ const EMPTY: TowerState = {
   revision: 0,
   nextEmployeeNo: 1,
   commanderMemberId: null,
+  commanderSince: null,
   commanderChosenByOwner: false,
   members: [],
   acceptedRequests: [],
@@ -124,6 +125,7 @@ describe('tower state file', () => {
       revision: 3,
       nextEmployeeNo: 3,
       commanderMemberId: null,
+      commanderSince: null,
       commanderChosenByOwner: false,
       members: [
         {
@@ -245,6 +247,7 @@ describe('tower state file', () => {
       revision: 5,
       nextEmployeeNo: 7,
       commanderMemberId: null,
+      commanderSince: null,
       commanderChosenByOwner: false,
       members: [
         bot('m1', 1, 'b1', { floor: 1, seat: 0 }),

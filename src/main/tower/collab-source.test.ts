@@ -95,6 +95,7 @@ async function open(options: { marks?: TowerCollabMarksStorage } = {}): Promise<
       groupMemberBot: (sessionId) => (sessionId === GROUP_SEAT ? 'bot-helper' : null),
       homeChatBot: (sessionId) => homes[sessionId] ?? null
     },
+    items: async () => null,
     listening: () => listening,
     marks: options.marks ?? createTowerCollabMarksFile(marksPath),
     defer: (run) => deferred.push(run),
