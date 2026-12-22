@@ -105,7 +105,9 @@ export function isUploadAvatar(value: string | null): boolean {
   return value?.startsWith(UPLOAD_PREFIX) === true
 }
 
-/** Null shows the bot's initial; an unknown mascot id (from a newer Agent Loft) does too. */
+/** The kind of picture stored, null for none or a mascot id this version does not know (from a newer
+ *  Agent Loft). To draw a face use `avatarMascotId` (tower-stand-in-mascot.ts): it gives an unknown id
+ *  its stand-in character, where this would leave the initial. */
 export function parseBotAvatar(value: string | null): ParsedBotAvatar | null {
   if (!value) {
     return null
