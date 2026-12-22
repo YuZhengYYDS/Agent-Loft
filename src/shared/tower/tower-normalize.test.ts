@@ -231,17 +231,54 @@ describe('normalizeTowerState unrecoverable', () => {
     )
   })
 
-  it('rejects one bot bound to two non-retired members but allows a retired twin', () => {
-    const twin = member('m2', 2, {
-      source: { kind: 'bot', hostId: 'h', botId: 'b1' },
+  it('rejects one bot with two records in any presence pair and either order', () => {
+    const presences = ['active', 'removed', 'retired'] as const
+    for (const first of presences) {
+      for (const second of presences) {
+        const a = member('m1', 1, {
+          source: { kind: 'bot', hostId: 'h', botId: 'b1' },
+          presence: first,
+          seat: first === 'active' ? { floor: 1, seat: 0 } : null
+        })
+        const b = member('m2', 2, {
+          source: { kind: 'bot', hostId: 'h', botId: 'b1' },
+          presence: second,
+          seat: second === 'active' ? { floor: 1, seat: 2 } : null
+        })
+        for (const order of [
+          [a, b],
+          [b, a]
+        ]) {
+          expect(reason(stateOf(order))).toBe('bot b1 on host h has two member records')
+        }
+      }
+    }
+  })
+
+  it('allows the same botId on two hosts', () => {
+    const other = member('m2', 2, {
+      source: { kind: 'bot', hostId: 'h2', botId: 'b1' },
       seat: { floor: 1, seat: 2 }
     })
-    expect(reason(stateOf([member('m1', 1), twin]))).toBe(
-      'bot b1 on host h is bound to two members'
+    const first = member('m1', 1, { source: { kind: 'bot', hostId: 'h', botId: 'b1' } })
+    expect(reason(stateOf([first, other]))).toBe('ok')
+  })
+
+  it('rejects blank source fields', () => {
+    expect(
+      reason(stateOf([member('m1', 1, { source: { kind: 'bot', hostId: 'h', botId: ' ' } })]))
+    ).toBe('member m1 has a blank source botId')
+    expect(reason(stateOf([sessionMember('s1', 1, ' ', ['k'])]))).toBe(
+      'member s1 has a blank source hostId'
     )
-    expect(reason(stateOf([member('m1', 1), { ...twin, presence: 'retired', seat: null }]))).toBe(
-      'ok'
-    )
+    const noTree = member('s2', 2, {
+      source: { kind: 'session', hostId: 'h', worktreeId: ' ', agent: 'codex', sessionKeys: ['k'] }
+    })
+    expect(reason(stateOf([noTree]))).toBe('member s2 has a blank source worktreeId')
+    const noAgent = member('s3', 3, {
+      source: { kind: 'session', hostId: 'h', worktreeId: 'w', agent: '', sessionKeys: ['k'] }
+    })
+    expect(reason(stateOf([noAgent]))).toBe('member s3 has a blank source agent')
   })
 
   it('rejects one session key on two active members of one host but not on two hosts', () => {
@@ -262,5 +299,83 @@ describe('normalizeTowerState unrecoverable', () => {
       'invalid listingReadAt entry for host ""'
     )
     expect(reason(stateOf([], { listingReadAt: { h: 3, other: 9 } }))).toBe('ok')
+  })
+})
+
+describe('normalizeTowerState seats and keys', () => {
+  it('clears retired, removed and commander seats in the first pass, keeping lastSeat and the binding', () => {
+    const messy = stateOf(
+      [
+        member('c', 1, { seat: { floor: 1, seat: 0 } }),
+        member('r', 2, {
+          presence: 'retired',
+          seat: { floor: 1, seat: 2 },
+          lastSeat: { floor: 1, seat: 3 }
+        }),
+        member('x', 3, { presence: 'removed', seat: { floor: 1, seat: 4 }, lastSeat: null }),
+        member('a', 4, { seat: { floor: 1, seat: 1 } })
+      ],
+      { commanderMemberId: 'c' }
+    )
+    const first = ok(messy)
+    expect(first.repaired).toBe(true)
+    expect(first.state.revision).toBe(6)
+    expect(first.state.commanderMemberId).toBe('c')
+    expect(first.state.members.map((m) => [m.seat, m.lastSeat])).toEqual([
+      [null, { floor: 1, seat: 0 }],
+      [null, { floor: 1, seat: 3 }],
+      [null, { floor: 1, seat: 4 }],
+      [{ floor: 1, seat: 1 }, null]
+    ])
+    const again = normalizeTowerState(first.state)
+    expect(again.kind === 'ok' && again.repaired).toBe(false)
+    expect(again.kind === 'ok' && again.state).toBe(first.state)
+  })
+
+  it('clears a retired commander that kept an ordinary seat', () => {
+    const result = ok(
+      stateOf([member('c', 1, { presence: 'retired', seat: { floor: 1, seat: 0 } })], {
+        commanderMemberId: 'c'
+      })
+    )
+    expect(result.state.members[0]).toMatchObject({ seat: null, lastSeat: { floor: 1, seat: 0 } })
+    expect(result.state.commanderMemberId).toBe('c')
+  })
+
+  it('leaves a session key on its active holder and strips it from removed records', () => {
+    const result = ok(
+      stateOf([
+        sessionMember('s1', 1, 'h', ['dup'], { presence: 'removed', seat: null }),
+        sessionMember('s2', 2, 'h', ['dup', 'own'], { seat: { floor: 1, seat: 2 } })
+      ])
+    )
+    expect(
+      result.state.members.map((m) => (m.source.kind === 'session' ? m.source.sessionKeys : null))
+    ).toEqual([[], ['dup', 'own']])
+  })
+
+  it('keeps a key on the removed record with the highest employee number when nobody is active', () => {
+    const removed = (id: string, no: number, keys: string[]) =>
+      sessionMember(id, no, 'h', keys, { presence: 'removed', seat: null })
+    const messy = stateOf([
+      removed('s2', 2, ['dup', 'two']),
+      removed('s5', 5, ['dup']),
+      removed('s3', 3, ['dup', 'three'])
+    ])
+    const first = ok(messy)
+    expect(
+      first.state.members.map((m) => (m.source.kind === 'session' ? m.source.sessionKeys : null))
+    ).toEqual([['two'], ['dup'], ['three']])
+    const again = normalizeTowerState(first.state)
+    expect(again.kind === 'ok' && again.state).toBe(first.state)
+  })
+
+  it('does not touch the same key on two hosts and still rejects two active holders', () => {
+    const two = stateOf([
+      sessionMember('s1', 1, 'h', ['dup'], { presence: 'removed', seat: null }),
+      sessionMember('s2', 2, 'h2', ['dup'], { presence: 'removed', seat: null })
+    ])
+    const result = normalizeTowerState(deepFreeze(two))
+    expect(result).toEqual({ kind: 'ok', state: two, repaired: false })
   })
 })

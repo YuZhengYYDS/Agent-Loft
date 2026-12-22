@@ -10,7 +10,15 @@ import {
   type TowerSeatRef,
   type TowerState
 } from './tower-state-contract'
-import { patchMember, sameSeat, seat, seatIsFree, type Draft, type Env } from './tower-draft'
+import {
+  patchMember,
+  sameSeat,
+  seat,
+  seatIsFree,
+  stripKeyFromRemoved,
+  type Draft,
+  type Env
+} from './tower-draft'
 import { addBot, addSession, removeMember, setCommander } from './tower-member-intents'
 import { validateTowerIntent } from './tower-intent-validation'
 import { syncBots } from './tower-sync-bots'
@@ -207,6 +215,7 @@ export function applyTowerIntent(
           patchMember(draft, memberId, {
             source: { ...target.source, sessionKeys: [...keys, intent.sessionKey] }
           })
+          stripKeyFromRemoved(draft, target.source.hostId, intent.sessionKey, memberId)
         }
       } else if (has) {
         patchMember(draft, memberId, {

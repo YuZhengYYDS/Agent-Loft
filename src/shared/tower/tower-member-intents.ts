@@ -7,6 +7,7 @@ import {
   patchMember,
   releaseSeat,
   restoreMember,
+  stripKeyFromRemoved,
   seat,
   type Draft,
   type Env
@@ -78,6 +79,9 @@ export function addSession(
       roleOverride: intent.role
     })
     restoreMember(draft, returning.memberId, intent.profile.name, intent.seat)
+    for (const key of keys) {
+      stripKeyFromRemoved(draft, hostId, key, returning.memberId)
+    }
     return returning.memberId
   }
   const source: TowerSessionSource = {

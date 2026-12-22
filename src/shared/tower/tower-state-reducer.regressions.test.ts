@@ -37,7 +37,7 @@ describe('review regressions', () => {
       sess('r3', ['k']),
       { type: 'bind-session', requestId: 'q36', memberId: 'm2', sessionKey: 'k' },
       { type: 'bind-session', requestId: 'q37', memberId: 'm1', sessionKey: 'x' },
-      sess('r4', ['x', 'k'])
+      sess('r4', ['x'])
     ]
     let state = emptyTowerState()
     for (const step of steps) {
