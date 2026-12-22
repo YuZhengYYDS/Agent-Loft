@@ -4,7 +4,8 @@ import type { BotChangeScope } from '../../shared/bots/bot-change-scope'
 import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import type { BotItemDoneEvent } from '../bots/bot-item-done-events'
-import { walkItemDoneEvents, type TowerCollabItemReader } from './collab-item-done'
+import type { TowerCollabItemReader } from './collab-item-done'
+import { TowerItemDoneReads } from './collab-item-source'
 import {
   TOWER_COLLAB_PLAYED_ID_LIMIT,
   type TowerCollabMarks,
@@ -48,8 +49,7 @@ export class TowerCollabSource {
   private readonly playedSet: Set<string>
   /** Every item event up to this id was examined; null until a baseline is saved. */
   private itemEventCursor: number | null
-  private itemReads: Promise<void> = Promise.resolve()
-  private itemReadQueued = false
+  private readonly itemReads: TowerItemDoneReads
   private pending: Pending[] = []
   private drainScheduled = false
   private saving: Promise<void> | null = null
@@ -69,14 +69,20 @@ export class TowerCollabSource {
     this.played = [...marks.playedIds]
     this.playedSet = new Set(this.played)
     this.itemEventCursor = marks.itemEventCursor
+    this.itemReads = new TowerItemDoneReads({
+      items: deps.items,
+      listening: () => !this.disposed && deps.listening(),
+      cursor: () => this.itemEventCursor,
+      saveCursor: (cursor) => this.saveCursor(cursor),
+      play: (event) => this.playItemDone(event),
+      fail: (error) => this.fail(error)
+    })
   }
 
-  /** Without a saved cursor the item events start at the newest one: nothing older is ever played. */
+  /** Item events start at the newest one: nothing recorded before the source opened is ever played. */
   static async open(deps: TowerCollabSourceDeps): Promise<TowerCollabSource> {
     const source = new TowerCollabSource(deps, await deps.marks.load())
-    if (source.itemEventCursor === null) {
-      await source.baseline().catch((error: unknown) => source.fail(error))
-    }
+    await source.itemReads.start()
     return source
   }
 
@@ -134,28 +140,23 @@ export class TowerCollabSource {
 
   /**
    * A bot items notice. It only says "go and read": which items it names is not looked at, and the
-   * cursor moves by what was read from the events themselves. One read is queued at a time.
+   * cursor moves by what was read from the events themselves.
    */
   itemsChanged(scope: BotChangeScope): Promise<void> {
     const skipped = scope.kinds && !scope.kinds.includes('items')
-    if (this.disposed || skipped || !this.deps.listening() || this.commander() === null) {
-      return this.itemReads
-    }
-    if (!this.itemReadQueued) {
-      this.itemReadQueued = true
-      this.itemReads = this.itemReads
-        .then(() => {
-          this.itemReadQueued = false
-          return this.readItemEvents()
-        })
-        .catch((error: unknown) => this.fail(error))
-    }
-    return this.itemReads
+    return skipped || this.commander() === null
+      ? this.itemReads.settled()
+      : this.itemReads.noticed()
+  }
+
+  /** The first window started listening, or the last one stopped. */
+  listeningChanged(listening: boolean): Promise<void> {
+    return this.disposed ? this.itemReads.settled() : this.itemReads.listeningChanged(listening)
   }
 
   /** Everything queued so far has been read and the marks are saved. */
   async settled(): Promise<void> {
-    await this.itemReads
+    await this.itemReads.settled()
     while (this.saving) {
       await this.saving
     }
@@ -204,36 +205,6 @@ export class TowerCollabSource {
     return member?.source.kind === 'bot' && member.source.hostId === LOCAL_EXECUTION_HOST_ID
       ? { botId: member.source.botId, since: state.commanderSince }
       : null
-  }
-
-  private async baseline(): Promise<void> {
-    const store = await this.deps.items()
-    await this.saveCursor(store ? await store.lastEventId() : 0)
-  }
-
-  private async readItemEvents(): Promise<void> {
-    if (this.disposed) {
-      return
-    }
-    if (this.itemEventCursor === null) {
-      // The baseline could not be read or saved when the source opened.
-      await this.baseline()
-      return
-    }
-    const store = await this.deps.items()
-    if (!store) {
-      return
-    }
-    await walkItemDoneEvents(store, this.itemEventCursor, async (events, examinedThrough) => {
-      // Saved first: an event is never played again after a restart, even one that came mid-read.
-      if (this.disposed || !(await this.saveCursor(examinedThrough))) {
-        return false
-      }
-      for (const event of events) {
-        this.playItemDone(event)
-      }
-      return true
-    })
   }
 
   private playItemDone(event: BotItemDoneEvent): void {
@@ -309,6 +280,10 @@ export class TowerCollabSource {
 
   /** Moves the cursor only once it is on disk; false when it could not be written. */
   private async saveCursor(cursor: number): Promise<boolean> {
+    // It only moves forward.
+    if (this.itemEventCursor !== null && cursor <= this.itemEventCursor) {
+      return true
+    }
     while (this.saving) {
       await this.saving
     }

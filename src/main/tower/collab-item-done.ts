@@ -14,21 +14,29 @@ export type TowerCollabItemReader = {
 /**
  * Hands over every done event after `cursor`, oldest first, until no event is left unread. Each call
  * of `examined` covers a range read whole: all events up to `examinedThrough` are either in this or
- * an earlier batch, or are not done events. It stops when `examined` resolves false.
+ * an earlier batch, or are not done events. It stops when `examined` resolves false, and before
+ * any read once `wanted` says nobody is watching.
  */
 export async function walkItemDoneEvents(
   store: TowerCollabItemReader,
   cursor: number,
   examined: (events: BotItemDoneEvent[], examinedThrough: number) => Promise<boolean>,
+  wanted: () => boolean,
   batchSize = TOWER_COLLAB_ITEM_EVENT_BATCH
 ): Promise<void> {
   let after = cursor
   for (;;) {
+    if (!wanted()) {
+      return
+    }
     const newest = await store.lastEventId()
     if (newest <= after) {
       return
     }
     for (;;) {
+      if (!wanted()) {
+        return
+      }
       const events = await store.doneEvents(after, newest, batchSize)
       const more = events.length >= batchSize
       // A full batch may have left some behind: only what it reached is known to be read.
