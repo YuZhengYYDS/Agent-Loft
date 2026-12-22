@@ -101,6 +101,104 @@ describe('collaboration event gating, dedup, and route calculation', () => {
     expect(plan!.targetSeat).toBe(0)
     expect(plan!.targetCue).toBe('letter-in')
   })
+
+  it.each([
+    {
+      kind: 'dispatch' as const,
+      fromMemberId: 'sample-c',
+      toMemberId: null,
+      expectedSourceCue: 'letter-out',
+      expectedTargetCue: null
+    },
+    {
+      kind: 'dispatch' as const,
+      fromMemberId: null,
+      toMemberId: 'sample-r01',
+      expectedSourceCue: null,
+      expectedTargetCue: 'letter-in'
+    },
+    {
+      kind: 'handoff' as const,
+      fromMemberId: 'sample-r01',
+      toMemberId: null,
+      expectedSourceCue: 'letter-out',
+      expectedTargetCue: null
+    },
+    {
+      kind: 'handoff' as const,
+      fromMemberId: null,
+      toMemberId: 'sample-r01',
+      expectedSourceCue: null,
+      expectedTargetCue: 'letter-in'
+    },
+    {
+      kind: 'help-request' as const,
+      fromMemberId: 'sample-r01',
+      toMemberId: null,
+      expectedSourceCue: 'letter-out',
+      expectedTargetCue: null
+    },
+    {
+      kind: 'help-request' as const,
+      fromMemberId: null,
+      toMemberId: 'sample-c',
+      expectedSourceCue: null,
+      expectedTargetCue: 'letter-in'
+    },
+    {
+      kind: 'result' as const,
+      fromMemberId: 'sample-r01',
+      toMemberId: null,
+      expectedSourceCue: 'file-out',
+      expectedTargetCue: null
+    },
+    {
+      kind: 'result' as const,
+      fromMemberId: null,
+      toMemberId: 'sample-c',
+      expectedSourceCue: null,
+      expectedTargetCue: 'file-in'
+    }
+  ])(
+    'plays single-sided desk cue without courier for $kind ($fromMemberId -> $toMemberId)',
+    ({ kind, fromMemberId, toMemberId, expectedSourceCue, expectedTargetCue }) => {
+      const view = sampleTowerView({ regular: 4 })
+      const map = new Map(view.members.map((m) => [m.memberId, m]))
+      const event: TowerCollabEvent = {
+        ...baseEvent,
+        id: `evt-single-${kind}-${fromMemberId ?? 'null'}-${toMemberId ?? 'null'}`,
+        kind,
+        fromMemberId,
+        toMemberId
+      }
+      const plan = buildCollabPlaybackPlan(event, view.floors, map, towerScene.anchors)
+      expect(plan).not.toBeNull()
+      expect(plan!.route).toBeNull()
+      expect(plan!.sourceCue).toBe(expectedSourceCue)
+      expect(plan!.targetCue).toBe(expectedTargetCue)
+    }
+  )
+
+  it('returns null when neither endpoint is a seated office member', () => {
+    const view = sampleTowerView({ regular: 4 })
+    const map = new Map(view.members.map((m) => [m.memberId, m]))
+    expect(
+      buildCollabPlaybackPlan(
+        { ...baseEvent, fromMemberId: null, toMemberId: null },
+        view.floors,
+        map,
+        towerScene.anchors
+      )
+    ).toBeNull()
+    expect(
+      buildCollabPlaybackPlan(
+        { ...baseEvent, fromMemberId: 'external-a', toMemberId: 'external-b' },
+        view.floors,
+        map,
+        towerScene.anchors
+      )
+    ).toBeNull()
+  })
 })
 
 describe('floor expansion and contraction choreography diff', () => {
