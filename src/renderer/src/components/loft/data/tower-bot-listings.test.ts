@@ -11,6 +11,7 @@ const host = (over: Partial<TowerBotHost>): TowerBotHost => ({
   listed: true,
   answered: true,
   answeredAt: 100,
+  answerCount: 1,
   failed: false,
   bots: [bot],
   ...over
@@ -18,48 +19,48 @@ const host = (over: Partial<TowerBotHost>): TowerBotHost => ({
 
 describe('towerBotListing', () => {
   it('is complete only for a live host that answered, once the catalog is hydrated', () => {
-    expect(towerBotListing(host({}), true, 50)).toEqual({
+    expect(towerBotListing(host({}), true, 0)).toEqual({
       hostId: 'local',
       complete: true,
       readAt: 100,
       bots: [{ botId: 'b1', name: 'Ada', createdAt: 7 }]
     })
-    expect(towerBotListing(host({}), false, 50)?.complete).toBe(false)
-    expect(towerBotListing(host({ state: 'offline' }), true, 50)?.complete).toBe(false)
-    expect(towerBotListing(host({ state: 'connecting' }), true, 50)?.complete).toBe(false)
+    expect(towerBotListing(host({}), false, 0)?.complete).toBe(false)
+    expect(towerBotListing(host({ state: 'offline' }), true, 0)?.complete).toBe(false)
+    expect(towerBotListing(host({ state: 'connecting' }), true, 0)?.complete).toBe(false)
   })
 
   it('sends nothing for a live host that has not answered since it connected', () => {
-    expect(towerBotListing(host({ answered: false }), true, 50)).toBeNull()
-    expect(towerBotListing(host({ answered: false, failed: true }), true, 50)).toBeNull()
-    expect(towerBotListing(host({ answered: false, state: 'offline' }), true, 50)?.complete).toBe(
+    expect(towerBotListing(host({ answered: false }), true, 0)).toBeNull()
+    expect(towerBotListing(host({ answered: false, failed: true }), true, 0)).toBeNull()
+    expect(towerBotListing(host({ answered: false, state: 'offline' }), true, 0)?.complete).toBe(
       false
     )
   })
 
-  it('is not complete for a list read before this window mounted, which another window may have outdated', () => {
-    // Window A read [b] at 100 and remounted at 200 while the host stayed live.
-    expect(towerBotListing(host({ answeredAt: 100 }), true, 200)).toMatchObject({
+  it('is not complete for an answer from before this window mounted, even in the same millisecond', () => {
+    // Mounted after one answer (count 1) read at 100; the clock still says 100.
+    expect(towerBotListing(host({ answeredAt: 100, answerCount: 1 }), true, 1)).toMatchObject({
       complete: false,
       readAt: 100
     })
   })
 
-  it('is complete again after a read since the mount, and says when that read was', () => {
-    expect(towerBotListing(host({ answeredAt: 250 }), true, 200)).toMatchObject({
+  it('is complete after an answer since the mount, and says when that read was', () => {
+    expect(towerBotListing(host({ answeredAt: 100, answerCount: 2 }), true, 1)).toMatchObject({
       complete: true,
-      readAt: 250
+      readAt: 100
     })
   })
 
   it('sends nothing while the refresh after a mount is slow or has failed, and a cache has no read time', () => {
-    expect(towerBotListing(host({ answered: false, answeredAt: 100 }), true, 200)).toBeNull()
-    expect(towerBotListing(host({ answeredAt: null }), true, 200)).toBeNull()
+    expect(towerBotListing(host({ answered: false, answeredAt: 100 }), true, 1)).toBeNull()
+    expect(towerBotListing(host({ answeredAt: null }), true, 1)).toBeNull()
   })
 
   it('sends nothing for a host not read this session', () => {
-    expect(towerBotListing(host({ listed: false }), true, 50)).toBeNull()
-    expect(towerBotListing(host({ listed: false, failed: true }), true, 50)).toBeNull()
+    expect(towerBotListing(host({ listed: false }), true, 0)).toBeNull()
+    expect(towerBotListing(host({ listed: false, failed: true }), true, 0)).toBeNull()
   })
 })
 

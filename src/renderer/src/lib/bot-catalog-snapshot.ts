@@ -46,6 +46,10 @@ const answeredAtMs = new Map<ExecutionHostId, number>()
 export const readBotHostAnsweredAt = (hostId: ExecutionHostId): number | null =>
   answeredAtMs.get(hostId) ?? null
 
+/** How many answers this window has had from `hostId`; a read is told from another by it, not by its time. */
+export const readBotHostAnswerCount = (hostId: ExecutionHostId): number =>
+  answerCounts.get(hostId) ?? 0
+
 /** Whether `hostId` answered its bot list since it last went live: a list read before that may be out of date. */
 export function readBotHostAnsweredThisConnection(hostId: ExecutionHostId): boolean {
   return (answerCounts.get(hostId) ?? 0) > (connectedAtAnswer.get(hostId) ?? 0)

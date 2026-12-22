@@ -13,6 +13,8 @@ export type TowerBotHost = {
   answered: boolean
   /** readBotHostAnsweredAt: when this window read the list from the host (ms); null before it has. */
   answeredAt: number | null
+  /** readBotHostAnswerCount: which read `answeredAt` belongs to. */
+  answerCount: number
   /** readBotHostListFailed: its first read failed this session. */
   failed: boolean
   bots: readonly Bot[]
@@ -25,29 +27,27 @@ export function towerBotHostSettled(host: TowerBotHost): boolean {
 
 /**
  * The listing to send for a host, or null when this window has not read it, or a live host has not answered
- * since it connected. It is complete only for a live host whose list was read after this window mounted: what
- * an earlier window or a cache says is no evidence that a bot is gone.
+ * since it connected. It is complete only for a live host that answered after this window mounted (by count,
+ * `mountedCount` being the host's answers at the mount): what an earlier window or a cache says is no
+ * evidence that a bot is gone.
  */
 export function towerBotListing(
   host: TowerBotHost,
   hydrated: boolean,
-  mountedAt: number
+  mountedCount: number
 ): TowerBotListing | null {
   if (!host.listed || host.answeredAt === null || (host.state === 'live' && !host.answered)) {
     return null
   }
   return {
     hostId: host.hostId,
-    complete: hydrated && host.state === 'live' && host.answeredAt >= mountedAt,
+    complete: hydrated && host.state === 'live' && host.answerCount > mountedCount,
     readAt: host.answeredAt,
     bots: host.bots.map((bot) => ({ botId: bot.id, name: bot.name, createdAt: bot.createdAt }))
   }
 }
 
-export function towerListingFingerprint(listing: TowerBotListing): string {
-  return JSON.stringify([
-    listing.hostId,
-    listing.complete,
-    listing.bots.map((bot) => [bot.botId, bot.name, bot.createdAt])
-  ])
+/** A listing is its read, not its names: the same read seen again is the same listing, a new read of the same names is not. */
+export function towerListingIdentity(host: TowerBotHost, listing: TowerBotListing): string {
+  return JSON.stringify([listing.hostId, listing.complete, listing.readAt, host.answerCount])
 }
