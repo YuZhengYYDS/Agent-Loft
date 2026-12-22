@@ -72,14 +72,14 @@ export type TowerSceneAnchors = {
   elevator: ScenePoint
 }
 
-export type SceneCue = 'letter-in' | 'letter-out' | 'file-in' | 'file-out' | 'celebrate'
+export type SceneCue = 'letter-in' | 'letter-out' | 'file-in' | 'file-out' | 'celebrate' | 'help'
 
 export type FloorSceneHandle = {
   /** Cheap to call on every data change: redraws only what differs. */
   update(scene: FloorScene, options: SceneOptions): void
   /** A floor that is off screen stops animating and keeps its last frame; update() still applies. */
   setVisible(visible: boolean): void
-  /** The empty room unfolds, then desks, furniture and equipment appear one by one. Resolves at once when animate is false. */
+  /** Synchronously paints the full empty room shell on frame 0, then brings in furniture and desks one by one with no people or status bubbles during construction. Resolves at once when animate is false. */
   playConstruction(): Promise<void>
   /** The member at this seat walks in and sits down. Resolves at once when animate is false. */
   playArrival(seat: TowerSeatIndex | 'commander'): Promise<void>

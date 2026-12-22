@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { planTowerFloors } from './tower-floor-plan'
-import { apply, addBots, floors, makeEnv, nextReadAt, seatOf } from './tower-reducer-test-helpers'
+import { apply, addBots, floors, makeEnv, nextReadAt, seatOf } from './tower-reducer-test-fixture'
 import { emptyTowerState } from './tower-state-reducer'
 import type { TowerIntent, TowerState } from './tower-state-contract'
 

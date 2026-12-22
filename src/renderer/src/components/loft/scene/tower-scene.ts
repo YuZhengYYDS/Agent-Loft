@@ -17,7 +17,12 @@ import {
   type TowerSceneModule
 } from './tower-scene-contract'
 import { createCourierLayer } from './tower-scene-courier'
-import { CUE_DURATION, type ActiveCue } from './tower-scene-cues'
+import {
+  CUE_DURATION,
+  pruneStaleCues,
+  resolveSeatMemberId,
+  type ActiveCue
+} from './tower-scene-cues'
 import {
   ARRIVAL_TICKS,
   CONSTRUCTION_TICKS,
@@ -203,6 +208,8 @@ export const towerScene: TowerSceneModule = {
         if (!options.animate) {
           finishMotion()
           activeCues = []
+        } else if (activeCues.length > 0) {
+          activeCues = pruneStaleCues(activeCues, scene)
         }
         syncClock()
         render(nowTick)
@@ -237,11 +244,7 @@ export const towerScene: TowerSceneModule = {
         if (destroyed || !options.animate || !visible) {
           return Promise.resolve()
         }
-        const hasPerson =
-          scene.kind === 'commander'
-            ? seat === 'commander' && scene.commander !== null
-            : seat !== 'commander' && (scene.seats[seat] ?? null) !== null
-        if (!hasPerson) {
+        if (resolveSeatMemberId(scene, seat) === null) {
           return Promise.resolve()
         }
         finishMotion()
@@ -259,7 +262,12 @@ export const towerScene: TowerSceneModule = {
         if (destroyed || !options.animate || !visible) {
           return
         }
-        activeCues.push({ seat, cue, step: 0 })
+        const memberId = resolveSeatMemberId(scene, seat)
+        if (memberId === null) {
+          return
+        }
+        activeCues = activeCues.filter((item) => !(item.seat === seat && item.cue === cue))
+        activeCues.push({ seat, cue, step: 0, memberId })
         render(currentTowerTick())
         syncClock()
       },

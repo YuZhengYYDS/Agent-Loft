@@ -31,6 +31,7 @@ export type RegularSeatDrawSpec = {
 export type DynamicPaintOptions = {
   readonly animate?: boolean
   readonly completedSince?: ReadonlyMap<string, number>
+  readonly hideAllPeople?: boolean
   readonly hiddenSeat?: number | 'commander'
   readonly highlightSeat?: number | 'commander'
   readonly visibleSeats?: readonly boolean[]
@@ -170,7 +171,7 @@ function drawRegularSeat(
     return
   }
   const dy = opts?.seatDropY?.[seatIdx] ?? 0
-  const effectivePerson = opts?.hiddenSeat === seatIdx ? null : person
+  const effectivePerson = opts?.hideAllPeople || opts?.hiddenSeat === seatIdx ? null : person
   const isRight = spec.facing === 'right'
   const glowCx = isRight ? spec.deskX + 18 : spec.deskX + 34
   const glowCy = spec.deskY + 19

@@ -3,7 +3,7 @@ import { planTowerFloors } from './tower-floor-plan'
 import { emptyTowerState } from './tower-state-reducer'
 import type { TowerIntent } from './tower-state-contract'
 
-import { apply, addBots, floors, makeEnv, nextReadAt, seatOf } from './tower-reducer-test-helpers'
+import { apply, addBots, floors, makeEnv, nextReadAt, seatOf } from './tower-reducer-test-fixture'
 
 describe('floor growth', () => {
   it('sizes the building by how many members sit', () => {

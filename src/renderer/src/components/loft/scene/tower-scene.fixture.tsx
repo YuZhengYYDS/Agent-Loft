@@ -1,20 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import { renderFloorSnapshot, towerScene } from './tower-scene'
-import {
-  TOWER_FLOOR_HEIGHT,
-  TOWER_FLOOR_WIDTH,
-  TOWER_GROUND_HEIGHT,
-  TOWER_ROOF_HEIGHT,
-  type CommanderFloorScene,
-  type CourierRoute,
-  type FloorScene,
-  type RegularFloorScene
-} from './tower-scene-contract'
-import { drawCourierOnCanvas } from './tower-scene-courier'
+import { towerScene } from './tower-scene'
+import { TOWER_FLOOR_HEIGHT, TOWER_ROOF_HEIGHT, type CourierRoute } from './tower-scene-contract'
 import type { ActiveCue } from './tower-scene-cues'
 import {
+  CollabPanel,
+  FloorCanvas,
+  FullTower,
+  SnapshotFloorCanvas,
+  StripCanvas
+} from './tower-scene-fixture-canvases'
+import {
   COMMANDER_5F,
+  HELP_CUE_COMMANDER,
+  HELP_CUE_REGULAR,
   MULTI_STATUS_COMMANDER,
   MULTI_STATUS_REGULAR,
   REFERENCE_COMMANDER,
@@ -24,99 +22,6 @@ import {
 import type { MotionOverlay } from './tower-scene-motion'
 
 const AMBIENT_REGULAR_1F = makeVariantFloor(1)
-
-function useFixtureTheme(): 'light' | 'dark' {
-  const [theme, setTheme] = useState<'light' | 'dark'>(() =>
-    typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
-      ? 'dark'
-      : 'light'
-  )
-
-  useEffect(() => {
-    const sync = (): void => {
-      setTheme(document.documentElement.classList.contains('dark') ? 'dark' : 'light')
-    }
-    sync()
-    const observer = new MutationObserver(sync)
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
-    return () => observer.disconnect()
-  }, [])
-
-  return theme
-}
-
-function StripCanvas({
-  kind,
-  pixelScale
-}: {
-  kind: 'roof' | 'ground'
-  pixelScale: number
-}): React.JSX.Element {
-  const ref = useRef<HTMLCanvasElement | null>(null)
-  const theme = useFixtureTheme()
-
-  useEffect(() => {
-    const canvas = ref.current
-    if (!canvas) {
-      return
-    }
-    const opts = { theme, pixelScale, animate: false }
-    const handle =
-      kind === 'roof' ? towerScene.mountRoof(canvas, opts) : towerScene.mountGround(canvas, opts)
-    return () => handle.destroy()
-  }, [kind, pixelScale, theme])
-
-  return <canvas ref={ref} />
-}
-
-function FloorCanvas({
-  scene,
-  pixelScale
-}: {
-  scene: CommanderFloorScene | RegularFloorScene
-  pixelScale: number
-}): React.JSX.Element {
-  const ref = useRef<HTMLCanvasElement | null>(null)
-  const theme = useFixtureTheme()
-
-  useEffect(() => {
-    const canvas = ref.current
-    if (!canvas) {
-      return
-    }
-    const handle = towerScene.mountFloor(canvas, scene, { theme, pixelScale, animate: false })
-    return () => handle.destroy()
-  }, [pixelScale, scene, theme])
-
-  return <canvas ref={ref} />
-}
-
-function SnapshotFloorCanvas({
-  scene,
-  pixelScale,
-  tick,
-  motion = null,
-  cues
-}: {
-  scene: FloorScene
-  pixelScale: number
-  tick: number
-  motion?: MotionOverlay | null
-  cues?: readonly ActiveCue[]
-}): React.JSX.Element {
-  const ref = useRef<HTMLCanvasElement | null>(null)
-  const theme = useFixtureTheme()
-
-  useEffect(() => {
-    const canvas = ref.current
-    if (!canvas) {
-      return
-    }
-    renderFloorSnapshot(canvas, scene, { theme, pixelScale, animate: tick > 0 }, tick, motion, cues)
-  }, [cues, motion, pixelScale, scene, theme, tick])
-
-  return <canvas ref={ref} />
-}
 
 const LETTER_DOWN_ROUTE: CourierRoute = {
   kind: 'letter',
@@ -136,81 +41,28 @@ const FILE_UP_ROUTE: CourierRoute = {
   to: LETTER_DOWN_ROUTE.from
 }
 
-function CollabPanel({
-  label,
-  route,
-  progress,
-  cmdCues,
-  regCues
-}: {
-  label: string
-  route?: CourierRoute
-  progress?: number
-  cmdCues?: readonly ActiveCue[]
-  regCues?: readonly ActiveCue[]
-}): React.JSX.Element {
-  const overlayRef = useRef<HTMLCanvasElement | null>(null)
-  const theme = useFixtureTheme()
-  const totalH = TOWER_ROOF_HEIGHT + TOWER_FLOOR_HEIGHT * 2 + TOWER_GROUND_HEIGHT
+const MOTION_STORYBOARD: readonly [string, MotionOverlay | null][] = [
+  ['Construction 1/4: full empty room shell', { kind: 'construction', step: 1 }],
+  ['Construction 2/4: decor settle (no people)', { kind: 'construction', step: 6 }],
+  ['Construction 3/4: empty desks stagger (no people)', { kind: 'construction', step: 10 }],
+  ['Construction 4/4: complete live floor', null],
+  ['Arrival 1/3: elevator door open', { kind: 'arrival', seat: 3, step: 1 }],
+  ['Arrival 2/3: walking across aisle', { kind: 'arrival', seat: 3, step: 5 }],
+  ['Arrival 3/3: seated + welcome glow', { kind: 'arrival', seat: 3, step: 10 }]
+]
 
-  useEffect(() => {
-    const canvas = overlayRef.current
-    if (!canvas) {
-      return
-    }
-    canvas.width = TOWER_FLOOR_WIDTH
-    canvas.height = totalH
-    const ctx = canvas.getContext('2d')
-    if (!ctx) {
-      return
-    }
-    ctx.imageSmoothingEnabled = false
-    ctx.clearRect(0, 0, canvas.width, canvas.height)
-    if (route && progress !== undefined) {
-      drawCourierOnCanvas(ctx, route, progress, 1, theme)
-    }
-  }, [progress, route, theme, totalH])
+const HELP_BEFORE_CUES: readonly ActiveCue[] = [{ seat: 0, cue: 'letter-out', step: 3 }]
 
-  return (
-    <div className="flex flex-col gap-1">
-      <span className="font-mono text-2xs text-muted-foreground">{label}</span>
-      <div className="relative inline-flex flex-col" style={{ width: TOWER_FLOOR_WIDTH }}>
-        <StripCanvas kind="roof" pixelScale={1} />
-        <SnapshotFloorCanvas scene={REFERENCE_COMMANDER} pixelScale={1} tick={12} cues={cmdCues} />
-        <SnapshotFloorCanvas
-          scene={makeReferenceRegular(null)}
-          pixelScale={1}
-          tick={12}
-          cues={regCues}
-        />
-        <StripCanvas kind="ground" pixelScale={1} />
-        <canvas
-          ref={overlayRef}
-          className="pointer-events-none absolute inset-0"
-          style={{ width: TOWER_FLOOR_WIDTH, height: totalH, imageRendering: 'pixelated' }}
-        />
-      </div>
-    </div>
-  )
-}
+const HELP_AFTER_REGULAR_CUES: readonly ActiveCue[] = [
+  { seat: 0, cue: 'help', step: 4 },
+  { seat: 2, cue: 'help', step: 9 },
+  { seat: 3, cue: 'help', step: 5 },
+  { seat: 4, cue: 'help', step: 10 }
+]
 
-function FullTower({
-  selectedIndex = null,
-  pixelScale = 2
-}: {
-  selectedIndex?: number | null
-  pixelScale?: number
-}): React.JSX.Element {
-  const regularScene = makeReferenceRegular(selectedIndex)
-  return (
-    <div className="inline-flex flex-col bg-background p-3">
-      <StripCanvas kind="roof" pixelScale={pixelScale} />
-      <FloorCanvas scene={REFERENCE_COMMANDER} pixelScale={pixelScale} />
-      <FloorCanvas scene={regularScene} pixelScale={pixelScale} />
-      <StripCanvas kind="ground" pixelScale={pixelScale} />
-    </div>
-  )
-}
+const HELP_AFTER_COMMANDER_CUES: readonly ActiveCue[] = [
+  { seat: 'commander', cue: 'help', step: 4 }
+]
 
 export const reference = defineFixture({
   width: 792,
@@ -281,16 +133,6 @@ export const ambientFrames = defineFixture({
   )
 })
 
-const MOTION_STORYBOARD: readonly [string, MotionOverlay][] = [
-  ['Construction 1/4: room shell reveal', { kind: 'construction', step: 1 }],
-  ['Construction 2/4: wall decor settle', { kind: 'construction', step: 6 }],
-  ['Construction 3/4: staggered desks', { kind: 'construction', step: 10 }],
-  ['Construction 4/4: complete live floor', { kind: 'construction', step: 15 }],
-  ['Arrival 1/3: elevator door open', { kind: 'arrival', seat: 3, step: 1 }],
-  ['Arrival 2/3: walking across aisle', { kind: 'arrival', seat: 3, step: 5 }],
-  ['Arrival 3/3: seated + welcome glow', { kind: 'arrival', seat: 3, step: 10 }]
-]
-
 export const constructionSteps = defineFixture({
   width: 1200,
   render: () => (
@@ -300,7 +142,8 @@ export const constructionSteps = defineFixture({
           M3 Zero-Stretch Storyboard: playConstruction() &amp; playArrival(seat)
         </div>
         <div className="font-mono text-2xs text-muted-foreground">
-          4 construction phases (clip reveal → decor → staggered desks → live) · 3 arrival steps
+          4 construction phases (empty shell → decor → empty desks, no people → live) · 3 arrival
+          steps
         </div>
       </div>
       <div className="grid grid-cols-3 gap-2">
@@ -365,6 +208,78 @@ export const collabStory = defineFixture({
           regCues={[{ seat: 4, cue: 'celebrate', step: 5 }]}
         />
       </div>
+    </div>
+  )
+})
+
+export const helpCueCompare = defineFixture({
+  width: 820,
+  render: () => (
+    <div className="space-y-2 bg-background p-3 text-foreground">
+      <div className="flex items-baseline justify-between border-b border-border pb-1">
+        <div className="text-sm font-semibold">
+          SceneCue &apos;help&apos; vs Yellow &apos;?&apos; (needs-input) — Before vs After
+        </div>
+        <div className="font-mono text-2xs text-muted-foreground">
+          S0: help only · S1: yellow ? only · S2/S4/Cmd: yellow ? + help side-by-side · S3: help
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <div className="flex flex-col gap-1">
+          <span className="font-mono text-2xs text-muted-foreground">
+            Before: plain letter-out on S0 (no help cue)
+          </span>
+          <SnapshotFloorCanvas
+            scene={HELP_CUE_COMMANDER}
+            pixelScale={1}
+            tick={12}
+            cues={undefined}
+          />
+          <SnapshotFloorCanvas
+            scene={HELP_CUE_REGULAR}
+            pixelScale={1}
+            tick={12}
+            cues={HELP_BEFORE_CUES}
+          />
+        </div>
+        <div className="flex flex-col gap-1">
+          <span className="font-mono text-2xs text-muted-foreground">
+            After: sky-blue/teal &apos;help&apos; cue (2.0s) vs yellow ?
+          </span>
+          <SnapshotFloorCanvas
+            scene={HELP_CUE_COMMANDER}
+            pixelScale={1}
+            tick={12}
+            cues={HELP_AFTER_COMMANDER_CUES}
+          />
+          <SnapshotFloorCanvas
+            scene={HELP_CUE_REGULAR}
+            pixelScale={1}
+            tick={12}
+            cues={HELP_AFTER_REGULAR_CUES}
+          />
+        </div>
+      </div>
+    </div>
+  )
+})
+
+export const helpCueCleanFloors = defineFixture({
+  width: 392,
+  render: () => (
+    <div className="inline-flex flex-col bg-background">
+      <SnapshotFloorCanvas
+        scene={HELP_CUE_COMMANDER}
+        pixelScale={1}
+        tick={12}
+        cues={HELP_AFTER_COMMANDER_CUES}
+      />
+      <SnapshotFloorCanvas
+        scene={HELP_CUE_REGULAR}
+        pixelScale={1}
+        tick={12}
+        cues={HELP_AFTER_REGULAR_CUES}
+      />
     </div>
   )
 })
