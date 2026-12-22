@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowRightLeft, Briefcase, Crown, MoreHorizontal, Palette, UserMinus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -16,6 +16,11 @@ import type { PixelPeople } from '@/lib/pixel-people/pixel-people-contract'
 import type { TowerSeatRef } from '../../../../../shared/tower/tower-state-contract'
 import type { TowerActions, TowerFloorView, TowerMemberView } from '../tower-view-contract'
 import { TowerBadgeSubDialogs, type BadgeSubDialogKind } from './TowerBadgeSubDialogs'
+import {
+  captureTowerFocusAnchor,
+  scheduleTowerFocusRestore,
+  type TowerFocusRestoreHandle
+} from './tower-focus-restore'
 import { collectEmptySeats } from './tower-navigation'
 import { towerActionErrorMessage } from './tower-ui-helpers'
 
@@ -42,9 +47,23 @@ export function TowerBadgeActionMenu({
   onRemoved
 }: TowerBadgeActionMenuProps): React.JSX.Element {
   const t = useTranslate()
+  const triggerRef = useRef<HTMLButtonElement | null>(null)
+  const focusRestoreRef = useRef<TowerFocusRestoreHandle | null>(null)
   const [activeDialog, setActiveDialog] = useState<BadgeSubDialogKind>(null)
   const [moving, setMoving] = useState(false)
   const [moveError, setMoveError] = useState<string | null>(null)
+
+  useEffect(() => () => focusRestoreRef.current?.cancel(), [])
+
+  const restoreTriggerFocus = (): void => {
+    const trigger = triggerRef.current
+    const officeRoot = trigger?.closest<HTMLElement>('[data-office-view]') ?? null
+    focusRestoreRef.current?.cancel()
+    focusRestoreRef.current = scheduleTowerFocusRestore({
+      anchor: captureTowerFocusAnchor(trigger),
+      getOfficeRoot: () => officeRoot ?? document.querySelector<HTMLElement>('[data-office-view]')
+    })
+  }
 
   const busy = actionBusy || moving
   const emptySeats = collectEmptySeats(floors)
@@ -55,6 +74,9 @@ export function TowerBadgeActionMenu({
     setMoveError(null)
     setActiveDialog(next)
     onOpenSubDialogChange?.(next !== null)
+    if (next === null) {
+      restoreTriggerFocus()
+    }
   }
 
   const handleMoveSeat = async (seat: TowerSeatRef): Promise<void> => {
@@ -80,6 +102,7 @@ export function TowerBadgeActionMenu({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
+            ref={triggerRef}
             type="button"
             size="icon-xs"
             variant="ghost"
@@ -173,6 +196,10 @@ export function TowerBadgeActionMenu({
           people={people}
           actions={actions}
           onClose={() => setDialog(null)}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault()
+            restoreTriggerFocus()
+          }}
           onRemoved={onRemoved}
         />
       )}

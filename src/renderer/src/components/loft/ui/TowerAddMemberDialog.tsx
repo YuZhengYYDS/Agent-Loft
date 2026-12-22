@@ -46,6 +46,7 @@ export type TowerAddMemberDialogProps = {
   onOpenChange: (open: boolean) => void
   onAdded: (memberId: string | null) => void
   onNotice?: (message: string) => void
+  onCloseAutoFocus?: (event: Event) => void
 }
 
 function canLaunchNewBot(): boolean {
@@ -72,7 +73,8 @@ export function TowerAddMemberDialog({
   actions,
   onOpenChange,
   onAdded,
-  onNotice
+  onNotice,
+  onCloseAutoFocus
 }: TowerAddMemberDialogProps): React.JSX.Element {
   const t = useTranslate()
   const [tab, setTab] = useState<'bots' | 'sessions' | 'new'>('bots')
@@ -230,7 +232,12 @@ export function TowerAddMemberDialog({
   return (
     <>
       <Dialog open={open && !newBotOpen} onOpenChange={(next) => !next && resetAndClose()}>
-        <DialogContent size="list" busy={busy} data-tower-add-member-dialog="">
+        <DialogContent
+          size="list"
+          busy={busy}
+          data-tower-add-member-dialog=""
+          onCloseAutoFocus={onCloseAutoFocus}
+        >
           <DialogHeader>
             <DialogTitle>{t('tower.addMember.title', 'Add member to office')}</DialogTitle>
             <DialogDescription>

@@ -94,7 +94,7 @@ describe('real towerScene bubble-center hit isolation across 1240, 568, and 420 
         <TooltipProvider>
           <TowerFloorCanvas
             floor={regularFloor}
-            teamCounts={view.counts}
+            commanderCounts={null}
             scene={noopScene}
             options={{ theme: 'light', pixelScale, animate: false }}
             cssPxPerArtPx={cssPxPerArtPx}

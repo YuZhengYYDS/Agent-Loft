@@ -1,31 +1,26 @@
 import './tower.css'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronLeft } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { DialogContent, DialogDescription } from '@/components/ui/dialog'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import type { TowerCollabEvent } from '../../../../../shared/tower/tower-collab-contract'
 import type { TowerSeatIndex, TowerSeatRef } from '../../../../../shared/tower/tower-state-contract'
 import type { TowerCommanderBoard, TowerShellProps } from '../tower-view-contract'
 import { TowerAddMemberDialog } from './TowerAddMemberDialog'
-import { TowerEmployeeBadge } from './TowerEmployeeBadge'
-import { TowerMemberDetails } from './TowerMemberDetails'
-import { TowerMemberDirectory } from './TowerMemberDirectory'
+import { TowerSidePanel } from './TowerSidePanel'
 import { TowerTopbar } from './TowerTopbar'
-import { TowerVacantCommanderCard } from './TowerVacantCommanderCard'
 import { TowerViewport, type TowerViewportHandle } from './TowerViewport'
 import {
   createBoundedIdSet,
   shouldAnimateCollabEvent,
   TOWER_COLLAB_FEED_LIMIT
 } from './tower-collab-runner'
-import { findNextMemberByStatus, isEditableKeyboardTarget } from './tower-navigation'
+import { findNextMemberByStatus } from './tower-navigation'
 import { useTowerPreferences } from './tower-preferences'
 import { useTowerEnvironment } from './use-tower-environment'
 import { useTowerMemberActionLocks } from './use-tower-member-locks'
+import { useTowerShellKeyboard } from './use-tower-shell-keyboard'
 
 export function TowerShell({
   view,
@@ -40,6 +35,7 @@ export function TowerShell({
   const { theme, reducedMotion } = useTowerEnvironment()
   const { paused, eventAnimations, setPaused, setEventAnimations } = useTowerPreferences()
 
+  const dialogRootRef = useRef<HTMLDivElement | null>(null)
   const viewportRef = useRef<TowerViewportHandle | null>(null)
   const boardRef = useRef<HTMLElement | null>(null)
   const seenCollabIdsRef = useRef(createBoundedIdSet())
@@ -78,6 +74,23 @@ export function TowerShell({
 
   const selectedMember = selectedMemberId ? (memberById.get(selectedMemberId) ?? null) : null
   const animate = !paused && !reducedMotion
+
+  const {
+    captureModalOpener,
+    restoreModalOpener,
+    handleSearchOpenChange,
+    focusSelectedMemberSeat,
+    handleKeyDown
+  } = useTowerShellKeyboard({
+    floors: view.floors,
+    selectedMember,
+    searchOpen,
+    addMemberOpen,
+    badgeSubDialogOpen,
+    dialogRootRef,
+    viewportRef,
+    setSearchOpen
+  })
 
   const collabEnvRef = useRef({ memberById, animate, eventAnimations })
   collabEnvRef.current = { memberById, animate, eventAnimations }
@@ -164,24 +177,37 @@ export function TowerShell({
     })
   }, [animate, commanderMember, handleSelectMember])
 
-  const handleSelectEmptySeat = useCallback((floor: number, seatIndex: number | 'commander') => {
-    setSessionClosedNotice(false)
-    setPanelNotice(null)
-    if (seatIndex === 'commander') {
-      setSelectedMemberId(null)
-      setAssignCommanderFocus(true)
-      return
-    }
-    setAddTargetSeat({ floor, seat: seatIndex as TowerSeatIndex })
-    setAddMemberOpen(true)
-  }, [])
+  const handleSelectEmptySeat = useCallback(
+    (floor: number, seatIndex: number | 'commander') => {
+      setSessionClosedNotice(false)
+      setPanelNotice(null)
+      if (seatIndex === 'commander') {
+        setSelectedMemberId(null)
+        setAssignCommanderFocus(true)
+        return
+      }
+      captureModalOpener({ floor, seatKey: `${floor}-${seatIndex}` })
+      setAddTargetSeat({ floor, seat: seatIndex as TowerSeatIndex })
+      setAddMemberOpen(true)
+    },
+    [captureModalOpener]
+  )
 
   const handleRequestAddMember = useCallback(() => {
     setSessionClosedNotice(false)
     setPanelNotice(null)
+    captureModalOpener()
     setAddTargetSeat(null)
     setAddMemberOpen(true)
-  }, [])
+  }, [captureModalOpener])
+
+  const handleSelectMemberFromSearch = useCallback(
+    (memberId: string) => {
+      handleSelectMember(memberId)
+      focusSelectedMemberSeat(memberById.get(memberId) ?? null)
+    },
+    [focusSelectedMemberSeat, handleSelectMember, memberById]
+  )
 
   const handleOpenSession = useCallback(
     (sessionId: string) => {
@@ -207,29 +233,13 @@ export function TowerShell({
     [actions, onLeave]
   )
 
-  const handleKeyDown = useCallback(
-    (event: React.KeyboardEvent<HTMLDivElement>) => {
-      if (
-        event.key === '/' &&
-        !event.metaKey &&
-        !event.ctrlKey &&
-        !event.altKey &&
-        !addMemberOpen &&
-        !badgeSubDialogOpen &&
-        !isEditableKeyboardTarget(event.target)
-      ) {
-        event.preventDefault()
-        setSearchOpen(true)
-      }
-    },
-    [addMemberOpen, badgeSubDialogOpen]
-  )
-
   return (
     <DialogContent
+      ref={dialogRootRef}
       surface="opaque-panel"
       showCloseButton={false}
       data-office-view=""
+      onKeyDown={handleKeyDown}
       onOpenAutoFocus={(event) => {
         event.preventDefault()
         if (event.currentTarget instanceof HTMLElement) {
@@ -240,14 +250,14 @@ export function TowerShell({
         if (searchOpen) {
           event.preventDefault()
           setSearchQuery('')
-          setSearchOpen(false)
+          handleSearchOpenChange(false)
         } else if (addMemberOpen || badgeSubDialogOpen) {
           event.preventDefault()
         }
       }}
       className="flex h-[min(calc(100%-1.5rem),980px)] w-[min(calc(100%-1.5rem),1500px)] max-w-none flex-col overflow-hidden sm:max-w-none"
     >
-      <div className="tower-shell flex min-h-0 flex-1 flex-col" onKeyDown={handleKeyDown}>
+      <div className="tower-shell flex min-h-0 flex-1 flex-col">
         <DialogDescription className="sr-only">
           {t(
             'tower.description',
@@ -265,13 +275,13 @@ export function TowerShell({
           reducedMotion={reducedMotion}
           searchOpen={searchOpen}
           searchQuery={searchQuery}
-          onSearchOpenChange={setSearchOpen}
+          onSearchOpenChange={handleSearchOpenChange}
           onSearchQueryChange={setSearchQuery}
           onJumpToFloor={handleJumpToFloor}
           onJumpToCommander={handleJumpToCommander}
           onJumpToNextNeedsInput={handleJumpToNextNeedsInput}
           onJumpToNextFailed={handleJumpToNextFailed}
-          onSelectMember={handleSelectMember}
+          onSelectMember={handleSelectMemberFromSearch}
           onTogglePaused={() => setPaused(!paused)}
           onToggleEventAnimations={() => setEventAnimations(!eventAnimations)}
           onRequestAddMember={handleRequestAddMember}
@@ -294,99 +304,44 @@ export function TowerShell({
               scene={scene}
               theme={theme}
               animate={animate}
+              eventAnimations={eventAnimations}
               selectedMemberId={selectedMember?.memberId ?? null}
               onSelectMember={handleSelectMember}
               onSelectEmptySeat={handleSelectEmptySeat}
               onSelectCommanderBoard={handleSelectCommanderBoard}
             />
 
-            <aside
-              aria-label={
-                selectedMember
-                  ? t('tower.panel.memberDetailsAria', 'Member details')
-                  : t('tower.panel.directoryAria', 'Member directory')
-              }
-              className="tower-side-panel scrollbar-sleek relative flex min-h-0 flex-col px-5 pb-5"
-            >
-              {selectedMember ? (
-                <>
-                  <div className="absolute top-2.5 left-2.5 z-20">
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          type="button"
-                          size="icon-xs"
-                          variant="ghost"
-                          aria-label={t('tower.directory.showAll', 'All members')}
-                          onClick={() => {
-                            setSessionClosedNotice(false)
-                            setPanelNotice(null)
-                            setSelectedMemberId(null)
-                          }}
-                        >
-                          <ChevronLeft className="size-4" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent side="right" sideOffset={4}>
-                        {t('tower.directory.showAll', 'All members')}
-                      </TooltipContent>
-                    </Tooltip>
-                  </div>
-                  <TowerEmployeeBadge
-                    member={selectedMember}
-                    floors={view.floors}
-                    people={people}
-                    actions={lockedActions}
-                    actionBusy={pendingMemberIds.has(selectedMember.memberId)}
-                    onOpenSubDialogChange={setBadgeSubDialogOpen}
-                    onRemoved={() => setSelectedMemberId(null)}
-                  />
-                  <TowerMemberDetails
-                    member={selectedMember}
-                    members={view.members}
-                    commanderBoard={commanderBoard}
-                    liveEvents={liveCollabEvents}
-                    memberNameById={memberNameById}
-                    sessionClosedNotice={sessionClosedNotice}
-                    notice={panelNotice}
-                    boardRef={boardRef}
-                    onOpenSession={handleOpenSession}
-                    onOpenHome={handleOpenHome}
-                    onSelectMember={handleSelectMember}
-                  />
-                </>
-              ) : (
-                <div className="flex flex-col gap-3">
-                  {commanderFloor && commanderMember === null && (
-                    <div
-                      className={
-                        assignCommanderFocus
-                          ? 'mx-auto mt-4 w-full max-w-[332px] rounded-xl ring-2 ring-ring'
-                          : 'mx-auto mt-4 w-full max-w-[332px]'
-                      }
-                    >
-                      <TowerVacantCommanderCard
-                        floor={commanderFloor.floor}
-                        members={view.members}
-                        people={people}
-                        actions={lockedActions}
-                        pendingMemberIds={pendingMemberIds}
-                        onAssigned={(memberId) => {
-                          setAssignCommanderFocus(false)
-                          handleSelectMember(memberId)
-                        }}
-                      />
-                    </div>
-                  )}
-                  <TowerMemberDirectory
-                    floors={view.floors}
-                    people={people}
-                    hideVacantCommander={commanderFloor !== null && commanderMember === null}
-                    onSelectMember={handleSelectMember}
-                  />
-                </div>
-              )}
-            </aside>
+            <TowerSidePanel
+              floors={view.floors}
+              members={view.members}
+              selectedMember={selectedMember}
+              commanderFloor={commanderFloor}
+              commanderMember={commanderMember}
+              commanderBoard={commanderBoard}
+              people={people}
+              actions={lockedActions}
+              pendingMemberIds={pendingMemberIds}
+              liveEvents={liveCollabEvents}
+              memberNameById={memberNameById}
+              sessionClosedNotice={sessionClosedNotice}
+              notice={panelNotice}
+              assignCommanderFocus={assignCommanderFocus}
+              boardRef={boardRef}
+              onShowDirectory={() => {
+                setSessionClosedNotice(false)
+                setPanelNotice(null)
+                setSelectedMemberId(null)
+              }}
+              onOpenSubDialogChange={setBadgeSubDialogOpen}
+              onRemoved={() => setSelectedMemberId(null)}
+              onAssignedCommander={(memberId) => {
+                setAssignCommanderFocus(false)
+                handleSelectMember(memberId)
+              }}
+              onOpenSession={handleOpenSession}
+              onOpenHome={handleOpenHome}
+              onSelectMember={handleSelectMember}
+            />
           </div>
         )}
 
@@ -397,10 +352,15 @@ export function TowerShell({
           members={view.members}
           people={people}
           actions={lockedActions}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault()
+            restoreModalOpener()
+          }}
           onOpenChange={(next) => {
             setAddMemberOpen(next)
             if (!next) {
               setAddTargetSeat(null)
+              restoreModalOpener()
             }
           }}
           onAdded={(memberId) => {
