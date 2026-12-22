@@ -1,7 +1,11 @@
-// Living Pixel Tower: turns facts the orchestration database already recorded into collaboration
-// events. Nothing is invented: a fact with no stored source gives no event.
+// Living Pixel Tower: turns facts the orchestration database and the bot items already recorded
+// into collaboration events. Nothing is invented: a fact with no stored source gives no event.
+import type { BotChangeScope } from '../../shared/bots/bot-change-scope'
 import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
+import type { BotItemDoneEvent } from '../bots/bot-item-done-events'
+import type { TowerCollabItemReader } from './collab-item-done'
+import { TowerItemDoneReads } from './collab-item-source'
 import {
   TOWER_COLLAB_PLAYED_ID_LIMIT,
   type TowerCollabMarks,
@@ -20,8 +24,12 @@ export type TowerCollabSourceDeps = {
   tower: Pick<TowerService, 'getState' | 'publishCollabEvent'>
   bots: HandleToBotDeps
   marks: TowerCollabMarksStorage
+  /** This computer's bot items; null while this profile has no items file. */
+  items: () => Promise<TowerCollabItemReader | null>
   /** Whether a window asked for the events now; with none, nothing is queued or read. */
   listening: () => boolean
+  /** The number of the listening cycle now, null while no window listens (see collab-listeners). */
+  listeningCycle: () => number | null
   /** Runs the reads after the write that was observed has returned. */
   defer?: (run: () => void) => void
   /** Runs them again a little later, for a write whose transaction was still open. */
@@ -41,6 +49,9 @@ export class TowerCollabSource {
   private readonly log: (message: string, detail?: unknown) => void
   private readonly played: string[]
   private readonly playedSet: Set<string>
+  /** Every item event up to this id was examined; null until a baseline is saved. */
+  private itemEventCursor: number | null
+  private readonly itemReads: TowerItemDoneReads
   private pending: Pending[] = []
   private drainScheduled = false
   private saving: Promise<void> | null = null
@@ -59,10 +70,22 @@ export class TowerCollabSource {
     this.log = deps.log ?? ((message, detail) => console.error(message, detail ?? ''))
     this.played = [...marks.playedIds]
     this.playedSet = new Set(this.played)
+    this.itemEventCursor = marks.itemEventCursor
+    this.itemReads = new TowerItemDoneReads({
+      items: deps.items,
+      cycle: () => (this.disposed ? null : deps.listeningCycle()),
+      cursor: () => this.itemEventCursor,
+      saveCursor: (cursor) => this.saveCursor(cursor),
+      play: (event) => this.playItemDone(event),
+      fail: (error) => this.fail(error)
+    })
   }
 
+  /** Item events start at the newest one: nothing recorded before the source opened is ever played. */
   static async open(deps: TowerCollabSourceDeps): Promise<TowerCollabSource> {
-    return new TowerCollabSource(deps, await deps.marks.load())
+    const source = new TowerCollabSource(deps, await deps.marks.load())
+    await source.itemReads.start()
+    return source
   }
 
   /** Called on the write path: only queues. */
@@ -117,8 +140,25 @@ export class TowerCollabSource {
     }
   }
 
-  /** The marks of everything played so far are saved. */
+  /**
+   * A bot items notice. It only says "go and read": which items it names is not looked at, and the
+   * cursor moves by what was read from the events themselves.
+   */
+  itemsChanged(scope: BotChangeScope): Promise<void> {
+    const skipped = scope.kinds && !scope.kinds.includes('items')
+    return skipped || this.commander() === null
+      ? this.itemReads.settled()
+      : this.itemReads.noticed()
+  }
+
+  /** The first window started listening, or the last one stopped. */
+  listeningChanged(): Promise<void> {
+    return this.itemReads.listeningChanged()
+  }
+
+  /** Everything queued so far has been read and the marks are saved. */
   async settled(): Promise<void> {
+    await this.itemReads.settled()
     while (this.saving) {
       await this.saving
     }
@@ -155,6 +195,44 @@ export class TowerCollabSource {
     return member?.memberId ?? null
   }
 
+  /** The commander in post when it is one of this computer's bots and its term has a recorded start. */
+  private commander(): { botId: string; since: number } | null {
+    const state = this.deps.tower.getState()
+    if (state.commanderMemberId === null || state.commanderSince === null) {
+      return null
+    }
+    const member = state.members.find(
+      ({ memberId, presence }) => memberId === state.commanderMemberId && presence === 'active'
+    )
+    return member?.source.kind === 'bot' && member.source.hostId === LOCAL_EXECUTION_HOST_ID
+      ? { botId: member.source.botId, since: state.commanderSince }
+      : null
+  }
+
+  private playItemDone(event: BotItemDoneEvent): void {
+    const commander = this.commander()
+    if (commander === null || event.createdAt < commander.since) {
+      return
+    }
+    if (event.owner === null) {
+      this.fail(new Error(`No owner on record for item ${event.itemNumber} at event ${event.id}`))
+      return
+    }
+    // Whoever holds the item now is irrelevant: it counts for the bot that held it then.
+    if (event.owner.kind !== 'bot' || event.owner.botId !== commander.botId) {
+      return
+    }
+    this.play({
+      id: `item:${event.itemNumber}:done:${event.id}`,
+      kind: 'team-complete',
+      at: event.createdAt,
+      title: event.title || null,
+      evidence: 'bot-item',
+      fromBotId: commander.botId,
+      toBotId: null
+    })
+  }
+
   private play(draft: TowerCollabDraft): void {
     if (this.disposed || this.playedSet.has(draft.id)) {
       return
@@ -164,7 +242,8 @@ export class TowerCollabSource {
     const missing = draft.bothEnds
       ? fromMemberId === null || toMemberId === null
       : fromMemberId === null && toMemberId === null
-    if (missing) {
+    // A bot writing to itself in another chat is not something between two members.
+    if (missing || (fromMemberId !== null && fromMemberId === toMemberId)) {
       return
     }
     // A handoff between two members is a dispatch when the commander sends it.
@@ -196,18 +275,45 @@ export class TowerCollabSource {
   private saveSoon(): void {
     if (this.saving) {
       this.saveAgain = true
-      return
+    } else {
+      void this.writeMarks(this.itemEventCursor)
     }
-    const marks = { playedIds: [...this.played] }
-    this.saving = Promise.resolve()
+  }
+
+  /** Moves the cursor only once it is on disk; false when it could not be written. */
+  private async saveCursor(cursor: number): Promise<boolean> {
+    // It only moves forward.
+    if (this.itemEventCursor !== null && cursor <= this.itemEventCursor) {
+      return true
+    }
+    while (this.saving) {
+      await this.saving
+    }
+    return this.writeMarks(cursor)
+  }
+
+  /** The caller made sure no write is under way. */
+  private writeMarks(itemEventCursor: number | null): Promise<boolean> {
+    const marks = { itemEventCursor, playedIds: [...this.played] }
+    const written = Promise.resolve()
       .then(() => this.deps.marks.save(marks))
-      .catch((error: unknown) => this.fail(error))
-      .then(() => {
-        this.saving = null
-        if (this.saveAgain) {
-          this.saveAgain = false
-          this.saveSoon()
+      .then(
+        () => {
+          this.itemEventCursor = itemEventCursor
+          return true
+        },
+        (error: unknown) => {
+          this.fail(error)
+          return false
         }
-      })
+      )
+    this.saving = written.then(() => {
+      this.saving = null
+      if (this.saveAgain) {
+        this.saveAgain = false
+        this.saveSoon()
+      }
+    })
+    return written
   }
 }

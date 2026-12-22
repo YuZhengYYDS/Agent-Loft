@@ -127,8 +127,18 @@ function repairSessionKeys(draft: Draft): void {
   }
 }
 
+/** A state as a file may hold it: one written before commanderSince existed has none. */
+export type TowerStoredState = Omit<TowerState, 'commanderSince'> & {
+  commanderSince?: number | null
+}
+
+function hasCommanderSince(stored: TowerStoredState): stored is TowerState {
+  return stored.commanderSince !== undefined
+}
+
 /** Checks a state read from disk and repairs what is safe to repair; a repaired state has revision + 1. */
-export function normalizeTowerState(state: TowerState): TowerNormalizeResult {
+export function normalizeTowerState(stored: TowerStoredState): TowerNormalizeResult {
+  const state = hasCommanderSince(stored) ? stored : { ...stored, commanderSince: null }
   const reason = findUnrecoverable(state)
   if (reason) {
     return { kind: 'unrecoverable', reason }
@@ -173,6 +183,11 @@ export function normalizeTowerState(state: TowerState): TowerNormalizeResult {
     draft.commanderMemberId = null
     draft.dirty = true
   }
+  // No commander has no term; a missing start reads as never recorded.
+  const commanderSince = draft.commanderMemberId === null ? null : state.commanderSince
+  if (commanderSince !== stored.commanderSince) {
+    draft.dirty = true
+  }
 
   if (!draft.dirty) {
     return { kind: 'ok', state, repaired: false }
@@ -184,6 +199,7 @@ export function normalizeTowerState(state: TowerState): TowerNormalizeResult {
       ...state,
       revision: state.revision + 1,
       commanderMemberId: draft.commanderMemberId,
+      commanderSince,
       members: draft.members,
       acceptedRequests
     }

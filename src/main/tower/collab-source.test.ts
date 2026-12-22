@@ -5,8 +5,6 @@ import { afterAll, afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createLoftSessionId } from '../../shared/agent-session/identity/loft-session-address'
 import type { TowerCollabEvent } from '../../shared/tower/tower-collab-contract'
 import { emptyTowerState } from '../../shared/tower/tower-state-reducer'
-import type { BotItemBotActor } from '../bots/bot-items-input'
-import { BotItemsStore } from '../bots/bot-items-store'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import {
   createTowerCollabMarksFile,
@@ -24,11 +22,13 @@ const SQL_TIME_MS = 1796119200000
 const commanderSession = createLoftSessionId(() => '11111111-1111-4111-8111-111111111111')
 const helperSession = createLoftSessionId(() => '22222222-2222-4222-8222-222222222222')
 const outsiderSession = createLoftSessionId(() => '33333333-3333-4333-8333-333333333333')
+const commanderSideSession = createLoftSessionId(() => '44444444-4444-4444-8444-444444444444')
 const GROUP_SEAT = 'bot-group-member-07a20874-394a-4a51-83c1-1568cca30e61'
 const address = (sessionId: string) => `agent_loft_session_id:${sessionId}`
 
 const homes: Record<string, string> = {
   [commanderSession]: 'bot-commander',
+  [commanderSideSession]: 'bot-commander',
   [helperSession]: 'bot-helper',
   [outsiderSession]: 'bot-outsider'
 }
@@ -95,7 +95,9 @@ async function open(options: { marks?: TowerCollabMarksStorage } = {}): Promise<
       groupMemberBot: (sessionId) => (sessionId === GROUP_SEAT ? 'bot-helper' : null),
       homeChatBot: (sessionId) => homes[sessionId] ?? null
     },
+    items: async () => null,
     listening: () => listening,
+    listeningCycle: () => (listening ? 1 : null),
     marks: options.marks ?? createTowerCollabMarksFile(marksPath),
     defer: (run) => deferred.push(run),
     log: () => undefined
@@ -423,6 +425,7 @@ it('plays the same fact once: a repeat in one run, and after a restart with the 
   await first.settled()
   expect(JSON.parse(readFileSync(marksPath, 'utf8'))).toEqual({
     version: 1,
+    itemEventCursor: 0,
     playedIds: [`dispatch:${dispatchId}`]
   })
 
@@ -469,28 +472,38 @@ it('observes nothing while no source is open or after it is disposed', async () 
   expect(events).toEqual([])
 })
 
-it('produces nothing when a commander item changes to done', async () => {
-  await open()
-  const store = BotItemsStore.open(':memory:')
-  try {
-    const actor: BotItemBotActor = { kind: 'bot', botId: 'bot-commander', chatId: 'home' }
-    const { uid } = store.add(
-      {
-        ownerBotId: 'bot-commander',
-        chatId: 'home',
-        source: { kind: 'home', title: null },
-        title: 'Ship the tower',
-        status: 'working',
-        links: []
-      },
-      actor
-    )
-    store.close(uid, 'done', undefined, actor)
-    expect(store.get(uid)?.status).toBe('done')
-  } finally {
-    store.dispose()
-  }
-  expect(deferred).toEqual([])
+it('plays nothing and marks nothing for mail whose two ends are the same member', async () => {
+  const source = await open()
+  // The commander hands its own work to another of its chats.
+  db.insertMessage({
+    from: address(commanderSession),
+    to: address(commanderSideSession),
+    subject: 'Mine again',
+    type: 'handoff'
+  })
+  db.insertMessage({
+    from: address(commanderSideSession),
+    to: address(commanderSession),
+    subject: 'Which one?',
+    type: 'question'
+  })
+  botRequest('handoff', 'bot-helper', 'bot-helper')
+  botRequest('question', 'bot-commander', 'bot-commander')
   flush()
   expect(events).toEqual([])
+  await source.settled()
+  expect(JSON.parse(readFileSync(marksPath, 'utf8'))).toEqual({
+    version: 1,
+    itemEventCursor: 0,
+    playedIds: []
+  })
+
+  // Two different members, and one end outside the office, still play.
+  const between = botRequest('handoff', 'bot-helper', 'bot-commander')
+  const { dispatchId } = startDispatch(commanderSideSession)
+  flush()
+  expect(events.map(({ id, fromMemberId, toMemberId }) => [id, fromMemberId, toMemberId])).toEqual([
+    [between, 'm2', 'm1'],
+    [`dispatch:${dispatchId}`, 'm1', null]
+  ])
 })

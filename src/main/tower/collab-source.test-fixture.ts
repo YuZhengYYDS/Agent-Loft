@@ -61,10 +61,12 @@ export async function collabRig(
       }
     },
     marks: {
-      load: async () => ({ playedIds: [] }),
+      load: async () => ({ itemEventCursor: 0, playedIds: [] }),
       save: async (marks) => void saves.push(marks)
     },
+    items: async () => null,
     listening,
+    listeningCycle: () => (listening() ? 1 : null),
     defer: (run) => deferred.push(run),
     retry: (run) => deferred.push(run),
     log: (message) => void logs.push(message),

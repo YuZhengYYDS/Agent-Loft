@@ -104,7 +104,7 @@ describe.each(['question', 'handoff'] as const)('a reply to a bot %s', (purpose)
         title
       ])
     ).toEqual([[reply.id, 'result', 'm2', 'm1', 'Answered']])
-    expect(saves.at(-1)).toEqual({ playedIds: [originalId, reply.id] })
+    expect(saves.at(-1)).toEqual({ itemEventCursor: 0, playedIds: [originalId, reply.id] })
   })
 
   it.each([
@@ -230,7 +230,7 @@ describe.each(['question', 'handoff'] as const)('a reply to a bot %s', (purpose)
     expect(
       events.map(({ id, kind, fromMemberId, toMemberId }) => [id, kind, fromMemberId, toMemberId])
     ).toEqual([[late.id, 'result', 'm2', 'm1']])
-    expect(saves.at(-1)).toEqual({ playedIds: [originalId, late.id] })
+    expect(saves.at(-1)).toEqual({ itemEventCursor: 0, playedIds: [originalId, late.id] })
   })
 })
 

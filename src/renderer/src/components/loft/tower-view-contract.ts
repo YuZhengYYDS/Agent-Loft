@@ -153,10 +153,10 @@ export type TowerAddCandidate = TowerBotCandidate | TowerSessionCandidate
 export type TowerView = {
   /** False until the tower state and every host's bot list have been read: show loading, never an empty office. */
   ready: boolean
-  /** Set when the office cannot load: unsupported has no tower service in this client, unreadable could not read the tower state; the shell then explains instead of showing loading. Absent means null. */
-  error?: 'unsupported' | 'unreadable' | null
-  /** False while the Bots feature is turned off: bots are neither listed nor added. Absent means true. */
-  botsEnabled?: boolean
+  /** Set when the office cannot load: unsupported has no tower service in this client, unreadable could not read the tower state; the shell then explains instead of showing loading. */
+  error: 'unsupported' | 'unreadable' | null
+  /** False while the Bots feature is turned off: bots are neither listed nor added. */
+  botsEnabled: boolean
   /** Top first: the commander's floor, then regular floors from the highest down to 1. */
   floors: readonly TowerFloorView[]
   /** The commander first, then by floor and seat. */
@@ -174,8 +174,8 @@ export type TowerActionResult =
 
 /** None of these deletes a bot, a workspace, a session or a process. */
 export type TowerActions = {
-  /** Reads the tower state again after error unreadable. Absent when there is nothing to retry. */
-  retry?: () => void
+  /** Reads the tower state again after error unreadable. */
+  retry(): void
   /** False when the session is gone. */
   openSession(sessionId: string): boolean
   /** The member's own conversation: a bot's home chat, or a session member's first live session. */
