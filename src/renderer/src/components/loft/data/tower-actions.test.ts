@@ -64,7 +64,7 @@ describe('removeFromOffice', () => {
     await expect(removeFromOffice(bridge, 'm1', 'req-9')).resolves.toEqual({
       ok: false,
       reason: 'failed',
-      message: 'boom'
+      message: null
     })
   })
 
@@ -96,18 +96,31 @@ describe('createTowerActions', () => {
     retry: () => {}
   }
 
+  // message is user text or null; a reducer code or exception text must never reach the screen.
   it.each<[TowerIntentError, string]>([
     ['unknown-member', 'gone'],
     ['seat-taken', 'seat-taken'],
     ['no-such-seat', 'failed'],
     ['invalid', 'failed']
-  ])('maps the intent error %s to %s', async (error, reason) => {
+  ])('maps the intent error %s to %s with no message', async (error, reason) => {
     const { bridge } = recordingBridge(() => Promise.resolve(result({ error, changed: false })))
     const actions = createTowerActions({ ...base, bridge: () => bridge })
     await expect(actions.setRole('m1', 'Lead')).resolves.toEqual({
       ok: false,
       reason,
-      message: error
+      message: null
+    })
+  })
+
+  it('reports a thrown apply as failed with no message', async () => {
+    const { bridge } = recordingBridge(() =>
+      Promise.reject(new Error("Error invoking remote method 'tower:apply': boom"))
+    )
+    const actions = createTowerActions({ ...base, bridge: () => bridge })
+    await expect(actions.setRole('m1', 'Lead')).resolves.toEqual({
+      ok: false,
+      reason: 'failed',
+      message: null
     })
   })
 

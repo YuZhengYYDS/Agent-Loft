@@ -33,7 +33,7 @@ export function towerActionResult(result: TowerIntentResult | undefined): TowerA
     return TOWER_UNAVAILABLE
   }
   return result.error
-    ? { ok: false, reason: FAILURE[result.error], message: result.error }
+    ? { ok: false, reason: FAILURE[result.error], message: null }
     : { ok: true, memberId: result.memberId }
 }
 
@@ -43,6 +43,6 @@ export const TOWER_UNAVAILABLE: TowerActionResult = {
   message: null
 }
 
-export function towerActionFailure(error: unknown): TowerActionResult {
-  return { ok: false, reason: 'failed', message: error instanceof Error ? error.message : null }
+export function towerActionFailure(): TowerActionResult {
+  return { ok: false, reason: 'failed', message: null }
 }
