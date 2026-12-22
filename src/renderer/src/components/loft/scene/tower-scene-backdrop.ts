@@ -208,7 +208,7 @@ export function buildRegularFloorBackdrop(floor: number, theme: SceneTheme): HTM
 
   drawSpriteAt(ctx, 'paintingSkew', 12, 22, theme)
   drawGroundedShadow(ctx, 174, 59, 10, 2)
-  drawSpriteAt(ctx, 'sillPlant', 170, 41, theme)
+  drawSpriteAt(ctx, 'sillPlant', 134, 41, theme)
   drawSpriteAt(ctx, 'kanban1f', 202, 20, theme)
   drawSpriteAt(ctx, 'clock1f', 248, 18, theme)
 

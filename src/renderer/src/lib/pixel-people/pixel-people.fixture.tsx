@@ -13,7 +13,17 @@ const HERO_CHARACTERS: readonly { id: BotMascotId; name: string; role: string; b
 ]
 
 const POSES: readonly PixelPose[] = ['idle', 'typing', 'raise-hand']
-const BUBBLES: readonly PixelBubble[] = ['question', 'alert', 'check', 'hourglass', 'thought']
+const BUBBLES: readonly PixelBubble[] = [
+  'question',
+  'alert',
+  'check',
+  'hourglass',
+  'thought',
+  'stop',
+  'sleep',
+  'letter',
+  'file'
+]
 
 function PortraitCanvas({
   id,
