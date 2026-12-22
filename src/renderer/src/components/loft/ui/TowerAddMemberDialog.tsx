@@ -278,7 +278,6 @@ export function TowerAddMemberDialog({
               {botsEnabled ? (
                 <TowerBotCandidateList
                   candidates={botCandidates}
-                  people={people}
                   busy={busy}
                   error={error}
                   onAddBot={(bot) => void handleAddBot(bot)}

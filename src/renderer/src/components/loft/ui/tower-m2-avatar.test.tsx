@@ -1,12 +1,15 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { BotAvatar } from '@/components/bots/BotAvatar'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { pixelPeople } from '@/lib/pixel-people/pixel-people'
 import { PICKABLE_BOT_MASCOT_IDS } from '../../../../../shared/bot-avatar'
 import { BOT_AVATAR_OUTFITS } from '../../../../../shared/bots/bot-avatar-outfit'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import { SAMPLE_TOWER_MEMBER_IDS, sampleTowerActions, sampleTowerView } from '../tower-sample-view'
-import type { TowerMemberView } from '../tower-view-contract'
+import type { TowerBotCandidate, TowerMemberView } from '../tower-view-contract'
+import { TowerBotCandidateList } from './TowerAddCandidateLists'
 import { TowerAddSessionForm } from './TowerAddSessionForm'
 import { TowerBadgeActionMenu } from './TowerBadgeActionMenu'
 import { TowerBadgeSubDialogs } from './TowerBadgeSubDialogs'
@@ -194,5 +197,91 @@ describe('M2 office badge Change Avatar, retired S2 handling, and remove confirm
     expect(
       screen.getByText(`Remove ${helium.name} (${helium.employeeNo}) from office?`)
     ).toBeTruthy()
+  })
+
+  it('TowerBotCandidateList preserves outfits on C2/U1/retired S2 and renders unknown mascots Z9/Q9 identically to BotAvatar', () => {
+    const cases: readonly {
+      id: string
+      avatar: string
+      outfit: string | null
+      color: string
+      expectedMascotId: string
+    }[] = [
+      { id: 'c2', avatar: 'mascot:C2', outfit: 'tie', color: '#c9b8e8', expectedMascotId: 'C2' },
+      { id: 'u1', avatar: 'mascot:U1', outfit: 'artist', color: '#b5e3d8', expectedMascotId: 'U1' },
+      {
+        id: 's2',
+        avatar: 'mascot:S2',
+        outfit: 'reviewer',
+        color: '#f3d0b5',
+        expectedMascotId: 'S2'
+      },
+      { id: 'z9', avatar: 'mascot:Z9', outfit: 'tie', color: '#bfdcf5', expectedMascotId: 'D1' },
+      { id: 'q9', avatar: 'mascot:Q9', outfit: 'artist', color: '#e6d3f7', expectedMascotId: 'B1' }
+    ]
+
+    const candidates: TowerBotCandidate[] = cases.map((entry) => ({
+      kind: 'bot',
+      hostId: LOCAL_EXECUTION_HOST_ID,
+      botId: `bot-${entry.id}`,
+      name: `Bot ${entry.id.toUpperCase()}`,
+      avatar: {
+        id: `bot-${entry.id}`,
+        hostId: LOCAL_EXECUTION_HOST_ID,
+        name: `Bot ${entry.id.toUpperCase()}`,
+        avatar: entry.avatar,
+        avatarColor: entry.color,
+        avatarOutfit: entry.outfit
+      },
+      agentLabel: 'Claude',
+      employeeNo: null
+    }))
+
+    const portraitSpy = vi.spyOn(pixelPeople, 'portraitUrl')
+    render(
+      <TowerBotCandidateList
+        candidates={candidates}
+        busy={false}
+        error={null}
+        onAddBot={() => {}}
+      />
+    )
+    const candidateSpecs = portraitSpy.mock.calls.map(([spec]) => ({
+      mascotId: spec.mascotId,
+      outfit: spec.outfit
+    }))
+
+    expect(candidateSpecs).toEqual(
+      cases.map((entry) => ({
+        mascotId: entry.expectedMascotId,
+        outfit: entry.outfit
+      }))
+    )
+
+    for (const candidate of candidates) {
+      const row = document.querySelector<HTMLElement>(
+        `[data-tower-bot-candidate="${candidate.hostId}:${candidate.botId}"]`
+      )
+      const rowImg = row?.querySelector<HTMLImageElement>('img')
+      expect(rowImg).toBeTruthy()
+      expect(rowImg?.style.imageRendering).toBe('pixelated')
+      expect(row?.querySelector('svg')).toBeNull()
+    }
+
+    // Compare directly against BotAvatar specs on the exact same candidates
+    portraitSpy.mockClear()
+    cleanup()
+    render(
+      <div>
+        {candidates.map((candidate) => (
+          <BotAvatar key={candidate.botId} bot={candidate.avatar} className="size-8 rounded-md" />
+        ))}
+      </div>
+    )
+    const botAvatarSpecs = portraitSpy.mock.calls.map(([spec]) => ({
+      mascotId: spec.mascotId,
+      outfit: spec.outfit
+    }))
+    expect(candidateSpecs).toEqual(botAvatarSpecs)
   })
 })
