@@ -75,7 +75,8 @@ export function pickSeat(
 }
 
 export function seat(draft: Draft, memberId: string, ref: TowerSeatRef): void {
-  patchMember(draft, memberId, { seat: ref })
+  // Copy: the ref may be the caller's own object, and state must not change behind our back.
+  patchMember(draft, memberId, { seat: { floor: ref.floor, seat: ref.seat } })
 }
 
 export function addMember(
