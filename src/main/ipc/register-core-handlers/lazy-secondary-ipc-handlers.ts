@@ -67,7 +67,7 @@ export const AVATAR_GENERATION_IPC_CHANNELS = [
   'avatarGeneration:cancel'
 ] as const
 
-export const TOWER_IPC_CHANNELS = ['tower:get-state', 'tower:apply'] as const
+export const TOWER_IPC_CHANNELS = ['tower:get-state', 'tower:apply', 'tower:collab-listen'] as const
 
 export function registerLazySecondaryIpcHandlers(
   store: Store,
@@ -120,11 +120,16 @@ export function registerLazySecondaryIpcHandlers(
     registerAvatarGenerationHandlers(() => runtime.getCommitMessageAgentEnvironmentResolvers(), ipc)
   })
   registerLazyIpcHandleGroup(TOWER_IPC_CHANNELS, async (ipc) => {
-    const [{ registerTowerHandlers }, { configureTower, towerService }] = await Promise.all([
-      import('../../tower/tower-ipc'),
-      import('../../tower/tower-runtime')
-    ])
-    configureTower(() => store.getProfileStorageDirectory())
+    const [{ registerTowerHandlers }, { configureTower, towerService }, { startTowerCollab }] =
+      await Promise.all([
+        import('../../tower/tower-ipc'),
+        import('../../tower/tower-runtime'),
+        import('../../tower/collab-runtime')
+      ])
+    configureTower(
+      () => store.getProfileStorageDirectory(),
+      (service, directory) => startTowerCollab(runtime, service, directory)
+    )
     registerTowerHandlers(towerService, ipc)
   })
 }
