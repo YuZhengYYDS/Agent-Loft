@@ -321,7 +321,8 @@ it('plays bot-to-bot mail from its request row, and the reply as the result of t
     from: address(helperSession),
     to: address(commanderSession),
     subject: 'Checked',
-    replyTo: handoff
+    replyTo: handoff,
+    payload: JSON.stringify({ requestId: handoff, botAnswer: {} })
   })
   stamp(reply.id)
   flush()

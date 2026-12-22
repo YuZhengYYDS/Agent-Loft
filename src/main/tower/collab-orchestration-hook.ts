@@ -71,7 +71,12 @@ const canNameBot = (handle: unknown): boolean =>
 function isCollabMail(row: unknown): boolean {
   const from = fieldOf(row, 'from_handle')
   const to = fieldOf(row, 'to_handle')
-  if (typeof fieldOf(row, 'reply_to') === 'string' && canNameBot(from)) {
+  // Only a reply that carries an answer can be a result: a notice of no answer carries none.
+  if (
+    typeof fieldOf(row, 'reply_to') === 'string' &&
+    typeof fieldOf(row, 'payload') === 'string' &&
+    canNameBot(from)
+  ) {
     return true
   }
   return (

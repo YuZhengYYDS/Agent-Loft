@@ -9,6 +9,7 @@ import type { MessageRow } from '../runtime/orchestration/db/orchestration-recor
 import { readMessageSenderDispatch } from '../runtime/orchestration/db/messages/message-sender-dispatch'
 import { getRemoteDispatch } from '../runtime/orchestration/db/remote-owned/remote-dispatch-records'
 import { exposeUtcTimestamp } from '../runtime/orchestration/db/utc-timestamp'
+import { isBotAnswerTo } from '../runtime/rpc/methods/orchestration/messaging/bot-request-answer'
 import { isRecord, type TowerCollabObservation } from './collab-orchestration-hook'
 import { resolveHandleToBot, resolveSessionToBot, type HandleToBotDeps } from './handle-to-bot'
 
@@ -176,8 +177,10 @@ function mailDraft(
 }
 
 /**
- * A reply to a bot's handoff or question is that request's result, but only when its sender is
- * known to be the bot that was asked: an unresolved sender is nobody. undefined: not such a reply.
+ * A reply to a bot's handoff or question is that request's result, but only when it is recorded as
+ * the answer and its sender is known to be the bot that was asked. Agent Loft's own notice that the
+ * request ended unanswered replies from that bot's address too, with no answer in it.
+ * undefined: not such a reply.
  */
 function replyDraft(
   db: OrchestrationDb,
@@ -197,7 +200,11 @@ function replyDraft(
   ) {
     return null
   }
-  if (replierBotId === null || replierBotId !== request.to_bot_id) {
+  if (
+    !isBotAnswerTo(reply.payload, original.id) ||
+    replierBotId === null ||
+    replierBotId !== request.to_bot_id
+  ) {
     return null
   }
   return {
