@@ -112,10 +112,13 @@ export function towerTaskStateLabel(state: TowerTaskState, t: Translate): string
   }
 }
 
-export function towerSessionOriginLabel(origin: TowerSessionView['origin'], t: Translate): string {
+export function towerSessionOriginLabel(
+  origin: TowerSessionView['origin'],
+  t: Translate
+): string | null {
   switch (origin) {
     case 'home':
-      return t('tower.session.originHome', 'Home')
+      return null
     case 'group':
       return t('tower.session.originGroup', 'Group')
     case 'worker':

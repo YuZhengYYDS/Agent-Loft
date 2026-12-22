@@ -34600,7 +34600,6 @@
     },
     "session": {
       "closedNotice": "该会话已关闭或不可用。",
-      "originHome": "主会话",
       "originGroup": "群聊",
       "originWorker": "工作者"
     },

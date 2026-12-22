@@ -34722,7 +34722,6 @@
     },
     "session": {
       "closedNotice": "This session is closed or no longer available.",
-      "originHome": "Home",
       "originGroup": "Group",
       "originWorker": "Worker"
     },

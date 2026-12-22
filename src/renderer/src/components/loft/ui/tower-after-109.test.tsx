@@ -10,8 +10,21 @@ import { TowerMemberDetails } from './TowerMemberDetails'
 import { TowerViewport } from './TowerViewport'
 
 vi.mock('@/i18n/use-translate', () => ({
-  useTranslate: () => (key: string, fallback?: string) =>
-    key === 'tower.details.gettingSetUp' ? '正在准备' : (fallback ?? key),
+  useTranslate: () => (key: string, fallback?: string) => {
+    if (key === 'tower.details.gettingSetUp') {
+      return '正在准备'
+    }
+    if (key === 'bots.chats.home') {
+      return '主聊天'
+    }
+    if (key === 'tower.session.originGroup') {
+      return '群聊'
+    }
+    if (key === 'tower.session.originWorker') {
+      return '工作者'
+    }
+    return fallback ?? key
+  },
   useIntlLocale: () => 'zh-CN'
 }))
 
@@ -57,6 +70,107 @@ describe('TowerMemberDetails BOT_CREATED_STATUS_LABEL localization', () => {
       />
     )
     expect(getByText('Implement DPR listener')).toBeTruthy()
+  })
+
+  it('uses bots.chats.home for homeChat sessions, keeps non-homeChat title verbatim, and omits origin badge for origin=home', () => {
+    const view = sampleTowerView({ regular: 4, language: 'zh' })
+    const member = view.members[1]
+    const nameMap = new Map(view.members.map((m) => [m.memberId, m.name]))
+
+    const { container } = render(
+      <TowerMemberDetails
+        member={{
+          ...member,
+          sessions: [
+            {
+              id: 'sess-home-chat',
+              title: 'Renamed room',
+              homeChat: true,
+              kind: 'chat',
+              origin: 'home',
+              status: 'running',
+              workspace: 'agent-loft-desktop',
+              model: null,
+              pendingQuestion: null,
+              active: true,
+              updatedAt: Date.now()
+            },
+            {
+              id: 'sess-literal-home',
+              title: 'Home',
+              homeChat: false,
+              kind: 'chat',
+              origin: 'home',
+              status: 'idle',
+              workspace: 'agent-loft-desktop',
+              model: null,
+              pendingQuestion: null,
+              active: false,
+              updatedAt: Date.now()
+            },
+            {
+              id: 'sess-group',
+              title: 'Design sync',
+              homeChat: false,
+              kind: 'chat',
+              origin: 'group',
+              status: 'running',
+              workspace: 'agent-loft-desktop',
+              model: null,
+              pendingQuestion: null,
+              active: true,
+              updatedAt: Date.now()
+            },
+            {
+              id: 'sess-worker',
+              title: 'Worker run',
+              homeChat: false,
+              kind: 'terminal',
+              origin: 'worker',
+              status: 'running',
+              workspace: 'agent-loft-desktop',
+              model: null,
+              pendingQuestion: null,
+              active: true,
+              updatedAt: Date.now()
+            }
+          ]
+        }}
+        members={view.members}
+        commanderBoard={null}
+        liveEvents={[]}
+        memberNameById={nameMap}
+        sessionClosedNotice={false}
+        notice={null}
+        onOpenSession={() => {}}
+        onOpenHome={() => {}}
+        onSelectMember={() => {}}
+      />
+    )
+
+    const homeChatRow = container.querySelector<HTMLElement>(
+      '[data-tower-session="sess-home-chat"]'
+    )
+    expect(homeChatRow?.textContent).toContain('主聊天')
+    expect(homeChatRow?.textContent).not.toContain('Renamed room')
+    expect(homeChatRow?.textContent).not.toContain('主会话')
+    expect(homeChatRow?.querySelector('[data-slot="badge"]')).toBeNull()
+
+    const literalHomeRow = container.querySelector<HTMLElement>(
+      '[data-tower-session="sess-literal-home"]'
+    )
+    expect(literalHomeRow?.textContent).toContain('Home')
+    expect(literalHomeRow?.textContent).not.toContain('主聊天')
+    expect(literalHomeRow?.textContent).not.toContain('主会话')
+    expect(literalHomeRow?.querySelector('[data-slot="badge"]')).toBeNull()
+
+    const groupRow = container.querySelector<HTMLElement>('[data-tower-session="sess-group"]')
+    expect(groupRow?.textContent).toContain('Design sync')
+    expect(groupRow?.textContent).toContain('群聊')
+
+    const workerRow = container.querySelector<HTMLElement>('[data-tower-session="sess-worker"]')
+    expect(workerRow?.textContent).toContain('Worker run')
+    expect(workerRow?.textContent).toContain('工作者')
   })
 })
 

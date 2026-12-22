@@ -34597,7 +34597,6 @@
     },
     "session": {
       "closedNotice": "此會話已關閉或無法使用。",
-      "originHome": "主會話",
       "originGroup": "群聊",
       "originWorker": "工作者"
     },

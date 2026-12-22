@@ -137,6 +137,10 @@ export const TowerMemberDetails = memo(function TowerMemberDetails({
           <div className="divide-y divide-border p-1">
             {member.sessions.map((session) => {
               const Icon = session.kind === 'terminal' ? TerminalSquare : MessagesSquare
+              const originLabel = towerSessionOriginLabel(session.origin, t)
+              const sessionTitle = session.homeChat
+                ? t('bots.chats.home', 'Home Chat')
+                : session.title
               return (
                 <button
                   key={session.id}
@@ -153,11 +157,13 @@ export const TowerMemberDetails = memo(function TowerMemberDetails({
                   <span className="min-w-0 flex-1">
                     <span className="flex items-start justify-between gap-1.5">
                       <span className="break-words text-xs font-medium text-foreground">
-                        {session.title}
+                        {sessionTitle}
                       </span>
-                      <Badge variant="secondary" className="shrink-0">
-                        {towerSessionOriginLabel(session.origin, t)}
-                      </Badge>
+                      {originLabel && (
+                        <Badge variant="secondary" className="shrink-0">
+                          {originLabel}
+                        </Badge>
+                      )}
                     </span>
                     <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-2xs text-muted-foreground">
                       <span className="inline-flex items-center gap-1">
