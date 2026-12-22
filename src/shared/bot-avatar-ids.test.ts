@@ -23,9 +23,10 @@ describe('mascot ids', () => {
   })
 
   it('offers 31 faces and never the retired S2', () => {
-    expect(PICKABLE_BOT_MASCOT_IDS).toHaveLength(31)
-    expect(PICKABLE_BOT_MASCOT_IDS).not.toContain('S2' as BotMascotId)
-    expect(PICKABLE_BOT_MASCOT_IDS).toContain('F2')
+    const pickable: readonly BotMascotId[] = PICKABLE_BOT_MASCOT_IDS
+    expect(pickable).toHaveLength(31)
+    expect(pickable).not.toContain('S2')
+    expect(pickable).toContain('F2')
   })
 
   it('still maps an unknown id to the frozen stand-in', () => {
