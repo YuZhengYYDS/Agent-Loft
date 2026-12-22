@@ -216,7 +216,7 @@
   height: 18px;
   flex: none;
 }
-[data-feature-tip='bots'] .bt-faces img {
+[data-feature-tip='bots'] .bt-faces > span {
   position: absolute;
   top: 0;
   width: 18px;
@@ -224,20 +224,20 @@
   border-radius: 999px;
   box-shadow: 0 0 0 1.5px var(--primary);
 }
-[data-feature-tip='bots'] .bt-faces img:nth-child(1) {
+[data-feature-tip='bots'] .bt-faces > span:nth-child(1) {
   left: 0;
   z-index: 3;
 }
-[data-feature-tip='bots'] .bt-faces img:nth-child(2) {
+[data-feature-tip='bots'] .bt-faces > span:nth-child(2) {
   left: 8px;
   z-index: 2;
 }
-[data-feature-tip='bots'] .bt-faces img:nth-child(3) {
+[data-feature-tip='bots'] .bt-faces > span:nth-child(3) {
   left: 16px;
   z-index: 1;
 }
 
-/* ===== Mascots: a pair peeking over the dialog's top edge, bodies behind it, paws over its edge. ===== */
+/* ===== Mascots: a pair peeking over the dialog's top edge, bodies behind it. ===== */
 [data-feature-tip='bots'] .bt-mascot-bodies {
   /* The dialog's border box: its 1px border sits outside the box these are placed in. */
   position: absolute;
@@ -246,13 +246,6 @@
   bottom: calc(100% + 1px);
   height: 90px;
   overflow: hidden;
-  pointer-events: none;
-}
-[data-feature-tip='bots'] .bt-mascot-paws {
-  position: absolute;
-  inset: -1px -1px auto -1px;
-  height: 0;
-  z-index: 1;
   pointer-events: none;
 }
 [data-feature-tip='bots'] .bt-mk {
@@ -267,97 +260,25 @@
   opacity: 0;
   transform: translateY(14px) rotate(var(--bt-rot, 0deg));
 }
-[data-feature-tip='bots'] [data-mascots] .bt-mk-penguin,
-[data-feature-tip='bots'] [data-mascots] .bt-mk-penguin-paws {
+[data-feature-tip='bots'] [data-mascots] .bt-mk-penguin {
   transition-delay: 250ms;
 }
 [data-feature-tip='bots'] .bt-mk img {
   display: block;
-  width: 100%;
-  height: auto;
 }
 /* Bodies sit in a box that ends at the dialog's top edge, so their tops are 90px - offset. */
 [data-feature-tip='bots'] .bt-mk-monkey {
-  width: 150px;
+  width: 144px;
   left: 92px;
   top: 11px;
 }
 [data-feature-tip='bots'] .bt-mk-penguin {
-  width: 132px;
+  width: 144px;
   left: 250px;
   top: 12px;
-  --bt-rot: -5deg;
-}
-[data-feature-tip='bots'] .bt-mk-monkey-paws {
-  left: 100px;
-  top: -8px;
-  width: 112px;
-  height: 20px;
-}
-[data-feature-tip='bots'] .bt-mk-penguin-paws {
-  left: 364px;
-  top: -7px;
-  width: 30px;
-  height: 18px;
-}
-[data-feature-tip='bots'] .bt-lid {
-  position: absolute;
-  border-radius: 50%;
-  transform: scaleY(0);
-  transform-origin: 50% 0;
-  animation: bt-blink 5.2s infinite;
-}
-@keyframes bt-blink {
-  0%,
-  93%,
-  100% {
-    transform: scaleY(0);
-  }
-  95.5% {
-    transform: scaleY(1);
-  }
-}
-[data-feature-tip='bots'] .bt-paw {
-  position: absolute;
-  display: block;
-}
-[data-feature-tip='bots'] .bt-paw-press {
-  position: absolute;
-  inset: 0;
-  display: block;
-  transition: transform 120ms ease-out;
-}
-[data-feature-tip='bots'] .bt-paw[data-state='tap'] .bt-paw-press {
-  transform: translateY(2px);
-}
-[data-feature-tip='bots'] .bt-paw-sheen {
-  stroke: rgba(255, 255, 255, 0.18);
-}
-[data-feature-tip='bots'] .bt-paw svg {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 1px 0.5px rgba(0, 0, 0, 0.18));
-}
-[data-feature-tip='bots'] .bt-paw-shadow {
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  top: 55%;
-  height: 70%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.22), transparent);
-}
-.dark [data-feature-tip='bots'] .bt-paw-shadow {
-  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.5), transparent);
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-feature-tip='bots'] .bt-lid {
-    animation: none;
-  }
-  [data-feature-tip='bots'] .bt-mk,
-  [data-feature-tip='bots'] .bt-paw-press {
+  [data-feature-tip='bots'] .bt-mk {
     transition: none;
   }
   /* The still frame sits 12px lower: less of each body shows and the paws rest on the edge. */
@@ -477,11 +398,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-}
-[data-feature-tip='bots'] .bt-sl-av img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 [data-feature-tip='bots'] .bt-sl-av.bt-person {
   background: var(--muted);
@@ -793,7 +709,7 @@
   height: 14px;
   flex: none;
 }
-[data-feature-tip='bots'] .bt-tab-faces img {
+[data-feature-tip='bots'] .bt-tab-faces > span {
   position: absolute;
   top: 1px;
   width: 12px;
@@ -801,10 +717,10 @@
   border-radius: 999px;
   box-shadow: 0 0 0 1.5px var(--chat-pane);
 }
-[data-feature-tip='bots'] .bt-tab-faces img:nth-child(2) {
+[data-feature-tip='bots'] .bt-tab-faces > span:nth-child(2) {
   left: 5px;
 }
-[data-feature-tip='bots'] .bt-tab-faces img:nth-child(3) {
+[data-feature-tip='bots'] .bt-tab-faces > span:nth-child(3) {
   left: 10px;
 }
 [data-feature-tip='bots'] .bt-chat {
@@ -1237,7 +1153,7 @@
   align-items: flex-start;
   gap: 10px;
 }
-[data-feature-tip='bots'] .bt-turn > img {
+[data-feature-tip='bots'] .bt-turn > .bt-turn-face {
   width: 24px;
   height: 24px;
   border-radius: 999px;

@@ -13,7 +13,7 @@ import type { ExecutionHostId } from '../../../../shared/execution-host/executio
 import { PICKABLE_BOT_MASCOT_IDS, isBotMascotId, mascotAvatar } from '../../../../shared/bot-avatar'
 import type { Bot } from '../../../../shared/bot-types'
 import { botErrorMessage } from './bot-presentation'
-import { useBotMascotLook, type BotOutfitArt } from './bot-mascot-look'
+import type { BotMascotLook } from './bot-pixel-mascot'
 import { wornBotOutfit, type BotAvatarOutfit } from '../../../../shared/bots/bot-avatar-outfit'
 import {
   generatedPictureDescription,
@@ -54,10 +54,10 @@ export type NewBotPicture = {
   outfit: BotAvatarOutfit | null
   /** Absent when the host can't store an outfit. */
   onOutfitChange?: (outfit: BotAvatarOutfit | null) => void
-  /** The picture shown, as an image URL. */
-  src: string
-  /** The outfit's art, drawn over `src`. */
-  outfitArt: BotOutfitArt | null
+  /** The upload shown, as an image URL; null when a mascot is. */
+  src: string | null
+  /** The built-in character shown, drawn as pixels; null when an upload is. */
+  mascot: BotMascotLook | null
   /** createBot's `avatar`: the mascot shown, or the one before an upload, which the bot keeps if the upload is refused. */
   avatar: string
   /** createBot's `avatarColor`: set only when a mascot is shown on another color. */
@@ -118,7 +118,6 @@ export function useNewBotPicture(
   const showingUpload = value.kind === 'custom' && upload !== null
   const mascotId =
     PICKABLE_BOT_MASCOT_IDS[pictureMascotIndex(value, custom)] ?? PICKABLE_BOT_MASCOT_IDS[0]
-  const mascotLook = useBotMascotLook(mascotId, color, outfit, 'large')
   return {
     value,
     custom,
@@ -163,8 +162,8 @@ export function useNewBotPicture(
           setOutfit(next)
         }
       : undefined,
-    src: showingUpload && custom ? custom.src : mascotLook.src,
-    outfitArt: showingUpload ? null : mascotLook.outfit,
+    src: showingUpload && custom ? custom.src : null,
+    mascot: showingUpload && custom ? null : { id: mascotId, color, outfit },
     avatar: mascotAvatar(mascotId),
     avatarColor: showingUpload || !color ? undefined : color,
     avatarOutfit: showingUpload || !host.outfits || !pickedOutfit ? undefined : pickedOutfit,

@@ -3,7 +3,7 @@ import { parseBotAvatar } from '../../../../../shared/bot-avatar'
 import type { Bot } from '../../../../../shared/bot-types'
 import { botFallback } from '../../../../../shared/bots/bot-avatar-fallback'
 import { BotAvatar, BotAvatarTile } from '../BotAvatar'
-import { DressedBotMascotTile } from '../BotMascotBitmapTile'
+import { PixelMascotTile } from '../PixelMascotTile'
 import { wornBotOutfit } from '../../../../../shared/bots/bot-avatar-outfit'
 import {
   BotGroupFacePicturesContext,
@@ -46,7 +46,7 @@ function BotPanelFace({
   const upload = useSyncExternalStore(picture.subscribe, picture.read, picture.read)
   if (mascotId) {
     return (
-      <DressedBotMascotTile
+      <PixelMascotTile
         id={mascotId}
         color={bot.avatarColor}
         outfit={wornBotOutfit(bot.avatarOutfit)}

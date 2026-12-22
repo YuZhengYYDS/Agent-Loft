@@ -121,6 +121,7 @@ export function sampleTowerActions(log: (line: string) => void = () => {}): Towe
     return Promise.resolve({ ok: true, memberId })
   }
   return {
+    retry: () => log('retry'),
     openSession: (sessionId) => (log(`openSession ${sessionId}`), true),
     openHome: (memberId) => (log(`openHome ${memberId}`), true),
     addBot: (bot, seat) =>

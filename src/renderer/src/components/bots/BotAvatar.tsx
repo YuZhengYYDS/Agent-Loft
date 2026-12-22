@@ -3,15 +3,11 @@ import type { Bot } from '../../../../shared/bot-types'
 import { useBotAvatarLook } from './bot-avatar-image'
 import type { BotOnHost } from '@/lib/bot-hosts'
 import { botFallback } from '../../../../shared/bots/bot-avatar-fallback'
-import { parseBotAvatar, type BotMascotId } from '../../../../shared/bot-avatar'
+import type { BotMascotId } from '../../../../shared/bot-avatar'
 import { wornBotOutfit } from '../../../../shared/bots/bot-avatar-outfit'
-import type { BotOutfitArt, BotPictureSize } from './bot-mascot-look'
-import {
-  BotMascotBitmapTile,
-  BotPictureGeneratingVeil,
-  DressedBotMascotTile,
-  OutfitArt
-} from './BotMascotBitmapTile'
+import { avatarMascotId } from '../../../../shared/tower/tower-stand-in-mascot'
+import type { BotMascotLook, BotPictureSize } from './bot-pixel-mascot'
+import { BotPictureGeneratingVeil, PixelMascotTile } from './PixelMascotTile'
 import { useBotPictureGenerating } from './avatar-generation-requests'
 
 type BotAvatarBot = Pick<Bot, 'id' | 'name' | 'avatar' | 'avatarColor' | 'avatarOutfit'> & BotOnHost
@@ -30,7 +26,7 @@ function BotMascotAvatar({
   style?: React.CSSProperties
 }): React.JSX.Element {
   return (
-    <DressedBotMascotTile
+    <PixelMascotTile
       id={id}
       color={bot.avatarColor}
       outfit={wornBotOutfit(bot.avatarOutfit)}
@@ -44,20 +40,17 @@ function BotMascotAvatar({
 
 function BotCustomAvatar({
   bot,
-  size,
   className,
   style
 }: {
   bot: BotAvatarBot
-  size?: BotPictureSize
   className?: string
   style?: React.CSSProperties
 }): React.JSX.Element {
-  const look = useBotAvatarLook(bot, size)
+  const look = useBotAvatarLook(bot)
   return (
     <BotAvatarTile
       src={look.src}
-      outfit={look.outfit}
       fallback={botFallback(bot)}
       className={className}
       style={style}
@@ -75,18 +68,16 @@ export function BotAvatar({
   style
 }: {
   bot: BotAvatarBot
-  /** 'large' for a picture over about 48 px, so an outfit draws its large art. */
+  /** 'large' for a picture over about 48 px: the size a mascot is drawn at before its tile is measured. */
   size?: BotPictureSize
   className?: string
   style?: React.CSSProperties
 }): React.JSX.Element {
-  const parsed = parseBotAvatar(bot.avatar)
-  if (parsed?.kind === 'mascot') {
-    return (
-      <BotMascotAvatar bot={bot} id={parsed.id} size={size} className={className} style={style} />
-    )
+  const mascot = avatarMascotId(bot.avatar)
+  if (mascot) {
+    return <BotMascotAvatar bot={bot} id={mascot} size={size} className={className} style={style} />
   }
-  return <BotCustomAvatar bot={bot} size={size} className={className} style={style} />
+  return <BotCustomAvatar bot={bot} className={className} style={style} />
 }
 
 /** A bot on another computer, by the avatar its mail carried: its mascot or emoji, else its initial
@@ -100,36 +91,42 @@ export function CarriedBotAvatar({
   avatar: string | null
   className?: string
 }): React.JSX.Element {
-  const parsed = parseBotAvatar(avatar)
-  if (parsed?.kind === 'mascot') {
+  const mascot = avatarMascotId(avatar)
+  if (mascot) {
     return (
-      <BotMascotBitmapTile
-        id={parsed.id}
-        color={null}
-        className={cn('size-6 rounded-md', className)}
-      />
+      <PixelMascotTile id={mascot} color={null} className={cn('size-6 rounded-md', className)} />
     )
   }
   return <BotAvatarTile src={null} fallback={botFallback({ name, avatar })} className={className} />
 }
 
-/** The tile itself, for a picture not yet saved to a bot (the New bot dialog); `outfit` draws over it. */
+/** The tile itself, for a picture not yet saved to a bot (the New bot dialog); a `mascot` draws its pixel character in place of `src`. */
 export function BotAvatarTile({
   src,
   fallback,
-  outfit,
+  mascot,
   className,
   style,
   generating = false
 }: {
   src: string | null
   fallback: React.ReactNode
-  outfit?: BotOutfitArt | null
+  mascot?: BotMascotLook | null
   className?: string
   style?: React.CSSProperties
   /** A new picture is being made: a light veil with a spinner, the current face still showing. */
   generating?: boolean
 }): React.JSX.Element {
+  if (mascot) {
+    return (
+      <PixelMascotTile
+        {...mascot}
+        style={style}
+        generating={generating}
+        className={cn('size-6 rounded-md', className)}
+      />
+    )
+  }
   return (
     <span
       aria-hidden
@@ -151,7 +148,6 @@ export function BotAvatarTile({
       ) : (
         fallback
       )}
-      {src && outfit ? <OutfitArt art={outfit} /> : null}
       {generating ? <BotPictureGeneratingVeil /> : null}
     </span>
   )
