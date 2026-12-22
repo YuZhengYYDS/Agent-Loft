@@ -1,0 +1,107 @@
+import { chatPaneKey } from '../../../../../shared/agent-session/view/chat-pane-address'
+import {
+  TOWER_STATUS_PRIORITY,
+  type TowerStatus
+} from '../../../../../shared/tower/tower-status-contract'
+import type { TowerSessionView } from '../tower-view-contract'
+import type { OfficeRow } from '../office-state-model'
+import type { TowerEntryFact } from './tower-entry-facts'
+import { towerSessionStatus } from './tower-status'
+
+/** A session of the office with what member assembly needs beside the view the shell draws. */
+export type TowerSessionRow = {
+  view: TowerSessionView
+  /** Names the conversation or pane across tab moves: what a session member binds. */
+  sessionKey: string
+  hostId: string
+  worktreeId: string
+  agent: string
+  task: string | null
+  paneKey: string | null
+}
+
+export function towerSessionKey(row: Pick<OfficeRow, 'tab' | 'target'>): string {
+  // A chat's pane key survives its tab; a terminal pane is named by its tab entity and leaf.
+  return row.target.contentType === 'agent-session'
+    ? chatPaneKey(row.tab.entityId)
+    : `${row.tab.entityId}:${row.target.leafId ?? ''}`
+}
+
+function rank(status: TowerStatus): number {
+  const index = TOWER_STATUS_PRIORITY.indexOf(status)
+  return index === -1 ? TOWER_STATUS_PRIORITY.length : index
+}
+
+export function buildTowerSessionRows(
+  rows: readonly OfficeRow[],
+  facts: ReadonlyMap<string, TowerEntryFact>
+): TowerSessionRow[] {
+  const built = rows.map((row): TowerSessionRow => {
+    const { card, session, target } = row
+    const fact = card ? facts.get(card.paneKey) : undefined
+    const outcome = row.terminal?.agentLaunchPane?.outcome?.kind
+    const status = towerSessionStatus({
+      card,
+      launchOutcome: outcome === 'not-started' || outcome === 'unconfirmed' ? outcome : null,
+      pendingInputOrApproval: fact?.pendingInputOrApproval ?? false
+    })
+    return {
+      view: {
+        id: session.id,
+        title: session.title,
+        kind: session.kind === 'terminal' ? 'terminal' : 'chat',
+        status,
+        workspace: session.workspace,
+        model: fact?.model ?? null,
+        pendingQuestion: card?.bucket === 'attention' ? (card.askSummary ?? null) : null,
+        // Only a card carries a status clock; a bare tab's createdAt is not an update.
+        updatedAt: card
+          ? card.statusUpdatedAt || card.finishedAt || card.stateChangedAt || null
+          : null,
+        active: session.active
+      },
+      sessionKey: towerSessionKey(row),
+      hostId: target.executionHostId ?? '',
+      worktreeId: target.worktreeId,
+      // The office folds antigravity into 'agy'; the rest of the app names it in full.
+      agent: session.agent === 'agy' ? 'antigravity' : session.agent,
+      task: card?.task?.trim() || null,
+      paneKey: card?.paneKey ?? null
+    }
+  })
+  return sortTowerSessionRows(built)
+}
+
+export function sortTowerSessionRows(rows: TowerSessionRow[]): TowerSessionRow[] {
+  return rows.sort(
+    (a, b) =>
+      rank(a.view.status) - rank(b.view.status) || (b.view.updatedAt ?? 0) - (a.view.updatedAt ?? 0)
+  )
+}
+
+/** The sessions in a bot's home workspace on its host, most urgent first. */
+export function botSessionRows(
+  rows: readonly TowerSessionRow[],
+  home: { hostId: string; worktreeId: string }
+): TowerSessionRow[] {
+  return sortTowerSessionRows(
+    rows.filter((row) => row.hostId === home.hostId && row.worktreeId === home.worktreeId)
+  )
+}
+
+/** The sessions a session member has bound, most urgent first. */
+export function boundSessionRows(
+  rows: readonly TowerSessionRow[],
+  source: { hostId: string; worktreeId: string; sessionKeys: readonly string[] }
+): TowerSessionRow[] {
+  return sortTowerSessionRows(
+    source.sessionKeys.flatMap((key) =>
+      rows.filter(
+        (row) =>
+          row.sessionKey === key &&
+          row.hostId === source.hostId &&
+          row.worktreeId === source.worktreeId
+      )
+    )
+  )
+}

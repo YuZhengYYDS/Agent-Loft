@@ -1,0 +1,227 @@
+import { useEffect, useMemo, useRef } from 'react'
+import { useTranslate } from '@/i18n/use-translate'
+import { botRefKey } from '@/lib/bot-hosts'
+import { useBotHostLabels } from '@/components/bots/use-bot-host-label'
+import { useBotPurposes } from '@/components/bots/use-bot-purposes'
+import { useBotActivityRead } from '@/components/bots/use-bot-activity'
+import { useBotItems } from '@/components/bots/items/use-bot-items'
+import { botAgentLabel } from '@/components/bots/bot-presentation'
+import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
+import { formatAgentTypeLabel } from '../../../../../shared/agent-status/presentation/agent-type-label'
+import { isBotAgent, type Bot } from '../../../../../shared/bot-types'
+import { botTemplate } from '../../../../../shared/bots/bot-templates'
+import { botTemplateText } from '../../../../../shared/bots/bot-template-text'
+import { reuseEqualJson } from '../../../../../shared/reuse-equal-json'
+import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
+import { formatTowerEmployeeNo } from '../../../../../shared/tower/tower-employee-no'
+import { planTowerFloors } from '../../../../../shared/tower/tower-floor-plan'
+import { towerPersonMascotId } from '../../../../../shared/tower/tower-person-fallback'
+import type { TowerCollabSubscribe, TowerActions, TowerView } from '../tower-view-contract'
+import { openBotHome } from '@/lib/bot-home-open'
+import { useOfficeProjection, revealSession } from '../office-state'
+import { getTowerBridge } from './tower-bridge'
+import { towerBotKey, towerHomeKey } from './tower-keys'
+import { createTowerActions } from './tower-actions'
+import { towerBotHostSettled } from './tower-bot-listings'
+import { readTowerLatest, publishTowerLatest } from './tower-latest'
+import { buildTowerSessionRows } from './tower-sessions'
+import { buildCommanderBoard } from './tower-tasks'
+import { buildTowerView, NOT_READY_TOWER_VIEW } from './tower-view-build'
+import { useTowerBotHosts } from './use-tower-bot-hosts'
+import { useTowerBotSync } from './use-tower-bot-sync'
+import { useTowerCollabLog } from './use-tower-collab-log'
+import { useTowerEntryFacts } from './use-tower-entry-facts'
+import { useTowerState } from './use-tower-state'
+
+const NO_MEMBER_TASKS: never[] = []
+
+function agentLabel(agent: string): string {
+  return isBotAgent(agent) ? botAgentLabel(agent) : formatAgentTypeLabel(agent)
+}
+
+/** The office as one value: tower state, the bot catalog, sessions and live status, shared where unchanged. */
+export function useTowerView(): TowerView {
+  const bridge = getTowerBridge()
+  const t = useTranslate()
+  const state = useTowerState(bridge)
+  const hostsSnap = useTowerBotHosts()
+  const projection = useOfficeProjection()
+  const paneKeys = useMemo(
+    () => projection.rows.flatMap((row) => (row.card ? [row.card.paneKey] : [])),
+    [projection.rows]
+  )
+  const facts = useTowerEntryFacts(paneKeys)
+  const sessionRows = useMemo(
+    () => buildTowerSessionRows(projection.rows, facts),
+    [projection.rows, facts]
+  )
+  const bots = useMemo(() => hostsSnap.hosts.flatMap((host) => host.bots), [hostsSnap])
+  const botsByRef = useMemo(() => new Map(bots.map((bot) => [botRefKey(bot), bot])), [bots])
+  const specialties = useBotPurposes()
+  const hostLabels = useBotHostLabels(hostsSnap.hosts.map((host) => host.hostId))
+  const offlineHosts = useMemo(
+    () =>
+      new Set<string>(
+        hostsSnap.hosts.filter((host) => host.state === 'offline').map((h) => h.hostId)
+      ),
+    [hostsSnap]
+  )
+  const labelsByHost = useMemo(() => new Map<string, string>(hostLabels), [hostLabels])
+  useTowerBotSync(bridge, hostsSnap)
+
+  const commanderBot = useMemo((): Bot | null => {
+    const commander = state?.members.find((m) => m.memberId === state.commanderMemberId)
+    return commander?.source.kind === 'bot' && commander.presence === 'active'
+      ? (botsByRef.get(towerBotKey(commander.source.hostId, commander.source.botId)) ?? null)
+      : null
+  }, [state, botsByRef])
+  const activity = useBotActivityRead(commanderBot)
+  const items = useBotItems(commanderBot).read?.items ?? null
+  const events = useTowerCollabLog(bridge)
+
+  const ready = state !== null && hostsSnap.hydrated && hostsSnap.hosts.every(towerBotHostSettled)
+  const previous = useRef<TowerView>(NOT_READY_TOWER_VIEW)
+  const view = useMemo(() => {
+    if (!state || !ready) {
+      return NOT_READY_TOWER_VIEW
+    }
+    const botMembers = new Map<string, string>()
+    const homeMembers = new Map<string, string>()
+    for (const member of state.members) {
+      if (member.presence !== 'active' || member.source.kind !== 'bot') {
+        continue
+      }
+      const key = towerBotKey(member.source.hostId, member.source.botId)
+      botMembers.set(key, member.memberId)
+      const bot = botsByRef.get(key)
+      if (bot) {
+        homeMembers.set(
+          towerHomeKey(bot.hostId, folderWorkspaceKey(bot.folderWorkspaceId)),
+          member.memberId
+        )
+      }
+    }
+    const commanderHost: string = commanderBot?.hostId ?? ''
+    const board = buildCommanderBoard({
+      commanderHostId: commanderHost,
+      activity,
+      items,
+      events,
+      owners: {
+        botMember: (botId) => botMembers.get(towerBotKey(commanderHost, botId)) ?? null,
+        workspaceMember: (hostId, worktreeId) =>
+          homeMembers.get(towerHomeKey(hostId ?? commanderHost, worktreeId)) ?? null
+      }
+    })
+    const boardTasks = [
+      ...(board.coordinating ?? []),
+      ...(board.subtasks ?? []),
+      ...(board.completed ?? []),
+      ...(board.failed ?? [])
+    ]
+    const next = buildTowerView({
+      ready: true,
+      state,
+      plan: planTowerFloors(state),
+      botsByRef,
+      bots,
+      sessionRows,
+      board,
+      deps: {
+        hostOffline: (hostId) => offlineHosts.has(hostId),
+        hostLabel: (hostId) => labelsByHost.get(hostId) ?? null,
+        specialties,
+        templateTitle: (id) => {
+          const template = botTemplate(id)
+          return template ? botTemplateText(template.name, t) : null
+        },
+        agentLabel,
+        formatEmployeeNo: formatTowerEmployeeNo,
+        personMascotId: towerPersonMascotId,
+        waitingItemBots: new Set(
+          commanderBot && items?.some((item) => item.status === 'waiting')
+            ? [botRefKey(commanderBot)]
+            : []
+        ),
+        extraTasks: (memberId) =>
+          memberId === state.commanderMemberId
+            ? (board.dispatches ?? NO_MEMBER_TASKS)
+            : boardTasks.filter((task) => task.assigneeMemberId === memberId)
+      }
+    })
+    // Members whose view did not change keep their object, so only the changed one re-renders.
+    return reuseEqualJson(previous.current, next)
+  }, [
+    state,
+    ready,
+    botsByRef,
+    bots,
+    sessionRows,
+    offlineHosts,
+    labelsByHost,
+    specialties,
+    commanderBot,
+    activity,
+    items,
+    events,
+    t
+  ])
+  previous.current = view
+
+  const { targets } = projection
+  useEffect(
+    () =>
+      publishTowerLatest({
+        view,
+        botsByRef,
+        openTarget: (id) => {
+          const target = targets.get(id)
+          return target ? revealSession(target) : false
+        }
+      }),
+    [view, botsByRef, targets]
+  )
+  return view
+}
+
+/** Actions need a mounted useTowerView, whose newest view they read when called. */
+export function useTowerActions(): TowerActions {
+  return useMemo(
+    () =>
+      createTowerActions({
+        bridge: getTowerBridge,
+        openSession: (id) => readTowerLatest()?.openTarget(id) ?? false,
+        openHome: (memberId) => {
+          const latest = readTowerLatest()
+          const member = latest?.view.members.find((m) => m.memberId === memberId)
+          if (!latest || !member) {
+            return false
+          }
+          if (member.source.kind === 'bot') {
+            const bot = latest.botsByRef.get(towerBotKey(member.source.hostId, member.source.botId))
+            return bot ? openBotHome(bot) : false
+          }
+          const first = member.sessions[0]
+          return first ? latest.openTarget(first.id) : false
+        },
+        botName: (ref) =>
+          readTowerLatest()?.botsByRef.get(towerBotKey(ref.hostId, ref.botId))?.name ?? null,
+        sessionCandidate: (key) => {
+          const found = readTowerLatest()?.view.candidates.find(
+            (c) => c.kind === 'session' && c.sessionKey === key
+          )
+          return found?.kind === 'session' ? found : null
+        },
+        newId: () => createNonSecureContextUuid()
+      }),
+    []
+  )
+}
+
+const subscribeCollab: TowerCollabSubscribe = (listener) =>
+  getTowerBridge()?.onCollabEvent(listener) ?? (() => {})
+
+/** Real collaboration events only; with no bridge the unsubscribe does nothing. */
+export function useTowerCollabEvents(): TowerCollabSubscribe {
+  return subscribeCollab
+}

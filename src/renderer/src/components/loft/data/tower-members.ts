@@ -1,0 +1,221 @@
+import type { BotMascotId } from '../../../../../shared/bot-avatar'
+import type { Bot } from '../../../../../shared/bot-types'
+import { wornBotOutfit } from '../../../../../shared/bots/bot-avatar-outfit'
+import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
+import type {
+  TowerFloorPlan,
+  TowerMemberRecord,
+  TowerSeatIndex,
+  TowerState
+} from '../../../../../shared/tower/tower-state-contract'
+import {
+  canonicalExecutionHostId,
+  LOCAL_EXECUTION_HOST_ID,
+  type ExecutionHostId
+} from '../../../../../shared/execution-host/execution-host'
+import { towerBotKey } from './tower-keys'
+import type { TowerStatus } from '../../../../../shared/tower/tower-status-contract'
+import type {
+  TowerAvatarSubject,
+  TowerMemberView,
+  TowerTaskRecord,
+  TowerTaskState
+} from '../tower-view-contract'
+import { boundSessionRows, botSessionRows, type TowerSessionRow } from './tower-sessions'
+import { towerMemberStatus } from './tower-status'
+
+export type TowerMemberDeps = {
+  hostOffline: (hostId: string) => boolean
+  /** Null for this computer. */
+  hostLabel: (hostId: string) => string | null
+  /** botRefKey to the bot's SOUL.md specialty. */
+  specialties: ReadonlyMap<string, string>
+  templateTitle: (templateId: string | undefined) => string | null
+  agentLabel: (agent: string) => string
+  formatEmployeeNo: (n: number) => string
+  personMascotId: (input: {
+    avatar: string | null
+    generatedOverMascot?: string | null
+    memberId: string
+  }) => BotMascotId
+  /** botRefKey of bots whose items list has a 'waiting' item. */
+  waitingItemBots: ReadonlySet<string>
+  /** Records a source beyond the sessions supplies (commander dispatches). */
+  extraTasks: (memberId: string) => readonly TowerTaskRecord[]
+}
+
+export type TowerMemberInputs = {
+  state: TowerState
+  plan: TowerFloorPlan
+  /** botRefKey to the bot as its host listed it. */
+  botsByRef: ReadonlyMap<string, Bot>
+  sessionRows: readonly TowerSessionRow[]
+  deps: TowerMemberDeps
+}
+
+function taskStateOf(status: TowerStatus): TowerTaskState | null {
+  switch (status) {
+    case 'running':
+    case 'needs-input':
+    case 'waiting':
+    case 'completed':
+    case 'failed':
+    case 'cancelled':
+      return status
+    default:
+      return null
+  }
+}
+
+const isSeatIndex = (seat: number): seat is TowerSeatIndex => seat >= 0 && seat <= 4
+
+function sessionTasks(memberId: string, rows: readonly TowerSessionRow[]): TowerTaskRecord[] {
+  return rows.flatMap((row): TowerTaskRecord[] => {
+    const state = taskStateOf(row.view.status)
+    const title = row.task ?? ''
+    return state && title
+      ? [
+          {
+            id: `session:${row.view.id}`,
+            title,
+            state,
+            at: row.view.updatedAt,
+            assigneeMemberId: memberId,
+            assigneeLabel: null,
+            source: 'session'
+          }
+        ]
+      : []
+  })
+}
+
+export function mergeTowerTasks(...lists: (readonly TowerTaskRecord[])[]): TowerTaskRecord[] {
+  const seen = new Set<string>()
+  return lists
+    .flat()
+    .filter((task) => !seen.has(task.id) && seen.add(task.id))
+    .sort((a, b) => (b.at ?? 0) - (a.at ?? 0))
+}
+
+const avatarHost = (hostId: string): ExecutionHostId =>
+  canonicalExecutionHostId(hostId) ?? LOCAL_EXECUTION_HOST_ID
+
+function avatarOf(member: TowerMemberRecord, bot: Bot | undefined): TowerAvatarSubject {
+  const { source } = member
+  if (source.kind === 'bot') {
+    return bot
+      ? bot
+      : {
+          id: source.botId,
+          name: member.lastKnownName,
+          avatar: null,
+          avatarColor: null,
+          avatarOutfit: null,
+          hostId: avatarHost(source.hostId)
+        }
+  }
+  return {
+    id: member.memberId,
+    name: member.profile?.name ?? member.lastKnownName,
+    avatar: member.profile?.avatar ?? null,
+    avatarColor: member.profile?.avatarColor ?? null,
+    avatarOutfit: member.profile?.avatarOutfit ?? null,
+    hostId: avatarHost(source.hostId)
+  }
+}
+
+export function buildTowerMemberView(
+  member: TowerMemberRecord,
+  placement: { floor: number; seat: TowerSeatIndex | null; isCommander: boolean },
+  inputs: TowerMemberInputs
+): TowerMemberView {
+  const { deps } = inputs
+  const { source } = member
+  const bot =
+    source.kind === 'bot'
+      ? inputs.botsByRef.get(towerBotKey(source.hostId, source.botId))
+      : undefined
+  const rows =
+    source.kind === 'bot'
+      ? bot
+        ? botSessionRows(inputs.sessionRows, {
+            hostId: bot.hostId,
+            worktreeId: folderWorkspaceKey(bot.folderWorkspaceId)
+          })
+        : []
+      : boundSessionRows(inputs.sessionRows, source)
+  const refKey = source.kind === 'bot' ? towerBotKey(source.hostId, source.botId) : null
+  const avatar = avatarOf(member, bot)
+  const sessions = rows.map((row) => row.view)
+  const withTask = rows.find((row) => row.task)
+  const withUpdate = Math.max(0, ...sessions.map((s) => s.updatedAt ?? 0))
+  const agent = bot?.agent ?? (source.kind === 'session' ? source.agent : null)
+  return {
+    memberId: member.memberId,
+    employeeNo: deps.formatEmployeeNo(member.employeeNo),
+    isCommander: placement.isCommander,
+    source,
+    name: bot?.name ?? member.profile?.name ?? member.lastKnownName,
+    role: member.roleOverride ?? deps.templateTitle(bot?.templateId),
+    specialty: refKey ? (deps.specialties.get(refKey) ?? null) : null,
+    agent,
+    agentLabel: agent ? deps.agentLabel(agent) : null,
+    // The live session's model, else the one picked for the bot.
+    model: sessions.find((s) => s.model)?.model ?? bot?.launch?.model ?? null,
+    hostLabel: deps.hostLabel(source.hostId),
+    floor: placement.floor,
+    seat: placement.seat,
+    avatar,
+    person: {
+      mascotId: deps.personMascotId({
+        avatar: avatar.avatar,
+        generatedOverMascot: bot?.generatedOverMascot ?? null,
+        memberId: member.memberId
+      }),
+      outfit: wornBotOutfit(avatar.avatarOutfit)
+    },
+    status: towerMemberStatus({
+      hostOffline: deps.hostOffline(source.hostId),
+      sessionStatuses: sessions.map((s) => s.status),
+      botItemWaiting: refKey ? deps.waitingItemBots.has(refKey) : false
+    }),
+    paused: bot?.paused ?? false,
+    task: withTask?.task ?? null,
+    pendingQuestion: sessions.find((s) => s.pendingQuestion)?.pendingQuestion ?? null,
+    workspace: sessions[0]?.workspace ?? null,
+    updatedAt: withUpdate || null,
+    sessions,
+    recentTasks: mergeTowerTasks(
+      sessionTasks(member.memberId, rows),
+      deps.extraTasks(member.memberId)
+    )
+  }
+}
+
+/** Active members seated in the plan, commander first, then by floor and seat. */
+export function buildTowerMemberViews(inputs: TowerMemberInputs): TowerMemberView[] {
+  const { state, plan } = inputs
+  const byId = new Map(state.members.map((member) => [member.memberId, member]))
+  const views: TowerMemberView[] = []
+  const commander = state.commanderMemberId ? byId.get(state.commanderMemberId) : undefined
+  if (commander?.presence === 'active') {
+    views.push(
+      buildTowerMemberView(
+        commander,
+        { floor: plan.commanderFloor, seat: null, isCommander: true },
+        inputs
+      )
+    )
+  }
+  for (const floor of plan.floors) {
+    floor.seats.forEach((memberId, seat) => {
+      const member = memberId ? byId.get(memberId) : undefined
+      if (member && isSeatIndex(seat) && member.memberId !== commander?.memberId) {
+        views.push(
+          buildTowerMemberView(member, { floor: floor.floor, seat, isCommander: false }, inputs)
+        )
+      }
+    })
+  }
+  return views
+}
