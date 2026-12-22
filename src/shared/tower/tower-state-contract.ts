@@ -78,12 +78,16 @@ export type TowerState = {
   members: readonly TowerMemberRecord[]
   /** Owner requests that were applied, oldest first, at most TOWER_ACCEPTED_REQUEST_LIMIT; the same request again leaves the state unchanged and returns the same member. */
   acceptedRequests: readonly TowerAcceptedRequest[]
+  /** Per host, the read time of the newest listing in effect; the key is the hostId. */
+  listingReadAt: Readonly<Record<string, number>>
 }
 
 /** One host's bots as a window sees them. Bots are retired only from a complete listing. */
 export type TowerBotListing = {
   hostId: string
   complete: boolean
+  /** When this window read the listing from the host, in milliseconds; a listing that is older than or equal to the newest one already in effect for that host is ignored as a whole. */
+  readAt: number
   bots: readonly { botId: string; name: string; createdAt: number }[]
 }
 
