@@ -14,7 +14,9 @@ export type TowerActionDeps = {
   openHome: (memberId: string) => boolean
   /** The bot as its host lists it now; null when it is gone. */
   botName: (ref: { hostId: string; botId: string }) => string | null
-  sessionCandidate: (selection: string) => { candidate: TowerSessionCandidate; sessionKey: string } | null
+  sessionCandidate: (
+    selection: string
+  ) => { candidate: TowerSessionCandidate; sessionKey: string } | null
   newId: () => string
 }
 

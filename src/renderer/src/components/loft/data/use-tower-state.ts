@@ -18,9 +18,13 @@ export function useTowerState(bridge: TowerBridge | null): TowerState | null {
       return undefined
     }
     let live = true
-    const stop = bridge.onChanged((next) => live && isTowerState(next) && setState((cur) => newerTowerState(cur, next)))
+    const stop = bridge.onChanged(
+      (next) => live && isTowerState(next) && setState((cur) => newerTowerState(cur, next))
+    )
     void Promise.resolve(bridge.getState())
-      .then((first) => live && isTowerState(first) && setState((cur) => newerTowerState(cur, first)))
+      .then(
+        (first) => live && isTowerState(first) && setState((cur) => newerTowerState(cur, first))
+      )
       .catch(() => {})
     return () => {
       live = false

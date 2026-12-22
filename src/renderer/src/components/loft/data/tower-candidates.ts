@@ -115,7 +115,5 @@ export function findSessionCandidate(
   const matches = candidates.filter(
     (c): c is TowerSessionCandidate => c.kind === 'session' && c.sessionKey === selection
   )
-  return sessionKey !== null && matches.length === 1
-    ? { candidate: matches[0], sessionKey }
-    : null
+  return sessionKey !== null && matches.length === 1 ? { candidate: matches[0], sessionKey } : null
 }

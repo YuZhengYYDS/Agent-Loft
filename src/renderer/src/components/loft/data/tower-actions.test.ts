@@ -134,7 +134,13 @@ describe('createTowerActions', () => {
 
   it('sends overlapping calls A, B, A in order with three request ids, and the last A wins', async () => {
     let state = emptyTowerState()
-    const env = { now: 1, newId: (() => { let k = 0; return () => `m${++k}` })() }
+    const env = {
+      now: 1,
+      newId: (() => {
+        let k = 0
+        return () => `m${++k}`
+      })()
+    }
     for (const botId of ['a', 'b']) {
       state = applyTowerIntent(
         state,
@@ -159,11 +165,7 @@ describe('createTowerActions', () => {
     }
     let n = 0
     const actions = createTowerActions({ ...base, bridge: () => bridge, newId: () => `id-${++n}` })
-    const calls = [
-      actions.setCommander(m1),
-      actions.setCommander(m2),
-      actions.setCommander(m1)
-    ]
+    const calls = [actions.setCommander(m1), actions.setCommander(m2), actions.setCommander(m1)]
     expect(
       sent.map((i) => (i.type === 'set-commander' ? [i.requestId, i.memberId] : null))
     ).toEqual([

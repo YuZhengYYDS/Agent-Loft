@@ -25,7 +25,10 @@ import { findSessionCandidate } from './tower-candidates'
 import { createTowerActions } from './tower-actions'
 import { towerBotHostSettled } from './tower-bot-listings'
 import { readTowerLatest, publishTowerLatest } from './tower-latest'
-import { buildTowerSessionRows } from './tower-sessions'
+import { buildTowerSessionRows, sortTowerSessionRows } from './tower-sessions'
+import { buildTowerRoomRows, towerRoomSessionId, towerRoomSessions } from './tower-room-rows'
+import { useLiveDashboardSnapshot } from '@/components/dashboard/snapshot/useLiveDashboardSnapshot'
+import { openBotGroup } from '@/lib/bot-group-catalog'
 import { towerItemFacts } from './tower-item-facts'
 import { buildCommanderBoard } from './tower-tasks'
 import { buildTowerView, NOT_READY_TOWER_VIEW } from './tower-view-build'
@@ -49,15 +52,24 @@ export function useTowerView(): TowerView {
   const state = useTowerState(bridge)
   const hostsSnap = useTowerBotHosts()
   const projection = useOfficeProjection()
+  const groups = useBotGroups()
+  const snapshot = useLiveDashboardSnapshot()
+  const roomEntries = useMemo(
+    () => towerRoomSessions(groups, snapshot.cards),
+    [groups, snapshot.cards]
+  )
   const paneKeys = useMemo(
-    () => projection.rows.flatMap((row) => (row.card ? [row.card.paneKey] : [])),
-    [projection.rows]
+    () => [
+      ...projection.rows.flatMap((row) => (row.card ? [row.card.paneKey] : [])),
+      ...roomEntries.map((entry) => entry.card.paneKey)
+    ],
+    [projection.rows, roomEntries]
   )
   const facts = useTowerEntryFacts(paneKeys)
-  const sessionRows = useMemo(
-    () => buildTowerSessionRows(projection.rows, facts),
-    [projection.rows, facts]
-  )
+  const sessionRows = useMemo(() => {
+    const own = buildTowerSessionRows(projection.rows, facts)
+    return sortTowerSessionRows([...own, ...buildTowerRoomRows(roomEntries, facts, own)])
+  }, [projection.rows, roomEntries, facts])
   const bots = useMemo(() => hostsSnap.hosts.flatMap((host) => host.bots), [hostsSnap])
   const botsByRef = useMemo(() => new Map(bots.map((bot) => [botRefKey(bot), bot])), [bots])
   const specialties = useBotPurposes()
@@ -79,7 +91,6 @@ export function useTowerView(): TowerView {
       : null
   }, [state, botsByRef])
   const activity = useBotActivityRead(commanderBot)
-  const groups = useBotGroups()
   const memberBots = useMemo(
     () =>
       (state?.members ?? []).flatMap((member) => {
@@ -197,10 +208,19 @@ export function useTowerView(): TowerView {
         botsByRef,
         openTarget: (id) => {
           const target = targets.get(id)
-          return target ? revealSession(target) : false
+          if (target) {
+            return revealSession(target)
+          }
+          const room = roomEntries.find((entry) => towerRoomSessionId(entry) === id)
+          if (!room) {
+            return false
+          }
+          // The room opens (or its tab is shown) asynchronously; a room that cannot open has told the person itself.
+          openBotGroup(room.group, room.threadId ?? undefined).catch(() => {})
+          return true
         }
       }),
-    [view, botsByRef, targets]
+    [view, botsByRef, targets, roomEntries]
   )
   return view
 }
