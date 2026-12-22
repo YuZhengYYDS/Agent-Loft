@@ -94,7 +94,8 @@ describe('createTowerActions', () => {
     botName: (ref: { botId: string }) => (ref.botId === 'b1' ? 'Ada' : null),
     sessionCandidate: () => null,
     sessionPlaces: () => undefined,
-    newId: () => 'req-1'
+    newId: () => 'req-1',
+    retry: () => {}
   }
 
   it.each<[TowerIntentError, string]>([

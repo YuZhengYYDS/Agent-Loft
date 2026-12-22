@@ -267,10 +267,11 @@ describe('review regressions', () => {
     }
   })
 
-  it('releases the promoted commander seat before admitting newcomers', () => {
+  it('admits no one from an incomplete listing, so the commander never leaves a hole behind', () => {
     const env = makeEnv()
-    let state = apply(
-      emptyTowerState(),
+    const empty = emptyTowerState()
+    const partial = apply(
+      empty,
       localList(false, [
         ['a', 1],
         ['b', 2],
@@ -279,7 +280,78 @@ describe('review regressions', () => {
         ['Fable 5.2', 6]
       ]),
       env
+    )
+    expect(partial.state).toBe(empty)
+    expect(partial.changed).toBe(false)
+    expect(partial.state.revision).toBe(0)
+    const state = apply(
+      empty,
+      localList(true, [
+        ['a', 1],
+        ['b', 2],
+        ['c', 3],
+        ['d', 4],
+        ['e', 5],
+        ['Fable 5.2', 6]
+      ]),
+      env
     ).state
+    expect(state.members.map((m) => [m.lastKnownName, m.seat])).toEqual([
+      ['a', { floor: 1, seat: 0 }],
+      ['b', { floor: 1, seat: 2 }],
+      ['c', { floor: 1, seat: 3 }],
+      ['d', { floor: 1, seat: 4 }],
+      ['e', { floor: 1, seat: 1 }],
+      ['Fable 5.2', null]
+    ])
+    expect(state.commanderMemberId).toBe('m6')
+    const plan = planTowerFloors(state)
+    expect(plan.regularFloors).toBe(1)
+    expect(plan.commanderFloor).toBe(2)
+    expect(plan.floors[0].seats).toEqual(['m1', 'm5', 'm2', 'm3', 'm4'])
+  })
+
+  it('an incomplete listing renames a known member and does nothing else', () => {
+    const env = makeEnv()
+    const state = apply(
+      emptyTowerState(),
+      localList(true, [
+        ['a', 1],
+        ['b', 2]
+      ]),
+      env
+    ).state
+    const next = apply(
+      state,
+      {
+        type: 'sync-bots',
+        listing: {
+          hostId: 'local',
+          complete: false,
+          readAt: nextReadAt(),
+          bots: [
+            { botId: 'b-a', name: 'Ann', createdAt: 1 },
+            { botId: 'b-new', name: 'Fable 5.2', createdAt: 3 }
+          ]
+        }
+      },
+      env
+    ).state
+    expect(next.members).toEqual([{ ...state.members[0], lastKnownName: 'Ann' }, state.members[1]])
+    expect(next.commanderMemberId).toBeNull()
+    expect(next.nextEmployeeNo).toBe(3)
+  })
+
+  it('releases the seat of a seated bot it promotes before admitting newcomers', () => {
+    const env = makeEnv()
+    let state = emptyTowerState()
+    for (const name of ['a', 'b', 'c', 'd', 'Fable 5.2']) {
+      state = apply(
+        state,
+        { type: 'add-bot', requestId: `add-${name}`, hostId: 'local', botId: `b-${name}`, name },
+        env
+      ).state
+    }
     expect(state.members[4].seat).toEqual({ floor: 1, seat: 1 })
     state = apply(
       state,
