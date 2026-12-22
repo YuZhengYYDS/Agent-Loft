@@ -79,7 +79,7 @@ export function buildBoard(
   return { coordinating, subtasks, completed, failed: [], dispatches, events: [] }
 }
 
-export function buildCandidates(lang: SampleLanguage): TowerAddCandidate[] {
+export function buildCandidates(lang: SampleLanguage, regularCount: number): TowerAddCandidate[] {
   const bot = (id: string, name: string, mascot: string, employeeNo: string | null) =>
     ({
       kind: 'bot',
@@ -99,7 +99,7 @@ export function buildCandidates(lang: SampleLanguage): TowerAddCandidate[] {
     }) satisfies TowerAddCandidate
   return [
     bot('sample-bot-a', 'Marlin', 'A1', null),
-    bot('sample-bot-b', 'Quill', 'B1', 'AL-0042'),
+    bot('sample-bot-b', 'Quill', 'B1', `AL-${String(regularCount + 2).padStart(4, '0')}`),
     {
       kind: 'session',
       sessionKey: 'sample-session-key',
