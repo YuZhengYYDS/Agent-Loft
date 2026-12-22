@@ -74,7 +74,7 @@ export function workerTaskRecord(
     state,
     at: row.at,
     assigneeMemberId: worktreeId ? owners.workspaceMember(row.hostId ?? hostId, worktreeId) : null,
-    assigneeLabel: row.worker?.agent ?? null,
+    assigneeLabel: row.worker?.agent || null,
     source: 'worker'
   }
 }

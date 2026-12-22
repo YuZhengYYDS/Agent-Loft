@@ -30,6 +30,31 @@ describe('tower item facts', () => {
     expect(asked(null)).toBe('Accept case 12')
   })
 
+  it('reads the stored shape of an ask with options and no context, whose gist is empty', () => {
+    // As BotItemsStore stores `ask.questions` with two options and no context (astra6.3, db126.json).
+    const stored = {
+      eventId: 'e2',
+      text: '验收用例 12 有两种读法，按哪一种验收？\n   - 按文档原文\n   - 按参考图',
+      gist: '',
+      decisions: [
+        {
+          question: '验收用例 12 有两种读法，按哪一种验收？',
+          replies: [
+            { label: '按文档原文', recommended: false },
+            { label: '按参考图', recommended: false }
+          ]
+        }
+      ]
+    }
+    const line = (question: typeof stored) =>
+      towerItemFacts([item({ title: '核对验收文档', question })], 10)?.question
+    expect(line(stored)).toBe('验收用例 12 有两种读法，按哪一种验收？')
+    expect(line({ ...stored, gist: '  ' })).toBe('验收用例 12 有两种读法，按哪一种验收？')
+    expect(line({ ...stored, gist: ' Which reading? ' })).toBe('Which reading?')
+    expect(line({ ...stored, text: '' })).toBe('验收用例 12 有两种读法，按哪一种验收？')
+    expect(line({ ...stored, text: '', decisions: [] })).toBe('核对验收文档')
+  })
+
   it('names the needs-you and waiting items by title', () => {
     const facts = towerItemFacts(
       [

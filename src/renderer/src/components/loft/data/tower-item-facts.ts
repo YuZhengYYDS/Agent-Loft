@@ -15,9 +15,17 @@ export type TowerItemFacts = {
   waitingTitle: string | null
 }
 
-// Same line as BotItemRow's question card.
+// The item row's question line; a host stores an empty gist for an ask with no context.
 function questionLine({ question }: BotItem): string {
-  return question ? (question.gist ?? botItemQuestionLine(question.text)).trim() : ''
+  if (!question) {
+    return ''
+  }
+  const decision = question.decisions?.[0]?.question
+  return (
+    question.gist?.trim() ||
+    botItemQuestionLine(question.text).trim() ||
+    (decision ? botItemQuestionLine(decision).trim() : '')
+  )
 }
 
 const newest = (a: BotItem, b: BotItem): number => b.lastActivityAt - a.lastActivityAt
