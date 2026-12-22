@@ -17,15 +17,16 @@ export function openItemsListParams(botId: string): {
 export type OpenItemsStore = {
   /** Queues a read; asking for a bot already queued changes nothing, one running reads again after it. */
   request(ref: OpenItemsRef): void
+  /** Stops caring about a bot: its queued read is dropped, a running one is left to end and its answer is not kept. */
+  forget(key: string): void
   snapshot(key: string): readonly BotItem[] | null
   subscribe(listener: () => void): () => void
-  /** Drops the queue and ignores reads still running; the store can be asked again after. */
-  dispose(): void
 }
 
 /**
- * The open items of many bots, read at most `maxInFlight` at a time so a hundred bots do not fire a hundred
- * calls at once. A failed read keeps the bot's last list; a notice asks again.
+ * The open items of many bots, read at most `maxInFlight` at a time, however the set of bots changes meanwhile,
+ * so a hundred bots do not fire a hundred calls at once. A failed read keeps the bot's last list; a notice asks
+ * again.
  */
 export function createOpenItemsStore(options: {
   read: (ref: OpenItemsRef) => Promise<readonly BotItem[]>
@@ -37,24 +38,21 @@ export function createOpenItemsStore(options: {
   const lists = new Map<string, readonly BotItem[]>()
   const listeners = new Set<() => void>()
   const queue: OpenItemsRef[] = []
+  const wanted = new Set<string>()
   const queued = new Set<string>()
   const running = new Set<string>()
   const again = new Map<string, OpenItemsRef>()
-  let active = 0
-  let generation = 0
 
   const pump = (): void => {
-    while (active < limit && queue.length > 0) {
+    while (running.size < limit && queue.length > 0) {
       const ref = queue.shift()!
       const key = keyOf(ref)
       queued.delete(key)
       running.add(key)
-      active += 1
-      const started = generation
       void read(ref)
         .then(
           (items) => {
-            if (started === generation) {
+            if (wanted.has(key)) {
               lists.set(key, items)
               listeners.forEach((listener) => listener())
             }
@@ -62,10 +60,6 @@ export function createOpenItemsStore(options: {
           () => {}
         )
         .then(() => {
-          if (started !== generation) {
-            return
-          }
-          active -= 1
           running.delete(key)
           const next = again.get(key)
           if (next) {
@@ -80,6 +74,7 @@ export function createOpenItemsStore(options: {
   const store: OpenItemsStore = {
     request(ref) {
       const key = keyOf(ref)
+      wanted.add(key)
       if (queued.has(key)) {
         return
       }
@@ -91,18 +86,21 @@ export function createOpenItemsStore(options: {
       queue.push(ref)
       pump()
     },
+    forget(key) {
+      wanted.delete(key)
+      lists.delete(key)
+      again.delete(key)
+      if (queued.delete(key)) {
+        queue.splice(
+          queue.findIndex((ref) => keyOf(ref) === key),
+          1
+        )
+      }
+    },
     snapshot: (key) => lists.get(key) ?? null,
     subscribe(listener) {
       listeners.add(listener)
       return () => listeners.delete(listener)
-    },
-    dispose() {
-      generation += 1
-      active = 0
-      queue.length = 0
-      queued.clear()
-      running.clear()
-      again.clear()
     }
   }
   return store

@@ -119,23 +119,27 @@ describe('assignTowerSessions', () => {
     ['a then b', ['ada', 'ben']],
     ['b then a', ['ben', 'ada']]
   ])('gives a worker to nobody when its parent pane key is on two hosts (%s)', (_name, order) => {
-    const remoteBen: Bot = { ...BEN, hostId: 'runtime:r' }
-    const members = order.map((botId, i) =>
-      applyTowerIntent(
-        emptyTowerState(),
-        {
-          type: 'add-bot',
-          requestId: `x-${botId}`,
-          hostId: botId === 'ben' ? 'runtime:r' : 'local',
-          botId,
-          name: botId
-        },
-        { now: i, newId: () => `mm-${botId}` }
-      ).state.members[0]
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: ownership reads only the host and workspace.
+    const remoteBen = { ...BEN, hostId: 'runtime:r' } as unknown as Bot
+    const members = order.map(
+      (botId, i) =>
+        applyTowerIntent(
+          emptyTowerState(),
+          {
+            type: 'add-bot',
+            requestId: `x-${botId}`,
+            hostId: botId === 'ben' ? 'runtime:r' : 'local',
+            botId,
+            name: botId
+          },
+          { now: i, newId: () => `mm-${botId}` }
+        ).state.members[0]
     )
     const owned = assignTowerSessions({
       members,
-      botsByRef: new Map([botRefKey(ADA), botRefKey(remoteBen)].map((k, i) => [k, [ADA, remoteBen][i]])),
+      botsByRef: new Map(
+        [botRefKey(ADA), botRefKey(remoteBen)].map((k, i) => [k, [ADA, remoteBen][i]])
+      ),
       groups: [],
       rows: [
         row('parent-a', folderWorkspaceKey('home-ada'), { paneKey: 'chat:parent' }),
@@ -148,9 +152,7 @@ describe('assignTowerSessions', () => {
     })
     expect(
       [...owned.entries()].map(([memberId, rows]) => [memberId, rows.map((r) => r.view.id)])
-    ).toEqual(
-      order.map((botId) => [`mm-${botId}`, [botId === 'ben' ? 'parent-b' : 'parent-a']])
-    )
+    ).toEqual(order.map((botId) => [`mm-${botId}`, [botId === 'ben' ? 'parent-b' : 'parent-a']]))
   })
 
   it('keeps a worker with its parent chat that has no card', () => {

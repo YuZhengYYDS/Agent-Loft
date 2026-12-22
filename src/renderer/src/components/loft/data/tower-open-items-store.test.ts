@@ -47,6 +47,44 @@ describe('open items store', () => {
     expect(store.snapshot(keyOf(ref(100)))).toEqual([])
   })
 
+  it('keeps at most four in flight when the bots change meanwhile, and reads a forgotten queued bot never', async () => {
+    const pending = new Map<string, () => void>()
+    const started: string[] = []
+    let running = 0
+    let peak = 0
+    const store = createOpenItemsStore({
+      keyOf,
+      read: (r) => {
+        started.push(r.id)
+        running += 1
+        peak = Math.max(peak, running)
+        return new Promise<readonly BotItem[]>((resolve) => {
+          pending.set(r.id, () => {
+            running -= 1
+            resolve([])
+          })
+        })
+      }
+    })
+    for (let n = 0; n < 8; n += 1) {
+      store.request(ref(n))
+    }
+    for (let n = 4; n < 8; n += 1) {
+      store.forget(keyOf(ref(n)))
+    }
+    store.request(ref(8))
+    store.request(ref(9))
+    expect(started).toEqual(['bot-0', 'bot-1', 'bot-2', 'bot-3'])
+    while (pending.size > 0) {
+      const [id, release] = [...pending.entries()][0]
+      pending.delete(id)
+      release()
+      await flush()
+    }
+    expect(started).toEqual(['bot-0', 'bot-1', 'bot-2', 'bot-3', 'bot-8', 'bot-9'])
+    expect(peak).toBe(4)
+  })
+
   it('asks for open items only, with one Closed row', () => {
     expect(openItemsListParams('bot-7')).toEqual({
       botId: 'bot-7',

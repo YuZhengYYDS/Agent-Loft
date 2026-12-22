@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import { botRefKey, callBotRpc } from '@/lib/bot-hosts'
 import { onBotsChanged } from '@/lib/bots-changed-window-event'
 import { onBotDocumentVisibilityChange } from '@/components/bots/bot-visibility-listener'
@@ -8,6 +8,7 @@ import {
   openItemsListParams,
   type OpenItemsRef
 } from './tower-open-items-store'
+import { createItemsReconciler } from './tower-items-reconciler'
 import type { Bot } from '../../../../../shared/bot-types'
 import type { BotItem } from '../../../../../shared/bots/bot-items'
 
@@ -28,67 +29,93 @@ async function readOpenItems(ref: OpenItemsRef): Promise<readonly BotItem[]> {
 /**
  * The open items of each given bot (bots.items.owner.list is per bot; no call lists every bot's). Ordinary
  * members read open items only, at most a few at a time; the commander takes the app's shared Items read, which
- * also pages Closed for the board. One window listener and one visibility listener serve all bots, and each bot
- * is re-read only when a notice names it with an `items` or `workers` change.
+ * also pages Closed for the board. A bot stays subscribed and read as long as it is in the list, whatever else
+ * changes; one window listener and one visibility listener serve all bots, and a bot is re-read only when a
+ * notice names it with an `items` or `workers` change.
  */
 export function useTowerBotItems(
   bots: readonly Bot[],
   commanderKey: string = NO_COMMANDER
 ): ReadonlyMap<string, readonly BotItem[]> {
   const key = bots.map(botRefKey).join('\n')
-  // Keyed by the bots' refs, so a new array of the same bots neither resubscribes nor re-reads.
+  // Keyed by the bots' refs, so a new array of the same bots changes nothing.
   // oxlint-disable-next-line react-hooks/exhaustive-deps
   const refs = useMemo(() => bots.map((bot) => ({ hostId: bot.hostId, id: bot.id })), [key])
   const store = useMemo(() => createOpenItemsStore({ read: readOpenItems, keyOf: botRefKey }), [])
-  const subscribe = useCallback(
-    (listener: () => void) => {
-      const isCommander = (ref: OpenItemsRef): boolean => botRefKey(ref) === commanderKey
-      const stops = refs.flatMap((ref) =>
-        isCommander(ref) ? [botItemsHostRead.subscribe(ref, listener)] : []
-      )
-      stops.push(store.subscribe(listener))
-      const request = (ref: OpenItemsRef, scope?: Parameters<typeof botItemsHostRead.partsOf>[0]) =>
-        isCommander(ref)
-          ? botItemsHostRead.request(ref, botItemsHostRead.partsOf(scope, ref))
-          : store.request(ref)
-      const readAll = (): void => refs.forEach((ref) => request(ref))
-      readAll()
-      let missed = false
-      const stopNotices = onBotsChanged(
-        (hostId, scope) => {
-          const named = (id: string): boolean => !scope?.botIds || scope.botIds.includes(id)
-          for (const ref of refs) {
-            if (ref.hostId !== hostId || !named(ref.id)) {
-              continue
-            }
-            if (document.visibilityState === 'visible') {
-              request(ref, scope)
+  const watchers = useRef(new Set<() => void>())
+  const notify = useCallback(() => watchers.current.forEach((watcher) => watcher()), [])
+  const reconciler = useMemo(
+    () =>
+      createItemsReconciler({
+        keyOf: botRefKey,
+        open: { request: (ref) => store.request(ref), forget: (refKey) => store.forget(refKey) },
+        commander: {
+          subscribe: (ref) => botItemsHostRead.subscribe(ref, notify),
+          request: (ref) => botItemsHostRead.request(ref)
+        }
+      }),
+    [store, notify]
+  )
+  useEffect(() => reconciler.reconcile(refs, commanderKey), [reconciler, refs, commanderKey])
+  useEffect(() => {
+    const stopStore = store.subscribe(notify)
+    const missed = new Set<string>()
+    const stopNotices = onBotsChanged(
+      (hostId, scope) => {
+        const named = (id: string): boolean => !scope?.botIds || scope.botIds.includes(id)
+        for (const ref of reconciler.refs()) {
+          if (ref.hostId !== hostId || !named(ref.id)) {
+            continue
+          }
+          const refKey = botRefKey(ref)
+          const commander = reconciler.isCommander(refKey)
+          if (document.visibilityState === 'visible') {
+            if (commander) {
+              botItemsHostRead.request(ref, botItemsHostRead.partsOf(scope, ref))
             } else {
-              missed = true
-              if (isCommander(ref)) {
-                botItemsHostRead.noteMissed(ref)
-              }
+              store.request(ref)
+            }
+          } else {
+            missed.add(refKey)
+            if (commander) {
+              botItemsHostRead.noteMissed(ref)
             }
           }
-        },
-        undefined,
-        { kinds: ['items', 'workers'] }
-      )
-      const stopVisible = onBotDocumentVisibilityChange(() => {
-        if (missed && document.visibilityState === 'visible') {
-          missed = false
-          readAll()
         }
-      })
-      return () => {
-        stops.forEach((stop) => stop())
-        store.dispose()
-        stopNotices()
-        stopVisible()
+      },
+      undefined,
+      { kinds: ['items', 'workers'] }
+    )
+    const stopVisible = onBotDocumentVisibilityChange(() => {
+      if (document.visibilityState !== 'visible') {
+        return
       }
-    },
-    [refs, store, commanderKey]
-  )
+      for (const ref of reconciler.refs()) {
+        const refKey = botRefKey(ref)
+        if (!missed.delete(refKey)) {
+          continue
+        }
+        if (reconciler.isCommander(refKey)) {
+          botItemsHostRead.request(ref)
+        } else {
+          store.request(ref)
+        }
+      }
+    })
+    return () => {
+      stopStore()
+      stopNotices()
+      stopVisible()
+      reconciler.clear()
+    }
+  }, [store, reconciler, notify])
+  const subscribe = useCallback((listener: () => void) => {
+    const set = watchers.current
+    set.add(listener)
+    return () => {
+      set.delete(listener)
+    }
+  }, [])
   const last = useRef<{
     lists: readonly (readonly BotItem[] | null)[]
     map: ReadonlyMap<string, readonly BotItem[]>
