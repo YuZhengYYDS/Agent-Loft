@@ -122,9 +122,11 @@ export function useTowerShellKeyboard({
       if (
         searchOpen ||
         (event.target instanceof HTMLElement &&
-          event.target.closest(
-            '[data-tower-seat], [role="menu"], [role="listbox"], [role="combobox"], [role="tablist"]'
-          ))
+          (event.target.classList.contains('tower-body') ||
+            event.target.classList.contains('tower-stage') ||
+            event.target.closest(
+              '[data-tower-seat], .tower-side-panel, [role="menu"], [role="listbox"], [role="combobox"], [role="tablist"]'
+            )))
       ) {
         return
       }

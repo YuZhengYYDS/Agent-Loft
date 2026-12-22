@@ -16,7 +16,12 @@ import {
   type FloorSlotAnimation,
   type PendingConstructionEntry
 } from './tower-floor-motion'
-import { useScrollStageMetrics, type TowerActiveLocateCallbacks } from './use-tower-active-locate'
+import {
+  resolveTowerVerticalScrollRoot,
+  useScrollStageMetrics,
+  type TowerScrollRootKind
+} from './tower-scroll-root'
+import type { TowerActiveLocateCallbacks } from './use-tower-active-locate'
 import { useTowerArrivalHighlights } from './use-tower-arrival-highlights'
 
 export type UseTowerFloorChoreographyOptions = {
@@ -24,6 +29,8 @@ export type UseTowerFloorChoreographyOptions = {
   animate: boolean
   floorCssHeight: number
   scrollRef: React.RefObject<HTMLDivElement | null>
+  stackHostRef?: React.RefObject<HTMLDivElement | null>
+  scrollRootKind?: TowerScrollRootKind
   floorElementsRef: React.RefObject<Map<string, HTMLDivElement>>
   contractingElementsRef: React.RefObject<Map<number, HTMLDivElement>>
   floorHandlesRef: React.RefObject<Map<number, FloorSceneHandle>>
@@ -37,6 +44,8 @@ export function useTowerFloorChoreography({
   animate,
   floorCssHeight,
   scrollRef,
+  stackHostRef,
+  scrollRootKind = 'stage',
   floorElementsRef,
   contractingElementsRef,
   floorHandlesRef,
@@ -52,10 +61,12 @@ export function useTowerFloorChoreography({
   const prevCommittedFloorsRef = useRef<readonly TowerFloorView[] | null>(null)
   const pendingConstructionsRef = useRef<Map<number, PendingConstructionEntry>>(new Map())
   const rafIdRef = useRef<number | null>(null)
-  const { syncScrollMetrics, applyScrollDelta } = useScrollStageMetrics(
+  const scrollMetrics = useScrollStageMetrics(
     scrollRef,
     activeAnimsRef,
-    locateCallbacks.onProgrammaticScroll
+    locateCallbacks.onProgrammaticScroll,
+    stackHostRef,
+    scrollRootKind
   )
 
   const [trackedFloors, setTrackedFloors] = useState<readonly TowerFloorView[]>(floors)
@@ -65,12 +76,11 @@ export function useTowerFloorChoreography({
 
   // Keep removed regular floors mounted on the same commit and hide seat plates on newly constructing floors from frame 0.
   if (trackedFloors !== floors) {
-    const prev = trackedFloors
-    const diff = diffTowerFloors(prev, floors)
+    const diff = diffTowerFloors(trackedFloors, floors)
     setTrackedFloors(floors)
     if (animate) {
       const { nextContracting, nextConstructing } = computeNextTransitionState(
-        prev,
+        trackedFloors,
         diff,
         contractingFloors,
         constructingFloors
@@ -95,7 +105,6 @@ export function useTowerFloorChoreography({
       rafIdRef.current = null
     }
   }, [])
-
   const onConstructionSettled = useCallback(
     (floorNum: number, arriving: readonly NewlySeatedMember[]): void => {
       setConstructingFloors((current) => {
@@ -124,7 +133,7 @@ export function useTowerFloorChoreography({
       if (active.size === 0 || !animateRef.current) {
         return
       }
-      const scrollEl = scrollRef.current
+      const scrollEl = resolveTowerVerticalScrollRoot(scrollRef.current, scrollRootKind)
       const beforeScrollTop = scrollEl ? scrollEl.scrollTop : 0
       const completed = stepFloorAnimations(
         active,
@@ -136,7 +145,7 @@ export function useTowerFloorChoreography({
         callbacks
       )
       if (scrollEl) {
-        applyScrollDelta(scrollEl, beforeScrollTop, beforeScrollTop)
+        scrollMetrics.applyScrollDelta(scrollEl, beforeScrollTop, beforeScrollTop)
       }
       const finishedContracts = new Set<number>()
       for (const anim of completed) {
@@ -151,30 +160,31 @@ export function useTowerFloorChoreography({
       if (active.size > 0) {
         rafIdRef.current = window.requestAnimationFrame(step)
       } else {
-        locateCallbacks.onAnimationsSettled()
-        syncScrollMetrics(scrollEl)
+        scrollMetrics.setTransitionAnchorLock(null, false)
+        locateCallbacks.onAnimationsSettled(undefined, true)
+        scrollMetrics.syncScrollMetrics(scrollEl)
       }
     }
     rafIdRef.current = window.requestAnimationFrame(step)
   }, [
     activeAnimsRef,
-    applyScrollDelta,
     contractingElementsRef,
     floorElementsRef,
     floorHandlesRef,
     locateCallbacks,
     onConstructionSettled,
+    scrollMetrics,
     scrollRef,
-    syncScrollMetrics
+    scrollRootKind
   ])
 
   useLayoutEffect(() => {
     animateRef.current = animate
-    const scrollEl = scrollRef.current
+    const scrollEl = resolveTowerVerticalScrollRoot(scrollRef.current, scrollRootKind)
     const prevFloors = prevCommittedFloorsRef.current
     if (prevFloors === null) {
       prevCommittedFloorsRef.current = floors
-      syncScrollMetrics(scrollEl)
+      scrollMetrics.syncScrollMetrics(scrollEl)
       return
     }
     const diff = diffTowerFloors(prevFloors, floors)
@@ -182,6 +192,13 @@ export function useTowerFloorChoreography({
     const active = activeAnimsRef.current
     const pendingConstructions = pendingConstructionsRef.current
     const hadActiveAnims = active.size > 0
+    const floorCountChanged =
+      diff.addedRegularFloors.length > 0 || diff.removedRegularFloors.length > 0
+    const preCommitTop = scrollEl ? scrollMetrics.getPreCommitScrollTop(scrollEl) : 0
+    const needsTransitionScroll = hadActiveAnims || floorCountChanged
+    if (scrollEl && needsTransitionScroll) {
+      scrollMetrics.setTransitionAnchorLock(scrollEl, true)
+    }
 
     if (!animate) {
       stopRaf()
@@ -191,18 +208,17 @@ export function useTowerFloorChoreography({
         floorElementsRef.current,
         floorCssHeight
       )
-      const needsScroll =
-        hadActiveAnims || diff.addedRegularFloors.length > 0 || diff.removedRegularFloors.length > 0
-      if (scrollEl && needsScroll) {
-        applyScrollDelta(scrollEl, scrollEl.scrollTop)
+      if (scrollEl && needsTransitionScroll) {
+        scrollMetrics.applyScrollDelta(scrollEl, preCommitTop, undefined, true)
       }
-      // Align any surviving active locate right after snapping floors to final height.
+      scrollMetrics.setTransitionAnchorLock(null, false)
+      // Align any surviving active locate right after snapping floors to final height (inside commit, sync=false).
       if (hadActiveAnims) {
-        locateCallbacks.onAnimationsSettled(floors)
+        locateCallbacks.onAnimationsSettled(floors, false)
       } else {
         locateCallbacks.onClearPendingLocate()
       }
-      syncScrollMetrics(scrollEl)
+      scrollMetrics.syncScrollMetrics(scrollEl)
     } else {
       if (diff.addedRegularFloors.length > 0) {
         ensureFloorsMounted(diff.addedRegularFloors.map((n) => `regular-${n}`))
@@ -221,9 +237,15 @@ export function useTowerFloorChoreography({
       if (cancelEmpty.size > 0) {
         setContractingFloors((current) => current.filter((f) => !cancelEmpty.has(f.floor)))
       }
-      syncScrollMetrics(scrollEl)
+      if (scrollEl && needsTransitionScroll) {
+        scrollMetrics.applyScrollDelta(scrollEl, preCommitTop, undefined, scrollRootKind === 'body')
+      } else {
+        scrollMetrics.syncScrollMetrics(scrollEl)
+      }
       if (active.size > 0) {
         startRaf()
+      } else {
+        scrollMetrics.setTransitionAnchorLock(null, false)
       }
     }
 
@@ -238,12 +260,10 @@ export function useTowerFloorChoreography({
         )
       )
     }
-
     highlightActions.pruneDeparted(seatedMemberIdsInFloors(floors))
   }, [
     activeAnimsRef,
     animate,
-    applyScrollDelta,
     contractingElementsRef,
     ensureFloorsMounted,
     floorCssHeight,
@@ -253,12 +273,12 @@ export function useTowerFloorChoreography({
     highlightActions,
     locateCallbacks,
     onConstructionSettled,
+    scrollMetrics,
     scrollRef,
+    scrollRootKind,
     startRaf,
-    stopRaf,
-    syncScrollMetrics
+    stopRaf
   ])
-
   useEffect(() => {
     const active = activeAnimsRef.current
     const pendingConstructions = pendingConstructionsRef.current
@@ -270,6 +290,5 @@ export function useTowerFloorChoreography({
       active.clear()
     }
   }, [activeAnimsRef, stopRaf])
-
   return { contractingFloors, constructingFloors, highlightedMemberIds }
 }
