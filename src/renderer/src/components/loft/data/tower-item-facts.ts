@@ -15,17 +15,16 @@ export type TowerItemFacts = {
   waitingTitle: string | null
 }
 
-// The item row's question line; a host stores an empty gist for an ask with no context.
+// The line the owner answers (`--ask`) before the note's first line (`gist`), then the text's.
 function questionLine({ question }: BotItem): string {
-  if (!question) {
-    return ''
+  const candidates = [question?.decisions?.[0]?.question, question?.gist, question?.text]
+  for (const candidate of candidates) {
+    const line = candidate ? botItemQuestionLine(candidate).trim() : ''
+    if (line) {
+      return line
+    }
   }
-  const decision = question.decisions?.[0]?.question
-  return (
-    question.gist?.trim() ||
-    botItemQuestionLine(question.text).trim() ||
-    (decision ? botItemQuestionLine(decision).trim() : '')
-  )
+  return ''
 }
 
 const newest = (a: BotItem, b: BotItem): number => b.lastActivityAt - a.lastActivityAt

@@ -15,8 +15,9 @@ function item(over: Partial<BotItem>): BotItem {
   } as BotItem
 }
 
-const asked = (question: { text: string; gist?: string } | null) =>
-  towerItemFacts([item({ question: question && { eventId: 'e1', ...question } })], 10)?.question
+const asked = (
+  question: { text: string; gist?: string; decisions?: { question: string; replies: [] }[] } | null
+) => towerItemFacts([item({ question: question && { eventId: 'e1', ...question } })], 10)?.question
 
 describe('tower item facts', () => {
   it('shows only the question line, as the item row does, else the title', () => {
@@ -50,9 +51,36 @@ describe('tower item facts', () => {
       towerItemFacts([item({ title: '核对验收文档', question })], 10)?.question
     expect(line(stored)).toBe('验收用例 12 有两种读法，按哪一种验收？')
     expect(line({ ...stored, gist: '  ' })).toBe('验收用例 12 有两种读法，按哪一种验收？')
-    expect(line({ ...stored, gist: ' Which reading? ' })).toBe('Which reading?')
+    expect(line({ ...stored, gist: ' Which reading? ' })).toBe(
+      '验收用例 12 有两种读法，按哪一种验收？'
+    )
     expect(line({ ...stored, text: '' })).toBe('验收用例 12 有两种读法，按哪一种验收？')
     expect(line({ ...stored, text: '', decisions: [] })).toBe('核对验收文档')
+  })
+
+  it('shows the first question line before the note, then the note, then the text, then the title', () => {
+    const ask = (question: string): { question: string; replies: [] } => ({ question, replies: [] })
+    const note = 'We read case 12 two ways.\nThe document and the picture disagree.'
+    expect(
+      asked({
+        text: note,
+        gist: 'We read case 12 two ways.',
+        decisions: [ask('Which reading do we accept?')]
+      })
+    ).toBe('Which reading do we accept?')
+    expect(
+      asked({
+        text: note,
+        gist: 'We read case 12 two ways.',
+        decisions: [ask('Which reading?'), ask('Who signs off?'), ask('By when?')]
+      })
+    ).toBe('Which reading?')
+    expect(asked({ text: 'Ship it?\nmore', gist: 'Ship the build?' })).toBe('Ship the build?')
+    expect(asked({ text: 'Ship it?\nmore' })).toBe('Ship it?')
+    expect(asked({ text: '', decisions: [ask('Use **`main`** or `next`?')] })).toBe(
+      'Use main or next?'
+    )
+    expect(asked({ text: '', gist: '', decisions: [ask(' ')] })).toBe('Accept case 12')
   })
 
   it('names the needs-you and waiting items by title', () => {
