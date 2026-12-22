@@ -22,24 +22,32 @@ export function syncBots(draft: Draft, env: Env, listing: TowerBotListing): void
     )
     .filter((bot) => !seen.has(bot.botId) && !!seen.add(bot.botId))
 
-  // Free the seats of bots that are gone first, so newcomers fill the lowest free seat.
-  if (listing.complete) {
-    for (const member of draft.members) {
-      if (
-        member.presence === 'active' &&
-        member.source.kind === 'bot' &&
-        member.source.hostId === listing.hostId &&
-        !seen.has(member.source.botId)
-      ) {
-        releaseSeat(draft, member.memberId)
-        patchMember(draft, member.memberId, { presence: 'retired' })
+  // A list that may be missing bots only renames: admitting from it would seat the commander-to-be as a member.
+  if (!listing.complete) {
+    for (const bot of bots) {
+      const member = findBot(draft, listing.hostId, bot.botId)
+      if (member && member.lastKnownName !== bot.name) {
+        patchMember(draft, member.memberId, { lastKnownName: bot.name })
       }
+    }
+    return
+  }
+
+  // Free the seats of bots that are gone first, so newcomers fill the lowest free seat.
+  for (const member of draft.members) {
+    if (
+      member.presence === 'active' &&
+      member.source.kind === 'bot' &&
+      member.source.hostId === listing.hostId &&
+      !seen.has(member.source.botId)
+    ) {
+      releaseSeat(draft, member.memberId)
+      patchMember(draft, member.memberId, { presence: 'retired' })
     }
   }
 
   let defaultCommanderBotId: string | null = null
   if (
-    listing.complete &&
     listing.hostId === LOCAL_EXECUTION_HOST_ID &&
     !draft.commanderChosenByOwner &&
     draft.commanderMemberId === null

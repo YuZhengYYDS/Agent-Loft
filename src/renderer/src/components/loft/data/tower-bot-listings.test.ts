@@ -10,8 +10,8 @@ const host = (over: Partial<TowerBotHost>): TowerBotHost => ({
   state: 'live',
   listed: true,
   answered: true,
-  answeredAt: 100,
-  answerCount: 1,
+  readSentAt: 100,
+  readSent: 1,
   failed: false,
   bots: [bot],
   ...over
@@ -40,22 +40,29 @@ describe('towerBotListing', () => {
 
   it('is not complete for an answer from before this window mounted, even in the same millisecond', () => {
     // Mounted after one answer (count 1) read at 100; the clock still says 100.
-    expect(towerBotListing(host({ answeredAt: 100, answerCount: 1 }), true, 1)).toMatchObject({
+    expect(towerBotListing(host({ readSentAt: 100, readSent: 1 }), true, 1)).toMatchObject({
       complete: false,
       readAt: 100
     })
   })
 
   it('is complete after an answer since the mount, and says when that read was', () => {
-    expect(towerBotListing(host({ answeredAt: 100, answerCount: 2 }), true, 1)).toMatchObject({
+    expect(towerBotListing(host({ readSentAt: 100, readSent: 2 }), true, 1)).toMatchObject({
       complete: true,
       readAt: 100
     })
   })
 
   it('sends nothing while the refresh after a mount is slow or has failed, and a cache has no read time', () => {
-    expect(towerBotListing(host({ answered: false, answeredAt: 100 }), true, 1)).toBeNull()
-    expect(towerBotListing(host({ answeredAt: null }), true, 1)).toBeNull()
+    expect(towerBotListing(host({ answered: false, readSentAt: 100 }), true, 1)).toBeNull()
+    expect(towerBotListing(host({ readSentAt: null }), true, 1)).toBeNull()
+  })
+
+  it('is never complete by an answer whose read was sent before the mount, or that no ticket vouches for', () => {
+    // Sent as read 3, before the office mounted at mark 5; it answered after the mount.
+    expect(towerBotListing(host({ readSent: 3 }), true, 5)?.complete).toBe(false)
+    expect(towerBotListing(host({ readSent: null }), true, 0)?.complete).toBe(false)
+    expect(towerBotListing(host({ readSent: 6 }), true, 5)?.complete).toBe(true)
   })
 
   it('sends nothing for a host not read this session', () => {

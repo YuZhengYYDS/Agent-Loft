@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react'
+import { useMemo } from 'react'
 import { revealDashboardAgent } from '@/components/dashboard/navigation/reveal-dashboard-agent'
 import { useLiveDashboardSnapshot } from '@/components/dashboard/snapshot/useLiveDashboardSnapshot'
 import { useBots, useBotsEnabled } from '@/lib/bot-catalog'
@@ -8,9 +8,7 @@ import type { AppState } from '@/store/types'
 import { selectFrontTab } from '@/store/slices/tabs/active-tab-selection'
 import { useAppStoreEntry, useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { layoutContainsLeafId } from '../../../../shared/workspace-layout/terminal-topology/terminal-pane-tree'
-import { projectOfficeSessions, type OfficeTarget, type OfficeSession } from './office-state-model'
-
-export type { OfficeSession } from './office-state-model'
+import { projectOfficeSessions, type OfficeTarget } from './office-state-model'
 
 export function revealSession(target: OfficeTarget): boolean {
   const state = useAppStore.getState()
@@ -68,19 +66,4 @@ export function useOfficeProjection(): ReturnType<typeof projectOfficeSessions> 
     () => projectOfficeSessions({ snapshot, bots, tabs, launches, front, activeLeafId }),
     [snapshot, bots, tabs, launches, front, activeLeafId]
   )
-}
-
-export function useOfficeSessions(): {
-  sessions: OfficeSession[]
-  openSession: (id: string) => boolean
-} {
-  const { sessions, targets } = useOfficeProjection()
-  const openSession = useCallback(
-    (id: string) => {
-      const target = targets.get(id)
-      return target ? revealSession(target) : false
-    },
-    [targets]
-  )
-  return { sessions, openSession }
 }

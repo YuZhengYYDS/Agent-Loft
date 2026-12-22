@@ -41,11 +41,11 @@ const FILE_UP_ROUTE: CourierRoute = {
   to: LETTER_DOWN_ROUTE.from
 }
 
-const MOTION_STORYBOARD: readonly [string, MotionOverlay][] = [
-  ['Construction 1/4: room shell reveal', { kind: 'construction', step: 1 }],
-  ['Construction 2/4: wall decor settle', { kind: 'construction', step: 6 }],
-  ['Construction 3/4: staggered desks', { kind: 'construction', step: 10 }],
-  ['Construction 4/4: complete live floor', { kind: 'construction', step: 15 }],
+const MOTION_STORYBOARD: readonly [string, MotionOverlay | null][] = [
+  ['Construction 1/4: full empty room shell', { kind: 'construction', step: 1 }],
+  ['Construction 2/4: decor settle (no people)', { kind: 'construction', step: 6 }],
+  ['Construction 3/4: empty desks stagger (no people)', { kind: 'construction', step: 10 }],
+  ['Construction 4/4: complete live floor', null],
   ['Arrival 1/3: elevator door open', { kind: 'arrival', seat: 3, step: 1 }],
   ['Arrival 2/3: walking across aisle', { kind: 'arrival', seat: 3, step: 5 }],
   ['Arrival 3/3: seated + welcome glow', { kind: 'arrival', seat: 3, step: 10 }]
@@ -142,7 +142,8 @@ export const constructionSteps = defineFixture({
           M3 Zero-Stretch Storyboard: playConstruction() &amp; playArrival(seat)
         </div>
         <div className="font-mono text-2xs text-muted-foreground">
-          4 construction phases (clip reveal → decor → staggered desks → live) · 3 arrival steps
+          4 construction phases (empty shell → decor → empty desks, no people → live) · 3 arrival
+          steps
         </div>
       </div>
       <div className="grid grid-cols-3 gap-2">

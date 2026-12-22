@@ -10,6 +10,8 @@ export type TowerLatest = {
   places: ReadonlyMap<string, string[]>
   sessionRows: readonly TowerSessionRow[]
   openTarget: (sessionId: string) => boolean
+  /** Reads the tower state again after it could not be read. */
+  retry: () => void
 }
 
 let latest: TowerLatest | null = null

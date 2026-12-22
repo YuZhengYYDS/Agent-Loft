@@ -90,7 +90,8 @@ export function applyTowerIntent(
   switch (intent.type) {
     case 'sync-bots':
       syncBots(draft, env, intent.listing)
-      draft.dirty = true
+      // A complete list is recorded even when it changes no one; an incomplete one only when it renamed someone.
+      draft.dirty ||= intent.listing.complete
       break
     case 'add-bot':
       if (!intent.hostId || !intent.botId) {
