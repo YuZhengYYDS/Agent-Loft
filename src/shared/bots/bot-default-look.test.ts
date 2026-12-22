@@ -1,13 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import {
-  PICKABLE_BOT_MASCOT_IDS,
-  defaultBotLook,
-  mascotAvatar,
-  type BotLook,
-  type DefaultBotLook
-} from './bot-avatar'
-import { BOT_AVATAR_COLORS } from './bots/bot-avatar-color'
-import { BOT_AVATAR_OUTFITS } from './bots/bot-avatar-outfit'
+import { PICKABLE_BOT_MASCOT_IDS, mascotAvatar } from '../bot-avatar'
+import { standInMascotId } from '../tower/tower-stand-in-mascot'
+import { BOT_AVATAR_COLORS, DEFAULT_BOT_AVATAR_COLOR } from './bot-avatar-color'
+import { BOT_AVATAR_OUTFITS } from './bot-avatar-outfit'
+import { defaultBotLook, type BotLook, type DefaultBotLook } from './bot-default-look'
 
 // Deterministic, so a failure repeats.
 function seeded(seed: number): () => number {
@@ -73,5 +69,41 @@ describe('defaultBotLook', () => {
     expect(defaultBotLook([], () => 0.5).mascot).toBe(
       PICKABLE_BOT_MASCOT_IDS[Math.floor(PICKABLE_BOT_MASCOT_IDS.length / 2)]
     )
+  })
+
+  it('draws an unknown id as its stand-in, and compares colors as drawn', () => {
+    const standIn = standInMascotId('Z9')
+    const taken: BotLook[] = [
+      ...PICKABLE_BOT_MASCOT_IDS.filter((id) => id !== standIn).map((id) => ({
+        avatar: mascotAvatar(id),
+        avatarColor: DEFAULT_BOT_AVATAR_COLOR.toUpperCase()
+      })),
+      { avatar: 'mascot:Z9', avatarOutfit: 'not-drawn-yet' }
+    ]
+    const random = seeded(3)
+    for (let draw = 0; draw < 200; draw += 1) {
+      const look = defaultBotLook(taken, random)
+      expect(look.color === null && look.outfit === null).toBe(false)
+    }
+  })
+
+  it('keeps a chosen color or outfit and changes only what is left', () => {
+    const random = seeded(4)
+    const worn: BotLook[] = PICKABLE_BOT_MASCOT_IDS.map((id) => ({ avatar: mascotAvatar(id) }))
+    for (let draw = 0; draw < 200; draw += 1) {
+      const sky = defaultBotLook(worn, random, { color: DEFAULT_BOT_AVATAR_COLOR })
+      expect(sky.color).toBe(DEFAULT_BOT_AVATAR_COLOR)
+      expect(sky.outfit).not.toBeNull()
+      expect(defaultBotLook(worn, random, { outfit: 'tie' })).toMatchObject({
+        color: null,
+        outfit: 'tie'
+      })
+      expect(defaultBotLook(worn, random, { color: '#ffffff', outfit: 'tie' })).toMatchObject({
+        color: '#ffffff',
+        outfit: 'tie'
+      })
+    }
+    const free = defaultBotLook(worn.slice(1), random, { color: '#ffffff', outfit: 'tie' })
+    expect(free).toEqual({ mascot: PICKABLE_BOT_MASCOT_IDS[0], color: '#ffffff', outfit: 'tie' })
   })
 })

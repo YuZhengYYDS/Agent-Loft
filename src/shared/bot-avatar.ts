@@ -1,7 +1,5 @@
 // A bot's picture: one of Agent Loft's mascots, an uploaded image kept in its home, or (from before mascots) an emoji.
 import { readPngDimensions } from './file-preview/raster-image-dimensions'
-import { BOT_AVATAR_COLORS, DEFAULT_BOT_AVATAR_COLOR } from './bots/bot-avatar-color'
-import { BOT_AVATAR_OUTFITS, wornBotOutfit, type BotAvatarOutfit } from './bots/bot-avatar-outfit'
 
 export type BotPictureRevision = { revision: number; epoch?: string }
 
@@ -130,71 +128,6 @@ export function randomMascotAvatar(current: string | null, random = Math.random)
     (id) => !(shown?.kind === 'mascot' && shown.id === id)
   )
   return mascotAvatar(pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))] ?? 'A1')
-}
-
-/** What makes two bots look alike: the picture, its tile color and what it wears. */
-export type BotLook = {
-  avatar: string | null
-  avatarColor?: string | null
-  avatarOutfit?: string | null
-}
-
-/** A null color is the mascot's own sky blue; a null outfit is none. */
-export type DefaultBotLook = {
-  mascot: BotMascotId
-  color: string | null
-  outfit: BotAvatarOutfit | null
-}
-
-function lookKey(mascot: string, color: string | null, outfit: string | null): string {
-  return `${mascot}|${(color ?? DEFAULT_BOT_AVATAR_COLOR).toLowerCase()}|${outfit ?? ''}`
-}
-
-/**
- * A new bot's look when its owner chose none: a mascot no bot in `taken` wears. Once every mascot is
- * worn, a mascot, color and outfit no bot has together, plain ones first; any mascot when those ran out.
- */
-export function defaultBotLook(
-  taken: readonly BotLook[] = [],
-  random = Math.random
-): DefaultBotLook {
-  const pick = <T>(pool: readonly T[]): T =>
-    pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))]
-  const worn = new Set<string>()
-  const looks = new Set<string>()
-  for (const bot of taken) {
-    const shown = parseBotAvatar(bot.avatar)
-    if (shown?.kind === 'mascot') {
-      worn.add(shown.id)
-      looks.add(lookKey(shown.id, bot.avatarColor ?? null, wornBotOutfit(bot.avatarOutfit)))
-    }
-  }
-  const plain = (mascot: BotMascotId): DefaultBotLook => ({ mascot, color: null, outfit: null })
-  const unworn = PICKABLE_BOT_MASCOT_IDS.filter((id) => !worn.has(id))
-  if (unworn.length > 0) {
-    return plain(pick(unworn))
-  }
-  const colors: readonly (string | null)[] = [null, ...BOT_AVATAR_COLORS.slice(1)]
-  const outfits: readonly (BotAvatarOutfit | null)[] = [null, ...BOT_AVATAR_OUTFITS]
-  // Each round changes more of the look than the one before.
-  const rounds = [
-    { colors: colors.slice(0, 1), outfits: outfits.slice(0, 1) },
-    { colors, outfits: outfits.slice(0, 1) },
-    { colors, outfits }
-  ]
-  for (const round of rounds) {
-    const free = PICKABLE_BOT_MASCOT_IDS.flatMap((mascot) =>
-      round.colors.flatMap((color) =>
-        round.outfits.flatMap((outfit) =>
-          looks.has(lookKey(mascot, color, outfit)) ? [] : [{ mascot, color, outfit }]
-        )
-      )
-    )
-    if (free.length > 0) {
-      return pick(free)
-    }
-  }
-  return plain(pick(PICKABLE_BOT_MASCOT_IDS))
 }
 
 /** What a client may set directly; an upload is set only by sending its image. */

@@ -10,13 +10,12 @@ import {
   BOTS_AVATAR_OUTFIT_RUNTIME_CAPABILITY
 } from '../../../../shared/bot-runtime-capabilities'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { PICKABLE_BOT_MASCOT_IDS, isBotMascotId, mascotAvatar } from '../../../../shared/bot-avatar'
 import {
-  PICKABLE_BOT_MASCOT_IDS,
   defaultBotLook,
-  isBotMascotId,
-  mascotAvatar,
+  isMascotDrawn,
   type BotLook
-} from '../../../../shared/bot-avatar'
+} from '../../../../shared/bots/bot-default-look'
 import type { Bot } from '../../../../shared/bot-types'
 import { botErrorMessage } from './bot-presentation'
 import type { BotMascotLook } from './bot-pixel-mascot'
@@ -45,9 +44,7 @@ function openingLook(
     return { value: { kind: 'custom' }, ...shared }
   }
   const free =
-    suggested &&
-    isBotMascotId(suggested) &&
-    !taken.some((bot) => bot.avatar === mascotAvatar(suggested))
+    suggested && isBotMascotId(suggested) && !isMascotDrawn(taken, suggested)
       ? suggested
       : undefined
   const opensOn = chosen ?? free

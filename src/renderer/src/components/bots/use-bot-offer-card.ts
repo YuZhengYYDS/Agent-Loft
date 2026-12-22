@@ -7,7 +7,10 @@ import { useTranslate } from '@/i18n/use-translate'
 import { createBot, openBotHomeTabById } from '@/lib/bot-catalog'
 import type { Bot } from '../../../../shared/bot-types'
 import { botHostHas } from '@/lib/bot-host-status'
-import { BOTS_TEMPLATES_RUNTIME_CAPABILITY } from '../../../../shared/bot-runtime-capabilities'
+import {
+  BOTS_SUGGESTED_MASCOT_RUNTIME_CAPABILITY,
+  BOTS_TEMPLATES_RUNTIME_CAPABILITY
+} from '../../../../shared/bot-runtime-capabilities'
 import {
   botCreateOfferState,
   proposalCreateParams,
@@ -218,7 +221,13 @@ export function useBotOfferCard({
   const createTarget = explicit ? destination : undefined
   const createAgent = offer.proposal.agent ?? proposer.agent
   const templateHost = createTarget?.hostId ?? proposer.hostId
-  const options = { templatePackages: botHostHas(templateHost, BOTS_TEMPLATES_RUNTIME_CAPABILITY) }
+  const options = {
+    templatePackages: botHostHas(templateHost, BOTS_TEMPLATES_RUNTIME_CAPABILITY),
+    // The proposer's host reads the request too when the bot is made on another computer.
+    mascotSuggested: [proposer.hostId, templateHost].every((hostId) =>
+      botHostHas(hostId, BOTS_SUGGESTED_MASCOT_RUNTIME_CAPABILITY)
+    )
+  }
   const toastError = (error: unknown) => toast.error(botErrorMessage(error))
   const dialog: BotOfferDialogAcceptance = {
     sourceHostId: proposer.hostId,

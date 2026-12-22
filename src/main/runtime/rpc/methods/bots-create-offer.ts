@@ -6,7 +6,7 @@ import type { AgentJournalPlainStatusItem } from '../../../../shared/agent-sessi
 import { AGENT_SESSION_TURN_NOTICE_PRESENTATION } from '../../../../shared/agent-session/journal/agent-session-turn-notice'
 import { tuiAgentDisplayName } from '../../../../shared/agent-launch/catalog/tui-agent-display-names'
 import { piModelOptionIdRefusal } from '../../../../shared/agent-session/options/catalog-providers/agent-session-option-catalog-pi'
-import { defaultBotLook } from '../../../../shared/bot-avatar'
+import { defaultBotLook } from '../../../../shared/bots/bot-default-look'
 import { BOTS_CREATE_RUNTIME_CAPABILITY } from '../../../../shared/bot-runtime-capabilities'
 import type { BotAgent } from '../../../../shared/bot-types'
 import {
