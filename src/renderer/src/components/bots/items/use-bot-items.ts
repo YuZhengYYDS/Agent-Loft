@@ -342,3 +342,6 @@ export function commentOnBotItem(
 }
 
 export { botItemsByBot, setBotItemsStatus, snoozeBotItems } from './bot-item-bulk-writes'
+
+/** The shared Items read, for a reader that holds many bots' lists through one subscription (the office). */
+export const botItemsHostRead: BotHostRead<BotItemsRead> = itemsRead

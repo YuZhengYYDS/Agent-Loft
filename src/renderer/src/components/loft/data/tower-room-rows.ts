@@ -1,0 +1,103 @@
+import type { DashboardCard } from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
+import { chatPaneKey } from '../../../../../shared/agent-session/view/chat-pane-address'
+import type { BotGroup } from '../../../../../shared/bots/bot-group-record-schema'
+import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
+import type { TowerEntryFact } from './tower-entry-facts'
+import { towerSessionStatus } from './tower-status'
+import { sortTowerSessionRows, type TowerSessionRow } from './tower-sessions'
+
+/** One member session of a room or thread, with the card its work shows on. */
+export type TowerRoomSession = {
+  group: BotGroup
+  /** The thread's id; null for the group's own room. */
+  threadId: string | null
+  botId: string
+  sessionId: string
+  card: DashboardCard
+}
+
+/** A member session has no tab of its own: the room's tab holds it, so its card is found by the session id. */
+export function towerRoomSessions(
+  groups: readonly BotGroup[],
+  cards: readonly DashboardCard[]
+): TowerRoomSession[] {
+  return groups.flatMap((group) => {
+    const worktreeId = folderWorkspaceKey(group.folderWorkspaceId)
+    const rooms = [
+      { threadId: null, members: group.members },
+      ...(group.threads ?? []).map((thread) => ({ threadId: thread.id, members: thread.members }))
+    ]
+    return rooms.flatMap(({ threadId, members }) =>
+      members.flatMap((member): TowerRoomSession[] => {
+        const paneKey = chatPaneKey(member.sessionId)
+        const card = cards.find(
+          (c) =>
+            c.paneKey === paneKey &&
+            c.worktreeId === worktreeId &&
+            (!c.executionHostId || c.executionHostId === group.hostId)
+        )
+        return card
+          ? [{ group, threadId, botId: member.botId, sessionId: member.sessionId, card }]
+          : []
+      })
+    )
+  })
+}
+
+/** What opens the room or thread that holds a session, by the id its row has. */
+export const towerRoomSessionId = (entry: TowerRoomSession): string =>
+  JSON.stringify(['room', entry.group.hostId, entry.threadId ?? entry.group.id, entry.sessionId])
+
+/**
+ * Rows for the member sessions of rooms and threads, so a question a member is asked reaches its person
+ * whether or not the member's own tab is open. A session already in `existing` (a tab of its own) is not added twice.
+ */
+export function buildTowerRoomRows(
+  entries: readonly TowerRoomSession[],
+  facts: ReadonlyMap<string, TowerEntryFact>,
+  existing: readonly TowerSessionRow[]
+): TowerSessionRow[] {
+  const rows = entries.flatMap((entry): TowerSessionRow[] => {
+    const { group, card, sessionId } = entry
+    const worktreeId = folderWorkspaceKey(group.folderWorkspaceId)
+    if (
+      existing.some(
+        (row) =>
+          row.hostId === group.hostId && row.worktreeId === worktreeId && row.entityId === sessionId
+      )
+    ) {
+      return []
+    }
+    const fact = facts.get(card.paneKey)
+    return [
+      {
+        view: {
+          id: towerRoomSessionId(entry),
+          title: card.conversationName?.trim() || card.task?.trim() || group.name,
+          kind: 'chat',
+          origin: 'home',
+          status: towerSessionStatus({
+            card,
+            launchOutcome: null,
+            pendingInputOrApproval: fact?.pendingInputOrApproval ?? false
+          }),
+          workspace: group.name,
+          model: fact?.model ?? null,
+          pendingQuestion: card.bucket === 'attention' ? (card.askSummary ?? null) : null,
+          updatedAt: card.statusUpdatedAt || card.finishedAt || card.stateChangedAt || null,
+          active: false
+        },
+        sessionKey: chatPaneKey(sessionId),
+        hostId: group.hostId,
+        worktreeId,
+        agent: card.agentType === 'unknown' ? 'claude' : card.agentType,
+        task: card.task?.trim() || null,
+        paneKey: card.paneKey,
+        entityId: sessionId,
+        parentPaneKey: card.parentPaneKey ?? null,
+        hasCard: true
+      }
+    ]
+  })
+  return sortTowerSessionRows(rows)
+}
