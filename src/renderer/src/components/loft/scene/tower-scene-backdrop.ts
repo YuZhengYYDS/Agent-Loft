@@ -213,7 +213,7 @@ export function buildRegularFloorBackdrop(floor: number, theme: SceneTheme): HTM
   drawSpriteAt(ctx, 'clock1f', 248, 18, theme)
 
   drawGroundedShadow(ctx, 276, 80, 52, 5)
-  drawSpriteAt(ctx, 'bookcase1f', 276, 18, theme)
+  drawSpriteAt(ctx, 'bookcase1f', 276, 14, theme)
   drawSpriteAt(ctx, 'elevatorDoor', 346, 18, theme)
 
   drawGroundedShadow(ctx, 25, 114, 22, 4)

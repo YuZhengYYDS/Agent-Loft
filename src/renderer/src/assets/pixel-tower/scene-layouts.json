@@ -1,5 +1,5 @@
 {
-  "artVersion": "m1-v3",
+  "artVersion": "m1-v4",
   "anchors": {
     "regularSeats": [
       {
@@ -213,8 +213,8 @@
     "keyboardY": 82,
     "foldersX": 130,
     "foldersY": 76,
-    "mugX": 182,
-    "mugY": 77,
+    "mugX": 181,
+    "mugY": 76,
     "lampX": 256,
     "lampY": 54,
     "penCupX": 250,

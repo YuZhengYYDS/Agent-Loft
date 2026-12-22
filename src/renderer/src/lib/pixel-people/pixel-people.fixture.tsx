@@ -138,8 +138,8 @@ function BubbleCanvas({
 
 function PeopleSheet(): React.JSX.Element {
   return (
-    <div className="space-y-4 bg-background p-5 text-foreground">
-      <div className="flex items-baseline justify-between border-b border-border pb-2">
+    <div className="space-y-2.5 bg-background p-4 text-foreground">
+      <div className="flex items-baseline justify-between border-b border-border pb-1.5">
         <div className="text-sm font-semibold">
           Living Pixel Tower — Hero Characters (M1, {pixelPeople.artVersion})
         </div>
@@ -148,45 +148,45 @@ function PeopleSheet(): React.JSX.Element {
         </div>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-2">
         {HERO_CHARACTERS.map((hero) => (
           <div
             key={hero.id}
-            className="flex flex-wrap items-end gap-4 rounded-lg border border-border bg-card p-3"
+            className="flex flex-wrap items-end gap-4 rounded-lg border border-border bg-card px-3 py-2"
           >
             <div className="w-32 shrink-0 self-center">
               <div className="text-xs font-semibold">{hero.name}</div>
               <div className="text-2xs text-muted-foreground">{hero.role}</div>
             </div>
 
-            <div className="flex flex-col items-center gap-1">
+            <div className="flex flex-col items-center gap-0.5">
               <PortraitCanvas id={hero.id} kind="icon" scale={3} bg={hero.bg} />
               <span className="font-mono text-3xs text-muted-foreground">icon 3x</span>
             </div>
 
-            <div className="flex flex-col items-center gap-1">
+            <div className="flex flex-col items-center gap-0.5">
               <PortraitCanvas id={hero.id} kind="portrait" scale={3} bg={hero.bg} />
               <span className="font-mono text-3xs text-muted-foreground">portrait 3x</span>
             </div>
 
-            <div className="flex flex-col items-center gap-1">
+            <div className="flex flex-col items-center gap-0.5">
               <PortraitCanvas id={hero.id} kind="bust" scale={2} bg={hero.bg} />
               <span className="font-mono text-3xs text-muted-foreground">bust 2x</span>
             </div>
 
             {POSES.map((pose) => (
-              <div key={pose} className="flex flex-col items-center gap-1">
+              <div key={pose} className="flex flex-col items-center gap-0.5">
                 <SeatedCanvas id={hero.id} pose={pose} view="right" scale={2} />
                 <span className="font-mono text-3xs text-muted-foreground">{pose} (R)</span>
               </div>
             ))}
 
-            <div className="flex flex-col items-center gap-1">
+            <div className="flex flex-col items-center gap-0.5">
               <SeatedCanvas id={hero.id} pose="typing" view="left" scale={2} />
               <span className="font-mono text-3xs text-muted-foreground">typing (L)</span>
             </div>
 
-            <div className="flex flex-col items-center gap-1">
+            <div className="flex flex-col items-center gap-0.5">
               <SeatedCanvas id={hero.id} pose="typing" view="front" scale={2} />
               <span className="font-mono text-3xs text-muted-foreground">front</span>
             </div>
@@ -194,10 +194,10 @@ function PeopleSheet(): React.JSX.Element {
         ))}
       </div>
 
-      <div className="flex items-center gap-5 rounded-lg border border-border bg-card p-3">
+      <div className="flex items-center gap-5 rounded-lg border border-border bg-card px-3 py-2">
         <div className="text-xs font-semibold">Status Bubbles (16×16 @ 3x)</div>
         {BUBBLES.map((b) => (
-          <div key={b} className="flex flex-col items-center gap-1">
+          <div key={b} className="flex flex-col items-center gap-0.5">
             <BubbleCanvas bubble={b} scale={3} />
             <span className="font-mono text-3xs text-muted-foreground">{b}</span>
           </div>

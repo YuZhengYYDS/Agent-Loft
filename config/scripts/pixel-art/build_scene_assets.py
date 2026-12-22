@@ -173,12 +173,47 @@ def build_keyboard() -> PixelCanvas:
 
 
 def build_mug() -> PixelCanvas:
-    c = PixelCanvas(7, 8)
-    c.rect(1, 2, 4, 5, "w")
-    c.vline(4, 2, 6, "g")
-    c.hline(2, 3, 2, "dk5")
-    c.px(5, 3, "g")
-    c.px(5, 5, "g")
+    """8x9 cozy ceramic coffee mug with shaded rim, dark coffee, and visible C-handle."""
+    c = PixelCanvas(8, 9)
+    c.rect(1, 2, 5, 6, "w")
+    c.vline(1, 2, 7, "w")
+    c.vline(4, 3, 7, "wl1")
+    c.vline(5, 2, 7, "g")
+    c.hline(2, 4, 7, "g")
+    # Dark coffee liquid inside open rim
+    c.hline(2, 4, 2, "dk5")
+    c.px(2, 2, "dk4")
+    # Clear curved C-handle on right
+    c.px(6, 3, "w")
+    c.px(6, 4, "g")
+    c.px(6, 5, "g")
+    c.px(6, 6, "g")
+    c.px(5, 4, "g")
+    c.auto_outline("O")
+    return c
+
+
+def build_exec_mug() -> PixelCanvas:
+    """10x10 executive white ceramic coffee mug with warm shading, dark coffee rim, and curved handle."""
+    c = PixelCanvas(10, 10)
+    # Ceramic mug body (x=1..6, y=2..8)
+    c.rect(1, 2, 6, 7, "w")
+    c.vline(1, 2, 8, "w")
+    c.vline(2, 3, 8, "w")
+    c.rect(4, 3, 2, 6, "wl1")
+    c.vline(6, 2, 8, "g")
+    c.hline(2, 5, 8, "g")
+    # Oval rim + rich dark coffee top
+    c.hline(2, 5, 2, "dk5")
+    c.hline(2, 4, 3, "dk4")
+    c.px(1, 2, "wl1")
+    c.px(6, 2, "g")
+    # Crisp C-shaped curved ceramic handle (x=7..8, y=3..7) with hollow hole inside!
+    c.px(7, 3, "w")
+    c.px(8, 4, "w")
+    c.px(8, 5, "g")
+    c.px(8, 6, "g")
+    c.px(7, 7, "g")
     c.auto_outline("O")
     return c
 
@@ -541,13 +576,15 @@ def build_cat_on_rug() -> PixelCanvas:
 
 def build_bookcase(variant: str) -> PixelCanvas:
     if variant == "1f":
-        c = PixelCanvas(52, 64)
-        c.rect(2, 10, 48, 52, "dk3")
-        c.hline(3, 48, 10, "dk1")
-        c.vline(2, 10, 61, "dk2")
-        c.vline(49, 10, 61, "dk4")
+        # 52x68 honey-oak bookcase with potted plant sitting cleanly ON TOP plank (zero book overlap!)
+        c = PixelCanvas(52, 68)
+        c.rect(2, 14, 48, 52, "dk3")
+        c.hline(3, 48, 14, "dk1")
+        c.hline(3, 48, 15, "dk2")
+        c.vline(2, 14, 65, "dk2")
+        c.vline(49, 14, 65, "dk4")
         book_colors = ["bkR", "bkB", "bkY", "bkG", "bkP", "bkO", "bkT", "bkC"]
-        for shelf_idx, sy in enumerate((13, 25, 37, 49)):
+        for shelf_idx, sy in enumerate((17, 29, 41, 53)):
             c.rect(5, sy, 42, 9, "dk5")
             c.hline(5, 46, sy + 9, "dk2")
             c.hline(5, 46, sy + 10, "dk4")
@@ -562,8 +599,18 @@ def build_bookcase(variant: str) -> PixelCanvas:
                     c.hline(bx, bx + bw - 1, sy + 10 - bh, "w")
                 bx += bw + (1 if bi % 4 == 2 else 0)
                 bi += 1
-        sill = build_sill_plant()
-        c.blit(sill, 17, 0)
+        # Compact terracotta tabletop plant resting cleanly on top plank (y=0..13, pot base y=13!)
+        top_plant = PixelCanvas(16, 15)
+        top_plant.rect(5, 9, 6, 5, "pt2")
+        top_plant.rect(4, 8, 8, 2, "pt1")
+        top_plant.vline(10, 10, 13, "pt3")
+        _draw_leaf(top_plant, 8, 8, -145, 5.5, 2.2)
+        _draw_leaf(top_plant, 8, 8, -35, 5.5, 2.2)
+        _draw_leaf(top_plant, 8, 8, -110, 6.2, 2.3)
+        _draw_leaf(top_plant, 8, 8, -70, 6.2, 2.3)
+        _draw_leaf(top_plant, 8, 7, -90, 6.2, 2.4)
+        top_plant.auto_outline("O")
+        c.blit(top_plant, 18, 0)
         c.auto_outline("O")
         return c
 
@@ -887,7 +934,7 @@ def build_layouts() -> dict[str, object]:
     ]
 
     return {
-        "artVersion": "m1-v3",
+        "artVersion": "m1-v4",
         "anchors": anchors,
         "regularSeatsDraw": regular_seats_draw,
         "commanderDraw": {
@@ -898,7 +945,7 @@ def build_layouts() -> dict[str, object]:
             "monitorRightX": 228, "monitorRightY": 62,
             "keyboardX": 197, "keyboardY": 82,
             "foldersX": 130, "foldersY": 76,
-            "mugX": 182, "mugY": 77,
+            "mugX": 181, "mugY": 76,
             "lampX": 256, "lampY": 54,
             "penCupX": 250, "penCupY": 75,
         },
@@ -920,6 +967,7 @@ def generate_all(root: Path) -> None:
         "monitorRightOff": build_monitor("right", False).encode(),
         "keyboard": build_keyboard().encode(),
         "mug": build_mug().encode(),
+        "execMug": build_exec_mug().encode(),
         "penCup": build_pen_cup().encode(),
         "foldersPurple": build_folders_purple().encode(),
         "execDesk": build_exec_desk().encode(),
@@ -951,7 +999,7 @@ def generate_all(root: Path) -> None:
     }
 
     (out_dir / "scene-sprites.json").write_text(
-        json.dumps({"artVersion": "m1-v3", "sprites": sprites}, separators=(",", ":")) + "\n",
+        json.dumps({"artVersion": "m1-v4", "sprites": sprites}, separators=(",", ":")) + "\n",
         encoding="utf-8",
     )
     (out_dir / "scene-layouts.json").write_text(

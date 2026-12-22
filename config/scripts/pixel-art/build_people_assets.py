@@ -274,16 +274,16 @@ def _build_portrait_base(hero_id: str, y_off: int = 1) -> PixelCanvas:
 
 
 def _portrait_hair_R3(c: PixelCanvas, y: int = 1) -> None:
-    # Sculpted fluffy spiky dark-navy hair (organic silhouette, matches badge!)
-    c.ellipse(16.0, 7.6 + y, 8.6, 4.4, "H2")
-    c.ellipse(11.0, 6.5 + y, 3.8, 2.8, "H2")
-    c.ellipse(21.0, 6.8 + y, 3.8, 2.8, "H2")
-    # Distinct playful curls/spikes on crown
-    c.rect(9, 2 + y, 3, 3, "H2")
-    c.rect(14, 1 + y, 4, 3, "H1")
-    c.rect(19, 2 + y, 4, 3, "H2")
-    c.px(12, 1 + y, "H2")
-    c.px(22, 2 + y, "H3")
+    # Sculpted fluffy spiky dark-navy hair (organic silhouette, >=2px top margin)
+    c.ellipse(16.0, 8.2 + y, 8.4, 4.0, "H2")
+    c.ellipse(11.0, 7.0 + y, 3.6, 2.5, "H2")
+    c.ellipse(21.0, 7.2 + y, 3.6, 2.5, "H2")
+    # Distinct playful curls/spikes on crown (min fill y=3, outline y=2 -> 2px top margin!)
+    c.rect(9, 3 + y, 3, 3, "H2")
+    c.rect(14, 2 + y, 4, 3, "H1")
+    c.rect(19, 3 + y, 4, 3, "H2")
+    c.px(12, 2 + y, "H2")
+    c.px(22, 3 + y, "H3")
     # Fluffy side locks hugging temples
     c.rect(6, 8 + y, 3, 6, "H3")
     c.rect(23, 8 + y, 3, 6, "H3")
@@ -295,8 +295,8 @@ def _portrait_hair_R3(c: PixelCanvas, y: int = 1) -> None:
     c.px(15, 11 + y, "H3")
     c.rect(18, 9 + y, 5, 3, "H3")
     # Specular curls
-    c.rect(11, 4 + y, 5, 2, "H1")
-    c.rect(17, 4 + y, 4, 2, "H1")
+    c.rect(11, 5 + y, 5, 2, "H1")
+    c.rect(17, 5 + y, 4, 2, "H1")
     c.hline(9, 13, 7 + y, "H1")
     c.hline(10, 21, 9 + y, "H3")
     # Crisp rectangular dark-rimmed glasses (prominent!)
@@ -315,7 +315,7 @@ def _portrait_hair_R3(c: PixelCanvas, y: int = 1) -> None:
 
 def _portrait_hair_L2(c: PixelCanvas, y: int = 1) -> None:
     # Organic curved wavy purple hair billowing softly around cheeks/neck
-    c.ellipse(16.0, 8.0 + y, 8.2, 4.2, "H2")
+    c.ellipse(16.0, 8.4 + y, 8.0, 3.8, "H2")
     c.ellipse(8.0, 15.5 + y, 2.8, 6.2, "H3")
     c.ellipse(24.0, 15.5 + y, 2.8, 6.2, "H3")
     c.ellipse(7.2, 18.0 + y, 2.4, 3.6, "H2")
@@ -329,18 +329,18 @@ def _portrait_hair_L2(c: PixelCanvas, y: int = 1) -> None:
     c.rect(17, 9 + y, 3, 3, "H3")
     c.px(15, 10 + y, "H2")
     # Glossy purple wave highlights
-    c.ellipse(13.5, 6.2 + y, 3.5, 1.4, "H1")
-    c.ellipse(19.5, 6.6 + y, 2.5, 1.2, "H1")
+    c.ellipse(13.5, 6.6 + y, 3.5, 1.3, "H1")
+    c.ellipse(19.5, 7.0 + y, 2.5, 1.1, "H1")
     c.vline(7, 14 + y, 19 + y, "H1")
     c.vline(24, 14 + y, 19 + y, "H1")
-    # Curved white/lavender over-ear headphones (natural arc, NOT flat bar!)
-    c.hline(12, 19, 2 + y, "A1")
-    c.hline(10, 21, 3 + y, "A1")
-    c.hline(9, 22, 4 + y, "A2")
-    c.rect(7, 5 + y, 2, 4, "A1")
-    c.rect(23, 5 + y, 2, 4, "A1")
-    c.vline(6, 8 + y, 12 + y, "A2")
-    c.vline(25, 8 + y, 12 + y, "A2")
+    # Curved white/lavender over-ear headphones (top fill y=4, outline y=3 -> 3px top margin!)
+    c.hline(12, 19, 3 + y, "A1")
+    c.hline(10, 21, 4 + y, "A1")
+    c.hline(9, 22, 5 + y, "A2")
+    c.rect(7, 6 + y, 2, 4, "A1")
+    c.rect(23, 6 + y, 2, 4, "A1")
+    c.vline(6, 9 + y, 12 + y, "A2")
+    c.vline(25, 9 + y, 12 + y, "A2")
     # Sculpted rounded earcups
     c.rounded_rect(4, 11 + y, 5, 8, "A1", "A4")
     c.vline(6, 13 + y, 16 + y, "A2")
@@ -373,14 +373,14 @@ def _portrait_hair_D1(c: PixelCanvas, y: int = 1) -> None:
 
 
 def _portrait_hair_N1(c: PixelCanvas, y: int = 1) -> None:
-    # Lush high rounded bun + gold scrunchie (padded nicely at y=1..8)
-    c.ellipse(16.0, 4.6 + y, 5.2, 3.4, "H2")
-    c.ellipse(14.8, 3.6 + y, 3.0, 1.8, "H1")
+    # Lush high rounded bun + gold scrunchie (min fill y=3, outline y=2 -> >=2px top margin!)
+    c.ellipse(16.0, 5.4 + y, 4.9, 3.0, "H2")
+    c.ellipse(14.8, 4.5 + y, 2.8, 1.6, "H1")
     c.hline(12, 20, 7 + y, "H3")
     c.rect(11, 7 + y, 10, 2, "A1")
     c.hline(12, 19, 8 + y, "A2")
     # Softly curved crown & parted framing bangs
-    c.ellipse(16.0, 10.2 + y, 7.8, 3.2, "H2")
+    c.ellipse(16.0, 10.4 + y, 7.8, 3.0, "H2")
     c.rect(7, 10 + y, 3, 9, "H3")
     c.rect(22, 10 + y, 3, 9, "H3")
     c.rect(9, 10 + y, 5, 3, "H2")
@@ -401,15 +401,15 @@ def _portrait_hair_E1(c: PixelCanvas, y: int = 1) -> None:
     c.vline(24, 13 + y, 17 + y, "H3")
     c.rect(9, 11 + y, 14, 2, "H3")
     # Rounded green baseball cap dome
-    c.ellipse(16.0, 8.0 + y, 8.2, 4.6, "A2")
-    c.ellipse(14.0, 6.4 + y, 4.5, 2.0, "A1")
+    c.ellipse(15.6, 8.2 + y, 8.0, 4.4, "A2")
+    c.ellipse(13.8, 6.6 + y, 4.3, 1.9, "A1")
     c.rect(15, 3 + y, 2, 1, "A3")
     c.vline(16, 4 + y, 9 + y, "A3")
-    # Swept green visor brim protruding crisply right
-    c.rect(8, 10 + y, 19, 2, "A2")
-    c.rect(10, 11 + y, 18, 2, "A3")
-    c.hline(16, 26, 10 + y, "A1")
-    c.hline(9, 24, 12 + y, "A4")
+    # Crisp swept green visor brim with generous >=4px right canvas breathing room!
+    c.rect(8, 10 + y, 17, 2, "A2")
+    c.rect(10, 11 + y, 16, 2, "A3")
+    c.hline(15, 24, 10 + y, "A1")
+    c.hline(9, 23, 12 + y, "A4")
 
 
 def build_portrait_sprite(hero_id: str) -> PixelCanvas:
@@ -521,20 +521,31 @@ def build_bust_sprite(hero_id: str) -> PixelCanvas:
     c.hline(22, 25, 25 + y, "o")
 
     if hero_id == "R3":
-        c.ellipse(24.0, 10.2 + y, 12.2, 6.2, "H2")
-        c.ellipse(16.0, 8.2 + y, 5.2, 3.8, "H2")
-        c.ellipse(32.0, 8.6 + y, 5.0, 3.6, "H2")
-        c.rect(14, 3 + y, 4, 4, "H2")
-        c.rect(21, 2 + y, 5, 4, "H1")
-        c.rect(28, 3 + y, 5, 4, "H2")
+        # Crisp spiky/curly tufts matching portrait & icon silhouettes (not flat oval!)
+        c.rect(13, 8 + y, 22, 6, "H2")
+        c.ellipse(24.0, 10.6 + y, 11.4, 4.4, "H2")
+        # Iconic asymmetric crown spikes (left, tall center-left, center-right, right flare)
+        c.rect(13, 4 + y, 4, 5, "H2")
+        c.px(14, 3 + y, "H2")
+        c.rect(18, 2 + y, 5, 6, "H1")
+        c.rect(19, 1 + y, 3, 2, "H1")
+        c.rect(24, 3 + y, 5, 5, "H2")
+        c.px(26, 2 + y, "H1")
+        c.rect(30, 4 + y, 4, 5, "H2")
+        c.px(32, 3 + y, "H3")
+        # Fluffy temple side tufts
         c.rect(10, 10 + y, 4, 9, "H3")
         c.rect(34, 10 + y, 4, 9, "H3")
+        c.px(9, 12 + y, "H3")
+        c.px(38, 12 + y, "H3")
+        # Jagged bangs
         c.rect(14, 12 + y, 5, 4, "H3")
         c.rect(20, 12 + y, 6, 3, "H2")
         c.px(22, 15 + y, "H3")
         c.rect(27, 12 + y, 6, 4, "H3")
-        c.ellipse(20.0, 6.2 + y, 4.5, 1.8, "H1")
-        c.ellipse(29.0, 6.8 + y, 3.5, 1.6, "H1")
+        # Highlights along spikes
+        c.rect(15, 6 + y, 6, 2, "H1")
+        c.rect(24, 6 + y, 5, 2, "H1")
         c.hline(14, 33, 11 + y, "H3")
         # Glasses
         c.box(15, 17 + y, 8, 6, "K", "gl1")
@@ -549,7 +560,7 @@ def build_bust_sprite(hero_id: str) -> PixelCanvas:
         c.hline(16, 21, 21 + y, "gl2")
         c.hline(26, 31, 21 + y, "gl2")
     elif hero_id == "L2":
-        c.ellipse(24.0, 10.6 + y, 11.8, 6.0, "H2")
+        c.ellipse(24.0, 11.2 + y, 11.6, 5.4, "H2")
         c.ellipse(12.5, 21.5 + y, 4.0, 9.2, "H3")
         c.ellipse(35.5, 21.5 + y, 4.0, 9.2, "H3")
         c.ellipse(11.0, 24.5 + y, 3.2, 5.2, "H2")
@@ -560,16 +571,16 @@ def build_bust_sprite(hero_id: str) -> PixelCanvas:
         c.rect(29, 12 + y, 5, 5, "H2")
         c.rect(18, 12 + y, 5, 4, "H3")
         c.rect(25, 12 + y, 5, 4, "H3")
-        c.ellipse(20.0, 7.6 + y, 5.0, 2.0, "H1")
-        c.ellipse(29.0, 8.2 + y, 3.5, 1.6, "H1")
+        c.ellipse(20.0, 8.2 + y, 5.0, 1.8, "H1")
+        c.ellipse(29.0, 8.6 + y, 3.5, 1.5, "H1")
         c.vline(11, 18 + y, 26 + y, "H1")
         c.vline(36, 18 + y, 26 + y, "H1")
-        # Curved white headphones
-        c.hline(17, 30, 3 + y, "A1")
-        c.hline(14, 33, 4 + y, "A1")
-        c.hline(13, 34, 5 + y, "A2")
-        c.rect(10, 6 + y, 3, 6, "A1")
-        c.rect(35, 6 + y, 3, 6, "A1")
+        # Curved white headphones with >=4px top margin
+        c.hline(17, 30, 4 + y, "A1")
+        c.hline(14, 33, 5 + y, "A1")
+        c.hline(13, 34, 6 + y, "A2")
+        c.rect(10, 7 + y, 3, 6, "A1")
+        c.rect(35, 7 + y, 3, 6, "A1")
         c.rect(9, 11 + y, 2, 6, "A2")
         c.rect(37, 11 + y, 2, 6, "A2")
         c.rounded_rect(7, 15 + y, 6, 11, "A1", "A4")
@@ -591,8 +602,9 @@ def build_bust_sprite(hero_id: str) -> PixelCanvas:
         c.ellipse(28.5, 7.5 + y, 3.5, 1.6, "H1")
         c.hline(14, 33, 11 + y, "H3")
     elif hero_id == "N1":
-        c.ellipse(24.0, 5.6 + y, 7.4, 4.6, "H2")
-        c.ellipse(22.2, 4.5 + y, 4.2, 2.4, "H1")
+        # High bun with >=3px top breathing room
+        c.ellipse(24.0, 6.4 + y, 7.0, 4.2, "H2")
+        c.ellipse(22.2, 5.3 + y, 4.0, 2.2, "H1")
         c.hline(18, 30, 9 + y, "H3")
         c.rect(17, 9 + y, 14, 2, "A1")
         c.hline(18, 29, 10 + y, "A2")
@@ -611,14 +623,15 @@ def build_bust_sprite(hero_id: str) -> PixelCanvas:
         c.vline(11, 16 + y, 22 + y, "H3")
         c.vline(36, 16 + y, 22 + y, "H3")
         c.rect(14, 14 + y, 20, 2, "H3")
-        c.ellipse(24.0, 10.6 + y, 11.8, 6.4, "A2")
-        c.ellipse(21.0, 8.2 + y, 6.2, 2.8, "A1")
+        c.ellipse(23.5, 10.6 + y, 11.6, 6.2, "A2")
+        c.ellipse(20.6, 8.2 + y, 6.0, 2.6, "A1")
         c.rect(22, 3 + y, 4, 2, "A3")
         c.vline(24, 5 + y, 13 + y, "A3")
-        c.rect(13, 14 + y, 26, 3, "A2")
-        c.rect(15, 16 + y, 25, 2, "A3")
-        c.hline(23, 38, 14 + y, "A1")
-        c.hline(14, 36, 17 + y, "A4")
+        # Crisp visor brim with generous right breathing room (max x=37, outline=38 -> 9px margin!)
+        c.rect(13, 14 + y, 24, 3, "A2")
+        c.rect(15, 16 + y, 23, 2, "A3")
+        c.hline(22, 36, 14 + y, "A1")
+        c.hline(14, 35, 17 + y, "A4")
 
     c.auto_outline("O")
     return c
@@ -736,16 +749,16 @@ def _seated_side_body(hero_id: str, pose: str) -> PixelCanvas:
     elif hero_id == "E1":
         c.ellipse(7.8, 12.8, 3.2, 3.6, "H2")
         c.rect(11, 13, 2, 3, "S3")
-        # Rounded green baseball cap + crisp forward brim
-        c.ellipse(12.8, 7.4, 7.2, 4.0, "A2")
-        c.ellipse(11.2, 5.8, 3.8, 1.8, "A1")
+        # Rounded green baseball cap + bold forward brim ending cleanly at x=21 (outline x=22)
+        c.ellipse(12.2, 7.6, 6.8, 3.8, "A2")
+        c.ellipse(10.8, 6.0, 3.5, 1.7, "A1")
         c.px(12, 3, "A3")
-        c.rect(13, 9, 12, 2, "A2")
-        c.hline(14, 25, 10, "A3")
-        c.hline(18, 24, 9, "A1")
-        c.hline(7, 23, 11, "A4")
+        c.rect(12, 9, 9, 2, "A2")
+        c.hline(13, 21, 10, "A3")
+        c.hline(16, 20, 9, "A1")
+        c.hline(7, 20, 11, "A4")
 
-    # Arm pose layer (idle / typing / UNOBSTRUCTED raise-hand!)
+    # Arm pose layer (idle / typing / high unobstructed raise-hand clear of cap brim!)
     if pose == "typing":
         c.rect(11, 22, 5, 4, "C1")
         c.rect(15, 24, 7, 3, "C2")
@@ -753,16 +766,27 @@ def _seated_side_body(hero_id: str, pose: str) -> PixelCanvas:
         c.rect(22, 24, 3, 3, "S2")
         c.px(22, 24, "S1")
     elif pose == "raise-hand":
-        # Arm reaches forward-and-up with clean air gap in front of face/visor!
-        c.rect(12, 22, 5, 4, "C1")
-        c.rect(16, 21, 5, 3, "C2")
-        c.rect(21, 15, 4, 8, "C2")
-        c.vline(24, 15, 22, "C3")
-        # Raised waving open hand held clearly high & forward (x=22..26, y=10..14)
-        c.rect(22, 11, 4, 4, "S2")
-        c.px(22, 11, "S1")
-        c.px(23, 10, "S1")
-        c.px(25, 10, "S2")
+        if hero_id == "E1":
+            # Forward-and-up raised arm at x=24..26 with >=2px clear air gap from cap brim (x<=21)!
+            c.rect(12, 22, 5, 4, "C1")
+            c.rect(16, 21, 7, 3, "C2")
+            c.rect(24, 11, 3, 12, "C2")
+            c.vline(26, 11, 22, "C3")
+            c.rect(23, 20, 2, 3, "C2")
+            # Open waving hand held HIGH above cap visor line (y=6..10, x=24..26)!
+            c.rect(24, 6, 3, 5, "S2")
+            c.px(24, 6, "S1")
+            c.px(25, 5, "S1")
+            c.px(26, 6, "S2")
+        else:
+            c.rect(12, 22, 5, 4, "C1")
+            c.rect(16, 21, 5, 3, "C2")
+            c.rect(21, 14, 4, 9, "C2")
+            c.vline(24, 14, 22, "C3")
+            c.rect(22, 9, 4, 5, "S2")
+            c.px(22, 9, "S1")
+            c.px(23, 8, "S1")
+            c.px(25, 8, "S2")
     else:
         c.rect(11, 22, 4, 6, "C1")
         c.rect(14, 26, 6, 3, "C2")
@@ -913,7 +937,7 @@ def generate_all(root: Path) -> None:
             sprites[f"seated-front:{hero}:{pose}"] = _seated_front_body(hero, pose).encode()
 
     parts_payload = {
-        "artVersion": "m1-v3",
+        "artVersion": "m1-v4",
         "sizes": {
             "icon": 16,
             "portrait": 32,
@@ -939,7 +963,7 @@ def generate_all(root: Path) -> None:
         }
 
     roster_payload = {
-        "artVersion": "m1-v3",
+        "artVersion": "m1-v4",
         "mascotIds": ALL_MASCOT_IDS,
         "heroes": list(HERO_IDS),
         "tempMapping": M1_TEMP_MAPPING,

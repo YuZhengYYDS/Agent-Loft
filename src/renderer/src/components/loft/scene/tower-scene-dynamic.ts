@@ -289,7 +289,7 @@ export function paintCommanderDynamic(
     theme
   )
   drawSprite(ctx, 'foldersPurple', c.foldersX, c.foldersY, scale, theme)
-  drawSprite(ctx, 'mug', c.mugX, c.mugY, scale, theme)
+  drawSprite(ctx, 'execMug', c.mugX, c.mugY, scale, theme)
   drawSprite(ctx, 'keyboard', c.keyboardX, c.keyboardY, scale, theme)
   drawSprite(ctx, 'penCup', c.penCupX, c.penCupY, scale, theme)
   drawSprite(ctx, 'brassLamp', c.lampX, c.lampY, scale, theme)

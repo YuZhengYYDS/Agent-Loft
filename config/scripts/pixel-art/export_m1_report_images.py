@@ -128,7 +128,7 @@ def build_side_by_side(ref_path: Path, m1_path: Path) -> Image.Image:
 
 def main() -> None:
     repo_root = Path(__file__).resolve().parents[3]
-    src_dir = repo_root / ".cache/fixtures/r3"
+    src_dir = repo_root / ".cache/fixtures/r4"
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     copies = [
