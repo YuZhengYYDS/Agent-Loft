@@ -304,19 +304,19 @@ describe('M1 integration review fixes (locking, whiteboard counts, plate zone)',
       <TooltipProvider>
         <TowerFloorCanvas
           floor={commanderFloor}
+          floorKey="commander"
           commanderCounts={{ working: 3, needsInput: 1, failed: 2 }}
           scene={spyScene}
           options={{ theme: 'light', pixelScale: 2, animate: false }}
           cssPxPerArtPx={2}
           cssWidth={768}
           cssHeight={320}
-          slotHeight={320}
-          instantTransition
           selectedMemberId={null}
           highlightedMemberIds={new Set()}
           mounted
           visible
           registerFloorElement={() => {}}
+          registerContractingElement={() => {}}
           registerFloorHandle={() => {}}
           registerSeatButton={() => {}}
           onSeatKeyDown={() => {}}
