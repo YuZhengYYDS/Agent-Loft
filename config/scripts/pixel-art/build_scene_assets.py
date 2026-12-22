@@ -889,40 +889,40 @@ def build_ground_bush() -> PixelCanvas:
 
 
 def build_layouts() -> dict[str, object]:
-    """384x160 layout with verified >=5px 44x12 TOWER_PLATE_ZONE clearance for every seat."""
+    """384x160 layout satisfying all 3 hit-box containment + disjointness + 44x12 plate-zone invariants."""
     anchors = {
         "regularSeats": [
-            # Back row: deskY=64, desk bottom=87, plate.y=87 (zone y=87..98, 5px clear above front heads y>=103!)
+            # Back row hit rects: y=30..87 (height 58), strictly disjoint from front row y=89..146!
             {
-                "hit": {"x": 54, "y": 40, "width": 74, "height": 50},
+                "hit": {"x": 55, "y": 30, "width": 72, "height": 58},
                 "plate": {"x": 96, "y": 87},
                 "desk": {"x": 102, "y": 67},
             },
             {
-                "hit": {"x": 164, "y": 40, "width": 68, "height": 50},
+                "hit": {"x": 161, "y": 30, "width": 68, "height": 58},
                 "plate": {"x": 200, "y": 87},
                 "desk": {"x": 204, "y": 67},
             },
             {
-                "hit": {"x": 258, "y": 40, "width": 74, "height": 50},
+                "hit": {"x": 259, "y": 30, "width": 70, "height": 58},
                 "plate": {"x": 296, "y": 87},
                 "desk": {"x": 284, "y": 67},
             },
-            # Front row: deskY=123, desk bottom=146, plate.y=146 (zone y=146..157, cleanly inside 160px!)
+            # Front row hit rects: y=89..146 (height 58), containing person, chair, desk, monitor & 16x16 bubble!
             {
-                "hit": {"x": 100, "y": 99, "width": 74, "height": 50},
+                "hit": {"x": 99, "y": 89, "width": 72, "height": 58},
                 "plate": {"x": 142, "y": 146},
                 "desk": {"x": 148, "y": 126},
             },
             {
-                "hit": {"x": 214, "y": 99, "width": 74, "height": 50},
+                "hit": {"x": 215, "y": 89, "width": 70, "height": 58},
                 "plate": {"x": 253, "y": 146},
                 "desk": {"x": 242, "y": 126},
             },
         ],
-        # Commander: deskY=76, execDesk bottom=129, plate.y=129 (zone y=129..140)
+        # Commander hit rect: y=25..129 (height 105), fully contains R3, execChair, execDesk & 16x16 bubble!
         "commanderSeat": {
-            "hit": {"x": 126, "y": 38, "width": 156, "height": 96},
+            "hit": {"x": 125, "y": 25, "width": 158, "height": 105},
             "plate": {"x": 204, "y": 129},
             "desk": {"x": 204, "y": 80},
         },
@@ -940,16 +940,18 @@ def build_layouts() -> dict[str, object]:
             "monitorX": 96, "monitorY": 50,
             "keyboardX": 82, "keyboardY": 66,
             "prop": "mug", "propX": 117, "propY": 62,
+            "bubbleX": 74, "bubbleY": 30,
         },
         {
             "facing": "right",
-            "emptyChairX": 175, "emptyChairY": 56,
+            "emptyChairX": 175, "emptyChairY": 54,
             "chairX": 162, "chairY": 54,
             "personX": 164, "personY": 44,
             "deskX": 176, "deskY": 64,
             "monitorX": 199, "monitorY": 50,
             "keyboardX": 184, "keyboardY": 66,
             "prop": "penCup", "propX": 220, "propY": 60,
+            "bubbleX": 180, "bubbleY": 30,
         },
         {
             "facing": "left",
@@ -959,6 +961,7 @@ def build_layouts() -> dict[str, object]:
             "monitorX": 268, "monitorY": 50,
             "keyboardX": 290, "keyboardY": 66,
             "prop": "mug", "propX": 261, "propY": 62,
+            "bubbleX": 292, "bubbleY": 30,
         },
         {
             "facing": "right",
@@ -968,6 +971,7 @@ def build_layouts() -> dict[str, object]:
             "monitorX": 140, "monitorY": 109,
             "keyboardX": 126, "keyboardY": 125,
             "prop": "mug", "propX": 161, "propY": 121,
+            "bubbleX": 124, "bubbleY": 89,
         },
         {
             "facing": "left",
@@ -977,11 +981,12 @@ def build_layouts() -> dict[str, object]:
             "monitorX": 224, "monitorY": 109,
             "keyboardX": 246, "keyboardY": 125,
             "prop": "penCup", "propX": 217, "propY": 119,
+            "bubbleX": 243, "bubbleY": 89,
         },
     ]
 
     return {
-        "artVersion": "m1-1-v1",
+        "artVersion": "m1-1-v2",
         "anchors": anchors,
         "regularSeatsDraw": regular_seats_draw,
         "commanderDraw": {
@@ -995,6 +1000,7 @@ def build_layouts() -> dict[str, object]:
             "mugX": 181, "mugY": 72,
             "lampX": 256, "lampY": 50,
             "penCupX": 250, "penCupY": 71,
+            "bubbleX": 212, "bubbleY": 26,
         },
     }
 

@@ -23,6 +23,8 @@ type RegularSeatDrawSpec = {
   readonly prop: 'mug' | 'penCup'
   readonly propX: number
   readonly propY: number
+  readonly bubbleX: number
+  readonly bubbleY: number
 }
 
 const REGULAR_DRAW = layoutsData.regularSeatsDraw as readonly RegularSeatDrawSpec[]
@@ -167,9 +169,8 @@ function drawRegularSeat(
   drawSprite(ctx, spec.prop, spec.propX, spec.propY, scale, theme)
   drawSeatedPerson(ctx, person, spec.facing, spec.personX, spec.personY, scale, tick)
 
-  // Keep bubbles cleanly outside every seat's 44x12 TOWER_PLATE_ZONE (and clear at 1x narrow too).
-  const bubbleX = isRight ? spec.personX + 20 : spec.personX - 11
-  drawStatusBubble(ctx, person.status, bubbleX, spec.personY - 14, scale, tick)
+  // Bubble coordinates come directly from scene-layouts.json, verified inside seat hit rect & clear of all zones.
+  drawStatusBubble(ctx, person.status, spec.bubbleX, spec.bubbleY, scale, tick)
 }
 
 export function paintRegularDynamic(
@@ -279,7 +280,7 @@ export function paintCommanderDynamic(
   drawSprite(ctx, 'brassLamp', c.lampX, c.lampY, scale, theme)
 
   if (commander) {
-    drawStatusBubble(ctx, commander.status, c.personX + 24, c.personY - 12, scale, tick)
+    drawStatusBubble(ctx, commander.status, c.bubbleX, c.bubbleY, scale, tick)
   }
   drawWhiteboardNotes(ctx, scene.board, scale)
 }
