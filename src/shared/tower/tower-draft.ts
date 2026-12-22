@@ -12,7 +12,6 @@ export type Draft = {
   nextEmployeeNo: number
   commanderMemberId: string | null
   commanderChosenByOwner: boolean
-  addedFloor: boolean
   dirty: boolean
 }
 
@@ -76,10 +75,6 @@ export function pickSeat(
 }
 
 export function seat(draft: Draft, memberId: string, ref: TowerSeatRef): void {
-  const { regularFloors } = planTowerFloorsFromMembers(draft.members, draft.commanderMemberId)
-  if (ref.floor > regularFloors) {
-    draft.addedFloor = true
-  }
   patchMember(draft, memberId, { seat: ref })
 }
 

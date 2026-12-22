@@ -45,12 +45,22 @@ export function syncBots(draft: Draft, env: Env, listing: TowerBotListing): void
     draft.commanderMemberId === null
   ) {
     const wanted = normalizeName(TOWER_DEFAULT_COMMANDER_NAME)
-    const matches = bots.filter(
-      (bot) =>
-        normalizeName(bot.name) === wanted &&
-        findBot(draft, listing.hostId, bot.botId)?.presence !== 'removed'
-    )
+    // Counted over the whole local listing, so hiding one of two namesakes never promotes the other.
+    const matches = bots.filter((bot) => normalizeName(bot.name) === wanted)
     defaultCommanderBotId = matches.length === 1 ? matches[0].botId : null
+    const chosen = defaultCommanderBotId
+      ? findBot(draft, listing.hostId, defaultCommanderBotId)
+      : null
+    if (chosen?.presence === 'removed') {
+      defaultCommanderBotId = null
+    } else if (chosen) {
+      // Promote before admitting newcomers so they can take the seat it leaves.
+      draft.commanderMemberId = chosen.memberId
+      draft.dirty = true
+      if (chosen.seat) {
+        releaseSeat(draft, chosen.memberId)
+      }
+    }
   }
 
   for (const bot of bots) {
@@ -77,13 +87,6 @@ export function syncBots(draft: Draft, env: Env, listing: TowerBotListing): void
         patchMember(draft, member.memberId, { lastKnownName: bot.name })
       }
       continue
-    }
-    if (asCommander) {
-      draft.commanderMemberId = member.memberId
-      draft.dirty = true
-      if (member.seat) {
-        releaseSeat(draft, member.memberId)
-      }
     }
     if (member.presence === 'retired') {
       restoreMember(draft, member.memberId, bot.name, null)

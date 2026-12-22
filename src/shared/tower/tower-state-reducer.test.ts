@@ -645,4 +645,94 @@ describe('review regressions', () => {
       { floor: 1, seat: 1 }
     ])
   })
+
+  const localList = (complete: boolean, bots: [string, number][]): TowerIntent => ({
+    type: 'sync-bots',
+    listing: {
+      hostId: 'local',
+      complete,
+      bots: bots.map(([name, createdAt]) => ({ botId: `b-${name}`, name, createdAt }))
+    }
+  })
+
+  it('releases the promoted commander seat before admitting newcomers', () => {
+    const env = makeEnv()
+    let state = apply(
+      emptyTowerState(),
+      localList(false, [
+        ['a', 1],
+        ['b', 2],
+        ['c', 3],
+        ['d', 4],
+        ['Fable 5.2', 6]
+      ]),
+      env
+    ).state
+    expect(state.members[4].seat).toEqual({ floor: 1, seat: 1 })
+    state = apply(
+      state,
+      localList(true, [
+        ['a', 1],
+        ['b', 2],
+        ['c', 3],
+        ['d', 4],
+        ['e', 5],
+        ['Fable 5.2', 6]
+      ]),
+      env
+    ).state
+    expect(state.commanderMemberId).toBe('m5')
+    expect(state.members[4].seat).toBeNull()
+    expect(state.members[5].lastKnownName).toBe('e')
+    expect(state.members[5].seat).toEqual({ floor: 1, seat: 1 })
+    expect(planTowerFloors(state).regularFloors).toBe(1)
+  })
+
+  it('does not promote one of two namesakes after the other is removed from the office', () => {
+    const env = makeEnv()
+    const listing = localList(true, [
+      ['Fable 5.2', 1],
+      ['fable 5.2', 2]
+    ])
+    let state = apply(emptyTowerState(), listing, env).state
+    expect(state.commanderMemberId).toBeNull()
+    state = apply(state, { type: 'remove', memberId: 'm1' }, env).state
+    state = apply(state, listing, env).state
+    expect(state.commanderMemberId).toBeNull()
+    expect(state.members[1].seat).not.toBeNull()
+  })
+
+  describe('addedFloor', () => {
+    it('is false when the commander swap keeps the floor count', () => {
+      const env = makeEnv()
+      let state = apply(
+        emptyTowerState(),
+        localList(true, [
+          ['Fable 5.2', 0],
+          ['a', 1],
+          ['b', 2],
+          ['c', 3],
+          ['d', 4],
+          ['e', 5],
+          ['f', 6]
+        ]),
+        env
+      ).state
+      expect(floors(state)).toEqual([2, 3])
+      const swap = apply(state, { type: 'set-commander', memberId: 'm7' }, env)
+      expect(swap.changed).toBe(true)
+      expect(swap.addedFloor).toBe(false)
+      expect(swap.state.members[0].seat).toEqual({ floor: 2, seat: 0 })
+      expect(floors(swap.state)).toEqual([2, 3])
+    })
+
+    it('is true for a real expansion and false when a floor is reclaimed', () => {
+      const { state, env } = addBots(5)
+      const grown = apply(state, { type: 'add-bot', hostId: 'h1', botId: 'x', name: 'X' }, env)
+      expect(grown.addedFloor).toBe(true)
+      expect(
+        apply(grown.state, { type: 'remove', memberId: grown.memberId! }, env).addedFloor
+      ).toBe(false)
+    })
+  })
 })
