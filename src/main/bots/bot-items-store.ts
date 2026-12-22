@@ -19,6 +19,7 @@ import { eventRecordOf } from './bot-items-rows'
 import { BotItemNeedsYouCounts } from './bot-item-needs-you-counts'
 import { readOwnerStatusTargets } from './bot-items-view-rows'
 import type { BotItemListQuery } from './bot-items-reads'
+import { readBotItemDoneEvents, readLastBotItemEventId } from './bot-item-done-events'
 
 export { BotItemError }
 
@@ -76,6 +77,16 @@ export class BotItemsStore extends BotItemsOwner {
     people: Pick<BotItemListQuery, 'actsForAccounts'> = { actsForAccounts: null }
   ) {
     return this.needsYouCounts.read(botIds, now, legacyDays, people)
+  }
+
+  /** The newest event of the whole file, 0 with none. */
+  lastEventId(): number {
+    return readLastBotItemEventId(this.db)
+  }
+
+  /** Every "changed to done" event in (afterId, throughId], oldest first, with its item's owner then. */
+  doneEvents(afterId: number, throughId: number, limit: number) {
+    return readBotItemDoneEvents(this.db, afterId, throughId, limit)
   }
 
   /** Accepted uploads stay with the outbox until mail has custody, even when the first chat is deleted. */

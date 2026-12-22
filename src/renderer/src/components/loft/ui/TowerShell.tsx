@@ -34,7 +34,7 @@ export function TowerShell({
   initialSelection = null
 }: TowerShellProps): React.JSX.Element {
   const t = useTranslate()
-  const { theme, reducedMotion } = useTowerEnvironment()
+  const { theme, reducedMotion, documentVisible } = useTowerEnvironment()
   const { paused, eventAnimations, setPaused, setEventAnimations } = useTowerPreferences()
 
   const dialogRootRef = useRef<HTMLDivElement | null>(null)
@@ -75,7 +75,7 @@ export function TowerShell({
   )
 
   const selectedMember = selectedMemberId ? (memberById.get(selectedMemberId) ?? null) : null
-  const animate = !paused && !reducedMotion
+  const animate = !paused && !reducedMotion && documentVisible
 
   const {
     captureModalOpener,

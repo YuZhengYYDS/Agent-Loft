@@ -73,6 +73,11 @@ export type TowerState = {
   revision: number
   nextEmployeeNo: number
   commanderMemberId: string | null
+  /**
+   * When the current commander's term began, in milliseconds: set when a commander is bound (by default
+   * or by the owner), null with no commander, and null for a commander bound before this was recorded.
+   */
+  commanderSince: number | null
   /** True once the owner set or cleared the commander, after which the default is never applied again. */
   commanderChosenByOwner: boolean
   members: readonly TowerMemberRecord[]

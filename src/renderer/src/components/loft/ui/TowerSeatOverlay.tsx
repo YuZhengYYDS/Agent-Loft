@@ -22,6 +22,8 @@ export type TowerSeatOverlayProps = {
   member: TowerMemberView | null
   selected: boolean
   arrivalHighlighted: boolean
+  /** Hides the visual plate / `+` pill while a newly expanded floor is still constructing; button stays focusable. */
+  hidePlate?: boolean
   registerSeatButton: (seatKey: string, element: HTMLButtonElement | null) => void
   onSeatKeyDown: (seatKey: string, event: React.KeyboardEvent<HTMLButtonElement>) => void
   onSelectMember: (memberId: string) => void
@@ -40,6 +42,7 @@ export const TowerSeatOverlay = memo(function TowerSeatOverlay({
   member,
   selected,
   arrivalHighlighted,
+  hidePlate = false,
   registerSeatButton,
   onSeatKeyDown,
   onSelectMember,
@@ -108,7 +111,9 @@ export const TowerSeatOverlay = memo(function TowerSeatOverlay({
       <span
         data-selected={selected ? 'true' : undefined}
         data-compact={compactPlate ? 'true' : undefined}
-        data-tower-highlight={arrivalHighlighted ? 'arrival' : undefined}
+        data-tower-highlight={!hidePlate && arrivalHighlighted ? 'arrival' : undefined}
+        data-tower-plate-hidden={hidePlate ? 'true' : undefined}
+        aria-hidden={hidePlate ? true : undefined}
         className="tower-plate pointer-events-auto absolute z-20 inline-flex -translate-x-1/2 items-center gap-1.5 px-2 py-0.5 text-xs leading-tight font-semibold whitespace-nowrap select-none"
         style={{
           left: plateLeft,

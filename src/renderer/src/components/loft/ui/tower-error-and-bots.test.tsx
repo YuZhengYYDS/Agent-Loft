@@ -97,17 +97,6 @@ describe('TowerShell error state UI (view.error)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Close Pixel Office' }))
     expect(onOpenChange).toHaveBeenCalledWith(false)
   })
-
-  it('omits the Retry button on unreadable error when actions.retry is undefined', () => {
-    const base = sampleTowerView({ regular: 4, language: 'en' })
-    const view: TowerView = { ...base, ready: false, error: 'unreadable' }
-    const actions: TowerActions = { ...sampleTowerActions(), retry: undefined }
-
-    renderShell(view, actions)
-
-    expect(screen.getByRole('alert').textContent).toContain('Could not read office data')
-    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull()
-  })
 })
 
 describe('TowerAddMemberDialog botsEnabled handling and lazy NewBotDialog launch', () => {

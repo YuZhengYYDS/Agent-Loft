@@ -1,23 +1,23 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef } from 'react'
 import type { TowerCollabEvent } from '../../../../../shared/tower/tower-collab-contract'
-import type {
-  CourierLayerHandle,
-  FloorSceneHandle,
-  SceneOptions,
-  TowerSceneModule
-} from '../scene/tower-scene-contract'
 import {
   TOWER_FLOOR_HEIGHT,
   TOWER_FLOOR_WIDTH,
   TOWER_GROUND_HEIGHT,
-  TOWER_ROOF_HEIGHT
+  TOWER_ROOF_HEIGHT,
+  type CourierLayerHandle,
+  type FloorSceneHandle,
+  type SceneOptions,
+  type TowerSceneModule
 } from '../scene/tower-scene-contract'
 import type { TowerFloorView, TowerMemberView, TowerView } from '../tower-view-contract'
-import { TowerFloorCanvas, TowerStrip, type CommanderBoardCounts } from './TowerFloorCanvas'
+import { TowerFloorCanvas, type CommanderBoardCounts } from './TowerFloorCanvas'
+import { TowerStrip } from './TowerStrip'
 import { buildCollabPlaybackPlan, shouldPlayCollabLandingCue } from './tower-collab-runner'
 import {
   floorContainsMember,
   floorHasAnyHighlight,
+  floorStableKey,
   mergeRenderedFloors
 } from './tower-floor-choreography'
 import {
@@ -58,6 +58,14 @@ export type TowerViewportProps = {
 const STAGE_HORIZONTAL_PADDING = 28
 const EMPTY_HIGHLIGHTS: ReadonlySet<string> = new Set()
 
+function setMapEntry<K, V>(map: Map<K, V>, key: K, value: V | null): void {
+  if (value) {
+    map.set(key, value)
+  } else {
+    map.delete(key)
+  }
+}
+
 export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>(
   function TowerViewport(
     {
@@ -77,17 +85,21 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
     const scrollRef = useRef<HTMLDivElement | null>(null)
     const stackHostRef = useRef<HTMLDivElement | null>(null)
     const courierRef = useRef<CourierLayerHandle | null>(null)
-    const floorElementsRef = useRef<Map<number, HTMLDivElement>>(new Map())
+    const floorElementsRef = useRef<Map<string, HTMLDivElement>>(new Map())
+    const contractingElementsRef = useRef<Map<number, HTMLDivElement>>(new Map())
     const floorHandlesRef = useRef<Map<number, FloorSceneHandle>>(new Map())
     const seatButtonsRef = useRef<Map<string, HTMLButtonElement>>(new Map())
     const mountedRef = useRef(true)
     const floorsRef = useRef(floors)
-    floorsRef.current = floors
     const animateRef = useRef(animate)
-    animateRef.current = animate
     const eventAnimationsRef = useRef(eventAnimations)
-    eventAnimationsRef.current = eventAnimations
     const collabFlightEpochRef = useRef(0)
+
+    useEffect(() => {
+      floorsRef.current = floors
+      animateRef.current = animate
+      eventAnimationsRef.current = eventAnimations
+    }, [animate, eventAnimations, floors])
 
     useEffect(() => {
       mountedRef.current = true
@@ -128,14 +140,17 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
     const roofCssHeight = Math.round(TOWER_ROOF_HEIGHT * cssScale)
     const groundCssHeight = Math.round(TOWER_GROUND_HEIGHT * cssScale)
 
-    const { expandingFloors, contractingFloors, highlightedMemberIds } = useTowerFloorChoreography({
-      floors,
-      animate,
-      floorCssHeight,
-      scrollRef,
-      floorHandlesRef,
-      ensureFloorsMounted
-    })
+    const { contractingFloors, constructingFloors, highlightedMemberIds } =
+      useTowerFloorChoreography({
+        floors,
+        animate,
+        floorCssHeight,
+        scrollRef,
+        floorElementsRef,
+        contractingElementsRef,
+        floorHandlesRef,
+        ensureFloorsMounted
+      })
 
     const sceneOptions = useMemo<SceneOptions>(
       () => ({ theme, pixelScale, animate }),
@@ -146,7 +161,11 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
       [effectiveCourierAnimate, pixelScale, theme]
     )
     const initialCourierOptionsRef = useRef(courierOptions)
-    initialCourierOptionsRef.current = courierOptions
+
+    useEffect(() => {
+      initialCourierOptionsRef.current = courierOptions
+      courierRef.current?.update(courierOptions)
+    }, [courierOptions])
 
     useEffect(() => {
       const host = stackHostRef.current
@@ -161,45 +180,42 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
       }
     }, [scene])
 
-    useEffect(() => {
-      courierRef.current?.update(courierOptions)
-    }, [courierOptions])
-
-    const registerFloorElement = useCallback((floor: number, element: HTMLDivElement | null) => {
-      if (element) {
-        floorElementsRef.current.set(floor, element)
-      } else {
-        floorElementsRef.current.delete(floor)
-      }
-    }, [])
-
-    const registerFloorHandle = useCallback((floor: number, handle: FloorSceneHandle | null) => {
-      if (handle) {
-        floorHandlesRef.current.set(floor, handle)
-      } else {
-        floorHandlesRef.current.delete(floor)
-      }
-    }, [])
-
-    const registerSeatButton = useCallback((seatKey: string, element: HTMLButtonElement | null) => {
-      if (element) {
-        seatButtonsRef.current.set(seatKey, element)
-      } else {
-        seatButtonsRef.current.delete(seatKey)
-      }
-    }, [])
+    const registerFloorElement = useCallback(
+      (floorKey: string, element: HTMLDivElement | null) =>
+        setMapEntry(floorElementsRef.current, floorKey, element),
+      []
+    )
+    const registerContractingElement = useCallback(
+      (floor: number, element: HTMLDivElement | null) =>
+        setMapEntry(contractingElementsRef.current, floor, element),
+      []
+    )
+    const registerFloorHandle = useCallback(
+      (floor: number, handle: FloorSceneHandle | null) =>
+        setMapEntry(floorHandlesRef.current, floor, handle),
+      []
+    )
+    const registerSeatButton = useCallback(
+      (seatKey: string, element: HTMLButtonElement | null) =>
+        setMapEntry(seatButtonsRef.current, seatKey, element),
+      []
+    )
 
     const scrollToFloor = useCallback(
       (floor: number) => {
-        const element = floorElementsRef.current.get(floor)
+        const match = floorsRef.current.find((entry) => entry.floor === floor)
+        if (!match) {
+          return
+        }
+        const key = floorStableKey(match)
+        const element = floorElementsRef.current.get(key)
         if (!element) {
           return
         }
-        ensureFloorsMounted([floor])
+        ensureFloorsMounted([key])
         element.scrollIntoView({ block: 'nearest', behavior: animate ? 'smooth' : 'auto' })
       },
-      // oxlint-disable-next-line react-hooks/exhaustive-deps -- ensureFloorsMounted only touches state setter
-      [animate]
+      [animate, ensureFloorsMounted]
     )
 
     const focusSeat = useCallback(
@@ -246,17 +262,12 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
         if (!current) {
           return
         }
-        let next: SeatFocusTarget | null = null
-        if (
-          key === 'ArrowLeft' ||
-          key === 'ArrowRight' ||
-          key === 'ArrowUp' ||
-          key === 'ArrowDown'
-        ) {
-          next = nextSeatForArrowKey(liveFloors, current, key as ArrowDirection)
-        } else if (key === 'PageUp' || key === 'PageDown') {
-          next = nextSeatForPageKey(liveFloors, current, key as PageDirection)
-        }
+        const next: SeatFocusTarget | null =
+          key === 'ArrowLeft' || key === 'ArrowRight' || key === 'ArrowUp' || key === 'ArrowDown'
+            ? nextSeatForArrowKey(liveFloors, current, key)
+            : key === 'PageUp' || key === 'PageDown'
+              ? nextSeatForPageKey(liveFloors, current, key)
+              : null
         if (!next) {
           return
         }
@@ -316,69 +327,71 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
       [contractingFloors, floors]
     )
 
+    const topFloorKey = floors[0] ? floorStableKey(floors[0]) : null
+    const bottomFloor = floors.at(-1)
+    const bottomFloorKey = bottomFloor ? floorStableKey(bottomFloor) : null
+
     return (
-      <div ref={scrollRef} className="tower-stage scrollbar-sleek min-h-0 px-3.5 py-3">
-        <div
-          ref={stackHostRef}
-          className="relative mx-auto flex flex-col items-center"
-          style={{ width: cssWidth }}
-        >
-          <TowerStrip
-            kind="roof"
-            scene={scene}
-            options={sceneOptions}
-            visible={floors.length > 0 && visibleFloors.has(floors[0].floor)}
-            cssWidth={cssWidth}
-            cssHeight={roofCssHeight}
-          />
-          {renderedFloors.map(({ floor, contracting, contractPhase }) => {
-            const isExpandingInitial = !contracting && expandingFloors.has(floor.floor)
-            const isContractingHold = contracting && contractPhase === 'hold'
-            const isContractingCollapse = contracting && contractPhase === 'collapse'
-            const slotHeight = isExpandingInitial || isContractingCollapse ? 0 : floorCssHeight
-            // Frame-0 states commit without transition so expansion goes strictly 0->full and contraction goes strictly full->0.
-            const instantTransition = !animate || isExpandingInitial || isContractingHold
-            const floorSelectedId = floorContainsMember(floor, selectedMemberId)
-              ? selectedMemberId
-              : null
-            const floorHighlights = floorHasAnyHighlight(floor, highlightedMemberIds)
-              ? highlightedMemberIds
-              : EMPTY_HIGHLIGHTS
-            return (
-              <TowerFloorCanvas
-                key={`${floor.kind}-${floor.floor}`}
-                floor={floor}
-                commanderCounts={floor.kind === 'commander' ? commanderCounts : null}
-                scene={scene}
-                options={sceneOptions}
-                cssPxPerArtPx={cssScale}
-                cssWidth={cssWidth}
-                cssHeight={floorCssHeight}
-                slotHeight={slotHeight}
-                instantTransition={instantTransition}
-                contracting={contracting}
-                selectedMemberId={floorSelectedId}
-                highlightedMemberIds={floorHighlights}
-                mounted={contracting || mountedFloors.has(floor.floor)}
-                visible={!contracting && visibleFloors.has(floor.floor)}
-                registerFloorElement={registerFloorElement}
-                registerFloorHandle={registerFloorHandle}
-                registerSeatButton={registerSeatButton}
-                onSeatKeyDown={handleSeatKeyDown}
-                onSelectMember={onSelectMember}
-                onSelectEmptySeat={onSelectEmptySeat}
-                onSelectCommanderBoard={onSelectCommanderBoard}
-              />
-            )
-          })}
-          <TowerStrip
-            kind="ground"
-            scene={scene}
-            options={sceneOptions}
-            visible={floors.length > 0 && visibleFloors.has(floors.at(-1)!.floor)}
-            cssWidth={cssWidth}
-            cssHeight={groundCssHeight}
-          />
+      <div ref={scrollRef} className="tower-stage scrollbar-sleek min-h-0">
+        <div className="tower-stage-inner">
+          <div
+            ref={stackHostRef}
+            className="relative mx-auto flex flex-col items-center"
+            style={{ width: cssWidth }}
+          >
+            <TowerStrip
+              kind="roof"
+              scene={scene}
+              options={sceneOptions}
+              visible={topFloorKey !== null && visibleFloors.has(topFloorKey)}
+              cssWidth={cssWidth}
+              cssHeight={roofCssHeight}
+            />
+            {renderedFloors.map(({ floor, contracting }) => {
+              const floorKey = floorStableKey(floor)
+              const floorSelectedId = floorContainsMember(floor, selectedMemberId)
+                ? selectedMemberId
+                : null
+              const floorHighlights = floorHasAnyHighlight(floor, highlightedMemberIds)
+                ? highlightedMemberIds
+                : EMPTY_HIGHLIGHTS
+              return (
+                <TowerFloorCanvas
+                  key={floorKey}
+                  floor={floor}
+                  floorKey={floorKey}
+                  commanderCounts={floor.kind === 'commander' ? commanderCounts : null}
+                  scene={scene}
+                  options={sceneOptions}
+                  cssPxPerArtPx={cssScale}
+                  cssWidth={cssWidth}
+                  cssHeight={floorCssHeight}
+                  contracting={contracting}
+                  constructing={!contracting && constructingFloors.has(floor.floor)}
+                  selectedMemberId={floorSelectedId}
+                  highlightedMemberIds={floorHighlights}
+                  mounted={contracting || mountedFloors.has(floorKey)}
+                  visible={!contracting && visibleFloors.has(floorKey)}
+                  registerFloorElement={registerFloorElement}
+                  registerContractingElement={registerContractingElement}
+                  registerFloorHandle={registerFloorHandle}
+                  registerSeatButton={registerSeatButton}
+                  onSeatKeyDown={handleSeatKeyDown}
+                  onSelectMember={onSelectMember}
+                  onSelectEmptySeat={onSelectEmptySeat}
+                  onSelectCommanderBoard={onSelectCommanderBoard}
+                />
+              )
+            })}
+            <TowerStrip
+              kind="ground"
+              scene={scene}
+              options={sceneOptions}
+              visible={bottomFloorKey !== null && visibleFloors.has(bottomFloorKey)}
+              cssWidth={cssWidth}
+              cssHeight={groundCssHeight}
+            />
+          </div>
         </div>
       </div>
     )

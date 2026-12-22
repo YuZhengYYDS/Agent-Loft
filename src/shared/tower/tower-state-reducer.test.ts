@@ -3,7 +3,7 @@ import { planTowerFloors } from './tower-floor-plan'
 import { emptyTowerState } from './tower-state-reducer'
 import type { TowerIntent } from './tower-state-contract'
 
-import { apply, addBots, floors, makeEnv, nextReadAt, seatOf } from './tower-reducer-test-helpers'
+import { apply, addBots, floors, makeEnv, nextReadAt, seatOf } from './tower-reducer-test-fixture'
 
 describe('floor growth', () => {
   it('sizes the building by how many members sit', () => {
@@ -518,5 +518,75 @@ describe('retired commander', () => {
     const back = apply(named, local(['Fable 5.2', 'A', 'B']), env).state
     expect(back.commanderMemberId).toBe('m2')
     expect(back.members[0]).toMatchObject({ presence: 'active', seat: { floor: 1, seat: 0 } })
+  })
+})
+
+describe('commanderSince', () => {
+  const at = (now: number) => ({ now, newId: () => 'unused' })
+
+  const listing = (names: string[]): TowerIntent => ({
+    type: 'sync-bots',
+    listing: {
+      hostId: 'local',
+      complete: true,
+      readAt: nextReadAt(),
+      bots: names.map((name, i) => ({ botId: `b-${name}`, name, createdAt: i }))
+    }
+  })
+
+  it('starts when the default commander is bound', () => {
+    let minted = 0
+    const newId = () => `m${++minted}`
+    const state = apply(emptyTowerState(), listing(['Fable 5.2']), { now: 4200, newId }).state
+    expect([state.commanderMemberId, state.commanderSince]).toEqual(['m1', 4200])
+    // A later listing that changes nothing about the post leaves the term alone.
+    const later = apply(state, listing(['Fable 5.2', 'Bob']), { now: 9000, newId }).state
+    expect([later.members.length, later.commanderSince]).toEqual([2, 4200])
+  })
+
+  it('starts at set-commander, restarts at a change, and ends when the post is cleared', () => {
+    const { state } = addBots(3)
+    expect(state.commanderSince).toBeNull()
+    let s = apply(state, { type: 'set-commander', requestId: 'c1', memberId: 'm1' }, at(2000)).state
+    expect(s.commanderSince).toBe(2000)
+    s = apply(s, { type: 'set-commander', requestId: 'c2', memberId: 'm1' }, at(2500)).state
+    expect(s.commanderSince).toBe(2000)
+    s = apply(s, { type: 'set-role', requestId: 'c3', memberId: 'm2', role: 'QA' }, at(2600)).state
+    expect(s.commanderSince).toBe(2000)
+    s = apply(s, { type: 'set-commander', requestId: 'c4', memberId: 'm2' }, at(3000)).state
+    expect([s.commanderMemberId, s.commanderSince]).toEqual(['m2', 3000])
+    s = apply(s, { type: 'set-commander', requestId: 'c5', memberId: null }, at(4000)).state
+    expect([s.commanderMemberId, s.commanderSince]).toEqual([null, null])
+  })
+
+  it('ends when the commander is removed from the office', () => {
+    const { state } = addBots(2)
+    let s = apply(state, { type: 'set-commander', requestId: 'c1', memberId: 'm1' }, at(2000)).state
+    s = apply(s, { type: 'remove', requestId: 'c2', memberId: 'm2' }, at(2100)).state
+    expect(s.commanderSince).toBe(2000)
+    s = apply(s, { type: 'remove', requestId: 'c3', memberId: 'm1' }, at(2200)).state
+    expect([s.commanderMemberId, s.commanderSince]).toEqual([null, null])
+  })
+
+  it('starts a term never recorded when the owner names the same commander again', () => {
+    const { state } = addBots(2)
+    const bound = apply(
+      state,
+      { type: 'set-commander', requestId: 'c1', memberId: 'm1' },
+      at(2000)
+    ).state
+    const unrecorded = { ...bound, commanderSince: null }
+    const other = apply(
+      unrecorded,
+      { type: 'set-role', requestId: 'c2', memberId: 'm1', role: 'Lead' },
+      at(5000)
+    ).state
+    expect(other.commanderSince).toBeNull()
+    const named = apply(
+      other,
+      { type: 'set-commander', requestId: 'c3', memberId: 'm1' },
+      at(6000)
+    ).state
+    expect([named.commanderMemberId, named.commanderSince]).toEqual(['m1', 6000])
   })
 })

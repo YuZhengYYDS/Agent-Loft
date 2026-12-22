@@ -1,5 +1,4 @@
 import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import type { TowerBridge } from '../../../../../shared/tower/tower-bridge-types'
 import type {
@@ -71,10 +70,9 @@ describe('removeFromOffice', () => {
 
   // The remove path must never reach code that deletes a bot, closes a session or stops a process.
   it('imports nothing at runtime but its own result mapper and the state constants', () => {
-    const dir = fileURLToPath(new URL('.', import.meta.url))
     const runtimeImports = (file: string): string[] =>
       [
-        ...readFileSync(`${dir}${file}`, 'utf8').matchAll(
+        ...readFileSync(`${import.meta.dirname}/${file}`, 'utf8').matchAll(
           /^import (?!type )[\s\S]*?from '([^']+)'/gm
         )
       ]

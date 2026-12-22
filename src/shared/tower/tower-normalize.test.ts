@@ -42,6 +42,7 @@ function stateOf(members: TowerMemberRecord[], over: Partial<TowerState> = {}): 
     revision: 5,
     nextEmployeeNo: 10,
     commanderMemberId: null,
+    commanderSince: null,
     commanderChosenByOwner: false,
     members,
     acceptedRequests: [],

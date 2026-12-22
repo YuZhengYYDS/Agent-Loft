@@ -14,8 +14,17 @@ export type TowerFloorDiff = {
   newlySeated: readonly NewlySeatedMember[]
 }
 
-export const FLOOR_EXPANSION_DURATION_MS = 300
+export const FLOOR_EXPANSION_DURATION_MS = 280
 export const ARRIVAL_HIGHLIGHT_DURATION_MS = 2000
+
+export function easeOutCubic(progress: number): number {
+  const clamped = Math.max(0, Math.min(1, progress))
+  return 1 - (1 - clamped) ** 3
+}
+
+export function floorStableKey(floor: Pick<TowerFloorView, 'kind' | 'floor'>): string {
+  return floor.kind === 'commander' ? 'commander' : `regular-${floor.floor}`
+}
 
 function regularFloorNumbers(floors: readonly TowerFloorView[]): Set<number> {
   const nums = new Set<number>()
@@ -94,16 +103,9 @@ export function diffTowerFloors(
   return { addedRegularFloors, removedRegularFloors, newlySeated }
 }
 
-export type ContractingFloorEntry = {
-  floor: TowerFloorView
-  /** 'hold' commits frame 0 at full height with transition:none; 'collapse' transitions smoothly to 0px. */
-  phase: 'hold' | 'collapse'
-}
-
 export type RenderedFloorItem = {
   floor: TowerFloorView
   contracting: boolean
-  contractPhase: 'hold' | 'collapse' | null
 }
 
 export function seatedMemberIdsInFloors(floors: readonly TowerFloorView[]): Set<string> {
@@ -124,71 +126,73 @@ export function seatedMemberIdsInFloors(floors: readonly TowerFloorView[]): Set<
   return ids
 }
 
-export function computeNextChoreographySets(
+export function computeNextContractingFloors(
   prev: readonly TowerFloorView[],
   diff: TowerFloorDiff,
-  expandingFloors: ReadonlySet<number>,
-  contractingFloors: readonly ContractingFloorEntry[]
-): {
-  nextExpanding: ReadonlySet<number>
-  nextContracting: readonly ContractingFloorEntry[]
-} {
-  let nextExpanding = expandingFloors
-  let nextContracting = contractingFloors
+  contractingFloors: readonly TowerFloorView[]
+): readonly TowerFloorView[] {
+  let next = contractingFloors
 
   if (diff.removedRegularFloors.length > 0) {
-    const addedContractions: ContractingFloorEntry[] = []
+    const added: TowerFloorView[] = []
     for (const floorNum of diff.removedRegularFloors) {
-      if (nextExpanding.has(floorNum)) {
-        const updated = new Set(nextExpanding)
-        updated.delete(floorNum)
-        nextExpanding = updated
-        continue
-      }
       const snapshot = prev.find((f) => f.kind === 'regular' && f.floor === floorNum)
       if (snapshot) {
-        addedContractions.push({ floor: snapshot, phase: 'hold' })
+        added.push(snapshot)
       }
     }
-    if (addedContractions.length > 0) {
-      const addedNums = new Set(addedContractions.map((c) => c.floor.floor))
-      nextContracting = [
-        ...nextContracting.filter((c) => !addedNums.has(c.floor.floor)),
-        ...addedContractions
-      ]
+    if (added.length > 0) {
+      const addedNums = new Set(added.map((f) => f.floor))
+      next = [...next.filter((f) => !addedNums.has(f.floor)), ...added]
     }
   }
 
   if (diff.addedRegularFloors.length > 0) {
     const readded = new Set(diff.addedRegularFloors)
-    if (nextContracting.some((c) => readded.has(c.floor.floor))) {
-      nextContracting = nextContracting.filter((c) => !readded.has(c.floor.floor))
+    if (next.some((f) => readded.has(f.floor))) {
+      next = next.filter((f) => !readded.has(f.floor))
     }
-    nextExpanding = new Set([...nextExpanding, ...diff.addedRegularFloors])
   }
 
-  return { nextExpanding, nextContracting }
+  return next
+}
+
+export function computeNextConstructingFloors(
+  diff: TowerFloorDiff,
+  constructingFloors: ReadonlySet<number>,
+  prevContractingFloors: readonly TowerFloorView[]
+): ReadonlySet<number> {
+  if (diff.addedRegularFloors.length === 0 && diff.removedRegularFloors.length === 0) {
+    return constructingFloors
+  }
+  const updated = new Set(constructingFloors)
+  for (const floorNum of diff.removedRegularFloors) {
+    updated.delete(floorNum)
+  }
+  const wasContracting = new Set(prevContractingFloors.map((f) => f.floor))
+  for (const floorNum of diff.addedRegularFloors) {
+    if (!wasContracting.has(floorNum)) {
+      updated.add(floorNum)
+    }
+  }
+  return updated
 }
 
 export function mergeRenderedFloors(
   floors: readonly TowerFloorView[],
-  contractingFloors: readonly ContractingFloorEntry[]
+  contractingFloors: readonly TowerFloorView[]
 ): readonly RenderedFloorItem[] {
   if (contractingFloors.length === 0) {
-    return floors.map((floor) => ({ floor, contracting: false, contractPhase: null }))
+    return floors.map((floor) => ({ floor, contracting: false }))
   }
-  const commander = floors
+  const commander: RenderedFloorItem[] = floors
     .filter((floor) => floor.kind === 'commander')
-    .map((floor) => ({ floor, contracting: false, contractPhase: null as null }))
+    .map((floor) => ({ floor, contracting: false }))
   const regular: RenderedFloorItem[] = [
     ...floors
       .filter((floor) => floor.kind === 'regular')
-      .map((floor) => ({ floor, contracting: false, contractPhase: null as null })),
-    ...contractingFloors.map((entry) => ({
-      floor: entry.floor,
-      contracting: true,
-      contractPhase: entry.phase
-    }))
+      .map((floor) => ({ floor, contracting: false })),
+    ...contractingFloors.map((floor) => ({ floor, contracting: true }))
   ].sort((a, b) => b.floor.floor - a.floor.floor)
   return [...commander, ...regular]
 }

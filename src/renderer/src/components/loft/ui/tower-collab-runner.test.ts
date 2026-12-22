@@ -105,6 +105,65 @@ describe('collaboration event gating, dedup, and route calculation', () => {
   it.each([
     {
       kind: 'dispatch' as const,
+      expectedRouteKind: 'letter',
+      expectedSourceCue: 'letter-out',
+      expectedTargetCue: 'letter-in'
+    },
+    {
+      kind: 'result' as const,
+      expectedRouteKind: 'file',
+      expectedSourceCue: 'file-out',
+      expectedTargetCue: 'file-in'
+    },
+    {
+      kind: 'handoff' as const,
+      expectedRouteKind: 'file',
+      expectedSourceCue: 'file-out',
+      expectedTargetCue: 'file-in'
+    },
+    {
+      kind: 'help-request' as const,
+      expectedRouteKind: 'letter',
+      expectedSourceCue: 'letter-out',
+      expectedTargetCue: 'letter-in'
+    },
+    {
+      kind: 'team-complete' as const,
+      expectedRouteKind: null,
+      expectedSourceCue: null,
+      expectedTargetCue: 'celebrate'
+    }
+  ])(
+    'maps dual-sided $kind to flight=$expectedRouteKind, source=$expectedSourceCue, target=$expectedTargetCue',
+    ({ kind, expectedRouteKind, expectedSourceCue, expectedTargetCue }) => {
+      const view = sampleTowerView({ regular: 4 })
+      const map = new Map(view.members.map((m) => [m.memberId, m]))
+      const plan = buildCollabPlaybackPlan(
+        {
+          ...baseEvent,
+          id: `evt-dual-${kind}`,
+          kind,
+          fromMemberId: 'sample-r01',
+          toMemberId: 'sample-c'
+        },
+        view.floors,
+        map,
+        towerScene.anchors
+      )
+      expect(plan).not.toBeNull()
+      expect(plan?.route?.kind ?? null).toBe(expectedRouteKind)
+      expect(plan?.sourceCue).toBe(expectedSourceCue)
+      expect(plan?.targetCue).toBe(expectedTargetCue)
+      if (kind === 'team-complete') {
+        expect(plan?.targetSeat).toBe('commander')
+        expect(plan?.isTeamComplete).toBe(true)
+      }
+    }
+  )
+
+  it.each([
+    {
+      kind: 'dispatch' as const,
       fromMemberId: 'sample-c',
       toMemberId: null,
       expectedSourceCue: 'letter-out',
@@ -121,7 +180,7 @@ describe('collaboration event gating, dedup, and route calculation', () => {
       kind: 'handoff' as const,
       fromMemberId: 'sample-r01',
       toMemberId: null,
-      expectedSourceCue: 'letter-out',
+      expectedSourceCue: 'file-out',
       expectedTargetCue: null
     },
     {
@@ -129,7 +188,7 @@ describe('collaboration event gating, dedup, and route calculation', () => {
       fromMemberId: null,
       toMemberId: 'sample-r01',
       expectedSourceCue: null,
-      expectedTargetCue: 'letter-in'
+      expectedTargetCue: 'file-in'
     },
     {
       kind: 'help-request' as const,

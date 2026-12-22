@@ -196,7 +196,7 @@
     display: none;
   }
 
-  .tower-stage {
+  .tower-stage-inner {
     padding: 4px;
   }
 }
@@ -222,10 +222,23 @@
   flex: 0 0 auto;
 }
 
+.tower-stage-inner {
+  box-sizing: border-box;
+  padding: 12px 14px;
+}
+
 @container tower (min-width: 860px) {
   .tower-stage {
     flex: 1 1 auto;
     overflow-y: auto;
+  }
+
+  .tower-stage-inner {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
   }
 }
 
@@ -295,7 +308,7 @@
 }
 
 @container tower (max-width: 859px) {
-  .tower-stage {
+  .tower-stage-inner {
     padding-top: 6px;
     padding-bottom: 6px;
   }
@@ -355,13 +368,14 @@
     0 3px 10px rgba(246, 201, 69, 0.45);
 }
 
-.tower-floor-slot {
-  overflow: hidden;
-  transition: height 280ms ease-out;
+.tower-plate[data-tower-plate-hidden='true'] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 
-.tower-floor-slot[data-instant='true'] {
-  transition: none;
+.tower-floor-slot {
+  overflow: hidden;
 }
 
 .tower-lanyard {
@@ -494,8 +508,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tower-plate,
-  .tower-brand-btn,
-  .tower-floor-slot {
+  .tower-brand-btn {
     transition: none;
   }
   .tower-seat-btn:hover .tower-plate {

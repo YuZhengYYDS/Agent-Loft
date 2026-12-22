@@ -1,13 +1,48 @@
-// Strictly event-driven desk reaction cues (letter-in/out, file-in/out, celebrate) and mini pixel courier sprites.
+// Strictly event-driven desk reaction cues (letter-in/out, file-in/out, celebrate, help) and mini courier sprites.
 import layoutsData from '../../../assets/pixel-tower/scene-layouts.json'
 import type { FloorScene, SceneCue, ScenePoint } from './tower-scene-contract'
+import {
+  drawHelpCue,
+  HELP_CUE_BOX_SIZE,
+  HELP_CUE_DURATION,
+  resolveHelpCueAnchor,
+  type HelpCueAnchor
+} from './tower-scene-cue-help'
 import { sceneColor, type SceneTheme } from './tower-scene-palette'
 import type { TowerSeatIndex } from '../../../../../shared/tower/tower-state-contract'
+
+export { HELP_CUE_BOX_SIZE, resolveHelpCueAnchor, type HelpCueAnchor }
 
 export type ActiveCue = {
   readonly seat: TowerSeatIndex | 'commander'
   readonly cue: SceneCue
   readonly step: number
+  readonly memberId?: string
+}
+
+/** Returns the current occupant's memberId at `seat`, or null when empty or mismatched with floor kind. */
+export function resolveSeatMemberId(
+  scene: FloorScene,
+  seat: TowerSeatIndex | 'commander'
+): string | null {
+  if (scene.kind === 'commander') {
+    return seat === 'commander' ? (scene.commander?.memberId ?? null) : null
+  }
+  if (seat === 'commander') {
+    return null
+  }
+  return scene.seats[seat]?.memberId ?? null
+}
+
+/** Keeps only cues whose seat is still occupied by the same triggering memberId. */
+export function pruneStaleCues(cues: readonly ActiveCue[], scene: FloorScene): ActiveCue[] {
+  return cues.filter((item) => {
+    const occupant = resolveSeatMemberId(scene, item.seat)
+    if (occupant === null) {
+      return false
+    }
+    return item.memberId === undefined || item.memberId === occupant
+  })
 }
 
 export const CUE_DURATION: Readonly<Record<SceneCue, number>> = {
@@ -15,7 +50,8 @@ export const CUE_DURATION: Readonly<Record<SceneCue, number>> = {
   'letter-out': 9,
   'file-in': 9,
   'file-out': 9,
-  celebrate: 15
+  celebrate: 15,
+  help: HELP_CUE_DURATION
 }
 
 const ANCHORS = layoutsData.anchors
@@ -126,7 +162,7 @@ function resolveDeskAnchor(
 function paintSingleCue(
   ctx: CanvasRenderingContext2D,
   anchor: ScenePoint,
-  cue: SceneCue,
+  cue: Exclude<SceneCue, 'help'>,
   step: number,
   scale: number,
   theme: SceneTheme
@@ -197,6 +233,17 @@ export function paintFloorCues(
     return
   }
   for (const item of cues) {
+    const occupant = resolveSeatMemberId(scene, item.seat)
+    if (occupant === null || (item.memberId !== undefined && item.memberId !== occupant)) {
+      continue
+    }
+    if (item.cue === 'help') {
+      const helpAnchor = resolveHelpCueAnchor(scene, item.seat)
+      if (helpAnchor) {
+        drawHelpCue(ctx, helpAnchor, item.step, scale, theme)
+      }
+      continue
+    }
     const anchor = resolveDeskAnchor(scene, item.seat)
     if (!anchor) {
       continue

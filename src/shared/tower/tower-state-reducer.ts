@@ -29,6 +29,7 @@ export function emptyTowerState(): TowerState {
     revision: 0,
     nextEmployeeNo: 1,
     commanderMemberId: null,
+    commanderSince: null,
     commanderChosenByOwner: false,
     members: [],
     acceptedRequests: [],
@@ -42,6 +43,20 @@ function fail(state: TowerState, error: TowerIntentError): TowerIntentResult {
 
 function unchanged(state: TowerState, memberId: string | null): TowerIntentResult {
   return { state, changed: false, memberId, addedFloor: false, error: null }
+}
+
+/** A term starts when a commander is bound, and when the owner names one whose start was never recorded. */
+function commanderSince(
+  state: TowerState,
+  commanderMemberId: string | null,
+  intent: TowerIntent,
+  now: number
+): number | null {
+  if (commanderMemberId === null) {
+    return null
+  }
+  const named = intent.type === 'set-commander' && state.commanderSince === null
+  return commanderMemberId !== state.commanderMemberId || named ? now : state.commanderSince
 }
 
 function checkSeatRef(ref: TowerSeatRef): boolean {
@@ -248,6 +263,7 @@ export function applyTowerIntent(
       revision: state.revision + 1,
       nextEmployeeNo: draft.nextEmployeeNo,
       commanderMemberId: draft.commanderMemberId,
+      commanderSince: commanderSince(state, draft.commanderMemberId, intent, env.now),
       commanderChosenByOwner: draft.commanderChosenByOwner,
       members: draft.members
     },
