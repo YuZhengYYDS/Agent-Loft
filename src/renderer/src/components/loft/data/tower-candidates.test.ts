@@ -39,7 +39,8 @@ function row(hostId: string, worktreeId: string, entityId: string): TowerSession
     task: null,
     paneKey: null,
     entityId,
-    parentPaneKey: null
+    parentPaneKey: null,
+    hasCard: false
   }
 }
 
@@ -216,7 +217,8 @@ describe('the same session open in several workspaces of one host', () => {
     const places = (owned.get(member.memberId) ?? []).map((r) => ({
       id: r.view.id,
       worktreeId: r.worktreeId,
-      status: r.view.status
+      status: r.view.status,
+      hasCard: r.hasCard
     }))
     expect(places.length).toBe(2)
     expect(pickHomePlace(places, 'w1')?.worktreeId).toBe('w1')
@@ -239,14 +241,29 @@ describe('the same session open in several workspaces of one host', () => {
     expect(state().members[0].source).toMatchObject({ kind: 'session', worktreeId: 'w3' })
   })
 
-  it('opens the only live place when none is the recorded one', () => {
-    const places = [
-      { id: 'a', worktreeId: 'w3', status: 'idle' },
-      { id: 'b', worktreeId: 'w4', status: 'running' }
-    ]
-    expect(pickHomePlace(places, 'w1')?.id).toBe('b')
-    expect(
-      pickHomePlace([...places, { id: 'c', worktreeId: 'w5', status: 'waiting' }], 'w1')
-    ).toBeNull()
+  const place = (
+    id: string,
+    status: 'running' | 'completed' | 'failed' | 'idle',
+    hasCard = true
+  ): { id: string; worktreeId: string; status: typeof status; hasCard: boolean } => ({
+    id,
+    worktreeId: id,
+    status,
+    hasCard
+  })
+
+  it.each([
+    ['w3 then w4', [place('w3', 'failed'), place('w4', 'idle', false)]],
+    ['w4 then w3', [place('w4', 'idle', false), place('w3', 'completed')]]
+  ])('opens the only place with a card, whatever its status (%s)', (_name, places) => {
+    expect(pickHomePlace(places, 'w1')?.id).toBe('w3')
+  })
+
+  it('opens the strictly most urgent carded place, and none on a tie or with no card', () => {
+    expect(pickHomePlace([place('w3', 'running'), place('w4', 'completed')], 'w1')?.id).toBe('w3')
+    expect(pickHomePlace([place('w4', 'completed'), place('w3', 'running')], 'w1')?.id).toBe('w3')
+    expect(pickHomePlace([place('w3', 'running'), place('w4', 'running')], 'w1')).toBeNull()
+    expect(pickHomePlace([place('w3', 'idle', false), place('w4', 'idle', false)], 'w1')).toBeNull()
+    expect(pickHomePlace([place('w3', 'running'), place('w4', 'idle', false)], 'w3')?.id).toBe('w3')
   })
 })

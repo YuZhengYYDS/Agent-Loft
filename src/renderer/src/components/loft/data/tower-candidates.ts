@@ -1,3 +1,7 @@
+import {
+  TOWER_STATUS_PRIORITY,
+  type TowerStatus
+} from '../../../../../shared/tower/tower-status-contract'
 import type { Bot } from '../../../../../shared/bot-types'
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import type { TowerState } from '../../../../../shared/tower/tower-state-contract'
@@ -135,11 +139,13 @@ export function resolveSessionPlace(
   return picked !== undefined && places.includes(picked) ? picked : null
 }
 
-/** The place of a session member's home to open: the one recorded on the member, else the only live one. */
-export function pickHomePlace<T extends { worktreeId: string; status: string }>(
-  places: readonly T[],
-  recordedWorktreeId: string
-): T | null {
+/**
+ * The place of a session member's home to open: its only place, else the one recorded on the member; else,
+ * of the places with a status card, the only one or the one with the strictly highest status. Never by order.
+ */
+export function pickHomePlace<
+  T extends { worktreeId: string; status: TowerStatus; hasCard: boolean }
+>(places: readonly T[], recordedWorktreeId: string): T | null {
   if (places.length === 1) {
     return places[0]
   }
@@ -147,11 +153,15 @@ export function pickHomePlace<T extends { worktreeId: string; status: string }>(
   if (recorded.length === 1) {
     return recorded[0]
   }
-  const live = places.filter((place) => LIVE.has(place.status))
-  return live.length === 1 ? live[0] : null
+  const carded = places.filter((place) => place.hasCard)
+  if (carded.length <= 1) {
+    return carded[0] ?? null
+  }
+  const rank = (place: T): number => TOWER_STATUS_PRIORITY.indexOf(place.status)
+  const best = Math.min(...carded.map(rank))
+  const top = carded.filter((place) => rank(place) === best)
+  return top.length === 1 ? top[0] : null
 }
-
-const LIVE = new Set(['running', 'needs-input', 'waiting'])
 
 export function towerCandidates(inputs: TowerCandidateInputs): TowerAddCandidate[] {
   return [...botCandidates(inputs), ...sessionCandidates(inputs)]

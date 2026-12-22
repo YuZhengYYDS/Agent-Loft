@@ -249,7 +249,14 @@ export function useTowerActions(): TowerActions {
           const places = member.sessions.flatMap((session) => {
             const row = latest.sessionRows.find((r) => r.view.id === session.id)
             return row && session.origin === 'home'
-              ? [{ id: session.id, worktreeId: row.worktreeId, status: row.view.status }]
+              ? [
+                  {
+                    id: session.id,
+                    worktreeId: row.worktreeId,
+                    status: row.view.status,
+                    hasCard: row.hasCard
+                  }
+                ]
               : []
           })
           const recorded = member.source.kind === 'session' ? member.source.worktreeId : ''

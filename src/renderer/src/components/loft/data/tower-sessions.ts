@@ -22,6 +22,8 @@ export type TowerSessionRow = {
   entityId: string
   /** DashboardCard.parentPaneKey: the pane that started this one. */
   parentPaneKey: string | null
+  /** The dashboard has a status card for it, whatever its status. */
+  hasCard: boolean
 }
 
 export function towerSessionKey(row: Pick<OfficeRow, 'tab' | 'target'>): string {
@@ -75,7 +77,8 @@ export function buildTowerSessionRows(
       // A chat keeps its pane address without a card, so a worker can still name it as its parent.
       paneKey: card?.paneKey ?? (row.target.contentType === 'agent-session' ? sessionKey : null),
       entityId: row.tab.entityId,
-      parentPaneKey: card?.parentPaneKey ?? null
+      parentPaneKey: card?.parentPaneKey ?? null,
+      hasCard: card !== undefined
     }
   })
   return sortTowerSessionRows(built)

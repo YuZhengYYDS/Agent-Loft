@@ -85,7 +85,8 @@ function row(
     task: `Task ${sessionKey}`,
     paneKey: null,
     entityId: `entity-${sessionKey}`,
-    parentPaneKey: null
+    parentPaneKey: null,
+    hasCard: false
   }
 }
 

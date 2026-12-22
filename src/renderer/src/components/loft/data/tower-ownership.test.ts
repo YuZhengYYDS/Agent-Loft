@@ -51,6 +51,7 @@ function row(
     paneKey: `pane-${id}`,
     entityId: id,
     parentPaneKey: null,
+    hasCard: false,
     ...extra
   }
 }

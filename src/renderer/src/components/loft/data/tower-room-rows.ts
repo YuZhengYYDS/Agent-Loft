@@ -94,7 +94,8 @@ export function buildTowerRoomRows(
         task: card.task?.trim() || null,
         paneKey: card.paneKey,
         entityId: sessionId,
-        parentPaneKey: card.parentPaneKey ?? null
+        parentPaneKey: card.parentPaneKey ?? null,
+        hasCard: true
       }
     ]
   })
