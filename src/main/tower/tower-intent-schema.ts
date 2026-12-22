@@ -48,6 +48,7 @@ const TowerIntentSchema = lazyZodSchema(() => {
     }),
     z.object({
       type: z.literal('add-bot'),
+      requestId: id(),
       hostId: id(),
       botId: id(),
       name: text(),
@@ -61,17 +62,33 @@ const TowerIntentSchema = lazyZodSchema(() => {
       role: text().nullable(),
       seat: seat.optional()
     }),
-    z.object({ type: z.literal('remove'), memberId: id() }),
-    z.object({ type: z.literal('set-commander'), memberId: id().nullable() }),
-    z.object({ type: z.literal('set-role'), memberId: id(), role: text().nullable() }),
+    z.object({ type: z.literal('remove'), requestId: id(), memberId: id() }),
+    z.object({ type: z.literal('set-commander'), requestId: id(), memberId: id().nullable() }),
+    z.object({
+      type: z.literal('set-role'),
+      requestId: id(),
+      memberId: id(),
+      role: text().nullable()
+    }),
     z.object({
       type: z.literal('set-profile'),
+      requestId: id(),
       memberId: id(),
       profile: towerMemberProfileSchema().partial()
     }),
-    z.object({ type: z.literal('move-seat'), memberId: id(), seat }),
-    z.object({ type: z.literal('bind-session'), memberId: id(), sessionKey: id() }),
-    z.object({ type: z.literal('unbind-session'), memberId: id(), sessionKey: id() })
+    z.object({ type: z.literal('move-seat'), requestId: id(), memberId: id(), seat }),
+    z.object({
+      type: z.literal('bind-session'),
+      requestId: id(),
+      memberId: id(),
+      sessionKey: id()
+    }),
+    z.object({
+      type: z.literal('unbind-session'),
+      requestId: id(),
+      memberId: id(),
+      sessionKey: id()
+    })
   ])
 })
 

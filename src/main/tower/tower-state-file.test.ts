@@ -12,7 +12,8 @@ const EMPTY: TowerState = {
   nextEmployeeNo: 1,
   commanderMemberId: null,
   commanderChosenByOwner: false,
-  members: []
+  members: [],
+  acceptedRequests: []
 }
 
 // 2026-12-22T08:09:10.123Z
@@ -61,10 +62,10 @@ describe('tower state file', () => {
 
   it('gives a restarted service the state the last one saved', async () => {
     const first = await service()
-    await first.apply({ type: 'add-bot', hostId: 'h1', botId: 'b1', name: 'Ada' })
+    await first.apply({ type: 'add-bot', requestId: 'q1', hostId: 'h1', botId: 'b1', name: 'Ada' })
     await first.apply({
       type: 'add-session',
-      requestId: 'r1',
+      requestId: 'q0',
       source: {
         kind: 'session',
         hostId: 'h1',
@@ -75,7 +76,7 @@ describe('tower state file', () => {
       profile: { name: 'Solo', avatar: null, avatarColor: null, avatarOutfit: null },
       role: 'Reviewer'
     })
-    await first.apply({ type: 'remove', memberId: 'm1' })
+    await first.apply({ type: 'remove', requestId: 'q2', memberId: 'm1' })
 
     const expected: TowerState = {
       schemaVersion: 1,
@@ -94,8 +95,7 @@ describe('tower state file', () => {
           joinedAt: 1000,
           lastKnownName: 'Ada',
           roleOverride: null,
-          profile: null,
-          requestId: null
+          profile: null
         },
         {
           memberId: 'm2',
@@ -113,9 +113,13 @@ describe('tower state file', () => {
           joinedAt: 1000,
           lastKnownName: 'Solo',
           roleOverride: 'Reviewer',
-          profile: { name: 'Solo', avatar: null, avatarColor: null, avatarOutfit: null },
-          requestId: 'r1'
+          profile: { name: 'Solo', avatar: null, avatarColor: null, avatarOutfit: null }
         }
+      ],
+      acceptedRequests: [
+        { requestId: 'q1', memberId: 'm1' },
+        { requestId: 'q0', memberId: 'm2' },
+        { requestId: 'q2', memberId: 'm1' }
       ]
     }
     expect((await service()).getState()).toEqual(expected)
@@ -124,14 +128,16 @@ describe('tower state file', () => {
   })
 
   it('leaves the saved file whole and no partial file when a write is interrupted', async () => {
-    await (await service()).apply({ type: 'add-bot', hostId: 'h1', botId: 'b1', name: 'Ada' })
+    await (
+      await service()
+    ).apply({ type: 'add-bot', requestId: 'q3', hostId: 'h1', botId: 'b1', name: 'Ada' })
     const saved = readFileSync(file, 'utf8')
 
     const failing = await service(async () => {
       throw new Error('interrupted')
     })
     await expect(
-      failing.apply({ type: 'add-bot', hostId: 'h1', botId: 'b2', name: 'Bo' })
+      failing.apply({ type: 'add-bot', requestId: 'q4', hostId: 'h1', botId: 'b2', name: 'Bo' })
     ).rejects.toThrow('The tower state could not be saved')
     expect(readFileSync(file, 'utf8')).toBe(saved)
     expect(readdirSync(dir)).toEqual(['tower-state.json'])
@@ -151,7 +157,64 @@ describe('tower state file', () => {
     }
   )
 
+  it('loads a state holding as many accepted requests as the limit allows', async () => {
+    const acceptedRequests = Array.from({ length: 256 }, (_unused, index) => ({
+      requestId: `q${index}`,
+      memberId: index === 0 ? 'm1' : null
+    }))
+    writeFileSync(file, JSON.stringify({ ...EMPTY, revision: 256, acceptedRequests }))
+    const state = (await service()).getState()
+    expect(state.revision).toBe(256)
+    expect(state.acceptedRequests).toHaveLength(256)
+    expect(state.acceptedRequests[0]).toEqual({ requestId: 'q0', memberId: 'm1' })
+    expect(state.acceptedRequests[255]).toEqual({ requestId: 'q255', memberId: null })
+    expect(readdirSync(dir)).toEqual(['tower-state.json'])
+    expect(logged).toEqual([])
+  })
+
   it.each([
+    [
+      'a state without its accepted requests',
+      '{"schemaVersion":1,"revision":0,"nextEmployeeNo":1,"commanderMemberId":null,"commanderChosenByOwner":false,"members":[]}'
+    ],
+    [
+      'the same request accepted twice',
+      JSON.stringify({
+        ...EMPTY,
+        revision: 2,
+        acceptedRequests: [
+          { requestId: 'q1', memberId: null },
+          { requestId: 'q1', memberId: null }
+        ]
+      })
+    ],
+    [
+      'one accepted request more than the limit',
+      JSON.stringify({
+        ...EMPTY,
+        revision: 257,
+        acceptedRequests: Array.from({ length: 257 }, (_unused, index) => ({
+          requestId: `q${index}`,
+          memberId: null
+        }))
+      })
+    ],
+    [
+      'an accepted request with an empty id',
+      JSON.stringify({
+        ...EMPTY,
+        revision: 1,
+        acceptedRequests: [{ requestId: '', memberId: null }]
+      })
+    ],
+    [
+      'an accepted request naming its member by number',
+      JSON.stringify({
+        ...EMPTY,
+        revision: 1,
+        acceptedRequests: [{ requestId: 'q1', memberId: 7 }]
+      })
+    ],
     ['text that is not JSON', '{"schemaVersion":1,"revis'],
     ['a state missing its members', '{"schemaVersion":1,"revision":4,"nextEmployeeNo":2}'],
     [
@@ -170,8 +233,7 @@ describe('tower state file', () => {
           joinedAt: 1,
           lastKnownName: memberId,
           roleOverride: null,
-          profile: null,
-          requestId: null
+          profile: null
         }))
       })
     ],
@@ -184,7 +246,13 @@ describe('tower state file', () => {
     expect(readFileSync(join(dir, `tower-state.json.corrupt-${STAMP}`), 'utf8')).toBe(bytes)
     expect(logged).toHaveLength(1)
 
-    await started.apply({ type: 'add-bot', hostId: 'h1', botId: 'b1', name: 'Ada' })
+    await started.apply({
+      type: 'add-bot',
+      requestId: 'q5',
+      hostId: 'h1',
+      botId: 'b1',
+      name: 'Ada'
+    })
     expect(readFileSync(join(dir, `tower-state.json.corrupt-${STAMP}`), 'utf8')).toBe(bytes)
     expect((await service()).getState().revision).toBe(1)
   })
@@ -198,7 +266,13 @@ describe('tower state file', () => {
     expect(logged).toHaveLength(1)
     expect(logged[0]).toContain('schemaVersion 2')
 
-    await started.apply({ type: 'add-bot', hostId: 'h1', botId: 'b1', name: 'Ada' })
+    await started.apply({
+      type: 'add-bot',
+      requestId: 'q6',
+      hostId: 'h1',
+      botId: 'b1',
+      name: 'Ada'
+    })
     expect(readFileSync(join(dir, `tower-state.json.newer-v2-${STAMP}`), 'utf8')).toBe(bytes)
     expect(readdirSync(dir).sort()).toEqual([
       'tower-state.json',

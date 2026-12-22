@@ -42,21 +42,43 @@ describe('tower:apply', () => {
     ['a string', 'remove'],
     ['an unknown type', { type: 'delete-bot', botId: 'b1' }],
     ['no type', { memberId: 'm1' }],
-    ['an empty member id', { type: 'remove', memberId: '' }],
-    ['a numeric member id', { type: 'remove', memberId: 7 }],
-    ['an empty bot id', { type: 'add-bot', hostId: 'h1', botId: '', name: 'Ada' }],
-    ['an empty host id', { type: 'add-bot', hostId: '', botId: 'b1', name: 'Ada' }],
-    ['a missing name', { type: 'add-bot', hostId: 'h1', botId: 'b1' }],
-    ['floor 0', { type: 'move-seat', memberId: 'm1', seat: { floor: 0, seat: 0 } }],
-    ['floor 1.5', { type: 'move-seat', memberId: 'm1', seat: { floor: 1.5, seat: 0 } }],
-    ['seat 5', { type: 'move-seat', memberId: 'm1', seat: { floor: 1, seat: 5 } }],
-    ['seat -1', { type: 'move-seat', memberId: 'm1', seat: { floor: 1, seat: -1 } }],
-    ['a seat as text', { type: 'move-seat', memberId: 'm1', seat: { floor: 1, seat: '2' } }],
+    ['an empty member id', { type: 'remove', requestId: 'q1', memberId: '' }],
+    ['a numeric member id', { type: 'remove', requestId: 'q1', memberId: 7 }],
+    ['an empty bot id', { type: 'add-bot', requestId: 'q1', hostId: 'h1', botId: '', name: 'Ada' }],
+    [
+      'an empty host id',
+      { type: 'add-bot', requestId: 'q1', hostId: '', botId: 'b1', name: 'Ada' }
+    ],
+    ['a missing name', { type: 'add-bot', requestId: 'q1', hostId: 'h1', botId: 'b1' }],
+    [
+      'floor 0',
+      { type: 'move-seat', requestId: 'q1', memberId: 'm1', seat: { floor: 0, seat: 0 } }
+    ],
+    [
+      'floor 1.5',
+      { type: 'move-seat', requestId: 'q1', memberId: 'm1', seat: { floor: 1.5, seat: 0 } }
+    ],
+    ['seat 5', { type: 'move-seat', requestId: 'q1', memberId: 'm1', seat: { floor: 1, seat: 5 } }],
+    [
+      'seat -1',
+      { type: 'move-seat', requestId: 'q1', memberId: 'm1', seat: { floor: 1, seat: -1 } }
+    ],
+    [
+      'a seat as text',
+      { type: 'move-seat', requestId: 'q1', memberId: 'm1', seat: { floor: 1, seat: '2' } }
+    ],
     [
       'a bad optional seat',
-      { type: 'add-bot', hostId: 'h1', botId: 'b1', name: 'Ada', seat: { floor: 1, seat: 9 } }
+      {
+        type: 'add-bot',
+        requestId: 'q1',
+        hostId: 'h1',
+        botId: 'b1',
+        name: 'Ada',
+        seat: { floor: 1, seat: 9 }
+      }
     ],
-    ['an undefined commander', { type: 'set-commander' }],
+    ['an undefined commander', { type: 'set-commander', requestId: 'q1' }],
     ['a listing without complete', { type: 'sync-bots', listing: { hostId: 'h1', bots: [] } }],
     [
       'a listed bot without an id',
@@ -79,10 +101,13 @@ describe('tower:apply', () => {
       'an empty request id',
       { type: 'add-session', requestId: '', source: session, profile, role: null }
     ],
-    ['an empty session key', { type: 'bind-session', memberId: 'm1', sessionKey: '' }],
+    [
+      'an empty session key',
+      { type: 'bind-session', requestId: 'q1', memberId: 'm1', sessionKey: '' }
+    ],
     [
       'a profile avatar as a number',
-      { type: 'set-profile', memberId: 'm1', profile: { avatar: 3 } }
+      { type: 'set-profile', requestId: 'q1', memberId: 'm1', profile: { avatar: 3 } }
     ]
   ])('rejects %s before the service', async (_name, raw) => {
     const { apply, applied } = harness()
@@ -90,10 +115,33 @@ describe('tower:apply', () => {
     expect(applied).toEqual([])
   })
 
+  it.each([
+    ['add-bot', { type: 'add-bot', hostId: 'h1', botId: 'b1', name: 'Ada' }],
+    ['add-session', { type: 'add-session', source: session, profile, role: null }],
+    ['remove', { type: 'remove', memberId: 'm1' }],
+    ['set-commander', { type: 'set-commander', memberId: null }],
+    ['set-role', { type: 'set-role', memberId: 'm1', role: null }],
+    ['set-profile', { type: 'set-profile', memberId: 'm1', profile: { name: 'New' } }],
+    ['move-seat', { type: 'move-seat', memberId: 'm1', seat: { floor: 1, seat: 0 } }],
+    ['bind-session', { type: 'bind-session', memberId: 'm1', sessionKey: 'k1' }],
+    ['unbind-session', { type: 'unbind-session', memberId: 'm1', sessionKey: 'k1' }]
+  ])('rejects %s with a missing, empty or numeric request id', async (_type, body) => {
+    const { apply, applied } = harness()
+    await expect(apply(body)).rejects.toThrow('Invalid tower intent: requestId')
+    await expect(apply({ ...body, requestId: '' })).rejects.toThrow(
+      'Invalid tower intent: requestId'
+    )
+    await expect(apply({ ...body, requestId: 7 })).rejects.toThrow(
+      'Invalid tower intent: requestId'
+    )
+    await expect(apply({ ...body, requestId: 'q1' })).rejects.toThrow('reached the service')
+    expect(applied).toEqual([{ ...body, requestId: 'q1' }])
+  })
+
   it('names the bad field', async () => {
     const { apply } = harness()
     await expect(
-      apply({ type: 'move-seat', memberId: 'm1', seat: { floor: 0, seat: 0 } })
+      apply({ type: 'move-seat', requestId: 'q1', memberId: 'm1', seat: { floor: 0, seat: 0 } })
     ).rejects.toThrow('Invalid tower intent: seat.floor')
   })
 
@@ -102,6 +150,7 @@ describe('tower:apply', () => {
     await expect(
       apply({
         type: 'add-bot',
+        requestId: 'q1',
         hostId: 'h1',
         botId: 'b1',
         name: 'Ada',
@@ -110,16 +159,23 @@ describe('tower:apply', () => {
       })
     ).rejects.toThrow('reached the service')
     expect(applied).toEqual([
-      { type: 'add-bot', hostId: 'h1', botId: 'b1', name: 'Ada', seat: { floor: 2, seat: 4 } }
+      {
+        type: 'add-bot',
+        requestId: 'q1',
+        hostId: 'h1',
+        botId: 'b1',
+        name: 'Ada',
+        seat: { floor: 2, seat: 4 }
+      }
     ])
   })
 
   it.each<TowerIntent>([
     { type: 'sync-bots', listing: { hostId: 'h1', complete: false, bots: [] } },
-    { type: 'set-commander', memberId: null },
-    { type: 'set-role', memberId: 'm1', role: null },
-    { type: 'set-profile', memberId: 'm1', profile: { name: 'New' } },
-    { type: 'unbind-session', memberId: 'm1', sessionKey: 'k1' }
+    { type: 'set-commander', requestId: 'q1', memberId: null },
+    { type: 'set-role', requestId: 'q1', memberId: 'm1', role: null },
+    { type: 'set-profile', requestId: 'q1', memberId: 'm1', profile: { name: 'New' } },
+    { type: 'unbind-session', requestId: 'q1', memberId: 'm1', sessionKey: 'k1' }
   ])('accepts $type', async (intent) => {
     const { apply, applied } = harness()
     await expect(apply(intent)).rejects.toThrow('reached the service')

@@ -5,7 +5,11 @@ import { z } from 'zod'
 import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { emptyTowerState } from '../../shared/tower/tower-state-reducer'
-import { TOWER_SCHEMA_VERSION, type TowerState } from '../../shared/tower/tower-state-contract'
+import {
+  TOWER_ACCEPTED_REQUEST_LIMIT,
+  TOWER_SCHEMA_VERSION,
+  type TowerState
+} from '../../shared/tower/tower-state-contract'
 import { writePluginFileAtomically } from '../plugins/installation/plugin-atomic-file-write'
 import {
   towerMemberProfileSchema,
@@ -30,8 +34,7 @@ const TowerStateSchema = lazyZodSchema(() => {
     joinedAt: z.number().finite(),
     lastKnownName: z.string(),
     roleOverride: z.string().nullable(),
-    profile: towerMemberProfileSchema().nullable(),
-    requestId: z.string().nullable()
+    profile: towerMemberProfileSchema().nullable()
   })
   return z.object({
     schemaVersion: z.literal(TOWER_SCHEMA_VERSION),
@@ -39,13 +42,16 @@ const TowerStateSchema = lazyZodSchema(() => {
     nextEmployeeNo: z.number().int().min(1),
     commanderMemberId: z.string().min(1).nullable(),
     commanderChosenByOwner: z.boolean(),
-    members: z.array(member)
+    members: z.array(member),
+    acceptedRequests: z
+      .array(z.object({ requestId: z.string().min(1), memberId: z.string().min(1).nullable() }))
+      .max(TOWER_ACCEPTED_REQUEST_LIMIT)
   })
 })
 
 const VersionedSchema = lazyZodSchema(() => z.object({ schemaVersion: z.number().int() }))
 
-/** Shape alone does not keep the promises the office makes: one person per seat, numbers never reused. */
+/** Shape alone does not keep the promises the office makes: one person per seat, numbers never reused, a request applied once. */
 function keepsTowerInvariants(state: TowerState): boolean {
   const ids = new Set<string>()
   const numbers = new Set<number>()
@@ -66,7 +72,8 @@ function keepsTowerInvariants(state: TowerState): boolean {
       seats.add(seat)
     }
   }
-  return true
+  const requests = new Set(state.acceptedRequests.map((request) => request.requestId))
+  return requests.size === state.acceptedRequests.length
 }
 
 function futureSchemaVersion(parsed: unknown): number | null {

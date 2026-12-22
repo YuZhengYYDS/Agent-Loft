@@ -5,7 +5,7 @@ import type { TowerIntent, TowerState } from '../../shared/tower/tower-state-con
 import { TowerService } from './tower-service'
 
 function addBot(n: number): TowerIntent {
-  return { type: 'add-bot', hostId: 'h1', botId: `b${n}`, name: `Bot ${n}` }
+  return { type: 'add-bot', requestId: `r${n}`, hostId: 'h1', botId: `b${n}`, name: `Bot ${n}` }
 }
 
 function harness(save?: (state: TowerState, call: number) => void | Promise<void>) {
@@ -127,7 +127,7 @@ describe('TowerService', () => {
 
   it('neither saves nor broadcasts an intent that changes nothing', async () => {
     const { service, log } = harness()
-    const result = await service.apply({ type: 'remove', memberId: 'nobody' })
+    const result = await service.apply({ type: 'remove', requestId: 'r1', memberId: 'nobody' })
     expect(result.changed).toBe(false)
     expect(result.error).toBe('unknown-member')
     expect(service.getState().revision).toBe(0)

@@ -54,9 +54,9 @@ it('tells open windows only, keeps one quit hook, and goes quiet after quit', as
   const b = fakeWindow(second)
   electron.windows.push(a.window, b.window)
 
-  await service.apply({ type: 'add-bot', hostId: 'h1', botId: 'b1', name: 'Ada' })
+  await service.apply({ type: 'add-bot', requestId: 'q1', hostId: 'h1', botId: 'b1', name: 'Ada' })
   second.closed = true
-  await service.apply({ type: 'add-bot', hostId: 'h1', botId: 'b2', name: 'Bo' })
+  await service.apply({ type: 'add-bot', requestId: 'q2', hostId: 'h1', botId: 'b2', name: 'Bo' })
 
   expect(a.received).toEqual([
     'tower:changed {"schemaVersion":1,"revision":1',
@@ -66,7 +66,7 @@ it('tells open windows only, keeps one quit hook, and goes quiet after quit', as
 
   electron.quitListeners[0]()
   await expect(
-    service.apply({ type: 'add-bot', hostId: 'h1', botId: 'b3', name: 'Cy' })
+    service.apply({ type: 'add-bot', requestId: 'q3', hostId: 'h1', botId: 'b3', name: 'Cy' })
   ).rejects.toThrow('The tower is closed')
   expect(a.received).toHaveLength(2)
 })
