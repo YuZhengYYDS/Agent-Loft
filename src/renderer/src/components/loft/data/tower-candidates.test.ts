@@ -25,6 +25,7 @@ function row(hostId: string, worktreeId: string, entityId: string): TowerSession
       title: `Chat on ${hostId}`,
       kind: 'chat',
       origin: 'home',
+      homeChat: false,
       status: 'idle',
       workspace: 'w',
       model: null,
