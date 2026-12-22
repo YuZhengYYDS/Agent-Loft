@@ -259,6 +259,7 @@ export const towerScene: TowerSceneModule = {
         if (destroyed || !options.animate || !visible) {
           return
         }
+        activeCues = activeCues.filter((item) => !(item.seat === seat && item.cue === cue))
         activeCues.push({ seat, cue, step: 0 })
         render(currentTowerTick())
         syncClock()
