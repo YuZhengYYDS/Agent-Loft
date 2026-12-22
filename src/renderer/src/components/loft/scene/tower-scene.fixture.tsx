@@ -117,7 +117,7 @@ function FloorCanvas({
 
 function FullTower({
   selectedIndex = null,
-  pixelScale = 2
+  pixelScale = 3
 }: {
   selectedIndex?: number | null
   pixelScale?: number
@@ -135,19 +135,24 @@ function FullTower({
 
 export const reference = defineFixture({
   width: 792,
-  render: () => <FullTower pixelScale={2} />
+  render: () => <FullTower pixelScale={3} />
+})
+
+export const reference1x = defineFixture({
+  width: 280,
+  render: () => <FullTower pixelScale={1} />
 })
 
 export const referenceSelected = defineFixture({
   width: 792,
-  render: () => <FullTower selectedIndex={0} pixelScale={2} />
+  render: () => <FullTower selectedIndex={0} pixelScale={3} />
 })
 
 export const commanderFloor = defineFixture({
   width: 792,
   render: () => (
     <div className="inline-flex flex-col bg-background p-3">
-      <FloorCanvas scene={REFERENCE_COMMANDER} pixelScale={2} />
+      <FloorCanvas scene={REFERENCE_COMMANDER} pixelScale={3} />
     </div>
   )
 })
@@ -156,7 +161,7 @@ export const regularFloor = defineFixture({
   width: 792,
   render: () => (
     <div className="inline-flex flex-col bg-background p-3">
-      <FloorCanvas scene={makeReferenceRegular(null)} pixelScale={2} />
+      <FloorCanvas scene={makeReferenceRegular(null)} pixelScale={3} />
     </div>
   )
 })

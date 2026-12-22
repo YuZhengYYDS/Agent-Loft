@@ -1,4 +1,4 @@
-// Dynamic foreground painter: workstations, characters, bubbles, selection highlight, and whiteboard notes.
+// Dynamic foreground painter for 256x112 floors: desks, chairs, characters, bubbles, selection, whiteboard notes.
 import layoutsData from '../../../assets/pixel-tower/scene-layouts.json'
 import { pixelPeople } from '../../../lib/pixel-people/pixel-people'
 import type { PixelBubble, PixelPose } from '../../../lib/pixel-people/pixel-people-contract'
@@ -145,16 +145,18 @@ function drawRegularSeat(
   tick: number
 ): void {
   const isRight = spec.facing === 'right'
-  const haloX = isRight ? spec.chairX - 2 : spec.deskX - 2
+  const haloX = isRight ? spec.chairX - 1 : spec.deskX - 1
+  const haloW = 64
 
+  // Keep halo tucked snugly under desk/chair footprint so back-row Seat 0 stays clear above Seat 3's head.
   if (person?.selected) {
-    drawSelectionHalo(ctx, haloX, spec.deskY + 11, 74, 13, scale)
+    drawSelectionHalo(ctx, haloX, spec.deskY + 8, haloW, 10, scale)
   }
 
-  drawDeskShadow(ctx, spec.deskX + 1, spec.deskY + 23, 50, 4, scale)
+  drawDeskShadow(ctx, spec.deskX + 1, spec.deskY + 19, 48, 3, scale)
   const cx = person ? spec.chairX : (spec.emptyChairX ?? spec.chairX)
   const cy = person ? spec.chairY : (spec.emptyChairY ?? spec.chairY)
-  drawDeskShadow(ctx, cx + 2, cy + 31, person ? 20 : 18, 4, scale)
+  drawDeskShadow(ctx, cx + 2, cy + 25, 16, 3, scale)
 
   const screenOn = person === null || person.status !== 'offline'
   const monitorSprite = isRight
@@ -185,8 +187,9 @@ function drawRegularSeat(
   drawSprite(ctx, spec.prop, spec.propX, spec.propY, scale, theme)
   drawSeatedPerson(ctx, person, spec.facing, spec.personX, spec.personY, scale, tick)
 
-  const bubbleX = isRight ? spec.personX + 12 : spec.personX - 4
-  drawStatusBubble(ctx, person.status, bubbleX, spec.personY - 14, scale, tick)
+  // Place bubble cleanly in the sunlit aisle above/inward of the character (clear of upper desks & raised hand).
+  const bubbleX = isRight ? spec.personX + 14 : spec.personX - 17
+  drawStatusBubble(ctx, person.status, bubbleX, spec.personY - 12, scale, tick)
 }
 
 export function paintRegularDynamic(
@@ -209,29 +212,30 @@ function drawWhiteboardNotes(
   if (!board) {
     return
   }
+  // Per-category caps sum to 9 (3x3 grid), guaranteeing every non-zero category stays visible.
   const notes: string[] = []
   const pushNotes = (count: number, color: string, cap: number): void => {
     for (let i = 0; i < Math.min(cap, Math.max(0, count)); i++) {
       notes.push(color)
     }
   }
-  pushNotes(board.working, '#8CE084', 4)
-  pushNotes(board.needsInput, '#FCE068', 3)
-  pushNotes(board.failed, '#FF8C82', 3)
-  pushNotes(board.completed, '#A6D6FA', 3)
+  pushNotes(board.working, '#8CE084', 3)
+  pushNotes(board.needsInput, '#FCE068', 2)
+  pushNotes(board.failed, '#FF8C82', 2)
+  pushNotes(board.completed, '#A6D6FA', 2)
 
-  const bx = BOARD_RECT.x + 7
-  const by = BOARD_RECT.y + 9
+  const bx = BOARD_RECT.x + 5
+  const by = BOARD_RECT.y + 7
   const maxNotes = Math.min(9, notes.length)
   for (let i = 0; i < maxNotes; i++) {
-    const nx = bx + (i % 3) * 8
-    const ny = by + Math.floor(i / 3) * 9
+    const nx = bx + (i % 3) * 6
+    const ny = by + Math.floor(i / 3) * 7
     ctx.fillStyle = 'rgba(46, 32, 43, 0.22)'
-    ctx.fillRect((nx + 1) * scale, (ny + 1) * scale, 6 * scale, 7 * scale)
+    ctx.fillRect((nx + 1) * scale, (ny + 1) * scale, 5 * scale, 5 * scale)
     ctx.fillStyle = notes[i]
-    ctx.fillRect(nx * scale, ny * scale, 6 * scale, 7 * scale)
+    ctx.fillRect(nx * scale, ny * scale, 5 * scale, 5 * scale)
     ctx.fillStyle = 'rgba(255, 255, 255, 0.45)'
-    ctx.fillRect(nx * scale, ny * scale, 6 * scale, scale)
+    ctx.fillRect(nx * scale, ny * scale, 5 * scale, scale)
   }
 }
 
@@ -246,9 +250,9 @@ export function paintCommanderDynamic(
   const commander = scene.commander
 
   if (commander?.selected) {
-    drawSelectionHalo(ctx, c.deskX - 4, c.deskY + 38, 164, 22, scale)
+    drawSelectionHalo(ctx, c.deskX - 3, c.deskY + 25, 110, 16, scale)
   }
-  drawDeskShadow(ctx, c.deskX + 2, c.deskY + 52, 152, 6, scale)
+  drawDeskShadow(ctx, c.deskX + 2, c.deskY + 36, 100, 4, scale)
   drawSprite(ctx, 'execChair', c.chairX, c.chairY, scale, theme)
 
   if (commander) {
@@ -257,18 +261,18 @@ export function paintCommanderDynamic(
   drawSprite(ctx, 'execDesk', c.deskX, c.deskY, scale, theme)
 
   // Stepped pixel-art warm golden lamp pool radiating from brass shade onto desktop
-  const lx = c.lampX - 10
+  const lx = c.lampX - 8
   const ly = c.deskY
   if (theme === 'dark') {
     ctx.fillStyle = 'rgba(255, 224, 130, 0.14)'
-    ctx.fillRect((lx - 8) * scale, (ly - 6) * scale, 34 * scale, 18 * scale)
+    ctx.fillRect((lx - 6) * scale, (ly - 5) * scale, 26 * scale, 14 * scale)
     ctx.fillStyle = 'rgba(255, 232, 152, 0.22)'
-    ctx.fillRect((lx - 3) * scale, (ly - 2) * scale, 26 * scale, 12 * scale)
+    ctx.fillRect((lx - 2) * scale, (ly - 2) * scale, 20 * scale, 10 * scale)
     ctx.fillStyle = 'rgba(255, 244, 196, 0.26)'
-    ctx.fillRect((lx + 1) * scale, (ly + 1) * scale, 18 * scale, 7 * scale)
+    ctx.fillRect((lx + 1) * scale, (ly + 1) * scale, 14 * scale, 5 * scale)
   } else {
     ctx.fillStyle = 'rgba(255, 244, 196, 0.18)'
-    ctx.fillRect(lx * scale, (ly + 1) * scale, 22 * scale, 9 * scale)
+    ctx.fillRect(lx * scale, (ly + 1) * scale, 18 * scale, 7 * scale)
   }
 
   const screenOn = commander === null || commander.status !== 'offline'

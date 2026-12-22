@@ -1,12 +1,14 @@
-"""Authoring script for Living Pixel Tower furniture, props, and floor layouts (Round 2 refined).
+"""Authoring script for Living Pixel Tower M1.1 (256x112 floor, 256x24 roof, 256x16 ground).
 
-Refinements in Round 2:
-  - Hand-sculpted pointed botanical fronds & arching stems for monstera, houseplants, ivy, and bushes
-  - Plush rounded 3/4 dusty-teal sofas with angled cushions & soft-creased mustard throw pillows
-  - Gently angled executive dual monitors with perspective bevel & multi-pane code highlights
-  - Added compact walnut filing cabinet on 2F (per spec-v1 §4)
-  - Richer sleeping orange tabby cat with distinct stripes, cute ears, curled tail, and braided rug
-  - Refined easel whiteboard with warm paper surface & crisp marker tray
+Generates:
+  - src/renderer/src/assets/pixel-tower/scene-sprites.json
+  - src/renderer/src/assets/pixel-tower/scene-layouts.json
+
+Proportion targets (matching reference.png at 256x112):
+  - Regular desk: 48x22 (18.75% of 256px floor width; target 18-20%)
+  - Commander executive desk: 102x38 (39.84% of 256px floor width; target ~40%)
+  - Characters stay full 28x40 side / 32x40 front (~33% of 112px floor height; target >=22%)
+  - Furniture & decor redrawn cleanly at crisp 16-bit density for 3x-4x viewing.
 """
 
 from __future__ import annotations
@@ -34,7 +36,6 @@ def _draw_leaf(
     steps = max(4, int(length * 2.2))
     for i in range(steps + 1):
         t = i / steps
-        # Pointed botanical profile: tapers gently at stem, fullest at 40%, crisp tip at 100%
         profile = math.sin(math.pi * (t ** 0.78))
         half_w = width * profile
         cx = x0 + ca * (t * length)
@@ -58,896 +59,804 @@ def _draw_leaf(
 
 
 def build_desk_1f() -> PixelCanvas:
-    c = PixelCanvas(52, 26)
-    # Warm sunlit honey-oak tabletop
-    c.rect(2, 2, 48, 7, "dk2")
-    c.hline(3, 48, 2, "dk1")
-    c.hline(3, 48, 3, "dk1")
-    c.hline(2, 49, 8, "dk3")
-    c.hline(2, 49, 9, "dk4")
-    c.hline(7, 17, 5, "dk1")
-    c.hline(26, 38, 6, "dk3")
-    # Modesty apron
-    c.rect(5, 10, 42, 5, "dk3")
-    c.hline(6, 45, 10, "dk4")
-    c.hline(6, 45, 14, "dk4")
-    # Sturdy tapered legs + back depth legs
-    c.rect(3, 10, 4, 15, "dk3")
-    c.vline(3, 10, 24, "dk2")
-    c.vline(6, 10, 24, "dk4")
-    c.rect(45, 10, 4, 15, "dk3")
-    c.vline(45, 10, 24, "dk2")
-    c.vline(48, 10, 24, "dk4")
-    c.rect(9, 15, 3, 7, "dk5")
-    c.rect(40, 15, 3, 7, "dk5")
-    # Right side pedestal drawers with subtle wood pulls
-    c.rect(35, 10, 10, 11, "dk3")
-    c.box(36, 11, 8, 4, "dk4", "dk2")
-    c.hline(39, 41, 13, "dk5")
-    c.box(36, 16, 8, 4, "dk4", "dk2")
-    c.hline(39, 41, 18, "dk5")
+    """50x22 front-elevated 3/4 honey-oak office desk (48px visible = 18.75% of 256px floor)."""
+    c = PixelCanvas(50, 22)
+    # Sunlit beveled tabletop (y=1..7)
+    c.rect(2, 1, 46, 6, "dk2")
+    c.hline(3, 46, 1, "dk1")
+    c.hline(3, 46, 2, "dk1")
+    c.hline(2, 47, 6, "dk3")
+    c.hline(2, 47, 7, "dk4")
+    c.hline(6, 16, 4, "dk1")
+    c.hline(25, 37, 5, "dk3")
+    # Front apron / modesty panel
+    c.rect(5, 8, 40, 4, "dk3")
+    c.hline(6, 43, 8, "dk4")
+    c.hline(6, 43, 11, "dk4")
+    # Tapered oak legs + recessed inner depth legs
+    c.rect(3, 8, 4, 13, "dk3")
+    c.vline(3, 8, 20, "dk2")
+    c.vline(6, 8, 20, "dk4")
+    c.rect(43, 8, 4, 13, "dk3")
+    c.vline(43, 8, 20, "dk2")
+    c.vline(46, 8, 20, "dk4")
+    c.rect(9, 12, 3, 6, "dk5")
+    c.rect(38, 12, 3, 6, "dk5")
+    # Right side pedestal drawers
+    c.rect(34, 8, 9, 10, "dk3")
+    c.box(35, 9, 7, 4, "dk4", "dk2")
+    c.hline(37, 39, 11, "dk5")
+    c.box(35, 14, 7, 4, "dk4", "dk2")
+    c.hline(37, 39, 16, "dk5")
     c.auto_outline("O")
     return c
 
 
 def build_chair_side_right() -> PixelCanvas:
-    c = PixelCanvas(24, 34)
-    c.rect(3, 5, 5, 15, "ch2")
-    c.vline(3, 6, 18, "ch1")
-    c.vline(7, 6, 19, "ch3")
-    c.hline(4, 7, 4, "ch1")
-    c.rect(4, 13, 3, 4, "ch3")
-    c.rect(5, 20, 3, 4, "ch3")
-    c.rect(6, 21, 13, 4, "ch2")
-    c.hline(7, 18, 21, "ch1")
-    c.hline(6, 18, 24, "ch3")
-    c.rect(7, 17, 10, 2, "ch1")
-    c.rect(10, 19, 2, 3, "ch3")
-    c.rect(11, 25, 3, 5, "ch3")
-    c.vline(11, 25, 29, "ch2")
-    c.hline(5, 19, 30, "ch3")
-    c.hline(6, 18, 29, "ch2")
-    c.rect(4, 31, 3, 2, "ch4")
-    c.rect(11, 31, 3, 2, "ch4")
-    c.rect(18, 31, 3, 2, "ch4")
+    """20x28 ergonomic charcoal office chair facing RIGHT (mirrored for left)."""
+    c = PixelCanvas(20, 28)
+    c.rect(2, 3, 5, 13, "ch2")
+    c.vline(2, 4, 14, "ch1")
+    c.vline(6, 4, 15, "ch3")
+    c.hline(3, 6, 2, "ch1")
+    c.rect(3, 10, 3, 3, "ch3")
+    c.rect(4, 16, 3, 3, "ch3")
+    c.rect(5, 17, 11, 3, "ch2")
+    c.hline(6, 15, 17, "ch1")
+    c.hline(5, 15, 19, "ch3")
+    c.rect(6, 14, 8, 2, "ch1")
+    c.rect(8, 16, 2, 2, "ch3")
+    c.rect(9, 20, 3, 4, "ch3")
+    c.vline(9, 20, 23, "ch2")
+    c.hline(4, 16, 24, "ch3")
+    c.hline(5, 15, 23, "ch2")
+    c.rect(3, 25, 3, 2, "ch4")
+    c.rect(9, 25, 3, 2, "ch4")
+    c.rect(15, 25, 3, 2, "ch4")
     c.auto_outline("O")
     return c
 
 
 def build_chair_back() -> PixelCanvas:
-    c = PixelCanvas(22, 34)
-    c.rect(4, 3, 14, 17, "ch2")
-    c.hline(6, 15, 2, "ch1")
-    c.hline(5, 16, 3, "ch1")
-    c.rect(5, 4, 3, 14, "ch1")
-    c.rect(14, 4, 4, 15, "ch3")
-    c.hline(5, 16, 12, "ch3")
-    c.hline(6, 15, 18, "ch3")
-    c.rect(1, 15, 3, 5, "ch2")
-    c.vline(1, 15, 19, "ch1")
-    c.rect(18, 15, 3, 5, "ch3")
-    c.rect(4, 20, 14, 4, "ch3")
-    c.hline(5, 16, 20, "ch2")
-    c.rect(9, 24, 4, 5, "ch3")
-    c.vline(10, 24, 28, "ch2")
-    c.hline(4, 17, 29, "ch3")
-    c.hline(5, 16, 28, "ch2")
-    c.rect(3, 30, 3, 2, "ch4")
-    c.rect(9, 30, 4, 2, "ch4")
-    c.rect(16, 30, 3, 2, "ch4")
+    """20x28 rear-facing ergonomic chair for empty Seat 1."""
+    c = PixelCanvas(20, 28)
+    c.rect(4, 2, 12, 14, "ch2")
+    c.hline(6, 13, 1, "ch1")
+    c.hline(5, 14, 2, "ch1")
+    c.rect(5, 3, 3, 12, "ch1")
+    c.rect(13, 3, 3, 12, "ch3")
+    c.hline(5, 14, 10, "ch3")
+    c.hline(6, 13, 15, "ch3")
+    c.rect(1, 12, 3, 4, "ch2")
+    c.vline(1, 12, 15, "ch1")
+    c.rect(16, 12, 3, 4, "ch3")
+    c.rect(4, 16, 12, 4, "ch3")
+    c.hline(5, 14, 16, "ch2")
+    c.rect(8, 20, 4, 4, "ch3")
+    c.vline(9, 20, 23, "ch2")
+    c.hline(4, 15, 24, "ch3")
+    c.hline(5, 14, 23, "ch2")
+    c.rect(3, 25, 3, 2, "ch4")
+    c.rect(8, 25, 4, 2, "ch4")
+    c.rect(14, 25, 3, 2, "ch4")
     c.auto_outline("O")
     return c
 
 
 def build_monitor(facing: str, screen_on: bool = True) -> PixelCanvas:
-    c = PixelCanvas(22, 20)
-    c.rect(7, 17, 8, 2, "ch3")
-    c.hline(8, 13, 17, "ch2")
-    c.rect(10, 14, 2, 4, "ch3")
-    c.rect(2, 2, 18, 12, "ch3")
-    c.hline(3, 18, 2, "ch1")
-    c.vline(2, 2, 13, "ch2")
-    c.hline(2, 19, 13, "ch4")
-    c.rect(4, 4, 14, 8, "sc0" if screen_on else "scOff")
+    """20x17 widescreen desk monitor."""
+    c = PixelCanvas(20, 17)
+    c.rect(6, 14, 8, 2, "ch3")
+    c.hline(7, 12, 14, "ch2")
+    c.rect(9, 12, 2, 3, "ch3")
+    c.rect(2, 2, 16, 10, "ch3")
+    c.hline(3, 16, 2, "ch1")
+    c.vline(2, 2, 11, "ch2")
+    c.hline(2, 17, 11, "ch4")
+    c.rect(4, 4, 12, 6, "sc0" if screen_on else "scOff")
     if screen_on:
-        c.hline(4, 17, 4, "sc1")
-        c.hline(5, 11, 5, "scT")
-        c.hline(6, 14, 7, "scA")
-        c.hline(5, 10, 9, "scP")
-        c.hline(12, 15, 9, "scG")
-        c.hline(6, 13, 10, "scT")
-        c.px(18, 12, "scG")
+        c.hline(4, 15, 4, "sc1")
+        c.hline(5, 10, 5, "scT")
+        c.hline(6, 13, 7, "scA")
+        c.hline(5, 9, 8, "scP")
+        c.hline(11, 14, 8, "scG")
+        c.px(16, 10, "scG")
     c.auto_outline("O")
     return c.mirror_x() if facing == "right" else c
 
 
 def build_keyboard() -> PixelCanvas:
-    c = PixelCanvas(14, 5)
-    c.rect(1, 1, 12, 3, "ch2")
-    c.hline(2, 11, 1, "ch1")
-    for x in range(2, 12, 2):
+    c = PixelCanvas(12, 4)
+    c.rect(1, 1, 10, 2, "ch2")
+    c.hline(2, 9, 1, "ch1")
+    for x in range(2, 10, 2):
         c.px(x, 2, "g")
-    c.hline(4, 9, 3, "ch3")
     c.auto_outline("O")
     return c
 
 
 def build_mug() -> PixelCanvas:
-    """8x9 cozy ceramic coffee mug with shaded rim, dark coffee, and visible C-handle."""
-    c = PixelCanvas(8, 9)
-    c.rect(1, 2, 5, 6, "w")
-    c.vline(1, 2, 7, "w")
-    c.vline(4, 3, 7, "wl1")
-    c.vline(5, 2, 7, "g")
-    c.hline(2, 4, 7, "g")
-    # Dark coffee liquid inside open rim
-    c.hline(2, 4, 2, "dk5")
-    c.px(2, 2, "dk4")
-    # Clear curved C-handle on right
-    c.px(6, 3, "w")
-    c.px(6, 4, "g")
-    c.px(6, 5, "g")
-    c.px(6, 6, "g")
+    """7x8 shaded ceramic coffee mug with handle for 1F desks."""
+    c = PixelCanvas(7, 8)
+    c.rect(1, 2, 4, 5, "w")
+    c.vline(3, 3, 6, "wl1")
+    c.vline(4, 2, 6, "g")
+    c.hline(2, 3, 2, "dk5")
+    c.px(5, 3, "w")
     c.px(5, 4, "g")
+    c.px(5, 5, "g")
     c.auto_outline("O")
     return c
 
 
 def build_exec_mug() -> PixelCanvas:
-    """10x10 executive white ceramic coffee mug with warm shading, dark coffee rim, and curved handle."""
-    c = PixelCanvas(10, 10)
-    # Ceramic mug body (x=1..6, y=2..8)
-    c.rect(1, 2, 6, 7, "w")
-    c.vline(1, 2, 8, "w")
-    c.vline(2, 3, 8, "w")
-    c.rect(4, 3, 2, 6, "wl1")
-    c.vline(6, 2, 8, "g")
-    c.hline(2, 5, 8, "g")
-    # Oval rim + rich dark coffee top
-    c.hline(2, 5, 2, "dk5")
-    c.hline(2, 4, 3, "dk4")
-    c.px(1, 2, "wl1")
-    c.px(6, 2, "g")
-    # Crisp C-shaped curved ceramic handle (x=7..8, y=3..7) with hollow hole inside!
-    c.px(7, 3, "w")
-    c.px(8, 4, "w")
-    c.px(8, 5, "g")
-    c.px(8, 6, "g")
-    c.px(7, 7, "g")
+    """9x9 executive white ceramic coffee mug with rim, dark coffee, and curved C-handle."""
+    c = PixelCanvas(9, 9)
+    c.rect(1, 2, 5, 6, "w")
+    c.vline(1, 2, 7, "w")
+    c.vline(4, 3, 7, "wl1")
+    c.vline(5, 2, 7, "g")
+    c.hline(2, 4, 7, "g")
+    c.hline(2, 4, 2, "dk5")
+    c.px(2, 3, "dk4")
+    # Crisp C-shaped handle with open center
+    c.px(6, 3, "w")
+    c.px(7, 4, "w")
+    c.px(7, 5, "g")
+    c.px(6, 6, "g")
     c.auto_outline("O")
     return c
 
 
 def build_pen_cup() -> PixelCanvas:
-    c = PixelCanvas(7, 10)
-    c.rect(2, 4, 4, 5, "dk2")
-    c.vline(5, 4, 8, "dk4")
-    c.vline(2, 1, 3, "bkR")
-    c.vline(4, 1, 3, "bkB")
-    c.vline(5, 2, 3, "bkY")
+    c = PixelCanvas(6, 8)
+    c.rect(1, 3, 4, 4, "dk2")
+    c.vline(4, 3, 6, "dk4")
+    c.vline(1, 1, 2, "bkR")
+    c.vline(3, 1, 2, "bkB")
+    c.vline(4, 2, 2, "bkY")
     c.auto_outline("O")
     return c
 
 
 def build_folders_purple() -> PixelCanvas:
-    c = PixelCanvas(16, 10)
-    c.rect(1, 5, 14, 4, "cR3")
-    c.hline(2, 13, 5, "cR2")
-    c.hline(2, 13, 7, "w")
-    c.rect(2, 2, 13, 4, "cR2")
-    c.hline(3, 13, 2, "cR1")
-    c.hline(3, 13, 4, "w")
+    c = PixelCanvas(13, 8)
+    c.rect(1, 4, 11, 3, "cR3")
+    c.hline(2, 10, 4, "cR2")
+    c.hline(2, 10, 5, "w")
+    c.rect(2, 1, 10, 3, "cR2")
+    c.hline(3, 10, 1, "cR1")
+    c.hline(3, 10, 2, "w")
     c.auto_outline("O")
     return c
 
 
 def build_exec_desk() -> PixelCanvas:
-    """156x54 grand dark-walnut executive desk with ornate beveled panels & grain."""
-    c = PixelCanvas(156, 54)
-    c.rect(2, 2, 152, 11, "wn2")
-    c.hline(3, 152, 2, "wn1")
-    c.hline(3, 152, 3, "wn1")
-    c.hline(3, 152, 4, "wn1")
-    c.hline(2, 153, 11, "wn3")
-    c.hline(2, 153, 12, "wn4")
-    c.hline(2, 153, 13, "wn5")
-    # Subtle wood grain streaks
-    for gx, gw, gy in [(12, 28, 6), (54, 34, 7), (104, 32, 6), (26, 22, 9), (88, 28, 9)]:
-        c.hline(gx, gx + gw, gy, "wn1" if gy == 6 else "wn3")
-    # Front body
-    c.rect(6, 14, 144, 37, "wn3")
-    c.hline(6, 149, 14, "wn5")
-    c.hline(6, 149, 15, "wn2")
-    # Twin side pedestals + ceremonial center panel with subtle brass corner studs
-    for px0, pw in [(10, 34), (48, 60), (112, 34)]:
-        c.box(px0, 18, pw, 28, "wn4", "wn2")
-        c.box(px0 + 3, 21, pw - 6, 22, "wn3", "wn3")
-        c.hline(px0 + 4, px0 + pw - 5, 21, "wn1")
-        c.vline(px0 + 3, 21, 41, "wn1")
-        c.hline(px0 + 4, px0 + pw - 5, 42, "wn4")
-        c.vline(px0 + pw - 4, 22, 42, "wn4")
-    # Subtle decorative brass drawer pulls on outer pedestals
-    c.hline(24, 30, 25, "brs2")
-    c.hline(25, 29, 24, "brs1")
-    c.hline(126, 132, 25, "brs2")
-    c.hline(127, 131, 24, "brs1")
-    # Bottom baseboard plinth
-    c.rect(4, 47, 148, 5, "wn4")
-    c.hline(5, 150, 47, "wn2")
-    c.hline(5, 150, 51, "wn5")
+    """104x38 grand dark-walnut double-pedestal commander desk (102px visible = 39.84% of 256px floor)."""
+    c = PixelCanvas(104, 38)
+    # Beveled sunlit walnut desktop (y=1..9)
+    c.rect(2, 1, 100, 8, "wn2")
+    c.hline(3, 100, 1, "wn1")
+    c.hline(3, 100, 2, "wn1")
+    c.hline(2, 101, 7, "wn3")
+    c.hline(2, 101, 8, "wn4")
+    c.hline(2, 101, 9, "wn5")
+    for gx, gw, gy in [(10, 20, 4), (42, 24, 5), (74, 20, 4), (24, 18, 6)]:
+        c.hline(gx, gx + gw, gy, "wn1" if gy == 4 else "wn3")
+    # Front walnut body (y=10..35)
+    c.rect(5, 10, 94, 25, "wn3")
+    c.hline(5, 98, 10, "wn5")
+    c.hline(5, 98, 11, "wn2")
+    # Left pedestal, ceremonial center panel, right pedestal
+    for px0, pw in [(8, 23), (34, 36), (73, 23)]:
+        c.box(px0, 13, pw, 19, "wn4", "wn2")
+        c.box(px0 + 2, 15, pw - 4, 15, "wn3", "wn3")
+        c.hline(px0 + 3, px0 + pw - 4, 15, "wn1")
+        c.vline(px0 + 2, 15, 29, "wn1")
+        c.hline(px0 + 3, px0 + pw - 4, 29, "wn4")
+        c.vline(px0 + pw - 3, 16, 29, "wn4")
+    # Brass drawer pulls on twin pedestals
+    c.hline(16, 22, 19, "brs2")
+    c.hline(17, 21, 18, "brs1")
+    c.hline(81, 87, 19, "brs2")
+    c.hline(82, 86, 18, "brs1")
+    # Baseboard plinth
+    c.rect(3, 33, 98, 4, "wn4")
+    c.hline(4, 99, 33, "wn2")
+    c.hline(4, 99, 36, "wn5")
     c.auto_outline("O")
     return c
 
 
 def build_exec_chair() -> PixelCanvas:
-    c = PixelCanvas(38, 40)
-    c.rect(6, 3, 26, 32, "lt2")
-    c.hline(9, 28, 2, "lt1")
-    c.hline(8, 29, 3, "lt1")
-    c.rect(7, 4, 4, 28, "lt1")
-    c.rect(27, 4, 5, 29, "lt3")
-    for ty in (10, 18, 26):
-        c.hline(10, 27, ty, "lt3")
-        c.px(14, ty, "lt4")
-        c.px(23, ty, "lt4")
-        c.px(14, ty - 1, "lt1")
-        c.px(23, ty - 1, "lt1")
-    c.rect(2, 22, 5, 12, "lt3")
-    c.vline(3, 23, 32, "lt1")
-    c.rect(31, 22, 5, 12, "lt3")
-    c.vline(32, 23, 32, "lt1")
+    """32x34 high-back tufted warm brown leather commander chair."""
+    c = PixelCanvas(32, 34)
+    c.rect(5, 2, 22, 28, "lt2")
+    c.hline(8, 23, 1, "lt1")
+    c.hline(7, 24, 2, "lt1")
+    c.rect(6, 3, 3, 25, "lt1")
+    c.rect(23, 3, 4, 26, "lt3")
+    for ty in (8, 15, 22):
+        c.hline(8, 23, ty, "lt3")
+        c.px(12, ty, "lt4")
+        c.px(19, ty, "lt4")
+        c.px(12, ty - 1, "lt1")
+        c.px(19, ty - 1, "lt1")
+    c.rect(2, 18, 4, 10, "lt3")
+    c.vline(3, 19, 27, "lt1")
+    c.rect(26, 18, 4, 10, "lt3")
+    c.vline(27, 19, 27, "lt1")
     c.auto_outline("O")
     return c
 
 
 def build_exec_monitor(side: str, screen_on: bool = True) -> PixelCanvas:
-    """34x26 angled executive monitor with gentle 3/4 inward perspective tilt!"""
-    c = PixelCanvas(34, 26)
-    c.rect(11, 22, 12, 3, "ch3")
-    c.hline(12, 21, 22, "ch1")
-    c.rect(15, 18, 4, 5, "ch3")
-    # Gently angled bezel (left side 2px taller than right side for natural 3/4 angle!)
-    for x in range(2, 32):
-        t = (x - 2) / 29.0
-        y_top = int(round(2 + t * 2.0))
-        y_bot = int(round(19 - t * 1.0))
+    """26x21 angled executive widescreen monitor."""
+    c = PixelCanvas(26, 21)
+    c.rect(8, 18, 10, 2, "ch3")
+    c.hline(9, 16, 18, "ch1")
+    c.rect(11, 15, 4, 4, "ch3")
+    for x in range(2, 24):
+        t = (x - 2) / 21.0
+        y_top = int(round(2 + t * 1.6))
+        y_bot = int(round(15 - t * 0.8))
         for y in range(y_top, y_bot + 1):
             if y == y_top:
                 tok = "ch1"
             elif y == y_bot:
                 tok = "ch4"
-            elif x <= 3 or x >= 30 or y <= y_top + 1 or y >= y_bot - 1:
+            elif x <= 3 or x >= 22 or y <= y_top + 1 or y >= y_bot - 1:
                 tok = "ch2" if x <= 4 else "ch3"
             else:
                 tok = "sc0" if screen_on else "scOff"
             c.px(x, y, tok)
     if screen_on:
-        # Subtle multi-line angled code/dashboard bars inside screen
         bars = [
-            (6, 15, 6, "scT"), (18, 27, 7, "scA"),
-            (6, 19, 8, "scP"), (21, 27, 9, "scG"),
-            (6, 14, 10, "scG"), (16, 26, 11, "scT"),
-            (6, 22, 12, "scA"), (6, 15, 14, "scP"),
+            (5, 12, 5, "scT"), (14, 20, 6, "scA"),
+            (5, 15, 7, "scP"), (17, 20, 8, "scG"),
+            (5, 11, 9, "scG"), (13, 19, 10, "scT"),
+            (5, 17, 11, "scA"),
         ]
         for bx0, bx1, by, tok in bars:
             for bx in range(bx0, bx1 + 1):
                 c.px(bx, by, tok)
-        c.px(29, 17, "scG")
+        c.px(21, 14, "scG")
     c.auto_outline("O")
     return c.mirror_x() if side == "right" else c
 
 
 def build_brass_lamp() -> PixelCanvas:
-    c = PixelCanvas(22, 32)
-    c.rect(10, 27, 10, 4, "brs3")
-    c.hline(11, 18, 27, "brs1")
-    c.hline(11, 18, 28, "brs2")
-    c.line(15, 26, 18, 15, "brs2")
-    c.line(14, 26, 17, 15, "brs3")
-    c.rect(16, 13, 3, 3, "brs1")
-    c.line(16, 13, 9, 6, "brs2")
-    c.line(16, 14, 9, 7, "brs3")
-    c.ellipse(7.5, 8.0, 5.5, 3.8, "brs2")
-    c.ellipse(6.5, 6.8, 3.2, 1.8, "brs1")
-    c.hline(3, 11, 10, "brs3")
-    c.hline(4, 10, 11, "glow")
-    c.hline(5, 9, 12, "brs1")
+    """18x26 classic warm brass architect desk lamp."""
+    c = PixelCanvas(18, 26)
+    c.rect(8, 22, 8, 3, "brs3")
+    c.hline(9, 14, 22, "brs1")
+    c.line(12, 21, 15, 12, "brs2")
+    c.line(11, 21, 14, 12, "brs3")
+    c.rect(13, 10, 3, 3, "brs1")
+    c.line(13, 10, 8, 5, "brs2")
+    c.line(13, 11, 8, 6, "brs3")
+    c.ellipse(6.5, 6.8, 4.5, 3.0, "brs2")
+    c.ellipse(5.8, 5.8, 2.5, 1.4, "brs1")
+    c.hline(3, 9, 8, "brs3")
+    c.hline(4, 8, 9, "glow")
     c.auto_outline("O")
     return c
 
 
-def build_sofa(width: int, height: int, has_pillow: bool = True) -> PixelCanvas:
-    """Plush 3/4 cozy dusty-teal sofa with rounded cushion pillows & tilted mustard throw pillow."""
+def build_sofa(width: int, height: int) -> PixelCanvas:
+    """Compact plush 3/4 dusty-teal sofa with rounded cushions & tilted mustard throw pillow."""
     c = PixelCanvas(width, height)
-    # Tapered oak wooden feet
-    c.rect(5, height - 4, 4, 3, "dk4")
-    c.px(5, height - 4, "dk2")
-    c.rect(width - 9, height - 4, 4, 3, "dk4")
-    c.px(width - 9, height - 4, "dk2")
-
+    c.rect(4, height - 3, 3, 2, "dk4")
+    c.rect(width - 7, height - 3, 3, 2, "dk4")
     back_h = height // 2 + 1
     mid_x = width // 2
-    # Rounded plush twin backrest cushions
-    c.rounded_rect(5, 2, mid_x - 5, back_h, "sf2")
-    c.rounded_rect(mid_x, 2, width - mid_x - 5, back_h, "sf2")
-    # Top sunlit cushion rolls & tufted button dimples
-    c.hline(7, mid_x - 2, 3, "sf1")
-    c.hline(mid_x + 2, width - 8, 3, "sf1")
-    c.px(5 + (mid_x - 5) // 2, 2 + back_h // 2, "sf3")
-    c.px(mid_x + (width - mid_x - 5) // 2, 2 + back_h // 2, "sf3")
+    c.rounded_rect(4, 2, mid_x - 4, back_h, "sf2")
+    c.rounded_rect(mid_x, 2, width - mid_x - 4, back_h, "sf2")
+    c.hline(6, mid_x - 2, 3, "sf1")
+    c.hline(mid_x + 2, width - 7, 3, "sf1")
     c.vline(mid_x, 4, back_h, "sf3")
-
-    # Plump front seat cushions + lower apron skirt
     seat_y = back_h
-    seat_h = height - seat_y - 4
-    c.rounded_rect(5, seat_y, width - 10, seat_h, "sf2")
-    c.hline(7, width - 8, seat_y, "sf1")
-    c.hline(7, width - 8, seat_y + 1, "sf1")
-    c.hline(5, width - 6, height - 6, "sf3")
-    c.hline(5, width - 6, height - 5, "sf4")
-    c.vline(mid_x, seat_y + 1, height - 7, "sf3")
-
-    # Plush rounded side armrests
-    c.rounded_rect(1, 9, 6, height - 13, "sf2")
-    c.vline(2, 10, height - 6, "sf1")
-    c.vline(6, 11, height - 6, "sf3")
-    c.rounded_rect(width - 7, 9, 6, height - 13, "sf3")
-    c.vline(width - 6, 10, height - 6, "sf2")
-    c.vline(width - 2, 11, height - 6, "sf4")
-
-    # Cozy softly-tilted mustard throw pillow tucked on left cushion!
-    if has_pillow:
-        px0 = 10 if width >= 48 else 9
-        py0 = max(5, back_h - 8)
-        for dy in range(10):
-            shift = -1 if dy < 3 else (1 if dy > 6 else 0)
-            for dx in range(10):
-                if (dx in (0, 9)) and (dy in (0, 9)):
-                    continue
-                tok = "mu1" if (dx < 5 and dy < 5) else ("mu3" if (dx > 7 or dy > 7) else "mu2")
-                c.px(px0 + dx + shift, py0 + dy, tok)
-        c.px(px0 + 4, py0 + 4, "mu3")  # subtle pillow pinch crease
+    seat_h = height - seat_y - 3
+    c.rounded_rect(4, seat_y, width - 8, seat_h, "sf2")
+    c.hline(6, width - 7, seat_y, "sf1")
+    c.hline(4, width - 5, height - 4, "sf4")
+    c.vline(mid_x, seat_y + 1, height - 5, "sf3")
+    c.rounded_rect(1, 7, 5, height - 10, "sf2")
+    c.vline(2, 8, height - 5, "sf1")
+    c.rounded_rect(width - 6, 7, 5, height - 10, "sf3")
+    c.vline(width - 2, 8, height - 5, "sf4")
+    # Plump square mustard throw pillow with rounded corners & sunlit top crease
+    px0 = 8 if width >= 34 else 7
+    py0 = max(4, back_h - 6)
+    c.rounded_rect(px0, py0, 8, 7, "mu2")
+    c.hline(px0 + 1, px0 + 6, py0, "mu1")
+    c.rect(px0 + 1, py0 + 1, 3, 3, "mu1")
+    c.hline(px0 + 1, px0 + 6, py0 + 6, "mu3")
+    c.vline(px0 + 7, py0 + 1, py0 + 5, "mu3")
+    c.px(px0 + 3, py0 + 3, "mu3")
     c.auto_outline("O")
     return c
 
 
 def build_coffee_table() -> PixelCanvas:
-    c = PixelCanvas(34, 24)
-    c.rect(7, 14, 3, 9, "dk4")
-    c.rect(24, 14, 3, 9, "dk4")
-    c.rect(15, 15, 3, 8, "dk5")
-    c.ellipse(17.0, 12.8, 14.5, 5.0, "dk3")
-    c.ellipse(17.0, 11.8, 14.2, 4.4, "dk2")
-    c.ellipse(15.5, 10.6, 10.5, 2.6, "dk1")
-    # Tiny terracotta pot + sculpted leafy sprout
-    c.rect(14, 7, 6, 5, "pt2")
-    c.hline(13, 20, 7, "pt1")
-    c.vline(19, 8, 11, "pt3")
-    _draw_leaf(c, 17, 7, -140, 5.5, 2.2)
-    _draw_leaf(c, 17, 7, -40, 5.5, 2.2)
-    _draw_leaf(c, 17, 7, -90, 5.5, 2.4)
+    """24x18 round oak side table with tiny green sprout."""
+    c = PixelCanvas(24, 18)
+    c.rect(5, 11, 2, 6, "dk4")
+    c.rect(17, 11, 2, 6, "dk4")
+    c.rect(11, 12, 2, 5, "dk5")
+    c.ellipse(12.0, 9.8, 10.2, 3.6, "dk3")
+    c.ellipse(12.0, 9.0, 10.0, 3.2, "dk2")
+    c.ellipse(10.8, 8.2, 7.2, 1.8, "dk1")
+    c.rect(10, 5, 4, 4, "pt2")
+    c.hline(9, 14, 5, "pt1")
+    _draw_leaf(c, 12, 5, -135, 4.2, 1.8)
+    _draw_leaf(c, 12, 5, -45, 4.2, 1.8)
+    _draw_leaf(c, 12, 4, -90, 4.2, 1.8)
     c.auto_outline("O")
     return c
 
 
 def build_plant_pot(size: str) -> PixelCanvas:
-    """Hand-sculpted botanical houseplants with real pointed leaves & arching stems!"""
+    """Botanical houseplants sized cleanly for 256x112 rooms."""
     if size == "small":
-        c = PixelCanvas(28, 36)
-        c.rect(9, 25, 10, 9, "pt2")
-        c.rect(8, 23, 12, 3, "pt1")
-        c.vline(18, 25, 33, "pt3")
-        c.hline(9, 18, 33, "pt4")
-        c.hline(10, 17, 24, "soil")
-        # Woody stems radiating outward
-        c.line(14, 23, 14, 13, "lf4")
-        c.line(14, 22, 8, 16, "lf4")
-        c.line(14, 22, 20, 16, "lf4")
-        # Sculpted pointed leaves at varied natural angles
+        c = PixelCanvas(20, 26)
+        c.rect(6, 17, 8, 7, "pt2")
+        c.rect(5, 16, 10, 2, "pt1")
+        c.vline(13, 18, 23, "pt3")
+        c.hline(7, 12, 17, "soil")
+        c.line(10, 16, 10, 9, "lf4")
         for x0, y0, ang, ln, wd in [
-            (13, 21, -155, 9.5, 3.2), (15, 21, -25, 9.5, 3.2),
-            (12, 17, -135, 10.5, 3.5), (16, 17, -45, 10.5, 3.5),
-            (14, 15, -108, 10.0, 3.4), (14, 15, -72, 10.0, 3.4),
-            (14, 17, -90, 11.5, 3.6),
+            (9, 15, -150, 7.0, 2.5), (11, 15, -30, 7.0, 2.5),
+            (9, 12, -130, 7.5, 2.6), (11, 12, -50, 7.5, 2.6),
+            (10, 12, -90, 8.5, 2.8),
         ]:
             _draw_leaf(c, x0, y0, ang, ln, wd)
         c.auto_outline("O")
         return c
 
     if size == "monstera":
-        c = PixelCanvas(42, 58)
-        # Tall warm terracotta pot
-        c.rect(14, 42, 14, 14, "pt2")
-        c.rect(12, 39, 18, 4, "pt1")
-        c.vline(27, 42, 55, "pt3")
-        c.hline(14, 27, 55, "pt4")
-        c.hline(15, 26, 41, "soil")
-        # Graceful curved palm/monstera stalks
-        stems = [
-            (21, 40, 21, 16), (21, 39, 13, 24), (21, 39, 29, 24),
-            (21, 36, 10, 32), (21, 36, 32, 32), (21, 34, 16, 18), (21, 34, 26, 18),
-        ]
-        for x0, y0, x1, y1 in stems:
+        c = PixelCanvas(28, 42)
+        c.rect(9, 30, 10, 10, "pt2")
+        c.rect(8, 28, 12, 3, "pt1")
+        c.vline(18, 30, 39, "pt3")
+        c.hline(10, 17, 29, "soil")
+        for x0, y0, x1, y1 in [(14, 28, 14, 12), (14, 27, 8, 18), (14, 27, 20, 18)]:
             c.line(x0, y0, x1, y1, "lf4")
-        # Lush broad tropical monstera fronds fanning outward!
-        fronds = [
-            (12, 31, -162, 11.5, 4.2, False), (30, 31, -18, 11.5, 4.2, False),
-            (13, 25, -142, 13.5, 4.8, True), (29, 25, -38, 13.5, 4.8, True),
-            (17, 20, -118, 14.5, 5.0, True), (25, 20, -62, 14.5, 5.0, True),
-            (21, 19, -90, 15.5, 5.4, True),
-            (18, 28, -125, 10.5, 3.8, False), (24, 28, -55, 10.5, 3.8, False),
-        ]
-        for x0, y0, ang, ln, wd, notch in fronds:
+        for x0, y0, ang, ln, wd, notch in [
+            (9, 23, -158, 8.2, 3.0, False), (19, 23, -22, 8.2, 3.0, False),
+            (10, 18, -138, 9.8, 3.4, True), (18, 18, -42, 9.8, 3.4, True),
+            (12, 14, -112, 10.5, 3.6, True), (16, 14, -68, 10.5, 3.6, True),
+            (14, 14, -90, 11.2, 3.8, True),
+        ]:
             _draw_leaf(c, x0, y0, ang, ln, wd, notch=notch)
         c.auto_outline("O")
         return c
 
-    # 1F bottom-right lush leafy ficus/rubber plant (38x54)
-    c = PixelCanvas(38, 54)
-    c.rect(12, 38, 14, 14, "pt2")
-    c.rect(10, 35, 18, 4, "pt1")
-    c.vline(25, 38, 51, "pt3")
-    c.hline(12, 25, 51, "pt4")
-    c.hline(13, 24, 37, "soil")
-    for x0, y0, x1, y1 in [(19, 36, 19, 14), (19, 35, 12, 24), (19, 35, 26, 24)]:
+    # 'large' 1F bottom-right leafy plant (26x38)
+    c = PixelCanvas(26, 38)
+    c.rect(8, 26, 10, 10, "pt2")
+    c.rect(7, 24, 12, 3, "pt1")
+    c.vline(17, 26, 35, "pt3")
+    c.hline(9, 16, 25, "soil")
+    for x0, y0, x1, y1 in [(13, 24, 13, 10), (13, 23, 7, 16), (13, 23, 19, 16)]:
         c.line(x0, y0, x1, y1, "lf4")
-    leaves = [
-        (14, 31, -162, 11.0, 3.8), (24, 31, -18, 11.0, 3.8),
-        (13, 25, -145, 12.0, 4.2), (25, 25, -35, 12.0, 4.2),
-        (16, 20, -120, 12.5, 4.2), (22, 20, -60, 12.5, 4.2),
-        (19, 17, -90, 13.5, 4.5),
-        (17, 27, -110, 9.5, 3.5), (21, 27, -70, 9.5, 3.5),
-    ]
-    for x0, y0, ang, ln, wd in leaves:
+    for x0, y0, ang, ln, wd in [
+        (9, 21, -158, 8.0, 2.8), (17, 21, -22, 8.0, 2.8),
+        (9, 17, -140, 8.8, 3.2), (17, 17, -40, 8.8, 3.2),
+        (11, 13, -115, 9.2, 3.2), (15, 13, -65, 9.2, 3.2),
+        (13, 12, -90, 9.8, 3.4),
+    ]:
         _draw_leaf(c, x0, y0, ang, ln, wd)
     c.auto_outline("O")
     return c
 
 
 def build_sill_plant() -> PixelCanvas:
-    c = PixelCanvas(18, 20)
-    c.rect(5, 13, 8, 6, "pt2")
-    c.rect(4, 12, 10, 2, "pt1")
-    c.vline(12, 14, 18, "pt3")
-    _draw_leaf(c, 9, 12, -148, 7.0, 2.5)
-    _draw_leaf(c, 9, 12, -32, 7.0, 2.5)
-    _draw_leaf(c, 9, 12, -112, 7.5, 2.6)
-    _draw_leaf(c, 9, 12, -68, 7.5, 2.6)
-    _draw_leaf(c, 9, 11, -90, 7.5, 2.6)
+    c = PixelCanvas(14, 16)
+    c.rect(4, 10, 6, 5, "pt2")
+    c.rect(3, 9, 8, 2, "pt1")
+    c.vline(9, 11, 14, "pt3")
+    for ang, ln in [(-148, 5.5), (-32, 5.5), (-112, 6.0), (-68, 6.0), (-90, 6.2)]:
+        _draw_leaf(c, 7, 9, ang, ln, 2.0)
     c.auto_outline("O")
     return c
 
 
 def build_cat_on_rug() -> PixelCanvas:
-    """46x26 braided oval cream rug with plump curled sleeping orange tabby cat (NO text!)."""
-    c = PixelCanvas(46, 26)
-    # Braided oval cream rug with concentric rings
-    c.ellipse(23.0, 19.0, 21.0, 5.8, "rg3")
-    c.ellipse(23.0, 18.4, 20.0, 5.0, "rg2")
-    c.ellipse(22.5, 18.0, 17.5, 3.8, "rg1")
-    c.ellipse(22.5, 18.2, 13.0, 2.5, "rg2")
-    c.ellipse(22.5, 18.0, 10.5, 1.8, "rg1")
-    for x in range(8, 39, 3):
-        c.px(x, 22, "rg3")
-
-    # Plump curled orange tabby body
-    c.ellipse(25.0, 15.2, 10.2, 5.2, "ct2")
-    c.ellipse(24.0, 13.2, 7.8, 3.0, "ct1")
-    # Distinct dark ginger tabby stripes curving across back
-    for sx in (20, 24, 28, 31):
-        c.vline(sx, 11, 14, "ct3")
-        c.px(sx + 1, 12, "ct4")
-        c.px(sx, 15, "ct3")
-    # Fluffy curled striped tail wrapping cleanly around front-right
-    c.rect(22, 17, 13, 3, "ct2")
-    c.hline(23, 33, 17, "ct1")
-    c.px(25, 18, "ct4")
-    c.px(29, 18, "ct4")
-    c.rect(33, 17, 3, 2, "ctB")
-
-    # Cute round resting cat head + pointy ears + tucked cream paws
-    c.ellipse(14.5, 15.0, 5.5, 4.4, "ct2")
-    c.ellipse(14.0, 13.6, 3.6, 2.4, "ct1")
-    # Pointy ears with pink inner triangles
-    c.rect(10, 8, 3, 4, "ct2")
-    c.px(11, 8, "ct1")
-    c.px(11, 10, "sb")
-    c.rect(16, 8, 3, 4, "ct2")
-    c.px(17, 8, "ct1")
-    c.px(17, 10, "sb")
-    # Forehead tabby stripes
-    c.px(14, 11, "ct4")
-    c.px(13, 12, "ct3")
-    c.px(15, 12, "ct3")
-    # Peaceful closed sleeping eyes, cute pink nose, cream cheeks & tucked paws
-    c.hline(11, 12, 15, "O")
-    c.hline(16, 17, 15, "O")
-    c.px(14, 16, "sb")
-    c.rect(11, 18, 7, 2, "ctB")
-    c.px(14, 19, "rg3")  # paw split
+    """34x20 braided oval cream rug with plump sleeping orange tabby cat (NO text!)."""
+    c = PixelCanvas(34, 20)
+    c.ellipse(17.0, 14.5, 15.5, 4.4, "rg3")
+    c.ellipse(17.0, 14.0, 14.5, 3.8, "rg2")
+    c.ellipse(16.5, 13.8, 12.2, 2.8, "rg1")
+    c.ellipse(16.5, 13.8, 8.2, 1.6, "rg2")
+    # Curled ginger tabby body
+    c.ellipse(18.5, 11.4, 7.6, 3.8, "ct2")
+    c.ellipse(17.8, 10.0, 5.6, 2.2, "ct1")
+    for sx in (15, 18, 21, 24):
+        c.vline(sx, 8, 11, "ct3")
+        c.px(sx + 1, 9, "ct4")
+    # Tail & cream tip
+    c.rect(17, 13, 9, 2, "ct2")
+    c.hline(18, 24, 13, "ct1")
+    c.px(20, 14, "ct4")
+    c.px(23, 14, "ct4")
+    c.rect(25, 13, 2, 2, "ctB")
+    # Cute round resting head + pointy ears + closed eyes + cream paws
+    c.ellipse(10.5, 11.4, 4.2, 3.2, "ct2")
+    c.ellipse(10.2, 10.4, 2.6, 1.8, "ct1")
+    c.rect(7, 6, 2, 3, "ct2")
+    c.px(8, 7, "sb")
+    c.rect(12, 6, 2, 3, "ct2")
+    c.px(13, 7, "sb")
+    c.px(10, 8, "ct4")
+    c.hline(8, 9, 11, "O")
+    c.hline(11, 12, 11, "O")
+    c.px(10, 12, "sb")
+    c.rect(8, 14, 5, 2, "ctB")
     c.auto_outline("O")
-    # Tiny floating translucent-look pixel sleep bubble dots (NO text letters!)
-    c.rect(26, 6, 2, 2, "w")
-    c.px(27, 7, "g")
-    c.rect(30, 3, 3, 2, "w")
-    c.px(32, 4, "g")
+    # Tiny floating sleep bubbles (NO text letters!)
+    c.rect(20, 4, 2, 2, "w")
+    c.rect(23, 2, 2, 1, "w")
     return c
 
 
 def build_bookcase(variant: str) -> PixelCanvas:
     if variant == "1f":
-        # 52x68 honey-oak bookcase with potted plant sitting cleanly ON TOP plank (zero book overlap!)
-        c = PixelCanvas(52, 68)
-        c.rect(2, 14, 48, 52, "dk3")
-        c.hline(3, 48, 14, "dk1")
-        c.hline(3, 48, 15, "dk2")
-        c.vline(2, 14, 65, "dk2")
-        c.vline(49, 14, 65, "dk4")
+        # 36x48 oak bookcase with lighter inner wood back (dk3) & top plant resting cleanly on top plank
+        c = PixelCanvas(36, 48)
+        c.rect(2, 11, 32, 35, "dk2")
+        c.hline(3, 32, 11, "dk1")
+        c.hline(3, 32, 12, "dk1")
+        c.vline(2, 11, 45, "dk2")
+        c.vline(33, 11, 45, "dk4")
         book_colors = ["bkR", "bkB", "bkY", "bkG", "bkP", "bkO", "bkT", "bkC"]
-        for shelf_idx, sy in enumerate((17, 29, 41, 53)):
-            c.rect(5, sy, 42, 9, "dk5")
-            c.hline(5, 46, sy + 9, "dk2")
-            c.hline(5, 46, sy + 10, "dk4")
-            bx = 6
+        for shelf_idx, sy in enumerate((14, 24, 34)):
+            c.rect(4, sy, 28, 8, "dk3")
+            c.hline(4, 31, sy + 8, "dk2")
+            c.hline(4, 31, sy + 9, "dk4")
+            bx = 5
             bi = shelf_idx * 3
-            while bx < 43:
+            while bx < 29:
                 bw = 3 if (bi % 3 != 0) else 4
-                bh = 7 + (bi % 2)
+                bh = 6 + (bi % 2)
                 col = book_colors[bi % len(book_colors)]
-                if bx + bw <= 46:
-                    c.rect(bx, sy + 9 - bh, bw, bh, col)
-                    c.hline(bx, bx + bw - 1, sy + 10 - bh, "w")
+                if bx + bw <= 31:
+                    c.rect(bx, sy + 8 - bh, bw, bh, col)
+                    c.hline(bx, bx + bw - 1, sy + 9 - bh, "w")
                 bx += bw + (1 if bi % 4 == 2 else 0)
                 bi += 1
-        # Compact terracotta tabletop plant resting cleanly on top plank (y=0..13, pot base y=13!)
-        top_plant = PixelCanvas(16, 15)
-        top_plant.rect(5, 9, 6, 5, "pt2")
-        top_plant.rect(4, 8, 8, 2, "pt1")
-        top_plant.vline(10, 10, 13, "pt3")
-        _draw_leaf(top_plant, 8, 8, -145, 5.5, 2.2)
-        _draw_leaf(top_plant, 8, 8, -35, 5.5, 2.2)
-        _draw_leaf(top_plant, 8, 8, -110, 6.2, 2.3)
-        _draw_leaf(top_plant, 8, 8, -70, 6.2, 2.3)
-        _draw_leaf(top_plant, 8, 7, -90, 6.2, 2.4)
-        top_plant.auto_outline("O")
-        c.blit(top_plant, 18, 0)
+        # Compact tabletop plant sitting squarely ON top plank (y=0..10, pot base y=10!)
+        top_p = PixelCanvas(14, 12)
+        top_p.rect(4, 7, 6, 4, "pt2")
+        top_p.rect(3, 6, 8, 2, "pt1")
+        top_p.vline(9, 8, 10, "pt3")
+        for ang, ln in [(-145, 4.5), (-35, 4.5), (-110, 5.2), (-70, 5.2), (-90, 5.2)]:
+            _draw_leaf(top_p, 7, 6, ang, ln, 1.8)
+        top_p.auto_outline("O")
+        c.blit(top_p, 11, 0)
         c.auto_outline("O")
         return c
 
-    # 2F tall walnut bookcase (58x78) with globe + delicate trailing ivy leaves!
-    c = PixelCanvas(58, 78)
-    c.rect(2, 14, 52, 62, "wn2")
-    c.hline(3, 52, 14, "wn1")
-    c.vline(2, 14, 75, "wn1")
-    c.vline(53, 14, 75, "wn4")
+    # 2F tall walnut bookcase (38x56) with globe + trailing pothos ivy, leaving room for filing cabinet!
+    c = PixelCanvas(38, 56)
+    c.rect(2, 10, 32, 44, "wn2")
+    c.hline(3, 32, 10, "wn1")
+    c.vline(2, 10, 53, "wn1")
+    c.vline(33, 10, 53, "wn4")
     book_colors = ["bkB", "bkR", "bkY", "bkP", "bkG", "bkO", "bkT", "bkC"]
-    for shelf_idx, sy in enumerate((18, 31, 44)):
-        c.rect(5, sy, 46, 10, "wn5")
-        c.hline(5, 50, sy + 10, "wn1")
-        c.hline(5, 50, sy + 11, "wn4")
-        max_x = 34 if shelf_idx == 0 else 48
-        bx = 6
+    for shelf_idx, sy in enumerate((13, 23, 33)):
+        c.rect(4, sy, 28, 8, "wn5")
+        c.hline(4, 31, sy + 8, "wn1")
+        c.hline(4, 31, sy + 9, "wn4")
+        max_x = 20 if shelf_idx == 0 else 29
+        bx = 5
         bi = shelf_idx * 5 + 1
         while bx < max_x:
-            bw = 3 if (bi % 2 == 0) else 4
-            bh = 8 + (bi % 2)
+            bw = 3
+            bh = 6 + (bi % 2)
             col = book_colors[bi % len(book_colors)]
             if bx + bw <= max_x + 1:
-                c.rect(bx, sy + 10 - bh, bw, bh, col)
-                c.hline(bx, bx + bw - 1, sy + 11 - bh, "w")
-            bx += bw + (1 if bi % 5 == 0 else 0)
+                c.rect(bx, sy + 8 - bh, bw, bh, col)
+                c.hline(bx, bx + bw - 1, sy + 9 - bh, "w")
+            bx += bw + (1 if bi % 4 == 0 else 0)
             bi += 1
     # Terrestrial globe on top-right shelf
-    c.ellipse(42.5, 22.5, 4.5, 4.5, "sky2")
-    c.ellipse(41.5, 21.5, 2.5, 2.5, "lf2")
-    c.rect(43, 23, 3, 2, "lf1")
-    c.hline(39, 45, 27, "brs2")
-    c.vline(42, 26, 27, "brs3")
-    # Bottom twin walnut cabinet doors with brass pulls
-    c.box(6, 58, 21, 15, "wn4", "wn3")
-    c.box(29, 58, 21, 15, "wn4", "wn3")
-    c.px(24, 65, "brs1")
-    c.px(31, 65, "brs1")
-    # Delicate botanical trailing pothos ivy cascading from top-right!
-    c.line(42, 11, 51, 22, "lf4")
-    c.line(51, 22, 49, 36, "lf4")
-    c.line(48, 13, 55, 28, "lf4")
-    ivy_leaves = [
-        (37, 12, -140, 6.5, 2.8), (42, 11, -110, 7.0, 2.8),
-        (46, 11, -60, 7.0, 2.8), (49, 13, -20, 6.5, 2.6),
-        (47, 17, 45, 6.0, 2.5), (52, 18, 25, 5.5, 2.4),
-        (50, 23, 130, 5.5, 2.4), (53, 25, 60, 5.5, 2.4),
-        (49, 30, 125, 5.0, 2.2), (52, 32, 75, 5.0, 2.2),
-        (50, 37, 95, 4.8, 2.2),
-    ]
-    for x0, y0, ang, ln, wd in ivy_leaves:
+    c.ellipse(26.5, 16.5, 3.4, 3.4, "sky2")
+    c.ellipse(25.8, 15.8, 1.9, 1.9, "lf2")
+    c.hline(24, 29, 20, "brs2")
+    # Twin lower walnut cabinet doors
+    c.box(5, 44, 12, 8, "wn4", "wn3")
+    c.box(19, 44, 12, 8, "wn4", "wn3")
+    c.px(15, 48, "brs1")
+    c.px(21, 48, "brs1")
+    # Cascading botanical ivy from top-right
+    c.line(27, 8, 33, 18, "lf4")
+    c.line(33, 18, 31, 29, "lf4")
+    for x0, y0, ang, ln, wd in [
+        (24, 9, -135, 5.0, 2.2), (28, 8, -90, 5.2, 2.2), (31, 10, -30, 5.0, 2.2),
+        (30, 14, 45, 4.6, 2.0), (34, 16, 30, 4.4, 2.0),
+        (32, 21, 125, 4.4, 2.0), (34, 24, 65, 4.0, 1.9), (31, 29, 95, 4.0, 1.9),
+    ]:
         _draw_leaf(c, x0, y0, ang, ln, wd)
     c.auto_outline("O")
     return c
 
 
 def build_filing_cabinet() -> PixelCanvas:
-    """18x32 compact walnut filing cabinet beside 2F bookcase (per spec-v1 §4)."""
-    c = PixelCanvas(18, 32)
-    c.rect(2, 2, 14, 28, "wn2")
-    c.hline(3, 14, 2, "wn1")
-    c.vline(2, 2, 29, "wn1")
-    c.vline(15, 2, 29, "wn4")
-    for dy in (5, 13, 21):
-        c.box(4, dy, 10, 7, "wn4", "wn3")
-        c.hline(5, 12, dy + 1, "wn2")
-        c.hline(7, 10, dy + 3, "brs2")
-        c.px(8, dy + 3, "brs1")
+    c = PixelCanvas(13, 24)
+    c.rect(2, 2, 9, 20, "wn2")
+    c.hline(3, 9, 2, "wn1")
+    for dy in (4, 10, 16):
+        c.box(3, dy, 7, 5, "wn4", "wn3")
+        c.hline(5, 7, dy + 2, "brs2")
     c.auto_outline("O")
     return c
 
 
 def build_easel_whiteboard() -> PixelCanvas:
-    """38x60 A-frame easel whiteboard with warm ivory board surface & tray."""
-    c = PixelCanvas(38, 60)
-    c.line(7, 44, 4, 57, "ch2")
-    c.line(8, 44, 5, 57, "ch3")
-    c.line(30, 44, 33, 57, "ch2")
-    c.line(31, 44, 34, 57, "ch3")
-    c.hline(6, 31, 52, "ch3")
-    c.rect(3, 4, 32, 40, "ch2")
-    c.hline(4, 33, 4, "ch1")
-    c.vline(3, 4, 43, "ch1")
-    c.rect(5, 6, 28, 36, "wl1")
-    c.hline(5, 32, 6, "g")
-    c.vline(5, 6, 41, "w")
-    c.rect(3, 43, 32, 3, "ch1")
-    c.hline(4, 33, 45, "ch3")
-    c.hline(8, 12, 42, "bkR")
-    c.hline(15, 19, 42, "bkB")
-    c.hline(22, 25, 42, "ch4")
+    """28x44 A-frame easel whiteboard (notes drawn dynamically on top!)."""
+    c = PixelCanvas(28, 44)
+    c.line(6, 32, 3, 41, "ch2")
+    c.line(7, 32, 4, 41, "ch3")
+    c.line(21, 32, 24, 41, "ch2")
+    c.line(22, 32, 25, 41, "ch3")
+    c.hline(5, 22, 38, "ch3")
+    c.rect(2, 3, 24, 29, "ch2")
+    c.hline(3, 24, 3, "ch1")
+    c.rect(4, 5, 20, 25, "wl1")
+    c.hline(4, 23, 5, "g")
+    c.rect(2, 31, 24, 2, "ch1")
+    c.hline(5, 8, 30, "bkR")
+    c.hline(11, 14, 30, "bkB")
+    c.hline(17, 20, 30, "ch4")
     c.auto_outline("O")
     return c
 
 
 def build_kanban_board() -> PixelCanvas:
-    c = PixelCanvas(38, 30)
-    c.rect(1, 1, 36, 28, "dk2")
-    c.hline(2, 35, 1, "dk1")
-    c.hline(2, 35, 28, "dk4")
-    c.rect(3, 3, 32, 24, "wl1")
-    c.rect(5, 5, 28, 3, "g")
-    c.rect(5, 10, 6, 6, "mu1")
-    c.rect(5, 18, 6, 6, "mu2")
-    c.rect(12, 10, 6, 6, "cN1")
-    c.rect(12, 18, 6, 5, "cL1")
-    c.rect(19, 10, 6, 6, "sf1")
-    c.rect(19, 18, 6, 6, "bg1")
-    c.rect(26, 10, 6, 6, "bb1")
+    c = PixelCanvas(28, 22)
+    c.rect(1, 1, 26, 20, "dk2")
+    c.hline(2, 25, 1, "dk1")
+    c.rect(3, 3, 22, 16, "wl1")
+    c.rect(4, 4, 20, 2, "g")
+    c.rect(4, 8, 4, 4, "mu1")
+    c.rect(4, 13, 4, 4, "mu2")
+    c.rect(9, 8, 4, 4, "cN1")
+    c.rect(9, 13, 4, 4, "cL1")
+    c.rect(14, 8, 4, 4, "sf1")
+    c.rect(14, 13, 4, 4, "bg1")
+    c.rect(19, 8, 4, 4, "bb1")
     c.auto_outline("O")
     return c
 
 
 def build_wall_clock() -> PixelCanvas:
-    c = PixelCanvas(18, 18)
-    c.ellipse(9.0, 9.0, 7.6, 7.6, "dk4")
-    c.ellipse(9.0, 9.0, 6.2, 6.2, "w")
-    c.ellipse(8.5, 8.5, 5.2, 5.2, "wl1")
-    c.px(9, 4, "O")
-    c.px(9, 14, "O")
-    c.px(4, 9, "O")
-    c.px(14, 9, "O")
-    c.vline(9, 5, 9, "O")
-    c.hline(9, 13, 9, "O")
-    c.px(9, 9, "bkR")
+    c = PixelCanvas(14, 14)
+    c.ellipse(7.0, 7.0, 5.8, 5.8, "dk4")
+    c.ellipse(7.0, 7.0, 4.6, 4.6, "w")
+    c.ellipse(6.6, 6.6, 3.8, 3.8, "wl1")
+    c.px(7, 3, "O")
+    c.px(7, 11, "O")
+    c.px(3, 7, "O")
+    c.px(11, 7, "O")
+    c.vline(7, 4, 7, "O")
+    c.hline(7, 10, 7, "O")
+    c.px(7, 7, "bkR")
     c.auto_outline("O")
     return c
 
 
-def build_sunset_painting(skewed: bool = False) -> PixelCanvas:
-    c = PixelCanvas(24, 32)
-    c.rect(1, 2, 22, 28, "dk2")
-    c.hline(2, 21, 2, "dk1")
-    c.hline(2, 21, 29, "dk4")
-    c.rect(3, 4, 18, 8, "sn1")
-    c.rect(3, 12, 18, 6, "sn2")
-    c.rect(3, 18, 18, 4, "sn3")
-    c.ellipse(14.5, 11.5, 3.0, 3.0, "glow")
-    for x in range(3, 21):
-        h1 = 22 - max(0, 7 - abs(x - 8))
-        h2 = 23 - max(0, 8 - abs(x - 16))
-        for y in range(min(h1, h2), 28):
-            c.px(x, y, "sn4" if y < 23 else "sn5")
+def build_sunset_painting() -> PixelCanvas:
+    c = PixelCanvas(18, 22)
+    c.rect(1, 1, 16, 20, "dk2")
+    c.hline(2, 15, 1, "dk1")
+    c.rect(3, 3, 12, 5, "sn1")
+    c.rect(3, 8, 12, 4, "sn2")
+    c.rect(3, 12, 12, 3, "sn3")
+    c.ellipse(10.5, 8.0, 2.2, 2.2, "glow")
+    for x in range(3, 15):
+        h1 = 15 - max(0, 5 - abs(x - 6))
+        h2 = 16 - max(0, 5 - abs(x - 11))
+        for y in range(min(h1, h2), 19):
+            c.px(x, y, "sn4" if y < 16 else "sn5")
     c.auto_outline("O")
-    if skewed:
-        out = PixelCanvas(22, 36)
-        for x in range(20):
-            src_x = int(x * 24 / 20)
-            dy = int((20 - x) * 0.22)
-            for y in range(32):
-                tok = c.get(src_x, y)
-                if tok != ".":
-                    out.px(x + 1, y + dy, tok)
-        return out
-    return c
+    out = PixelCanvas(16, 25)
+    for x in range(14):
+        src_x = int(x * 18 / 14)
+        dy = int((14 - x) * 0.22)
+        for y in range(22):
+            tok = c.get(src_x, y)
+            if tok != ".":
+                out.px(x + 1, y + dy, tok)
+    return out
 
 
 def build_elevator_door() -> PixelCanvas:
-    c = PixelCanvas(28, 66)
-    c.rect(8, 1, 12, 5, "wn3")
-    c.hline(9, 18, 1, "brs2")
-    c.rect(11, 2, 6, 3, "glow")
-    c.px(13, 3, "brs2")
-    c.rect(2, 7, 24, 58, "wn2")
-    c.hline(3, 24, 7, "wn1")
-    c.vline(2, 7, 64, "wn1")
-    c.vline(25, 7, 64, "wn4")
-    c.box(4, 9, 20, 56, "brs3", "brs2")
-    c.rect(5, 10, 9, 54, "dk3")
-    c.rect(14, 10, 9, 54, "dk3")
-    c.box(6, 13, 7, 22, "dk4", "dk2")
-    c.hline(7, 11, 14, "dk1")
-    c.box(15, 13, 7, 22, "dk4", "dk2")
-    c.hline(16, 20, 14, "dk1")
-    c.box(6, 38, 7, 22, "dk4", "dk2")
-    c.box(15, 38, 7, 22, "dk4", "dk2")
-    c.vline(13, 10, 63, "wn5")
-    c.vline(14, 10, 63, "wn4")
-    c.vline(11, 32, 39, "brs1")
-    c.vline(16, 32, 39, "brs1")
-    c.rect(0, 33, 3, 7, "brs2")
-    c.px(1, 35, "glow")
-    c.px(1, 37, "brs4")
+    """22x46 warm oak-and-brass architectural elevator door aligned identically across floors."""
+    c = PixelCanvas(22, 46)
+    c.rect(6, 1, 10, 4, "wn3")
+    c.hline(7, 14, 1, "brs2")
+    c.rect(8, 2, 6, 2, "glow")
+    c.rect(2, 5, 18, 40, "wn2")
+    c.hline(3, 18, 5, "wn1")
+    c.vline(2, 5, 44, "wn1")
+    c.vline(19, 5, 44, "wn4")
+    c.box(4, 7, 14, 38, "brs3", "brs2")
+    c.rect(5, 8, 6, 36, "dk3")
+    c.rect(11, 8, 6, 36, "dk3")
+    c.box(6, 10, 4, 14, "dk4", "dk2")
+    c.box(12, 10, 4, 14, "dk4", "dk2")
+    c.box(6, 27, 4, 14, "dk4", "dk2")
+    c.box(12, 27, 4, 14, "dk4", "dk2")
+    c.vline(10, 8, 43, "wn5")
+    c.vline(11, 8, 43, "wn4")
+    c.vline(9, 22, 27, "brs1")
+    c.vline(12, 22, 27, "brs1")
+    c.rect(0, 23, 2, 5, "brs2")
+    c.px(1, 24, "glow")
     c.auto_outline("O")
     return c
 
 
 def build_roof_planter() -> PixelCanvas:
-    c = PixelCanvas(42, 18)
+    c = PixelCanvas(30, 14)
     for lx, ang, ln in [
-        (11, -135, 7.5), (15, -90, 8.0), (21, -110, 8.5),
-        (23, -70, 8.5), (29, -90, 8.0), (31, -45, 7.5),
+        (8, -135, 5.5), (12, -95, 6.2), (16, -85, 6.2), (20, -60, 5.8), (22, -40, 5.2),
     ]:
-        _draw_leaf(c, lx, 11, ang, ln, 3.0)
-    for fx, fy, col in [(10, 6, "mu1"), (20, 4, "cN1"), (24, 7, "mu1"), (32, 6, "cN1")]:
+        _draw_leaf(c, lx, 8, ang, ln, 2.3)
+    for fx, fy, col in [(8, 4, "mu1"), (15, 3, "cN1"), (21, 5, "mu1")]:
         c.px(fx, fy, col)
-    c.rect(3, 10, 36, 7, "wf2")
-    c.hline(4, 37, 10, "wf1")
-    c.hline(3, 38, 13, "wf3")
-    c.hline(3, 38, 16, "wf4")
+    c.rect(2, 7, 26, 6, "wf2")
+    c.hline(3, 26, 7, "wf1")
+    c.hline(2, 27, 10, "wf3")
+    c.hline(2, 27, 12, "wf4")
     c.auto_outline("O")
     return c
 
 
 def build_roof_skylight() -> PixelCanvas:
-    c = PixelCanvas(54, 14)
-    c.rect(2, 5, 50, 8, "wf3")
-    c.hline(4, 49, 2, "wf2")
-    c.rect(5, 3, 44, 8, "sky2")
-    c.hline(6, 47, 3, "sky3")
-    for mx in (16, 27, 38):
-        c.vline(mx, 3, 10, "wf2")
-    c.line(8, 9, 13, 4, "cld1")
-    c.line(20, 9, 25, 4, "cld1")
-    c.line(31, 9, 36, 4, "cld1")
-    c.hline(2, 51, 11, "wf2")
-    c.hline(2, 51, 12, "wf4")
+    c = PixelCanvas(38, 10)
+    c.rect(2, 3, 34, 6, "wf3")
+    c.hline(4, 33, 1, "wf2")
+    c.rect(4, 2, 30, 6, "sky2")
+    c.hline(5, 32, 2, "sky3")
+    for mx in (12, 19, 26):
+        c.vline(mx, 2, 7, "wf2")
+    c.line(6, 6, 9, 3, "cld1")
+    c.line(14, 6, 17, 3, "cld1")
+    c.line(22, 6, 25, 3, "cld1")
+    c.hline(2, 35, 8, "wf4")
     c.auto_outline("O")
     return c
 
 
 def build_ground_bush() -> PixelCanvas:
-    c = PixelCanvas(34, 16)
+    c = PixelCanvas(24, 12)
     for lx, ly, ang, ln, wd in [
-        (11, 13, -150, 9.0, 3.4), (15, 13, -115, 10.5, 3.8),
-        (18, 13, -85, 11.0, 4.0), (21, 13, -60, 10.0, 3.6),
-        (24, 13, -30, 8.8, 3.2),
+        (8, 9, -150, 6.2, 2.5), (11, 9, -110, 7.2, 2.8),
+        (13, 9, -75, 7.2, 2.8), (16, 9, -35, 6.2, 2.5),
     ]:
         _draw_leaf(c, lx, ly, ang, ln, wd)
-    for fx, fy, col in [(11, 8, "mu1"), (22, 7, "cN1")]:
-        c.px(fx, fy, col)
+    c.px(8, 5, "mu1")
+    c.px(16, 5, "cN1")
     c.auto_outline("O")
     return c
 
 
 def build_layouts() -> dict[str, object]:
+    """Exact anchors and placement coordinates for 256x112 floors, 256x24 roof, 256x16 ground."""
     anchors = {
         "regularSeats": [
+            # Seat 0 (Back-left, L2 facing right) — plate x=64 (25.0%), y=59
             {
-                "hit": {"x": 54, "y": 50, "width": 74, "height": 50},
-                "plate": {"x": 96, "y": 94},
-                "desk": {"x": 102, "y": 77},
+                "hit": {"x": 32, "y": 24, "width": 64, "height": 44},
+                "plate": {"x": 64, "y": 59},
+                "desk": {"x": 72, "y": 49},
             },
+            # Seat 1 (Back-center, empty in reference) — plate x=133 (52.0%), y=59
             {
-                "hit": {"x": 164, "y": 50, "width": 68, "height": 50},
-                "plate": {"x": 200, "y": 94},
-                "desk": {"x": 204, "y": 77},
+                "hit": {"x": 100, "y": 24, "width": 60, "height": 44},
+                "plate": {"x": 133, "y": 59},
+                "desk": {"x": 134, "y": 49},
             },
+            # Seat 2 (Back-right, D1 facing left) — plate x=200 (78.1%), y=59
             {
-                "hit": {"x": 258, "y": 50, "width": 74, "height": 50},
-                "plate": {"x": 296, "y": 94},
-                "desk": {"x": 284, "y": 77},
+                "hit": {"x": 168, "y": 24, "width": 62, "height": 44},
+                "plate": {"x": 200, "y": 59},
+                "desk": {"x": 192, "y": 49},
             },
+            # Seat 3 (Front-left, N1 facing right) — plate x=96 (37.5%), y=97
             {
-                "hit": {"x": 100, "y": 96, "width": 74, "height": 50},
-                "plate": {"x": 142, "y": 138},
-                "desk": {"x": 148, "y": 121},
+                "hit": {"x": 66, "y": 60, "width": 66, "height": 46},
+                "plate": {"x": 96, "y": 97},
+                "desk": {"x": 106, "y": 86},
             },
+            # Seat 4 (Front-right, E1 facing left) — plate x=169 (66.0%), y=97
             {
-                "hit": {"x": 214, "y": 96, "width": 74, "height": 50},
-                "plate": {"x": 253, "y": 138},
-                "desk": {"x": 242, "y": 121},
+                "hit": {"x": 138, "y": 60, "width": 64, "height": 46},
+                "plate": {"x": 169, "y": 97},
+                "desk": {"x": 164, "y": 86},
             },
         ],
         "commanderSeat": {
-            "hit": {"x": 126, "y": 42, "width": 156, "height": 96},
-            "plate": {"x": 204, "y": 120},
-            "desk": {"x": 204, "y": 84},
+            "hit": {"x": 84, "y": 24, "width": 104, "height": 74},
+            "plate": {"x": 136, "y": 84},
+            "desk": {"x": 136, "y": 60},
         },
-        "commanderBoard": {"x": 304, "y": 50, "width": 38, "height": 60},
-        "floorLabel": {"x": 14, "y": 12},
-        "elevator": {"x": 360, "y": 58},
+        "commanderBoard": {"x": 202, "y": 38, "width": 28, "height": 44},
+        "floorLabel": {"x": 10, "y": 9},
+        "elevator": {"x": 240, "y": 38},
     }
 
     regular_seats_draw = [
+        # Seat 0: chair & L2 on left facing right, desk on right
         {
             "facing": "right",
-            "chairX": 56, "chairY": 64,
-            "personX": 58, "personY": 54,
-            "deskX": 74, "deskY": 74,
-            "monitorX": 96, "monitorY": 60,
-            "keyboardX": 82, "keyboardY": 76,
-            "prop": "mug", "propX": 117, "propY": 72,
+            "chairX": 33, "chairY": 38,
+            "personX": 33, "personY": 25,
+            "deskX": 47, "deskY": 46,
+            "monitorX": 68, "monitorY": 35,
+            "keyboardX": 55, "keyboardY": 48,
+            "prop": "mug", "propX": 89, "propY": 44,
         },
+        # Seat 1: back-center (empty -> rear chair clear of sill plant; occupied -> faces right)
         {
             "facing": "right",
-            "emptyChairX": 175, "emptyChairY": 66,
-            "chairX": 162, "chairY": 64,
-            "personX": 164, "personY": 54,
-            "deskX": 176, "deskY": 74,
-            "monitorX": 199, "monitorY": 60,
-            "keyboardX": 184, "keyboardY": 76,
-            "prop": "penCup", "propX": 220, "propY": 70,
+            "emptyChairX": 105, "emptyChairY": 39,
+            "chairX": 96, "chairY": 38,
+            "personX": 96, "personY": 25,
+            "deskX": 107, "deskY": 46,
+            "monitorX": 129, "monitorY": 35,
+            "keyboardX": 115, "keyboardY": 48,
+            "prop": "penCup", "propX": 149, "propY": 43,
         },
+        # Seat 2: desk left, chair & D1 on right facing left
         {
             "facing": "left",
-            "chairX": 304, "chairY": 64,
-            "personX": 298, "personY": 54,
-            "deskX": 260, "deskY": 74,
-            "monitorX": 268, "monitorY": 60,
-            "keyboardX": 290, "keyboardY": 76,
-            "prop": "mug", "propX": 261, "propY": 72,
+            "chairX": 208, "chairY": 38,
+            "personX": 201, "personY": 25,
+            "deskX": 168, "deskY": 46,
+            "monitorX": 176, "monitorY": 35,
+            "keyboardX": 197, "keyboardY": 48,
+            "prop": "mug", "propX": 170, "propY": 44,
         },
+        # Seat 3: front-left, chair & N1 facing right
         {
             "facing": "right",
-            "chairX": 100, "chairY": 108,
-            "personX": 102, "personY": 98,
-            "deskX": 118, "deskY": 118,
-            "monitorX": 140, "monitorY": 104,
-            "keyboardX": 126, "keyboardY": 120,
-            "prop": "mug", "propX": 161, "propY": 116,
+            "chairX": 66, "chairY": 75,
+            "personX": 66, "personY": 62,
+            "deskX": 80, "deskY": 83,
+            "monitorX": 101, "monitorY": 72,
+            "keyboardX": 88, "keyboardY": 85,
+            "prop": "mug", "propX": 122, "propY": 81,
         },
+        # Seat 4: front-right, desk left, chair & E1 facing left
         {
             "facing": "left",
-            "chairX": 260, "chairY": 108,
-            "personX": 254, "personY": 98,
-            "deskX": 216, "deskY": 118,
-            "monitorX": 224, "monitorY": 104,
-            "keyboardX": 246, "keyboardY": 120,
-            "prop": "penCup", "propX": 217, "propY": 114,
+            "chairX": 180, "chairY": 75,
+            "personX": 173, "personY": 62,
+            "deskX": 139, "deskY": 83,
+            "monitorX": 147, "monitorY": 72,
+            "keyboardX": 168, "keyboardY": 85,
+            "prop": "penCup", "propX": 141, "propY": 80,
         },
     ]
 
     return {
-        "artVersion": "m1-v4",
+        "artVersion": "m1-1-v2",
         "anchors": anchors,
         "regularSeatsDraw": regular_seats_draw,
         "commanderDraw": {
-            "chairX": 185, "chairY": 48,
-            "personX": 188, "personY": 42,
-            "deskX": 126, "deskY": 80,
-            "monitorLeftX": 146, "monitorLeftY": 62,
-            "monitorRightX": 228, "monitorRightY": 62,
-            "keyboardX": 197, "keyboardY": 82,
-            "foldersX": 130, "foldersY": 76,
-            "mugX": 181, "mugY": 76,
-            "lampX": 256, "lampY": 54,
-            "penCupX": 250, "penCupY": 75,
+            "chairX": 120, "chairY": 30,
+            "personX": 120, "personY": 26,
+            "deskX": 84, "deskY": 58,
+            "monitorLeftX": 95, "monitorLeftY": 43,
+            "monitorRightX": 151, "monitorRightY": 43,
+            "keyboardX": 130, "keyboardY": 59,
+            "foldersX": 86, "foldersY": 54,
+            "mugX": 118, "mugY": 54,
+            "lampX": 172, "lampY": 36,
+            "penCupX": 170, "penCupY": 53,
         },
     }
 
@@ -977,8 +886,8 @@ def generate_all(root: Path) -> None:
         "execMonitorRightOn": build_exec_monitor("right", True).encode(),
         "execMonitorRightOff": build_exec_monitor("right", False).encode(),
         "brassLamp": build_brass_lamp().encode(),
-        "sofa1f": build_sofa(52, 32, True).encode(),
-        "sofa2f": build_sofa(46, 36, True).encode(),
+        "sofa1f": build_sofa(36, 24).encode(),
+        "sofa2f": build_sofa(34, 26).encode(),
         "coffeeTable2f": build_coffee_table().encode(),
         "plantSmall1f": build_plant_pot("small").encode(),
         "plantLarge1f": build_plant_pot("large").encode(),
@@ -991,7 +900,7 @@ def generate_all(root: Path) -> None:
         "easelWhiteboard": build_easel_whiteboard().encode(),
         "kanban1f": build_kanban_board().encode(),
         "clock1f": build_wall_clock().encode(),
-        "paintingSkew": build_sunset_painting(True).encode(),
+        "paintingSkew": build_sunset_painting().encode(),
         "elevatorDoor": build_elevator_door().encode(),
         "roofPlanter": build_roof_planter().encode(),
         "roofSkylight": build_roof_skylight().encode(),
@@ -999,14 +908,14 @@ def generate_all(root: Path) -> None:
     }
 
     (out_dir / "scene-sprites.json").write_text(
-        json.dumps({"artVersion": "m1-v4", "sprites": sprites}, separators=(",", ":")) + "\n",
+        json.dumps({"artVersion": "m1-1-v2", "sprites": sprites}, separators=(",", ":")) + "\n",
         encoding="utf-8",
     )
     (out_dir / "scene-layouts.json").write_text(
         json.dumps(build_layouts(), indent=2) + "\n",
         encoding="utf-8",
     )
-    print(f"Generated scene-sprites.json v2 ({len(sprites)} sprites)")
+    print(f"Generated scene-sprites.json m1-1-v1 ({len(sprites)} sprites)")
 
 
 if __name__ == "__main__":

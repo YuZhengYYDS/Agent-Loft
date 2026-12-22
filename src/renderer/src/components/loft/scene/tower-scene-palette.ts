@@ -1,4 +1,4 @@
-// Shared palette resolution, cached prop sprites, shadows, and cutaway timber frame.
+// Shared palette resolution, cached prop sprites, shadows, and 256x112 cutaway timber frame.
 import paletteData from '../../../assets/pixel-tower/palette.json'
 import spritesData from '../../../assets/pixel-tower/scene-sprites.json'
 import {
@@ -71,60 +71,60 @@ export function drawGroundedShadow(
 export function drawOuterCutawayFrame(ctx: CanvasRenderingContext2D, theme: SceneTheme): void {
   const w = TOWER_FLOOR_WIDTH
   const h = TOWER_FLOOR_HEIGHT
-  // Top ceiling slab beam (y=0..7)
+  // Top ceiling slab beam (y=0..4, 5px cutaway timber)
   ctx.fillStyle = sceneColor('O')
   ctx.fillRect(0, 0, w, 1)
   ctx.fillStyle = sceneColor('wf1')
-  ctx.fillRect(1, 1, w - 2, 2)
+  ctx.fillRect(1, 1, w - 2, 1)
   ctx.fillStyle = sceneColor('wf2')
-  ctx.fillRect(1, 3, w - 2, 2)
+  ctx.fillRect(1, 2, w - 2, 1)
   ctx.fillStyle = sceneColor('wf3')
-  ctx.fillRect(1, 5, w - 2, 2)
+  ctx.fillRect(1, 3, w - 2, 1)
   ctx.fillStyle = sceneColor('O')
-  ctx.fillRect(7, 7, w - 14, 1)
+  ctx.fillRect(4, 4, w - 8, 1)
 
-  // Bottom floor slab beam (y=153..159)
+  // Bottom floor slab beam (y=107..111, 5px cutaway timber)
   ctx.fillStyle = sceneColor('O')
-  ctx.fillRect(7, h - 7, w - 14, 1)
+  ctx.fillRect(4, h - 5, w - 8, 1)
   ctx.fillStyle = sceneColor('wf1')
-  ctx.fillRect(1, h - 6, w - 2, 2)
+  ctx.fillRect(1, h - 4, w - 2, 1)
   ctx.fillStyle = sceneColor('wf2')
-  ctx.fillRect(1, h - 4, w - 2, 2)
+  ctx.fillRect(1, h - 3, w - 2, 1)
   ctx.fillStyle = sceneColor('wf3')
   ctx.fillRect(1, h - 2, w - 2, 1)
   ctx.fillStyle = sceneColor('O')
   ctx.fillRect(0, h - 1, w, 1)
 
-  // Left and right outer vertical timber columns
-  for (const bx of [0, w - 8]) {
+  // Left and right outer vertical timber columns (5px thick)
+  for (const bx of [0, w - 5]) {
     ctx.fillStyle = sceneColor('O')
     ctx.fillRect(bx, 0, 1, h)
-    ctx.fillRect(bx + 7, 0, 1, h)
+    ctx.fillRect(bx + 4, 0, 1, h)
     ctx.fillStyle = sceneColor('wf1')
-    ctx.fillRect(bx + 1, 1, 2, h - 2)
+    ctx.fillRect(bx + 1, 1, 1, h - 2)
     ctx.fillStyle = sceneColor('wf2')
-    ctx.fillRect(bx + 3, 1, 2, h - 2)
+    ctx.fillRect(bx + 2, 1, 1, h - 2)
     ctx.fillStyle = sceneColor('wf3')
-    ctx.fillRect(bx + 5, 1, 2, h - 2)
+    ctx.fillRect(bx + 3, 1, 1, h - 2)
   }
 
   // Corner timber mortise joints & wood grain ticks
   ctx.fillStyle = sceneColor('wf4')
   for (const [cx, cy] of [
     [1, 1],
-    [w - 7, 1],
-    [1, h - 6],
-    [w - 7, h - 6]
+    [w - 4, 1],
+    [1, h - 4],
+    [w - 4, h - 4]
   ]) {
-    ctx.fillRect(cx, cy + 4, 6, 1)
+    ctx.fillRect(cx, cy + 2, 3, 1)
   }
-  for (let gx = 28; gx < w - 28; gx += 46) {
-    ctx.fillRect(gx, 3, 14, 1)
-    ctx.fillRect(gx + 16, h - 4, 12, 1)
+  for (let gx = 20; gx < w - 20; gx += 34) {
+    ctx.fillRect(gx, 2, 10, 1)
+    ctx.fillRect(gx + 12, h - 3, 9, 1)
   }
-  for (let gy = 22; gy < h - 22; gy += 34) {
-    ctx.fillRect(3, gy, 1, 10)
-    ctx.fillRect(w - 5, gy + 10, 1, 10)
+  for (let gy = 16; gy < h - 16; gy += 26) {
+    ctx.fillRect(2, gy, 1, 8)
+    ctx.fillRect(w - 3, gy + 8, 1, 8)
   }
 
   if (theme === 'dark') {

@@ -4,10 +4,10 @@ import type { TowerSeatIndex } from '../../../../../shared/tower/tower-state-con
 import type { TowerStatus } from '../../../../../shared/tower/tower-status-contract'
 
 /** Art pixels. Every floor, regular or commander, is this size; the roof and the ground are as wide. */
-export const TOWER_FLOOR_WIDTH = 384
-export const TOWER_FLOOR_HEIGHT = 160
-export const TOWER_ROOF_HEIGHT = 32
-export const TOWER_GROUND_HEIGHT = 24
+export const TOWER_FLOOR_WIDTH = 256
+export const TOWER_FLOOR_HEIGHT = 112
+export const TOWER_ROOF_HEIGHT = 24
+export const TOWER_GROUND_HEIGHT = 16
 
 export type ScenePerson = {
   memberId: string
