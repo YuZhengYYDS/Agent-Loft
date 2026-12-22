@@ -31,24 +31,25 @@ export type FloorSlotAnimation = {
 }
 
 export function applyRelativeScrollDelta(
-  scrollEl: HTMLDivElement,
+  scrollEl: HTMLElement,
   prevScrollHeight: number,
   beforeScrollTop: number,
-  fallbackScrollTop: number
+  fallbackScrollTop: number,
+  measuredHeight?: number
 ): { nextScrollHeight: number; nextScrollTop: number } {
-  const nextScrollHeight = scrollEl.scrollHeight
-  const delta = nextScrollHeight - prevScrollHeight
+  const nextMeasuredHeight = measuredHeight ?? scrollEl.scrollHeight
+  const delta = nextMeasuredHeight - prevScrollHeight
   if (delta !== 0) {
     let baseScrollTop = beforeScrollTop
     if (delta < 0) {
-      const newMax = Math.max(0, nextScrollHeight - scrollEl.clientHeight)
+      const newMax = Math.max(0, scrollEl.scrollHeight - scrollEl.clientHeight)
       if (beforeScrollTop >= newMax - 1) {
         baseScrollTop = Math.max(beforeScrollTop, fallbackScrollTop)
       }
     }
     scrollEl.scrollTop = Math.max(0, baseScrollTop + delta)
   }
-  return { nextScrollHeight, nextScrollTop: scrollEl.scrollTop }
+  return { nextScrollHeight: nextMeasuredHeight, nextScrollTop: scrollEl.scrollTop }
 }
 
 export function startFloorConstruction(

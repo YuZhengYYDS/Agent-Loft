@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import type { TowerFloorView } from '../tower-view-contract'
 import { floorContainsMember, floorStableKey } from './tower-floor-choreography'
-import { applyRelativeScrollDelta, type FloorSlotAnimation } from './tower-floor-motion'
+import { isEditableKeyboardTarget } from './tower-navigation'
+import { resolveTowerVerticalScrollRoot, type TowerScrollRootKind } from './tower-scroll-root'
 
 type PendingLocateTarget = {
   floorKey: string
@@ -27,76 +28,9 @@ export function setMapEntry<K, V>(map: Map<K, V>, key: K, value: V | null): void
   }
 }
 
-export function observeScrollStageMetrics(
-  scrollEl: HTMLDivElement,
-  onScroll: () => void,
-  onResize: () => void
-): () => void {
-  scrollEl.addEventListener('scroll', onScroll, { passive: true })
-  const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null
-  observer?.observe(scrollEl)
-  return () => {
-    scrollEl.removeEventListener('scroll', onScroll)
-    observer?.disconnect()
-  }
-}
-
-export function useScrollStageMetrics(
-  scrollRef: React.RefObject<HTMLDivElement | null>,
-  activeAnimsRef: React.RefObject<Map<number, FloorSlotAnimation>>,
-  onProgrammaticScroll: (scrollTop: number) => void
-): {
-  syncScrollMetrics: (scrollEl: HTMLDivElement | null) => void
-  applyScrollDelta: (scrollEl: HTMLDivElement, beforeTop: number, fallbackTop?: number) => void
-} {
-  const prevScrollHeightRef = useRef(0)
-  const lastScrollTopRef = useRef(0)
-
-  const syncScrollMetrics = useCallback((scrollEl: HTMLDivElement | null): void => {
-    if (scrollEl) {
-      prevScrollHeightRef.current = scrollEl.scrollHeight
-      lastScrollTopRef.current = scrollEl.scrollTop
-    }
-  }, [])
-
-  const applyScrollDelta = useCallback(
-    (scrollEl: HTMLDivElement, beforeTop: number, fallbackTop?: number): void => {
-      const synced = applyRelativeScrollDelta(
-        scrollEl,
-        prevScrollHeightRef.current,
-        beforeTop,
-        fallbackTop ?? lastScrollTopRef.current
-      )
-      prevScrollHeightRef.current = synced.nextScrollHeight
-      lastScrollTopRef.current = synced.nextScrollTop
-      onProgrammaticScroll(synced.nextScrollTop)
-    },
-    [onProgrammaticScroll]
-  )
-
-  useEffect(() => {
-    const scrollEl = scrollRef.current
-    if (!scrollEl) {
-      return
-    }
-    return observeScrollStageMetrics(
-      scrollEl,
-      () => {
-        lastScrollTopRef.current = scrollEl.scrollTop
-      },
-      () => {
-        if (activeAnimsRef.current.size === 0) {
-          syncScrollMetrics(scrollEl)
-        }
-      }
-    )
-  }, [activeAnimsRef, scrollRef, syncScrollMetrics])
-
-  return { syncScrollMetrics, applyScrollDelta }
-}
-
 export type UseTowerActiveLocateOptions = {
   scrollRef: React.RefObject<HTMLDivElement | null>
+  scrollRootKind?: TowerScrollRootKind
   floorElementsRef: React.RefObject<Map<string, HTMLDivElement>>
   floorsRef: React.RefObject<readonly TowerFloorView[]>
   ensureFloorsMounted: (floorKeys: readonly string[]) => void
@@ -112,6 +46,7 @@ export type TowerActiveLocateCallbacks = {
 
 export function useTowerActiveLocate({
   scrollRef,
+  scrollRootKind = 'stage',
   floorElementsRef,
   floorsRef,
   ensureFloorsMounted,
@@ -145,6 +80,7 @@ export function useTowerActiveLocate({
         return
       }
       ensureFloorsMounted([key])
+      const scrollEl = resolveTowerVerticalScrollRoot(scrollRef.current, scrollRootKind)
       const animating = hasActiveAnimations()
       if (animating) {
         const prev = pendingLocateRef.current
@@ -152,18 +88,26 @@ export function useTowerActiveLocate({
           memberId !== undefined ? memberId : prev?.floorKey === key ? prev.memberId : null
         pendingLocateRef.current = { floorKey: key, memberId: resolvedMemberId }
         element.scrollIntoView({ block: 'nearest', behavior: 'auto' })
-        if (scrollRef.current) {
-          expectedScrollTopRef.current = scrollRef.current.scrollTop
+        if (scrollEl) {
+          expectedScrollTopRef.current = scrollEl.scrollTop
         }
         return
       }
       pendingLocateRef.current = null
       element.scrollIntoView({ block: 'nearest', behavior: animate ? 'smooth' : 'auto' })
-      if (scrollRef.current) {
-        expectedScrollTopRef.current = scrollRef.current.scrollTop
+      if (scrollEl) {
+        expectedScrollTopRef.current = scrollEl.scrollTop
       }
     },
-    [animate, ensureFloorsMounted, floorElementsRef, floorsRef, hasActiveAnimations, scrollRef]
+    [
+      animate,
+      ensureFloorsMounted,
+      floorElementsRef,
+      floorsRef,
+      hasActiveAnimations,
+      scrollRef,
+      scrollRootKind
+    ]
   )
 
   const flushLocateAfterSettlement = useCallback(
@@ -188,15 +132,16 @@ export function useTowerActiveLocate({
       }
       ensureFloorsMounted([targetKey])
       element.scrollIntoView({ block: 'nearest', behavior: 'auto' })
-      if (scrollRef.current) {
-        expectedScrollTopRef.current = scrollRef.current.scrollTop
+      const scrollEl = resolveTowerVerticalScrollRoot(scrollRef.current, scrollRootKind)
+      if (scrollEl) {
+        expectedScrollTopRef.current = scrollEl.scrollTop
       }
     },
-    [ensureFloorsMounted, floorElementsRef, floorsRef, scrollRef]
+    [ensureFloorsMounted, floorElementsRef, floorsRef, scrollRef, scrollRootKind]
   )
 
   useEffect(() => {
-    const scrollEl = scrollRef.current
+    const scrollEl = resolveTowerVerticalScrollRoot(scrollRef.current, scrollRootKind)
     if (!scrollEl) {
       return
     }
@@ -209,9 +154,13 @@ export function useTowerActiveLocate({
       }
     }
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.target === scrollEl && STAGE_SCROLL_KEYS.has(event.key)) {
-        cancel()
+      if (!STAGE_SCROLL_KEYS.has(event.key) || isEditableKeyboardTarget(event.target)) {
+        return
       }
+      if (event.target instanceof HTMLElement && event.target.closest('[data-tower-seat]')) {
+        return
+      }
+      cancel()
     }
     const onScroll = (): void => {
       if (
@@ -222,6 +171,7 @@ export function useTowerActiveLocate({
       }
     }
     scrollEl.addEventListener('wheel', cancel, { passive: true })
+    scrollEl.addEventListener('touchstart', cancel, { passive: true })
     scrollEl.addEventListener('touchmove', cancel, { passive: true })
     scrollEl.addEventListener('pointerdown', onPointerDown, { passive: true })
     scrollEl.addEventListener('keydown', onKeyDown, { passive: true })
@@ -229,12 +179,13 @@ export function useTowerActiveLocate({
     return () => {
       pendingLocateRef.current = null
       scrollEl.removeEventListener('wheel', cancel)
+      scrollEl.removeEventListener('touchstart', cancel)
       scrollEl.removeEventListener('touchmove', cancel)
       scrollEl.removeEventListener('pointerdown', onPointerDown)
       scrollEl.removeEventListener('keydown', onKeyDown)
       scrollEl.removeEventListener('scroll', onScroll)
     }
-  }, [scrollRef])
+  }, [scrollRef, scrollRootKind])
 
   const callbacks = useMemo<TowerActiveLocateCallbacks>(
     () => ({

@@ -27,6 +27,7 @@ import {
 } from './tower-navigation'
 import type { FloorSlotAnimation } from './tower-floor-motion'
 import { computeTowerViewportMetrics } from './tower-ui-helpers'
+import { resolveTowerVerticalScrollRoot, useTowerVerticalScrollRoot } from './tower-scroll-root'
 import { setMapEntry, useTowerActiveLocate } from './use-tower-active-locate'
 import { useTowerFloorChoreography } from './use-tower-floor-choreography'
 import { useTowerFloorVirtualization, useTowerViewportSizing } from './use-tower-floor-visibility'
@@ -117,11 +118,13 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
       [teamCounts.failed, teamCounts.needsInput, teamCounts.working]
     )
 
+    const scrollRootKind = useTowerVerticalScrollRoot(scrollRef)
     const { stageInnerWidth, dpr } = useTowerViewportSizing(scrollRef, stageInnerRef)
     const { mountedFloors, visibleFloors, ensureFloorsMounted } = useTowerFloorVirtualization(
       scrollRef,
       floorElementsRef,
-      floors
+      floors,
+      scrollRootKind
     )
 
     const { pixelScale, cssScale, cssWidth, floorCssHeight, roofCssHeight, groundCssHeight } =
@@ -134,6 +137,7 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
       callbacks: locateCallbacks
     } = useTowerActiveLocate({
       scrollRef,
+      scrollRootKind,
       floorElementsRef,
       floorsRef,
       ensureFloorsMounted,
@@ -147,6 +151,8 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
         animate,
         floorCssHeight,
         scrollRef,
+        stackHostRef,
+        scrollRootKind,
         floorElementsRef,
         contractingElementsRef,
         floorHandlesRef,
@@ -218,12 +224,15 @@ export const TowerViewport = forwardRef<TowerViewportHandle, TowerViewportProps>
           return false
         }
         button.focus({ preventScroll })
-        if (!preventScroll && scrollRef.current) {
-          notifyProgrammaticScroll(scrollRef.current.scrollTop)
+        if (!preventScroll) {
+          const scrollEl = resolveTowerVerticalScrollRoot(scrollRef.current, scrollRootKind)
+          if (scrollEl) {
+            notifyProgrammaticScroll(scrollEl.scrollTop)
+          }
         }
         return true
       },
-      [notifyProgrammaticScroll, scrollToFloor]
+      [notifyProgrammaticScroll, scrollRootKind, scrollToFloor]
     )
 
     const navigateFromSeat = useCallback(

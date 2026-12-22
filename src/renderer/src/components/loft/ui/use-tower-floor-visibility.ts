@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import type { TowerFloorView } from '../tower-view-contract'
 import { floorStableKey } from './tower-floor-choreography'
+import {
+  resolveTowerVerticalScrollRoot,
+  useTowerVerticalScrollRoot,
+  type TowerScrollRootKind
+} from './tower-scroll-root'
 import { useTowerDevicePixelRatio } from './use-tower-dpr'
 
 const INITIAL_EAGER_FLOORS = 4
@@ -94,7 +99,8 @@ export function useTowerViewportSizing(
 export function useTowerFloorVirtualization(
   scrollRef: React.RefObject<HTMLDivElement | null>,
   floorElementsRef: React.RefObject<Map<string, HTMLDivElement>>,
-  floors: readonly TowerFloorView[]
+  floors: readonly TowerFloorView[],
+  externalScrollRootKind?: TowerScrollRootKind
 ): {
   mountedFloors: ReadonlySet<string>
   visibleFloors: ReadonlySet<string>
@@ -103,6 +109,8 @@ export function useTowerFloorVirtualization(
   // Stable floor keys ('commander' | 'regular-N') keep commander continuously mounted across floor count changes.
   const floorKeys = useMemo(() => floors.map(floorStableKey), [floors])
   const floorListKey = floorKeys.join(',')
+  const detectedRootKind = useTowerVerticalScrollRoot(scrollRef)
+  const scrollRootKind = externalScrollRootKind ?? detectedRootKind
 
   const [rawMountedFloors, setMountedFloors] = useState<ReadonlySet<string>>(
     () => new Set(floors.slice(0, INITIAL_EAGER_FLOORS).map(floorStableKey))
@@ -110,6 +118,8 @@ export function useTowerFloorVirtualization(
   const [rawVisibleFloors, setVisibleFloors] = useState<ReadonlySet<string>>(
     () => new Set(floors.slice(0, INITIAL_EAGER_FLOORS).map(floorStableKey))
   )
+  const [hasMountObservation, setHasMountObservation] = useState(false)
+  const [hasVisibilityObservation, setHasVisibilityObservation] = useState(false)
   // Floors present at initial mount are already known; newly added floors stay unseen until IntersectionObserver reports.
   const [seenByObserver, setSeenByObserver] = useState<ReadonlySet<string>>(
     () => new Set(floors.map(floorStableKey))
@@ -130,7 +140,7 @@ export function useTowerFloorVirtualization(
   }, [])
 
   useEffect(() => {
-    const root = scrollRef.current
+    const root = resolveTowerVerticalScrollRoot(scrollRef.current, scrollRootKind)
     if (!root || typeof IntersectionObserver === 'undefined') {
       return
     }
@@ -140,6 +150,13 @@ export function useTowerFloorVirtualization(
       entries: IntersectionObserverEntry[],
       trackSeen: boolean
     ): void => {
+      if (entries.length > 0) {
+        if (trackSeen) {
+          setHasMountObservation(true)
+        } else {
+          setHasVisibilityObservation(true)
+        }
+      }
       setter((prev) => {
         let changed = false
         const next = new Set(prev)
@@ -202,23 +219,23 @@ export function useTowerFloorVirtualization(
       mountObserver.disconnect()
       visibilityObserver.disconnect()
     }
-  }, [floorElementsRef, floorListKey, scrollRef])
+  }, [floorElementsRef, floorListKey, scrollRef, scrollRootKind])
 
   const mountedFloors = useMemo<ReadonlySet<string>>(() => {
     const base =
-      rawMountedFloors.size > 0 || floorListKey === ''
+      hasMountObservation || rawMountedFloors.size > 0 || floorListKey === ''
         ? rawMountedFloors
         : new Set(floorKeys.slice(0, INITIAL_EAGER_FLOORS))
     return addAdjacentUnseenKeys(base, floorKeys, seenByObserver)
-  }, [floorKeys, floorListKey, rawMountedFloors, seenByObserver])
+  }, [floorKeys, floorListKey, hasMountObservation, rawMountedFloors, seenByObserver])
 
   const visibleFloors = useMemo<ReadonlySet<string>>(() => {
     const base =
-      rawVisibleFloors.size > 0 || floorListKey === ''
+      hasVisibilityObservation || rawVisibleFloors.size > 0 || floorListKey === ''
         ? rawVisibleFloors
         : new Set(floorKeys.slice(0, INITIAL_EAGER_FLOORS))
     return addAdjacentUnseenKeys(base, floorKeys, seenByObserver)
-  }, [floorKeys, floorListKey, rawVisibleFloors, seenByObserver])
+  }, [floorKeys, floorListKey, hasVisibilityObservation, rawVisibleFloors, seenByObserver])
 
   return { mountedFloors, visibleFloors, ensureFloorsMounted }
 }

@@ -16,7 +16,12 @@ import {
   type FloorSlotAnimation,
   type PendingConstructionEntry
 } from './tower-floor-motion'
-import { useScrollStageMetrics, type TowerActiveLocateCallbacks } from './use-tower-active-locate'
+import {
+  resolveTowerVerticalScrollRoot,
+  useScrollStageMetrics,
+  type TowerScrollRootKind
+} from './tower-scroll-root'
+import type { TowerActiveLocateCallbacks } from './use-tower-active-locate'
 import { useTowerArrivalHighlights } from './use-tower-arrival-highlights'
 
 export type UseTowerFloorChoreographyOptions = {
@@ -24,6 +29,8 @@ export type UseTowerFloorChoreographyOptions = {
   animate: boolean
   floorCssHeight: number
   scrollRef: React.RefObject<HTMLDivElement | null>
+  stackHostRef?: React.RefObject<HTMLDivElement | null>
+  scrollRootKind?: TowerScrollRootKind
   floorElementsRef: React.RefObject<Map<string, HTMLDivElement>>
   contractingElementsRef: React.RefObject<Map<number, HTMLDivElement>>
   floorHandlesRef: React.RefObject<Map<number, FloorSceneHandle>>
@@ -37,6 +44,8 @@ export function useTowerFloorChoreography({
   animate,
   floorCssHeight,
   scrollRef,
+  stackHostRef,
+  scrollRootKind = 'stage',
   floorElementsRef,
   contractingElementsRef,
   floorHandlesRef,
@@ -55,7 +64,9 @@ export function useTowerFloorChoreography({
   const { syncScrollMetrics, applyScrollDelta } = useScrollStageMetrics(
     scrollRef,
     activeAnimsRef,
-    locateCallbacks.onProgrammaticScroll
+    locateCallbacks.onProgrammaticScroll,
+    stackHostRef,
+    scrollRootKind
   )
 
   const [trackedFloors, setTrackedFloors] = useState<readonly TowerFloorView[]>(floors)
@@ -124,7 +135,7 @@ export function useTowerFloorChoreography({
       if (active.size === 0 || !animateRef.current) {
         return
       }
-      const scrollEl = scrollRef.current
+      const scrollEl = resolveTowerVerticalScrollRoot(scrollRef.current, scrollRootKind)
       const beforeScrollTop = scrollEl ? scrollEl.scrollTop : 0
       const completed = stepFloorAnimations(
         active,
@@ -165,12 +176,13 @@ export function useTowerFloorChoreography({
     locateCallbacks,
     onConstructionSettled,
     scrollRef,
+    scrollRootKind,
     syncScrollMetrics
   ])
 
   useLayoutEffect(() => {
     animateRef.current = animate
-    const scrollEl = scrollRef.current
+    const scrollEl = resolveTowerVerticalScrollRoot(scrollRef.current, scrollRootKind)
     const prevFloors = prevCommittedFloorsRef.current
     if (prevFloors === null) {
       prevCommittedFloorsRef.current = floors
@@ -254,6 +266,7 @@ export function useTowerFloorChoreography({
     locateCallbacks,
     onConstructionSettled,
     scrollRef,
+    scrollRootKind,
     startRaf,
     stopRaf,
     syncScrollMetrics
