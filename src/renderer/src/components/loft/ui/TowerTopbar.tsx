@@ -164,7 +164,6 @@ export function TowerTopbar({
                     type="button"
                     size="sm"
                     variant="ghost"
-                    data-tower-nav="floors"
                     aria-label={t('tower.nav.floors', 'Jump to floor')}
                   >
                     <Layers className="size-4" />

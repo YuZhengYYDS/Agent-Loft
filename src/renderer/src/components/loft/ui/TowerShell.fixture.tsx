@@ -157,21 +157,3 @@ export const multiFloor = makeTowerFixture({
   sample: { regular: 11, commander: true },
   initialSelection: SAMPLE_TOWER_MEMBER_IDS.commander
 })
-
-/** 8. Narrow 420x800 English layout: verifies topbar Row 2 fits without clipping and body has zero horizontal overflow. */
-export const narrow420En = makeTowerFixture({
-  width: 420,
-  height: 800,
-  uiLanguage: 'en',
-  sample: { regular: 4, commander: true, language: 'en' },
-  initialSelection: SAMPLE_TOWER_MEMBER_IDS.commander
-})
-
-/** 9. Narrow 420x800 Chinese layout: verifies topbar Row 2 fits without clipping and body has zero horizontal overflow. */
-export const narrow420Zh = makeTowerFixture({
-  width: 420,
-  height: 800,
-  uiLanguage: 'zh',
-  sample: { regular: 4, commander: true, language: 'zh' },
-  initialSelection: SAMPLE_TOWER_MEMBER_IDS.commander
-})

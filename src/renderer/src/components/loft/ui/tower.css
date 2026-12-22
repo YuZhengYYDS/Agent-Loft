@@ -195,6 +195,10 @@
   .tower-pause-label {
     display: none;
   }
+
+  .tower-stage-inner {
+    padding: 4px;
+  }
 }
 
 .tower-body {
@@ -321,39 +325,6 @@
   }
   .tower-badge-identity {
     margin-top: 6px;
-  }
-}
-
-@container tower (max-width: 520px) {
-  .tower-topbar {
-    padding: 8px 10px;
-  }
-
-  .tower-topbar-controls {
-    gap: 2px;
-  }
-
-  .tower-topbar-controls > [data-slot='button'],
-  .tower-topbar-controls [data-tower-search-trigger] {
-    height: 28px;
-    padding-inline: 6px;
-  }
-
-  .tower-topbar-controls > [data-slot='button']:not([data-tower-nav='floors']),
-  .tower-topbar-controls [data-tower-search-trigger] {
-    width: 28px;
-    padding-inline: 0;
-  }
-
-  .tower-topbar-controls [data-tower-add-member] {
-    height: 28px;
-    padding-inline: 8px;
-    gap: 3px;
-    font-size: 11px;
-  }
-
-  .tower-stage-inner {
-    padding: 6px 0;
   }
 }
 

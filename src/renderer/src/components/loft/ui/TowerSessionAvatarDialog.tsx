@@ -15,17 +15,24 @@ import {
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { PICKABLE_BOT_MASCOT_IDS, type BotMascotId } from '../../../../../shared/bot-avatar'
+import {
+  PICKABLE_BOT_MASCOT_IDS,
+  parseBotAvatar,
+  type BotMascotId
+} from '../../../../../shared/bot-avatar'
 import {
   BOT_AVATAR_OUTFITS,
   type BotAvatarOutfit
 } from '../../../../../shared/bots/bot-avatar-outfit'
-import { avatarMascotId } from '../../../../../shared/tower/tower-stand-in-mascot'
 import type { TowerActions, TowerMemberView } from '../tower-view-contract'
 import { towerActionErrorMessage } from './tower-ui-helpers'
 
 function initialSessionMascot(member: TowerMemberView): BotMascotId {
-  return avatarMascotId(member.avatar.avatar) ?? member.person.mascotId
+  const parsed = parseBotAvatar(member.avatar.avatar)
+  if (parsed?.kind === 'mascot') {
+    return parsed.id
+  }
+  return member.person.mascotId
 }
 
 export type TowerSessionAvatarDialogProps = {

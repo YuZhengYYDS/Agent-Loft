@@ -257,7 +257,7 @@ export function TowerShell({
           event.preventDefault()
         }
       }}
-      className="flex h-[min(calc(100%-1.5rem),980px)] w-[min(calc(100%-0.5rem),1500px)] max-w-none flex-col overflow-hidden sm:w-[min(calc(100%-1.5rem),1500px)] sm:max-w-none"
+      className="flex h-[min(calc(100%-1.5rem),980px)] w-[min(calc(100%-1.5rem),1500px)] max-w-none flex-col overflow-hidden sm:max-w-none"
     >
       <div className="tower-shell flex min-h-0 flex-1 flex-col">
         <DialogDescription className="sr-only">
