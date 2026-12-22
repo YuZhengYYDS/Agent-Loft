@@ -1,9 +1,6 @@
-// Original synchronous 16-bit pixel character library for Living Pixel Tower.
+// Original synchronous 16-bit pixel character library for Living Pixel Tower (M2: 32 chars, 9 outfits, 10 poses, 9 bubbles).
 import { BOT_MASCOT_IDS, type BotMascotId } from '../../../../shared/bot-avatar'
-import bubblesData from '../../assets/pixel-tower/bubbles.json'
-import paletteData from '../../assets/pixel-tower/palette.json'
-import partsData from '../../assets/pixel-tower/people-parts.json'
-import rosterData from '../../assets/pixel-tower/people-roster.json'
+import { wornBotOutfit } from '../../../../shared/bots/bot-avatar-outfit'
 import type {
   PixelBubble,
   PixelPeople,
@@ -13,95 +10,221 @@ import type {
   PixelView
 } from './pixel-people-contract'
 import {
+  ALL_DESIGNED_MASCOT_IDS,
+  ART_VERSION,
+  BUBBLES,
+  BUBBLE_SIZE,
+  BUST_BASES,
+  FRONT_ARMS,
+  HAIR_BUST,
+  HAIR_ICON,
+  HAIR_PORTRAIT,
+  HAIR_SEATED_RIGHT,
+  ICON_BASES,
+  OUTFITS,
+  OUTLINE_HEX,
+  PALETTE,
+  PORTRAIT_BASES,
+  PORTRAIT_SIZES,
+  POSES,
+  ROSTER,
+  SEATED_FRONT_HEADS,
+  SEATED_FRONT_SIZE,
+  SEATED_FRONT_TORSOS,
+  SEATED_RIGHT_HEADS,
+  SEATED_RIGHT_TORSOS,
+  SEATED_SIDE_SIZE,
+  SIDE_ARMS,
+  type OutfitSpec,
+  type PoseFrameSpec,
+  type RosterEntry
+} from './pixel-people-data'
+import {
   BoundedCache,
+  applyPixelOutline,
   blitPixelCanvas,
   createPixelCanvas,
-  rasterizeSprite,
-  type IndexedSprite
+  drawIndexedLayer,
+  rasterizeSprite
 } from './pixel-sprite-decode'
 
-type RosterEntry = {
-  readonly hero: string
-  readonly designed: boolean
-  readonly colors: Readonly<Record<string, string>>
-}
-
-const ART_VERSION = partsData.artVersion
-const PALETTE: Readonly<Record<string, string>> = paletteData.palette
-const SPRITES = partsData.sprites as Readonly<Record<string, IndexedSprite>>
-const BUBBLES = bubblesData.bubbles as Readonly<Record<string, IndexedSprite>>
-const ROSTER = rosterData.roster as Readonly<Record<string, RosterEntry>>
-
-const PORTRAIT_SIZES: Readonly<Record<PixelPortraitKind, number>> = {
-  icon: partsData.sizes.icon,
-  portrait: partsData.sizes.portrait,
-  bust: partsData.sizes.bust
-}
-
-const SEATED_SIDE_SIZE = partsData.sizes.seatedSide
-const SEATED_FRONT_SIZE = partsData.sizes.seatedFront
-const BUBBLE_SIZE = bubblesData.size
-
-const M1_POSES = new Set<PixelPose>(['idle', 'typing', 'raise-hand'])
-
-const spriteCache = new BoundedCache<HTMLCanvasElement>(256)
+const spriteCache = new BoundedCache<HTMLCanvasElement>(512)
 const urlCache = new BoundedCache<string>(256)
 
-function resolveEntry(mascotId: BotMascotId): RosterEntry {
+function resolveEntry(mascotId: string): RosterEntry {
   return ROSTER[mascotId] ?? ROSTER.R3
 }
 
-function normalizePose(pose: PixelPose): 'idle' | 'typing' | 'raise-hand' {
-  if (M1_POSES.has(pose)) {
-    return pose as 'idle' | 'typing' | 'raise-hand'
-  }
-  return 'idle'
+function resolveOutfit(stored: string | null | undefined): OutfitSpec | null {
+  const id = wornBotOutfit(stored)
+  return id ? (OUTFITS[id] ?? null) : null
 }
 
-function getRasterized(
-  cacheKey: string,
-  spriteKey: string,
-  colors?: Readonly<Record<string, string>>,
-  fromBubbles = false
-): HTMLCanvasElement | null {
-  const hit = spriteCache.get(cacheKey)
+function resolvePose(pose: PixelPose): readonly PoseFrameSpec[] {
+  return POSES[pose]?.frames ?? POSES.idle.frames
+}
+
+function clampFrame(frame: number, length: number): number {
+  return length > 0 ? ((Math.floor(frame) % length) + length) % length : 0
+}
+
+function composePortrait(spec: PixelPersonSpec, kind: PixelPortraitKind): HTMLCanvasElement | null {
+  const entry = resolveEntry(spec.mascotId)
+  const outfitId = wornBotOutfit(spec.outfit) ?? ''
+  const key = `${ART_VERSION}|p|${spec.mascotId}|${outfitId}|${kind}`
+  const hit = spriteCache.get(key)
   if (hit) {
     return hit
   }
-  const source = fromBubbles ? BUBBLES[spriteKey] : SPRITES[spriteKey]
-  if (!source) {
+
+  const size = PORTRAIT_SIZES[kind]
+  const canvas = createPixelCanvas(size, size)
+  const ctx = canvas.getContext('2d')
+  if (!ctx) {
     return null
   }
-  const canvas = rasterizeSprite(source, PALETTE, colors)
-  spriteCache.set(cacheKey, canvas)
+
+  const base =
+    kind === 'icon'
+      ? ICON_BASES[entry.torsoStyle]
+      : kind === 'portrait'
+        ? PORTRAIT_BASES[entry.torsoStyle]
+        : BUST_BASES[entry.torsoStyle]
+  const hair =
+    kind === 'icon'
+      ? HAIR_ICON[entry.hairStyle]
+      : kind === 'portrait'
+        ? HAIR_PORTRAIT[entry.hairStyle]
+        : HAIR_BUST[entry.hairStyle]
+  const outfit = resolveOutfit(outfitId)
+
+  if (base) {
+    drawIndexedLayer(ctx, base, PALETTE, entry.colors)
+  }
+  if (outfit) {
+    const torso =
+      kind === 'icon'
+        ? outfit.iconTorso
+        : kind === 'portrait'
+          ? outfit.portraitTorso
+          : outfit.bustTorso
+    drawIndexedLayer(ctx, torso, PALETTE, entry.colors)
+  }
+  if (hair) {
+    const clipY = outfit ? outfit.crownClipY[kind] : 0
+    drawIndexedLayer(ctx, hair, PALETTE, entry.colors, undefined, 0, 0, clipY)
+  }
+  if (outfit) {
+    const head =
+      kind === 'icon'
+        ? outfit.iconHead
+        : kind === 'portrait'
+          ? outfit.portraitHead
+          : outfit.bustHead
+    drawIndexedLayer(ctx, head, PALETTE, entry.colors)
+  }
+
+  applyPixelOutline(canvas, OUTLINE_HEX)
+  spriteCache.set(key, canvas)
   return canvas
 }
 
-function portraitCanvas(spec: PixelPersonSpec, kind: PixelPortraitKind): HTMLCanvasElement | null {
-  const entry = resolveEntry(spec.mascotId)
-  const spriteKey = `${kind}:${entry.hero}`
-  const cacheKey = `${ART_VERSION}|p|${spec.mascotId}|${spec.outfit ?? ''}|${kind}`
-  return getRasterized(cacheKey, spriteKey, entry.colors)
-}
-
-function seatedCanvas(
+function composeSeated(
   spec: PixelPersonSpec,
   pose: PixelPose,
+  frame: number,
   view: PixelView
 ): HTMLCanvasElement | null {
   const entry = resolveEntry(spec.mascotId)
-  const resolvedPose = normalizePose(pose)
-  const baseView = view === 'front' ? 'seated-front' : 'seated-right'
-  const spriteKey = `${baseView}:${entry.hero}:${resolvedPose}`
-  const cacheKey = `${ART_VERSION}|s|${spec.mascotId}|${spec.outfit ?? ''}|${baseView}|${resolvedPose}`
-  return getRasterized(cacheKey, spriteKey, entry.colors)
+  const outfitId = wornBotOutfit(spec.outfit) ?? ''
+  const frames = resolvePose(pose)
+  const fIdx = clampFrame(frame, frames.length)
+  const isFront = view === 'front'
+  const key = `${ART_VERSION}|s|${spec.mascotId}|${outfitId}|${isFront ? 'f' : 'r'}|${pose}|${fIdx}`
+  const hit = spriteCache.get(key)
+  if (hit) {
+    return hit
+  }
+
+  const fSpec = frames[fIdx]
+  const dims = isFront ? SEATED_FRONT_SIZE : SEATED_SIDE_SIZE
+  const canvas = createPixelCanvas(dims.width, dims.height)
+  const ctx = canvas.getContext('2d')
+  if (!ctx) {
+    return null
+  }
+
+  const outfit = resolveOutfit(outfitId)
+  const torso = isFront
+    ? SEATED_FRONT_TORSOS[entry.torsoStyle]
+    : SEATED_RIGHT_TORSOS[entry.torsoStyle]
+  if (torso) {
+    drawIndexedLayer(ctx, torso, PALETTE, entry.colors)
+  }
+  if (outfit) {
+    drawIndexedLayer(
+      ctx,
+      isFront ? outfit.seatedFrontTorso : outfit.seatedRightTorso,
+      PALETTE,
+      entry.colors
+    )
+  }
+
+  const headDx = isFront ? fSpec.frontDx : fSpec.sideDx
+  const headDy = isFront ? 2 + fSpec.frontDy : fSpec.sideDy
+  const head = isFront
+    ? (SEATED_FRONT_HEADS[fSpec.expr] ?? SEATED_FRONT_HEADS.normal)
+    : (SEATED_RIGHT_HEADS[fSpec.expr] ?? SEATED_RIGHT_HEADS.normal)
+  drawIndexedLayer(ctx, head, PALETTE, entry.colors, undefined, headDx, headDy)
+
+  const hair = isFront ? HAIR_PORTRAIT[entry.hairStyle] : HAIR_SEATED_RIGHT[entry.hairStyle]
+  if (hair) {
+    const clipY = outfit
+      ? isFront
+        ? outfit.crownClipY.portrait
+        : outfit.crownClipY.seatedRight
+      : 0
+    drawIndexedLayer(ctx, hair, PALETTE, entry.colors, undefined, headDx, headDy, clipY)
+  }
+  if (outfit) {
+    drawIndexedLayer(
+      ctx,
+      isFront ? outfit.portraitHead : outfit.seatedRightHead,
+      PALETTE,
+      entry.colors,
+      undefined,
+      headDx,
+      headDy
+    )
+  }
+
+  const arm = isFront ? FRONT_ARMS[fSpec.frontArm] : SIDE_ARMS[fSpec.sideArm]
+  if (arm) {
+    drawIndexedLayer(ctx, arm, PALETTE, entry.colors)
+  }
+
+  applyPixelOutline(canvas, OUTLINE_HEX)
+  spriteCache.set(key, canvas)
+  return canvas
 }
 
-function bubbleCanvas(bubble: PixelBubble): HTMLCanvasElement | null {
-  const spriteKey = BUBBLES[bubble] ? bubble : 'question'
-  const cacheKey = `${ART_VERSION}|b|${spriteKey}`
-  return getRasterized(cacheKey, spriteKey, undefined, true)
+function bubbleCanvas(bubble: PixelBubble, frame: number): HTMLCanvasElement | null {
+  const frames = BUBBLES[bubble] ?? BUBBLES.question
+  if (!frames || frames.length === 0) {
+    return null
+  }
+  const fIdx = clampFrame(frame, frames.length)
+  const key = `${ART_VERSION}|b|${bubble}|${fIdx}`
+  const hit = spriteCache.get(key)
+  if (hit) {
+    return hit
+  }
+  const canvas = rasterizeSprite(frames[fIdx], PALETTE)
+  spriteCache.set(key, canvas)
+  return canvas
 }
+
+export { ALL_DESIGNED_MASCOT_IDS }
 
 export const pixelPeople: PixelPeople = {
   artVersion: ART_VERSION,
@@ -111,24 +234,17 @@ export const pixelPeople: PixelPeople = {
     return PORTRAIT_SIZES[kind]
   },
 
-  drawPortrait(
-    ctx: CanvasRenderingContext2D,
-    spec: PixelPersonSpec,
-    kind: PixelPortraitKind,
-    x: number,
-    y: number,
-    scale: number
-  ): void {
-    const src = portraitCanvas(spec, kind)
-    if (!src) {
-      return
+  drawPortrait(ctx, spec, kind, x, y, scale): void {
+    const src = composePortrait(spec, kind)
+    if (src) {
+      blitPixelCanvas(ctx, src, x, y, scale, false)
     }
-    blitPixelCanvas(ctx, src, x, y, scale, false)
   },
 
-  portraitUrl(spec: PixelPersonSpec, kind: PixelPortraitKind, scale: number): string {
+  portraitUrl(spec, kind, scale): string {
     const s = Math.max(1, Math.round(scale))
-    const key = `${ART_VERSION}|${spec.mascotId}|${spec.outfit ?? ''}|${kind}|${s}`
+    const outfitId = wornBotOutfit(spec.outfit) ?? ''
+    const key = `${ART_VERSION}|${spec.mascotId}|${outfitId}|${kind}|${s}`
     const cached = urlCache.get(key)
     if (cached) {
       return cached
@@ -144,29 +260,26 @@ export const pixelPeople: PixelPeople = {
     return url
   },
 
-  seatedSize(view: PixelView): { width: number; height: number } {
+  seatedSize(view): { width: number; height: number } {
     return view === 'front'
       ? { width: SEATED_FRONT_SIZE.width, height: SEATED_FRONT_SIZE.height }
       : { width: SEATED_SIDE_SIZE.width, height: SEATED_SIDE_SIZE.height }
   },
 
-  poseFrames(_pose: PixelPose): number {
-    // M1 static baseline frames; multi-frame animations expand in M2.
-    return 1
+  poseFrames(pose): number {
+    return resolvePose(pose).length
   },
 
-  drawSeated(
-    ctx: CanvasRenderingContext2D,
-    spec: PixelPersonSpec,
-    pose: PixelPose,
-    _frame: number,
-    view: PixelView,
-    x: number,
-    y: number,
-    scale: number
-  ): void {
-    const src = seatedCanvas(spec, pose, view)
+  drawSeated(ctx, spec, pose, frame, view, x, y, scale): void {
+    const src = composeSeated(spec, pose, frame, view)
     if (!src) {
+      return
+    }
+    if (pose === 'away') {
+      ctx.save()
+      ctx.globalAlpha *= 0.66
+      blitPixelCanvas(ctx, src, x, y, scale, view === 'left')
+      ctx.restore()
       return
     }
     blitPixelCanvas(ctx, src, x, y, scale, view === 'left')
@@ -174,22 +287,16 @@ export const pixelPeople: PixelPeople = {
 
   bubbleSize: BUBBLE_SIZE,
 
-  bubbleFrames(_bubble: PixelBubble): number {
-    return 1
+  bubbleFrames(bubble): number {
+    return BUBBLES[bubble]?.length ?? 1
   },
 
-  drawBubble(
-    ctx: CanvasRenderingContext2D,
-    bubble: PixelBubble,
-    _frame: number,
-    x: number,
-    y: number,
-    scale: number
-  ): void {
-    const src = bubbleCanvas(bubble)
-    if (!src) {
-      return
+  drawBubble(ctx, bubble, frame, x, y, scale): void {
+    const src = bubbleCanvas(bubble, frame)
+    if (src) {
+      blitPixelCanvas(ctx, src, x, y, scale, false)
     }
-    blitPixelCanvas(ctx, src, x, y, scale, false)
   }
 }
+
+export type { BotMascotId }
