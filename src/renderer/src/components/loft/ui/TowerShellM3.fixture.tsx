@@ -253,3 +253,32 @@ export const narrow568 = makeM3Fixture({
   buildView: () => sampleTowerView({ regular: 4, language: 'zh' }),
   initialSelection: SAMPLE_TOWER_MEMBER_IDS.astra
 })
+
+/** 10. Unsupported client error state (topbar & close remain usable). */
+export const errorUnsupported = makeM3Fixture({
+  buildView: () => ({
+    ...sampleTowerView({ regular: 4, language: 'zh', error: 'unsupported' }),
+    ready: false
+  }),
+  initialSelection: null
+})
+
+/** 11. Unreadable state error with Retry button. */
+export const errorUnreadable = makeM3Fixture({
+  buildView: () => ({
+    ...sampleTowerView({ regular: 4, language: 'zh', error: 'unreadable' }),
+    ready: false
+  }),
+  initialSelection: null
+})
+
+/** 12. Bots disabled state in Add Member dialog (Bots & Create New disabled; Sessions usable). */
+export const botsDisabled = makeM3Fixture({
+  buildView: () => sampleTowerView({ regular: 4, language: 'zh', botsEnabled: false }),
+  initialSelection: SAMPLE_TOWER_MEMBER_IDS.commander,
+  afterReady: async (frame) => {
+    const addBtn = frame.querySelector<HTMLButtonElement>('[data-tower-add-member]')
+    addBtn?.click()
+    await new Promise((r) => setTimeout(r, 60))
+  }
+})

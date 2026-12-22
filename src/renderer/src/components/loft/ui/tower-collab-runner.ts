@@ -105,10 +105,43 @@ export type CollabPlaybackPlan = {
   targetFloor: number | null
   targetSeat: TowerSeatIndex | 'commander' | null
   targetCue: SceneCue | null
+  targetMemberId: string | null
+  isTeamComplete?: boolean
 }
 
 function seatOf(member: TowerMemberView): TowerSeatIndex | 'commander' {
   return member.isCommander || member.seat === null ? 'commander' : member.seat
+}
+
+/**
+ * Re-validates a collaboration landing cue against the live floor layout right before playback.
+ * Mid-flight seat-change policy: if the recipient moved/swapped seats or left the office while
+ * the courier was in flight, cancel the landing cue cleanly so the old seat's new occupant
+ * never receives a cue meant for someone else.
+ */
+export function shouldPlayCollabLandingCue(
+  plan: CollabPlaybackPlan,
+  liveFloors: readonly TowerFloorView[]
+): boolean {
+  if (plan.targetFloor === null || plan.targetSeat === null || !plan.targetCue) {
+    return false
+  }
+  if (plan.isTeamComplete) {
+    return liveFloors.some(
+      (floor) => floor.kind === 'commander' && floor.floor === plan.targetFloor
+    )
+  }
+  if (!plan.targetMemberId) {
+    return false
+  }
+  const floor = liveFloors.find((entry) => entry.floor === plan.targetFloor)
+  if (!floor) {
+    return false
+  }
+  if (plan.targetSeat === 'commander') {
+    return floor.kind === 'commander' && floor.commander?.memberId === plan.targetMemberId
+  }
+  return floor.kind === 'regular' && floor.seats[plan.targetSeat]?.memberId === plan.targetMemberId
 }
 
 export function buildCollabPlaybackPlan(
@@ -132,7 +165,9 @@ export function buildCollabPlaybackPlan(
       sourceCue: null,
       targetFloor: commanderFloor.floor,
       targetSeat: 'commander',
-      targetCue: 'celebrate'
+      targetCue: 'celebrate',
+      targetMemberId: commanderFloor.commander?.memberId ?? null,
+      isTeamComplete: true
     }
   }
 
@@ -148,17 +183,18 @@ export function buildCollabPlaybackPlan(
       sourceCue: null,
       targetFloor: actor.floor,
       targetSeat: seatOf(actor),
-      targetCue: 'letter-in'
+      targetCue: 'letter-in',
+      targetMemberId: actor.memberId
     }
   }
 
-  const isFile = event.kind === 'result' || event.kind === 'handoff'
+  const isFile = event.kind === 'result'
   const fromPoint = from ? computeMemberDeskTowerPoint(floors, from, anchors) : null
   const toPoint = to ? computeMemberDeskTowerPoint(floors, to, anchors) : null
   const route: CourierRoute | null =
     fromPoint && toPoint ? { kind: isFile ? 'file' : 'letter', from: fromPoint, to: toPoint } : null
 
-  if (!route && !to) {
+  if (!from && !to) {
     return null
   }
 
@@ -169,7 +205,8 @@ export function buildCollabPlaybackPlan(
     sourceCue: from ? (isFile ? 'file-out' : 'letter-out') : null,
     targetFloor: to ? to.floor : null,
     targetSeat: to ? seatOf(to) : null,
-    targetCue: to ? (isFile ? 'file-in' : 'letter-in') : null
+    targetCue: to ? (isFile ? 'file-in' : 'letter-in') : null,
+    targetMemberId: to ? to.memberId : null
   }
 }
 
