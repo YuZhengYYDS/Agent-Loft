@@ -83,6 +83,14 @@ describe('tower item facts', () => {
     expect(asked({ text: '', gist: '', decisions: [ask(' ')] })).toBe('Accept case 12')
   })
 
+  it('makes the title fallback one plain line, and keeps the raw title as the current task', () => {
+    const title = '## 走 **文档** 还是 `main`？\n第二行文字'
+    const facts = towerItemFacts([item({ title })], 10)
+    expect(facts?.question).toBe('走 文档 还是 main？')
+    expect(facts?.needsYouTitle).toBe(title)
+    expect(towerItemFacts([item({ title: '核对验收文档' })], 10)?.question).toBe('核对验收文档')
+  })
+
   it('names the needs-you and waiting items by title', () => {
     const facts = towerItemFacts(
       [

@@ -15,16 +15,16 @@ export type TowerItemFacts = {
   waitingTitle: string | null
 }
 
-// The line the owner answers (`--ask`) before the note's first line (`gist`), then the text's.
-function questionLine({ question }: BotItem): string {
-  const candidates = [question?.decisions?.[0]?.question, question?.gist, question?.text]
+// The line the owner answers (`--ask`), else the note's first line (`gist`), the text's, the title's.
+function questionLine({ question, title }: BotItem): string {
+  const candidates = [question?.decisions?.[0]?.question, question?.gist, question?.text, title]
   for (const candidate of candidates) {
     const line = candidate ? botItemQuestionLine(candidate).trim() : ''
     if (line) {
       return line
     }
   }
-  return ''
+  return title.trim()
 }
 
 const newest = (a: BotItem, b: BotItem): number => b.lastActivityAt - a.lastActivityAt
@@ -46,7 +46,7 @@ export function towerItemFacts(
   const waiting = open.find((item) => item.status === 'waiting')
   return {
     needsYou: needs !== undefined,
-    question: needs ? questionLine(needs) || needs.title : null,
+    question: needs ? questionLine(needs) || null : null,
     needsYouTitle: needs?.title.trim() || null,
     waiting: waiting !== undefined,
     waitingOn: waiting?.wait?.text.trim() || null,
