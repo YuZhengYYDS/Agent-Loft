@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { botRefKey, callBotRpc } from '@/lib/bot-hosts'
 import { onBotsChanged } from '@/lib/bots-changed-window-event'
 import { onBotDocumentVisibilityChange } from '@/components/bots/bot-visibility-listener'
@@ -26,6 +26,23 @@ async function readOpenItems(ref: OpenItemsRef): Promise<readonly BotItem[]> {
   return read.items
 }
 
+/** The hook's own listeners: one notice from any read reaches every subscriber. */
+function createWatchers(): { notify: () => void; subscribe: (listener: () => void) => () => void } {
+  const listeners = new Set<() => void>()
+  return {
+    notify: () => listeners.forEach((listener) => listener()),
+    subscribe: (listener) => {
+      listeners.add(listener)
+      return () => {
+        listeners.delete(listener)
+      }
+    }
+  }
+}
+
+const openItemsRefs = (bots: readonly Bot[]): OpenItemsRef[] =>
+  bots.map((bot) => ({ hostId: bot.hostId, id: bot.id }))
+
 /**
  * The open items of each given bot (bots.items.owner.list is per bot; no call lists every bot's). Ordinary
  * members read open items only, at most a few at a time; the commander takes the app's shared Items read, which
@@ -39,11 +56,15 @@ export function useTowerBotItems(
 ): ReadonlyMap<string, readonly BotItem[]> {
   const key = bots.map(botRefKey).join('\n')
   // Keyed by the bots' refs, so a new array of the same bots changes nothing.
-  // oxlint-disable-next-line react-hooks/exhaustive-deps
-  const refs = useMemo(() => bots.map((bot) => ({ hostId: bot.hostId, id: bot.id })), [key])
+  const [held, setHeld] = useState(() => ({ key, refs: openItemsRefs(bots) }))
+  let { refs } = held
+  if (held.key !== key) {
+    refs = openItemsRefs(bots)
+    setHeld({ key, refs })
+  }
   const store = useMemo(() => createOpenItemsStore({ read: readOpenItems, keyOf: botRefKey }), [])
-  const watchers = useRef(new Set<() => void>())
-  const notify = useCallback(() => watchers.current.forEach((watcher) => watcher()), [])
+  const [watchers] = useState(createWatchers)
+  const { notify, subscribe } = watchers
   const reconciler = useMemo(
     () =>
       createItemsReconciler({
@@ -109,13 +130,6 @@ export function useTowerBotItems(
       reconciler.clear()
     }
   }, [store, reconciler, notify])
-  const subscribe = useCallback((listener: () => void) => {
-    const set = watchers.current
-    set.add(listener)
-    return () => {
-      set.delete(listener)
-    }
-  }, [])
   const last = useRef<{
     lists: readonly (readonly BotItem[] | null)[]
     map: ReadonlyMap<string, readonly BotItem[]>

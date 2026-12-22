@@ -219,3 +219,52 @@ export function makeVariantFloor(floor: number): RegularFloorScene {
   ]
   return { kind: 'regular', floor, seats: presets[(floor - 1) % presets.length] }
 }
+
+export const HELP_CUE_COMMANDER: CommanderFloorScene = {
+  kind: 'commander',
+  floor: 2,
+  commander: {
+    memberId: 'help-cmd',
+    person: { mascotId: 'R3', outfit: null },
+    status: 'needs-input',
+    selected: false
+  },
+  board: { working: 2, needsInput: 2, failed: 0, completed: 1 }
+}
+
+export const HELP_CUE_REGULAR: RegularFloorScene = {
+  kind: 'regular',
+  floor: 1,
+  seats: [
+    {
+      memberId: 'help-s0',
+      person: { mascotId: 'L2', outfit: null },
+      status: 'running',
+      selected: false
+    },
+    {
+      memberId: 'help-s1',
+      person: { mascotId: 'D1', outfit: null },
+      status: 'needs-input',
+      selected: false
+    },
+    {
+      memberId: 'help-s2',
+      person: { mascotId: 'F1', outfit: 'scientist' },
+      status: 'needs-input',
+      selected: false
+    },
+    {
+      memberId: 'help-s3',
+      person: { mascotId: 'N1', outfit: null },
+      status: 'running',
+      selected: false
+    },
+    {
+      memberId: 'help-s4',
+      person: { mascotId: 'E1', outfit: null },
+      status: 'needs-input',
+      selected: false
+    }
+  ]
+}

@@ -188,7 +188,7 @@ export function buildCollabPlaybackPlan(
     }
   }
 
-  const isFile = event.kind === 'result'
+  const isFile = event.kind === 'result' || event.kind === 'handoff'
   const fromPoint = from ? computeMemberDeskTowerPoint(floors, from, anchors) : null
   const toPoint = to ? computeMemberDeskTowerPoint(floors, to, anchors) : null
   const route: CourierRoute | null =

@@ -1,7 +1,50 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { TowerFloorView } from '../tower-view-contract'
+import { floorStableKey } from './tower-floor-choreography'
 
 const INITIAL_EAGER_FLOORS = 4
+
+function floorKeyFromElement(target: Element): string | null {
+  if (!(target instanceof HTMLElement)) {
+    return null
+  }
+  const kind = target.dataset.towerFloorKind
+  const floorRaw = target.dataset.towerFloor
+  if (kind === 'commander') {
+    return 'commander'
+  }
+  const floorNum = Number(floorRaw)
+  if (!Number.isFinite(floorNum)) {
+    return null
+  }
+  return `regular-${floorNum}`
+}
+
+function addAdjacentUnseenKeys(
+  base: ReadonlySet<string>,
+  floorKeys: readonly string[],
+  seenByObserver: ReadonlySet<string>
+): ReadonlySet<string> {
+  let next: Set<string> | null = null
+  const eagerAll = floorKeys.length <= INITIAL_EAGER_FLOORS
+  for (let i = 0; i < floorKeys.length; i += 1) {
+    const key = floorKeys[i]
+    if (seenByObserver.has(key) || base.has(key)) {
+      continue
+    }
+    const prevKey = i > 0 ? floorKeys[i - 1] : null
+    const nextKey = i + 1 < floorKeys.length ? floorKeys[i + 1] : null
+    const adjacentActive =
+      eagerAll || (prevKey !== null && base.has(prevKey)) || (nextKey !== null && base.has(nextKey))
+    if (adjacentActive) {
+      if (!next) {
+        next = new Set(base)
+      }
+      next.add(key)
+    }
+  }
+  return next ?? base
+}
 
 export function useTowerViewportSizing(scrollRef: React.RefObject<HTMLDivElement | null>): {
   containerWidth: number
@@ -39,30 +82,35 @@ export function useTowerViewportSizing(scrollRef: React.RefObject<HTMLDivElement
 
 export function useTowerFloorVirtualization(
   scrollRef: React.RefObject<HTMLDivElement | null>,
-  floorElementsRef: React.RefObject<Map<number, HTMLDivElement>>,
+  floorElementsRef: React.RefObject<Map<string, HTMLDivElement>>,
   floors: readonly TowerFloorView[]
 ): {
-  mountedFloors: ReadonlySet<number>
-  visibleFloors: ReadonlySet<number>
-  ensureFloorsMounted: (floorNumbers: readonly number[]) => void
+  mountedFloors: ReadonlySet<string>
+  visibleFloors: ReadonlySet<string>
+  ensureFloorsMounted: (floorKeys: readonly string[]) => void
 } {
-  // Structural key of floor numbers only; member status updates never reset observers or re-mount off-screen floors.
-  const floorListKey = floors.map((floor) => floor.floor).join(',')
+  // Stable floor keys ('commander' | 'regular-N') keep commander continuously mounted across floor count changes.
+  const floorKeys = useMemo(() => floors.map(floorStableKey), [floors])
+  const floorListKey = floorKeys.join(',')
 
-  const [rawMountedFloors, setMountedFloors] = useState<ReadonlySet<number>>(
-    () => new Set(floors.slice(0, INITIAL_EAGER_FLOORS).map((floor) => floor.floor))
+  const [rawMountedFloors, setMountedFloors] = useState<ReadonlySet<string>>(
+    () => new Set(floors.slice(0, INITIAL_EAGER_FLOORS).map(floorStableKey))
   )
-  const [rawVisibleFloors, setVisibleFloors] = useState<ReadonlySet<number>>(
-    () => new Set(floors.slice(0, INITIAL_EAGER_FLOORS).map((floor) => floor.floor))
+  const [rawVisibleFloors, setVisibleFloors] = useState<ReadonlySet<string>>(
+    () => new Set(floors.slice(0, INITIAL_EAGER_FLOORS).map(floorStableKey))
+  )
+  // Floors present at initial mount are already known; newly added floors stay unseen until IntersectionObserver reports.
+  const [seenByObserver, setSeenByObserver] = useState<ReadonlySet<string>>(
+    () => new Set(floors.map(floorStableKey))
   )
 
-  const ensureFloorsMounted = useCallback((floorNumbers: readonly number[]): void => {
+  const ensureFloorsMounted = useCallback((keys: readonly string[]): void => {
     setMountedFloors((prev) => {
       let changed = false
       const next = new Set(prev)
-      for (const floorNum of floorNumbers) {
-        if (!next.has(floorNum)) {
-          next.add(floorNum)
+      for (const key of keys) {
+        if (!next.has(key)) {
+          next.add(key)
           changed = true
         }
       }
@@ -75,36 +123,63 @@ export function useTowerFloorVirtualization(
     if (!root || typeof IntersectionObserver === 'undefined') {
       return
     }
+    const liveKeys = new Set(floorListKey ? floorListKey.split(',') : [])
     const updateSet = (
-      setter: React.Dispatch<React.SetStateAction<ReadonlySet<number>>>,
-      entries: IntersectionObserverEntry[]
+      setter: React.Dispatch<React.SetStateAction<ReadonlySet<string>>>,
+      entries: IntersectionObserverEntry[],
+      trackSeen: boolean
     ): void => {
       setter((prev) => {
         let changed = false
         const next = new Set(prev)
         for (const entry of entries) {
-          const floorNum = Number((entry.target as HTMLElement).dataset.towerFloor)
-          if (!Number.isFinite(floorNum)) {
+          const key = floorKeyFromElement(entry.target)
+          if (!key) {
             continue
           }
-          if (entry.isIntersecting && !next.has(floorNum)) {
-            next.add(floorNum)
+          if (entry.isIntersecting && !next.has(key)) {
+            next.add(key)
             changed = true
-          } else if (!entry.isIntersecting && next.has(floorNum)) {
-            next.delete(floorNum)
+          } else if (
+            !entry.isIntersecting &&
+            next.has(key) &&
+            (trackSeen || entry.boundingClientRect?.height !== 0)
+          ) {
+            next.delete(key)
             changed = true
           }
         }
         return changed ? next : prev
       })
+      if (trackSeen) {
+        setSeenByObserver((prev) => {
+          let changed = false
+          const next = new Set<string>()
+          for (const key of prev) {
+            if (liveKeys.has(key)) {
+              next.add(key)
+            } else {
+              changed = true
+            }
+          }
+          for (const entry of entries) {
+            const key = floorKeyFromElement(entry.target)
+            if (key && liveKeys.has(key) && !next.has(key)) {
+              next.add(key)
+              changed = true
+            }
+          }
+          return changed ? next : prev
+        })
+      }
     }
 
     const mountObserver = new IntersectionObserver(
-      (entries) => updateSet(setMountedFloors, entries),
+      (entries) => updateSet(setMountedFloors, entries, true),
       { root, rootMargin: '420px 0px', threshold: 0 }
     )
     const visibilityObserver = new IntersectionObserver(
-      (entries) => updateSet(setVisibleFloors, entries),
+      (entries) => updateSet(setVisibleFloors, entries, false),
       { root, rootMargin: '0px', threshold: 0.05 }
     )
 
@@ -118,30 +193,21 @@ export function useTowerFloorVirtualization(
     }
   }, [floorElementsRef, floorListKey, scrollRef])
 
-  // Seed initial top floors only when transitioning from an empty office before observers report.
-  const mountedFloors = useMemo<ReadonlySet<number>>(() => {
-    if (rawMountedFloors.size > 0 || floorListKey === '') {
-      return rawMountedFloors
-    }
-    return new Set(
-      floorListKey
-        .split(',')
-        .slice(0, INITIAL_EAGER_FLOORS)
-        .map((token) => Number(token))
-    )
-  }, [floorListKey, rawMountedFloors])
+  const mountedFloors = useMemo<ReadonlySet<string>>(() => {
+    const base =
+      rawMountedFloors.size > 0 || floorListKey === ''
+        ? rawMountedFloors
+        : new Set(floorKeys.slice(0, INITIAL_EAGER_FLOORS))
+    return addAdjacentUnseenKeys(base, floorKeys, seenByObserver)
+  }, [floorKeys, floorListKey, rawMountedFloors, seenByObserver])
 
-  const visibleFloors = useMemo<ReadonlySet<number>>(() => {
-    if (rawVisibleFloors.size > 0 || floorListKey === '') {
-      return rawVisibleFloors
-    }
-    return new Set(
-      floorListKey
-        .split(',')
-        .slice(0, INITIAL_EAGER_FLOORS)
-        .map((token) => Number(token))
-    )
-  }, [floorListKey, rawVisibleFloors])
+  const visibleFloors = useMemo<ReadonlySet<string>>(() => {
+    const base =
+      rawVisibleFloors.size > 0 || floorListKey === ''
+        ? rawVisibleFloors
+        : new Set(floorKeys.slice(0, INITIAL_EAGER_FLOORS))
+    return addAdjacentUnseenKeys(base, floorKeys, seenByObserver)
+  }, [floorKeys, floorListKey, rawVisibleFloors, seenByObserver])
 
   return { mountedFloors, visibleFloors, ensureFloorsMounted }
 }

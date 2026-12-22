@@ -94,19 +94,19 @@ describe('real towerScene bubble-center hit isolation across 1240, 568, and 420 
         <TooltipProvider>
           <TowerFloorCanvas
             floor={regularFloor}
+            floorKey={`regular-${regularFloor.floor}`}
             commanderCounts={null}
             scene={noopScene}
             options={{ theme: 'light', pixelScale, animate: false }}
             cssPxPerArtPx={cssPxPerArtPx}
             cssWidth={cssWidth}
             cssHeight={cssHeight}
-            slotHeight={cssHeight}
-            instantTransition
             selectedMemberId={null}
             highlightedMemberIds={new Set()}
             mounted
             visible
             registerFloorElement={() => {}}
+            registerContractingElement={() => {}}
             registerFloorHandle={() => {}}
             registerSeatButton={() => {}}
             onSeatKeyDown={() => {}}

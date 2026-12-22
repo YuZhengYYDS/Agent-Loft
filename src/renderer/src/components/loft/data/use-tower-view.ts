@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { botRefKey } from '@/lib/bot-hosts'
 import { useBotHostLabels } from '@/components/bots/use-bot-host-label'
@@ -110,7 +110,6 @@ export function useTowerView(): TowerView {
   const events = useTowerCollabLog(bridge)
 
   const ready = state !== null && towerBotHostsSettled(hostsSnap)
-  const previous = useRef<TowerView>(NOT_READY_TOWER_VIEW)
   const parts = useMemo(() => {
     if (!state || !ready) {
       return { view: unreadyTowerView(error, botsEnabled), places: new Map<string, string[]>() }
@@ -180,8 +179,7 @@ export function useTowerView(): TowerView {
             : boardTasks.filter((task) => task.assigneeMemberId === memberId)
       }
     })
-    // Members whose view did not change keep their object, so only the changed one re-renders.
-    return { view: reuseEqualJson(previous.current, next.view), places: next.places }
+    return next
   }, [
     state,
     ready,
@@ -201,8 +199,14 @@ export function useTowerView(): TowerView {
     events,
     t
   ])
-  const { view, places } = parts
-  previous.current = view
+  const { places } = parts
+  // Members whose view did not change keep their object, so only the changed one re-renders.
+  const [shown, setShown] = useState<TowerView>(NOT_READY_TOWER_VIEW)
+  const view = useMemo(() => reuseEqualJson(shown, parts.view), [shown, parts.view])
+  if (view !== shown) {
+    // Kept as state, so the next view is compared with the one handed out last.
+    setShown(view)
+  }
 
   const { targets } = projection
   useEffect(

@@ -72,7 +72,7 @@ export type TowerSceneAnchors = {
   elevator: ScenePoint
 }
 
-export type SceneCue = 'letter-in' | 'letter-out' | 'file-in' | 'file-out' | 'celebrate'
+export type SceneCue = 'letter-in' | 'letter-out' | 'file-in' | 'file-out' | 'celebrate' | 'help'
 
 export type FloorSceneHandle = {
   /** Cheap to call on every data change: redraws only what differs. */

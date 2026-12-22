@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef } from 'react'
+import { memo, useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   TOWER_FLOOR_HEIGHT,
@@ -7,7 +7,6 @@ import {
   type FloorSceneHandle,
   type SceneOptions,
   type ScenePerson,
-  type StripSceneHandle,
   type TowerSceneModule
 } from '../scene/tower-scene-contract'
 import type { TowerFloorView, TowerMemberView } from '../tower-view-contract'
@@ -22,6 +21,8 @@ export type CommanderBoardCounts = {
 
 export type TowerFloorCanvasProps = {
   floor: TowerFloorView
+  /** Stable key ('commander' | 'regular-N') so commander keeps one DOM/canvas instance across floor count changes. */
+  floorKey: string
   /** Team counts passed ONLY to the commander floor; regular floors always receive null so count changes never redraw them. */
   commanderCounts: CommanderBoardCounts | null
   scene: TowerSceneModule
@@ -29,16 +30,16 @@ export type TowerFloorCanvasProps = {
   cssPxPerArtPx: number
   cssWidth: number
   cssHeight: number
-  /** Clipped outer slot height during floor expansion/contraction (defaults to cssHeight). */
-  slotHeight: number
-  instantTransition: boolean
   /** True while a removed regular floor is visually collapsing out; omits live selectors and refs. */
   contracting?: boolean
+  /** True while a newly expanded regular floor is playing playConstruction(); hides seat plates & `+` pills. */
+  constructing?: boolean
   selectedMemberId: string | null
   highlightedMemberIds: ReadonlySet<string>
   mounted: boolean
   visible: boolean
-  registerFloorElement: (floor: number, element: HTMLDivElement | null) => void
+  registerFloorElement: (floorKey: string, element: HTMLDivElement | null) => void
+  registerContractingElement: (floor: number, element: HTMLDivElement | null) => void
   registerFloorHandle: (floor: number, handle: FloorSceneHandle | null) => void
   registerSeatButton: (seatKey: string, element: HTMLButtonElement | null) => void
   onSeatKeyDown: (seatKey: string, event: React.KeyboardEvent<HTMLButtonElement>) => void
@@ -141,79 +142,23 @@ function pct(value: number, total: number): string {
   return `${(value / total) * 100}%`
 }
 
-export function TowerStrip({
-  kind,
-  scene,
-  options,
-  visible,
-  cssWidth,
-  cssHeight
-}: {
-  kind: 'roof' | 'ground'
-  scene: TowerSceneModule
-  options: SceneOptions
-  visible: boolean
-  cssWidth: number
-  cssHeight: number
-}): React.JSX.Element {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null)
-  const handleRef = useRef<StripSceneHandle | null>(null)
-  const initialOptionsRef = useRef(options)
-  initialOptionsRef.current = options
-  const visibleRef = useRef(visible)
-  visibleRef.current = visible
-
-  useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) {
-      return
-    }
-    const handle =
-      kind === 'roof'
-        ? scene.mountRoof(canvas, initialOptionsRef.current)
-        : scene.mountGround(canvas, initialOptionsRef.current)
-    handle.setVisible(visibleRef.current)
-    handleRef.current = handle
-    return () => {
-      handle.destroy()
-      handleRef.current = null
-    }
-  }, [kind, scene])
-
-  useEffect(() => {
-    handleRef.current?.update(options)
-  }, [options])
-
-  useEffect(() => {
-    handleRef.current?.setVisible(visible)
-  }, [visible])
-
-  return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="tower-pixelated block shrink-0"
-      style={{ width: cssWidth, height: cssHeight }}
-    />
-  )
-}
-
 export const TowerFloorCanvas = memo(function TowerFloorCanvas({
   floor,
+  floorKey,
   commanderCounts,
   scene,
   options,
   cssPxPerArtPx,
   cssWidth,
   cssHeight,
-  slotHeight,
-  instantTransition,
   contracting = false,
+  constructing = false,
   selectedMemberId,
   highlightedMemberIds,
   mounted,
   visible,
   registerFloorElement,
+  registerContractingElement,
   registerFloorHandle,
   registerSeatButton,
   onSeatKeyDown,
@@ -225,6 +170,7 @@ export const TowerFloorCanvas = memo(function TowerFloorCanvas({
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const handleRef = useRef<FloorSceneHandle | null>(null)
   const lastSentRef = useRef<{ scene: FloorScene; options: SceneOptions } | null>(null)
+  const lastVisibleRef = useRef<boolean | null>(null)
 
   const floorScene = useMemo(
     () => toFloorScene(floor, selectedMemberId, commanderCounts),
@@ -234,11 +180,16 @@ export const TowerFloorCanvas = memo(function TowerFloorCanvas({
   const initialSceneRef = useRef(floorScene)
   const initialOptionsRef = useRef(options)
   const visibleRef = useRef(visible)
-  initialSceneRef.current = floorScene
-  initialOptionsRef.current = options
-  visibleRef.current = visible
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    initialSceneRef.current = floorScene
+    initialOptionsRef.current = options
+    visibleRef.current = visible
+  }, [floorScene, options, visible])
+
+  // Mount and draw synchronously before first paint; floor.floor and contracting stay out of deps so
+  // commander (2F<->3F) and contracting regular floors never unmount or flash blank.
+  useLayoutEffect(() => {
     if (!mounted) {
       return
     }
@@ -248,25 +199,33 @@ export const TowerFloorCanvas = memo(function TowerFloorCanvas({
     }
     const mountedScene = initialSceneRef.current
     const mountedOptions = initialOptionsRef.current
+    const initialVisible = visibleRef.current
     const handle = scene.mountFloor(canvas, mountedScene, mountedOptions)
     // Apply exact current visibility immediately so buffered off-screen floors never tick the animation clock.
-    handle.setVisible(visibleRef.current)
+    handle.setVisible(initialVisible)
     handleRef.current = handle
     lastSentRef.current = { scene: mountedScene, options: mountedOptions }
-    if (!contracting) {
-      registerFloorHandle(floor.floor, handle)
-    }
+    lastVisibleRef.current = initialVisible
     return () => {
-      if (!contracting) {
-        registerFloorHandle(floor.floor, null)
-      }
       handle.destroy()
       handleRef.current = null
       lastSentRef.current = null
+      lastVisibleRef.current = null
+    }
+  }, [floor.kind, mounted, scene])
+
+  useLayoutEffect(() => {
+    const handle = handleRef.current
+    if (!handle || contracting) {
+      return
+    }
+    registerFloorHandle(floor.floor, handle)
+    return () => {
+      registerFloorHandle(floor.floor, null)
     }
   }, [contracting, floor.floor, mounted, registerFloorHandle, scene])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const handle = handleRef.current
     if (!handle) {
       return
@@ -283,27 +242,42 @@ export const TowerFloorCanvas = memo(function TowerFloorCanvas({
     handle.update(floorScene, options)
   }, [floorScene, options])
 
-  useEffect(() => {
-    handleRef.current?.setVisible(visible)
+  useLayoutEffect(() => {
+    const handle = handleRef.current
+    if (!handle || lastVisibleRef.current === visible) {
+      return
+    }
+    lastVisibleRef.current = visible
+    handle.setVisible(visible)
   }, [visible])
+
+  const slotRefCallback = useCallback(
+    (element: HTMLDivElement | null) => {
+      if (contracting) {
+        registerContractingElement(floor.floor, element)
+      } else {
+        registerFloorElement(floorKey, element)
+      }
+    },
+    [contracting, floor.floor, floorKey, registerContractingElement, registerFloorElement]
+  )
 
   const { anchors } = scene
   const floorTitle = formatFloorTitle(floor.floor, floor.kind, t)
 
   return (
     <div
-      ref={contracting ? undefined : (element) => registerFloorElement(floor.floor, element)}
+      ref={slotRefCallback}
       data-tower-floor={contracting ? undefined : String(floor.floor)}
       data-tower-floor-kind={contracting ? undefined : floor.kind}
       data-tower-contracting-floor={contracting ? String(floor.floor) : undefined}
-      data-instant={instantTransition ? 'true' : undefined}
       aria-hidden={contracting ? true : undefined}
       className={
         contracting
           ? 'tower-floor-slot pointer-events-none relative shrink-0 select-none'
           : 'tower-floor-slot relative shrink-0 select-none'
       }
-      style={{ width: cssWidth, height: slotHeight }}
+      style={{ width: cssWidth, height: cssHeight }}
     >
       {/* Inner floor keeps full scaled height so clipped expansion never stretches pixels. */}
       <div className="relative" style={{ width: cssWidth, height: cssHeight }}>
@@ -373,6 +347,7 @@ export const TowerFloorCanvas = memo(function TowerFloorCanvas({
                   member={member}
                   selected={member !== null && member.memberId === selectedMemberId}
                   arrivalHighlighted={member !== null && highlightedMemberIds.has(member.memberId)}
+                  hidePlate={constructing}
                   registerSeatButton={registerSeatButton}
                   onSeatKeyDown={onSeatKeyDown}
                   onSelectMember={onSelectMember}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { apply, addBots, makeEnv } from './tower-reducer-test-helpers'
+import { apply, addBots, makeEnv } from './tower-reducer-test-fixture'
 import { emptyTowerState } from './tower-state-reducer'
 import type { TowerIntent, TowerState } from './tower-state-contract'
 
