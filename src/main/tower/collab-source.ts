@@ -75,7 +75,7 @@ export class TowerCollabSource {
       items: deps.items,
       cycle: () => (this.disposed ? null : deps.listeningCycle()),
       cursor: () => this.itemEventCursor,
-      saveCursor: (cursor) => this.saveCursor(cursor),
+      saveCursor: (cursor, wanted) => this.saveCursor(cursor, wanted),
       play: (event) => this.playItemDone(event),
       fail: (error) => this.fail(error)
     })
@@ -281,13 +281,17 @@ export class TowerCollabSource {
   }
 
   /** Moves the cursor only once it is on disk; false when it could not be written. */
-  private async saveCursor(cursor: number): Promise<boolean> {
+  private async saveCursor(cursor: number, wanted: () => boolean): Promise<boolean> {
+    while (this.saving) {
+      await this.saving
+    }
+    // Asked only now, after the wait: the last window may have left while another write ran.
+    if (!wanted()) {
+      return false
+    }
     // It only moves forward.
     if (this.itemEventCursor !== null && cursor <= this.itemEventCursor) {
       return true
-    }
-    while (this.saving) {
-      await this.saving
     }
     return this.writeMarks(cursor)
   }
