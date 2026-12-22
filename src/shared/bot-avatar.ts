@@ -24,7 +24,19 @@ export const BOT_MASCOT_IDS = [
   'Q1',
   'R3',
   'S2',
-  'T1'
+  'T1',
+  'U1',
+  'V1',
+  'W1',
+  'X1',
+  'Y1',
+  'Z1',
+  'A2',
+  'B2',
+  'C2',
+  'D2',
+  'E2',
+  'F2'
 ] as const
 
 export type BotMascotId = (typeof BOT_MASCOT_IDS)[number]
