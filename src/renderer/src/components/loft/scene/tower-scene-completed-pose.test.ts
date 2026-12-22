@@ -327,4 +327,57 @@ describe('tower-scene completed member pose', () => {
       expect(drawSeatedSpy.mock.calls[0]?.[3]).toBe(0)
     }
   })
+
+  it('mounts already-completed members as idle without re-cheering once clock >= 30, while live running->completed updates still cheer for 30 ticks', () => {
+    const drawSeatedSpy = vi.spyOn(pixelPeople, 'drawSeated')
+
+    // Advance the shared clock past 30 ticks before mounting a new floor.
+    const ticker = mount(makeRegularScene([null, null, null, null, null]), ANIMATED_OPTIONS)
+    vi.advanceTimersByTime(35 * TICK_MS)
+    ticker.destroy()
+
+    // Remounting with an already-completed member renders idle immediately (no 1-frame cheer flash) and stays idle.
+    drawSeatedSpy.mockClear()
+    const handle = mount(
+      makeRegularScene([
+        makePerson('m-already-done', 'completed'),
+        makePerson('m-working', 'running'),
+        null,
+        null,
+        null
+      ]),
+      ANIMATED_OPTIONS
+    )
+    expect(drawSeatedSpy).toHaveBeenCalledTimes(2)
+    expect(drawSeatedSpy.mock.calls[0]?.[2]).toBe('idle')
+    expect(drawSeatedSpy.mock.calls[1]?.[2]).toBe('typing')
+
+    drawSeatedSpy.mockClear()
+    vi.advanceTimersByTime(3 * TICK_MS)
+    expect(drawSeatedSpy.mock.calls.at(-2)?.[2]).toBe('idle')
+
+    // Transitioning working -> completed via update() on the same floor still cheers for ticks 0..29, then settles at tick 30.
+    drawSeatedSpy.mockClear()
+    handle.update(
+      makeRegularScene([
+        makePerson('m-already-done', 'completed'),
+        makePerson('m-working', 'completed'),
+        null,
+        null,
+        null
+      ]),
+      ANIMATED_OPTIONS
+    )
+    expect(drawSeatedSpy.mock.calls[0]?.[2]).toBe('idle')
+    expect(drawSeatedSpy.mock.calls[1]?.[2]).toBe('cheer')
+
+    vi.advanceTimersByTime(29 * TICK_MS)
+    expect(drawSeatedSpy.mock.calls.at(-2)?.[2]).toBe('idle')
+    expect(drawSeatedSpy.mock.calls.at(-1)?.[2]).toBe('cheer')
+
+    drawSeatedSpy.mockClear()
+    vi.advanceTimersByTime(TICK_MS)
+    expect(drawSeatedSpy.mock.calls[0]?.[2]).toBe('idle')
+    expect(drawSeatedSpy.mock.calls[1]?.[2]).toBe('idle')
+  })
 })

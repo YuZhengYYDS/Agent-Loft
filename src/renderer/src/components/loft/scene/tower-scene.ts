@@ -199,7 +199,7 @@ export const towerScene: TowerSceneModule = {
     }
 
     const initialTick = options.animate ? currentTowerTick() : 0
-    updateCompletedMap(scene, completedSince, initialTick, options.animate)
+    updateCompletedMap(scene, completedSince, 0, options.animate)
     render(initialTick)
     syncClock()
 
