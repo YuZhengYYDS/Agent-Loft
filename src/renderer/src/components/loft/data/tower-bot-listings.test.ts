@@ -25,14 +25,16 @@ describe('towerBotListing', () => {
       bots: [{ botId: 'b1', name: 'Ada', createdAt: 7 }]
     })
     expect(towerBotListing(host({}), false, 50)?.complete).toBe(false)
-    expect(towerBotListing(host({ state: 'offline' }), true)?.complete).toBe(false)
-    expect(towerBotListing(host({ state: 'connecting' }), true)?.complete).toBe(false)
+    expect(towerBotListing(host({ state: 'offline' }), true, 50)?.complete).toBe(false)
+    expect(towerBotListing(host({ state: 'connecting' }), true, 50)?.complete).toBe(false)
   })
 
   it('sends nothing for a live host that has not answered since it connected', () => {
-    expect(towerBotListing(host({ answered: false }), true)).toBeNull()
-    expect(towerBotListing(host({ answered: false, failed: true }), true)).toBeNull()
-    expect(towerBotListing(host({ answered: false, state: 'offline' }), true)?.complete).toBe(false)
+    expect(towerBotListing(host({ answered: false }), true, 50)).toBeNull()
+    expect(towerBotListing(host({ answered: false, failed: true }), true, 50)).toBeNull()
+    expect(towerBotListing(host({ answered: false, state: 'offline' }), true, 50)?.complete).toBe(
+      false
+    )
   })
 
   it('is not complete for a list read before this window mounted, which another window may have outdated', () => {
@@ -56,8 +58,8 @@ describe('towerBotListing', () => {
   })
 
   it('sends nothing for a host not read this session', () => {
-    expect(towerBotListing(host({ listed: false }), true)).toBeNull()
-    expect(towerBotListing(host({ listed: false, failed: true }), true)).toBeNull()
+    expect(towerBotListing(host({ listed: false }), true, 50)).toBeNull()
+    expect(towerBotListing(host({ listed: false, failed: true }), true, 50)).toBeNull()
   })
 })
 
