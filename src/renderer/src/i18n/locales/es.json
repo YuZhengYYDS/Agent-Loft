@@ -35175,5 +35175,44 @@
   },
   "skills": {
     "localEmpty": "Las carpetas de skills analizadas están vacías. Añade una skill local y actualiza la lista."
+  },
+  "office": {
+    "section": {
+      "title": "Oficina",
+      "expand": "Expandir Oficina",
+      "collapse": "Contraer Oficina",
+      "summary_one": "{{action}}, {{count}} persona",
+      "summary_many": "{{action}}, {{count}} personas",
+      "summary_other": "{{action}}, {{count}} personas",
+      "peopleCount_one": "{{count}} persona",
+      "peopleCount_many": "{{count}} personas",
+      "peopleCount_other": "{{count}} personas",
+      "emptyHint": "Añade personas en la Oficina Pixel",
+      "openPixelOffice": "Abrir Oficina Pixel"
+    },
+    "chat": {
+      "openInPixelOffice": "Abrir en la Oficina Pixel",
+      "moreMembers_one": "+{{count}} miembro más",
+      "moreMembers_many": "+{{count}} miembros más",
+      "moreMembers_other": "+{{count}} miembros más",
+      "moreMembersTitle_one": "Más en el chat ({{count}})",
+      "moreMembersTitle_many": "Más en el chat ({{count}})",
+      "moreMembersTitle_other": "Más en el chat ({{count}})",
+      "notInChatChip_one": "{{count}} fuera del chat",
+      "notInChatChip_many": "{{count}} fuera del chat",
+      "notInChatChip_other": "{{count}} fuera del chat",
+      "notInChatTitle": "En la Oficina Pixel, no en este chat",
+      "reasonNotABot": "no es un bot",
+      "reasonRemoteHost": "en otro ordenador",
+      "reasonOverLimit": "supera el límite de 32",
+      "reasonNotSynced": "aún no está en el chat",
+      "commanderFaceAria": "{{name}}, comandante",
+      "managedLockReason": "La Oficina sigue a la Oficina Pixel. Añade o quita personas y elige al comandante allí.",
+      "repliesCommander": "Respuestas: Comandante ({{name}}), definido en la Oficina Pixel",
+      "repliesNoCommander": "Sin comandante: dirige tu mensaje con @",
+      "composerPlaceholder": "Escribe al comandante o usa @ para mencionar a alguien",
+      "emptyHint": "Los mensajes van al comandante. Usa @Nombre para dirigirte a otra persona.",
+      "commanderTargetGone": "Esa persona ya no está en la oficina."
+    }
   }
 }

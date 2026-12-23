@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Loader2 } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -56,6 +57,11 @@ export function TowerCommanderConfirmDialog({
         try {
           const result = await setCommander(isCommander ? null : memberId)
           if (result.ok) {
+            onClose()
+          } else if (result.reason === 'gone' && !isCommander) {
+            toast.error(
+              t('office.chat.commanderTargetGone', 'That person is no longer in the office.')
+            )
             onClose()
           } else {
             setError(towerActionErrorMessage(result.reason, result.message, t))

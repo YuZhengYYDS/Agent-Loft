@@ -9,6 +9,7 @@ import { useAppStore } from '@/store'
 import type { AppState } from '@/store/types'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { openBotGroup } from '@/lib/bot-group-catalog'
+import { botGroupDisplayName } from '@/lib/bot-group-room-label'
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
@@ -77,7 +78,7 @@ export function BotGroupRow({
 }): React.JSX.Element {
   const intlLocale = useIntlLocale()
   const t = useTranslate()
-  const title = displayName ?? group.name
+  const title = displayName ?? botGroupDisplayName(group, t)
   const workspaceId = folderWorkspaceKey(home.id)
   const ownershipIndex = useWindowOwnershipIndex()
   const windowMarkerKey = getSidebarWorkspaceMarkerWindowKey(

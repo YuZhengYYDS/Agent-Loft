@@ -34913,7 +34913,9 @@
       "managedLockReason": "The Office follows the pixel office. Add or remove people and set the commander there.",
       "repliesCommander": "Replies: Commander ({{name}}), set in the pixel office",
       "repliesNoCommander": "No commander: address someone with @",
-      "composerPlaceholder": "Message the commander, or @ someone"
+      "composerPlaceholder": "Message the commander, or @ someone",
+      "emptyHint": "Messages go to the commander. Use @Name to reach someone else.",
+      "commanderTargetGone": "That person is no longer in the office."
     }
   }
 }

@@ -4,6 +4,7 @@ import { useTeamSharingOffered } from '@/runtime/hosts/shared-bot-hosts/shared-b
 import { useBotWorkspaceActivityStatus } from './use-bot-home-status'
 import { WORKTREE_CARD_SURFACE_CLASS_NAME } from '@/components/sidebar/workspace-card/surface/worktree-card-surface'
 import { useTranslate } from '@/i18n/use-translate'
+import { botGroupDisplayName } from '@/lib/bot-group-room-label'
 import { useBotHostOffline } from '@/lib/bot-host-views'
 import {
   WINDOW_MARKER_ROW_SURFACE_CLASS_NAME,
@@ -129,7 +130,7 @@ export const BotSearchResultRow = memo(function BotSearchResultRow({
     ownershipIndex
   )
   const markerWindowKey = entry.kind === 'bot' ? menuWindowKey : null
-  const name = entry.kind === 'bot' ? entry.bot.name : entry.group.name
+  const name = entry.kind === 'bot' ? entry.bot.name : botGroupDisplayName(entry.group, t)
   const paused = entry.kind === 'bot' && entry.bot.paused
   const snippet = purpose ? botPurposeSnippet(purpose.text, purpose.ranges) : null
   const detail = snippet ? <Marked text={snippet.text} ranges={snippet.ranges} /> : purposeLine

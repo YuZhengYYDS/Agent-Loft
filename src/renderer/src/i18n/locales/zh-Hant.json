@@ -34783,7 +34783,9 @@
       "managedLockReason": "辦公室與像素辦公室保持同步。請在像素辦公室中新增或移除成員並設定總指揮。",
       "repliesCommander": "回覆：總指揮（{{name}}），在像素辦公室中設定",
       "repliesNoCommander": "暫無總指揮：請使用 @ 指定成員",
-      "composerPlaceholder": "向總指揮發訊息，或用 @ 指定成員"
+      "composerPlaceholder": "向總指揮發訊息，或用 @ 指定成員",
+      "emptyHint": "訊息預設發給總指揮，使用 @名稱 可指定其他成員。",
+      "commanderTargetGone": "該成員已不在辦公室中。"
     }
   }
 }

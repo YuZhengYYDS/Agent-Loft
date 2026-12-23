@@ -212,7 +212,8 @@ export function BotGroupItemsPanel({ group }: { group: BotGroup }): React.JSX.El
     const labels = {
       home: t('bots.items.homeChat', 'Home Chat'),
       chatFallback: t('bots.items.chatFallback', 'Chat'),
-      botSettings: t('bots.groups.items.sourceBotSettings', 'Bot settings')
+      botSettings: t('bots.groups.items.sourceBotSettings', 'Bot settings'),
+      office: t('office.section.title', 'Office')
     }
     const onHost = (hostId?: string) =>
       hostId ? allGroups.filter((e) => e.hostId === hostId) : allGroups

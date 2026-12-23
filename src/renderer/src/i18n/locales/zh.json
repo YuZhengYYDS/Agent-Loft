@@ -34786,7 +34786,9 @@
       "managedLockReason": "办公室与像素办公室保持同步。请在像素办公室中添加或移除成员并设置总指挥。",
       "repliesCommander": "回复：总指挥（{{name}}），在像素办公室中设置",
       "repliesNoCommander": "暂无总指挥：请使用 @ 指定成员",
-      "composerPlaceholder": "向总指挥发消息，或用 @ 指定成员"
+      "composerPlaceholder": "向总指挥发消息，或用 @ 指定成员",
+      "emptyHint": "消息默认发给总指挥，使用 @名称 可指定其他成员。",
+      "commanderTargetGone": "该成员已不在办公室中。"
     }
   }
 }

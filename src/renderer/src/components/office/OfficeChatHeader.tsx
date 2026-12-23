@@ -168,8 +168,7 @@ export function OfficeChatHeader({
 
       <p
         data-office-reply-line=""
-        className="mt-1.5 truncate text-xs text-chat-foreground-faint"
-        title={replyLine}
+        className="mt-1.5 text-xs leading-4 text-chat-foreground-faint break-words"
       >
         {replyLine}
       </p>

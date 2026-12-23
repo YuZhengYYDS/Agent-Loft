@@ -19,6 +19,8 @@ import { openBotWorkspace, useBotHomeWorkspaces, useBots, useBotsEnabled } from 
 import { readBotWaits, subscribeToBotChanges } from '@/lib/bot-catalog-snapshot'
 import { openBotGroup } from '@/lib/bot-group-catalog'
 import { useBotGroups } from '@/lib/bot-group-list'
+import { botGroupDisplayName } from '@/lib/bot-group-room-label'
+import { useTranslate } from '@/i18n/use-translate'
 import type { Bot } from '../../../../shared/bot-types'
 import type { Worktree } from '../../../../shared/worktree/types'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
@@ -70,6 +72,7 @@ export function useBotPaletteSource({
   query: string
   visible: boolean
 }): PaletteExtraSource | null {
+  const t = useTranslate()
   const shown = useBotsEnabled()
   const bots = useBots()
   const groups = useBotGroups()
@@ -118,7 +121,7 @@ export function useBotPaletteSource({
     // Waiting on you first, then newest activity, as the section reads with no query.
     return arrangeBotSidebarEntries(entries, PALETTE_BOT_VIEW, activityOf).map((entry) => {
       const purpose = entry.kind === 'bot' ? (purposes.get(botRefKey(entry.bot)) ?? '') : ''
-      const name = entry.kind === 'bot' ? entry.bot.name : entry.group.name
+      const name = entry.kind === 'bot' ? entry.bot.name : botGroupDisplayName(entry.group, t)
       const id = `${entry.kind}:${entry.id}`
       const hostId = entry.kind === 'bot' ? entry.bot.hostId : entry.group.hostId
       const hostLabel = hostLabels.get(hostId) ?? null
@@ -144,6 +147,7 @@ export function useBotPaletteSource({
                 : groupRow(
                     id,
                     entry.group,
+                    name,
                     entry.home,
                     botGroupMemberBots(entry.group, bots),
                     hostLabel
@@ -153,7 +157,7 @@ export function useBotPaletteSource({
         }
       }
     })
-  }, [bots, entries, hostLabels, offlineHosts, ownershipIndex, purposes, shown])
+  }, [bots, entries, hostLabels, offlineHosts, ownershipIndex, purposes, shown, t])
   const results = useMemo(() => {
     const prepared = preparePaletteQuery(query)
     if (prepared.state === 'empty') {
@@ -331,13 +335,14 @@ function botRow(
 function groupRow(
   id: string,
   group: BotGroup,
+  title: string,
   home: FolderWorkspace,
   members: readonly Bot[],
   hostLabel: string | null
 ): BotPaletteRow {
   return {
     id,
-    title: group.name,
+    title,
     leading: <BotGroupPaletteAvatar group={group} members={members} />,
     line: <BotGroupPaletteLine group={group} home={home} members={members} />,
     trailing: (
