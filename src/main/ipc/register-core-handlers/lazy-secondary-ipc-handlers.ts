@@ -77,9 +77,7 @@ export function registerLazySecondaryIpcHandlers(
   keybindings?: KeybindingService
 ): void {
   // An Office turn reads the tower here, where it lives.
-  provideOfficeTower(async () =>
-    (await import('../../tower/tower-runtime')).towerService().then((tower) => tower.getState())
-  )
+  provideOfficeTower(async () => (await import('../../tower/tower-runtime')).towerService())
   registerLazyIpcHandleGroup(HOSTED_REVIEW_IPC_CHANNELS, async (ipc) => {
     const { registerHostedReviewHandlers } = await import('../source-control/hosted-review')
     registerHostedReviewHandlers(store, stats, ipc)

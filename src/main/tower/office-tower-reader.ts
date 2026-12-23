@@ -2,12 +2,17 @@
 // without it (the plain-Node backend) reads nothing, so its Office turns add nothing.
 import type { TowerState } from '../../shared/tower/tower-state-contract'
 
-let reader: (() => Promise<TowerState>) | null = null
+type OfficeTower = { getState(): TowerState; startedFromFallback(): boolean }
 
-export function provideOfficeTower(read: () => Promise<TowerState>): void {
+let reader: (() => Promise<OfficeTower>) | null = null
+
+export function provideOfficeTower(read: () => Promise<OfficeTower>): void {
   reader = read
 }
 
-export function readOfficeTower(): Promise<TowerState | null> {
-  return reader ? reader() : Promise.resolve(null)
+/** Null without a tower, and while it still holds the empty state an unreadable file gave: that
+ *  is not the office. */
+export async function readOfficeTower(): Promise<TowerState | null> {
+  const tower = reader ? await reader() : null
+  return tower && !tower.startedFromFallback() ? tower.getState() : null
 }

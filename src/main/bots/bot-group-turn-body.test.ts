@@ -233,7 +233,7 @@ describe('the Office in a room turn', () => {
       '- "Fable 5.2" AL-0001; role "Plans the work"; floor 2; you, commander',
       '- "Forge" AL-0002; role not set; floor 1',
       '</office_roster>',
-      `You are the commander of this Office. An unaddressed message from the owner comes to you. To give work to someone, write @Name in your reply, or for tracked work use \`${BOT_LOFT_CLI} orchestration send --to bot:<name> --type handoff\` (or \`question\`). The roster does not say who is busy: \`${BOT_LOFT_CLI} bot list\` shows who is paused, \`${BOT_LOFT_CLI} bot item list --bot <name>\` what someone has open, and \`${BOT_LOFT_CLI} bot item show <n>\` one item.`
+      `You are the commander of this Office. An unaddressed message from the owner comes to you. To give work to someone, write \`@Name\` in your reply, or for tracked work use \`${BOT_LOFT_CLI} orchestration send --to bot:<name> --type handoff\` (or \`question\`). The roster does not say who is busy: \`${BOT_LOFT_CLI} bot list\` shows who is paused, \`${BOT_LOFT_CLI} bot item list --bot <name>\` what someone has open, and \`${BOT_LOFT_CLI} bot item show <n>\` one item.`
     ].join('\n')
     const body = await turn('b1', 'Fable 5.2', 'office')
     const text = textOf(body)
