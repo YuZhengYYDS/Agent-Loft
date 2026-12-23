@@ -2,7 +2,15 @@
 // faces) opening its member list, its name, a counts-only line, then the filter, gear and more.
 import { Suspense, useState } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
-import { ChevronDown, MessageSquare, MoreHorizontal, Settings, Trash2, Users } from 'lucide-react'
+import {
+  Building2,
+  ChevronDown,
+  MessageSquare,
+  MoreHorizontal,
+  Settings,
+  Trash2,
+  Users
+} from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
@@ -22,12 +30,14 @@ import {
   openBotGroup,
   selectActiveBotGroupRoomId
 } from '@/lib/bot-group-catalog'
-import { botGroupRoomLabel } from '@/lib/bot-group-room-label'
+import { botGroupDisplayName, botGroupRoomLabel } from '@/lib/bot-group-room-label'
+import { openPixelOffice } from '@/components/loft/pixel-office-dialog-state'
 import { useBotHostOffline } from '@/lib/bot-host-views'
 import { useAppStore } from '@/store'
 import { selectFolderWorkspaceOnHost } from '@/store/folder-workspaces/folder-workspace-record-index'
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
+import { isOfficeManagedGroup, orderOfficeMembers } from '../../../../shared/bots/office-group'
 import { BOT_GROUP_FACE_SLOT, botGroupFaces } from '../../../../shared/bots/bot-group-face-layout'
 import { botErrorMessage } from './bot-presentation'
 import { BotAvatar } from './BotAvatar'
@@ -80,6 +90,7 @@ function MemberLine({
 /** The group's saved rooms, so a thread with no tab on this computer can still be opened. Mounted
  *  only while the menu is open. */
 function GroupChats({ group, offline }: { group: BotGroup; offline: boolean }): React.JSX.Element {
+  const t = useTranslate()
   const active = useAppStore(selectActiveBotGroupRoomId)
   return (
     <DropdownMenuRadioGroup
@@ -97,7 +108,7 @@ function GroupChats({ group, offline }: { group: BotGroup; offline: boolean }): 
     >
       <DropdownMenuRadioItem value={group.id} indicator="check" disabled={offline}>
         <Users />
-        <span className="truncate">{group.name}</span>
+        <span className="truncate">{botGroupDisplayName(group, t)}</span>
       </DropdownMenuRadioItem>
       {group.threads?.map((thread) => (
         <DropdownMenuRadioItem
@@ -107,7 +118,7 @@ function GroupChats({ group, offline }: { group: BotGroup; offline: boolean }): 
           disabled={offline}
         >
           <MessageSquare />
-          <span className="truncate">{botGroupRoomLabel(group, thread.id)}</span>
+          <span className="truncate">{botGroupRoomLabel(group, thread.id, t)}</span>
         </DropdownMenuRadioItem>
       ))}
     </DropdownMenuRadioGroup>
@@ -134,19 +145,28 @@ export function BotGroupPanelHeader({
   filter: React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
+  const managedOffice = isOfficeManagedGroup(group)
+  const displayMembers = managedOffice
+    ? orderOfficeMembers(members, group.replyMode.kind === 'bot' ? group.replyMode.botId : null)
+    : members
+  const title = botGroupDisplayName(group, t)
   // The group's own server, so an empty room still says it is down.
   const offline = useBotHostOffline(group.hostId)
   const [managing, setManaging] = useState(false)
   const deleteGroup = useBotGroupDelete()
-  const names = members.slice(0, NAMED).map((bot) => bot.name)
+  const names = displayMembers.slice(0, NAMED).map((bot) => bot.name)
   const membersLabel =
-    members.length > NAMED
+    displayMembers.length > NAMED
       ? t('bots.groups.panel.membersMore', 'Members: {{names}} and {{count}} more', {
           names: names.join(', '),
-          count: members.length - NAMED
+          count: displayMembers.length - NAMED
         })
       : t('bots.groups.panel.membersNamed', 'Members: {{names}}', { names: names.join(', ') })
   const settingsLabel = t('bots.groups.panel.settings', 'Group settings…')
+  const lockReason = t(
+    'office.chat.managedLockReason',
+    'The Office follows the pixel office. Add or remove people and set the commander there.'
+  )
   const moreLabel = t('bots.panel.more', 'More')
   const needs = t('bots.connectors.needYou', '{{count}} need you', {
     count: needsYou,
@@ -178,9 +198,7 @@ export function BotGroupPanelHeader({
         <span className="hidden @max-[284px]:inline">{idle.short}</span>
       </>
     )
-  const groupName = (
-    <span className="block truncate text-sm font-semibold leading-5">{group.name}</span>
-  )
+  const groupName = <span className="block truncate text-sm font-semibold leading-5">{title}</span>
   const chatsLabel = t('bots.chats.title', 'Chats')
   const fullLine =
     needsYou > 0 && working > 0
@@ -201,9 +219,13 @@ export function BotGroupPanelHeader({
                 aria-label={membersLabel}
                 className="relative size-9 shrink-0 rounded-[9px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring data-[state=open]:ring-1 data-[state=open]:ring-ring"
               >
-                {members.length > 0 ? (
+                {displayMembers.length > 0 ? (
                   <BotGroupFaces
-                    faces={botGroupFaces(members, (bot) => bot.id, PICTURE / BOT_GROUP_FACE_SLOT)}
+                    faces={botGroupFaces(
+                      displayMembers,
+                      (bot) => bot.id,
+                      PICTURE / BOT_GROUP_FACE_SLOT
+                    )}
                     className="size-9"
                   />
                 ) : (
@@ -220,13 +242,15 @@ export function BotGroupPanelHeader({
         </Tooltip>
         <DropdownMenuContent align="start" className="w-64">
           <DropdownMenuLabel>
-            {t('bots.groups.panel.membersCount', 'Members {{count}}', { count: members.length })}
+            {t('bots.groups.panel.membersCount', 'Members {{count}}', {
+              count: displayMembers.length
+            })}
           </DropdownMenuLabel>
           <div
             className="scrollbar-sleek overflow-y-auto"
             style={{ maxHeight: `${MENU_ROWS * 2.75}rem` }}
           >
-            {members.map((bot) => (
+            {displayMembers.map((bot) => (
               <MemberRow key={bot.id} bot={bot} />
             ))}
           </div>
@@ -239,7 +263,7 @@ export function BotGroupPanelHeader({
               <Button
                 variant="ghost"
                 size="inline"
-                aria-label={`${group.name} · ${chatsLabel}`}
+                aria-label={`${title} · ${chatsLabel}`}
                 className="flex h-5 max-w-full"
               >
                 {groupName}
@@ -275,17 +299,28 @@ export function BotGroupPanelHeader({
         {filter}
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button
-              variant="ghost-muted"
-              size="icon-xs"
-              aria-label={settingsLabel}
-              onClick={() => setManaging(true)}
-            >
-              <Settings className="size-3.5" />
-            </Button>
+            <span className="inline-flex">
+              <Button
+                variant="ghost-muted"
+                size="icon-xs"
+                disabled={managedOffice}
+                aria-label={settingsLabel}
+                onClick={() => {
+                  if (!managedOffice) {
+                    setManaging(true)
+                  }
+                }}
+              >
+                <Settings className="size-3.5" />
+              </Button>
+            </span>
           </TooltipTrigger>
-          <TooltipContent side="bottom" sideOffset={4}>
-            {settingsLabel}
+          <TooltipContent
+            side="bottom"
+            sideOffset={4}
+            className={managedOffice ? 'max-w-64' : undefined}
+          >
+            {managedOffice ? lockReason : settingsLabel}
           </TooltipContent>
         </Tooltip>
         <DropdownMenu>
@@ -302,18 +337,42 @@ export function BotGroupPanelHeader({
             </TooltipContent>
           </Tooltip>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={() => setManaging(true)}>
-              <Users />
-              {t('bots.groups.manageMembersMenu', 'Manage members…')}
-            </DropdownMenuItem>
-            <DropdownMenuItem variant="destructive" onSelect={() => void deleteGroup(group)}>
-              <Trash2 />
-              {t('bots.groups.deleteGroupMenu', 'Delete group…')}
-            </DropdownMenuItem>
+            {managedOffice ? (
+              <>
+                <DropdownMenuItem onSelect={() => openPixelOffice()}>
+                  <Building2 />
+                  {t('office.section.openPixelOffice', 'Open Pixel Office')}
+                </DropdownMenuItem>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <span className="block">
+                      <DropdownMenuItem disabled onSelect={(event) => event.preventDefault()}>
+                        <Users />
+                        {t('bots.groups.manageMembersMenu', 'Manage members…')}
+                      </DropdownMenuItem>
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent side="left" sideOffset={6} className="max-w-64">
+                    {lockReason}
+                  </TooltipContent>
+                </Tooltip>
+              </>
+            ) : (
+              <>
+                <DropdownMenuItem onSelect={() => setManaging(true)}>
+                  <Users />
+                  {t('bots.groups.manageMembersMenu', 'Manage members…')}
+                </DropdownMenuItem>
+                <DropdownMenuItem variant="destructive" onSelect={() => void deleteGroup(group)}>
+                  <Trash2 />
+                  {t('bots.groups.deleteGroupMenu', 'Delete group…')}
+                </DropdownMenuItem>
+              </>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      {managing ? (
+      {managing && !managedOffice ? (
         <Suspense fallback={null}>
           <LazyBotGroupMembersDialog group={group} onClose={() => setManaging(false)} />
         </Suspense>

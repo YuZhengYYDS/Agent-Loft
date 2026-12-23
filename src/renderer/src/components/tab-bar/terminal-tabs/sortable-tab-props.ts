@@ -47,6 +47,8 @@ export type SortableTabProps = {
   namingFailure?: StructuredChatTabNamingFailure | null
   /** False for a tab that stays open, such as a bot's Home; it also cannot be pinned or renamed. */
   closable?: boolean
+  /** False for tabs whose title is managed externally (for example the Office room tab). Defaults to `closable`. */
+  canRename?: boolean
   /** False for a bot's side chats: only its Home holds the left. A pinned one can still be unpinned. */
   canPin?: boolean
   /** A bot's Home: marked so it reads as the one chat that stays first. */

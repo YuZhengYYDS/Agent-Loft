@@ -19,6 +19,7 @@ import { useBots } from '@/lib/bot-catalog'
 import { refreshBotGroups } from '@/lib/bot-group-list'
 import { openCreatedBotGroup } from './bot-create-open'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
+import { isOfficeManagedGroup } from '../../../../shared/bots/office-group'
 import { sliceAtCodeUnitLimit } from '../../../../shared/text/surrogate-safe-text-slice'
 import type { Bot } from '../../../../shared/bot-types'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
@@ -139,7 +140,7 @@ export function BotGroupMembersDialog({
     )
   }
   const save = async () => {
-    if (saving || missing || unchanged) {
+    if (saving || missing || unchanged || (group && isOfficeManagedGroup(group))) {
       return
     }
     setSaving(true)
@@ -333,7 +334,7 @@ export function BotGroupMembersDialog({
             group ? 'items-center' : 'shrink-0 flex-row flex-wrap items-center justify-end'
           }
         >
-          {group ? (
+          {group && !isOfficeManagedGroup(group) ? (
             <Button
               variant="ghost-destructive"
               size="sm"

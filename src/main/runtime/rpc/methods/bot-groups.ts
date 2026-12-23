@@ -10,6 +10,7 @@ import {
   BotGroupRenameThread,
   BotGroupReorder
 } from '../../../../shared/bots/bot-group'
+import { BotFailureError } from '../../../../shared/bots/bot-failure-copy'
 import { runtimeBotGroups } from '../../../bots/bot-group-runtime'
 import { defineMethod, type RpcContext } from '../core'
 
@@ -21,6 +22,36 @@ export function assertBotGroupOwner(context: Pick<RpcContext, 'caller'>): void {
   throw new Error(
     'Use the group chat as its human owner. Bots use the explicit question or handoff action.'
   )
+}
+
+/** The Office follows the pixel office, which alone adds, removes and names its commander; it is
+ *  never deleted by hand. Its flag never changes, so it is read outside the room's queue. */
+function assertNotOfficeGroup(
+  context: Pick<RpcContext, 'runtime'>,
+  groupId: string,
+  code: 'groupOfficeManaged' | 'groupOfficeKept' | 'groupOfficeRemote' | 'groupOfficeRenamed'
+): void {
+  if (runtimeBotGroups(context.runtime).store.get(groupId).managedBy === 'office') {
+    throw new BotFailureError(code)
+  }
+}
+
+/** The refusal that names what the edit asked for: people and replier, remote bots, or the name. */
+function officeEditRefusal(edit: {
+  botIds?: unknown
+  replyMode?: unknown
+  remoteBots?: unknown
+  name?: unknown
+}): 'groupOfficeManaged' | 'groupOfficeRemote' | 'groupOfficeRenamed' {
+  if (edit.botIds === undefined && edit.replyMode === undefined) {
+    if (edit.remoteBots !== undefined) {
+      return 'groupOfficeRemote'
+    }
+    if (edit.name !== undefined) {
+      return 'groupOfficeRenamed'
+    }
+  }
+  return 'groupOfficeManaged'
 }
 
 /** Bots on other computers join or leave only from this computer's own window. */
@@ -64,6 +95,7 @@ export const BOT_GROUP_METHODS = [
     handler: async (params, context) => {
       assertBotGroupOwner(context)
       assertRemoteRosterCaller(context, params.remoteBots)
+      assertNotOfficeGroup(context, params.groupId, officeEditRefusal(params))
       return { group: await runtimeBotGroups(context.runtime).update(params) }
     }
   }),
@@ -165,6 +197,7 @@ export const BOT_GROUP_METHODS = [
     params: BotGroupDelete,
     handler: async (params, context) => {
       assertBotGroupOwner(context)
+      assertNotOfficeGroup(context, params.groupId, 'groupOfficeKept')
       await runtimeBotGroups(context.runtime).delete(params.groupId)
       return { deleted: true }
     }

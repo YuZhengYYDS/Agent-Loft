@@ -1,11 +1,10 @@
-import { notifyLocalBotOwnershipGone } from '../persistence/window-ownership-item-gone'
+import { deleteStoredBot } from './bot-delete'
 import { BotShareNameChanges } from './bot-share-name-changes'
 import {
   type BotAllocationCheckpoint,
   type BotEdit,
   type BotHomeAgentUpdate,
   type BotStore,
-  findBotDeleteWorkspace,
   persistBotStore,
   requireBotStore,
   type BotHomeFollowChanges,
@@ -30,7 +29,7 @@ import {
 } from '../../shared/rpc-contract/bots-params'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
 import { botOfferCreation } from './bot-offer-creation'
-import { assertBotOwnsHome, type BotHomeFilesystem, botHomeFolder, writeBotHome } from './bot-home'
+import { type BotHomeFilesystem, botHomeFolder, writeBotHome } from './bot-home'
 import { type BotSlackIcons, botSlackIconsOf } from './bot-slack-icon-store'
 import { type BotMemoryRecord, hostBotMemoryRecord } from './bot-memory-record'
 import { stampBotLinkOwners } from '../../shared/bot-link-owners'
@@ -325,35 +324,7 @@ export class BotController {
   }
 
   delete(params: BotDeleteParams, includePending = false): Promise<{ deleted: boolean }> {
-    const { botId, deleteFolder } = params
-    return this.serialize(async () => {
-      const store = requireBotStore(this.deps.getStore())
-      const bot = requireStoredBot(store, botId, includePending)
-      const folderPath = botHomeFolder(bot, this.deps.botsRoot())
-      if (deleteFolder) {
-        await assertBotOwnsHome(this.deps.filesystem, folderPath, botId)
-      }
-      // First, so none starts a run in a workspace being torn down; a failure leaves the bot to retry.
-      await this.deps.deleteBotAutomations(botId)
-      // Before its workspace goes, so its group turns freeze and a room it anchored moves.
-      await this.deps.leaveBotGroups?.(botId)
-      // Missing after a by-hand removal or an earlier failed delete; either way, go on.
-      const workspace = findBotDeleteWorkspace(store, bot, folderPath, includePending)
-      if (workspace) {
-        // Stops the workspace's processes, which could otherwise hold the folder open.
-        await this.deps.deleteFolderWorkspace(workspace.id)
-      }
-      if (deleteFolder) {
-        // Before the record goes, so a failed removal can be retried.
-        await this.deps.filesystem.removeTree(folderPath)
-      }
-      store.removeBot(bot)
-      await persistBotStore(store)
-      notifyLocalBotOwnershipGone(bot.folderWorkspaceId)
-      await this.deps.forgetBot?.(bot.id)
-      this.deps.notifyBotsWritten(true)
-      return { deleted: true }
-    }, botId)
+    return this.serialize(() => deleteStoredBot(this.deps, params, includePending), params.botId)
   }
 
   private serialize<T>(work: () => Promise<T>, suppressBotId?: string): Promise<T> {

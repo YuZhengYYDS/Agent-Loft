@@ -44,6 +44,8 @@ export type BotGroupLatestOrder = { post: number } | { after: number; reply: num
 
 const KEPT_FIELDS = [
   ['bot_groups', 'remoteMembers'],
+  // An older build's edit must not turn the Office into an ordinary group.
+  ['bot_groups', 'managedBy'],
   ['bot_group_messages', 'images'],
   ['bot_group_messages', 'remoteAsks'],
   ['bot_group_messages', 'mailFollowUp']

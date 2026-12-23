@@ -1,4 +1,4 @@
-// The tower's only writer: intents run one at a time, are saved, then every window is told.
+// The tower's only writer: intents run one at a time, are saved, then every window and listener is told.
 import { randomUUID } from 'node:crypto'
 import type { TowerCollabEvent } from '../../shared/tower/tower-collab-contract'
 import { applyTowerIntent } from '../../shared/tower/tower-state-reducer'
@@ -22,11 +22,15 @@ export type TowerServiceDeps = {
   now?: () => number
   newId?: () => string
   log?: (message: string, detail?: unknown) => void
+  /** The state is the empty one a missing or unusable file gave, not the office as saved. */
+  startedFromFallback?: boolean
 }
 
 export class TowerService {
   private queue: Promise<unknown> = Promise.resolve()
   private disposed = false
+  private fallback: boolean
+  private readonly listeners = new Set<(state: TowerState) => void>()
   private readonly now: () => number
   private readonly newId: () => string
   private readonly log: (message: string, detail?: unknown) => void
@@ -38,6 +42,12 @@ export class TowerService {
     this.now = deps.now ?? Date.now
     this.newId = deps.newId ?? randomUUID
     this.log = deps.log ?? ((message, detail) => console.error(message, detail ?? ''))
+    this.fallback = deps.startedFromFallback ?? false
+  }
+
+  /** True while the state is still the empty one a missing or unusable file gave: no change saved yet. */
+  startedFromFallback(): boolean {
+    return this.fallback
   }
 
   /** The last saved state; an intent still in the queue is not in it. */
@@ -50,6 +60,12 @@ export class TowerService {
     const run = this.queue.then(() => this.applyNext(intent))
     this.queue = run.catch(() => undefined)
     return run
+  }
+
+  /** Called in this process after each saved change; returns what stops it. */
+  onChanged(listener: (state: TowerState) => void): () => void {
+    this.listeners.add(listener)
+    return () => this.listeners.delete(listener)
   }
 
   /** Sent once to the windows open now; never kept or replayed. */
@@ -79,11 +95,15 @@ export class TowerService {
       throw new Error('The tower state could not be saved', { cause: error })
     }
     this.state = result.state
+    this.fallback = false
     this.send(() => this.deps.broadcast(TOWER_CHANGED_CHANNEL, result.state))
+    for (const listener of this.listeners) {
+      this.send(() => listener(result.state))
+    }
     return result
   }
 
-  // A window closing mid-send must not fail a change that is already saved.
+  // A window closing or a listener throwing must not fail a change that is already saved.
   private send(broadcast: () => void): void {
     try {
       broadcast()

@@ -96,6 +96,8 @@ export type TowerStateFileDeps = {
 export type TowerStateStorage = {
   /** Rejects only when a bad file could not be moved aside or a repaired one not saved; the caller must then not write. */
   load(): Promise<TowerState>
+  /** True after a load that found no usable file (missing, unreadable, corrupt or newer) and gave the empty state. */
+  loadedFallback(): boolean
   /** Rejects, writing nothing, for a state that load would not give back exactly as it is. */
   save(state: TowerState): Promise<void>
 }
@@ -132,8 +134,11 @@ export function createTowerStateFile(
     throw new Error(`No free backup name for ${path}`)
   }
 
+  let fellBack = false
   return {
+    loadedFallback: () => fellBack,
     async load() {
+      fellBack = true
       let text: string
       try {
         text = await readFile(path, 'utf8')
@@ -167,6 +172,7 @@ export function createTowerStateFile(
         )
         return emptyTowerState()
       }
+      fellBack = false
       if (read.repaired) {
         // Saved before anyone is served it, so what windows see is what a restart reads.
         await write(path, JSON.stringify(read.state))

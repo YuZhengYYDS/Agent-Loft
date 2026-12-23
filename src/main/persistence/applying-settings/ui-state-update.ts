@@ -181,9 +181,7 @@ export function updatePersistedUI(
           : operations.state.ui?.sidebarBotsHeight
       ) ?? undefined,
     sidebarProjectsFirst:
-      sanitizedUpdates.sidebarSectionOrder !== undefined &&
-      sanitizedUpdates.sidebarProjectsFirst === undefined &&
-      nextSidebarSectionOrder !== undefined
+      sanitizedUpdates.sidebarProjectsFirst === undefined && nextSidebarSectionOrder !== undefined
         ? isSidebarProjectsBeforeBots(nextSidebarSectionOrder)
         : nextLegacyProjectsFirst,
     sidebarSectionOrder: nextSidebarSectionOrder,

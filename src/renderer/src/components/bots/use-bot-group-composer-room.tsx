@@ -7,6 +7,7 @@ import { subscribeRuntimeHostContactRegained } from '@/runtime/hosts/connections
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
+import { isOfficeManagedGroup } from '../../../../shared/bots/office-group'
 import { toRuntimeExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import {
   botGroupQuotedReplyDraft,
@@ -100,7 +101,9 @@ export function useBotGroupComposerRoom(
             icon: <Users className="size-5 shrink-0 p-0.5 text-muted-foreground" />
           }
         ],
-        placeholder: t('bots.groups.composerPlaceholder', 'Message the group, @ to mention a bot')
+        placeholder: isOfficeManagedGroup(group)
+          ? t('office.chat.composerPlaceholder', 'Message the commander, or @ someone')
+          : t('bots.groups.composerPlaceholder', 'Message the group, @ to mention a bot')
       },
     [changeGroup, group, localBots, memberBots, sentDraft, t]
   )

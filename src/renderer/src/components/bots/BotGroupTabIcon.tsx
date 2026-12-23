@@ -4,18 +4,28 @@ import { useBots } from '@/lib/bot-catalog'
 import { useBotGroups } from '@/lib/bot-group-list'
 import type { Bot } from '../../../../shared/bot-types'
 import { findBotGroupRoom } from '../../../../shared/bots/bot-group'
+import { isOfficeManagedGroup } from '../../../../shared/bots/office-group'
 import { botGroupTabFaces } from '../../../../shared/bots/bot-group-face-layout'
 import { BotGroupFaces } from './BotGroupFaces'
 
-/** A room tab's group members, the original room's or a thread's, as loaded; none for any
- *  other tab. */
-export function useBotGroupTabMembers(roomId: string | null): readonly Bot[] {
+/** A room tab's group members and whether its tab title can be renamed (threads stay editable; main Office room does not). */
+export function useBotGroupTabMembers(roomId: string | null): {
+  members: readonly Bot[]
+  canRename: boolean
+  detail: string | undefined
+} {
   const groups = useBotGroups(roomId !== null)
-  const group = roomId ? findBotGroupRoom(groups, roomId)?.group : undefined
+  const place = roomId ? findBotGroupRoom(groups, roomId) : undefined
+  const group = place?.group
   const bots = useBots(roomId !== null)
-  return (group?.members ?? []).flatMap(
+  const members = (group?.members ?? []).flatMap(
     (member) => bots.find((bot) => bot.id === member.botId && bot.hostId === group?.hostId) ?? []
   )
+  return {
+    members,
+    canRename: !(place && !place.threadId && isOfficeManagedGroup(place.group)),
+    detail: members.length > 0 ? members.map((member) => member.name).join(', ') : undefined
+  }
 }
 
 /** A group room tab's icon: its first two members' faces. The tab names everyone. */

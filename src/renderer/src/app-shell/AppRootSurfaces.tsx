@@ -24,6 +24,7 @@ import { HistorySwipeIndicator } from './chrome/HistorySwipeIndicator'
 import { WslMoveDialogHost } from '../components/wsl-move/WslMoveDialog'
 import { AgentCliUpdateFailedDialogHost } from '../components/agent-cli-update/AgentCliUpdateFailedDialogHost'
 import { LoftYamlTrustDialogHost } from '../components/sidebar/workspace-creation/hook-trust/LoftYamlTrustDialogHost'
+import { PixelOfficeDialogHost } from '../components/loft/PixelOfficeDialogHost'
 import { MacosUpdateRequirementHost } from '../components/macos-update-requirement/MacosUpdateRequirementHost'
 import { shouldRenderPetOverlay } from '../components/pet/pet-overlay-visibility'
 import {
@@ -267,6 +268,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
           </OverlayBoundary>
         </Suspense>
       ) : null}
+      <PixelOfficeDialogHost />
       <MacosUpdateRequirementHost />
       <AppNotificationCards
         activeView={activeView}

@@ -2055,6 +2055,10 @@
       "groupRemoteUnreachableRetry": "Couldn't reach {{host}}. {{detail}} Post again to retry.",
       "groupReplierGone": "Choose a current member in Room replies.",
       "groupReplierNotMember": "Choose a current room member in Room replies.",
+      "groupOfficeManaged": "The Office follows the pixel office. Add or remove people and set the commander there.",
+      "groupOfficeKept": "The Office can't be deleted. It follows the pixel office.",
+      "groupOfficeRenamed": "The Office keeps its name. It follows the pixel office.",
+      "groupOfficeRemote": "Bots on other computers can't be added to the Office here. It follows the pixel office.",
       "groupRequestUnverifiable": "The original queued group request cannot be verified.",
       "groupTurnInactive": "This group request or member is no longer active.",
       "itemsReadOnly": "This Agent Loft is older than the one that last changed your items. Update Agent Loft to edit them.",
@@ -3712,6 +3716,14 @@
     }
   },
   "office": {
+    "chat": {
+      "moreMembersTitle_one": "More in chat ({{count}})",
+      "moreMembersTitle_other": "More in chat ({{count}})",
+      "moreMembers_one": "+{{count}} more member",
+      "moreMembers_other": "+{{count}} more members",
+      "notInChatChip_one": "{{count}} not in chat",
+      "notInChatChip_other": "{{count}} not in chat"
+    },
     "section": {
       "peopleCount_one": "{{count}} person",
       "peopleCount_other": "{{count}} people",
