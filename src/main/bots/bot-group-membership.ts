@@ -18,6 +18,7 @@ import * as remote from './bot-group-remote'
 import { closeMemberChat } from './bot-mail-chat'
 import { publishMembershipRevocation } from './bot-group-membership-revocation'
 import { removeBotGroupHome } from './bot-home-workspace'
+import { withFormerSessions } from './bot-group-former-sessions'
 
 /** The bots behind these ids, refusing duplicates and bots this host cannot run in a room. */
 export function requireGroupBots(groups: BotGroupRuntime, ids: readonly string[]): Bot[] {
@@ -39,7 +40,9 @@ export function requireGroupBots(groups: BotGroupRuntime, ids: readonly string[]
 
 export async function createBotGroup(
   groups: BotGroupRuntime,
-  input: z.infer<typeof BotGroupCreate>
+  input: z.infer<typeof BotGroupCreate>,
+  /** The Office's own: its replier and flag, set in the first write so it is never an ordinary group. */
+  office?: Pick<BotGroup, 'replyMode' | 'managedBy'>
 ): Promise<BotGroup> {
   const bots = requireGroupBots(groups, input.botIds)
   const remoteMembers = await remote.resolveNewGroupRemoteMembers(groups, bots, input)
@@ -57,7 +60,8 @@ export async function createBotGroup(
       members,
       ...(remoteMembers.length > 0 ? { remoteMembers } : {}),
       replyMode: { kind: 'bot', botId: bots[0].id },
-      createdAt: Date.now()
+      createdAt: Date.now(),
+      ...office
     }
     groups.store.put(group)
     groups.trackHomeFolderId?.(group.folderWorkspaceId)
@@ -268,30 +272,6 @@ async function retireMembers(groups: BotGroupRuntime, next: BotGroup): Promise<B
   await closeSessions(groups, leaving)
   groups.changed()
   return group
-}
-
-/** Each room remembers the sessions that left it, so its Session History rows still open it. */
-function withFormerSessions(previous: BotGroup, next: BotGroup): BotGroup {
-  type Room = Pick<BotGroup, 'members' | 'formerSessionIds'>
-  const remember = <T extends Room>(room: T, before: Room | undefined): T => {
-    const left = (before?.members ?? [])
-      .map((member) => member.sessionId)
-      .filter((sessionId) => !room.members.some((member) => member.sessionId === sessionId))
-    return left.length === 0
-      ? room
-      : { ...room, formerSessionIds: [...(room.formerSessionIds ?? []), ...left] }
-  }
-  return {
-    ...remember(next, previous),
-    ...(next.threads && {
-      threads: next.threads.map((thread) =>
-        remember(
-          thread,
-          previous.threads?.find((entry) => entry.id === thread.id)
-        )
-      )
-    })
-  }
 }
 
 /** One background native session per bot; if any fails to start, the others close. */
