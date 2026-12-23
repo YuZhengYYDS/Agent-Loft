@@ -2055,6 +2055,8 @@
       "groupRemoteUnreachableRetry": "Couldn't reach {{host}}. {{detail}} Post again to retry.",
       "groupReplierGone": "Choose a current member in Room replies.",
       "groupReplierNotMember": "Choose a current room member in Room replies.",
+      "groupOfficeManaged": "The Office follows the pixel office. Add or remove people and set the commander there.",
+      "groupOfficeKept": "The Office can't be deleted. It follows the pixel office.",
       "groupRequestUnverifiable": "The original queued group request cannot be verified.",
       "groupTurnInactive": "This group request or member is no longer active.",
       "itemsReadOnly": "This Agent Loft is older than the one that last changed your items. Update Agent Loft to edit them.",

@@ -120,16 +120,19 @@ export function registerLazySecondaryIpcHandlers(
     registerAvatarGenerationHandlers(() => runtime.getCommitMessageAgentEnvironmentResolvers(), ipc)
   })
   registerLazyIpcHandleGroup(TOWER_IPC_CHANNELS, async (ipc) => {
-    const [{ registerTowerHandlers }, { configureTower, towerService }, { startTowerCollab }] =
+    const [{ registerTowerHandlers }, { towerService }, { configureRuntimeTower }] =
       await Promise.all([
         import('../../tower/tower-ipc'),
         import('../../tower/tower-runtime'),
-        import('../../tower/collab-runtime')
+        import('../../tower/tower-startup')
       ])
-    configureTower(
-      () => store.getProfileStorageDirectory(),
-      (service, directory) => startTowerCollab(runtime, service, directory)
-    )
+    configureRuntimeTower(store, runtime)
     registerTowerHandlers(towerService, ipc)
   })
+  // The Office group follows the tower with no window open.
+  setTimeout(() => {
+    void import('../../tower/tower-startup')
+      .then(({ openRuntimeTower }) => openRuntimeTower(store, runtime))
+      .catch((error: unknown) => console.error('[tower] could not open at start', error))
+  }, 0).unref?.()
 }

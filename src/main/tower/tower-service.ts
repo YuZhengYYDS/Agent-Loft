@@ -1,4 +1,4 @@
-// The tower's only writer: intents run one at a time, are saved, then every window is told.
+// The tower's only writer: intents run one at a time, are saved, then every window and listener is told.
 import { randomUUID } from 'node:crypto'
 import type { TowerCollabEvent } from '../../shared/tower/tower-collab-contract'
 import { applyTowerIntent } from '../../shared/tower/tower-state-reducer'
@@ -27,6 +27,7 @@ export type TowerServiceDeps = {
 export class TowerService {
   private queue: Promise<unknown> = Promise.resolve()
   private disposed = false
+  private readonly listeners = new Set<(state: TowerState) => void>()
   private readonly now: () => number
   private readonly newId: () => string
   private readonly log: (message: string, detail?: unknown) => void
@@ -50,6 +51,12 @@ export class TowerService {
     const run = this.queue.then(() => this.applyNext(intent))
     this.queue = run.catch(() => undefined)
     return run
+  }
+
+  /** Called in this process after each saved change; returns what stops it. */
+  onChanged(listener: (state: TowerState) => void): () => void {
+    this.listeners.add(listener)
+    return () => this.listeners.delete(listener)
   }
 
   /** Sent once to the windows open now; never kept or replayed. */
@@ -80,10 +87,13 @@ export class TowerService {
     }
     this.state = result.state
     this.send(() => this.deps.broadcast(TOWER_CHANGED_CHANNEL, result.state))
+    for (const listener of this.listeners) {
+      this.send(() => listener(result.state))
+    }
     return result
   }
 
-  // A window closing mid-send must not fail a change that is already saved.
+  // A window closing or a listener throwing must not fail a change that is already saved.
   private send(broadcast: () => void): void {
     try {
       broadcast()

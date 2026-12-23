@@ -33132,6 +33132,8 @@
       "groupMentionAmbiguous": "Corrija a menção de bot ambígua antes de enviar.",
       "groupMentionUnavailable": "Corrija a menção de bot indisponível ou ambígua antes de enviar.",
       "groupReplierNotMember": "Escolha um membro atual da sala em Respostas da sala.",
+      "groupOfficeManaged": "O Escritório segue o escritório em pixels. Adicione ou remova pessoas e defina o comandante lá.",
+      "groupOfficeKept": "O Escritório não pode ser excluído. Ele segue o escritório em pixels.",
       "groupMailNeverStarted": "Esta mensagem nunca iniciou um turno.",
       "groupRemoteUnreachable": "Não foi possível alcançar {{host}}. {{detail}}",
       "groupRemoteUnreachableRetry": "Não foi possível alcançar {{host}}. {{detail}} Publique de novo para tentar outra vez.",

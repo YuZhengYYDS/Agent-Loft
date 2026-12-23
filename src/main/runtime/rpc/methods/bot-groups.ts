@@ -10,6 +10,7 @@ import {
   BotGroupRenameThread,
   BotGroupReorder
 } from '../../../../shared/bots/bot-group'
+import { BotFailureError } from '../../../../shared/bots/bot-failure-copy'
 import { runtimeBotGroups } from '../../../bots/bot-group-runtime'
 import { defineMethod, type RpcContext } from '../core'
 
@@ -21,6 +22,18 @@ export function assertBotGroupOwner(context: Pick<RpcContext, 'caller'>): void {
   throw new Error(
     'Use the group chat as its human owner. Bots use the explicit question or handoff action.'
   )
+}
+
+/** The Office follows the pixel office, which alone adds, removes and names its commander; it is
+ *  never deleted by hand. Its flag never changes, so it is read outside the room's queue. */
+function assertNotOfficeGroup(
+  context: Pick<RpcContext, 'runtime'>,
+  groupId: string,
+  code: 'groupOfficeManaged' | 'groupOfficeKept'
+): void {
+  if (runtimeBotGroups(context.runtime).store.get(groupId).managedBy === 'office') {
+    throw new BotFailureError(code)
+  }
 }
 
 /** Bots on other computers join or leave only from this computer's own window. */
@@ -64,6 +77,7 @@ export const BOT_GROUP_METHODS = [
     handler: async (params, context) => {
       assertBotGroupOwner(context)
       assertRemoteRosterCaller(context, params.remoteBots)
+      assertNotOfficeGroup(context, params.groupId, 'groupOfficeManaged')
       return { group: await runtimeBotGroups(context.runtime).update(params) }
     }
   }),
@@ -165,6 +179,7 @@ export const BOT_GROUP_METHODS = [
     params: BotGroupDelete,
     handler: async (params, context) => {
       assertBotGroupOwner(context)
+      assertNotOfficeGroup(context, params.groupId, 'groupOfficeKept')
       await runtimeBotGroups(context.runtime).delete(params.groupId)
       return { deleted: true }
     }

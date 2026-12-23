@@ -89,6 +89,9 @@ export const BOT_FAILURE_COPY = {
   groupMentionAmbiguous: 'Correct the ambiguous bot mention before sending.',
   groupMentionUnavailable: 'Correct the unavailable or ambiguous bot mention before sending.',
   groupReplierNotMember: 'Choose a current room member in Room replies.',
+  groupOfficeManaged:
+    'The Office follows the pixel office. Add or remove people and set the commander there.',
+  groupOfficeKept: "The Office can't be deleted. It follows the pixel office.",
   groupMailNeverStarted: 'This mail never started a turn.',
   groupRemoteUnreachable: "Couldn't reach {{host}}. {{detail}}",
   groupRemoteUnreachableRetry: "Couldn't reach {{host}}. {{detail}} Post again to retry.",

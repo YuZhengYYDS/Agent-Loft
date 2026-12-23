@@ -33516,6 +33516,8 @@
       "groupMentionAmbiguous": "Corrige la mención de bot ambigua antes de enviar.",
       "groupMentionUnavailable": "Corrige la mención de bot no disponible o ambigua antes de enviar.",
       "groupReplierNotMember": "Elige un miembro actual de la sala en Respuestas de la sala.",
+      "groupOfficeManaged": "La Oficina sigue a la oficina de píxeles. Añade o quita personas y elige al comandante allí.",
+      "groupOfficeKept": "La Oficina no se puede eliminar. Sigue a la oficina de píxeles.",
       "groupMailNeverStarted": "Este mensaje nunca inició un turno.",
       "groupRemoteUnreachable": "No se pudo contactar con {{host}}. {{detail}}",
       "groupRemoteUnreachableRetry": "No se pudo contactar con {{host}}. {{detail}} Publica de nuevo para reintentarlo.",
