@@ -7,6 +7,7 @@ import { cn } from '@/lib/class-names'
 import { pixelPeople } from '@/lib/pixel-people/pixel-people'
 import { DEFAULT_BOT_AVATAR_COLOR } from '../../../../shared/bots/bot-avatar-color'
 import { pixelMascotDraw, type BotMascotLook, type BotPictureSize } from './bot-pixel-mascot'
+import { usePixelMascotDeviceRatio } from './pixel-mascot-device-ratio'
 
 // Before a tile is measured it is taken to be as big as its size prop usually means (a 24 px list tile, a 128 px preview).
 const UNMEASURED_CSS_SIDE: Record<BotPictureSize, number> = { small: 24, large: 128 }
@@ -30,12 +31,6 @@ function watchTile(node: HTMLElement, onChange: () => void): () => void {
     sharedObserver?.unobserve(node)
   }
 }
-
-function deviceRatio(): number {
-  return typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1
-}
-
-type Measure = { cssSide: number; ratio: number }
 
 /** Over a picture being replaced by one still being made. */
 export function BotPictureGeneratingVeil(): React.JSX.Element {
@@ -63,39 +58,28 @@ export function PixelMascotTile({
   generating?: boolean
 }): React.JSX.Element {
   const [node, setNode] = useState<HTMLSpanElement | null>(null)
-  const [measure, setMeasure] = useState<Measure>(() => ({
-    cssSide: UNMEASURED_CSS_SIDE[size],
-    ratio: deviceRatio()
-  }))
+  const [cssSide, setCssSide] = useState(UNMEASURED_CSS_SIDE[size])
+  const ratio = usePixelMascotDeviceRatio()
 
   useLayoutEffect(() => {
     if (!node) {
       return
     }
     const read = (): void => {
-      const cssSide = Math.min(node.clientWidth, node.clientHeight)
-      if (cssSide <= 0) {
-        return
+      const side = Math.min(node.clientWidth, node.clientHeight)
+      if (side > 0) {
+        setCssSide(side)
       }
-      const ratio = deviceRatio()
-      setMeasure((last) =>
-        last.cssSide === cssSide && last.ratio === ratio ? last : { cssSide, ratio }
-      )
     }
     read()
-    window.addEventListener('resize', read)
-    const stop = watchTile(node, read)
-    return () => {
-      window.removeEventListener('resize', read)
-      stop()
-    }
+    return watchTile(node, read)
   }, [node])
 
-  const deviceSide = Math.round(measure.cssSide * measure.ratio)
+  const deviceSide = Math.round(cssSide * ratio)
   const draw = pixelMascotDraw(deviceSide)
   const imageDevice = draw.artSide * draw.scale
-  const inset = `${Math.floor((deviceSide - imageDevice) / 2) / measure.ratio}px`
-  const imageCss = `${imageDevice / measure.ratio}px`
+  const inset = `${Math.floor((deviceSide - imageDevice) / 2) / ratio}px`
+  const imageCss = `${imageDevice / ratio}px`
 
   return (
     <span
