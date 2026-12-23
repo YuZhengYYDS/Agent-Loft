@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react'
+import { useMemo } from 'react'
 import { revealDashboardAgent } from '@/components/dashboard/navigation/reveal-dashboard-agent'
 import { useLiveDashboardSnapshot } from '@/components/dashboard/snapshot/useLiveDashboardSnapshot'
 import { useBots, useBotsEnabled } from '@/lib/bot-catalog'
@@ -8,11 +8,9 @@ import type { AppState } from '@/store/types'
 import { selectFrontTab } from '@/store/slices/tabs/active-tab-selection'
 import { useAppStoreEntry, useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { layoutContainsLeafId } from '../../../../shared/workspace-layout/terminal-topology/terminal-pane-tree'
-import { projectOfficeSessions, type OfficeTarget, type OfficeSession } from './office-state-model'
+import { projectOfficeSessions, type OfficeTarget } from './office-state-model'
 
-export type { OfficeSession } from './office-state-model'
-
-function revealSession(target: OfficeTarget): boolean {
+export function revealSession(target: OfficeTarget): boolean {
   const state = useAppStore.getState()
   const tab = state.unifiedTabsByWorktree[target.worktreeId]?.find(
     (tab) =>
@@ -31,10 +29,7 @@ function revealSession(target: OfficeTarget): boolean {
   return revealDashboardAgent(target)
 }
 
-export function useOfficeSessions(): {
-  sessions: OfficeSession[]
-  openSession: (id: string) => boolean
-} {
+export function useOfficeProjection(): ReturnType<typeof projectOfficeSessions> {
   const snapshot = useLiveDashboardSnapshot()
   const botsEnabled = useBotsEnabled()
   const bots = useBots(botsEnabled)
@@ -67,16 +62,8 @@ export function useOfficeSessions(): {
     'terminalLayoutsByTabId',
     front?.contentType === 'terminal' ? front.entityId : null
   )?.activeLeafId
-  const { sessions, targets } = useMemo(
+  return useMemo(
     () => projectOfficeSessions({ snapshot, bots, tabs, launches, front, activeLeafId }),
     [snapshot, bots, tabs, launches, front, activeLeafId]
   )
-  const openSession = useCallback(
-    (id: string) => {
-      const target = targets.get(id)
-      return target ? revealSession(target) : false
-    },
-    [targets]
-  )
-  return { sessions, openSession }
 }

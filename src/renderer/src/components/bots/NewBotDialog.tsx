@@ -120,9 +120,11 @@ export function NewBotDialog({
   const createdBot = useRef(false)
   const picture = useNewBotPicture(
     useNewBotHostLooks(hostId),
-    fromShare ? sharedMascot(fromShare.review) : proposal?.mascot,
+    fromShare ? sharedMascot(fromShare.review) : offerAcceptance ? undefined : proposal?.mascot,
     fromShare && sharedPicturePng(fromShare.review),
-    fromShare && sharedLook(fromShare.review)
+    fromShare && sharedLook(fromShare.review),
+    // A bot's proposal only suggests a mascot; a shared bot's or a template's is its own.
+    !fromShare && offerAcceptance ? proposal?.mascot : undefined
   )
   const { intake, face } = useNewBotDialogPicture(picture, creating)
   const shownIdentity = shownTemplateIdentity(proposal, t)

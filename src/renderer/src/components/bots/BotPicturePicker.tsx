@@ -7,7 +7,6 @@ import { isMacUserAgent } from '@/app-shell/platform/user-agent-platform'
 import { PICKABLE_BOT_MASCOT_IDS, type BotMascotId } from '../../../../shared/bot-avatar'
 import type { BotAvatarOutfit } from '../../../../shared/bots/bot-avatar-outfit'
 import { BOT_AVATAR_ACCEPT } from './bot-avatar-intake'
-import { useBotMascotTileLooks, type BotMascotTileLook } from './bot-mascot-look'
 import { BotOutfitBadge, BotPictureLook } from './BotPictureLook'
 import { BotPictureIntakeLine } from './BotPictureIntakeLine'
 import {
@@ -48,18 +47,17 @@ export type BotPictureCustom = {
   mascot?: BotMascotId
 }
 
-// A mascot from its bitmap with the outfit's art over it.
+// A mascot drawn as its pixel character, wearing its outfit.
 function mascotFace(
   key: BotMascotId,
-  look: BotMascotTileLook,
+  outfit: BotAvatarOutfit | null,
   color: string | null
-): BotPictureFace {
+): Extract<BotPictureFace, { render?: undefined }> {
   return {
     key,
     src: null,
-    outfit: look.outfit,
     fallback: '',
-    mascot: { id: key, color, face: look.face }
+    mascot: { id: key, color, outfit }
   }
 }
 
@@ -156,11 +154,14 @@ export function BotPicturePicker({
       refreshAvatarCapability()
     }
   }, [])
-  const order = pictureFaceOrder(custom ? custom.after : null)
+  const isRetiredMascot =
+    custom?.mascot !== undefined && !PICKABLE_BOT_MASCOT_IDS.includes(custom.mascot)
+  // Keep a retired mascot (e.g. S2) visible only while it is still the active avatar; once switched away it disappears.
+  const includeCustomInOrder = custom !== null && (!isRetiredMascot || showingCustom)
+  const order = pictureFaceOrder(includeCustomInOrder ? custom.after : null)
   const currentKey: PictureFaceKey = showingCustom
     ? CUSTOM_FACE
     : (PICKABLE_BOT_MASCOT_IDS[mascotIndex] ?? PICKABLE_BOT_MASCOT_IDS[0])
-  const lookOf = useBotMascotTileLooks(outfit, 'large')
   // The description field mounts the first time it opens, not with every open, and stays for the
   // fold back.
   const [seenGenerate, setSeenGenerate] = useState(generating)
@@ -195,9 +196,19 @@ export function BotPicturePicker({
         }
       : key === CUSTOM_FACE
         ? custom?.mascot
-          ? { ...mascotFace(custom.mascot, lookOf(custom.mascot), color), key }
-          : { key, src: custom?.src ?? null, fallback: custom?.fallback ?? '' }
-        : mascotFace(key, lookOf(key), color)
+          ? {
+              ...mascotFace(custom.mascot, outfit, color),
+              key,
+              retiredOnly: isRetiredMascot,
+              label: custom.description
+            }
+          : {
+              key,
+              src: custom?.src ?? null,
+              fallback: custom?.fallback ?? '',
+              label: custom?.description ?? t('bots.new.pictureUpload', 'Your image')
+            }
+        : mascotFace(key, outfit, color)
   )
   // Every picture an intake takes, shared or not and even the same image again, closes the field.
   const [seenTaken, setSeenTaken] = useState(intake.taken)
@@ -283,6 +294,12 @@ export function BotPicturePicker({
           faces={faces}
           index={Math.max(0, order.indexOf(currentKey))}
           dropping={dropping}
+          retiredLabel={
+            showingCustom && isRetiredMascot && !generating
+              ? t('bots.new.retiredAvatar', 'Current avatar (retired)')
+              : null
+          }
+          hideGrid={generating}
           description={
             generating
               ? t('bots.avatar.generate.face', 'Generate a picture')

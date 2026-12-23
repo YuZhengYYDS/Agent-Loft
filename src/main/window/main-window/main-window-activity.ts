@@ -65,6 +65,8 @@ function resolveSenderWindow(
 }
 
 const liveActivityWindows = new Set<ActivityWindow>()
+// A restore can arrive with no native event, so a query also brings what was last sent up to date.
+const reconcileSentActivity = new WeakMap<ActivityWindow, () => void>()
 let fallbackActivityWindow: ActivityWindow | null = null
 let ipcHandlersInstalled = false
 
@@ -88,10 +90,16 @@ function ensureWindowActivityIpcHandlers(window: ActivityWindow): void {
   ipcHandlersInstalled = true
   ipcMain.handle(IS_ACTIVE_CHANNEL, (event) => {
     const target = resolveSenderWindow(event, fallbackActivityWindow)
+    if (target) {
+      reconcileSentActivity.get(target)?.()
+    }
     return target ? isWindowActive(target) : false
   })
   ipcMain.handle(IS_SHOWN_CHANNEL, (event) => {
     const target = resolveSenderWindow(event, fallbackActivityWindow)
+    if (target) {
+      reconcileSentActivity.get(target)?.()
+    }
     return target ? isWindowShown(target) : false
   })
 }
@@ -106,26 +114,29 @@ export function attachWindowActivityRelay(window: ActivityWindow, initiallyShown
   ensureWindowActivityIpcHandlers(window)
   let lastActive: boolean | null = null
   let lastShown: boolean | null = null
-  const relay = (): void => {
+  // `fromQuery` corrects a value already sent; the first one still comes from a native event.
+  const relay = (fromQuery = false): void => {
     if (window.isDestroyed() || window.webContents.isDestroyed()) {
       return
     }
     const active = isWindowActive(window)
-    if (active !== lastActive) {
+    if (active !== lastActive && !(fromQuery && lastActive === null)) {
       lastActive = active
       window.webContents.send(ACTIVE_CHANGED_CHANNEL, active)
     }
     const shown = isWindowShown(window)
-    if (shown !== lastShown) {
+    if (shown !== lastShown && !(fromQuery && lastShown === null)) {
       lastShown = shown
       window.webContents.send(SHOWN_CHANGED_CHANNEL, shown)
     }
   }
+  reconcileSentActivity.set(window, () => relay(true))
   const markShownAndRelay = (): void => {
     windowEverShown.set(window, true)
     relay()
   }
   const onClosed = (): void => {
+    reconcileSentActivity.delete(window)
     liveActivityWindows.delete(window)
     if (fallbackActivityWindow === window) {
       fallbackActivityWindow = liveActivityWindows.values().next().value ?? null
@@ -133,10 +144,10 @@ export function attachWindowActivityRelay(window: ActivityWindow, initiallyShown
     maybeRemoveIpcHandlers()
   }
   window.on('focus', markShownAndRelay)
-  window.on('blur', relay)
-  window.on('minimize', relay)
+  window.on('blur', () => relay())
+  window.on('minimize', () => relay())
   window.on('restore', markShownAndRelay)
-  window.on('hide', relay)
+  window.on('hide', () => relay())
   window.on('show', markShownAndRelay)
   if (typeof window.once === 'function') {
     window.once('closed', onClosed)
@@ -154,6 +165,7 @@ export function installMainWindowActivityRelay(
   attachWindowActivityRelay(window, initiallyShown)
   return {
     dispose: () => {
+      reconcileSentActivity.delete(window)
       liveActivityWindows.delete(window)
       if (fallbackActivityWindow === window) {
         fallbackActivityWindow = liveActivityWindows.values().next().value ?? null

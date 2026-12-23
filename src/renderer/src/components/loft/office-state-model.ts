@@ -23,8 +23,6 @@ export type OfficeSession = {
   kind: 'terminal' | 'chat' | 'bot'
 }
 
-const priority = { running: 0, queued: 1, failed: 2, succeeded: 3, cancelled: 4, idle: 5 }
-
 function officeAgent(agent: string): string {
   switch (agent) {
     case 'antigravity':
@@ -74,6 +72,15 @@ export type OfficeTarget = DashboardRevealAgentArgs & {
   contentType: Tab['contentType']
 }
 
+/** A projected session with the evidence it was built from, for readers that need more than its summary. */
+export type OfficeRow = {
+  session: OfficeSession
+  target: OfficeTarget
+  card: DashboardCard | undefined
+  terminal: TerminalTab | undefined
+  tab: Tab
+}
+
 type OfficeInputs = {
   snapshot: DashboardSnapshot
   bots: readonly Pick<Bot, 'folderWorkspaceId' | 'name' | 'hostId'>[]
@@ -90,7 +97,10 @@ export function projectOfficeSessions({
   launches,
   front,
   activeLeafId
-}: OfficeInputs): { sessions: OfficeSession[]; targets: Map<string, OfficeTarget> } {
+}: OfficeInputs): {
+  targets: Map<string, OfficeTarget>
+  rows: OfficeRow[]
+} {
   const workspaces = new Map<string, DashboardWorkspace[]>()
   for (const workspace of snapshot.workspaces ?? []) {
     const rows = workspaces.get(workspace.worktreeId) ?? []
@@ -109,7 +119,7 @@ export function projectOfficeSessions({
     launches.map((term) => [JSON.stringify([term.worktreeId, term.id]), term])
   )
   const targets = new Map<string, OfficeTarget>()
-  const sessions: OfficeSession[] = []
+  const rows: OfficeRow[] = []
   for (const tab of tabs) {
     const chat = tab.contentType === 'agent-session'
     if (!chat && tab.contentType !== 'terminal') {
@@ -172,7 +182,7 @@ export function projectOfficeSessions({
         [card?.askSummary, card?.lastAgentMessage, card?.lastUserMessage, card?.task]
           .map(line)
           .find((text) => text && text !== title) ?? ''
-      sessions.push({
+      const session: OfficeSession = {
         id,
         agent,
         title,
@@ -185,8 +195,8 @@ export function projectOfficeSessions({
         timestamp:
           card?.statusUpdatedAt || card?.finishedAt || card?.stateChangedAt || tab.createdAt,
         kind: bot ? 'bot' : chat || tab.viewMode === 'chat' ? 'chat' : 'terminal'
-      })
-      targets.set(id, {
+      }
+      const target: OfficeTarget = {
         repoId: owner.repoId,
         worktreeId: tab.worktreeId,
         executionHostId: owner.executionHostId,
@@ -195,9 +205,10 @@ export function projectOfficeSessions({
         ownerTabId: tab.id,
         entityId: tab.entityId,
         contentType: tab.contentType
-      })
+      }
+      targets.set(id, target)
+      rows.push({ session, target, card, terminal, tab })
     }
   }
-  sessions.sort((a, b) => priority[a.status] - priority[b.status] || b.timestamp - a.timestamp)
-  return { sessions, targets }
+  return { targets, rows }
 }

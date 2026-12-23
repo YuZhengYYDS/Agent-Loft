@@ -1,5 +1,5 @@
 import type { BotTemplate } from '../../../../../shared/bots/bot-templates'
-import { BotMascotBitmapTile } from '../BotMascotBitmapTile'
+import { PixelMascotTile } from '../PixelMascotTile'
 
 /** The mascot a bot made from the template starts with. Decorative: the name always sits beside it. */
 export function BotTemplateMascot({
@@ -9,5 +9,5 @@ export function BotTemplateMascot({
   template: Pick<BotTemplate, 'mascot'>
   className?: string
 }): React.JSX.Element {
-  return <BotMascotBitmapTile id={template.mascot} color={null} className={className} />
+  return <PixelMascotTile id={template.mascot} color={null} className={className} />
 }

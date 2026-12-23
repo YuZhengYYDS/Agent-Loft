@@ -5,11 +5,12 @@ import { readBotHostState, subscribeToBotChanges } from '@/lib/bot-catalog-snaps
 import { botHostGeneration, useBotHostGeneration } from '@/lib/bot-host-link-read'
 import { botRefKey, type BotOnHost, type BotRef } from '@/lib/bot-hosts'
 import { parseBotAvatar } from '../../../../shared/bot-avatar'
+import { avatarMascotId } from '../../../../shared/tower/tower-stand-in-mascot'
 import type { Bot } from '../../../../shared/bot-types'
 import { wornBotOutfit } from '../../../../shared/bots/bot-avatar-outfit'
 import { BoundedMap } from '../../../../shared/collections/bounded-map'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { useBotMascotLayers, type BotOutfitArt, type BotPictureSize } from './bot-mascot-look'
+import type { BotMascotLook } from './bot-pixel-mascot'
 
 /** A read that failed (its host away or unreachable) says nothing about the picture, so it never
  *  replaces one already shown; one that answered null means the host has no picture for the bot. */
@@ -192,22 +193,24 @@ function useBotHostAway(hostId: ExecutionHostId): boolean {
 
 type AvatarBot = Pick<Bot, 'id' | 'avatar' | 'avatarColor' | 'avatarOutfit'> & BotOnHost
 
-/** The picture with its outfit's art as a second image over it, for a tile that can stack the two.
- *  `held` marks an earlier upload's picture still shown while the requested version loads: fine to
- *  show, never this version's bytes. */
-export function useBotAvatarLook(
-  bot: AvatarBot,
-  size: BotPictureSize = 'small'
-): { src: string | null; outfit: BotOutfitArt | null; held: boolean } {
-  const parsed = parseBotAvatar(bot.avatar)
-  const mascot = useBotMascotLayers(
-    parsed?.kind === 'mascot' ? parsed.id : null,
-    bot.avatarColor,
-    wornBotOutfit(bot.avatarOutfit),
-    size
-  )
+/** A built-in character to draw as pixels (`mascot`), else the uploaded picture (`src`). `held` marks an
+ *  earlier upload's picture still shown while the requested version loads: fine to show, never this
+ *  version's bytes. */
+export function useBotAvatarLook(bot: AvatarBot): {
+  src: string | null
+  mascot: BotMascotLook | null
+  held: boolean
+} {
+  const id = avatarMascotId(bot.avatar)
   const upload = useUploadSrc(bot)
-  return mascot ? { ...mascot, held: false } : { ...upload, outfit: null }
+  if (id) {
+    return {
+      src: null,
+      mascot: { id, color: bot.avatarColor, outfit: wornBotOutfit(bot.avatarOutfit) },
+      held: false
+    }
+  }
+  return { ...upload, mascot: null }
 }
 
 type ShownUpload = {

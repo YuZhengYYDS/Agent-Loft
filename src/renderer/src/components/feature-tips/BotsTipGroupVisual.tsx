@@ -1,7 +1,8 @@
 import { memo, type JSX, type ReactNode } from 'react'
 import { GitPullRequest, Plus, Square } from 'lucide-react'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
-import { BOT_MASCOT_URLS } from '@/components/bots/bot-mascots'
+import { PixelMascotTile } from '@/components/bots/PixelMascotTile'
+import type { BotMascotId } from '../../../../shared/bot-avatar'
 import { BotGroupPeerRequestLine } from '@/components/bots/BotGroupPeerRequestLine'
 import { NativeChatEventRow } from '@/components/native-chat/messages/events/NativeChatEventRow'
 import { NativeChatUserBubble } from '@/components/native-chat/messages/rows/NativeChatUserBubble'
@@ -14,6 +15,7 @@ import { BotsTipWindowTabs } from './BotsTipWindowTabs'
 // The chat's mention token and a worker's branch-style name, never translated.
 const MENTION_ALL = '@everyone'
 const WORKER_NAME = 'settings-page'
+const TAB_FACES: readonly BotMascotId[] = ['A1', 'E1', 'B1']
 
 function Turn({
   shown,
@@ -22,7 +24,7 @@ function Turn({
   children
 }: {
   shown: boolean
-  avatar: string
+  avatar: BotMascotId
   name: string
   children: ReactNode
 }): JSX.Element {
@@ -30,7 +32,7 @@ function Turn({
     <div className="bt-grow" {...on(shown)}>
       <div>
         <div className="bt-turn">
-          <img src={avatar} alt="" />
+          <PixelMascotTile id={avatar} color={null} className="bt-turn-face" />
           <div className="bt-turn-body">
             <b>{name}</b>
             <div className="bt-turn-lines">{children}</div>
@@ -67,7 +69,6 @@ export const BotsTipGroupVisual = memo(function BotsTipGroupVisual({
   const group = t('featureTips.botsTeammate.groupName', 'Launch crew')
   const release = t('featureTips.botsTeammate.releaseBot', 'Release bot')
   const review = t('featureTips.botsTeammate.reviewBot', 'Review bot')
-  const faces = [BOT_MASCOT_URLS.A1, BOT_MASCOT_URLS.E1, BOT_MASCOT_URLS.B1]
   return (
     <div className="bt-stage">
       <div className="bt-cam" data-state="group">
@@ -75,8 +76,8 @@ export const BotsTipGroupVisual = memo(function BotsTipGroupVisual({
           <div className="bt-center">
             <BotsTipWindowTabs>
               <span className="bt-tab-faces">
-                {faces.map((src) => (
-                  <img key={src} src={src} alt="" />
+                {TAB_FACES.map((id) => (
+                  <PixelMascotTile key={id} id={id} color={null} />
                 ))}
               </span>
               <span>{group}</span>
@@ -91,11 +92,7 @@ export const BotsTipGroupVisual = memo(function BotsTipGroupVisual({
                     </NativeChatUserBubble>
                   </div>
                 </div>
-                <Turn
-                  shown={cueOn(time, p.releaseStarts)}
-                  avatar={BOT_MASCOT_URLS.A1}
-                  name={release}
-                >
+                <Turn shown={cueOn(time, p.releaseStarts)} avatar="A1" name={release}>
                   {t('featureTips.botsTeammate.groupBuilding', 'Building it.')}
                   <NativeChatEventRow
                     className="mt-0.5"
@@ -111,7 +108,7 @@ export const BotsTipGroupVisual = memo(function BotsTipGroupVisual({
                     <BotGroupPeerRequestLine message={handOff(release, review)} />
                   </div>
                 </div>
-                <Turn shown={cueOn(time, p.review)} avatar={BOT_MASCOT_URLS.E1} name={review}>
+                <Turn shown={cueOn(time, p.review)} avatar="E1" name={review}>
                   {t(
                     'featureTips.botsTeammate.groupReview',
                     'The save button overlaps the footer on small screens.'
@@ -119,12 +116,12 @@ export const BotsTipGroupVisual = memo(function BotsTipGroupVisual({
                 </Turn>
                 <Turn
                   shown={cueOn(time, p.docs)}
-                  avatar={BOT_MASCOT_URLS.B1}
+                  avatar="B1"
                   name={t('featureTips.botsTeammate.docsBot', 'Docs bot')}
                 >
                   {t('featureTips.botsTeammate.groupDocs', 'Updated the settings docs.')}
                 </Turn>
-                <Turn shown={cueOn(time, p.answer)} avatar={BOT_MASCOT_URLS.A1} name={release}>
+                <Turn shown={cueOn(time, p.answer)} avatar="A1" name={release}>
                   {t('featureTips.botsTeammate.groupAnswer', 'Fixed the overlap. Ready for you:')}
                   <span className="bt-pr-link">
                     <GitPullRequest className="size-3" />

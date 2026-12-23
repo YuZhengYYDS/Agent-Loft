@@ -80,6 +80,94 @@ async function checkSystemPreview(page, onboarding) {
   await page.locator('html.light').waitFor({ timeout: 10000 })
 }
 
+// The first way the floors break "the commander has the top floor alone", or null. Each is { kind, floor, top }.
+function towerOrderProblem(floors) {
+  const commanders = floors.filter(entry => entry.kind === 'commander')
+  const regular = floors.filter(entry => entry.kind === 'regular')
+  if (commanders.length !== 1) {
+    return `Expected one commander floor, found ${commanders.length}`
+  }
+  if (regular.length < 1) {
+    return 'Expected at least one regular floor, found none'
+  }
+  const numbers = regular.map(entry => entry.floor).sort((a, b) => a - b)
+  for (let index = 0; index < numbers.length; index += 1) {
+    if (numbers[index] !== index + 1) {
+      return `Regular floors must be numbered 1 to ${numbers.length}, found ${numbers.join(', ')}`
+    }
+  }
+  const commander = commanders[0]
+  if (commander.floor !== regular.length + 1) {
+    return `The commander floor is numbered ${commander.floor}, expected ${regular.length + 1}`
+  }
+  for (const entry of regular) {
+    if (!(commander.top < entry.top)) {
+      return `The commander floor (top edge ${commander.top}) is not above regular floor ${entry.floor} (top edge ${entry.top})`
+    }
+  }
+  const down = regular.slice().sort((a, b) => a.top - b.top)
+  for (let index = 0; index < down.length; index += 1) {
+    const expected = down.length - index
+    if (down[index].floor !== expected) {
+      return `Regular floor ${down[index].floor} (top edge ${down[index].top}) is drawn where floor ${expected} belongs`
+    }
+    if (index > 0 && down[index].top === down[index - 1].top) {
+      return `Regular floors ${down[index - 1].floor} and ${down[index].floor} share the top edge ${down[index].top}`
+    }
+  }
+  return null
+}
+
+// This script only runs in the Windows job, so the rule proves itself here before the app starts.
+function checkTowerOrderRule() {
+  const floor = (kind, number, top) => ({ kind, floor: number, top })
+  const samples = [
+    ['a fresh office', [floor('commander', 2, 152), floor('regular', 1, 472)], null],
+    ['three floors', [floor('commander', 3, 152), floor('regular', 2, 472), floor('regular', 1, 792)], null],
+    ['the commander at the bottom, numbered 0',
+      [floor('regular', 2, 152), floor('regular', 1, 472), floor('commander', 0, 840)],
+      'The commander floor is numbered 0, expected 3'],
+    ['the commander numbered highest but drawn below a regular floor',
+      [floor('regular', 2, 152), floor('commander', 3, 472), floor('regular', 1, 792)],
+      'The commander floor (top edge 472) is not above regular floor 2 (top edge 152)'],
+    ['two regular floors with the same number',
+      [floor('commander', 3, 152), floor('regular', 1, 472), floor('regular', 1, 792)],
+      'Regular floors must be numbered 1 to 2, found 1, 1'],
+    ['a gap in the regular numbers',
+      [floor('commander', 3, 152), floor('regular', 3, 472), floor('regular', 1, 792)],
+      'Regular floors must be numbered 1 to 2, found 1, 3'],
+    ['regular floors drawn in ascending order',
+      [floor('commander', 3, 152), floor('regular', 1, 472), floor('regular', 2, 792)],
+      'Regular floor 1 (top edge 472) is drawn where floor 2 belongs']
+  ]
+  for (const [name, floors, expected] of samples) {
+    assert.equal(towerOrderProblem(floors), expected, `Tower order rule, sample "${String(name)}"`)
+  }
+  return samples
+}
+
+// A fresh profile has no bots: a vacant commander floor above one regular floor of five empty desks.
+async function checkTower(page) {
+  const view = page.locator('[data-office-view]')
+  await view.waitFor({ timeout: 15000 })
+  const regular = view.locator('[data-tower-floor-kind="regular"]')
+  await regular.first().waitFor({ timeout: 45000 })
+  assert.equal(await view.locator('[data-tower-floor-kind="commander"]').count(), 1)
+  const floors = await regular.count()
+  assert.ok(floors >= 1)
+  for (let index = 0; index < floors; index += 1) {
+    const seats = regular.nth(index).locator('[data-tower-seat]:not([data-tower-seat="commander"])')
+    assert.equal(await seats.count(), 5, 'A regular floor has five desks')
+  }
+  const drawn = await view.locator('[data-tower-floor-kind]').evaluateAll(nodes =>
+    nodes.map(node => ({
+      kind: node.getAttribute('data-tower-floor-kind'),
+      floor: Number(node.getAttribute('data-tower-floor')),
+      top: node.getBoundingClientRect().top
+    })))
+  assert.equal(towerOrderProblem(drawn), null, `Floors as drawn: ${JSON.stringify(drawn)}`)
+}
+
 async function launch(env, first) {
   const app = await _electron.launch({
     executablePath: exe, cwd: home, env, timeout: 60000,
@@ -106,8 +194,7 @@ async function launch(env, first) {
     }
     await onboarding.waitFor({ state: 'hidden', timeout: 10000 })
     await office.click({ timeout: 10000 })
-    await page.locator('[data-office-view] [data-desk]').first().waitFor({ timeout: 15000 })
-    assert.equal(await page.locator('[data-office-view] [data-desk]').count(), 3)
+    await checkTower(page)
     const status = JSON.parse(cli(env, 'status', '--json'))
     assert.ok(status.ok && status.result.runtime.reachable)
     // Playwright may return the Windows cmd.exe wrapper from app.process().
@@ -130,6 +217,7 @@ async function launch(env, first) {
 async function main() {
   try {
     const env = environment()
+    checkTowerOrderRule()
     checkAntigravityPaths(env)
     assert.equal(cli(env, '--version').trim(), version)
     assert.match(cli(env, '--help'), /Usage: agent-loft /)
@@ -140,7 +228,7 @@ async function main() {
     // Offline hook commands load main-process modules the packaged CLI must find unpacked.
     const hooks = JSON.parse(cli(env, 'agent', 'hooks', 'status', '--json'))
     assert.ok(hooks.ok && hooks.result.appliedBy === 'offline')
-    console.log('Windows x64 packaged CLI, desktop, pixel office and profile restart passed')
+    console.log('Windows x64 packaged CLI, desktop, pixel tower and profile restart passed')
   } finally {
     fs.rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 400 })
   }

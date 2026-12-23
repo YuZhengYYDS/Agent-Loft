@@ -21,10 +21,14 @@ describe('an agent card', () => {
     })
   })
 
-  it('carries no picture but a mascot, and draws an unknown one as the initial', () => {
+  it('carries no picture but a mascot, and keeps an unknown one for its stand-in', () => {
     expect(agentCardOf({ ...agent, avatar: 'upload:7' })).toBeUndefined()
     expect(agentCardOf({ ...agent, avatar: '🐙' })).toBeUndefined()
-    expect(agentCardAvatar({ mascot: 'Z9', color: '#f4c4cf' })).toEqual({ avatar: null })
+    expect(agentCardAvatar({ mascot: 'Z9', color: '#f4c4cf', outfit: 'tie' })).toEqual({
+      avatar: 'mascot:Z9',
+      avatarColor: '#f4c4cf',
+      avatarOutfit: 'tie'
+    })
     expect(agentCardAvatar({ mascot: 'H1', color: 'red' })).toEqual({ avatar: 'mascot:H1' })
   })
 })

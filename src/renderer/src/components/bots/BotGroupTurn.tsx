@@ -21,6 +21,7 @@ import {
   type NativeChatSubagentView
 } from '../native-chat/subagents/native-chat-open-subagent'
 import { useBotAvatarLook } from './bot-avatar-image'
+import { useLiveBotTurnAvatar } from './use-bot-group-turn-live-avatar'
 import { botFallback } from '../../../../shared/bots/bot-avatar-fallback'
 import {
   botGroupSavedTurnNoReplyKind,
@@ -121,18 +122,8 @@ const BotGroupTurnContent = memo(function BotGroupTurnContent({
 }): React.JSX.Element | null {
   const t = useTranslate()
   useUiLanguageRevision()
-  const bot = useMemo(
-    () => ({
-      hostId,
-      id: turn.botId,
-      name: turn.botName,
-      avatar: turn.avatar,
-      avatarColor: turn.avatarColor,
-      avatarOutfit: turn.avatarOutfit
-    }),
-    [hostId, turn.botId, turn.botName, turn.avatar, turn.avatarColor, turn.avatarOutfit]
-  )
-  const { src, outfit } = useBotAvatarLook(bot)
+  const bot = useLiveBotTurnAvatar(hostId, turn)
+  const { src, mascot } = useBotAvatarLook(bot)
   const replyBot = useMemo(
     () => ({ botId: turn.botId, botName: turn.botName }),
     [turn.botId, turn.botName]
@@ -344,7 +335,7 @@ const BotGroupTurnContent = memo(function BotGroupTurnContent({
           onKeyDown={(event) => closeNativeChatSubagentOnEscape(event, subagentKey)}
         >
           <NativeChatWorkingStatus
-            bot={{ name: turn.botName, src, outfit, fallback: botFallback(bot), showName: true }}
+            bot={{ name: turn.botName, src, mascot, fallback: botFallback(bot), showName: true }}
             {...status}
             pendingLabel={pendingLabel}
             workedSeconds={
