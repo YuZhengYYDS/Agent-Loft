@@ -330,6 +330,102 @@ describe('BotGroupTurn live avatar', () => {
     expect(readAvatarDom(peerView.container).backgroundColor).toBe('#990000')
   })
 
+  it('falls back to stored snapshot on a non-empty host list missing the bot and switches to live when re-added', () => {
+    const otherBot = makeBot({
+      id: 'bot-other',
+      name: 'Other',
+      avatar: mascotAvatar('H1'),
+      avatarColor: '#336699',
+      avatarOutfit: 'reviewer'
+    })
+    publishBots([otherBot], undefined, 'local')
+
+    const turn = makeTurn({
+      operationId: 'op-non-empty-miss',
+      botId: 'bot-1',
+      avatar: mascotAvatar('F1'),
+      avatarColor: '#f4c4cf',
+      avatarOutfit: 'party'
+    })
+    const { container } = renderTurn(turn, 'local')
+    const sectionBefore = container.querySelector('section[data-group-turn="op-non-empty-miss"]')
+    expect(readAvatarDom(container).imgSrc).toBe('mock-portrait://F1/party/icon/1')
+    expect(readAvatarDom(container).backgroundColor).toBe('#f4c4cf')
+
+    // Re-add bot-1 alongside bot-other: mounted turn switches to live avatar without remounting.
+    act(() => {
+      publishBots(
+        [
+          otherBot,
+          makeBot({
+            id: 'bot-1',
+            avatar: mascotAvatar('E2'),
+            avatarColor: '#146c54',
+            avatarOutfit: 'scientist'
+          })
+        ],
+        undefined,
+        'local'
+      )
+    })
+    const sectionAfter = container.querySelector('section[data-group-turn="op-non-empty-miss"]')
+    expect(sectionAfter).toBe(sectionBefore)
+    expect(readAvatarDom(container).imgSrc).toBe('mock-portrait://E2/scientist/icon/1')
+    expect(readAvatarDom(container).backgroundColor).toBe('#146c54')
+
+    // Remove bot-1 again while keeping bot-other: falls back to stored turn snapshot.
+    act(() => {
+      publishBots([otherBot], undefined, 'local')
+    })
+    expect(container.querySelector('section[data-group-turn="op-non-empty-miss"]')).toBe(
+      sectionBefore
+    )
+    expect(readAvatarDom(container).imgSrc).toBe('mock-portrait://F1/party/icon/1')
+    expect(readAvatarDom(container).backgroundColor).toBe('#f4c4cf')
+  })
+
+  it('never cross-matches when the local host list is non-empty without bot-1 while another host lists bot-1', () => {
+    setBotHostListing({
+      hosts: [
+        { hostId: 'local', state: 'live' },
+        { hostId: 'runtime:peer-a', state: 'live' }
+      ],
+      updateNeeded: []
+    })
+    publishBots(
+      [
+        makeBot({
+          id: 'bot-other',
+          name: 'Other',
+          avatar: mascotAvatar('H1'),
+          avatarColor: '#336699',
+          avatarOutfit: 'reviewer'
+        })
+      ],
+      undefined,
+      'local'
+    )
+    publishBots(
+      [
+        makeBot({
+          id: 'bot-1',
+          avatar: mascotAvatar('K2'),
+          avatarColor: '#990000',
+          avatarOutfit: 'detective'
+        })
+      ],
+      undefined,
+      'runtime:peer-a'
+    )
+
+    const localView = renderTurn(
+      makeTurn({ avatar: mascotAvatar('F1'), avatarColor: '#f4c4cf', avatarOutfit: 'party' }),
+      'local'
+    )
+    expect(readAvatarDom(localView.container).imgSrc).toBe('mock-portrait://F1/party/icon/1')
+    expect(readAvatarDom(localView.container).backgroundColor).toBe('#f4c4cf')
+  })
+
   it('uses the live uploaded-image version and updates immediately when the upload changes', async () => {
     uploadMocks.pngByBot.set('local:bot-upload', 'VjI=')
     publishBots(
