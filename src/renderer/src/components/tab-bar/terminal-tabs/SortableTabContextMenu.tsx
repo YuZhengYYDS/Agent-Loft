@@ -29,6 +29,8 @@ type SortableTabContextMenuProps = {
   isPinned: boolean
   /** See `SortableTabProps.closable`. */
   closable?: boolean
+  /** See `SortableTabProps.canRename`. */
+  canRename?: boolean
   /** See `SortableTabProps.canPin`. */
   canPin?: boolean
   /** See `SortableTabProps.canContinueInTerminal`. */
@@ -62,6 +64,7 @@ export function SortableTabContextMenu({
   tabCount,
   isPinned,
   closable = true,
+  canRename,
   canPin = true,
   canContinueInTerminal = true,
   onSessionSwitchComplete,
@@ -171,7 +174,7 @@ export function SortableTabContextMenu({
       </ContextMenuItem>
       <CloseSplitPaneMenuItem menuKind="context" onCloseSplitPane={onCloseSplitPane} />
       <ContextMenuSeparator />
-      {closable ? (
+      {(canRename ?? closable) ? (
         <ContextMenuItem onSelect={onRenameOpen}>
           <Pencil className="size-3.5" />
           {t('auto.components.tab.bar.SortableTabContextMenu.2f697b3c31', 'Change Title')}

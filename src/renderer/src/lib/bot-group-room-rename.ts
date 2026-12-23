@@ -1,5 +1,6 @@
 import { BOT_NAME_MAX_LENGTH } from '../../../shared/bot-types'
 import { findBotGroupRoom } from '../../../shared/bots/bot-group'
+import { isOfficeManagedGroup } from '../../../shared/bots/office-group'
 import { readBotGroups } from './bot-group-catalog-snapshot'
 import { callBotRpc } from './bot-hosts'
 import { sliceAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
@@ -19,6 +20,9 @@ export async function renameBotGroupRoom(
     return
   }
   const { group, threadId } = place
+  if (!threadId && isOfficeManagedGroup(group)) {
+    return
+  }
   await (threadId
     ? callBotRpc(group, 'bots.groups.renameThread', { groupId: group.id, threadId, title: name })
     : callBotRpc(group, 'bots.groups.update', {

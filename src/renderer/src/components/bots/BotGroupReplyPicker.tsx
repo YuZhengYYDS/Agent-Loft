@@ -2,12 +2,17 @@ import { botErrorText } from './bot-presentation'
 import { translate } from '@/i18n/i18n'
 import { callBotGroupRpc } from '@/lib/bot-group-rpc'
 import { useTranslate } from '@/i18n/use-translate'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ChevronDown, Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { getTowerBridge } from '@/components/loft/data/tower-bridge'
+import { useTowerState } from '@/components/loft/data/use-tower-state'
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotGroup, BotGroupReplyMode } from '../../../../shared/bots/bot-group'
+import { isOfficeManagedGroup } from '../../../../shared/bots/office-group'
+import { buildOfficeRosterSummary } from '../../../../shared/bots/office-roster'
 import {
   botGroupDraftAudience,
   formatBotGroupAudience
@@ -15,7 +20,82 @@ import {
 import { toast } from 'sonner'
 import { BotAvatar } from './BotAvatar'
 
+function LockedOfficeReplyPicker({
+  group,
+  bots,
+  draft
+}: {
+  group: BotGroup
+  bots: readonly Bot[]
+  draft: string | null
+}): React.JSX.Element {
+  const t = useTranslate()
+  const { state: towerState } = useTowerState(getTowerBridge())
+  const effectiveGroup = useMemo(() => {
+    const roster = buildOfficeRosterSummary(group, bots, towerState)
+    const replyMode: BotGroupReplyMode = roster.commanderBotId
+      ? { kind: 'bot', botId: roster.commanderBotId }
+      : { kind: 'mentions' }
+    return { ...group, replyMode }
+  }, [group, bots, towerState])
+  const label = formatBotGroupAudience(
+    draft === null ? 'invalid' : botGroupDraftAudience(draft, effectiveGroup, bots),
+    effectiveGroup,
+    bots,
+    t
+  )
+  const lockReason = t(
+    'office.chat.managedLockReason',
+    'The Office follows the pixel office. Add or remove people and set the commander there.'
+  )
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span className="inline-flex">
+          <Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            disabled
+            data-office-reply-picker-disabled=""
+            aria-label={t('bots.groups.repliesValue', 'Replies: {{value0}}', {
+              value0: label
+            })}
+            className="max-w-64"
+          >
+            <span className="text-chat-foreground-faint">
+              {t('bots.groups.repliesPrefix', 'Replies:')}
+            </span>
+            <span className="truncate text-chat-foreground">{label}</span>
+            <ChevronDown className="size-3" />
+          </Button>
+        </span>
+      </TooltipTrigger>
+      <TooltipContent side="top" sideOffset={6} className="max-w-64">
+        {lockReason}
+      </TooltipContent>
+    </Tooltip>
+  )
+}
+
 export function BotGroupReplyPicker({
+  group,
+  bots,
+  draft,
+  onChange
+}: {
+  group: BotGroup
+  bots: readonly Bot[]
+  draft: string | null
+  onChange: (group: BotGroup) => void
+}): React.JSX.Element {
+  if (isOfficeManagedGroup(group)) {
+    return <LockedOfficeReplyPicker group={group} bots={bots} draft={draft} />
+  }
+  return <EditableGroupReplyPicker group={group} bots={bots} draft={draft} onChange={onChange} />
+}
+
+function EditableGroupReplyPicker({
   group,
   bots,
   draft,

@@ -4,6 +4,7 @@ import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import { useBots } from '@/lib/bot-catalog'
 import { startBotGroupThread } from '@/lib/bot-group-catalog'
+import { botGroupDisplayName } from '@/lib/bot-group-room-label'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
 import { botGroupTabFaces } from '../../../../shared/bots/bot-group-face-layout'
 import { BotGroupFaces } from './BotGroupFaces'
@@ -30,7 +31,9 @@ export function BotGroupNewThreadMenuItems({ group }: { group: BotGroup }): Reac
         className={members.length > 1 ? 'h-3 w-5' : 'size-3'}
       />
       <span className="min-w-0 flex-1 truncate">
-        {t('bots.groups.newThread', 'New thread in {{name}}', { name: group.name })}
+        {t('bots.groups.newThread', 'New thread in {{name}}', {
+          name: botGroupDisplayName(group, t)
+        })}
       </span>
       <span className="font-normal text-muted-foreground">
         {t('bots.groups.newThreadHint', 'starts fresh')}

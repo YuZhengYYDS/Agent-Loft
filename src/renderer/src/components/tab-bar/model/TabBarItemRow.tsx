@@ -158,7 +158,7 @@ function TabBarItemRow({
       sideChatPinRefusedByRule(item.data, pinRule) &&
       isPinRefusedSideChatTab(item.data, bot, hostlessChatsAreLocal(state, worktreeId))
   )
-  const roomMembers = useBotGroupTabMembers(item.type === 'room' ? item.data.entityId : null)
+  const roomTab = useBotGroupTabMembers(item.type === 'room' ? item.data.entityId : null)
   // A room is unread while one of its own members' replies is; a sibling thread's stays on that tab.
   const roomUnread = useAppStoreFields(
     ['unreadTerminalTabs', 'unreadAgentCompletionPanes'],
@@ -329,6 +329,7 @@ function TabBarItemRow({
         onActivate={actions.activateAgentSession}
         onToggleExpand={() => {}}
         canSplitTerminal={false}
+        canRename={roomTab.canRename}
         // A room's name is its group's or its thread's, kept on the group's host, not on this tab.
         onSetCustomTitle={(_tabId, name) => {
           renameBotGroupRoom(
@@ -337,10 +338,8 @@ function TabBarItemRow({
             effectiveItem.data.customLabel ?? effectiveItem.data.label
           ).catch((error: unknown) => toast.error(botGroupRenameErrorMessage(error)))
         }}
-        identityIcon={<BotGroupTabIcon members={roomMembers} />}
-        identityDetail={
-          roomMembers.length > 0 ? roomMembers.map((member) => member.name).join(', ') : undefined
-        }
+        identityIcon={<BotGroupTabIcon members={roomTab.members} />}
+        identityDetail={roomTab.detail}
         unread={roomUnread}
       />
     )

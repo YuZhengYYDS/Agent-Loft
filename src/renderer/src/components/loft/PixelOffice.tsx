@@ -3,7 +3,13 @@ import { useTowerActions, useTowerCollabEvents, useTowerView } from './data/use-
 import { towerScene } from './scene/tower-scene'
 import { TowerShell } from './ui/TowerShell'
 
-export default function PixelOffice({ onLeave }: { onLeave: () => void }): React.JSX.Element {
+export default function PixelOffice({
+  onLeave,
+  initialSelection = null
+}: {
+  onLeave: () => void
+  initialSelection?: string | null
+}): React.JSX.Element {
   const view = useTowerView()
   const actions = useTowerActions()
   const subscribeCollab = useTowerCollabEvents()
@@ -15,6 +21,7 @@ export default function PixelOffice({ onLeave }: { onLeave: () => void }): React
       people={pixelPeople}
       subscribeCollab={subscribeCollab}
       onLeave={onLeave}
+      initialSelection={initialSelection}
     />
   )
 }

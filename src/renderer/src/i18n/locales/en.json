@@ -34891,6 +34891,25 @@
       "peopleCount_other": "{{count}} people",
       "emptyHint": "Add people in the Pixel Office",
       "openPixelOffice": "Open Pixel Office"
+    },
+    "chat": {
+      "openInPixelOffice": "Open in Pixel Office",
+      "moreMembers_one": "+{{count}} more member",
+      "moreMembers_other": "+{{count}} more members",
+      "moreMembersTitle_one": "More in chat ({{count}})",
+      "moreMembersTitle_other": "More in chat ({{count}})",
+      "notInChatChip_one": "{{count}} not in chat",
+      "notInChatChip_other": "{{count}} not in chat",
+      "notInChatTitle": "In the Pixel Office, not in this chat",
+      "reasonNotABot": "not a Bot",
+      "reasonRemoteHost": "on another computer",
+      "reasonOverLimit": "over the 32 limit",
+      "reasonNotSynced": "not yet in chat",
+      "commanderFaceAria": "{{name}}, commander",
+      "managedLockReason": "The Office follows the pixel office. Add or remove people and set the commander there.",
+      "repliesCommander": "Replies: Commander ({{name}}), set in the pixel office",
+      "repliesNoCommander": "No commander: address someone with @",
+      "composerPlaceholder": "Message the commander, or @ someone"
     }
   }
 }

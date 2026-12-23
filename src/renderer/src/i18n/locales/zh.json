@@ -34767,6 +34767,22 @@
       "peopleCount_other": "{{count}} 人",
       "emptyHint": "在像素办公室中添加成员",
       "openPixelOffice": "打开像素办公室"
+    },
+    "chat": {
+      "openInPixelOffice": "在像素办公室中打开",
+      "moreMembers_other": "另外 {{count}} 位成员",
+      "moreMembersTitle_other": "群聊中的其他成员（{{count}}）",
+      "notInChatChip_other": "{{count}} 人不在群聊中",
+      "notInChatTitle": "在像素办公室中，但未加入此群聊",
+      "reasonNotABot": "非 Bot",
+      "reasonRemoteHost": "在另一台电脑上",
+      "reasonOverLimit": "超出 32 人上限",
+      "reasonNotSynced": "暂未加入群聊",
+      "commanderFaceAria": "{{name}}，总指挥",
+      "managedLockReason": "办公室与像素办公室保持同步。请在像素办公室中添加或移除成员并设置总指挥。",
+      "repliesCommander": "回复：总指挥（{{name}}），在像素办公室中设置",
+      "repliesNoCommander": "暂无总指挥：请使用 @ 指定成员",
+      "composerPlaceholder": "向总指挥发消息，或用 @ 指定成员"
     }
   }
 }
