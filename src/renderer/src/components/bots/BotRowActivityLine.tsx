@@ -200,6 +200,21 @@ export function botRowLineAge(
     : null
 }
 
+/** The row's time: its newest line's or Home Chat's last move, whichever is later; none while a line
+ *  says what it is doing now. */
+export function botRowAge(
+  line: BotRowLine | null,
+  homeAt: number,
+  now: number,
+  intlLocale: string
+): string | null {
+  if (line && line.kind !== 'activity') {
+    return null
+  }
+  const at = Math.max(line?.at ?? 0, homeAt)
+  return at > 0 ? formatUiShortTimeAgo(at, intlLocale, now) : null
+}
+
 /** The second line: its text truncates first, the trailing control stays. */
 export function BotRowLineView({
   line,

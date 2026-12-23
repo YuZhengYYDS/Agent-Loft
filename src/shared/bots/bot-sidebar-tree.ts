@@ -140,6 +140,56 @@ export function buildBotSidebarTree<T extends { id: string }>(
   }
 }
 
+/** The bot's own sidebar list: Home Chat has no row there. Its workers list straight under the bot's
+ *  row, open whenever the bot is, and the facts its row showed (state, time, folded counts) go on the
+ *  bot's row (`botSidebarHomeFacts`). */
+export type BotSidebarHomeTree<T> = BotSidebarTree<T> & {
+  /** Home's workers and their paging; never in `chats`. */
+  home: BotSidebarChatView<T> | null
+}
+
+export function buildBotSidebarHomeTree<T extends { id: string }>(
+  input: Parameters<typeof buildBotSidebarTree<T>>[0] & { botFolded: boolean }
+): BotSidebarHomeTree<T> {
+  const homeId = input.chats.find((chat) => chat.origin === 'home' && !chat.closed)?.chatId
+  const tree = buildBotSidebarTree({
+    ...input,
+    foldOf: (chatId) =>
+      chatId === homeId ? (input.botFolded ? undefined : 'open') : input.foldOf(chatId)
+  })
+  return {
+    ...tree,
+    chats: tree.chats.filter((view) => view.chat.origin !== 'home'),
+    home: tree.chats.find((view) => view.chat.origin === 'home') ?? null
+  }
+}
+
+/** What the bot's row shows for its Home Chat. */
+export type BotSidebarHomeFacts = {
+  chatId: string
+  live: BotChatTreeChat['live']
+  unread: boolean
+  lastActiveAt: number
+  /** While the bot is folded: what runs or waits under Home, as Home's folded row counted it. */
+  counts: ChatFoldCounts | null
+}
+
+export function botSidebarHomeFacts<T>(
+  home: BotSidebarChatView<T> | null
+): BotSidebarHomeFacts | null {
+  if (!home) {
+    return null
+  }
+  const { chat, trailing } = home
+  return {
+    chatId: chat.chatId,
+    live: chat.live,
+    unread: chat.unread,
+    lastActiveAt: chat.lastActiveAt,
+    counts: trailing?.kind === 'summary' ? trailing.counts : null
+  }
+}
+
 /** A chat's moved lines as its folded line counts them: waiting on the owner, else running; one a worker
  *  the chat already counts runs in is not counted twice. */
 function movedCounts(

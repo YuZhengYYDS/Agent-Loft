@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Guards #62732: a bot list reads the tab in front of the bot's home once, however many chat rows it
+// Guards #62732: a bot entry reads the tab in front of the bot's home once, however many chat rows it
 // draws. Each row's current marker comes from that one read, so a store write runs one front-tab
 // selector per list.
 import { act, cleanup, render } from '@testing-library/react'
@@ -14,6 +14,7 @@ import type { Worktree } from '../../../../shared/worktree/types'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { BotSidebarChats } from './BotSidebarChats'
 import type { BotChatTree } from './use-bot-chat-tree'
+import { useBotHomeFrontTab } from './use-bot-sidebar-older-chats'
 
 let frontReads = 0
 
@@ -129,33 +130,43 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
+function BotList(): React.JSX.Element {
+  // The entry's one read, handed to the list.
+  const front = useBotHomeFrontTab(bot.folderWorkspaceId)
+  return (
+    <BotSidebarChats
+      bot={bot}
+      tree={tree}
+      workspaces={NO_WORKSPACES}
+      allWorkspaces={NO_WORKSPACES}
+      lineageChildrenByParentIdentity={NO_CHILDREN}
+      activeLine={undefined}
+      front={front}
+      steps={NO_STEPS}
+      onStep={() => {}}
+      showOlder={false}
+      onToggleOlder={() => {}}
+      onOpen={() => {}}
+    />
+  )
+}
+
 function currentRows(container: HTMLElement): string[] {
   return [...container.querySelectorAll('[data-bot-sidebar-chat][aria-current="true"]')].map(
     (row) => row.getAttribute('data-bot-sidebar-chat') ?? ''
   )
 }
 
-it('reads the front tab once per store write for a list of six rows, and still marks the front row', () => {
+it('reads the front tab once per store write for a list of five rows, and still marks the front row', () => {
   const { container } = render(
     <ConfirmationDialogProvider>
       <TooltipProvider>
-        <BotSidebarChats
-          bot={bot}
-          tree={tree}
-          workspaces={NO_WORKSPACES}
-          allWorkspaces={NO_WORKSPACES}
-          lineageChildrenByParentIdentity={NO_CHILDREN}
-          activeLine={undefined}
-          steps={NO_STEPS}
-          onStep={() => {}}
-          showOlder={false}
-          onToggleOlder={() => {}}
-          onOpen={() => {}}
-        />
+        <BotList />
       </TooltipProvider>
     </ConfirmationDialogProvider>
   )
-  expect(container.querySelectorAll('[data-bot-sidebar-chat]')).toHaveLength(CHATS.length)
+  // Home Chat has no row: the bot's row opens it.
+  expect(container.querySelectorAll('[data-bot-sidebar-chat]')).toHaveLength(CHATS.length - 1)
   expect(currentRows(container)).toEqual(['c'])
 
   // A write the list doesn't draw: another bot's chat fold.

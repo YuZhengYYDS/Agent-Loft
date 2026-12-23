@@ -20,9 +20,17 @@ import { ROOT_PROJECT_GROUP_HEADER_BUCKET } from '@/components/sidebar/worktree-
 import { BotRow } from './BotRow'
 import type { BotSidebarRowSelection } from './BotSidebarRow'
 import { BotSidebarChats } from './BotSidebarChats'
-import { botListsUnderRow } from '../../../../shared/bots/bot-sidebar-tree'
-import type { BotLineLive } from '../../../../shared/bots/bot-sidebar-chat-groups'
-import { useBotOwnChatTree } from './use-bot-chat-tree'
+import {
+  botListsUnderRow,
+  botSidebarHomeFacts,
+  buildBotSidebarHomeTree
+} from '../../../../shared/bots/bot-sidebar-tree'
+import {
+  botSidebarListedChats,
+  type BotLineLive
+} from '../../../../shared/bots/bot-sidebar-chat-groups'
+import { useBotOwnChatTree, type BotChatTree } from './use-bot-chat-tree'
+import { useBotHomeFrontTab, type BotHomeFrontTab } from './use-bot-sidebar-older-chats'
 import { botSidebarEntryKey } from './bot-sidebar-entry-keys'
 import { useBotHostOffline } from '@/lib/bot-host-views'
 import { useBotStatusWorkers } from '@/lib/bot-own-work'
@@ -110,6 +118,16 @@ export function BotSidebarEntry({
   )
   const entryKey = botSidebarEntryKey(bot)
   const listsUnderRow = !windowMarkerKey && botListsUnderRow({ folded, hostDown: offline })
+  // Read folded too: Home Chat has no row, so its state and its workers' counts go on the bot's row.
+  const chatTree = useBotOwnChatTree(windowMarkerKey || offline ? null : bot)
+  const front = useBotHomeFrontTab(bot.folderWorkspaceId)
+  useEffect(() => {
+    if (chatTree.state === 'ready') {
+      setBotSidebarChildren(entryKey, {
+        chats: botSidebarListedChats(chatTree.chats).some((chat) => chat.origin !== 'home')
+      })
+    }
+  }, [entryKey, chatTree.state, chatTree.chats])
   useBotEntryShortcutWorkersLifecycle(onShortcutWorkersChange, entryKey, listsUnderRow)
   useEffect(() => {
     setBotSidebarChildren(entryKey, {
@@ -120,6 +138,29 @@ export function BotSidebarEntry({
   const statuses = useLiveWorkspaceStatuses(workspaceIds)
   const lineLive = useBotLineLive(statuses)
   const activeLineId = activeLine?.id ?? null
+  const homeChat = useMemo(() => {
+    const facts = botSidebarHomeFacts(
+      buildBotSidebarHomeTree({
+        botFolded: !listsUnderRow,
+        chats: chatTree.chats,
+        workspaces,
+        workspaceChats: chatTree.workspaceChats,
+        foldOf: () => undefined,
+        stepsOf: () => 0,
+        activeLineId,
+        lineLive
+      }).home
+    )
+    return facts ? { ...facts, front: front?.entityId === facts.chatId } : null
+  }, [
+    listsUnderRow,
+    chatTree.chats,
+    chatTree.workspaceChats,
+    workspaces,
+    activeLineId,
+    lineLive,
+    front
+  ])
   // Its project lists the line too while Hide bot workspaces is off, so only unfold when the bot is its sole listing.
   const listedOnlyHere = useAppStoreKey(
     'hideBotCreatedWorkspaces',
@@ -152,6 +193,7 @@ export function BotSidebarEntry({
         beginRename={beginRename}
         onBeginRenameConsumed={onBeginRenameConsumed}
         selection={selection}
+        homeChat={homeChat}
         // A popped-out bot or down host's bot is its row alone, so it has nothing to fold.
         fold={
           alwaysExpanded || offline || windowMarkerKey
@@ -164,7 +206,7 @@ export function BotSidebarEntry({
               }
         }
       />
-      {/* Folded or popped out to another window, the bot reads nothing from its host. */}
+      {/* Folded, popped out to another window or its host down, nothing lists under the row. */}
       {!listsUnderRow ? null : (
         <div
           className={cn(
@@ -180,6 +222,8 @@ export function BotSidebarEntry({
         >
           <BotSidebarList
             bot={bot}
+            chatTree={chatTree}
+            front={front}
             workspaces={workspaces}
             allWorkspaces={ordered}
             lineageChildrenByParentIdentity={lineageChildrenByParentIdentity}
@@ -200,6 +244,8 @@ export function BotSidebarEntry({
  *  Nothing until the first read lands, so the workers never flash unfolded before their folded chats. */
 export function BotSidebarList({
   bot,
+  chatTree,
+  front,
   workspaces,
   allWorkspaces,
   lineageChildrenByParentIdentity,
@@ -211,6 +257,8 @@ export function BotSidebarList({
   onShortcutWorkersChange
 }: {
   bot: Bot
+  chatTree: BotChatTree
+  front: BotHomeFrontTab | null
   workspaces: Worktree[]
   /** Every worker line, sleeping ones too, for what the fold of old chats must see. */
   allWorkspaces: readonly Worktree[]
@@ -223,13 +271,7 @@ export function BotSidebarList({
   onShortcutWorkersChange?: BotWindowEntryWorkersHandler
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const chatTree = useBotOwnChatTree(bot)
   const entryKey = botSidebarEntryKey(bot)
-  useEffect(() => {
-    if (chatTree.state === 'ready') {
-      setBotSidebarChildren(entryKey, { chats: chatTree.chats.length > 0 })
-    }
-  }, [entryKey, chatTree.state, chatTree.chats.length])
   const {
     showAllWorkspaces,
     toggleWorkspaces,
@@ -264,6 +306,7 @@ export function BotSidebarList({
         lineageChildrenByParentIdentity={lineageChildrenByParentIdentity}
         activeLine={activeLine}
         lineLive={lineLive}
+        front={front}
         steps={chatSteps}
         onStep={setChatSteps}
         showOlder={showOlderChats}

@@ -42,6 +42,11 @@ export type BotSidebarRowProps = {
   /** Its chat, worker or run stopped on a usage limit while the row is quiet: the corner's tooltip. */
   stopTip?: UsageLimitStopBadgeTip | null
   isUnread: boolean
+  /** Bold the name for unread work beyond the home's own flag (its Home Chat's turn); Mark Read
+   *  still acts on `isUnread` alone. */
+  emphasizeUnread?: boolean
+  /** What it opens is the tab in front, so it reads as the current row. */
+  current?: boolean
   isActive: boolean
   dimmed?: boolean
   /** Its host is disconnected: Rename and Mark Read/Unread are off, as the caller's items are. */
@@ -117,6 +122,8 @@ export function BotSidebarRow({
   status,
   stopTip = null,
   isUnread,
+  emphasizeUnread = false,
+  current = false,
   isActive,
   expanded,
   dimmed = false,
@@ -167,6 +174,7 @@ export function BotSidebarRow({
           data-bot-window-marker={windowMarkerKey ?? undefined}
           aria-selected={isMultiSelected || undefined}
           aria-expanded={expanded}
+          aria-current={current ? 'true' : undefined}
           data-project-group-header-drag-handle={dragHandle ? '' : undefined}
           className={cn(
             BOT_SIDEBAR_ROW_CLASS_NAME,
@@ -238,7 +246,7 @@ export function BotSidebarRow({
                   <div className="flex min-w-0 items-center gap-1.5">
                     <WorktreeTitleInlineRename
                       displayName={name}
-                      showUnreadEmphasis={!isWindowMarker && isUnread}
+                      showUnreadEmphasis={!isWindowMarker && (isUnread || emphasizeUnread)}
                       dimReadTitle={!isWindowMarker}
                       className="text-[13px] leading-5"
                       editingClassName="flex-1"

@@ -24,3 +24,15 @@ export function rankBotHomeStatus(
 ): WorktreeStatus {
   return rankWorktreeStatus(heuristic, { ...flags, hasFailed: false })
 }
+
+/** The row with its Home Chat's state folded in: Home needing you always shows; Home replying shows as
+ *  working unless something already needs you. */
+export function withBotHomeChatStatus(
+  status: BotRowStatus,
+  homeLive: 'replying' | 'needs-you' | 'idle' | undefined
+): BotRowStatus {
+  if (homeLive === 'needs-you') {
+    return 'permission'
+  }
+  return homeLive === 'replying' && status !== 'permission' ? 'working' : status
+}
