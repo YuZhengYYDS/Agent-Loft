@@ -51,7 +51,14 @@ function host() {
   return { orchestration, store, context }
 }
 
-const method = (name: string) => BOT_GROUP_METHODS.find((entry) => entry.name === name)!
+/** A method's handler, called with params as a client sends them. */
+const method = (name: string) => {
+  const found = BOT_GROUP_METHODS.find((entry) => entry.name === name)!
+  return {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the list's union of handlers takes each method's own params; these are valid for the method named.
+    handler: found.handler as (params: unknown, context: RpcContext) => Promise<unknown>
+  }
+}
 
 describe('the Office group record', () => {
   it('keeps its flag through the store, the listing and an older build writing it back', () => {
