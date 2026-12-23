@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { botRefKey, callBotRpc } from '@/lib/bot-hosts'
 import { useBotGroups } from '@/lib/bot-group-list'
+import { botGroupDisplayName } from '@/lib/bot-group-room-label'
 import { useNow } from '@/lib/window-activity/use-now'
 import type { Bot } from '../../../../shared/bot-types'
 import { botGroupSessionIds, type BotGroup } from '../../../../shared/bots/bot-group'
@@ -52,6 +53,7 @@ const heldByWalk = new Map<string, string>()
 
 export function BotGroupItemsPanel({ group }: { group: BotGroup }): React.JSX.Element {
   const t = useTranslate()
+  const groupTitle = botGroupDisplayName(group, t)
   const walkKey = `group:${group.id}`
   const [heldKey, setHeldKey] = useState<string | null>(() => heldByWalk.get(walkKey) ?? null)
   useEffect(() => {
@@ -265,7 +267,7 @@ export function BotGroupItemsPanel({ group }: { group: BotGroup }): React.JSX.El
               : filter.needsYou
                 ? scope === 'group'
                   ? t('bots.groups.items.allClearInGroup', 'Nothing needs you in {{group}}', {
-                      group: group.name
+                      group: groupTitle
                     })
                   : t('bots.items.empty.needsYou', 'Nothing needs you.')
                 : t('bots.items.empty.filtered', 'No items match.')}
@@ -328,7 +330,7 @@ export function BotGroupItemsPanel({ group }: { group: BotGroup }): React.JSX.El
                       bot,
                       count: merged.openCounts.get(bot.id) ?? 0
                     })),
-                    scope: { value: scope, groupName: group.name, onChange: setScope },
+                    scope: { value: scope, groupName: groupTitle, onChange: setScope },
                     needsYouCount: botNeedsYouCount(
                       merged.needs.length,
                       merged.list.groups.needs_you.length
@@ -348,7 +350,7 @@ export function BotGroupItemsPanel({ group }: { group: BotGroup }): React.JSX.El
             <BotItemsList
               allClear={
                 allClear
-                  ? renderBotGroupItemsAllClear(members, scope === 'group' ? group.name : undefined)
+                  ? renderBotGroupItemsAllClear(members, scope === 'group' ? groupTitle : undefined)
                   : null
               }
               bot={{

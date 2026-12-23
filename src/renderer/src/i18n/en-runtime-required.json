@@ -3712,6 +3712,14 @@
     }
   },
   "office": {
+    "chat": {
+      "moreMembersTitle_one": "More in chat ({{count}})",
+      "moreMembersTitle_other": "More in chat ({{count}})",
+      "moreMembers_one": "+{{count}} more member",
+      "moreMembers_other": "+{{count}} more members",
+      "notInChatChip_one": "{{count}} not in chat",
+      "notInChatChip_other": "{{count}} not in chat"
+    },
     "section": {
       "peopleCount_one": "{{count}} person",
       "peopleCount_other": "{{count}} people",

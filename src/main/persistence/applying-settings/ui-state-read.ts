@@ -15,7 +15,10 @@ import { normalizeUsageMachine } from '../../../shared/agent-usage/display/usage
 import { normalizeStatusBarUsageFormat } from '../../../shared/status-bar/status-bar-usage-format'
 import { clampMarkdownTocPanelWidth } from '../../../shared/editor/markdown/markdown-toc-panel-width'
 import { normalizeSidebarBotsHeight } from '../../../shared/sidebar-bots-height'
-import { normalizeSidebarSectionOrder } from '../../../shared/sidebar-list/sections/sidebar-section-order'
+import {
+  isSidebarProjectsBeforeBots,
+  normalizeSidebarSectionOrder
+} from '../../../shared/sidebar-list/sections/sidebar-section-order'
 import { clampCombinedDiffFileTreeWidth } from '../../../shared/source-control/diff/combined-diff-file-tree-width'
 import {
   normalizeVisibleExecutionHostIds,
@@ -42,6 +45,15 @@ export function getPersistedUI(
   activeView: PersistedState['ui']['activeView']
 ): PersistedState['ui'] {
   const uiState = stripMainOwnedTelemetryMarkerFromUI(state.ui)
+  const normalizedSidebarSectionOrder =
+    state.ui?.sidebarSectionOrder !== undefined
+      ? [
+          ...normalizeSidebarSectionOrder(
+            state.ui.sidebarSectionOrder,
+            state.ui?.sidebarProjectsFirst
+          )
+        ]
+      : undefined
   return {
     ...getDefaultUIState(),
     ...uiState,
@@ -60,16 +72,11 @@ export function getPersistedUI(
     workspaceBoardOpacity: clampWorkspaceBoardOpacity(state.ui?.workspaceBoardOpacity),
     workspaceBoardColumnWidth: clampWorkspaceBoardColumnWidth(state.ui?.workspaceBoardColumnWidth),
     sidebarBotsHeight: normalizeSidebarBotsHeight(state.ui?.sidebarBotsHeight) ?? undefined,
-    sidebarProjectsFirst: state.ui?.sidebarProjectsFirst === true,
-    sidebarSectionOrder:
-      state.ui?.sidebarSectionOrder !== undefined
-        ? [
-            ...normalizeSidebarSectionOrder(
-              state.ui.sidebarSectionOrder,
-              state.ui?.sidebarProjectsFirst
-            )
-          ]
-        : undefined,
+    sidebarProjectsFirst:
+      normalizedSidebarSectionOrder !== undefined
+        ? isSidebarProjectsBeforeBots(normalizedSidebarSectionOrder)
+        : state.ui?.sidebarProjectsFirst === true,
+    sidebarSectionOrder: normalizedSidebarSectionOrder,
     syncTaskStatusFromWorkspaceBoard: state.ui?.syncTaskStatusFromWorkspaceBoard === true,
     usagePercentageDisplay: normalizeUsagePercentageDisplay(state.ui?.usagePercentageDisplay),
     statusBarUsageMode: normalizeStatusBarUsageMode(state.ui?.statusBarUsageMode),

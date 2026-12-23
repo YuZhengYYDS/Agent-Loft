@@ -41,6 +41,7 @@ export function TowerShell({
   const viewportRef = useRef<TowerViewportHandle | null>(null)
   const boardRef = useRef<HTMLElement | null>(null)
   const seenCollabIdsRef = useRef(createBoundedIdSet())
+  const scrolledInitialRef = useRef<string | null>(null)
 
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(initialSelection)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -99,6 +100,17 @@ export function TowerShell({
   useEffect(() => {
     collabEnvRef.current = { memberById, animate, eventAnimations }
   }, [animate, eventAnimations, memberById])
+
+  useEffect(() => {
+    const target =
+      view.ready && initialSelection && scrolledInitialRef.current !== initialSelection
+        ? memberById.get(initialSelection)
+        : undefined
+    if (target) {
+      scrolledInitialRef.current = initialSelection
+      viewportRef.current?.scrollToFloor(target.floor, target.memberId)
+    }
+  }, [initialSelection, memberById, view.ready])
 
   useEffect(() => {
     if (!subscribeCollab) {
@@ -213,7 +225,6 @@ export function TowerShell({
     },
     [focusSelectedMemberSeat, handleSelectMember, memberById]
   )
-
   const leaveIfOpened = useCallback(
     (opened: boolean) => {
       setSessionClosedNotice(!opened)

@@ -14,6 +14,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { PixelPeople } from '@/lib/pixel-people/pixel-people-contract'
 import type { TowerActionResult, TowerActions, TowerMemberView } from '../tower-view-contract'
 import { TowerBotAvatarDialog } from './TowerBotAvatarDialog'
+import { TowerCommanderConfirmDialog } from './TowerCommanderConfirmDialog'
 import { TowerSessionAvatarDialog } from './TowerSessionAvatarDialog'
 import { runWithFinally, towerActionErrorMessage } from './tower-presentation'
 
@@ -147,53 +148,15 @@ export function TowerBadgeSubDialogs({
         />
       ) : null}
 
-      <Dialog open={activeDialog === 'commander'} onOpenChange={(open) => !open && closeCleanly()}>
-        <DialogContent size="confirm" busy={busy} onCloseAutoFocus={onCloseAutoFocus}>
-          <DialogHeader>
-            <DialogTitle>
-              {member.isCommander
-                ? t('tower.badgeMenu.clearCommanderTitle', 'Clear commander role?')
-                : t('tower.badgeMenu.setCommanderTitle', 'Set {{name}} as commander?', {
-                    name: member.name
-                  })}
-            </DialogTitle>
-            <DialogDescription>
-              {member.isCommander
-                ? t(
-                    'tower.badgeMenu.clearCommanderDesc',
-                    'The top-floor commander office will stay open until you assign another member.'
-                  )
-                : t(
-                    'tower.badgeMenu.setCommanderDesc',
-                    '{{name}} will move to the top-floor commander office. Their employee ID stays the same.',
-                    { name: member.name }
-                  )}
-            </DialogDescription>
-          </DialogHeader>
-          {error && (
-            <p role="alert" className="text-xs text-destructive">
-              {error}
-            </p>
-          )}
-          <DialogFooter>
-            <Button type="button" variant="ghost" disabled={busy} onClick={closeCleanly}>
-              {t('tower.actions.cancel', 'Cancel')}
-            </Button>
-            <Button
-              type="button"
-              disabled={busy}
-              onClick={() =>
-                void runAction(() =>
-                  actions.setCommander(member.isCommander ? null : member.memberId)
-                )
-              }
-            >
-              {busy ? <Loader2 className="size-3.5 animate-spin" /> : null}
-              <span>{t('tower.actions.confirm', 'Confirm')}</span>
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <TowerCommanderConfirmDialog
+        open={activeDialog === 'commander'}
+        memberId={member.memberId}
+        memberName={member.name}
+        isCommander={member.isCommander}
+        setCommander={actions.setCommander}
+        onClose={closeCleanly}
+        onCloseAutoFocus={onCloseAutoFocus}
+      />
 
       <Dialog open={activeDialog === 'remove'} onOpenChange={(open) => !open && closeCleanly()}>
         <DialogContent

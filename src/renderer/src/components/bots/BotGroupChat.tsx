@@ -10,6 +10,8 @@ import { toast } from 'sonner'
 import { useBots } from '@/lib/bot-catalog'
 import { useBotGroups } from '@/lib/bot-group-list'
 import { botGroupRoomLabel } from '@/lib/bot-group-room-label'
+import { isOfficeManagedGroup } from '../../../../shared/bots/office-group'
+import { OfficeChatHeader } from '../office/OfficeChatHeader'
 import { useBotGroupTranscript } from './use-bot-group-transcript'
 import { useBotGroupRoomRead } from './use-bot-group-room-read'
 import {
@@ -75,7 +77,7 @@ export function BotGroupChat({
     () => (placeGroup ? botGroupRoom(placeGroup, threadId) : undefined),
     [placeGroup, threadId]
   )
-  const roomName = placeGroup ? botGroupRoomLabel(placeGroup, threadId) : undefined
+  const roomName = placeGroup ? botGroupRoomLabel(placeGroup, threadId, t) : undefined
   useEffect(() => {
     if (roomName) {
       useAppStore.getState().setTabLabel(tabId, roomName)
@@ -235,9 +237,11 @@ export function BotGroupChat({
       onSubmitted: jumpToLatest
     })
   const pendingRow = pendingPost && !ownerRows.has(pendingPost.id) ? pendingPost : null
+  const isManagedOffice = group !== undefined && isOfficeManagedGroup(group)
   return (
     <NativeChatPaneFileDropSurface className="relative flex h-full min-h-0 min-w-0 w-full">
       <NativeChatSurface surface={surface} working={working} data-bot-group={group?.id}>
+        {isManagedOffice ? <OfficeChatHeader group={group} bots={bots} /> : null}
         {group
           ? readers.map((turn) => (
               <BotGroupSessionReader
@@ -282,7 +286,9 @@ export function BotGroupChat({
                     </p>
                   ) : messages.length === 0 && !pendingRow ? (
                     <div className="py-12 text-center">
-                      <h2 className="text-sm font-medium text-chat-foreground">{group?.name}</h2>
+                      <h2 className="text-sm font-medium text-chat-foreground">
+                        {roomName ?? group?.name}
+                      </h2>
                       <p className="mt-2 text-sm text-chat-foreground-faint">
                         {t(
                           'bots.groups.startAConversationWithThisGroupMentionBots',

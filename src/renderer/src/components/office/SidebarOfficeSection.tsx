@@ -21,11 +21,10 @@ import { appStoreActions } from '@/store/actions'
 import { selectFrontTab } from '@/store/slices/tabs/active-tab-selection'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { findBotGroupRoom, type BotGroup } from '../../../../shared/bots/bot-group'
-import { botGroupMemberBots } from '../../../../shared/bots/bot-sidebar-entries'
-import { findOfficeManagedGroup, orderOfficeMembers } from '../../../../shared/bots/office-group'
+import { findOfficeManagedGroup } from '../../../../shared/bots/office-group'
+import { buildOfficeRosterSummary } from '../../../../shared/bots/office-roster'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { OFFICE_SECTION_GROUP_KEY } from '../../../../shared/sidebar-list/sections/group-keys'
-import type { TowerState } from '../../../../shared/tower/tower-state-contract'
 import { composeWorktreeHostIdentity } from '../../../../shared/worktree/host-qualified-identity'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { OfficeCollapsedPreview } from './OfficeCollapsedPreview'
@@ -42,21 +41,6 @@ const ACTIVE_ROOM_STORE_FIELDS = [
 ] as const
 
 const NO_OFFICE_GROUPS: readonly BotGroup[] = []
-
-function findTowerLocalCommanderBotId(state: TowerState | null): string | null {
-  if (!state?.commanderMemberId) {
-    return null
-  }
-  const commander = state.members.find((member) => member.memberId === state.commanderMemberId)
-  if (
-    commander?.presence === 'active' &&
-    commander.source.kind === 'bot' &&
-    commander.source.hostId === LOCAL_EXECUTION_HOST_ID
-  ) {
-    return commander.source.botId
-  }
-  return null
-}
 
 /**
  * Top-level Office sidebar section: mounts tower bot sync while the sidebar shows Office,
@@ -87,22 +71,12 @@ export function SidebarOfficeSection({
     () => (officeGroup ? [officeGroup] : NO_OFFICE_GROUPS),
     [officeGroup]
   )
-  const members = useMemo(
-    () => (officeGroup ? botGroupMemberBots(officeGroup, bots) : []),
-    [officeGroup, bots]
+  const roster = useMemo(
+    () => (officeGroup ? buildOfficeRosterSummary(officeGroup, bots, towerState) : null),
+    [officeGroup, bots, towerState]
   )
-  const commanderBotId = useMemo(() => {
-    if (!officeGroup) {
-      return null
-    }
-    return officeGroup.replyMode.kind === 'bot'
-      ? officeGroup.replyMode.botId
-      : findTowerLocalCommanderBotId(towerState)
-  }, [officeGroup, towerState])
-  const orderedMembers = useMemo(
-    () => orderOfficeMembers(members, commanderBotId),
-    [members, commanderBotId]
-  )
+  const commanderBotId = roster?.commanderBotId ?? null
+  const orderedMembers = useMemo(() => roster?.inChat.map((entry) => entry.bot) ?? [], [roster])
   const folderWorkspaces = useBotHomeWorkspaces(orderedMembers, officeGroups)
   const officeHome = useMemo(
     () =>
@@ -175,12 +149,7 @@ export function SidebarOfficeSection({
     return () => clearOfficeKeyboardCycleEntries(cycleOwner)
   }, [cycleOwner])
 
-  const activeTowerCount = towerState
-    ? towerState.members.filter((member) => member.presence === 'active').length
-    : 0
-  const peopleCount = officeGroup
-    ? Math.max(orderedMembers.length, officeGroup.members.length, activeTowerCount)
-    : 0
+  const peopleCount = roster?.peopleCount ?? 0
 
   const collapseLabel = collapsed
     ? t('office.section.expand', 'Expand Office')
