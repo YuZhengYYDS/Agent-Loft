@@ -126,7 +126,8 @@ export const BotGroupSchema = lazyZodSchema(() =>
     /** Listed beside the record, never in it: its place in the sidebar, set by a drag. */
     sidebarOrder: z.number().int().nonnegative().optional(),
     /** Listed beside the record, never in it. Older hosts list neither. */
-    latest: BotGroupLatestSchema.optional()
+    latest: BotGroupLatestSchema.optional(),
+    managedBy: z.literal('office').optional()
   })
 )
 

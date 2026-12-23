@@ -36,7 +36,7 @@ const createBotGroupStatusSelector = () =>
     botGroupStatus(group, state.agentStatusByPaneKey, Date.now())
   )
 
-/** A group in the Bots section: its members' faces, then the room's newest post. */
+/** A group in the Bots or Office section: its members' faces, then the room's newest post. */
 export function BotGroupRow({
   group,
   home,
@@ -45,6 +45,10 @@ export function BotGroupRow({
   onOpen,
   onManageMembers,
   onDelete,
+  displayName,
+  nameMark = null,
+  allowRename = true,
+  extraMenuItems = null,
   dragHandle = false,
   beginRename = false,
   onBeginRenameConsumed,
@@ -56,8 +60,16 @@ export function BotGroupRow({
   members: readonly Bot[]
   isActive: boolean
   onOpen: () => void
-  onManageMembers: () => void
-  onDelete: () => void
+  onManageMembers?: () => void
+  onDelete?: () => void
+  /** Localized or overridden row title; defaults to `group.name`. */
+  displayName?: string
+  /** Optional mark right after the title, such as the Office people count. */
+  nameMark?: React.ReactNode
+  /** Managed groups (for example Office) disable renaming from the sidebar. */
+  allowRename?: boolean
+  /** Optional additional context menu items rendered alongside standard group actions. */
+  extraMenuItems?: React.ReactNode
   dragHandle?: boolean
   beginRename?: boolean
   onBeginRenameConsumed?: () => void
@@ -65,6 +77,7 @@ export function BotGroupRow({
 }): React.JSX.Element {
   const intlLocale = useIntlLocale()
   const t = useTranslate()
+  const title = displayName ?? group.name
   const workspaceId = folderWorkspaceKey(home.id)
   const ownershipIndex = useWindowOwnershipIndex()
   const windowMarkerKey = getSidebarWorkspaceMarkerWindowKey(
@@ -90,7 +103,8 @@ export function BotGroupRow({
           slot={32}
         />
       }
-      name={group.name}
+      name={title}
+      nameMark={nameMark}
       windowBadge={
         windowMarkerKey ? <WindowMarkerBadge windowKey={windowMarkerKey} variant="icon" /> : null
       }
@@ -101,7 +115,7 @@ export function BotGroupRow({
       isUnread={home.isUnread}
       isActive={isActive && !windowMarkerKey}
       dragHandle={dragHandle}
-      beginRename={beginRename}
+      beginRename={allowRename && beginRename}
       onBeginRenameConsumed={onBeginRenameConsumed}
       onOpen={() => {
         if (windowMarkerKey) {
@@ -112,24 +126,28 @@ export function BotGroupRow({
           .then(onOpen)
           .catch((error: unknown) => toast.error(botErrorText(error)))
       }}
-      onRename={async (name) => {
-        try {
-          await callBotRpc(group, 'bots.groups.update', {
-            groupId: group.id,
-            revision: group.revision,
-            name
-          })
-        } catch (error) {
-          throw new Error(botErrorMessage(error))
-        }
-      }}
+      onRename={
+        allowRename
+          ? async (name) => {
+              try {
+                await callBotRpc(group, 'bots.groups.update', {
+                  groupId: group.id,
+                  revision: group.revision,
+                  name
+                })
+              } catch (error) {
+                throw new Error(botErrorMessage(error))
+              }
+            }
+          : undefined
+      }
       age={windowMarkerKey ? null : botRowLineAge(line, now, intlLocale)}
       line={
         windowMarkerKey ? null : <BotRowLineView line={line} unread={home.isUnread} now={now} />
       }
       hoverDetails={() => (
         <BotGroupHoverDetails
-          group={group}
+          title={title}
           members={members}
           latest={<BotHoverLatestLine line={line} now={now} />}
         />
@@ -146,19 +164,28 @@ export function BotGroupRow({
         ) : null
       }
       menuItems={
-        <ContextMenuItem onSelect={onManageMembers}>
-          <Users className="size-3.5" />
-          {t('bots.groups.manageMembersMenu', 'Manage members…')}
-        </ContextMenuItem>
+        onManageMembers || extraMenuItems ? (
+          <>
+            {onManageMembers ? (
+              <ContextMenuItem onSelect={onManageMembers}>
+                <Users className="size-3.5" />
+                {t('bots.groups.manageMembersMenu', 'Manage members…')}
+              </ContextMenuItem>
+            ) : null}
+            {extraMenuItems}
+          </>
+        ) : null
       }
       menuFooter={
-        <>
-          <ContextMenuSeparator />
-          <ContextMenuItem variant="destructive" onSelect={onDelete}>
-            <Trash2 className="size-3.5" />
-            {t('bots.groups.deleteGroupMenu', 'Delete group…')}
-          </ContextMenuItem>
-        </>
+        onDelete ? (
+          <>
+            <ContextMenuSeparator />
+            <ContextMenuItem variant="destructive" onSelect={onDelete}>
+              <Trash2 className="size-3.5" />
+              {t('bots.groups.deleteGroupMenu', 'Delete group…')}
+            </ContextMenuItem>
+          </>
+        ) : null
       }
       selection={selection}
     />
@@ -166,11 +193,11 @@ export function BotGroupRow({
 }
 
 function BotGroupHoverDetails({
-  group,
+  title,
   members,
   latest
 }: {
-  group: BotGroup
+  title: string
   members: readonly Bot[]
   /** The row's second line, whole. */
   latest: React.ReactNode
@@ -178,7 +205,7 @@ function BotGroupHoverDetails({
   return (
     <div className="flex flex-col gap-2">
       <div className="break-words text-[13px] font-semibold leading-snug text-foreground">
-        {group.name}
+        {title}
       </div>
       <div className="flex flex-col gap-1.5">
         {members.map((bot) => (

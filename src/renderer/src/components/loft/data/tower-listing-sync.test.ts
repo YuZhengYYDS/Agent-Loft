@@ -267,3 +267,59 @@ describe('a complete listing the office does not take', () => {
     expect(listings()).toBe(8)
   })
 })
+
+describe('simultaneous mounts on the same bridge', () => {
+  it('never sends overlapping or duplicate sync-bots when two mounts offer the same read while in flight', async () => {
+    let state = emptyTowerState()
+    let inFlight = 0
+    let maxConcurrent = 0
+    const sent: TowerBotListing[] = []
+    let finishFirst: (() => void) | null = null
+    let n = 0
+    const bridge: TowerBridge = {
+      apply: (intent) => {
+        const out = applyTowerIntent(state, intent, { now: 1, newId: () => `m${++n}` })
+        state = out.state
+        if (intent.type !== 'sync-bots') {
+          return Promise.resolve(out)
+        }
+        inFlight += 1
+        maxConcurrent = Math.max(maxConcurrent, inFlight)
+        sent.push(intent.listing)
+        return new Promise((resolve) => {
+          const done = (): void => {
+            inFlight -= 1
+            resolve(out)
+          }
+          if (!finishFirst) {
+            finishFirst = done
+          } else {
+            done()
+          }
+        })
+      },
+      getState: () => Promise.resolve(state),
+      onChanged: () => () => {},
+      onCollabEvent: () => () => {}
+    }
+
+    const sidebarMount = createTowerListingSync(bridge, 0)
+    const dialogMount = createTowerListingSync(bridge, 0)
+
+    // Both mounts hear the same read while the first apply is still pending.
+    sidebarMount.offer(snapshot([B, C], 500, 1))
+    dialogMount.offer(snapshot([B, C], 500, 1))
+    expect(sent).toHaveLength(1)
+    expect(maxConcurrent).toBe(1)
+
+    // A newer read arriving on the second mount while the first is still pending waits, never overlaps.
+    dialogMount.offer(snapshot([B], 600, 2))
+    expect(sent).toHaveLength(1)
+    expect(maxConcurrent).toBe(1)
+
+    finishFirst!()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(maxConcurrent).toBe(1)
+    expect(sent.map((l) => l.readAt)).toEqual([500, 600])
+  })
+})

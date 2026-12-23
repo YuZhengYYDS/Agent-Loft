@@ -18,6 +18,9 @@ export const PINNED_GROUP_KEY = 'pinned'
 
 export const BOTS_GROUP_KEY = 'bots'
 
+/** The whole Office section, foldable like Bots and Projects. */
+export const OFFICE_SECTION_GROUP_KEY = 'office-section'
+
 /** The whole Projects section, foldable while the Bots section sits above it. */
 export const PROJECTS_SECTION_GROUP_KEY = 'projects-section'
 

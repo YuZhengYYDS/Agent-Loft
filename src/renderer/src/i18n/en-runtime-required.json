@@ -3711,6 +3711,14 @@
       "selected_other": "{{count}} of {{total}}"
     }
   },
+  "office": {
+    "section": {
+      "peopleCount_one": "{{count}} person",
+      "peopleCount_other": "{{count}} people",
+      "summary_one": "{{action}}, {{count}} person",
+      "summary_other": "{{action}}, {{count}} people"
+    }
+  },
   "perfNotices": {
     "hiddenTabs": {
       "descriptionOneHour_one": "You have {{count}} tab you haven't viewed in over an hour. Turn on Memory Saver to free up its memory.",

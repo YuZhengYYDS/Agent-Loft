@@ -56,7 +56,7 @@ export type BotSidebarRowProps = {
   /** Set for a row that folds: whether it is unfolded. */
   expanded?: boolean
   onOpen: (event: { detail: number; target: EventTarget; repeat?: boolean }) => void
-  onRename: (name: string) => Promise<void>
+  onRename?: (name: string) => Promise<void>
   beginRename?: boolean
   onBeginRenameConsumed?: () => void
   /** How long ago its newest line happened. */
@@ -151,6 +151,7 @@ export function BotSidebarRow({
   >(null)
   const isMultiSelected = selection?.isMultiSelected === true
   const isWindowMarker = Boolean(windowMarkerKey)
+  const renameDisabled = actionsDisabled || !onRename
   // Working shows once, at the row's end, where every working row shows it.
   const badgeStatus = status === 'working' ? null : status
   const badge = {
@@ -234,11 +235,11 @@ export function BotSidebarRow({
               <div
                 className={cn(
                   'flex min-w-0 flex-1 gap-1 self-stretch',
-                  actionsDisabled &&
+                  renameDisabled &&
                     'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-worktree-sidebar-ring'
                 )}
                 // The name takes focus only while it can be renamed; otherwise the row still can.
-                tabIndex={actionsDisabled ? 0 : undefined}
+                tabIndex={renameDisabled ? 0 : undefined}
                 onFocus={(event) => setKeyboardFocus(event.target.matches(':focus-visible'))}
                 onBlur={() => setKeyboardFocus(false)}
               >
@@ -256,8 +257,8 @@ export function BotSidebarRow({
                           setHoverOpen(false)
                         }
                       }}
-                      onRename={onRename}
-                      disabled={actionsDisabled}
+                      onRename={onRename ?? noopRename}
+                      disabled={renameDisabled}
                       // The hover card already shows the full name.
                       titleWrapper={(title) => title}
                       beginEditing={renameRequested || beginRename}
@@ -307,7 +308,7 @@ export function BotSidebarRow({
           hostId={hostId}
           isUnread={isUnread}
           actionsDisabled={actionsDisabled}
-          onRename={() => setRenameRequested(true)}
+          onRename={onRename ? () => setRenameRequested(true) : undefined}
           menuHeader={menuHeader}
           menuClassName={windowMarkerKey ? 'w-56' : 'w-52'}
           menuItems={menuItems}
@@ -317,6 +318,8 @@ export function BotSidebarRow({
     </ContextMenu>
   )
 }
+
+function noopRename(): void {}
 
 function BotRowWorkingMark(): React.JSX.Element {
   const label = getWorktreeStatusLabel('working')

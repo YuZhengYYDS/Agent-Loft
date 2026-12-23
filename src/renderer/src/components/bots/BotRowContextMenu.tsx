@@ -159,7 +159,7 @@ function BotSidebarRowMenuItems({
   hostId: ExecutionHostId
   isUnread: boolean
   actionsDisabled?: boolean
-  onRename: () => void
+  onRename?: () => void
   menuHeader?: React.ReactNode
   menuItems: React.ReactNode
   menuFooter: React.ReactNode
@@ -170,10 +170,12 @@ function BotSidebarRowMenuItems({
   return (
     <>
       {menuHeader}
-      <ContextMenuItem disabled={actionsDisabled} onSelect={onRename}>
-        <Pencil className="size-3.5" />
-        {t('bots.row.rename', 'Rename')}
-      </ContextMenuItem>
+      {onRename ? (
+        <ContextMenuItem disabled={actionsDisabled} onSelect={onRename}>
+          <Pencil className="size-3.5" />
+          {t('bots.row.rename', 'Rename')}
+        </ContextMenuItem>
+      ) : null}
       {menuItems}
       <ContextMenuItem disabled={actionsDisabled} onSelect={toggleUnread}>
         {isUnread ? <BellOff className="size-3.5" /> : <Bell className="size-3.5" />}

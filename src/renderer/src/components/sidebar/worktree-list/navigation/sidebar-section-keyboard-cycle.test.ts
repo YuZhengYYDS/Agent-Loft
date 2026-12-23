@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { makeWorktree } from '@/store/slices/worktrees/worktree.test-fixture'
 import type { HostSectionRow } from '../../../../../../shared/sidebar-list/hosts/host-section-rows'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import type { SidebarSectionOrder } from '../../../../../../shared/sidebar-list/sections/sidebar-section-order'
 import type { BotsKeyboardCycleEntry } from './bots-keyboard-cycle-entries'
 import {
   isSidebarCycleOriginCurrent,
@@ -39,9 +40,10 @@ function botRow(
 }
 
 type Sidebar = {
+  office?: readonly BotsKeyboardCycleEntry[]
   bots: readonly BotsKeyboardCycleEntry[]
   projects: readonly HostSectionRow[]
-  botsFirst: boolean
+  sectionOrder: SidebarSectionOrder
   projectsShown?: boolean
   skip?: ReadonlySet<string>
 }
@@ -61,14 +63,15 @@ function step(
     navHistoryIndex: -1,
     direction,
     botsEntries: sidebar.bots,
-    botsFirst: sidebar.botsFirst,
+    officeEntries: sidebar.office,
+    sectionOrder: sidebar.sectionOrder,
     projectsShown: sidebar.projectsShown ?? true,
     skipIdentities: sidebar.skip
   })
 }
 
 function at(stop: SidebarCycleStop): { id: string; host: ExecutionHostId } {
-  if (stop.section === 'bots') {
+  if (stop.section === 'bots' || stop.section === 'office') {
     return { id: stop.entry.worktreeId, host: stop.entry.executionHostId }
   }
   if (stop.section === 'project-window') {
@@ -99,9 +102,14 @@ describe('resolveCycledSidebarStop', () => {
   // A home also listed under Projects (Hide bot workspaces off) is one stop, where it shows first.
   const projects = [projectRow('p1'), projectRow('folder:a'), projectRow('p2')]
   const bots = [botRow('folder:a'), botRow('folder:c'), botRow('folder:b')]
+  const office = [botRow('folder:office')]
 
-  it('walks every row on screen once, in screen order, across both sections and back', () => {
-    const botsAbove = { bots, projects, botsFirst: true }
+  it('walks every row on screen once, in screen order, across Bots and Projects and back', () => {
+    const botsAbove: Sidebar = {
+      bots,
+      projects,
+      sectionOrder: ['office', 'bots', 'projects']
+    }
     expect(walk(botsAbove, 'folder:a', 'down')).toEqual([
       'local/folder:c',
       'local/folder:b',
@@ -116,22 +124,73 @@ describe('resolveCycledSidebarStop', () => {
       'local/folder:c',
       'local/folder:a'
     ])
-    expect(walk({ bots, projects, botsFirst: false }, 'p1', 'down')).toEqual([
+    expect(
+      walk({ bots, projects, sectionOrder: ['office', 'projects', 'bots'] }, 'p1', 'down')
+    ).toEqual(['local/folder:a', 'local/p2', 'local/folder:c', 'local/folder:b', 'local/p1'])
+  })
+
+  it('walks Office, Bots, and Projects in screen order across all three Office positions', () => {
+    expect(
+      walk(
+        { office, bots, projects, sectionOrder: ['office', 'bots', 'projects'] },
+        'folder:office',
+        'down'
+      )
+    ).toEqual([
+      'local/folder:a',
+      'local/folder:c',
+      'local/folder:b',
+      'local/p1',
+      'local/p2',
+      'local/folder:office'
+    ])
+    expect(
+      walk(
+        { office, bots, projects, sectionOrder: ['bots', 'office', 'projects'] },
+        'folder:a',
+        'down'
+      )
+    ).toEqual([
+      'local/folder:c',
+      'local/folder:b',
+      'local/folder:office',
+      'local/p1',
+      'local/p2',
+      'local/folder:a'
+    ])
+    expect(
+      walk({ office, bots, projects, sectionOrder: ['projects', 'bots', 'office'] }, 'p1', 'down')
+    ).toEqual([
       'local/folder:a',
       'local/p2',
       'local/folder:c',
       'local/folder:b',
+      'local/folder:office',
       'local/p1'
     ])
   })
 
   it('leaves a folded Projects section out, and steps nowhere when nothing is on screen', () => {
     expect(
-      walk({ bots, projects, botsFirst: true, projectsShown: false }, 'folder:a', 'down')
+      walk(
+        {
+          bots,
+          projects,
+          sectionOrder: ['office', 'bots', 'projects'],
+          projectsShown: false
+        },
+        'folder:a',
+        'down'
+      )
     ).toEqual(['local/folder:c', 'local/folder:b', 'local/folder:a'])
     expect(
       step(
-        { bots: [], projects, botsFirst: true, projectsShown: false },
+        {
+          bots: [],
+          projects,
+          sectionOrder: ['office', 'bots', 'projects'],
+          projectsShown: false
+        },
         { id: 'p1', host: LOCAL },
         'down'
       )
@@ -141,14 +200,19 @@ describe('resolveCycledSidebarStop', () => {
   it('steps past rows that failed to open', () => {
     const skip = new Set([`${LOCAL}|folder:c`])
     const landed = step(
-      { bots, projects, botsFirst: true, skip },
+      { bots, projects, sectionOrder: ['office', 'bots', 'projects'], skip },
       { id: 'folder:a', host: LOCAL },
       'down'
     )
     expect(landed && at(landed)).toEqual({ id: 'folder:b', host: LOCAL })
 
     const project = step(
-      { bots: [], projects, botsFirst: true, skip: new Set([`${LOCAL}|folder:a`]) },
+      {
+        bots: [],
+        projects,
+        sectionOrder: ['office', 'bots', 'projects'],
+        skip: new Set([`${LOCAL}|folder:a`])
+      },
       { id: 'p1', host: LOCAL },
       'down'
     )
@@ -158,16 +222,20 @@ describe('resolveCycledSidebarStop', () => {
       ['folder:a', 'folder:c', 'folder:b', 'p1', 'p2'].map((id) => `${LOCAL}|${id}`)
     )
     expect(
-      step({ bots, projects, botsFirst: true, skip: everyRow }, { id: 'p1', host: LOCAL }, 'down')
+      step(
+        { bots, projects, sectionOrder: ['office', 'bots', 'projects'], skip: everyRow },
+        { id: 'p1', host: LOCAL },
+        'down'
+      )
     ).toBeNull()
   })
 
   it('keeps the same home id on two computers as two rows', () => {
     const remote: ExecutionHostId = 'runtime:server-1'
-    const twoHosts = {
+    const twoHosts: Sidebar = {
       bots: [botRow('folder:home'), botRow('folder:home', remote)],
       projects: [projectRow('p1')],
-      botsFirst: true
+      sectionOrder: ['office', 'bots', 'projects']
     }
     expect(walk(twoHosts, 'folder:home', 'down')).toEqual([
       'runtime:server-1/folder:home',
@@ -196,7 +264,11 @@ describe('isSidebarCycleOriginCurrent', () => {
 
 it('drops a held preview when the last eligible sidebar row disappears', () => {
   const origin = { id: 'folder:a', host: LOCAL }
-  const sidebar = { bots: [botRow('folder:a')], projects: [], botsFirst: true }
+  const sidebar: Sidebar = {
+    bots: [botRow('folder:a')],
+    projects: [],
+    sectionOrder: ['office', 'bots', 'projects']
+  }
   const preview = step(sidebar, origin, 'down')
   const noStop = step({ ...sidebar, bots: [] }, origin, 'down')
 

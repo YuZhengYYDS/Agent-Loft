@@ -8,6 +8,7 @@ import {
 } from '../../../../../../shared/execution-host/execution-host'
 import { PROJECTS_SECTION_GROUP_KEY } from '../../../../../../shared/sidebar-list/sections/group-keys'
 import { readBotsKeyboardCycleEntries } from './bots-keyboard-cycle-entries'
+import { readOfficeKeyboardCycleEntries } from './office-keyboard-cycle-entries'
 import {
   getSidebarCycleStopIdentity,
   resolveCycledSidebarStop,
@@ -60,7 +61,8 @@ function resolveSidebarStop(
   return resolveCycledSidebarStop({
     ...args,
     botsEntries: args.withBots ? readBotsKeyboardCycleEntries() : [],
-    botsFirst: !state.sidebarProjectsFirst,
+    officeEntries: args.withBots ? readOfficeKeyboardCycleEntries() : [],
+    sectionOrder: state.sidebarSectionOrder,
     // From the store, not the lazy Bots section: a fold must hold before that section first mounts.
     projectsShown: !(
       selectSidebarBotsShown(state) && state.collapsedGroups.has(PROJECTS_SECTION_GROUP_KEY)

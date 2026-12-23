@@ -34879,5 +34879,18 @@
       "unavailable": "This action is unavailable right now.",
       "failed": "Could not complete the request. Please try again."
     }
+  },
+  "office": {
+    "section": {
+      "title": "Office",
+      "expand": "Expand Office",
+      "collapse": "Collapse Office",
+      "summary_one": "{{action}}, {{count}} person",
+      "summary_other": "{{action}}, {{count}} people",
+      "peopleCount_one": "{{count}} person",
+      "peopleCount_other": "{{count}} people",
+      "emptyHint": "Add people in the Pixel Office",
+      "openPixelOffice": "Open Pixel Office"
+    }
   }
 }

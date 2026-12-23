@@ -243,3 +243,50 @@ it('goes on with this computer alone when the host directory cannot be read, and
     setBotHostListing(LOCAL_ONLY, undefined, true)
   }
 })
+
+it('does not send overlapping or duplicate sync-bots when mounted simultaneously by sidebar and dialog', async () => {
+  let state = emptyTowerState()
+  let completeInFlight = 0
+  let maxConcurrentComplete = 0
+  const sentCompleteReadAts: number[] = []
+  let n = 0
+  const pendingComplete: (() => void)[] = []
+  const bridge: TowerBridge = {
+    apply: (intent) => {
+      const out = applyTowerIntent(state, intent, { now: 1, newId: () => `m${++n}` })
+      state = out.state
+      if (intent.type !== 'sync-bots' || !intent.listing.complete) {
+        return Promise.resolve(out)
+      }
+      completeInFlight += 1
+      maxConcurrentComplete = Math.max(maxConcurrentComplete, completeInFlight)
+      sentCompleteReadAts.push(intent.listing.readAt)
+      return new Promise((resolve) => {
+        pendingComplete.push(() => {
+          completeInFlight -= 1
+          resolve(out)
+        })
+      })
+    },
+    getState: () => Promise.resolve(state),
+    onChanged: () => () => {},
+    onCollabEvent: () => () => {}
+  }
+
+  // First mount (sidebar) and second simultaneous mount (open PixelOffice dialog).
+  const first = renderHook(() => useTowerBots(bridge, true, NO_STATE))
+  const second = renderHook(() => useTowerBots(bridge, true, NO_STATE))
+  await settle()
+
+  while (pendingComplete.length > 0) {
+    pendingComplete.shift()!()
+    await settle()
+  }
+
+  // Single owner performs one host read and one complete sync-bots; zero overlap or duplicates.
+  expect(readsOf()).toEqual(['local'])
+  expect(maxConcurrentComplete).toBe(1)
+  expect(sentCompleteReadAts).toHaveLength(1)
+  expect(second.result.current.hosts).toEqual(first.result.current.hosts)
+  expect(state.members.filter((m) => m.presence === 'active')).toHaveLength(12)
+})

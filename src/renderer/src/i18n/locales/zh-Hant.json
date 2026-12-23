@@ -34754,5 +34754,16 @@
       "unavailable": "目前無法執行此操作。",
       "failed": "操作未能完成，請重試。"
     }
+  },
+  "office": {
+    "section": {
+      "title": "辦公室",
+      "expand": "展開辦公室",
+      "collapse": "收合辦公室",
+      "summary_other": "{{action}}，{{count}} 人",
+      "peopleCount_other": "{{count}} 人",
+      "emptyHint": "在像素辦公室中新增成員",
+      "openPixelOffice": "開啟像素辦公室"
+    }
   }
 }

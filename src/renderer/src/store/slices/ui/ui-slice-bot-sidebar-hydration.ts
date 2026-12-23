@@ -1,5 +1,6 @@
 import type { PersistedUIState } from '../../../../../shared/loft-profiles/persisted-ui-state-types'
 import { normalizeSidebarBotsHeight } from '../../../../../shared/sidebar-bots-height'
+import { normalizeSidebarSectionOrder } from '../../../../../shared/sidebar-list/sections/sidebar-section-order'
 import { normalizeBotSidebarView } from '../../../../../shared/bots/bot-sidebar-view'
 import { normalizeBotChatFolds } from '../../../../../shared/bots/bot-chat-tree'
 import type { BotItemActivityMark } from '../../../../../shared/bots/bot-item-activity-marks'
@@ -21,7 +22,7 @@ export function hydrateBotSidebarState(
   | 'botChatFolds'
   | 'botItemActivityMarks'
   | 'sidebarBotsHeight'
-  | 'sidebarProjectsFirst'
+  | 'sidebarSectionOrder'
 > {
   return {
     hideBotCreatedWorkspaces: ui.hideBotCreatedWorkspaces !== false,
@@ -29,7 +30,10 @@ export function hydrateBotSidebarState(
     botChatFolds: normalizeBotChatFolds(ui.botChatFolds),
     botItemActivityMarks: hydrateBotItemActivityMarks(ui.botItemActivityMarks, localMarks),
     sidebarBotsHeight: normalizeSidebarBotsHeight(ui.sidebarBotsHeight),
-    sidebarProjectsFirst: ui.sidebarProjectsFirst === true
+    sidebarSectionOrder: normalizeSidebarSectionOrder(
+      ui.sidebarSectionOrder,
+      ui.sidebarProjectsFirst
+    )
   }
 }
 
