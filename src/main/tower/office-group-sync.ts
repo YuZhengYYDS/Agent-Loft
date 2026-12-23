@@ -16,7 +16,11 @@ export type OfficeGroupSyncDeps = {
   towerState: () => TowerState
   /** Null while this host's bots are off or not read yet: nothing is changed then. */
   localBotIds: () => ReadonlySet<string> | null
+  /** A bot being deleted has left its groups but is still listed until its record goes: never add it back. */
+  deleting?: (botId: string) => boolean
   groups: () => readonly BotGroup[]
+  /** True while the tower is the empty state a missing or unusable file gave, not a saved office. */
+  towerFromFallback?: () => boolean
   apply: (plan: Exclude<OfficeGroupPlan, { kind: 'none' }>) => Promise<unknown>
   log?: (message: string, detail?: unknown) => void
 }
@@ -25,6 +29,7 @@ export class OfficeGroupSync {
   private running: Promise<void> | null = null
   private again = false
   private disposed = false
+  private heldLogged = false
 
   constructor(private readonly deps: OfficeGroupSyncDeps) {}
 
@@ -41,14 +46,25 @@ export class OfficeGroupSync {
 
   /** One pass: what it changed, if anything. */
   async reconcileOnce(): Promise<OfficeGroupPlan['kind']> {
-    const localBotIds = this.deps.localBotIds()
-    if (!localBotIds) {
+    const listed = this.deps.localBotIds()
+    if (!listed) {
       return 'none'
     }
-    const plan = planOfficeGroup(
-      wantedOfficeGroup(this.deps.towerState(), localBotIds),
-      findOfficeGroup(this.deps.groups())
-    )
+    const deleting = this.deps.deleting
+    const localBotIds = deleting ? new Set([...listed].filter((botId) => !deleting(botId))) : listed
+    const group = findOfficeGroup(this.deps.groups())
+    const plan = planOfficeGroup(wantedOfficeGroup(this.deps.towerState(), localBotIds), group)
+    // An office that could not be read is not an office emptied by its owner: keep the group as
+    // it is until the tower saves a real change.
+    if (plan.kind !== 'none' && group && this.deps.towerFromFallback?.()) {
+      if (!this.heldLogged) {
+        this.heldLogged = true
+        ;(this.deps.log ?? console.warn)(
+          '[office] the pixel office state could not be read; keeping the Office group as it is'
+        )
+      }
+      return 'none'
+    }
     if (plan.kind !== 'none') {
       await this.deps.apply(plan)
     }

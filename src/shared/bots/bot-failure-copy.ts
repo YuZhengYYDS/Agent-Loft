@@ -92,6 +92,9 @@ export const BOT_FAILURE_COPY = {
   groupOfficeManaged:
     'The Office follows the pixel office. Add or remove people and set the commander there.',
   groupOfficeKept: "The Office can't be deleted. It follows the pixel office.",
+  groupOfficeRenamed: 'The Office keeps its name. It follows the pixel office.',
+  groupOfficeRemote:
+    "Bots on other computers can't be added to the Office here. It follows the pixel office.",
   groupMailNeverStarted: 'This mail never started a turn.',
   groupRemoteUnreachable: "Couldn't reach {{host}}. {{detail}}",
   groupRemoteUnreachableRetry: "Couldn't reach {{host}}. {{detail}} Post again to retry.",

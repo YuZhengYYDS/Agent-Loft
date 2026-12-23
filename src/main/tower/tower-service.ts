@@ -22,11 +22,14 @@ export type TowerServiceDeps = {
   now?: () => number
   newId?: () => string
   log?: (message: string, detail?: unknown) => void
+  /** The state is the empty one a missing or unusable file gave, not the office as saved. */
+  startedFromFallback?: boolean
 }
 
 export class TowerService {
   private queue: Promise<unknown> = Promise.resolve()
   private disposed = false
+  private fallback: boolean
   private readonly listeners = new Set<(state: TowerState) => void>()
   private readonly now: () => number
   private readonly newId: () => string
@@ -39,6 +42,12 @@ export class TowerService {
     this.now = deps.now ?? Date.now
     this.newId = deps.newId ?? randomUUID
     this.log = deps.log ?? ((message, detail) => console.error(message, detail ?? ''))
+    this.fallback = deps.startedFromFallback ?? false
+  }
+
+  /** True while the state is still the empty one a missing or unusable file gave: no change saved yet. */
+  startedFromFallback(): boolean {
+    return this.fallback
   }
 
   /** The last saved state; an intent still in the queue is not in it. */
@@ -86,6 +95,7 @@ export class TowerService {
       throw new Error('The tower state could not be saved', { cause: error })
     }
     this.state = result.state
+    this.fallback = false
     this.send(() => this.deps.broadcast(TOWER_CHANGED_CHANNEL, result.state))
     for (const listener of this.listeners) {
       this.send(() => listener(result.state))

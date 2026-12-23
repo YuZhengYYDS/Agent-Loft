@@ -194,6 +194,18 @@ describe('the Office group wanted from the pixel office', () => {
     ])
   })
 
+  it('puts back a name an older build gave the Office, in the same one write', () => {
+    const tower = office()
+    tower.add('a')
+    const wanted = wantedOfficeGroup(tower.state(), ids('a'))
+    const renamed = { ...applied(null, planOfficeGroup(wanted, null))!, name: 'Office (renamed)' }
+    const plan = planOfficeGroup(wanted, renamed)
+    expect(plan).toMatchObject({ kind: 'update', name: 'Office', botIds: ['a'] })
+    expect(planOfficeGroup(wanted, { ...applied(renamed, plan)!, name: 'Office' })).toEqual({
+      kind: 'none'
+    })
+  })
+
   it('finds the Office by its flag only, never a group the owner named Office', () => {
     const own = { id: 'mine', name: 'Office', managedBy: undefined }
     expect(findOfficeGroup([own])).toBeNull()

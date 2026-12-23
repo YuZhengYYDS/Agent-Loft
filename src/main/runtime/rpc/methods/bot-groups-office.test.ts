@@ -86,6 +86,16 @@ describe('the Office group record', () => {
         update.handler({ groupId: 'office', revision: 1, ...edit }, context)
       ).rejects.toMatchObject({ data: { botFailure: { code: 'groupOfficeManaged' } } })
     }
+    // Each refusal names what was asked for.
+    for (const [edit, code] of [
+      [{ name: 'Renamed' }, 'groupOfficeRenamed'],
+      [{ remoteBots: [] }, 'groupOfficeRemote'],
+      [{ name: 'Renamed', botIds: ['fable'] }, 'groupOfficeManaged']
+    ] as const) {
+      await expect(
+        update.handler({ groupId: 'office', revision: 1, ...edit }, context)
+      ).rejects.toMatchObject({ data: { botFailure: { code } } })
+    }
     await expect(
       method('bots.groups.delete').handler({ groupId: 'office' }, context)
     ).rejects.toMatchObject({ data: { botFailure: { code: 'groupOfficeKept' } } })

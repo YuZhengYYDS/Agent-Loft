@@ -32976,6 +32976,8 @@
       "groupReplierNotMember": "ルームの返信で現在のルームメンバーを選択してください。",
       "groupOfficeManaged": "オフィスはピクセルオフィスに連動しています。メンバーの追加・削除や総指揮の設定はピクセルオフィスで行ってください。",
       "groupOfficeKept": "オフィスは削除できません。ピクセルオフィスに連動しています。",
+      "groupOfficeRenamed": "オフィスの名前は変更できません。ピクセルオフィスに連動しています。",
+      "groupOfficeRemote": "ここでは他のコンピューターのボットをオフィスに追加できません。ピクセルオフィスに連動しています。",
       "groupMailNeverStarted": "このメールはターンを開始しませんでした。",
       "groupRemoteUnreachable": "{{host}} に接続できませんでした。{{detail}}",
       "groupRemoteUnreachableRetry": "{{host}} に接続できませんでした。{{detail}} もう一度投稿すると再試行します。",

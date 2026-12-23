@@ -32198,6 +32198,8 @@
       "groupReplierNotMember": "Oda yanıtları bölümünde mevcut bir oda üyesi seçin.",
       "groupOfficeManaged": "Ofis, piksel ofisi izler. Kişi ekleme, çıkarma ve komutanı belirleme işlemlerini orada yapın.",
       "groupOfficeKept": "Ofis silinemez. Piksel ofisi izler.",
+      "groupOfficeRenamed": "Ofisin adı değiştirilemez. Piksel ofisi izler.",
+      "groupOfficeRemote": "Diğer bilgisayarlardaki botlar buradan Ofise eklenemez. Piksel ofisi izler.",
       "groupMailNeverStarted": "Bu posta hiçbir tur başlatmadı.",
       "groupRemoteUnreachable": "{{host}} cihazına ulaşılamadı. {{detail}}",
       "groupRemoteUnreachableRetry": "{{host}} cihazına ulaşılamadı. {{detail}} Yeniden denemek için tekrar gönderin.",

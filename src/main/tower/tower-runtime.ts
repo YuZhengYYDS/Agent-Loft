@@ -26,7 +26,12 @@ export function sendToEveryWindow(channel: string, payload: unknown): void {
 
 async function open(directory: string): Promise<TowerService> {
   const storage = createTowerStateFile(join(directory, TOWER_STATE_FILE_NAME))
-  const service = new TowerService(await storage.load(), { storage, broadcast: sendToEveryWindow })
+  const state = await storage.load()
+  const service = new TowerService(state, {
+    storage,
+    broadcast: sendToEveryWindow,
+    startedFromFallback: storage.loadedFallback()
+  })
   let quit = false
   let stopCollab: (() => void) | null = null
   app.once('will-quit', () => {

@@ -13,7 +13,7 @@ export type OfficeGroupWanted = { botIds: string[]; replyMode: BotGroupReplyMode
 export type OfficeGroupPlan =
   | { kind: 'none' }
   | { kind: 'create'; botIds: string[]; replyMode: BotGroupReplyMode }
-  | ({ kind: 'update'; groupId: string; revision: number } & OfficeGroupWanted)
+  | ({ kind: 'update'; groupId: string; revision: number; name: string } & OfficeGroupWanted)
 
 /** At most one group is the Office; it is known by its flag, never by its name. */
 export function findOfficeGroup<T extends Pick<BotGroup, 'managedBy'>>(
@@ -60,7 +60,7 @@ function sameReplyMode(a: BotGroupReplyMode, b: BotGroupReplyMode): boolean {
 /** The group is made only once it can have a member: its home is set up for a member's agent. */
 export function planOfficeGroup(
   wanted: OfficeGroupWanted,
-  group: Pick<BotGroup, 'id' | 'revision' | 'members' | 'replyMode'> | null
+  group: Pick<BotGroup, 'id' | 'name' | 'revision' | 'members' | 'replyMode'> | null
 ): OfficeGroupPlan {
   if (!group) {
     return wanted.botIds.length > 0
@@ -71,9 +71,20 @@ export function planOfficeGroup(
   const membersDiffer =
     actual.length !== wanted.botIds.length ||
     actual.some((botId, index) => botId !== wanted.botIds[index])
-  if (!membersDiffer && sameReplyMode(group.replyMode, wanted.replyMode)) {
+  if (
+    !membersDiffer &&
+    sameReplyMode(group.replyMode, wanted.replyMode) &&
+    group.name === OFFICE_GROUP_NAME
+  ) {
     return { kind: 'none' }
   }
-  // Both in one write, so a replier that leaves never falls back to mentions on the way.
-  return { kind: 'update', groupId: group.id, revision: group.revision, ...wanted }
+  // All in one write, so a replier that leaves never falls back to mentions on the way; a name an
+  // older build gave it is put back too.
+  return {
+    kind: 'update',
+    groupId: group.id,
+    revision: group.revision,
+    name: OFFICE_GROUP_NAME,
+    ...wanted
+  }
 }

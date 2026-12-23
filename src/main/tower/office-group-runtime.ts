@@ -1,4 +1,5 @@
 // The Office sync on this computer's runtime, for as long as its tower is open.
+import { isBotDeleting } from '../bots/bot-delete'
 import { createBotGroup } from '../bots/bot-group-membership'
 import { runtimeBotGroups } from '../bots/bot-group-runtime'
 import type { LoftRuntimeService } from '../runtime/loft-runtime'
@@ -12,11 +13,13 @@ export function startOfficeGroupSync(runtime: LoftRuntimeService, tower: TowerSe
   const run = () => void sync.request()
   const sync = new OfficeGroupSync({
     towerState: () => tower.getState(),
+    towerFromFallback: () => tower.startedFromFallback(),
     localBotIds: () => {
       // No bots means no members: deleting the last one already emptied every group.
       const bots = runtime.bots.enabled() ? runtime.bots.list() : []
       return bots.length > 0 ? new Set(bots.map((bot) => bot.id)) : null
     },
+    deleting: isBotDeleting,
     groups: () => groups().store.list(),
     // Not through the RPC, which refuses the owner's edits of the Office.
     apply: (plan) => {
@@ -31,7 +34,8 @@ export function startOfficeGroupSync(runtime: LoftRuntimeService, tower: TowerSe
             groupId: plan.groupId,
             revision: plan.revision,
             botIds: plan.botIds,
-            replyMode: plan.replyMode
+            replyMode: plan.replyMode,
+            name: plan.name
           })
     }
   })

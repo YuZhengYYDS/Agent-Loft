@@ -33134,6 +33134,8 @@
       "groupReplierNotMember": "Escolha um membro atual da sala em Respostas da sala.",
       "groupOfficeManaged": "O Escritório segue o escritório em pixels. Adicione ou remova pessoas e defina o comandante lá.",
       "groupOfficeKept": "O Escritório não pode ser excluído. Ele segue o escritório em pixels.",
+      "groupOfficeRenamed": "O Escritório mantém o nome. Ele segue o escritório em pixels.",
+      "groupOfficeRemote": "Não é possível adicionar aqui ao Escritório bots de outros computadores. Ele segue o escritório em pixels.",
       "groupMailNeverStarted": "Esta mensagem nunca iniciou um turno.",
       "groupRemoteUnreachable": "Não foi possível alcançar {{host}}. {{detail}}",
       "groupRemoteUnreachableRetry": "Não foi possível alcançar {{host}}. {{detail}} Publique de novo para tentar outra vez.",

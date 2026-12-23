@@ -29,11 +29,29 @@ export function assertBotGroupOwner(context: Pick<RpcContext, 'caller'>): void {
 function assertNotOfficeGroup(
   context: Pick<RpcContext, 'runtime'>,
   groupId: string,
-  code: 'groupOfficeManaged' | 'groupOfficeKept'
+  code: 'groupOfficeManaged' | 'groupOfficeKept' | 'groupOfficeRemote' | 'groupOfficeRenamed'
 ): void {
   if (runtimeBotGroups(context.runtime).store.get(groupId).managedBy === 'office') {
     throw new BotFailureError(code)
   }
+}
+
+/** The refusal that names what the edit asked for: people and replier, remote bots, or the name. */
+function officeEditRefusal(edit: {
+  botIds?: unknown
+  replyMode?: unknown
+  remoteBots?: unknown
+  name?: unknown
+}): 'groupOfficeManaged' | 'groupOfficeRemote' | 'groupOfficeRenamed' {
+  if (edit.botIds === undefined && edit.replyMode === undefined) {
+    if (edit.remoteBots !== undefined) {
+      return 'groupOfficeRemote'
+    }
+    if (edit.name !== undefined) {
+      return 'groupOfficeRenamed'
+    }
+  }
+  return 'groupOfficeManaged'
 }
 
 /** Bots on other computers join or leave only from this computer's own window. */
@@ -77,7 +95,7 @@ export const BOT_GROUP_METHODS = [
     handler: async (params, context) => {
       assertBotGroupOwner(context)
       assertRemoteRosterCaller(context, params.remoteBots)
-      assertNotOfficeGroup(context, params.groupId, 'groupOfficeManaged')
+      assertNotOfficeGroup(context, params.groupId, officeEditRefusal(params))
       return { group: await runtimeBotGroups(context.runtime).update(params) }
     }
   }),
