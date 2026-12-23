@@ -173,7 +173,11 @@ function readTowerBotHost(reads: TowerBotReads, hostId: ExecutionHostId, retries
  * only a read sent after the mount (`mountMark`) can call a list complete, and nothing else is sure to send one.
  * A read that does not land is asked again after each delay, then left to the host's next change.
  */
-export function useTowerBotReads(snapshot: TowerBotHostsSnapshot, mountMark: number): void {
+export function useTowerBotReads(
+  snapshot: TowerBotHostsSnapshot,
+  mountMark: number,
+  canRead?: () => boolean
+): void {
   const asked = useRef(new Set<string>())
   const reads = useRef<TowerBotReads>({ mountMark, live: false, timers: new Set() })
   useEffect(() => {
@@ -186,11 +190,14 @@ export function useTowerBotReads(snapshot: TowerBotHostsSnapshot, mountMark: num
     }
   }, [])
   useEffect(() => {
+    if (canRead && !canRead()) {
+      return
+    }
     for (const host of snapshot.hosts) {
       if (host.state === 'live' && !asked.current.has(host.hostId)) {
         asked.current.add(host.hostId)
         readTowerBotHost(reads.current, host.hostId)
       }
     }
-  }, [snapshot])
+  }, [snapshot, canRead])
 }

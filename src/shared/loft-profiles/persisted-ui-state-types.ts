@@ -39,6 +39,7 @@ import type { WorkspaceStatusDefinition } from '../worktree/types'
 import type { PersistedAutomationHostFilter } from '../automations/ownership/automation-host-filter'
 import type { PendingRuntimeRepoRemoval } from '../remote-runtime/host-catalog/pending-runtime-repo-removal'
 import type { BotSidebarView } from '../bots/bot-sidebar-view'
+import type { SidebarSectionId } from '../sidebar-list/sections/sidebar-section-order'
 
 export type PersistedUIState = {
   gitGraphFiltersByWorktree?: Record<string, GitHistoryRefs>
@@ -156,7 +157,10 @@ export type PersistedUIState = {
   workspaceBoardColumnWidth?: number
   /** Dragged cap on the sidebar Bots section in px; absent or null keeps the default 40% cap. */
   sidebarBotsHeight?: number | null
+  /** Legacy 2-section order flag; kept readable to migrate into `sidebarSectionOrder`. */
   sidebarProjectsFirst?: boolean
+  /** Top-level left sidebar section order (`office`, `bots`, `projects`); absent migrates from `sidebarProjectsFirst`. */
+  sidebarSectionOrder?: SidebarSectionId[]
   syncTaskStatusFromWorkspaceBoard?: boolean
   /** Migrate reversed defaults once; never infer later user order from IDs/labels. */
   _workspaceStatusesDefaultOrderMigrated?: boolean

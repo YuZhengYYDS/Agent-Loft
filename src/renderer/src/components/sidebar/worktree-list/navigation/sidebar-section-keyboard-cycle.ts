@@ -1,4 +1,8 @@
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import {
+  DEFAULT_SIDEBAR_SECTION_ORDER,
+  type SidebarSectionOrder
+} from '../../../../../../shared/sidebar-list/sections/sidebar-section-order'
 import { composeWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
 import type { BotsKeyboardCycleEntry } from './bots-keyboard-cycle-entries'
 import {
@@ -12,32 +16,41 @@ import {
 } from './worktree-keyboard-cycle'
 import type { RenderedWorkspaceRow } from './worktree-sidebar-row-preference'
 
-/** Where one Previous/Next workspace step lands: a Projects row, a popped-out project marker, or a Bots row. */
+/** Where one Previous/Next workspace step lands: a Projects row, a popped-out project marker, a Bots row, or the Office row. */
 export type SidebarCycleStop =
   | { section: 'projects'; row: RenderedWorkspaceRow }
   | { section: 'project-window'; windowKey: string; key: string }
   | { section: 'bots'; entry: BotsKeyboardCycleEntry }
+  | { section: 'office'; entry: BotsKeyboardCycleEntry }
 
 type CycleCandidate = { identity: string; worktreeId: string; stop: SidebarCycleStop }
 
 /**
- * One keyboard step over both sidebar sections in screen order, wrapping at either end. Bots lists
- * its rows outside the Projects list, so a cycle over Projects alone could leave a bot but never
- * come back to it. An active workspace outside the cycle, such as a bot worker, enters at the
- * first stop going down or the last going up. History supplies an anchor when no workspace is active.
+ * One keyboard step over all sidebar sections in screen order, wrapping at either end. Office and Bots
+ * list their rows outside the Projects list, so a cycle over Projects alone could leave them but never
+ * come back. An active workspace outside the cycle, such as a bot worker, enters at the first stop
+ * going down or the last going up. History supplies an anchor when no workspace is active.
  */
 export function resolveCycledSidebarStop(
   args: Parameters<typeof resolveCycledWorkspaceRow>[0] & {
     botsEntries: readonly BotsKeyboardCycleEntry[]
-    /** Bots sits above Projects (the sidebar's default order). */
-    botsFirst: boolean
-    /** Folded Projects hides its rows, so only Bots is in the cycle. */
+    officeEntries?: readonly BotsKeyboardCycleEntry[]
+    /** Screen order of the three top-level sidebar sections. */
+    sectionOrder?: SidebarSectionOrder
+    /** Folded Projects hides its rows, so only Office/Bots remain in the cycle. */
     projectsShown: boolean
     /** Host identities stepped over, as a row that failed to open; the step lands past them. */
     skipIdentities?: ReadonlySet<string>
   }
 ): SidebarCycleStop | null {
-  if (args.projectsShown && args.botsEntries.length === 0 && !args.skipIdentities?.size) {
+  const officeEntries = args.officeEntries ?? []
+  const sectionOrder = args.sectionOrder ?? DEFAULT_SIDEBAR_SECTION_ORDER
+  if (
+    args.projectsShown &&
+    args.botsEntries.length === 0 &&
+    officeEntries.length === 0 &&
+    !args.skipIdentities?.size
+  ) {
     const target = resolveCycledSidebarTarget(args)
     if (!target) {
       return null
@@ -65,15 +78,24 @@ export function resolveCycledSidebarStop(
     const stop: SidebarCycleStop = { section: 'bots', entry }
     return { identity: getSidebarCycleStopIdentity(stop), worktreeId: entry.worktreeId, stop }
   })
+  const officeCandidates: CycleCandidate[] = officeEntries.map((entry) => {
+    const stop: SidebarCycleStop = { section: 'office', entry }
+    return { identity: getSidebarCycleStopIdentity(stop), worktreeId: entry.worktreeId, stop }
+  })
+  const candidatesBySection = {
+    office: officeCandidates,
+    bots: botCandidates,
+    projects: projectCandidates
+  }
   const candidates: CycleCandidate[] = []
   const seen = new Set<string>()
-  // One stop per workspace: a home listed in both sections would otherwise trap the cycle between copies.
-  for (const candidate of args.botsFirst
-    ? [...botCandidates, ...projectCandidates]
-    : [...projectCandidates, ...botCandidates]) {
-    if (!seen.has(candidate.identity)) {
-      seen.add(candidate.identity)
-      candidates.push(candidate)
+  // One stop per workspace: a home listed in multiple sections would otherwise trap the cycle between copies.
+  for (const section of sectionOrder) {
+    for (const candidate of candidatesBySection[section]) {
+      if (!seen.has(candidate.identity)) {
+        seen.add(candidate.identity)
+        candidates.push(candidate)
+      }
     }
   }
   const anchorWorktreeId = resolveCycleAnchorWorktreeId({
@@ -118,7 +140,7 @@ export function resolveCycledSidebarStop(
 
 /** A stop's host identity, as `skipIdentities` names it. */
 export function getSidebarCycleStopIdentity(stop: SidebarCycleStop): string {
-  if (stop.section === 'bots') {
+  if (stop.section === 'bots' || stop.section === 'office') {
     return composeWorktreeHostIdentity(stop.entry.executionHostId, stop.entry.worktreeId)
   }
   if (stop.section === 'project-window') {

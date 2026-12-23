@@ -7,8 +7,36 @@ import type { TowerBotHostsSnapshot } from './use-tower-bot-hosts'
 /** How often one complete listing is handed to the office before it waits for a reason to start over. */
 export const TOWER_LISTING_SEND_LIMIT = 4
 
-// What the office took per host, kept across mounts: a remount does not make a read new.
-const acceptedReads = new WeakMap<TowerBridge, Map<string, { readAt: number; revision: number }>>()
+type InFlightListing = {
+  readonly owner: symbol
+  readonly readAt: number
+  readonly complete: boolean
+  readonly promise: Promise<boolean>
+}
+
+type SharedBridgeSync = {
+  /** What the office took per host, kept across mounts: a remount does not make a read new. */
+  readonly accepted: Map<string, { readAt: number; revision: number }>
+  /** Active sync-bots per host across simultaneous mounts on the same bridge, preventing overlaps. */
+  readonly inFlight: Map<string, InFlightListing>
+  /** Newest partial readAt already sent on this bridge per host. */
+  readonly partialTried: Map<string, number>
+}
+
+const sharedBridgeSyncs = new WeakMap<TowerBridge, SharedBridgeSync>()
+
+function getSharedBridgeSync(bridge: TowerBridge): SharedBridgeSync {
+  let shared = sharedBridgeSyncs.get(bridge)
+  if (!shared) {
+    shared = {
+      accepted: new Map(),
+      inFlight: new Map(),
+      partialTried: new Map()
+    }
+    sharedBridgeSyncs.set(bridge, shared)
+  }
+  return shared
+}
 
 type Pending = {
   listing: TowerBotListing
@@ -37,41 +65,52 @@ export type TowerListingSync = {
  * the office took it. The newest complete one per host is kept and goes again, unchanged, when the state in
  * hand does not hold it, at most TOWER_LISTING_SEND_LIMIT times; the count starts over only for a newer listing,
  * a state that became readable, or the owner's retry. An incomplete one only renames, so it is sent once.
+ * Simultaneous mounts on the same bridge share accepted and in-flight tracking so they never overlap sync-bots.
  */
 export function createTowerListingSync(bridge: TowerBridge, mountMark: number): TowerListingSync {
-  const accepted =
-    acceptedReads.get(bridge) ?? new Map<string, { readAt: number; revision: number }>()
-  acceptedReads.set(bridge, accepted)
+  const { accepted, inFlight, partialTried } = getSharedBridgeSync(bridge)
+  const owner = Symbol('tower-listing-sync')
   const complete = new Map<string, Pending>()
-  const partialTried = new Map<string, number>()
   let state: TowerState | null = null
   let live = true
 
   const acceptedAt = (hostId: string): number => accepted.get(hostId)?.readAt ?? -Infinity
 
-  const apply = (listing: TowerBotListing): Promise<boolean> =>
-    new Promise<unknown>((resolve) => resolve(bridge.apply({ type: 'sync-bots', listing }))).then(
-      (result) => {
-        if (
-          typeof result !== 'object' ||
-          result === null ||
-          !('state' in result) ||
-          !isTowerState(result.state) ||
-          !('error' in result) ||
-          result.error !== null
-        ) {
-          return false
-        }
-        if (listing.readAt >= acceptedAt(listing.hostId)) {
-          accepted.set(listing.hostId, {
-            readAt: listing.readAt,
-            revision: result.state.revision
-          })
-        }
-        return true
-      },
-      () => false
+  const apply = (listing: TowerBotListing): Promise<boolean> => {
+    const { hostId, readAt, complete: isComplete } = listing
+    const promise = new Promise<unknown>((resolve) =>
+      resolve(bridge.apply({ type: 'sync-bots', listing }))
     )
+      .then(
+        (result) => {
+          if (
+            typeof result !== 'object' ||
+            result === null ||
+            !('state' in result) ||
+            !isTowerState(result.state) ||
+            !('error' in result) ||
+            result.error !== null
+          ) {
+            return false
+          }
+          if (readAt >= acceptedAt(hostId)) {
+            accepted.set(hostId, {
+              readAt,
+              revision: result.state.revision
+            })
+          }
+          return true
+        },
+        () => false
+      )
+      .finally(() => {
+        if (inFlight.get(hostId)?.promise === promise) {
+          inFlight.delete(hostId)
+        }
+      })
+    inFlight.set(hostId, { owner, readAt, complete: isComplete, promise })
+    return promise
+  }
 
   const missing = (pending: Pending): boolean => {
     const { hostId, readAt } = pending.listing
@@ -95,13 +134,39 @@ export function createTowerListingSync(bridge: TowerBridge, mountMark: number): 
       pending.again = true
       return
     }
+    const { hostId, readAt } = pending.listing
+    const active = inFlight.get(hostId)
+    if (active && active.owner !== owner) {
+      pending.inFlight = true
+      const coveredByActive = active.complete && active.readAt >= readAt
+      if (!coveredByActive) {
+        pending.again = true
+      }
+      void active.promise.then((taken) => {
+        pending.inFlight = false
+        if (!live || complete.get(hostId) !== pending) {
+          return
+        }
+        if (taken && !missing(pending)) {
+          pending.again = false
+          return
+        }
+        if (!coveredByActive || pending.again) {
+          send(pending)
+        }
+      })
+      return
+    }
+    if (!missing(pending)) {
+      return
+    }
     pending.sends += 1
     pending.inFlight = true
     pending.again = false
     void apply(pending.listing).then((taken) => {
       pending.inFlight = false
       // A newer read of the host carries on from here.
-      if (!taken && pending.again && complete.get(pending.listing.hostId) === pending) {
+      if (!taken && pending.again && complete.get(hostId) === pending) {
         send(pending)
       }
     })
@@ -124,18 +189,37 @@ export function createTowerListingSync(bridge: TowerBridge, mountMark: number): 
           continue
         }
         const { hostId, readAt } = listing
-        const newest = Math.max(
+        const active = inFlight.get(hostId)
+        const newestComplete = Math.max(
           acceptedAt(hostId),
-          partialTried.get(hostId) ?? -Infinity,
           complete.get(hostId)?.listing.readAt ?? -Infinity
         )
+        const newest = listing.complete
+          ? newestComplete
+          : Math.max(newestComplete, partialTried.get(hostId) ?? -Infinity)
         // Sent no later than a read already handed over: its answer came late and says nothing newer.
         if (readAt <= newest) {
           continue
         }
         if (!listing.complete) {
+          if (active && active.owner !== owner && active.readAt >= readAt) {
+            continue
+          }
           partialTried.set(hostId, readAt)
-          void apply(listing)
+          if (active && active.owner !== owner) {
+            void active.promise.then(() => {
+              if (
+                live &&
+                readAt > acceptedAt(hostId) &&
+                !inFlight.has(hostId) &&
+                (complete.get(hostId)?.listing.readAt ?? -Infinity) < readAt
+              ) {
+                void apply(listing)
+              }
+            })
+          } else {
+            void apply(listing)
+          }
           continue
         }
         const pending: Pending = { listing, sends: 0, inFlight: false, again: false }

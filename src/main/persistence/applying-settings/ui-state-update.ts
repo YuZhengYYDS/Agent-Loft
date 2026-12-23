@@ -17,6 +17,10 @@ import { normalizeUsageMachine } from '../../../shared/agent-usage/display/usage
 import { normalizeStatusBarUsageFormat } from '../../../shared/status-bar/status-bar-usage-format'
 import { clampMarkdownTocPanelWidth } from '../../../shared/editor/markdown/markdown-toc-panel-width'
 import { normalizeSidebarBotsHeight } from '../../../shared/sidebar-bots-height'
+import {
+  isSidebarProjectsBeforeBots,
+  normalizeSidebarSectionOrder
+} from '../../../shared/sidebar-list/sections/sidebar-section-order'
 import { clampCombinedDiffFileTreeWidth } from '../../../shared/source-control/diff/combined-diff-file-tree-width'
 import {
   normalizeExecutionHostScope,
@@ -121,6 +125,16 @@ export function updatePersistedUI(
     sanitizedUpdates.visibleWorkspaceHostIds !== undefined
       ? normalizeVisibleExecutionHostIds(sanitizedUpdates.visibleWorkspaceHostIds)
       : (previousUI.visibleWorkspaceHostIds ?? null)
+  const nextLegacyProjectsFirst =
+    (sanitizedUpdates.sidebarProjectsFirst ?? operations.state.ui?.sidebarProjectsFirst) === true
+  const rawSidebarSectionOrder =
+    sanitizedUpdates.sidebarSectionOrder !== undefined
+      ? sanitizedUpdates.sidebarSectionOrder
+      : operations.state.ui?.sidebarSectionOrder
+  const nextSidebarSectionOrder =
+    rawSidebarSectionOrder !== undefined
+      ? [...normalizeSidebarSectionOrder(rawSidebarSectionOrder, nextLegacyProjectsFirst)]
+      : undefined
   const nextUI = {
     ...currentUI,
     ...durableUpdates,
@@ -167,7 +181,12 @@ export function updatePersistedUI(
           : operations.state.ui?.sidebarBotsHeight
       ) ?? undefined,
     sidebarProjectsFirst:
-      (sanitizedUpdates.sidebarProjectsFirst ?? operations.state.ui?.sidebarProjectsFirst) === true,
+      sanitizedUpdates.sidebarSectionOrder !== undefined &&
+      sanitizedUpdates.sidebarProjectsFirst === undefined &&
+      nextSidebarSectionOrder !== undefined
+        ? isSidebarProjectsBeforeBots(nextSidebarSectionOrder)
+        : nextLegacyProjectsFirst,
+    sidebarSectionOrder: nextSidebarSectionOrder,
     syncTaskStatusFromWorkspaceBoard:
       sanitizedUpdates.syncTaskStatusFromWorkspaceBoard !== undefined
         ? sanitizedUpdates.syncTaskStatusFromWorkspaceBoard === true

@@ -38,7 +38,8 @@ import { LocalGitToolchainScanBanner } from '../repo/toolchain/LocalGitToolchain
 import { SeveredTerminalDaemonBanner } from '../maintenance/terminal-daemon/SeveredTerminalDaemonBanner'
 import { StalledTerminalDaemonBanner } from '../maintenance/terminal-daemon/StalledTerminalDaemonBanner'
 import { WslSidebarAskSlot } from '../wsl-move/WslSidebarAskSlot'
-import { SidebarBotsSplit, SidebarProjectsListSlot } from './SidebarBotsSplit'
+import { SidebarProjectsListSlot } from './SidebarBotsSplit'
+import { SidebarOrderedSections } from './SidebarOrderedSections'
 import { SidebarContentViewport } from './SidebarContentViewport'
 import {
   SidebarSectionDragOverlay,
@@ -46,6 +47,7 @@ import {
   useSidebarSectionDragSensors
 } from './SidebarSectionDragOverlay'
 import { PROJECTS_SECTION_GROUP_KEY } from '../../../../shared/sidebar-list/sections/group-keys'
+import { reorderSidebarSections } from '../../../../shared/sidebar-list/sections/sidebar-section-order'
 import { selectSidebarBotsShown } from './worktree-list/navigation/sidebar-keyboard-cycle-state'
 import { selectActivityInboxEnabled } from '@/lib/activity-center-enabled'
 import { StartupWorktreeRefreshStatus } from './worktree-list/listing/StartupWorktreeRefreshStatus'
@@ -197,8 +199,8 @@ function Sidebar({
     workspaceBoardRenderedOpen || (showAgentDashboard && agentDashboardDrawerOpen)
 
   useWorkspaceRevealBodyRedirect(sidebarOpen && sidebarBody === 'agents')
-  const projectsFirst = useAppStoreKey('sidebarProjectsFirst')
-  const setProjectsFirst = appStoreActions.setSidebarProjectsFirst
+  const sectionOrder = useAppStoreKey('sidebarSectionOrder')
+  const setSectionOrder = appStoreActions.setSidebarSectionOrder
   const sidebarSectionDragSensors = useSidebarSectionDragSensors()
   // One reading with the workspace shortcut, which must know a Projects fold applies before Bots mounts.
   const botsShown = useAppStore((s) => !setScoped && selectSidebarBotsShown(s))
@@ -216,17 +218,6 @@ function Sidebar({
     [containerRef, dropOwnerRef, setScoped, sidebarOpen]
   )
 
-  const botsSection = botsShown ? (
-    <SidebarBotsSplit
-      key="bots"
-      projectsCollapsed={projectsCollapsed}
-      projectsFirst={projectsFirst}
-    >
-      <React.Suspense fallback={null}>
-        <SidebarBotsSection onOpenBot={closeWorkspaceBoard} reorderable />
-      </React.Suspense>
-    </SidebarBotsSplit>
-  ) : null
   const projectsSection = (
     <React.Fragment key="projects">
       <SidebarHeader
@@ -302,7 +293,6 @@ function Sidebar({
       )}
     </React.Fragment>
   )
-  const sections = projectsFirst ? [projectsSection, botsSection] : [botsSection, projectsSection]
 
   return (
     <TooltipProvider>
@@ -329,7 +319,10 @@ function Sidebar({
                 collisionDetection={pointerWithin}
                 onDragEnd={({ active, over }) => {
                   if (botsShown && over && active.id !== over.id) {
-                    setProjectsFirst(!projectsFirst)
+                    const nextOrder = reorderSidebarSections(sectionOrder, active.id, over.id)
+                    if (nextOrder !== sectionOrder) {
+                      setSectionOrder(nextOrder)
+                    }
                   }
                 }}
               >
@@ -360,7 +353,13 @@ function Sidebar({
                       {activityInbox && sidebarBody === 'agents' ? null : (
                         <SidebarNav projectScoped={false} />
                       )}
-                      {sections}
+                      <SidebarOrderedSections
+                        botsShown={botsShown}
+                        projectsCollapsed={projectsCollapsed}
+                        sectionOrder={sectionOrder}
+                        onOpenBotOrOffice={closeWorkspaceBoard}
+                        projectsSection={projectsSection}
+                      />
                     </>
                   )}
                 </SidebarContentViewport>

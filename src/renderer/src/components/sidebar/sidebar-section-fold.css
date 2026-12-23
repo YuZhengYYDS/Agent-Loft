@@ -7,6 +7,11 @@
 }
 
 [data-sidebar-content-viewport]:active-view-transition-type(sidebar-fold)
+  [data-sidebar-office-section] {
+  view-transition-name: sidebar-fold-office;
+}
+
+[data-sidebar-content-viewport]:active-view-transition-type(sidebar-fold)
   [data-sidebar-bots-split] {
   view-transition-name: sidebar-fold-bots;
 }
@@ -34,6 +39,7 @@
   animation: none;
 }
 
+[data-sidebar-content-viewport]::view-transition-image-pair(sidebar-fold-office),
 [data-sidebar-content-viewport]::view-transition-image-pair(sidebar-fold-bots),
 [data-sidebar-content-viewport]::view-transition-image-pair(sidebar-fold-workspaces-list) {
   overflow: clip;

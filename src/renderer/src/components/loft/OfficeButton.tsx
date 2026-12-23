@@ -1,15 +1,20 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { Dialog, DialogTrigger } from '@/components/ui/dialog'
 import icon from './loft.svg'
+import {
+  closePixelOffice,
+  setPixelOfficeOpen,
+  usePixelOfficeDialogState
+} from './pixel-office-dialog-state'
 
 const PixelOffice = lazy(() => import('./PixelOffice'))
 
 export function OfficeButton({ compact }: { compact: boolean }): React.JSX.Element {
-  const [open, setOpen] = useState(false)
+  const { open } = usePixelOfficeDialogState()
   const label = useTranslate()('tower.title', 'Pixel Office')
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={setPixelOfficeOpen}>
       <DialogTrigger asChild>
         <button
           type="button"
@@ -24,7 +29,7 @@ export function OfficeButton({ compact }: { compact: boolean }): React.JSX.Eleme
       </DialogTrigger>
       {open && (
         <Suspense fallback={null}>
-          <PixelOffice onLeave={() => setOpen(false)} />
+          <PixelOffice onLeave={closePixelOffice} />
         </Suspense>
       )}
     </Dialog>
