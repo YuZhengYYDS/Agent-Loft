@@ -1,8 +1,9 @@
 import React, { useEffect, useId } from 'react'
-import { ChevronDown, Server } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, Server } from 'lucide-react'
 import StatusIndicator from '@/components/sidebar/workspace-card/surface/StatusIndicator'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
-import { openBotWorkspace, updateBot } from '@/lib/bot-catalog'
+import { openBotHomeTab, openBotWorkspace, updateBot } from '@/lib/bot-catalog'
+import { ContextMenuItem } from '@/components/ui/context-menu'
 import {
   focusWindowByKey,
   routeWorkspaceSelectionToOwner
@@ -32,9 +33,12 @@ import {
   botFoldLiveStatus,
   type BotWorkspaceLiveCounts
 } from '../../../../shared/bots/bot-sidebar-workspaces'
+import { chatFoldSummary } from '../../../../shared/bots/bot-chat-tree'
+import { withBotHomeChatStatus } from '../../../../shared/bots/bot-row-status'
+import type { BotSidebarHomeFacts } from '../../../../shared/bots/bot-sidebar-tree'
 import { BotAvatar } from './BotAvatar'
-import { FOLD_TOGGLE_CLASS } from './BotChatRowControls'
-import { botRowLineAge, BotRowLineView } from './BotRowActivityLine'
+import { FOLD_TOGGLE_CLASS, useBotChatPress } from './BotChatRowControls'
+import { botRowAge, BotRowLineView } from './BotRowActivityLine'
 import { BotRowMenuFooter, BotRowMenuItems, BotRowWindowMenuItems } from './BotRowContextMenu'
 import { BotSidebarRow, type BotSidebarRowSelection } from './BotSidebarRow'
 import { revealBotHome } from './BotHoverNeedsYou'
@@ -70,6 +74,8 @@ type BotRowProps = {
   beginRename?: boolean
   onBeginRenameConsumed?: () => void
   selection?: BotSidebarRowSelection
+  /** Its Home Chat, which has no row of its own: the row opens it and shows its state. */
+  homeChat?: (BotSidebarHomeFacts & { front: boolean }) | null
 }
 
 export function BotRow({
@@ -82,16 +88,24 @@ export function BotRow({
   dragHandle = false,
   beginRename = false,
   onBeginRenameConsumed,
-  selection
+  selection,
+  homeChat = null
 }: BotRowProps): React.JSX.Element {
   const isMarker = Boolean(windowMarkerKey)
   const t = useTranslate()
   const intlLocale = useIntlLocale()
   const details = useBotRowDetails(bot, home, { skipHostReads: isMarker })
-  const { workspaceId, status, hostLabel, down, offline, description, line, limit, now } = details
+  const { workspaceId, hostLabel, down, offline, description, line, limit, now } = details
+  const status = withBotHomeChatStatus(details.status, homeChat?.live)
   const isUnread = home.isUnread && !offline
+  // Bold for Home Chat's unread turn too; Mark Read/Unread still acts on the home's own flag.
+  const homeUnread = !offline && homeChat?.unread === true
   const upNextNew = useBotUpNextUnseen(isMarker ? null : bot)
-  const age = isMarker || offline ? null : botRowLineAge(line, now, intlLocale)
+  const { highlight: flashHomePane } = useBotChatPress(bot, homeChat?.chatId ?? '')
+  const age =
+    isMarker || offline ? null : botRowAge(line, homeChat?.lastActiveAt ?? 0, now, intlLocale)
+  // Folded, what runs or waits under Home, as Home's folded row counted it.
+  const homeCounts = !offline && homeChat?.counts ? chatFoldSummary(t, homeChat.counts) : null
   const shareLine = useBotShareLine(bot)
   const pendingOpen = useSharedBotPendingOpen()
   const opening = !isMarker && pendingOpen?.hostId === bot.hostId && pendingOpen.botId === bot.id
@@ -118,7 +132,11 @@ export function BotRow({
       })
       return
     }
-    openBotFromSidebar(bot, onOpen)
+    // Pressed while Home is already in front, its pane flashes so the press visibly lands.
+    if (homeChat?.front) {
+      flashHomePane()
+    }
+    openBotFromSidebar(bot, onOpen, openBotHomeTab)
   }
   const { sharing, setSharing, sharingOffered } = useBotPanelSharing()
   return (
@@ -143,6 +161,8 @@ export function BotRow({
             : null
         }
         isUnread={isUnread}
+        emphasizeUnread={homeUnread}
+        current={!isMarker && homeChat?.front === true}
         isActive={isMarker ? false : isActive || opening}
         expanded={fold ? !fold.folded : undefined}
         dimmed={bot.paused || offline}
@@ -159,27 +179,42 @@ export function BotRow({
           }
         }}
         age={age}
-        // Time by the name, Up next count under it; both end where the fold strip starts.
+        // Time by the name, Home's counts and Up next count under it; all end where the fold strip starts.
         line={
-          isMarker ? null : line || description || fold || upNextNew > 0 || hostPill || offline ? (
+          isMarker ? null : line ||
+            description ||
+            fold ||
+            upNextNew > 0 ||
+            hostPill ||
+            offline ||
+            homeCounts ? (
             <BotRowLineView
               line={line}
               fallback={description}
-              unread={isUnread}
+              unread={isUnread || homeUnread}
               now={now}
               down={down}
               leading={hostPill}
               trailing={
-                upNextNew > 0 && !offline ? (
-                  <BotUpNextCount
-                    count={upNextNew}
-                    onReveal={() => {
-                      openBotFromSidebar(bot, () => {
-                        onOpen()
-                        revealBotUpNext(bot.id)
-                      })
-                    }}
-                  />
+                homeCounts || (upNextNew > 0 && !offline) ? (
+                  <>
+                    {homeCounts ? (
+                      <span className="min-w-0 truncate text-3xs whitespace-nowrap tabular-nums">
+                        {homeCounts}
+                      </span>
+                    ) : null}
+                    {upNextNew > 0 && !offline ? (
+                      <BotUpNextCount
+                        count={upNextNew}
+                        onReveal={() => {
+                          openBotFromSidebar(bot, () => {
+                            onOpen()
+                            revealBotUpNext(bot.id)
+                          })
+                        }}
+                      />
+                    ) : null}
+                  </>
                 ) : null
               }
             />
@@ -212,12 +247,20 @@ export function BotRow({
           />
         )}
         menuHeader={
-          <BotRowWindowMenuItems
-            bot={bot}
-            home={home}
-            windowKey={windowMarkerKey}
-            offline={offline}
-          />
+          <>
+            {isMarker ? null : (
+              <ContextMenuItem onSelect={() => open({ detail: 1 })}>
+                <ArrowUpRight className="size-3.5" />
+                {t('bots.chats.open', 'Open')}
+              </ContextMenuItem>
+            )}
+            <BotRowWindowMenuItems
+              bot={bot}
+              home={home}
+              windowKey={windowMarkerKey}
+              offline={offline}
+            />
+          </>
         }
         menuItems={
           shared ? null : (
@@ -239,11 +282,18 @@ export function BotRow({
   )
 }
 
+type SidebarBotOpener = (bot: Bot, options?: { current?: () => boolean }) => Promise<boolean>
+
 // Each row open; a fallback Home open still in flight yields to any later sidebar open.
 let rowOpenClick = 0
 
-function startSidebarBotOpen(bot: Bot, onOpened: () => void, current?: () => boolean): void {
-  void openBotWorkspace(bot, current ? { current } : undefined)
+function startSidebarBotOpen(
+  bot: Bot,
+  onOpened: () => void,
+  opener: SidebarBotOpener,
+  current?: () => boolean
+): void {
+  void opener(bot, current ? { current } : undefined)
     .then((opened) => {
       if (opened) {
         onOpened()
@@ -254,8 +304,13 @@ function startSidebarBotOpen(bot: Bot, onOpened: () => void, current?: () => boo
     })
 }
 
-/** Opens the bot's workspace on its last active tab (falling back to Home if none); `onOpened` runs once opened. */
-export function openBotFromSidebar(bot: Bot, onOpened: () => void): boolean {
+/** Opens the bot's workspace on its last active tab (falling back to Home if none), or with `opener`
+ *  some other way (the row's own press opens Home Chat); `onOpened` runs once opened. */
+export function openBotFromSidebar(
+  bot: Bot,
+  onOpened: () => void,
+  opener: SidebarBotOpener = openBotWorkspace
+): boolean {
   endSharedBotPendingOpen()
   rowOpenClick += 1
   const home = folderWorkspaceKey(bot.folderWorkspaceId)
@@ -267,17 +322,17 @@ export function openBotFromSidebar(bot: Bot, onOpened: () => void): boolean {
   if (active && isPersonWorkspaceKey(active) && homeOfPersonWorkspace(active) === home) {
     const click = rowOpenClick
     endTeammateView(home, 'agent-row', () => {
-      startSidebarBotOpen(bot, onOpened, () => click === rowOpenClick)
+      startSidebarBotOpen(bot, onOpened, opener, () => click === rowOpenClick)
     })
     return true
   }
   // A shared agent its host hasn't listed has no home to open yet: it opens once listed.
-  if (rememberSharedBotOpen(bot, (listed, current) => openBotWorkspace(listed, { current }))) {
+  if (rememberSharedBotOpen(bot, (listed, current) => opener(listed, { current }))) {
     onOpened()
     return true
   }
   const click = rowOpenClick
-  startSidebarBotOpen(bot, onOpened, () => click === rowOpenClick)
+  startSidebarBotOpen(bot, onOpened, opener, () => click === rowOpenClick)
   return true
 }
 
