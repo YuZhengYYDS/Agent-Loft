@@ -35857,8 +35857,45 @@
     }
   },
   "tower": {
+    "badge": {
+      "ariaLabel": "Бейдж сотрудника {{name}}",
+      "paused": "На паузе",
+      "employeeNo": "ID",
+      "model": "Модель",
+      "location": "Место",
+      "host": "Хост"
+    },
     "role": {
       "commander": "Командир"
+    },
+    "board": {
+      "openAria": "Открыть доску задач командира",
+      "title": "Координация команды",
+      "coordinating": "В координации",
+      "emptyCoordinating": "Нет активных задач координации",
+      "subtasks": "Подзадачи",
+      "emptySubtasks": "Нет активных подзадач",
+      "failed": "С ошибкой",
+      "emptyFailed": "Нет задач с ошибкой",
+      "completed": "Завершено",
+      "emptyCompleted": "Нет завершённых задач",
+      "dispatches": "Недавние назначения",
+      "emptyDispatches": "Назначений пока нет",
+      "workingMembers": "Работающие участники",
+      "emptyWorkingMembers": "Сейчас никто не работает",
+      "needsInputMembers": "Ожидают ответа",
+      "emptyNeedsInputMembers": "Нет участников, ожидающих ответа",
+      "events": "События совместной работы",
+      "emptyEvents": "Событий совместной работы пока нет",
+      "locateMember": "Найти"
+    },
+    "details": {
+      "pendingQuestion": "Ожидает ответа",
+      "currentTask": "Текущая задача",
+      "noCurrentTask": "Нет",
+      "gettingSetUp": "Адаптация",
+      "sessions": "Сессии",
+      "recentTasks": "Недавние задачи"
     },
     "actions": {
       "returnToSession": "Вернуться в сессию",
@@ -35869,6 +35906,27 @@
       "done": "Готово",
       "confirm": "Подтвердить"
     },
+    "session": {
+      "closedNotice": "Эта сессия закрыта или больше недоступна.",
+      "originGroup": "Группа",
+      "originWorker": "Воркер"
+    },
+    "directory": {
+      "title": "Состав команды",
+      "hint": "Выберите рабочее место или участника, чтобы открыть бейдж.",
+      "empty": "В офисе пока никого нет.",
+      "noCommander": "Командир не назначен",
+      "emptyFloor": "Все места свободны",
+      "showAll": "Все участники"
+    },
+    "seat": {
+      "commanderOccupiedAria": "{{name}}, {{status}}, {{floor}} эт. кабинет командира",
+      "regularOccupiedAria": "{{name}}, {{status}}, {{floor}} эт. место {{seat}}",
+      "commanderEmptyAria": "{{floor}} эт. кабинет командира, свободен",
+      "regularEmptyAria": "{{floor}} эт. место {{seat}}, свободно",
+      "assignCommander": "Свободный кабинет командира",
+      "emptyTooltip": "Свободное место — добавить участника"
+    },
     "description": "Интерактивный многоэтажный Пиксельный офис со статусами агентов, рабочими местами и бейджами сотрудников.",
     "loading": "Загрузка Пиксельного офиса…",
     "error": {
@@ -35876,7 +35934,89 @@
       "unreadable": "Не удалось прочитать данные офиса",
       "retry": "Повторить"
     },
+    "panel": {
+      "memberDetailsAria": "Сведения об участнике",
+      "directoryAria": "Список участников"
+    },
     "title": "Пиксельный офис",
+    "counts": {
+      "members": "Участников: {{count}}",
+      "working": "В работе: {{count}}",
+      "needsInput": "Ждут ответа: {{count}}",
+      "failed": "С ошибкой: {{count}}",
+      "membersUnit": "участников",
+      "workingUnit": "в работе",
+      "needsInputUnit": "ждут ответа",
+      "failedUnit": "с ошибкой"
+    },
+    "nav": {
+      "floors": "Перейти на этаж",
+      "commander": "Перейти к командиру",
+      "nextNeedsInput": "Следующий ожидающий ответа",
+      "nextFailed": "Следующая ошибка"
+    },
+    "search": {
+      "placeholder": "Найти участника или ID",
+      "label": "Поиск участников",
+      "close": "Закрыть поиск",
+      "empty": "Подходящих участников нет",
+      "resultsAria": "Найденные участники",
+      "shortcutTooltip": "Поиск участников (/)"
+    },
+    "animation": {
+      "reducedMotion": "Приостановлено системным параметром уменьшения движения",
+      "resume": "Возобновить анимацию",
+      "pause": "Приостановить анимацию",
+      "eventsToggle": "Анимация событий",
+      "eventsOn": "Анимация событий включена",
+      "eventsOff": "Анимация событий выключена"
+    },
+    "status": {
+      "idle": "Ожидание",
+      "running": "Работает",
+      "thinking": "Думает",
+      "waiting": "Ждёт",
+      "needsInput": "Ждёт ответа",
+      "reviewing": "Проверяет",
+      "completed": "Завершено",
+      "failed": "Ошибка",
+      "cancelled": "Отменено",
+      "offline": "Не в сети"
+    },
+    "floor": {
+      "commanderTitle": "{{floor}} эт. · Кабинет командира",
+      "regularTitle": "{{floor}} эт. · Командный офис"
+    },
+    "location": {
+      "commander": "{{floor}} эт. · Кабинет командира",
+      "regularSeat": "{{floor}} эт. · Место {{seat}}"
+    },
+    "addMember": {
+      "candidateGone": "Эта сессия уже добавлена или закрыта. Выберите другую.",
+      "sessionGoneReselect": "Эта сессия больше недоступна в выбранной рабочей области. Вернитесь назад и выберите её снова.",
+      "selectedWorkspace": "Выбрано: {{workspace}}",
+      "liveListWorkspace": "Текущий список: {{workspace}}",
+      "createdSeatTaken": "{{name}} присоединился к офису, но место {{seat}} ({{floor}} эт.) уже было занято.",
+      "title": "Добавить участника в офис",
+      "targetSeatDesc": "Размещение на месте {{seat}} ({{floor}} эт.).",
+      "autoSeatDesc": "Новые участники занимают самое нижнее свободное место, а этажи добавляются автоматически.",
+      "tabBots": "Существующие боты",
+      "tabSessions": "Существующие сессии",
+      "tabNew": "Создать",
+      "noBots": "Все доступные боты уже размещены в офисе.",
+      "addButton": "Добавить",
+      "noSessions": "Нет доступных отдельных сессий для добавления.",
+      "createNewDesc": "Создайте нового бота Agent Loft стандартным способом. После создания он автоматически попадёт в Пиксельный офис.",
+      "botsDisabled": "Функция ботов отключена",
+      "launchNewBot": "Создать нового агента",
+      "backToSessions": "Назад к сессиям",
+      "nameLabel": "Имя",
+      "namePlaceholder": "Отображаемое имя участника",
+      "nameRequired": "Введите отображаемое имя.",
+      "roleLabel": "Роль (необязательно)",
+      "avatarLabel": "Пиксельный аватар",
+      "seatSessionButton": "Добавить в офис"
+    },
     "badgeMenu": {
       "rolePlaceholder": "например, Frontend-разработчик",
       "triggerAria": "Действия с участником",
@@ -35898,6 +36038,14 @@
       "removeTitle": "Убрать {{name}} ({{employeeNo}}) из офиса?",
       "removeSafeNotice": "Это лишь уберёт участника из отображения Пиксельного офиса. Бот, рабочая область и история сессий не будут удалены, а запущенные процессы не остановятся.",
       "removeConfirm": "Убрать из офиса"
+    },
+    "collab": {
+      "dispatch": "Назначено",
+      "accept": "Принято",
+      "result": "Результат отправлен",
+      "helpRequest": "Запрошена помощь",
+      "handoff": "Передано",
+      "teamComplete": "Этап команды завершён"
     },
     "commander": {
       "assignTitle": "Назначить командира",

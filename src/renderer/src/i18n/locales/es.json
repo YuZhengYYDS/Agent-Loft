@@ -35216,8 +35216,45 @@
     }
   },
   "tower": {
+    "badge": {
+      "ariaLabel": "Credencial de empleado de {{name}}",
+      "paused": "En pausa",
+      "employeeNo": "ID",
+      "model": "Modelo",
+      "location": "Ubicación",
+      "host": "Host"
+    },
     "role": {
       "commander": "Comandante"
+    },
+    "board": {
+      "openAria": "Ver tablero de tareas del comandante",
+      "title": "Coordinación del equipo",
+      "coordinating": "Coordinando",
+      "emptyCoordinating": "No hay tareas de coordinación activas",
+      "subtasks": "Subtareas",
+      "emptySubtasks": "No hay subtareas activas",
+      "failed": "Fallidas",
+      "emptyFailed": "No hay tareas fallidas",
+      "completed": "Completadas",
+      "emptyCompleted": "No hay tareas completadas",
+      "dispatches": "Asignaciones recientes",
+      "emptyDispatches": "Todavía no hay asignaciones",
+      "workingMembers": "Miembros trabajando",
+      "emptyWorkingMembers": "No hay miembros trabajando ahora",
+      "needsInputMembers": "Esperando respuesta",
+      "emptyNeedsInputMembers": "No hay miembros esperando respuesta",
+      "events": "Eventos de colaboración",
+      "emptyEvents": "Aún no se han registrado eventos de colaboración",
+      "locateMember": "Ubicar"
+    },
+    "details": {
+      "pendingQuestion": "Pregunta pendiente",
+      "currentTask": "Tarea actual",
+      "noCurrentTask": "Ninguna",
+      "gettingSetUp": "Preparando",
+      "sessions": "Sesiones",
+      "recentTasks": "Tareas recientes"
     },
     "actions": {
       "returnToSession": "Volver a la sesión",
@@ -35228,6 +35265,27 @@
       "done": "Listo",
       "confirm": "Confirmar"
     },
+    "session": {
+      "closedNotice": "Esta sesión está cerrada o ya no está disponible.",
+      "originGroup": "Grupo",
+      "originWorker": "Worker"
+    },
+    "directory": {
+      "title": "Directorio del equipo",
+      "hint": "Selecciona un escritorio o miembro para ver su credencial.",
+      "empty": "Aún no hay miembros sentados.",
+      "noCommander": "Sin comandante asignado",
+      "emptyFloor": "Todos los escritorios libres",
+      "showAll": "Todos los miembros"
+    },
+    "seat": {
+      "commanderOccupiedAria": "{{name}}, {{status}}, piso {{floor}} oficina del comandante",
+      "regularOccupiedAria": "{{name}}, {{status}}, piso {{floor}} escritorio {{seat}}",
+      "commanderEmptyAria": "Piso {{floor}} oficina del comandante, sin asignar",
+      "regularEmptyAria": "Piso {{floor}} escritorio {{seat}}, libre",
+      "assignCommander": "Oficina del comandante sin asignar",
+      "emptyTooltip": "Escritorio libre — añadir un miembro"
+    },
     "description": "Oficina Pixel interactiva de varios pisos que muestra el estado de los agentes, escritorios y credenciales.",
     "loading": "Cargando Oficina Pixel…",
     "error": {
@@ -35235,7 +35293,89 @@
       "unreadable": "No se pudieron leer los datos de la oficina",
       "retry": "Reintentar"
     },
+    "panel": {
+      "memberDetailsAria": "Detalles del miembro",
+      "directoryAria": "Directorio de miembros"
+    },
     "title": "Oficina Pixel",
+    "counts": {
+      "members": "{{count}} miembros",
+      "working": "{{count}} trabajando",
+      "needsInput": "{{count}} esperando respuesta",
+      "failed": "{{count}} con error",
+      "membersUnit": "miembros",
+      "workingUnit": "trabajando",
+      "needsInputUnit": "esperando respuesta",
+      "failedUnit": "con error"
+    },
+    "nav": {
+      "floors": "Ir al piso",
+      "commander": "Ir al comandante",
+      "nextNeedsInput": "Ubicar siguiente esperando respuesta",
+      "nextFailed": "Ubicar siguiente con error"
+    },
+    "search": {
+      "placeholder": "Buscar miembro o ID",
+      "label": "Buscar miembros",
+      "close": "Cerrar búsqueda",
+      "empty": "No hay miembros que coincidan",
+      "resultsAria": "Miembros encontrados",
+      "shortcutTooltip": "Buscar miembros (/)"
+    },
+    "animation": {
+      "reducedMotion": "Pausado por la reducción de movimiento del sistema",
+      "resume": "Reanudar animación",
+      "pause": "Pausar animación",
+      "eventsToggle": "Animaciones de eventos",
+      "eventsOn": "Animaciones de eventos activadas",
+      "eventsOff": "Animaciones de eventos desactivadas"
+    },
+    "status": {
+      "idle": "Inactivo",
+      "running": "Trabajando",
+      "thinking": "Pensando",
+      "waiting": "Esperando",
+      "needsInput": "Necesita respuesta",
+      "reviewing": "Revisando",
+      "completed": "Completado",
+      "failed": "Fallido",
+      "cancelled": "Cancelado",
+      "offline": "Sin conexión"
+    },
+    "floor": {
+      "commanderTitle": "Piso {{floor}} · Oficina del comandante",
+      "regularTitle": "Piso {{floor}} · Oficina del equipo"
+    },
+    "location": {
+      "commander": "Piso {{floor}} · Oficina del comandante",
+      "regularSeat": "Piso {{floor}} · Escritorio {{seat}}"
+    },
+    "addMember": {
+      "candidateGone": "Esa sesión ya se añadió o se cerró. Elige otra.",
+      "sessionGoneReselect": "Esa sesión ya no está disponible en el espacio de trabajo seleccionado. Vuelve atrás y selecciónala de nuevo.",
+      "selectedWorkspace": "Seleccionado: {{workspace}}",
+      "liveListWorkspace": "Lista actual: {{workspace}}",
+      "createdSeatTaken": "{{name}} se unió a la oficina, pero el piso {{floor}} · escritorio {{seat}} ya estaba ocupado.",
+      "title": "Añadir miembro a la oficina",
+      "targetSeatDesc": "Ubicando en el piso {{floor}} · escritorio {{seat}}.",
+      "autoSeatDesc": "Los nuevos miembros ocupan el escritorio libre más bajo y amplían el edificio automáticamente.",
+      "tabBots": "Bots existentes",
+      "tabSessions": "Sesiones existentes",
+      "tabNew": "Crear nuevo",
+      "noBots": "Todos los bots disponibles ya están sentados en la oficina.",
+      "addButton": "Añadir",
+      "noSessions": "No hay sesiones independientes disponibles para añadir.",
+      "createNewDesc": "Crea un nuevo bot de Agent Loft usando el flujo estándar. Se unirá automáticamente a la Oficina Pixel al crearse.",
+      "botsDisabled": "La función de bots está desactivada",
+      "launchNewBot": "Crear nuevo agente",
+      "backToSessions": "Volver a las sesiones",
+      "nameLabel": "Nombre",
+      "namePlaceholder": "Nombre visible del miembro",
+      "nameRequired": "Introduce un nombre visible.",
+      "roleLabel": "Rol (opcional)",
+      "avatarLabel": "Avatar pixel",
+      "seatSessionButton": "Añadir a la oficina"
+    },
     "badgeMenu": {
       "rolePlaceholder": "p. ej., Ingeniero frontend",
       "triggerAria": "Acciones del miembro",
@@ -35257,6 +35397,14 @@
       "removeTitle": "¿Quitar a {{name}} ({{employeeNo}}) de la oficina?",
       "removeSafeNotice": "Esto solo quita al miembro de la vista de la Oficina Pixel. No elimina el bot, el espacio de trabajo ni el historial de sesiones, ni detiene ningún proceso en ejecución.",
       "removeConfirm": "Quitar de la oficina"
+    },
+    "collab": {
+      "dispatch": "Asignado",
+      "accept": "Aceptado",
+      "result": "Resultado enviado",
+      "helpRequest": "Pidió ayuda",
+      "handoff": "Transferido",
+      "teamComplete": "Hito del equipo completado"
     },
     "commander": {
       "assignTitle": "Asignar comandante",

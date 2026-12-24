@@ -34572,8 +34572,45 @@
     }
   },
   "tower": {
+    "badge": {
+      "ariaLabel": "Mitarbeiterausweis für {{name}}",
+      "paused": "Pausiert",
+      "employeeNo": "ID",
+      "model": "Modell",
+      "location": "Standort",
+      "host": "Host"
+    },
     "role": {
       "commander": "Leitung"
+    },
+    "board": {
+      "openAria": "Aufgabenübersicht der Leitung anzeigen",
+      "title": "Teamkoordination",
+      "coordinating": "In Koordination",
+      "emptyCoordinating": "Keine aktiven Koordinationsaufgaben",
+      "subtasks": "Unteraufgaben",
+      "emptySubtasks": "Keine aktiven Unteraufgaben",
+      "failed": "Fehlgeschlagen",
+      "emptyFailed": "Keine fehlgeschlagenen Aufgaben",
+      "completed": "Abgeschlossen",
+      "emptyCompleted": "Keine abgeschlossenen Aufgaben",
+      "dispatches": "Letzte Zuweisungen",
+      "emptyDispatches": "Noch keine Zuweisungen",
+      "workingMembers": "Aktive Mitglieder",
+      "emptyWorkingMembers": "Derzeit arbeitet kein Mitglied",
+      "needsInputMembers": "Wartet auf Rückmeldung",
+      "emptyNeedsInputMembers": "Keine Mitglieder warten auf Eingabe",
+      "events": "Zusammenarbeitsereignisse",
+      "emptyEvents": "Noch keine Zusammenarbeitsereignisse aufgezeichnet",
+      "locateMember": "Finden"
+    },
+    "details": {
+      "pendingQuestion": "Offene Frage",
+      "currentTask": "Aktuelle Aufgabe",
+      "noCurrentTask": "Keine",
+      "gettingSetUp": "Einarbeitung",
+      "sessions": "Sitzungen",
+      "recentTasks": "Letzte Aufgaben"
     },
     "actions": {
       "returnToSession": "Zur Sitzung zurückkehren",
@@ -34584,6 +34621,27 @@
       "done": "Fertig",
       "confirm": "Bestätigen"
     },
+    "session": {
+      "closedNotice": "Diese Sitzung ist geschlossen oder nicht mehr verfügbar.",
+      "originGroup": "Gruppe",
+      "originWorker": "Worker"
+    },
+    "directory": {
+      "title": "Teamverzeichnis",
+      "hint": "Wähle einen Arbeitsplatz oder ein Mitglied aus, um den Ausweis anzuzeigen.",
+      "empty": "Noch keine Mitglieder platziert.",
+      "noCommander": "Keine Leitung zugewiesen",
+      "emptyFloor": "Alle Plätze frei",
+      "showAll": "Alle Mitglieder"
+    },
+    "seat": {
+      "commanderOccupiedAria": "{{name}}, {{status}}, {{floor}}. OG Leitungsbüro",
+      "regularOccupiedAria": "{{name}}, {{status}}, {{floor}}. OG Platz {{seat}}",
+      "commanderEmptyAria": "{{floor}}. OG Leitungsbüro, unbesetzt",
+      "regularEmptyAria": "{{floor}}. OG Platz {{seat}}, frei",
+      "assignCommander": "Unbesetztes Leitungsbüro",
+      "emptyTooltip": "Freier Platz — Mitglied hinzufügen"
+    },
     "description": "Interaktives mehrstöckiges Pixel-Büro mit Agentenstatus, Arbeitsplätzen und Mitarbeiterausweisen.",
     "loading": "Pixel-Büro wird geladen…",
     "error": {
@@ -34591,7 +34649,89 @@
       "unreadable": "Bürodaten konnten nicht gelesen werden",
       "retry": "Erneut versuchen"
     },
+    "panel": {
+      "memberDetailsAria": "Mitgliederdetails",
+      "directoryAria": "Mitgliederverzeichnis"
+    },
     "title": "Pixel-Büro",
+    "counts": {
+      "members": "{{count}} Mitglieder",
+      "working": "{{count}} aktiv",
+      "needsInput": "{{count}} braucht Eingabe",
+      "failed": "{{count}} fehlgeschlagen",
+      "membersUnit": "Mitglieder",
+      "workingUnit": "aktiv",
+      "needsInputUnit": "braucht Eingabe",
+      "failedUnit": "fehlgeschlagen"
+    },
+    "nav": {
+      "floors": "Zu Stockwerk springen",
+      "commander": "Zur Leitung springen",
+      "nextNeedsInput": "Nächste offene Eingabe finden",
+      "nextFailed": "Nächsten Fehler finden"
+    },
+    "search": {
+      "placeholder": "Mitglied oder ID suchen",
+      "label": "Mitglieder suchen",
+      "close": "Suche schließen",
+      "empty": "Keine passenden Mitglieder",
+      "resultsAria": "Passende Mitglieder",
+      "shortcutTooltip": "Mitglieder suchen (/)"
+    },
+    "animation": {
+      "reducedMotion": "Durch reduzierte Bewegung des Systems pausiert",
+      "resume": "Animation fortsetzen",
+      "pause": "Animation pausieren",
+      "eventsToggle": "Ereignisanimationen",
+      "eventsOn": "Ereignisanimationen an",
+      "eventsOff": "Ereignisanimationen aus"
+    },
+    "status": {
+      "idle": "Inaktiv",
+      "running": "Arbeitet",
+      "thinking": "Denkt nach",
+      "waiting": "Wartet",
+      "needsInput": "Eingabe nötig",
+      "reviewing": "Prüft",
+      "completed": "Abgeschlossen",
+      "failed": "Fehlgeschlagen",
+      "cancelled": "Abgebrochen",
+      "offline": "Offline"
+    },
+    "floor": {
+      "commanderTitle": "{{floor}}. OG Leitungsbüro",
+      "regularTitle": "{{floor}}. OG Teambüro"
+    },
+    "location": {
+      "commander": "{{floor}}. OG · Leitungsbüro",
+      "regularSeat": "{{floor}}. OG · Platz {{seat}}"
+    },
+    "addMember": {
+      "candidateGone": "Diese Sitzung wurde bereits hinzugefügt oder geschlossen. Wähle eine andere.",
+      "sessionGoneReselect": "Diese Sitzung ist im ausgewählten Arbeitsbereich nicht mehr verfügbar. Gehe zurück und wähle sie erneut aus.",
+      "selectedWorkspace": "Ausgewählt: {{workspace}}",
+      "liveListWorkspace": "Aktuelle Liste: {{workspace}}",
+      "createdSeatTaken": "{{name}} ist dem Büro beigetreten, aber {{floor}}. OG · Platz {{seat}} war bereits belegt.",
+      "title": "Mitglied zum Büro hinzufügen",
+      "targetSeatDesc": "Wird auf {{floor}}. OG · Platz {{seat}} gesetzt.",
+      "autoSeatDesc": "Neue Mitglieder besetzen den niedrigsten freien Platz und erweitern das Gebäude automatisch.",
+      "tabBots": "Bestehende Bots",
+      "tabSessions": "Bestehende Sitzungen",
+      "tabNew": "Neu erstellen",
+      "noBots": "Alle verfügbaren Bots sitzen bereits im Büro.",
+      "addButton": "Hinzufügen",
+      "noSessions": "Keine eigenständigen Sitzungen zum Hinzufügen verfügbar.",
+      "createNewDesc": "Erstelle einen neuen Agent Loft-Bot über den Standard-Assistenten. Er tritt nach dem Erstellen automatisch dem Pixel-Büro bei.",
+      "botsDisabled": "Bot-Funktion ist deaktiviert",
+      "launchNewBot": "Neuen Agenten erstellen",
+      "backToSessions": "Zurück zu den Sitzungen",
+      "nameLabel": "Name",
+      "namePlaceholder": "Anzeigename des Mitglieds",
+      "nameRequired": "Gib einen Anzeigenamen ein.",
+      "roleLabel": "Rolle (optional)",
+      "avatarLabel": "Pixel-Avatar",
+      "seatSessionButton": "Zum Büro hinzufügen"
+    },
     "badgeMenu": {
       "rolePlaceholder": "z. B. Frontend-Entwickler",
       "triggerAria": "Mitgliederaktionen",
@@ -34613,6 +34753,14 @@
       "removeTitle": "{{name}} ({{employeeNo}}) aus dem Büro entfernen?",
       "removeSafeNotice": "Dadurch wird das Mitglied nur aus der Pixel-Büro-Ansicht entfernt. Bot, Arbeitsbereich und Sitzungsverlauf bleiben erhalten, und laufende Prozesse werden nicht gestoppt.",
       "removeConfirm": "Aus dem Büro entfernen"
+    },
+    "collab": {
+      "dispatch": "Zugewiesen",
+      "accept": "Angenommen",
+      "result": "Ergebnis eingereicht",
+      "helpRequest": "Hilfe angefordert",
+      "handoff": "Übergeben",
+      "teamComplete": "Team-Meilenstein erreicht"
     },
     "commander": {
       "assignTitle": "Leitung zuweisen",
