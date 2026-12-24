@@ -1,4 +1,12 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -19,11 +27,15 @@ afterEach(() => {
   }
 })
 
-async function open(contents: string | null) {
+const DIRECTORY = Symbol('a directory in place of the file')
+
+async function open(contents: string | null | typeof DIRECTORY) {
   const dir = mkdtempSync(join(tmpdir(), 'tower-fallback-'))
   dirs.push(dir)
   const path = join(dir, 'tower-state.json')
-  if (contents !== null) {
+  if (contents === DIRECTORY) {
+    mkdirSync(join(path, 'inside'), { recursive: true })
+  } else if (contents !== null) {
     writeFileSync(path, contents)
   }
   const storage = createTowerStateFile(path, { log: () => undefined })
@@ -175,6 +187,22 @@ describe('a sync the owner did not ask for', () => {
     expect(office.writes).toEqual([4])
 
     // Now a saved office: the automatic sync is no longer held.
+    expect((await tower.apply({ ...AUTOMATIC, listing: { ...LISTING, readAt: 6 } })).error).toBe(
+      null
+    )
+  })
+
+  it('moves a directory in place of the file aside for the owner and saves', async () => {
+    const { tower, dir, path } = await open(DIRECTORY)
+    expect((await tower.apply(AUTOMATIC)).error).toBe('held')
+
+    expect(await tower.apply(BY_OWNER)).toMatchObject({ changed: true, error: null })
+    const moved = readdirSync(dir).filter((name) => name !== 'tower-state.json')
+    expect(moved).toHaveLength(1)
+    expect(moved[0]).toMatch(/^tower-state\.json\.unreadable-\d{8}T\d{9}Z$/)
+    expect(readdirSync(join(dir, moved[0]))).toEqual(['inside'])
+    expect(statSync(path).isFile()).toBe(true)
+    expect(JSON.parse(readFileSync(path, 'utf8')).members).toHaveLength(3)
     expect((await tower.apply({ ...AUTOMATIC, listing: { ...LISTING, readAt: 6 } })).error).toBe(
       null
     )

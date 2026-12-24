@@ -1,4 +1,12 @@
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  chmodSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -556,26 +564,93 @@ describe('backing up a file the tower could not read', () => {
     )
   })
 
-  it('still saves the change when the backup cannot be made', async () => {
-    writeFileSync(file, 'not json')
+  async function withFailing(failures: { copy?: boolean; move?: boolean }) {
     const failing = createTowerStateFile(file, {
       now: () => NOW,
       log: (message) => logged.push(message),
-      createBackup: async () => {
-        throw Object.assign(new Error('read-only folder'), { code: 'EROFS' })
-      }
+      ...(failures.copy
+        ? {
+            createBackup: async () => {
+              throw Object.assign(new Error('read-only folder'), { code: 'EROFS' })
+            }
+          }
+        : {}),
+      ...(failures.move
+        ? {
+            moveAside: async () => {
+              throw Object.assign(new Error('busy'), { code: 'EBUSY' })
+            }
+          }
+        : {})
     })
-    const started = new TowerService(await failing.load(), {
+    return new TowerService(await failing.load(), {
       storage: failing,
       broadcast: () => {},
       log: (message) => logged.push(message)
     })
+  }
+
+  it('moves the file aside when it cannot be copied, keeping its bytes', async () => {
+    writeFileSync(file, 'not json')
+    expect((await (await withFailing({ copy: true })).apply(ADD_ADA)).changed).toBe(true)
+    expect(readFileSync(`${file}.unreadable-${STAMP}`, 'utf8')).toBe('not json')
+    expect(JSON.parse(readFileSync(file, 'utf8')).revision).toBe(1)
+  })
+
+  it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
+    'moves a file it has no permission to read aside before saving',
+    async () => {
+      writeFileSync(file, 'secret bytes')
+      chmodSync(file, 0)
+      expect((await (await service()).apply(ADD_ADA)).changed).toBe(true)
+      chmodSync(`${file}.unreadable-${STAMP}`, 0o600)
+      expect(readFileSync(`${file}.unreadable-${STAMP}`, 'utf8')).toBe('secret bytes')
+      expect(JSON.parse(readFileSync(file, 'utf8')).revision).toBe(1)
+    }
+  )
+
+  it('still saves the change when the backup can be neither copied nor moved', async () => {
+    writeFileSync(file, 'not json')
+    const started = await withFailing({ copy: true, move: true })
     expect((await started.apply(ADD_ADA)).changed).toBe(true)
     expect(readdirSync(dir)).toEqual(['tower-state.json'])
     expect(JSON.parse(readFileSync(file, 'utf8')).revision).toBe(1)
-    expect(logged).toContain(
+    expect(logged.filter((message) => message.includes('back up'))).toEqual([
       '[tower] could not back up the tower state it could not read; replacing it anyway'
-    )
+    ])
+  })
+
+  it('keeps the new backup when older ones carry stamps after the clock', async () => {
+    for (const stamp of ['20300101T000000000Z', '20300102T000000000Z', '20300103T000000000Z']) {
+      writeFileSync(`${file}.unreadable-${stamp}`, stamp)
+    }
+    writeFileSync(file, 'not json')
+    await (await service()).apply(ADD_ADA)
+    expect(readdirSync(dir).sort()).toEqual([
+      'tower-state.json',
+      `tower-state.json.unreadable-${STAMP}`,
+      'tower-state.json.unreadable-20300102T000000000Z',
+      'tower-state.json.unreadable-20300103T000000000Z'
+    ])
+    expect(readFileSync(`${file}.unreadable-${STAMP}`, 'utf8')).toBe('not json')
+  })
+
+  it('leaves a directory named like a backup alone and does not count it', async () => {
+    mkdirSync(join(`${file}.unreadable-20261101T000000000Z`, 'inside'), { recursive: true })
+    for (const stamp of ['20261201T000000000Z', '20261202T000000000Z', '20261203T000000000Z']) {
+      writeFileSync(`${file}.unreadable-${stamp}`, stamp)
+    }
+    writeFileSync(file, 'not json')
+    await (await service()).apply(ADD_ADA)
+    expect(readdirSync(dir).sort()).toEqual([
+      'tower-state.json',
+      'tower-state.json.unreadable-20261101T000000000Z',
+      'tower-state.json.unreadable-20261202T000000000Z',
+      'tower-state.json.unreadable-20261203T000000000Z',
+      `tower-state.json.unreadable-${STAMP}`
+    ])
+    expect(readdirSync(`${file}.unreadable-20261101T000000000Z`)).toEqual(['inside'])
+    expect(logged.filter((message) => /could not (back up|remove)/.test(message))).toEqual([])
   })
 
   it('backs the same bytes up once, however often the replacement is tried', async () => {

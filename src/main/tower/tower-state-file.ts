@@ -1,6 +1,6 @@
 // The tower's one file in the profile folder. A file this build cannot use stays in place and is
-// backed up before the first save replaces it.
-import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+// backed up (or moved aside when it cannot be copied) before the first save replaces it.
+import { lstat, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { z } from 'zod'
@@ -93,6 +93,8 @@ export type TowerStateFileDeps = {
   write?: (path: string, contents: string) => Promise<void>
   /** Creates a new file, failing with EEXIST when the name is taken. */
   createBackup?: (path: string, bytes: Buffer) => Promise<void>
+  /** Renames a file that cannot be copied, failing with EEXIST when the name is taken. */
+  moveAside?: (from: string, to: string) => Promise<void>
   now?: () => number
   log?: (message: string, detail?: unknown) => void
 }
@@ -115,6 +117,23 @@ async function createBackupFile(path: string, bytes: Buffer): Promise<void> {
   await writeFile(path, bytes, { flag: 'wx', mode: 0o600 })
 }
 
+/** Rename that fails with EEXIST instead of replacing what holds the name. */
+async function moveAsideNoClobber(from: string, to: string): Promise<void> {
+  const taken = await lstat(to).then(
+    () => true,
+    (error: unknown) => {
+      if (isDefinitiveAbsence(error)) {
+        return false
+      }
+      throw error
+    }
+  )
+  if (taken) {
+    throw Object.assign(new Error(`${to} exists`), { code: 'EEXIST' })
+  }
+  await rename(from, to)
+}
+
 async function writeAtomically(target: string, contents: string): Promise<void> {
   await mkdir(dirname(target), { recursive: true })
   // Temp file then rename; the helper is not specific to plugins.
@@ -131,13 +150,17 @@ export function createTowerStateFile(
 
   const createBackup = deps.createBackup ?? createBackupFile
 
+  const moveAside = deps.moveAside ?? moveAsideNoClobber
+  const folder = dirname(path)
+  const prefix = `${basename(path)}.${UNREADABLE_BACKUP_TAG}-`
+
   /** `<file>.unreadable-<UTC time>`, with a counter when that name is taken, so no backup replaces another. */
-  const writeNewBackup = async (bytes: Buffer): Promise<string> => {
+  const placeNewBackup = async (place: (backup: string) => Promise<void>): Promise<string> => {
     const stamp = new Date(now()).toISOString().replace(/[-:.]/g, '')
     for (let attempt = 0; attempt < 100; attempt++) {
       const backup = `${path}.${UNREADABLE_BACKUP_TAG}-${stamp}${attempt === 0 ? '' : `-${attempt}`}`
       try {
-        await createBackup(backup, bytes)
+        await place(backup)
         return backup
       } catch (error) {
         if (errnoCodeOrUnknown(error) !== 'EEXIST') {
@@ -148,27 +171,54 @@ export function createTowerStateFile(
     throw new Error(`No free backup name for ${path}`)
   }
 
-  /** Copies the file in place to `<file>.unreadable-<UTC time>` unless a backup already holds its
-   *  bytes, then keeps the newest few. A failure is logged: the owner's change still goes ahead. */
-  const backUpUnreadable = async (): Promise<void> => {
-    try {
-      const bytes = await readFile(path)
-      const prefix = `${basename(path)}.${UNREADABLE_BACKUP_TAG}-`
-      const kept = (await readdir(dirname(path))).filter((name) => name.startsWith(prefix)).sort()
-      for (const name of kept) {
-        const earlier = await readFile(join(dirname(path), name)).catch(() => null)
-        if (earlier?.equals(bytes)) {
-          return
-        }
+  const keptBackups = async (): Promise<string[]> =>
+    (await readdir(folder, { withFileTypes: true }))
+      .filter((entry) => entry.isFile() && entry.name.startsWith(prefix))
+      .map((entry) => entry.name)
+      .sort()
+
+  /** A new copy, or null when a backup already holds these bytes. */
+  const copyUnlessKept = async (): Promise<string | null> => {
+    const bytes = await readFile(path)
+    for (const name of await keptBackups()) {
+      const earlier = await readFile(join(folder, name)).catch(() => null)
+      if (earlier?.equals(bytes)) {
+        return null
       }
-      const backup = await writeNewBackup(bytes)
-      log(
-        `[tower] kept the tower state it could not read as ${basename(backup)} before replacing it`
-      )
-      const stale = [...kept, basename(backup)].sort().slice(0, -UNREADABLE_BACKUPS_KEPT)
-      await Promise.all(stale.map((name) => rm(join(dirname(path), name), { force: true })))
+    }
+    return placeNewBackup((backup) => createBackup(backup, bytes))
+  }
+
+  /** Copies the file in place to `<file>.unreadable-<UTC time>` unless a backup already holds its
+   *  bytes, or moves it there when it cannot be copied, then keeps the newest few. A failure is
+   *  logged: the owner's change still goes ahead. */
+  const backUpUnreadable = async (): Promise<void> => {
+    let backup: string | null
+    try {
+      backup = await copyUnlessKept()
+    } catch (copyError) {
+      try {
+        backup = await placeNewBackup((target) => moveAside(path, target))
+      } catch (moveError) {
+        log('[tower] could not back up the tower state it could not read; replacing it anyway', {
+          copyError,
+          moveError
+        })
+        return
+      }
+    }
+    if (backup === null) {
+      return
+    }
+    const made = basename(backup)
+    log(`[tower] kept the tower state it could not read as ${made} before replacing it`)
+    try {
+      // The one just made is always kept, even when older names sort after it.
+      const others = (await keptBackups()).filter((name) => name !== made)
+      const stale = others.slice(0, Math.max(0, others.length - (UNREADABLE_BACKUPS_KEPT - 1)))
+      await Promise.all(stale.map((name) => rm(join(folder, name), { force: true })))
     } catch (error) {
-      log('[tower] could not back up the tower state it could not read; replacing it anyway', error)
+      log('[tower] could not remove older backups of the tower state', error)
     }
   }
 
