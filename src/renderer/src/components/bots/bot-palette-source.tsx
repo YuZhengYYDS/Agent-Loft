@@ -19,7 +19,7 @@ import { openBotWorkspace, useBotHomeWorkspaces, useBots, useBotsEnabled } from 
 import { readBotWaits, subscribeToBotChanges } from '@/lib/bot-catalog-snapshot'
 import { openBotGroup } from '@/lib/bot-group-catalog'
 import { useBotGroups } from '@/lib/bot-group-list'
-import { botGroupDisplayName } from '@/lib/bot-group-room-label'
+import { botGroupDisplayName, botGroupSearchAliases } from '@/lib/bot-group-room-label'
 import { useTranslate } from '@/i18n/use-translate'
 import type { Bot } from '../../../../shared/bot-types'
 import type { Worktree } from '../../../../shared/worktree/types'
@@ -122,6 +122,7 @@ export function useBotPaletteSource({
     return arrangeBotSidebarEntries(entries, PALETTE_BOT_VIEW, activityOf).map((entry) => {
       const purpose = entry.kind === 'bot' ? (purposes.get(botRefKey(entry.bot)) ?? '') : ''
       const name = entry.kind === 'bot' ? entry.bot.name : botGroupDisplayName(entry.group, t)
+      const aliases = entry.kind === 'group' ? botGroupSearchAliases(entry.group, name) : []
       const id = `${entry.kind}:${entry.id}`
       const hostId = entry.kind === 'bot' ? entry.bot.hostId : entry.group.hostId
       const hostLabel = hostLabels.get(hostId) ?? null
@@ -138,7 +139,7 @@ export function useBotPaletteSource({
       return {
         purpose,
         at: botSidebarEntryRecency(entry, activityOf(entry).activityAt),
-        document: botPaletteDocument(id, name, purpose),
+        document: botPaletteDocument(id, name, purpose, aliases),
         row: (): BotPaletteRow => {
           if (row === null) {
             row =
@@ -219,10 +220,16 @@ export function useBotPaletteSource({
 }
 
 const NAME_FIELD_ID = 'name'
+const ALIAS_FIELD_ID = 'alias'
 const PURPOSE_FIELD_ID = 'purpose'
 
-/** Name first, purpose as supporting text, profiled as the seam's fields are. */
-function botPaletteDocument(id: string, name: string, purpose: string): PaletteDocument {
+/** Name first, optional search aliases, purpose as supporting text, profiled as the seam's fields are. */
+function botPaletteDocument(
+  id: string,
+  name: string,
+  purpose: string,
+  aliases: readonly string[] = []
+): PaletteDocument {
   return buildPaletteDocument({
     id,
     visibleFields: [
@@ -233,6 +240,13 @@ function botPaletteDocument(id: string, name: string, purpose: string): PaletteD
         role: 'primary',
         destinationEligible: true
       },
+      ...aliases.map((alias, index) => ({
+        id: `${ALIAS_FIELD_ID}:${index}`,
+        profile: 'exact-alias' as const,
+        text: alias,
+        role: 'alias' as const,
+        destinationEligible: true
+      })),
       {
         id: PURPOSE_FIELD_ID,
         profile: 'prose',

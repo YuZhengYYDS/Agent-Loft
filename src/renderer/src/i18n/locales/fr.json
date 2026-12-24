@@ -35214,5 +35214,211 @@
       "emptyHint": "Les messages vont au commandant. Utilisez @Nom pour vous adresser à quelqu’un d’autre.",
       "commanderTargetGone": "Cette personne n’est plus dans le Bureau."
     }
+  },
+  "tower": {
+    "badge": {
+      "ariaLabel": "Badge d’employé de {{name}}",
+      "paused": "En pause",
+      "employeeNo": "ID",
+      "model": "Modèle",
+      "location": "Emplacement",
+      "host": "Hôte"
+    },
+    "role": {
+      "commander": "Commandant"
+    },
+    "board": {
+      "openAria": "Afficher le tableau des tâches du commandant",
+      "title": "Coordination d’équipe",
+      "coordinating": "Coordination en cours",
+      "emptyCoordinating": "Aucune tâche de coordination active",
+      "subtasks": "Sous-tâches",
+      "emptySubtasks": "Aucune sous-tâche active",
+      "failed": "Échouées",
+      "emptyFailed": "Aucune tâche échouée",
+      "completed": "Terminées",
+      "emptyCompleted": "Aucune tâche terminée",
+      "dispatches": "Affectations récentes",
+      "emptyDispatches": "Aucune affectation pour le moment",
+      "workingMembers": "Membres actifs",
+      "emptyWorkingMembers": "Aucun membre ne travaille actuellement",
+      "needsInputMembers": "En attente de réponse",
+      "emptyNeedsInputMembers": "Aucun membre en attente d’une saisie",
+      "events": "Événements de collaboration",
+      "emptyEvents": "Aucun événement de collaboration enregistré",
+      "locateMember": "Localiser"
+    },
+    "details": {
+      "pendingQuestion": "Question en attente",
+      "currentTask": "Tâche en cours",
+      "noCurrentTask": "Aucune",
+      "gettingSetUp": "Mise en place",
+      "sessions": "Sessions",
+      "recentTasks": "Tâches récentes"
+    },
+    "actions": {
+      "returnToSession": "Revenir à la session",
+      "addMember": "Ajouter un membre",
+      "close": "Fermer le Bureau pixel",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "done": "Terminé",
+      "confirm": "Confirmer"
+    },
+    "session": {
+      "closedNotice": "Cette session est fermée ou n’est plus disponible.",
+      "originGroup": "Groupe",
+      "originWorker": "Exécuteur"
+    },
+    "directory": {
+      "title": "Annuaire de l’équipe",
+      "hint": "Sélectionnez un poste ou un membre pour consulter son badge.",
+      "empty": "Aucun membre installé pour le moment.",
+      "noCommander": "Aucun commandant désigné",
+      "emptyFloor": "Tous les postes sont libres",
+      "showAll": "Tous les membres"
+    },
+    "seat": {
+      "commanderOccupiedAria": "{{name}}, {{status}}, {{floor}}e ét. bureau du commandant",
+      "regularOccupiedAria": "{{name}}, {{status}}, {{floor}}e ét. poste {{seat}}",
+      "commanderEmptyAria": "{{floor}}e ét. bureau du commandant, libre",
+      "regularEmptyAria": "{{floor}}e ét. poste {{seat}}, libre",
+      "assignCommander": "Bureau du commandant libre",
+      "emptyTooltip": "Poste libre — ajouter un membre"
+    },
+    "description": "Bureau pixel interactif à plusieurs étages affichant l’état des agents, les postes et les badges d’employés.",
+    "loading": "Chargement du Bureau pixel…",
+    "error": {
+      "unsupported": "Le Bureau pixel n’est pas disponible dans ce client",
+      "unreadable": "Impossible de lire les données du bureau",
+      "retry": "Réessayer"
+    },
+    "panel": {
+      "memberDetailsAria": "Détails du membre",
+      "directoryAria": "Annuaire des membres"
+    },
+    "title": "Bureau pixel",
+    "counts": {
+      "members": "{{count}} membres",
+      "working": "{{count}} au travail",
+      "needsInput": "{{count}} en attente",
+      "failed": "{{count}} en échec",
+      "membersUnit": "membres",
+      "workingUnit": "au travail",
+      "needsInputUnit": "en attente",
+      "failedUnit": "en échec"
+    },
+    "nav": {
+      "floors": "Aller à l’étage",
+      "commander": "Aller au commandant",
+      "nextNeedsInput": "Localiser le prochain en attente",
+      "nextFailed": "Localiser le prochain échec"
+    },
+    "search": {
+      "placeholder": "Rechercher un membre ou un ID",
+      "label": "Rechercher des membres",
+      "close": "Fermer la recherche",
+      "empty": "Aucun membre correspondant",
+      "resultsAria": "Membres correspondants",
+      "shortcutTooltip": "Rechercher des membres (/)"
+    },
+    "animation": {
+      "reducedMotion": "En pause selon la réduction d’animations du système",
+      "resume": "Reprendre l’animation",
+      "pause": "Mettre l’animation en pause",
+      "eventsToggle": "Animations d’événements",
+      "eventsOn": "Animations d’événements activées",
+      "eventsOff": "Animations d’événements désactivées"
+    },
+    "status": {
+      "idle": "Inactif",
+      "running": "Au travail",
+      "thinking": "Réflexion",
+      "waiting": "En attente",
+      "needsInput": "Saisie requise",
+      "reviewing": "Relecture",
+      "completed": "Terminé",
+      "failed": "Échoué",
+      "cancelled": "Annulé",
+      "offline": "Hors ligne"
+    },
+    "floor": {
+      "commanderTitle": "{{floor}}e ét. Bureau du commandant",
+      "regularTitle": "{{floor}}e ét. Bureau d’équipe"
+    },
+    "location": {
+      "commander": "{{floor}}e ét. · Bureau du commandant",
+      "regularSeat": "{{floor}}e ét. · Poste {{seat}}"
+    },
+    "addMember": {
+      "candidateGone": "Cette session a déjà été ajoutée ou fermée. Choisissez-en une autre.",
+      "sessionGoneReselect": "Cette session n’est plus disponible dans l’espace sélectionné. Revenez en arrière et sélectionnez-la à nouveau.",
+      "selectedWorkspace": "Sélectionné : {{workspace}}",
+      "liveListWorkspace": "Liste active : {{workspace}}",
+      "createdSeatTaken": "{{name}} a rejoint le bureau, mais le poste {{seat}} ({{floor}}e ét.) était déjà pris.",
+      "title": "Ajouter un membre au bureau",
+      "targetSeatDesc": "Installation au poste {{seat}} ({{floor}}e ét.).",
+      "autoSeatDesc": "Les nouveaux membres occupent le poste libre le plus bas et ajoutent automatiquement de nouveaux étages.",
+      "tabBots": "Bots existants",
+      "tabSessions": "Sessions existantes",
+      "tabNew": "Créer",
+      "noBots": "Tous les bots disponibles sont déjà installés dans le bureau.",
+      "addButton": "Ajouter",
+      "noSessions": "Aucune session autonome disponible à ajouter.",
+      "createNewDesc": "Créez un nouveau bot Agent Loft avec l’assistant habituel. Il rejoindra automatiquement le Bureau pixel une fois créé.",
+      "botsDisabled": "La fonctionnalité Bots est désactivée",
+      "launchNewBot": "Créer un nouvel agent",
+      "backToSessions": "Retour aux sessions",
+      "nameLabel": "Nom",
+      "namePlaceholder": "Nom affiché du membre",
+      "nameRequired": "Saisissez un nom affiché.",
+      "roleLabel": "Rôle (facultatif)",
+      "avatarLabel": "Avatar pixel",
+      "seatSessionButton": "Ajouter au bureau"
+    },
+    "badgeMenu": {
+      "rolePlaceholder": "ex. Ingénieur frontend",
+      "triggerAria": "Actions du membre",
+      "changeAvatar": "Changer d’avatar",
+      "botAvatarUnavailable": "La modification de l’avatar d’un bot n’est pas disponible dans cet environnement.",
+      "setRole": "Définir le rôle",
+      "clearCommander": "Retirer le commandant",
+      "setCommander": "Définir comme commandant",
+      "moveSeat": "Déplacer vers un poste libre",
+      "remove": "Retirer du bureau",
+      "setRoleTitle": "Définir le rôle du membre",
+      "setRoleHint": "Affiché sous {{name}} sur le badge d’employé.",
+      "changeAvatarTitle": "Choisir un avatar pixel",
+      "changeAvatarHint": "Met à jour {{name}} dans le bureau et sur son badge.",
+      "clearCommanderTitle": "Retirer le rôle de commandant ?",
+      "setCommanderTitle": "Définir {{name}} comme commandant ?",
+      "clearCommanderDesc": "Le bureau du commandant au dernier étage restera libre jusqu’à ce que vous désigniez un autre membre.",
+      "setCommanderDesc": "{{name}} s’installera dans le bureau du commandant au dernier étage. Son identifiant reste identique.",
+      "removeTitle": "Retirer {{name}} ({{employeeNo}}) du bureau ?",
+      "removeSafeNotice": "Cela retire uniquement le membre de l’affichage du Bureau pixel. Le bot, l’espace de travail et l’historique des sessions ne sont pas supprimés, et aucun processus en cours n’est arrêté.",
+      "removeConfirm": "Retirer du bureau"
+    },
+    "collab": {
+      "dispatch": "Assigné",
+      "accept": "Accepté",
+      "result": "Résultat soumis",
+      "helpRequest": "Aide demandée",
+      "handoff": "Transféré",
+      "teamComplete": "Jalon d’équipe terminé"
+    },
+    "commander": {
+      "assignTitle": "Désigner un commandant",
+      "vacantHeading": "Le bureau du commandant ({{floor}}e ét.) est libre",
+      "vacantHint": "Choisissez un membre existant de l’équipe pour occuper le bureau du commandant au dernier étage.",
+      "noMembersToAssign": "Ajoutez d’abord un membre au bureau, puis désignez-le comme commandant.",
+      "assignButton": "Désigner"
+    },
+    "errors": {
+      "cancelled": "Action annulée.",
+      "gone": "Cet élément n’est plus disponible.",
+      "seatTaken": "Ce poste vient d’être occupé. Choisissez-en un autre.",
+      "unavailable": "Cette action n’est pas disponible pour le moment.",
+      "failed": "Impossible de terminer la demande. Veuillez réessayer."
+    }
   }
 }

@@ -10,7 +10,6 @@ import type { BotsKeyboardCycleEntry } from '@/components/sidebar/worktree-list/
 import { botSidebarEntryKey } from '@/components/bots/bot-sidebar-entry-keys'
 import { botErrorText } from '@/components/bots/bot-presentation'
 import { getTowerBridge } from '@/components/loft/data/tower-bridge'
-import { useTowerState } from '@/components/loft/data/use-tower-state'
 import { useTowerBots } from '@/components/loft/data/use-tower-bot-sync'
 import { useTranslate } from '@/i18n/use-translate'
 import { useBotHomeWorkspaces, useBots } from '@/lib/bot-catalog'
@@ -22,7 +21,6 @@ import { selectFrontTab } from '@/store/slices/tabs/active-tab-selection'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { findBotGroupRoom, type BotGroup } from '../../../../shared/bots/bot-group'
 import { findOfficeManagedGroup } from '../../../../shared/bots/office-group'
-import { buildOfficeRosterSummary } from '../../../../shared/bots/office-roster'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { OFFICE_SECTION_GROUP_KEY } from '../../../../shared/sidebar-list/sections/group-keys'
 import { composeWorktreeHostIdentity } from '../../../../shared/worktree/host-qualified-identity'
@@ -30,6 +28,7 @@ import { folderWorkspaceKey } from '../../../../shared/workspace/identity/worksp
 import { OfficeCollapsedPreview } from './OfficeCollapsedPreview'
 import { OfficeEmptyRow } from './OfficeEmptyRow'
 import { SidebarOfficeRow } from './SidebarOfficeRow'
+import { useOfficeRoster } from './use-office-roster'
 
 const ACTIVE_ROOM_STORE_FIELDS = [
   'activeView',
@@ -59,9 +58,6 @@ export function SidebarOfficeSection({
 }): React.JSX.Element {
   const t = useTranslate()
   const bridge = getTowerBridge()
-  const { state: towerState, retries } = useTowerState(bridge)
-  // Closes the admission gap: sync-bots runs whenever the sidebar shows Office, not only when PixelOffice opens.
-  useTowerBots(bridge, true, { state: towerState, retries })
 
   const collapsed = useAppStoreKey('collapsedGroups', (s) => s.has(OFFICE_SECTION_GROUP_KEY))
   const bots = useBots()
@@ -71,12 +67,13 @@ export function SidebarOfficeSection({
     () => (officeGroup ? [officeGroup] : NO_OFFICE_GROUPS),
     [officeGroup]
   )
-  const roster = useMemo(
-    () => (officeGroup ? buildOfficeRosterSummary(officeGroup, bots, towerState) : null),
-    [officeGroup, bots, towerState]
-  )
+  const { roster, towerState } = useOfficeRoster(officeGroup, bots)
+  // Closes the admission gap: sync-bots runs whenever the sidebar shows Office, not only when PixelOffice opens.
+  useTowerBots(bridge, true, { state: towerState, retries: 0 })
   const commanderBotId = roster?.commanderBotId ?? null
   const orderedMembers = useMemo(() => roster?.inChat.map((entry) => entry.bot) ?? [], [roster])
+  const peopleCount = roster?.peopleCount ?? 0
+  const isOfficeEmpty = !officeGroup || peopleCount === 0
   const folderWorkspaces = useBotHomeWorkspaces(orderedMembers, officeGroups)
   const officeHome = useMemo(
     () =>
@@ -117,17 +114,23 @@ export function SidebarOfficeSection({
   const [cycleOwner] = useState(() => Symbol('office-keyboard-cycle'))
   const cycleStateRef = useRef({
     collapsed,
+    isOfficeEmpty,
     officeGroup,
     officeHome,
     onOpenOffice
   })
   useEffect(() => {
-    cycleStateRef.current = { collapsed, officeGroup, officeHome, onOpenOffice }
+    cycleStateRef.current = { collapsed, isOfficeEmpty, officeGroup, officeHome, onOpenOffice }
   })
   useEffect(() => {
     publishOfficeKeyboardCycleEntries(cycleOwner, (): readonly BotsKeyboardCycleEntry[] => {
       const current = cycleStateRef.current
-      if (current.collapsed || !current.officeGroup || !current.officeHome) {
+      if (
+        current.collapsed ||
+        current.isOfficeEmpty ||
+        !current.officeGroup ||
+        !current.officeHome
+      ) {
         return []
       }
       const group = current.officeGroup
@@ -149,12 +152,10 @@ export function SidebarOfficeSection({
     return () => clearOfficeKeyboardCycleEntries(cycleOwner)
   }, [cycleOwner])
 
-  const peopleCount = roster?.peopleCount ?? 0
-
   const collapseLabel = collapsed
     ? t('office.section.expand', 'Expand Office')
     : t('office.section.collapse', 'Collapse Office')
-  const foldLabel = officeGroup
+  const foldLabel = !isOfficeEmpty
     ? t('office.section.summary', '{{action}}, {{count}} people', {
         action: collapseLabel,
         count: peopleCount,
@@ -181,7 +182,7 @@ export function SidebarOfficeSection({
           onToggle: () => appStoreActions.toggleCollapsedGroup(OFFICE_SECTION_GROUP_KEY)
         }}
         summary={
-          collapsed && officeGroup ? (
+          collapsed && !isOfficeEmpty ? (
             <OfficeCollapsedPreview
               members={orderedMembers}
               commanderBotId={commanderBotId}
@@ -191,7 +192,9 @@ export function SidebarOfficeSection({
         }
         actions={null}
       />
-      {collapsed ? null : officeGroup && officeHome ? (
+      {collapsed ? null : isOfficeEmpty ? (
+        <OfficeEmptyRow />
+      ) : officeHome ? (
         <SidebarOfficeRow
           group={officeGroup}
           home={officeHome}
@@ -201,9 +204,7 @@ export function SidebarOfficeSection({
           isActive={isRowActive}
           onOpen={onOpenOffice}
         />
-      ) : officeGroup ? null : (
-        <OfficeEmptyRow />
-      )}
+      ) : null}
     </div>
   )
 }

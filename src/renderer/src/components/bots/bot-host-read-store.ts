@@ -16,6 +16,7 @@ import {
 import {
   botReadPendingApi,
   isBotReadPending,
+  logBotReadFailure,
   tellBotReadPending,
   type BotReadEntry
 } from './bot-host-read-entry'
@@ -188,7 +189,7 @@ export function createBotHostRead<T>(
         }
       }
     } catch (error) {
-      console.error(failure, error)
+      logBotReadFailure(failure, error)
       let changed = false
       // What a read with a failed Show more read stands; that ask fails (its caller says so).
       if (error instanceof BotReadMoreFailed && live()) {

@@ -1,5 +1,6 @@
 // A bot's entry in a shared host read (bot-host-read-store): its value, listeners and read scheduling.
 import { botRefKey, type BotRef } from '@/lib/bot-hosts'
+import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import type { BotReadAsk } from './bot-host-read-asks'
 import type { BotSettledWaiter } from './bot-read-settled'
 
@@ -28,6 +29,16 @@ export type BotReadEntry<T> = {
   more: ((value: T | null) => void)[]
   /** `requestSettled` asks of this entry object; they never move to a later entry for the same bot. */
   settled: Set<BotSettledWaiter<T>>
+}
+
+/** Expected when a Bot is deleted while a shared read is in flight; log all other failures. */
+export function logBotReadFailure(failure: string, error: unknown): void {
+  const notFound =
+    (error instanceof Error && error.message === 'bot_not_found') ||
+    (error instanceof RuntimeRpcCallError && error.code === 'bot_not_found')
+  if (!notFound) {
+    console.error(failure, error)
+  }
 }
 
 /** Behind or about to change: a read is scheduled or running, or one a hidden window deferred is owed. */

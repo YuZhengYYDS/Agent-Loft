@@ -34568,5 +34568,211 @@
       "emptyHint": "메시지는 지휘관에게 전달됩니다. 다른 멤버에게 보내려면 @이름을 사용하세요.",
       "commanderTargetGone": "해당 멤버는 더 이상 오피스에 없습니다."
     }
+  },
+  "tower": {
+    "badge": {
+      "ariaLabel": "{{name}}의 사원증",
+      "paused": "일시 중지됨",
+      "employeeNo": "ID",
+      "model": "모델",
+      "location": "위치",
+      "host": "호스트"
+    },
+    "role": {
+      "commander": "지휘관"
+    },
+    "board": {
+      "openAria": "지휘관 작업 보드 보기",
+      "title": "팀 조율",
+      "coordinating": "조율 중",
+      "emptyCoordinating": "진행 중인 조율 작업이 없습니다",
+      "subtasks": "하위 작업",
+      "emptySubtasks": "진행 중인 하위 작업이 없습니다",
+      "failed": "실패",
+      "emptyFailed": "실패한 작업이 없습니다",
+      "completed": "완료됨",
+      "emptyCompleted": "완료된 작업이 없습니다",
+      "dispatches": "최근 배정",
+      "emptyDispatches": "아직 배정된 작업이 없습니다",
+      "workingMembers": "작업 중인 멤버",
+      "emptyWorkingMembers": "현재 작업 중인 멤버가 없습니다",
+      "needsInputMembers": "응답 대기 중",
+      "emptyNeedsInputMembers": "입력을 기다리는 멤버가 없습니다",
+      "events": "협업 이벤트",
+      "emptyEvents": "아직 기록된 협업 이벤트가 없습니다",
+      "locateMember": "위치 찾기"
+    },
+    "details": {
+      "pendingQuestion": "대기 중인 질문",
+      "currentTask": "현재 작업",
+      "noCurrentTask": "없음",
+      "gettingSetUp": "초기 설정 중",
+      "sessions": "세션",
+      "recentTasks": "최근 작업"
+    },
+    "actions": {
+      "returnToSession": "세션으로 돌아가기",
+      "addMember": "멤버 추가",
+      "close": "픽셀 오피스 닫기",
+      "cancel": "취소",
+      "save": "저장",
+      "done": "완료",
+      "confirm": "확인"
+    },
+    "session": {
+      "closedNotice": "이 세션은 종료되었거나 더 이상 사용할 수 없습니다.",
+      "originGroup": "그룹",
+      "originWorker": "워커"
+    },
+    "directory": {
+      "title": "팀 디렉터리",
+      "hint": "책상이나 멤버를 선택해 사원증을 확인하세요.",
+      "empty": "아직 배치된 멤버가 없습니다.",
+      "noCommander": "지정된 지휘관 없음",
+      "emptyFloor": "모든 책상이 비어 있습니다",
+      "showAll": "모든 멤버"
+    },
+    "seat": {
+      "commanderOccupiedAria": "{{name}}, {{status}}, {{floor}}F 지휘관실",
+      "regularOccupiedAria": "{{name}}, {{status}}, {{floor}}F 책상 {{seat}}",
+      "commanderEmptyAria": "{{floor}}F 지휘관실, 미지정",
+      "regularEmptyAria": "{{floor}}F 책상 {{seat}}, 빈 자리",
+      "assignCommander": "미지정 지휘관실",
+      "emptyTooltip": "빈 책상 — 멤버 추가"
+    },
+    "description": "에이전트 상태, 책상, 사원증을 표시하는 다층 대화형 픽셀 오피스입니다.",
+    "loading": "픽셀 오피스 불러오는 중…",
+    "error": {
+      "unsupported": "이 클라이언트에서는 픽셀 오피스를 사용할 수 없습니다",
+      "unreadable": "오피스 데이터를 읽을 수 없습니다",
+      "retry": "다시 시도"
+    },
+    "panel": {
+      "memberDetailsAria": "멤버 세부 정보",
+      "directoryAria": "멤버 디렉터리"
+    },
+    "title": "픽셀 오피스",
+    "counts": {
+      "members": "멤버 {{count}}명",
+      "working": "{{count}}명 작업 중",
+      "needsInput": "{{count}}건 입력 필요",
+      "failed": "{{count}}건 실패",
+      "membersUnit": "멤버",
+      "workingUnit": "작업 중",
+      "needsInputUnit": "입력 필요",
+      "failedUnit": "실패"
+    },
+    "nav": {
+      "floors": "층으로 이동",
+      "commander": "지휘관으로 이동",
+      "nextNeedsInput": "다음 입력 필요 위치 찾기",
+      "nextFailed": "다음 실패 위치 찾기"
+    },
+    "search": {
+      "placeholder": "멤버 또는 ID 찾기",
+      "label": "멤버 검색",
+      "close": "검색 닫기",
+      "empty": "일치하는 멤버가 없습니다",
+      "resultsAria": "일치하는 멤버",
+      "shortcutTooltip": "멤버 검색 (/)"
+    },
+    "animation": {
+      "reducedMotion": "시스템 동작 줄이기 설정으로 일시 중지됨",
+      "resume": "애니메이션 재개",
+      "pause": "애니메이션 일시 중지",
+      "eventsToggle": "이벤트 애니메이션",
+      "eventsOn": "이벤트 애니메이션 켜짐",
+      "eventsOff": "이벤트 애니메이션 꺼짐"
+    },
+    "status": {
+      "idle": "대기 중",
+      "running": "작업 중",
+      "thinking": "생각 중",
+      "waiting": "기다리는 중",
+      "needsInput": "입력 필요",
+      "reviewing": "검토 중",
+      "completed": "완료됨",
+      "failed": "실패",
+      "cancelled": "취소됨",
+      "offline": "오프라인"
+    },
+    "floor": {
+      "commanderTitle": "{{floor}}F 지휘관실",
+      "regularTitle": "{{floor}}F 팀 오피스"
+    },
+    "location": {
+      "commander": "{{floor}}F · 지휘관실",
+      "regularSeat": "{{floor}}F · 책상 {{seat}}"
+    },
+    "addMember": {
+      "candidateGone": "해당 세션은 이미 추가되었거나 닫혔습니다. 다른 세션을 선택하세요.",
+      "sessionGoneReselect": "선택한 워크스페이스에서 해당 세션을 더 이상 사용할 수 없습니다. 뒤로 돌아가 다시 선택하세요.",
+      "selectedWorkspace": "선택됨: {{workspace}}",
+      "liveListWorkspace": "실시간 목록: {{workspace}}",
+      "createdSeatTaken": "{{name}}이(가) 오피스에 합류했지만 {{floor}}F · 책상 {{seat}} 자리는 이미 차 있었습니다.",
+      "title": "오피스에 멤버 추가",
+      "targetSeatDesc": "{{floor}}F · 책상 {{seat}}에 배치합니다.",
+      "autoSeatDesc": "새 멤버는 가장 낮은 층의 빈 책상부터 채워지며 필요 시 층이 자동으로 확장됩니다.",
+      "tabBots": "기존 봇",
+      "tabSessions": "기존 세션",
+      "tabNew": "새로 만들기",
+      "noBots": "사용 가능한 모든 봇이 이미 오피스에 배치되어 있습니다.",
+      "addButton": "추가",
+      "noSessions": "추가할 수 있는 독립 세션이 없습니다.",
+      "createNewDesc": "표준 설정 흐름으로 새 Agent Loft 봇을 만듭니다. 생성되면 자동으로 픽셀 오피스에 합류합니다.",
+      "botsDisabled": "봇 기능이 비활성화되어 있습니다",
+      "launchNewBot": "새 에이전트 만들기",
+      "backToSessions": "세션 목록으로 돌아가기",
+      "nameLabel": "이름",
+      "namePlaceholder": "멤버 표시 이름",
+      "nameRequired": "표시 이름을 입력하세요.",
+      "roleLabel": "역할 (선택)",
+      "avatarLabel": "픽셀 아바타",
+      "seatSessionButton": "오피스에 추가"
+    },
+    "badgeMenu": {
+      "rolePlaceholder": "예: 프론트엔드 엔지니어",
+      "triggerAria": "멤버 작업",
+      "changeAvatar": "아바타 변경",
+      "botAvatarUnavailable": "이 환경에서는 봇 아바타 편집을 사용할 수 없습니다.",
+      "setRole": "역할 설정",
+      "clearCommander": "지휘관 해제",
+      "setCommander": "지휘관으로 설정",
+      "moveSeat": "빈 책상으로 이동",
+      "remove": "오피스에서 제거",
+      "setRoleTitle": "멤버 역할 설정",
+      "setRoleHint": "사원증의 {{name}} 아래에 표시됩니다.",
+      "changeAvatarTitle": "픽셀 아바타 선택",
+      "changeAvatarHint": "오피스와 사원증에서 {{name}}의 모습을 업데이트합니다.",
+      "clearCommanderTitle": "지휘관 역할을 해제할까요?",
+      "setCommanderTitle": "{{name}}을(를) 지휘관으로 설정할까요?",
+      "clearCommanderDesc": "다른 멤버를 지정할 때까지 최상층 지휘관실이 비어 있게 됩니다.",
+      "setCommanderDesc": "{{name}}이(가) 최상층 지휘관실로 이동합니다. 사번은 그대로 유지됩니다.",
+      "removeTitle": "{{name}}({{employeeNo}})을(를) 오피스에서 제거할까요?",
+      "removeSafeNotice": "픽셀 오피스 화면에서만 멤버를 제거합니다. 봇, 워크스페이스, 세션 기록은 삭제되지 않으며 실행 중인 프로세스도 중지되지 않습니다.",
+      "removeConfirm": "오피스에서 제거"
+    },
+    "collab": {
+      "dispatch": "배정됨",
+      "accept": "수락됨",
+      "result": "결과 제출됨",
+      "helpRequest": "도움 요청됨",
+      "handoff": "인계됨",
+      "teamComplete": "팀 마일스톤 완료"
+    },
+    "commander": {
+      "assignTitle": "지휘관 지정",
+      "vacantHeading": "{{floor}}F 지휘관실이 비어 있습니다",
+      "vacantHint": "최상층 지휘관실에 배치할 기존 팀 멤버를 선택하세요.",
+      "noMembersToAssign": "먼저 오피스에 멤버를 추가한 뒤 지휘관으로 지정하세요.",
+      "assignButton": "지정"
+    },
+    "errors": {
+      "cancelled": "작업이 취소되었습니다.",
+      "gone": "이 항목은 더 이상 사용할 수 없습니다.",
+      "seatTaken": "해당 책상이 방금 배정되었습니다. 다른 책상을 선택하세요.",
+      "unavailable": "지금은 이 작업을 사용할 수 없습니다.",
+      "failed": "요청을 완료할 수 없습니다. 다시 시도하세요."
+    }
   }
 }

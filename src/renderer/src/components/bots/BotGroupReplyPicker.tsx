@@ -7,12 +7,10 @@ import { ChevronDown, Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { getTowerBridge } from '@/components/loft/data/tower-bridge'
-import { useTowerState } from '@/components/loft/data/use-tower-state'
+import { useOfficeRoster } from '@/components/office/use-office-roster'
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotGroup, BotGroupReplyMode } from '../../../../shared/bots/bot-group'
 import { isOfficeManagedGroup } from '../../../../shared/bots/office-group'
-import { buildOfficeRosterSummary } from '../../../../shared/bots/office-roster'
 import {
   botGroupDraftAudience,
   formatBotGroupAudience
@@ -30,14 +28,13 @@ function LockedOfficeReplyPicker({
   draft: string | null
 }): React.JSX.Element {
   const t = useTranslate()
-  const { state: towerState } = useTowerState(getTowerBridge())
+  const { roster } = useOfficeRoster(group, bots)
   const effectiveGroup = useMemo(() => {
-    const roster = buildOfficeRosterSummary(group, bots, towerState)
     const replyMode: BotGroupReplyMode = roster.commanderBotId
       ? { kind: 'bot', botId: roster.commanderBotId }
       : { kind: 'mentions' }
     return { ...group, replyMode }
-  }, [group, bots, towerState])
+  }, [group, roster.commanderBotId])
   const label = formatBotGroupAudience(
     draft === null ? 'invalid' : botGroupDraftAudience(draft, effectiveGroup, bots),
     effectiveGroup,

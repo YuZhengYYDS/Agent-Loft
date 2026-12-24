@@ -35219,5 +35219,211 @@
       "emptyHint": "As mensagens vão para o comandante. Use @Nome para falar com outra pessoa.",
       "commanderTargetGone": "Essa pessoa não está mais no escritório."
     }
+  },
+  "tower": {
+    "badge": {
+      "ariaLabel": "Crachá de funcionário de {{name}}",
+      "paused": "Pausado",
+      "employeeNo": "ID",
+      "model": "Modelo",
+      "location": "Localização",
+      "host": "Host"
+    },
+    "role": {
+      "commander": "Comandante"
+    },
+    "board": {
+      "openAria": "Ver quadro de tarefas do comandante",
+      "title": "Coordenação da equipe",
+      "coordinating": "Coordenando",
+      "emptyCoordinating": "Nenhuma tarefa de coordenação ativa",
+      "subtasks": "Subtarefas",
+      "emptySubtasks": "Nenhuma subtarefa ativa",
+      "failed": "Com falha",
+      "emptyFailed": "Nenhuma tarefa com falha",
+      "completed": "Concluídas",
+      "emptyCompleted": "Nenhuma tarefa concluída",
+      "dispatches": "Envios recentes",
+      "emptyDispatches": "Nenhum envio ainda",
+      "workingMembers": "Membros trabalhando",
+      "emptyWorkingMembers": "Nenhum membro trabalhando no momento",
+      "needsInputMembers": "Aguardando resposta",
+      "emptyNeedsInputMembers": "Nenhum membro aguardando resposta",
+      "events": "Eventos de colaboração",
+      "emptyEvents": "Nenhum evento de colaboração registrado ainda",
+      "locateMember": "Localizar"
+    },
+    "details": {
+      "pendingQuestion": "Pergunta pendente",
+      "currentTask": "Tarefa atual",
+      "noCurrentTask": "Nenhuma",
+      "gettingSetUp": "Integração",
+      "sessions": "Sessões",
+      "recentTasks": "Tarefas recentes"
+    },
+    "actions": {
+      "returnToSession": "Voltar para a sessão",
+      "addMember": "Adicionar membro",
+      "close": "Fechar Escritório Pixel",
+      "cancel": "Cancelar",
+      "save": "Salvar",
+      "done": "Concluído",
+      "confirm": "Confirmar"
+    },
+    "session": {
+      "closedNotice": "Esta sessão foi encerrada ou não está mais disponível.",
+      "originGroup": "Grupo",
+      "originWorker": "Worker"
+    },
+    "directory": {
+      "title": "Diretório da equipe",
+      "hint": "Selecione uma mesa ou membro para ver o crachá.",
+      "empty": "Nenhum membro alocado ainda.",
+      "noCommander": "Nenhum comandante designado",
+      "emptyFloor": "Todas as mesas livres",
+      "showAll": "Todos os membros"
+    },
+    "seat": {
+      "commanderOccupiedAria": "{{name}}, {{status}}, {{floor}}º andar sala do comandante",
+      "regularOccupiedAria": "{{name}}, {{status}}, {{floor}}º andar mesa {{seat}}",
+      "commanderEmptyAria": "{{floor}}º andar sala do comandante, vaga",
+      "regularEmptyAria": "{{floor}}º andar mesa {{seat}}, livre",
+      "assignCommander": "Sala do comandante vaga",
+      "emptyTooltip": "Mesa livre — adicionar um membro"
+    },
+    "description": "Escritório Pixel interativo de vários andares que exibe o status dos agentes, mesas e crachás.",
+    "loading": "Carregando Escritório Pixel…",
+    "error": {
+      "unsupported": "O Escritório Pixel não está disponível neste cliente",
+      "unreadable": "Não foi possível ler os dados do escritório",
+      "retry": "Tentar novamente"
+    },
+    "panel": {
+      "memberDetailsAria": "Detalhes do membro",
+      "directoryAria": "Diretório de membros"
+    },
+    "title": "Escritório Pixel",
+    "counts": {
+      "members": "{{count}} membros",
+      "working": "{{count}} trabalhando",
+      "needsInput": "{{count}} aguardando resposta",
+      "failed": "{{count}} com falha",
+      "membersUnit": "membros",
+      "workingUnit": "trabalhando",
+      "needsInputUnit": "aguardando resposta",
+      "failedUnit": "com falha"
+    },
+    "nav": {
+      "floors": "Ir para o andar",
+      "commander": "Ir para o comandante",
+      "nextNeedsInput": "Localizar próximo aguardando resposta",
+      "nextFailed": "Localizar próxima falha"
+    },
+    "search": {
+      "placeholder": "Buscar membro ou ID",
+      "label": "Buscar membros",
+      "close": "Fechar busca",
+      "empty": "Nenhum membro correspondente",
+      "resultsAria": "Membros correspondentes",
+      "shortcutTooltip": "Buscar membros (/)"
+    },
+    "animation": {
+      "reducedMotion": "Pausado pela redução de movimento do sistema",
+      "resume": "Retomar animação",
+      "pause": "Pausar animação",
+      "eventsToggle": "Animações de eventos",
+      "eventsOn": "Animações de eventos ativadas",
+      "eventsOff": "Animações de eventos desativadas"
+    },
+    "status": {
+      "idle": "Ocioso",
+      "running": "Trabalhando",
+      "thinking": "Pensando",
+      "waiting": "Aguardando",
+      "needsInput": "Precisa de resposta",
+      "reviewing": "Revisando",
+      "completed": "Concluído",
+      "failed": "Falhou",
+      "cancelled": "Cancelado",
+      "offline": "Offline"
+    },
+    "floor": {
+      "commanderTitle": "{{floor}}º andar · Sala do comandante",
+      "regularTitle": "{{floor}}º andar · Escritório da equipe"
+    },
+    "location": {
+      "commander": "{{floor}}º andar · Sala do comandante",
+      "regularSeat": "{{floor}}º andar · Mesa {{seat}}"
+    },
+    "addMember": {
+      "candidateGone": "Essa sessão já foi adicionada ou encerrada. Escolha outra.",
+      "sessionGoneReselect": "Essa sessão não está mais disponível no espaço de trabalho selecionado. Volte e escolha novamente.",
+      "selectedWorkspace": "Selecionado: {{workspace}}",
+      "liveListWorkspace": "Lista atual: {{workspace}}",
+      "createdSeatTaken": "{{name}} entrou no escritório, mas {{floor}}º andar · Mesa {{seat}} já estava ocupada.",
+      "title": "Adicionar membro ao escritório",
+      "targetSeatDesc": "Alocando em {{floor}}º andar · Mesa {{seat}}.",
+      "autoSeatDesc": "Novos membros ocupam a mesa livre no andar mais baixo e expandem o prédio automaticamente.",
+      "tabBots": "Bots existentes",
+      "tabSessions": "Sessões existentes",
+      "tabNew": "Criar novo",
+      "noBots": "Todos os bots disponíveis já estão alocados no escritório.",
+      "addButton": "Adicionar",
+      "noSessions": "Não há sessões independentes disponíveis para adicionar.",
+      "createNewDesc": "Crie um novo bot do Agent Loft usando o fluxo padrão. Ele entrará automaticamente no Escritório Pixel após ser criado.",
+      "botsDisabled": "O recurso de bots está desativado",
+      "launchNewBot": "Criar novo agente",
+      "backToSessions": "Voltar para as sessões",
+      "nameLabel": "Nome",
+      "namePlaceholder": "Nome de exibição do membro",
+      "nameRequired": "Informe um nome de exibição.",
+      "roleLabel": "Função (opcional)",
+      "avatarLabel": "Avatar pixel",
+      "seatSessionButton": "Adicionar ao escritório"
+    },
+    "badgeMenu": {
+      "rolePlaceholder": "ex.: Engenheiro Frontend",
+      "triggerAria": "Ações do membro",
+      "changeAvatar": "Alterar avatar",
+      "botAvatarUnavailable": "A edição de avatar do bot não está disponível neste ambiente.",
+      "setRole": "Definir função",
+      "clearCommander": "Remover comandante",
+      "setCommander": "Definir como comandante",
+      "moveSeat": "Mover para mesa livre",
+      "remove": "Remover do escritório",
+      "setRoleTitle": "Definir função do membro",
+      "setRoleHint": "Exibida abaixo de {{name}} no crachá.",
+      "changeAvatarTitle": "Escolher avatar pixel",
+      "changeAvatarHint": "Atualiza {{name}} no escritório e no crachá.",
+      "clearCommanderTitle": "Remover função de comandante?",
+      "setCommanderTitle": "Definir {{name}} como comandante?",
+      "clearCommanderDesc": "A sala do comandante no último andar ficará vaga até você designar outro membro.",
+      "setCommanderDesc": "{{name}} irá para a sala do comandante no último andar. O ID de funcionário continua o mesmo.",
+      "removeTitle": "Remover {{name}} ({{employeeNo}}) do escritório?",
+      "removeSafeNotice": "Isso apenas remove o membro da visualização do Escritório Pixel. Não exclui o bot, o espaço de trabalho nem o histórico de sessões, e não interrompe nenhum processo em execução.",
+      "removeConfirm": "Remover do escritório"
+    },
+    "collab": {
+      "dispatch": "Enviado",
+      "accept": "Aceito",
+      "result": "Resultado enviado",
+      "helpRequest": "Pediu ajuda",
+      "handoff": "Transferido",
+      "teamComplete": "Marco da equipe concluído"
+    },
+    "commander": {
+      "assignTitle": "Designar comandante",
+      "vacantHeading": "Sala do comandante ({{floor}}º andar) está vaga",
+      "vacantHint": "Escolha um membro existente da equipe para ocupar a sala do comandante no último andar.",
+      "noMembersToAssign": "Adicione um membro ao escritório primeiro e depois designe-o como comandante.",
+      "assignButton": "Designar"
+    },
+    "errors": {
+      "cancelled": "Ação cancelada.",
+      "gone": "Este item não está mais disponível.",
+      "seatTaken": "Essa mesa acabou de ser ocupada. Escolha outra mesa.",
+      "unavailable": "Esta ação não está disponível no momento.",
+      "failed": "Não foi possível concluir a solicitação. Tente novamente."
+    }
   }
 }

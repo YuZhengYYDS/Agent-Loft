@@ -34573,5 +34573,211 @@
       "emptyHint": "Mesajlar komutana gider. Başka birine ulaşmak için @Ad kullanın.",
       "commanderTargetGone": "Bu kişi artık ofiste değil."
     }
+  },
+  "tower": {
+    "badge": {
+      "ariaLabel": "{{name}} çalışan kartı",
+      "paused": "Duraklatıldı",
+      "employeeNo": "ID",
+      "model": "Model",
+      "location": "Konum",
+      "host": "Ana makine"
+    },
+    "role": {
+      "commander": "Komutan"
+    },
+    "board": {
+      "openAria": "Komutan görev panosunu görüntüle",
+      "title": "Ekip koordinasyonu",
+      "coordinating": "Koordine ediliyor",
+      "emptyCoordinating": "Aktif koordinasyon görevi yok",
+      "subtasks": "Alt görevler",
+      "emptySubtasks": "Aktif alt görev yok",
+      "failed": "Başarısız",
+      "emptyFailed": "Başarısız görev yok",
+      "completed": "Tamamlandı",
+      "emptyCompleted": "Tamamlanan görev yok",
+      "dispatches": "Son yönlendirmeler",
+      "emptyDispatches": "Henüz yönlendirme yok",
+      "workingMembers": "Çalışan üyeler",
+      "emptyWorkingMembers": "Şu anda çalışan üye yok",
+      "needsInputMembers": "Yanıt bekleniyor",
+      "emptyNeedsInputMembers": "Girdi bekleyen üye yok",
+      "events": "İş birliği olayları",
+      "emptyEvents": "Henüz iş birliği olayı kaydedilmedi",
+      "locateMember": "Bul"
+    },
+    "details": {
+      "pendingQuestion": "Bekleyen soru",
+      "currentTask": "Mevcut görev",
+      "noCurrentTask": "Yok",
+      "gettingSetUp": "Hazırlanıyor",
+      "sessions": "Oturumlar",
+      "recentTasks": "Son görevler"
+    },
+    "actions": {
+      "returnToSession": "Oturuma dön",
+      "addMember": "Üye ekle",
+      "close": "Piksel Ofis’i kapat",
+      "cancel": "İptal",
+      "save": "Kaydet",
+      "done": "Bitti",
+      "confirm": "Onayla"
+    },
+    "session": {
+      "closedNotice": "Bu oturum kapandı veya artık kullanılamıyor.",
+      "originGroup": "Grup",
+      "originWorker": "Çalışan"
+    },
+    "directory": {
+      "title": "Ekip dizini",
+      "hint": "Kartını incelemek için bir masa veya üye seçin.",
+      "empty": "Henüz masaya yerleşen üye yok.",
+      "noCommander": "Atanmış komutan yok",
+      "emptyFloor": "Tüm masalar boş",
+      "showAll": "Tüm üyeler"
+    },
+    "seat": {
+      "commanderOccupiedAria": "{{name}}, {{status}}, {{floor}}. kat komutan ofisi",
+      "regularOccupiedAria": "{{name}}, {{status}}, {{floor}}. kat masa {{seat}}",
+      "commanderEmptyAria": "{{floor}}. kat komutan ofisi, atanmamış",
+      "regularEmptyAria": "{{floor}}. kat masa {{seat}}, boş",
+      "assignCommander": "Atanmamış komutan ofisi",
+      "emptyTooltip": "Boş masa — üye ekle"
+    },
+    "description": "Ajan durumunu, masaları ve çalışan kartlarını gösteren etkileşimli çok katlı Piksel Ofis.",
+    "loading": "Piksel Ofis yükleniyor…",
+    "error": {
+      "unsupported": "Piksel Ofis bu istemcide kullanılamıyor",
+      "unreadable": "Ofis verileri okunamadı",
+      "retry": "Yeniden dene"
+    },
+    "panel": {
+      "memberDetailsAria": "Üye ayrıntıları",
+      "directoryAria": "Üye dizini"
+    },
+    "title": "Piksel Ofis",
+    "counts": {
+      "members": "{{count}} üye",
+      "working": "{{count}} çalışıyor",
+      "needsInput": "{{count}} girdi bekliyor",
+      "failed": "{{count}} başarısız",
+      "membersUnit": "üye",
+      "workingUnit": "çalışıyor",
+      "needsInputUnit": "girdi bekliyor",
+      "failedUnit": "başarısız"
+    },
+    "nav": {
+      "floors": "Kata git",
+      "commander": "Komutana git",
+      "nextNeedsInput": "Sonraki girdi bekleyeni bul",
+      "nextFailed": "Sonraki başarısızı bul"
+    },
+    "search": {
+      "placeholder": "Üye veya ID ara",
+      "label": "Üyelerde ara",
+      "close": "Aramayı kapat",
+      "empty": "Eşleşen üye yok",
+      "resultsAria": "Eşleşen üyeler",
+      "shortcutTooltip": "Üyelerde ara (/)"
+    },
+    "animation": {
+      "reducedMotion": "Sistemin azaltılmış hareket ayarı nedeniyle duraklatıldı",
+      "resume": "Animasyonu sürdür",
+      "pause": "Animasyonu duraklat",
+      "eventsToggle": "Olay animasyonları",
+      "eventsOn": "Olay animasyonları açık",
+      "eventsOff": "Olay animasyonları kapalı"
+    },
+    "status": {
+      "idle": "Boşta",
+      "running": "Çalışıyor",
+      "thinking": "Düşünüyor",
+      "waiting": "Bekliyor",
+      "needsInput": "Girdi gerekiyor",
+      "reviewing": "İnceliyor",
+      "completed": "Tamamlandı",
+      "failed": "Başarısız",
+      "cancelled": "İptal edildi",
+      "offline": "Çevrimdışı"
+    },
+    "floor": {
+      "commanderTitle": "{{floor}}. Kat Komutan Ofisi",
+      "regularTitle": "{{floor}}. Kat Ekip Ofisi"
+    },
+    "location": {
+      "commander": "{{floor}}. Kat · Komutan Ofisi",
+      "regularSeat": "{{floor}}. Kat · Masa {{seat}}"
+    },
+    "addMember": {
+      "candidateGone": "Bu oturum zaten eklendi veya kapatıldı. Başka bir tane seçin.",
+      "sessionGoneReselect": "Bu oturum seçili çalışma alanında artık kullanılamıyor. Lütfen geri dönüp yeniden seçin.",
+      "selectedWorkspace": "Seçili: {{workspace}}",
+      "liveListWorkspace": "Canlı liste: {{workspace}}",
+      "createdSeatTaken": "{{name}} ofise katıldı, ancak {{floor}}. Kat · Masa {{seat}} zaten doluydu.",
+      "title": "Ofise üye ekle",
+      "targetSeatDesc": "{{floor}}. Kat · Masa {{seat}} konumuna yerleştiriliyor.",
+      "autoSeatDesc": "Yeni üyeler en alt kattaki boş masalara yerleşir ve kule otomatik olarak genişler.",
+      "tabBots": "Mevcut botlar",
+      "tabSessions": "Mevcut oturumlar",
+      "tabNew": "Yeni oluştur",
+      "noBots": "Kullanılabilir tüm botlar zaten ofiste oturuyor.",
+      "addButton": "Ekle",
+      "noSessions": "Eklenebilecek bağımsız oturum yok.",
+      "createNewDesc": "Standart kurulum akışıyla yeni bir Agent Loft botu oluşturun. Oluşturulduğunda otomatik olarak Piksel Ofis’e katılır.",
+      "botsDisabled": "Botlar özelliği devre dışı",
+      "launchNewBot": "Yeni ajan oluştur",
+      "backToSessions": "Oturumlara dön",
+      "nameLabel": "Ad",
+      "namePlaceholder": "Üye görünen adı",
+      "nameRequired": "Bir görünen ad girin.",
+      "roleLabel": "Rol (isteğe bağlı)",
+      "avatarLabel": "Piksel avatar",
+      "seatSessionButton": "Ofise ekle"
+    },
+    "badgeMenu": {
+      "rolePlaceholder": "örn. Frontend Mühendisi",
+      "triggerAria": "Üye işlemleri",
+      "changeAvatar": "Avatarı değiştir",
+      "botAvatarUnavailable": "Bot avatarı düzenleme bu ortamda kullanılamıyor.",
+      "setRole": "Rol belirle",
+      "clearCommander": "Komutanı kaldır",
+      "setCommander": "Komutan olarak ata",
+      "moveSeat": "Boş masaya taşı",
+      "remove": "Ofisten çıkar",
+      "setRoleTitle": "Üye rolünü belirle",
+      "setRoleHint": "Çalışan kartında {{name}} altında gösterilir.",
+      "changeAvatarTitle": "Piksel avatar seç",
+      "changeAvatarHint": "Ofiste ve kartta {{name}} görünümünü günceller.",
+      "clearCommanderTitle": "Komutan rolü kaldırılsın mı?",
+      "setCommanderTitle": "{{name}} komutan olarak atansın mı?",
+      "clearCommanderDesc": "Başka bir üye atayana kadar en üst kattaki komutan ofisi boş kalır.",
+      "setCommanderDesc": "{{name}} en üst kattaki komutan ofisine taşınır. Çalışan kimliği aynı kalır.",
+      "removeTitle": "{{name}} ({{employeeNo}}) ofisten çıkarılsın mı?",
+      "removeSafeNotice": "Bu işlem üyeyi yalnızca Piksel Ofis görünümünden çıkarır. Botu, çalışma alanını veya oturum geçmişini silmez ve çalışan hiçbir işlemi durdurmaz.",
+      "removeConfirm": "Ofisten çıkar"
+    },
+    "collab": {
+      "dispatch": "Yönlendirildi",
+      "accept": "Kabul edildi",
+      "result": "Sonuç gönderildi",
+      "helpRequest": "Yardım istendi",
+      "handoff": "Devredildi",
+      "teamComplete": "Ekip hedefi tamamlandı"
+    },
+    "commander": {
+      "assignTitle": "Komutan ata",
+      "vacantHeading": "{{floor}}. kat Komutan Ofisi boş",
+      "vacantHint": "En üst kattaki komutan ofisine yerleştirmek için mevcut bir ekip üyesi seçin.",
+      "noMembersToAssign": "Önce ofise bir üye ekleyin, ardından komutan olarak atayın.",
+      "assignButton": "Ata"
+    },
+    "errors": {
+      "cancelled": "İşlem iptal edildi.",
+      "gone": "Bu öğe artık kullanılamıyor.",
+      "seatTaken": "Bu masa az önce doldu. Başka bir masa seçin.",
+      "unavailable": "Bu işlem şu anda kullanılamıyor.",
+      "failed": "İstek tamamlanamadı. Lütfen tekrar deneyin."
+    }
   }
 }

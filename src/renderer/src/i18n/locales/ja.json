@@ -34568,5 +34568,211 @@
       "emptyHint": "メッセージは司令官に届きます。他のメンバーに送るには @名前 を使ってください。",
       "commanderTargetGone": "そのメンバーはもうオフィスにいません。"
     }
+  },
+  "tower": {
+    "badge": {
+      "ariaLabel": "{{name}} の社員証",
+      "paused": "一時停止中",
+      "employeeNo": "ID",
+      "model": "モデル",
+      "location": "場所",
+      "host": "ホスト"
+    },
+    "role": {
+      "commander": "司令官"
+    },
+    "board": {
+      "openAria": "司令官のタスクボードを表示",
+      "title": "チーム調整",
+      "coordinating": "調整中",
+      "emptyCoordinating": "進行中の調整タスクはありません",
+      "subtasks": "サブタスク",
+      "emptySubtasks": "進行中のサブタスクはありません",
+      "failed": "失敗",
+      "emptyFailed": "失敗したタスクはありません",
+      "completed": "完了",
+      "emptyCompleted": "完了したタスクはありません",
+      "dispatches": "最近の割り当て",
+      "emptyDispatches": "まだ割り当てはありません",
+      "workingMembers": "作業中のメンバー",
+      "emptyWorkingMembers": "現在作業中のメンバーはいません",
+      "needsInputMembers": "応答待ち",
+      "emptyNeedsInputMembers": "入力待ちのメンバーはいません",
+      "events": "連携イベント",
+      "emptyEvents": "連携イベントはまだ記録されていません",
+      "locateMember": "移動"
+    },
+    "details": {
+      "pendingQuestion": "未回答の質問",
+      "currentTask": "現在のタスク",
+      "noCurrentTask": "なし",
+      "gettingSetUp": "準備中",
+      "sessions": "セッション",
+      "recentTasks": "最近のタスク"
+    },
+    "actions": {
+      "returnToSession": "セッションに戻る",
+      "addMember": "メンバーを追加",
+      "close": "ピクセルオフィスを閉じる",
+      "cancel": "キャンセル",
+      "save": "保存",
+      "done": "完了",
+      "confirm": "確認"
+    },
+    "session": {
+      "closedNotice": "このセッションは終了したか、利用できなくなりました。",
+      "originGroup": "グループ",
+      "originWorker": "ワーカー"
+    },
+    "directory": {
+      "title": "チーム一覧",
+      "hint": "デスクまたはメンバーを選択して社員証を確認します。",
+      "empty": "まだ着席しているメンバーがいません。",
+      "noCommander": "司令官が未割り当てです",
+      "emptyFloor": "すべてのデスクが空いています",
+      "showAll": "すべてのメンバー"
+    },
+    "seat": {
+      "commanderOccupiedAria": "{{name}}、{{status}}、{{floor}}F 司令官室",
+      "regularOccupiedAria": "{{name}}、{{status}}、{{floor}}F デスク {{seat}}",
+      "commanderEmptyAria": "{{floor}}F 司令官室、未割り当て",
+      "regularEmptyAria": "{{floor}}F デスク {{seat}}、空席",
+      "assignCommander": "未割り当ての司令官室",
+      "emptyTooltip": "空いているデスク — メンバーを追加"
+    },
+    "description": "Agent の状態、デスク、社員証を表示する多層インタラクティブピクセルオフィス。",
+    "loading": "ピクセルオフィスを読み込み中…",
+    "error": {
+      "unsupported": "このクライアントではピクセルオフィスを利用できません",
+      "unreadable": "オフィスデータを読み込めませんでした",
+      "retry": "再試行"
+    },
+    "panel": {
+      "memberDetailsAria": "メンバー詳細",
+      "directoryAria": "メンバー一覧"
+    },
+    "title": "ピクセルオフィス",
+    "counts": {
+      "members": "{{count}} 人のメンバー",
+      "working": "{{count}} 人が作業中",
+      "needsInput": "{{count}} 件の入力待ち",
+      "failed": "{{count}} 件の失敗",
+      "membersUnit": "メンバー",
+      "workingUnit": "作業中",
+      "needsInputUnit": "入力待ち",
+      "failedUnit": "失敗"
+    },
+    "nav": {
+      "floors": "フロアへ移動",
+      "commander": "司令官へ移動",
+      "nextNeedsInput": "次の入力待ちへ移動",
+      "nextFailed": "次の失敗へ移動"
+    },
+    "search": {
+      "placeholder": "メンバーまたは ID を検索",
+      "label": "メンバーを検索",
+      "close": "検索を閉じる",
+      "empty": "一致するメンバーが見つかりません",
+      "resultsAria": "一致するメンバー",
+      "shortcutTooltip": "メンバーを検索 (/)"
+    },
+    "animation": {
+      "reducedMotion": "システムの視差効果を減らす設定により一時停止中",
+      "resume": "アニメーションを再開",
+      "pause": "アニメーションを一時停止",
+      "eventsToggle": "イベントアニメーション",
+      "eventsOn": "イベントアニメーション オン",
+      "eventsOff": "イベントアニメーション オフ"
+    },
+    "status": {
+      "idle": "待機中",
+      "running": "作業中",
+      "thinking": "思考中",
+      "waiting": "待機",
+      "needsInput": "入力待ち",
+      "reviewing": "レビュー中",
+      "completed": "完了",
+      "failed": "失敗",
+      "cancelled": "キャンセル済み",
+      "offline": "オフライン"
+    },
+    "floor": {
+      "commanderTitle": "{{floor}}F 司令官室",
+      "regularTitle": "{{floor}}F チームオフィス"
+    },
+    "location": {
+      "commander": "{{floor}}F · 司令官室",
+      "regularSeat": "{{floor}}F · デスク {{seat}}"
+    },
+    "addMember": {
+      "candidateGone": "そのセッションは既に追加されたか終了しました。別のセッションを選んでください。",
+      "sessionGoneReselect": "選択したワークスペースでそのセッションは利用できなくなりました。戻って選び直してください。",
+      "selectedWorkspace": "選択中: {{workspace}}",
+      "liveListWorkspace": "表示中のリスト: {{workspace}}",
+      "createdSeatTaken": "{{name}} はオフィスに参加しましたが、{{floor}}F · デスク {{seat}} は既に埋まっていました。",
+      "title": "オフィスにメンバーを追加",
+      "targetSeatDesc": "{{floor}}F · デスク {{seat}} に配置します。",
+      "autoSeatDesc": "新しいメンバーは最下階の空いているデスクから順に配置され、必要に応じてフロアが自動追加されます。",
+      "tabBots": "既存のボット",
+      "tabSessions": "既存のセッション",
+      "tabNew": "新規作成",
+      "noBots": "利用可能なボットはすべてオフィスに着席済みです。",
+      "addButton": "追加",
+      "noSessions": "追加できる独立したセッションはありません。",
+      "createNewDesc": "通常の手順で新しい Agent Loft ボットを作成します。作成後、自動的にピクセルオフィスへ参加します。",
+      "botsDisabled": "ボット機能は無効です",
+      "launchNewBot": "新しい Agent を作成",
+      "backToSessions": "セッション一覧に戻る",
+      "nameLabel": "名前",
+      "namePlaceholder": "メンバーの表示名",
+      "nameRequired": "表示名を入力してください。",
+      "roleLabel": "役割（任意）",
+      "avatarLabel": "ピクセルアバター",
+      "seatSessionButton": "オフィスに追加"
+    },
+    "badgeMenu": {
+      "rolePlaceholder": "例: フロントエンドエンジニア",
+      "triggerAria": "メンバー操作",
+      "changeAvatar": "アバターを変更",
+      "botAvatarUnavailable": "この環境ではボットのアバター編集を利用できません。",
+      "setRole": "役割を設定",
+      "clearCommander": "司令官を解除",
+      "setCommander": "司令官に設定",
+      "moveSeat": "空いているデスクへ移動",
+      "remove": "オフィスから削除",
+      "setRoleTitle": "メンバーの役割を設定",
+      "setRoleHint": "社員証の {{name}} の下に表示されます。",
+      "changeAvatarTitle": "ピクセルアバターを選択",
+      "changeAvatarHint": "オフィスと社員証の {{name}} を更新します。",
+      "clearCommanderTitle": "司令官の役割を解除しますか？",
+      "setCommanderTitle": "{{name}} を司令官に設定しますか？",
+      "clearCommanderDesc": "最上階の司令官室は別のメンバーを割り当てるまで空室のままになります。",
+      "setCommanderDesc": "{{name}} は最上階の司令官室へ移動します。社員 ID は変わりません。",
+      "removeTitle": "{{name}}（{{employeeNo}}）をオフィスから削除しますか？",
+      "removeSafeNotice": "ピクセルオフィスの表示からメンバーを取り除くだけです。ボット、ワークスペース、セッション履歴は削除されず、実行中のプロセスも停止しません。",
+      "removeConfirm": "オフィスから削除"
+    },
+    "collab": {
+      "dispatch": "割り当て済み",
+      "accept": "受諾済み",
+      "result": "結果を提出",
+      "helpRequest": "支援を要請",
+      "handoff": "引き継ぎ済み",
+      "teamComplete": "チームマイルストーン完了"
+    },
+    "commander": {
+      "assignTitle": "司令官を割り当て",
+      "vacantHeading": "{{floor}}F 司令官室が空いています",
+      "vacantHint": "既存のチームメンバーから最上階の司令官室に入る人を選択してください。",
+      "noMembersToAssign": "先にメンバーをオフィスへ追加してから司令官に割り当ててください。",
+      "assignButton": "割り当て"
+    },
+    "errors": {
+      "cancelled": "操作をキャンセルしました。",
+      "gone": "この項目は現在利用できません。",
+      "seatTaken": "そのデスクはたった今埋まりました。別のデスクを選択してください。",
+      "unavailable": "この操作は現在利用できません。",
+      "failed": "リクエストを完了できませんでした。もう一度お試しください。"
+    }
   }
 }

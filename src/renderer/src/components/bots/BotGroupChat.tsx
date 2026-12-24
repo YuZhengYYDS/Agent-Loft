@@ -10,6 +10,7 @@ import { toast } from 'sonner'
 import { useBots } from '@/lib/bot-catalog'
 import { useBotGroups } from '@/lib/bot-group-list'
 import { botGroupDisplayName, botGroupRoomLabel } from '@/lib/bot-group-room-label'
+import { openPixelOffice } from '@/components/loft/pixel-office-dialog-state'
 import { isOfficeManagedGroup } from '../../../../shared/bots/office-group'
 import { OfficeChatHeader } from '../office/OfficeChatHeader'
 import { useBotGroupTranscript } from './use-bot-group-transcript'
@@ -94,6 +95,9 @@ export function BotGroupChat({
     setError
   )
   const group = data?.group ?? found
+  const isManagedOffice = group !== undefined && isOfficeManagedGroup(group)
+  // Read the managed Office group from the shared catalog store so chat header, composer picker, and sidebar commit together.
+  const syncedGroup = isManagedOffice ? (found ?? group) : group
   const fileContexts = useBotGroupFileContexts(bots, group, tabId)
   const roomContext = (group && fileContexts.get(group.id)) ?? null
   useBotGroupRoomRead(group?.folderWorkspaceId, isVisible)
@@ -106,7 +110,7 @@ export function BotGroupChat({
   const roomScope = `${BOT_GROUP_DRAFT_SCOPE_PREFIX}${roomId}`
   const { room, mentionNames, recipientId, localBots } = useBotGroupComposerRoom(
     roomScope,
-    group,
+    syncedGroup,
     bots,
     (group) => apply({ kind: 'group', group: botGroupRoom(group, threadId) })
   )
@@ -237,11 +241,13 @@ export function BotGroupChat({
       onSubmitted: jumpToLatest
     })
   const pendingRow = pendingPost && !ownerRows.has(pendingPost.id) ? pendingPost : null
-  const isManagedOffice = group !== undefined && isOfficeManagedGroup(group)
+  const officeEmptyMembers = isManagedOffice && (syncedGroup?.members.length ?? 0) === 0
   return (
     <NativeChatPaneFileDropSurface className="relative flex h-full min-h-0 min-w-0 w-full">
       <NativeChatSurface surface={surface} working={working} data-bot-group={group?.id}>
-        {isManagedOffice ? <OfficeChatHeader group={group} bots={bots} /> : null}
+        {isManagedOffice && syncedGroup ? (
+          <OfficeChatHeader group={syncedGroup} bots={bots} />
+        ) : null}
         {group
           ? readers.map((turn) => (
               <BotGroupSessionReader
@@ -289,17 +295,28 @@ export function BotGroupChat({
                       <h2 className="text-sm font-medium text-chat-foreground">
                         {roomName ?? (group ? botGroupDisplayName(group, t) : undefined)}
                       </h2>
-                      <p className="mt-2 text-sm text-chat-foreground-faint">
-                        {isManagedOffice
-                          ? t(
-                              'office.chat.emptyHint',
-                              'Messages go to the commander. Use @Name to reach someone else.'
-                            )
-                          : t(
-                              'bots.groups.startAConversationWithThisGroupMentionBots',
-                              'Start a conversation with this group. Mention bots with @Name or @everyone.'
-                            )}
-                      </p>
+                      {officeEmptyMembers ? (
+                        <button
+                          type="button"
+                          data-office-transcript-empty-hint=""
+                          onClick={() => openPixelOffice()}
+                          className="mt-2 inline-flex cursor-pointer items-center text-sm text-chat-foreground-faint underline-offset-4 transition-colors hover:text-chat-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          {t('office.section.emptyHint', 'Add people in the Pixel Office')}
+                        </button>
+                      ) : (
+                        <p className="mt-2 text-sm text-chat-foreground-faint">
+                          {isManagedOffice
+                            ? t(
+                                'office.chat.emptyHint',
+                                'Messages go to the commander. Use @Name to reach someone else.'
+                              )
+                            : t(
+                                'bots.groups.startAConversationWithThisGroupMentionBots',
+                                'Start a conversation with this group. Mention bots with @Name or @everyone.'
+                              )}
+                        </p>
+                      )}
                     </div>
                   ) : (
                     <BotGroupMessageList
