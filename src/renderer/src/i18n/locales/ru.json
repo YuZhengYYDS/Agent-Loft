@@ -35811,5 +35811,49 @@
   },
   "skills": {
     "localEmpty": "Проверенные папки навыков пусты. Добавьте локальный навык и обновите список."
+  },
+  "office": {
+    "section": {
+      "title": "Офис",
+      "expand": "Развернуть «Офис»",
+      "collapse": "Свернуть «Офис»",
+      "summary_one": "{{action}}, {{count}} человек",
+      "summary_few": "{{action}}, {{count}} человека",
+      "summary_many": "{{action}}, {{count}} человек",
+      "summary_other": "{{action}}, {{count}} человек",
+      "peopleCount_one": "{{count}} человек",
+      "peopleCount_few": "{{count}} человека",
+      "peopleCount_many": "{{count}} человек",
+      "peopleCount_other": "{{count}} человек",
+      "emptyHint": "Добавьте участников в Пиксельном офисе",
+      "openPixelOffice": "Открыть Пиксельный офис"
+    },
+    "chat": {
+      "openInPixelOffice": "Открыть в Пиксельном офисе",
+      "moreMembers_one": "Ещё +{{count}} участник",
+      "moreMembers_few": "Ещё +{{count}} участника",
+      "moreMembers_many": "Ещё +{{count}} участников",
+      "moreMembers_other": "Ещё +{{count}} участников",
+      "moreMembersTitle_one": "Ещё в чате ({{count}})",
+      "moreMembersTitle_few": "Ещё в чате ({{count}})",
+      "moreMembersTitle_many": "Ещё в чате ({{count}})",
+      "moreMembersTitle_other": "Ещё в чате ({{count}})",
+      "notInChatChip_one": "{{count}} не в чате",
+      "notInChatChip_few": "{{count}} не в чате",
+      "notInChatChip_many": "{{count}} не в чате",
+      "notInChatChip_other": "{{count}} не в чате",
+      "notInChatTitle": "В Пиксельном офисе, не в этом чате",
+      "reasonNotABot": "не бот",
+      "reasonRemoteHost": "на другом компьютере",
+      "reasonOverLimit": "сверх лимита в 32",
+      "reasonNotSynced": "ещё не в чате",
+      "commanderFaceAria": "{{name}}, командир",
+      "managedLockReason": "Офис синхронизируется с Пиксельным офисом. Добавляйте и удаляйте участников и назначайте командира там.",
+      "repliesCommander": "Ответы: Командир ({{name}}), назначается в Пиксельном офисе",
+      "repliesNoCommander": "Нет командира: обратитесь к кому-нибудь через @",
+      "composerPlaceholder": "Напишите командиру или используйте @, чтобы упомянуть кого-то",
+      "emptyHint": "Сообщения отправляются командиру. Используйте @Имя, чтобы обратиться к кому-то ещё.",
+      "commanderTargetGone": "Этого участника больше нет в офисе."
+    }
   }
 }

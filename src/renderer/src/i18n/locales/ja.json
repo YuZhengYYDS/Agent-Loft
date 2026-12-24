@@ -34539,5 +34539,34 @@
   },
   "skills": {
     "localEmpty": "スキャンしたスキルフォルダーは空です。ローカルスキルを追加してから一覧を更新してください。"
+  },
+  "office": {
+    "section": {
+      "title": "オフィス",
+      "expand": "オフィスを展開",
+      "collapse": "オフィスを折りたたむ",
+      "summary_other": "{{action}}、{{count}} 人",
+      "peopleCount_other": "{{count}} 人",
+      "emptyHint": "ピクセルオフィスでメンバーを追加",
+      "openPixelOffice": "ピクセルオフィスを開く"
+    },
+    "chat": {
+      "openInPixelOffice": "ピクセルオフィスで開く",
+      "moreMembers_other": "ほか {{count}} 人のメンバー",
+      "moreMembersTitle_other": "チャットの他のメンバー（{{count}}）",
+      "notInChatChip_other": "チャット外 {{count}} 人",
+      "notInChatTitle": "ピクセルオフィスにいるが、このチャットには参加していません",
+      "reasonNotABot": "ボットではない",
+      "reasonRemoteHost": "別のコンピュータ上",
+      "reasonOverLimit": "上限 32 人を超過",
+      "reasonNotSynced": "まだチャットに参加していません",
+      "commanderFaceAria": "{{name}}、司令官",
+      "managedLockReason": "オフィスはピクセルオフィスと同期されます。メンバーの追加・削除や司令官の設定はピクセルオフィスで行ってください。",
+      "repliesCommander": "返信: 司令官（{{name}}）、ピクセルオフィスで設定",
+      "repliesNoCommander": "司令官なし: @ でメンバーを指定",
+      "composerPlaceholder": "司令官にメッセージを送信、または @ でメンバーを指定",
+      "emptyHint": "メッセージは司令官に届きます。他のメンバーに送るには @名前 を使ってください。",
+      "commanderTargetGone": "そのメンバーはもうオフィスにいません。"
+    }
   }
 }

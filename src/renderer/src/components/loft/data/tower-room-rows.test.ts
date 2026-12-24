@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { Translate } from '@/i18n/use-translate'
 import type { Bot } from '../../../../../shared/bot-types'
 import type { DashboardCard } from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
 import type { BotGroup } from '../../../../../shared/bots/bot-group-record-schema'
@@ -81,5 +82,38 @@ describe('room member sessions', () => {
     const elsewhere = { ...blockedCard('bot-group-member-a'), worktreeId: 'other' }
     const remote = { ...blockedCard('bot-group-member-a'), executionHostId: 'runtime:r' as const }
     expect(towerRoomSessions([group], [elsewhere, remote])).toEqual([])
+  })
+
+  it('uses localized Office name for managed Office group and keeps ordinary groups unchanged', () => {
+    const managedOffice: BotGroup = {
+      ...group,
+      id: 'g-office',
+      name: 'Office HQ',
+      managedBy: 'office'
+    }
+    const ordinaryOffice: BotGroup = {
+      ...group,
+      id: 'g-plain',
+      name: 'Office',
+      folderWorkspaceId: 'ws-plain',
+      members: [{ botId: 'a', sessionId: 'bot-group-member-plain' }],
+      threads: [],
+      managedBy: undefined
+    }
+    const zhT: Translate = (key, fallback) =>
+      key === 'office.section.title' ? '办公室' : (fallback ?? key)
+    const managedEntries = towerRoomSessions([managedOffice], [blockedCard('bot-group-member-a')])
+    const managedRows = buildTowerRoomRows(managedEntries, new Map(), [], undefined, zhT)
+    expect(managedRows[0]?.view.title).toBe('办公室')
+    expect(managedRows[0]?.view.workspace).toBe('办公室')
+
+    const plainCard = {
+      ...blockedCard('bot-group-member-plain'),
+      worktreeId: folderWorkspaceKey('ws-plain')
+    }
+    const plainEntries = towerRoomSessions([ordinaryOffice], [plainCard])
+    const plainRows = buildTowerRoomRows(plainEntries, new Map(), [], undefined, zhT)
+    expect(plainRows[0]?.view.title).toBe('Office')
+    expect(plainRows[0]?.view.workspace).toBe('Office')
   })
 })

@@ -72,17 +72,30 @@ function MemberFaceMenu({
           </span>
         </DropdownMenuLabel>
         {!entry.isCommander ? (
-          <DropdownMenuItem
-            disabled={!canSetCommander}
-            onSelect={() => {
-              if (canSetCommander) {
-                onRequestSetCommander(entry)
-              }
-            }}
-          >
-            <Crown className="size-3.5" />
-            <span>{t('tower.badgeMenu.setCommander', 'Set as commander')}</span>
-          </DropdownMenuItem>
+          canSetCommander ? (
+            <DropdownMenuItem onSelect={() => onRequestSetCommander(entry)}>
+              <Crown className="size-3.5" />
+              <span>{t('tower.badgeMenu.setCommander', 'Set as commander')}</span>
+            </DropdownMenuItem>
+          ) : (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span className="block">
+                  <DropdownMenuItem
+                    disabled
+                    data-office-set-commander-disabled=""
+                    onSelect={(event) => event.preventDefault()}
+                  >
+                    <Crown className="size-3.5" />
+                    <span>{t('tower.badgeMenu.setCommander', 'Set as commander')}</span>
+                  </DropdownMenuItem>
+                </span>
+              </TooltipTrigger>
+              <TooltipContent side="right" sideOffset={6} className="max-w-64">
+                {t('office.chat.commanderTargetGone', 'That person is no longer in the office.')}
+              </TooltipContent>
+            </Tooltip>
+          )
         ) : null}
         <DropdownMenuItem
           onSelect={() =>

@@ -1,3 +1,5 @@
+import type { Translate } from '@/i18n/use-translate'
+import { botGroupDisplayName } from '@/lib/bot-group-room-label'
 import type { DashboardCard } from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
 import { chatPaneKey } from '../../../../../shared/agent-session/view/chat-pane-address'
 import type { BotGroup } from '../../../../../shared/bots/bot-group-record-schema'
@@ -61,7 +63,8 @@ export function buildTowerRoomRows(
   entries: readonly TowerRoomSession[],
   facts: ReadonlyMap<string, TowerEntryFact>,
   existing: readonly TowerSessionRow[],
-  nativeQuestions: ReadonlyMap<string, string> = NO_TOWER_NATIVE_QUESTIONS
+  nativeQuestions: ReadonlyMap<string, string> = NO_TOWER_NATIVE_QUESTIONS,
+  t?: Translate
 ): TowerSessionRow[] {
   const rows = entries.flatMap((entry): TowerSessionRow[] => {
     const { group, card, sessionId } = entry
@@ -75,11 +78,12 @@ export function buildTowerRoomRows(
       return []
     }
     const fact = facts.get(card.paneKey)
+    const groupTitle = botGroupDisplayName(group, t)
     return [
       {
         view: {
           id: towerRoomSessionId(entry),
-          title: card.conversationName?.trim() || card.task?.trim() || group.name,
+          title: card.conversationName?.trim() || card.task?.trim() || groupTitle,
           kind: 'chat',
           origin: 'home',
           homeChat: false,
@@ -88,7 +92,7 @@ export function buildTowerRoomRows(
             launchOutcome: null,
             pendingInputOrApproval: fact?.pendingInputOrApproval ?? false
           }),
-          workspace: group.name,
+          workspace: groupTitle,
           model: fact?.model ?? null,
           pendingQuestion: towerPendingQuestion(
             card,

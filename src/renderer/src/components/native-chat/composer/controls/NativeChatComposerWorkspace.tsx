@@ -10,6 +10,9 @@ import { usePublishedMachineName } from '@/components/machine-identity/use-publi
 import { useRuntimeHostStatusSelector } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { getWorktreeGitIdentityDisplay } from '../../../../../../shared/worktree/row-display/git-identity-display'
 import { parseExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import { useBotGroupForWorkspace } from '@/components/bots/bot-workspace'
+import { botGroupDisplayName } from '@/lib/bot-group-room-label'
+import { isOfficeManagedGroup } from '../../../../../../shared/bots/office-group'
 import {
   createNativeChatComposerWorkspaceSelector,
   type NativeChatComposerWorkspaceTarget
@@ -67,6 +70,15 @@ export function NativeChatComposerWorkspace({
     parsedHost?.kind === 'runtime' && machine === parsedHost.environmentId
       ? (probedMachineName ?? machine)
       : machine
+
+  const workspaceGroup = useBotGroupForWorkspace(rowWorktreeId ?? null)
+  const displayedCheckout =
+    checkout &&
+    workspaceGroup &&
+    (!hostId || workspaceGroup.hostId === hostId) &&
+    isOfficeManagedGroup(workspaceGroup)
+      ? botGroupDisplayName(workspaceGroup, t)
+      : checkout
 
   const identity = getWorktreeGitIdentityDisplay({ branch, head })
   const label =
@@ -143,7 +155,7 @@ export function NativeChatComposerWorkspace({
           )}
         </span>
       )}
-      {checkout && (
+      {displayedCheckout && (
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -158,12 +170,12 @@ export function NativeChatComposerWorkspace({
               aria-label={t(
                 'components.native-chat.composerWorkspace.copyIdentity',
                 'Copy {{value0}}',
-                { value0: checkout }
+                { value0: displayedCheckout }
               )}
-              onClick={() => void copyValue(checkout)}
+              onClick={() => void copyValue(displayedCheckout)}
             >
               <Folder className="size-3" aria-hidden />
-              <span className={FOOTER_TEXT}>{checkout}</span>
+              <span className={FOOTER_TEXT}>{displayedCheckout}</span>
             </Button>
           </TooltipTrigger>
           <TooltipContent side="top" sideOffset={4}>

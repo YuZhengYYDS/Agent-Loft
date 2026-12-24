@@ -73,9 +73,9 @@ export function useTowerView(): TowerView {
     const own = buildTowerSessionRows(projection.rows, facts, nativeQuestions)
     return sortTowerSessionRows([
       ...own,
-      ...buildTowerRoomRows(roomEntries, facts, own, nativeQuestions)
+      ...buildTowerRoomRows(roomEntries, facts, own, nativeQuestions, t)
     ])
-  }, [projection.rows, roomEntries, facts, nativeQuestions])
+  }, [projection.rows, roomEntries, facts, nativeQuestions, t])
   const bots = useMemo(() => hostsSnap.hosts.flatMap((host) => host.bots), [hostsSnap])
   const botsByRef = useMemo(() => new Map(bots.map((bot) => [botRefKey(bot), bot])), [bots])
   const specialties = useBotPurposes(botsEnabled)

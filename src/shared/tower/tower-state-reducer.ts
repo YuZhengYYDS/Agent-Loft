@@ -131,11 +131,8 @@ export function applyTowerIntent(
     case 'set-commander': {
       if (intent.memberId !== null) {
         const target = find(intent.memberId)
-        if (!target) {
+        if (!target || target.presence !== 'active') {
           return fail(state, 'unknown-member')
-        }
-        if (target.presence !== 'active') {
-          return fail(state, 'invalid')
         }
       }
       memberId = intent.memberId

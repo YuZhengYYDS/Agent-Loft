@@ -34539,5 +34539,34 @@
   },
   "skills": {
     "localEmpty": "검색한 스킬 폴더가 비어 있습니다. 로컬 스킬을 추가한 후 목록을 새로고침하세요."
+  },
+  "office": {
+    "section": {
+      "title": "오피스",
+      "expand": "오피스 확장",
+      "collapse": "오피스 축소",
+      "summary_other": "{{action}}, {{count}}명",
+      "peopleCount_other": "{{count}}명",
+      "emptyHint": "픽셀 오피스에서 멤버 추가",
+      "openPixelOffice": "픽셀 오피스 열기"
+    },
+    "chat": {
+      "openInPixelOffice": "픽셀 오피스에서 열기",
+      "moreMembers_other": "멤버 {{count}}명 더 보기",
+      "moreMembersTitle_other": "채팅의 다른 멤버 ({{count}})",
+      "notInChatChip_other": "채팅 미참여 {{count}}명",
+      "notInChatTitle": "픽셀 오피스에는 있지만 이 채팅에는 참여하지 않음",
+      "reasonNotABot": "봇이 아님",
+      "reasonRemoteHost": "다른 컴퓨터에 있음",
+      "reasonOverLimit": "32명 제한 초과",
+      "reasonNotSynced": "아직 채팅에 없음",
+      "commanderFaceAria": "{{name}}, 지휘관",
+      "managedLockReason": "오피스는 픽셀 오피스와 동기화됩니다. 멤버 추가·제거 및 지휘관 설정은 픽셀 오피스에서 진행하세요.",
+      "repliesCommander": "답장: 지휘관({{name}}), 픽셀 오피스에서 설정",
+      "repliesNoCommander": "지휘관 없음: @로 멤버를 지정하세요",
+      "composerPlaceholder": "지휘관에게 메시지 보내기, 또는 @로 다른 멤버 지정",
+      "emptyHint": "메시지는 지휘관에게 전달됩니다. 다른 멤버에게 보내려면 @이름을 사용하세요.",
+      "commanderTargetGone": "해당 멤버는 더 이상 오피스에 없습니다."
+    }
   }
 }

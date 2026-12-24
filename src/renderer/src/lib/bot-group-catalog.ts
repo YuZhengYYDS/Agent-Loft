@@ -1,6 +1,6 @@
 import type { BotGroup } from '../../../shared/bots/bot-group'
 import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-signal-reason'
-import { botGroupRoomLabel } from './bot-group-room-label'
+import { botGroupDisplayName, botGroupRoomLabel } from './bot-group-room-label'
 import { refreshBotHostGroups } from './bot-group-list'
 import { botTarget, callBotRpc } from './bot-hosts'
 import { callBotGroupRpc } from './bot-group-rpc'
@@ -97,7 +97,7 @@ export async function openBotGroupRoom(
         'bots.groups.homeUnavailable',
         'The home workspace for “{{name}}” on {{host}} is unavailable.',
         {
-          name: group.name,
+          name: botGroupDisplayName(group),
           host: selectExecutionHostDisplayLabel(useAppStore.getState(), group.hostId)
         }
       ),

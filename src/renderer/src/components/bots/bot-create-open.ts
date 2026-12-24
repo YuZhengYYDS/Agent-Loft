@@ -2,6 +2,7 @@ import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { openBotHomeTab } from '@/lib/bot-catalog'
 import { openBotGroup } from '@/lib/bot-group-catalog'
+import { botGroupDisplayName } from '@/lib/bot-group-room-label'
 import {
   claimCreatedBotGroupInCurrentWindow,
   claimCreatedBotInCurrentWindow
@@ -30,7 +31,7 @@ export function openCreatedBotGroup(group: BotGroup): void {
   void open().catch((error: unknown) =>
     toast.error(
       translate('bots.groups.createdNotOpened', 'Created “{{name}}”, but couldn’t open it.', {
-        name: group.name
+        name: botGroupDisplayName(group)
       }),
       {
         id: `bot-group-open:${group.id}`,

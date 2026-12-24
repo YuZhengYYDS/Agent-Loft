@@ -34536,5 +34536,39 @@
   },
   "skills": {
     "localEmpty": "Die durchsuchten Skill-Ordner sind leer. Füge einen lokalen Skill hinzu und aktualisiere dann die Liste."
+  },
+  "office": {
+    "section": {
+      "title": "Büro",
+      "expand": "Büro ausklappen",
+      "collapse": "Büro einklappen",
+      "summary_one": "{{action}}, {{count}} Person",
+      "summary_other": "{{action}}, {{count}} Personen",
+      "peopleCount_one": "{{count}} Person",
+      "peopleCount_other": "{{count}} Personen",
+      "emptyHint": "Personen im Pixel-Büro hinzufügen",
+      "openPixelOffice": "Pixel-Büro öffnen"
+    },
+    "chat": {
+      "openInPixelOffice": "Im Pixel-Büro öffnen",
+      "moreMembers_one": "+{{count}} weiteres Mitglied",
+      "moreMembers_other": "+{{count}} weitere Mitglieder",
+      "moreMembersTitle_one": "Weitere im Chat ({{count}})",
+      "moreMembersTitle_other": "Weitere im Chat ({{count}})",
+      "notInChatChip_one": "{{count}} nicht im Chat",
+      "notInChatChip_other": "{{count}} nicht im Chat",
+      "notInChatTitle": "Im Pixel-Büro, nicht in diesem Chat",
+      "reasonNotABot": "kein Bot",
+      "reasonRemoteHost": "auf einem anderen Computer",
+      "reasonOverLimit": "über dem Limit von 32",
+      "reasonNotSynced": "noch nicht im Chat",
+      "commanderFaceAria": "{{name}}, Leitung",
+      "managedLockReason": "Das Büro folgt dem Pixel-Büro. Füge dort Personen hinzu, entferne sie oder lege die Leitung fest.",
+      "repliesCommander": "Antworten: Leitung ({{name}}), im Pixel-Büro festgelegt",
+      "repliesNoCommander": "Keine Leitung: Sprich jemanden mit @ an",
+      "composerPlaceholder": "Nachricht an die Leitung oder mit @ jemanden erwähnen",
+      "emptyHint": "Nachrichten gehen an die Leitung. Verwende @Name, um jemand anderen zu erreichen.",
+      "commanderTargetGone": "Diese Person ist nicht mehr im Büro."
+    }
   }
 }

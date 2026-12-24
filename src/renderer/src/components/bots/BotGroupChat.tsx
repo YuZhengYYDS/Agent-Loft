@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import { useBots } from '@/lib/bot-catalog'
 import { useBotGroups } from '@/lib/bot-group-list'
-import { botGroupRoomLabel } from '@/lib/bot-group-room-label'
+import { botGroupDisplayName, botGroupRoomLabel } from '@/lib/bot-group-room-label'
 import { isOfficeManagedGroup } from '../../../../shared/bots/office-group'
 import { OfficeChatHeader } from '../office/OfficeChatHeader'
 import { useBotGroupTranscript } from './use-bot-group-transcript'
@@ -287,13 +287,18 @@ export function BotGroupChat({
                   ) : messages.length === 0 && !pendingRow ? (
                     <div className="py-12 text-center">
                       <h2 className="text-sm font-medium text-chat-foreground">
-                        {roomName ?? group?.name}
+                        {roomName ?? (group ? botGroupDisplayName(group, t) : undefined)}
                       </h2>
                       <p className="mt-2 text-sm text-chat-foreground-faint">
-                        {t(
-                          'bots.groups.startAConversationWithThisGroupMentionBots',
-                          'Start a conversation with this group. Mention bots with @Name or @everyone.'
-                        )}
+                        {isManagedOffice
+                          ? t(
+                              'office.chat.emptyHint',
+                              'Messages go to the commander. Use @Name to reach someone else.'
+                            )
+                          : t(
+                              'bots.groups.startAConversationWithThisGroupMentionBots',
+                              'Start a conversation with this group. Mention bots with @Name or @everyone.'
+                            )}
                       </p>
                     </div>
                   ) : (

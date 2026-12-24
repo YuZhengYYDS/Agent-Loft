@@ -35180,5 +35180,44 @@
   },
   "skills": {
     "localEmpty": "As pastas de skills escaneadas estão vazias. Adicione uma skill local e atualize a lista."
+  },
+  "office": {
+    "section": {
+      "title": "Escritório",
+      "expand": "Expandir Escritório",
+      "collapse": "Recolher Escritório",
+      "summary_one": "{{action}}, {{count}} pessoa",
+      "summary_many": "{{action}}, {{count}} pessoas",
+      "summary_other": "{{action}}, {{count}} pessoas",
+      "peopleCount_one": "{{count}} pessoa",
+      "peopleCount_many": "{{count}} pessoas",
+      "peopleCount_other": "{{count}} pessoas",
+      "emptyHint": "Adicione pessoas no Escritório Pixel",
+      "openPixelOffice": "Abrir Escritório Pixel"
+    },
+    "chat": {
+      "openInPixelOffice": "Abrir no Escritório Pixel",
+      "moreMembers_one": "+{{count}} membro",
+      "moreMembers_many": "+{{count}} membros",
+      "moreMembers_other": "+{{count}} membros",
+      "moreMembersTitle_one": "Mais no chat ({{count}})",
+      "moreMembersTitle_many": "Mais no chat ({{count}})",
+      "moreMembersTitle_other": "Mais no chat ({{count}})",
+      "notInChatChip_one": "{{count}} fora do chat",
+      "notInChatChip_many": "{{count}} fora do chat",
+      "notInChatChip_other": "{{count}} fora do chat",
+      "notInChatTitle": "No Escritório Pixel, fora deste chat",
+      "reasonNotABot": "não é um bot",
+      "reasonRemoteHost": "em outro computador",
+      "reasonOverLimit": "acima do limite de 32",
+      "reasonNotSynced": "ainda não está no chat",
+      "commanderFaceAria": "{{name}}, comandante",
+      "managedLockReason": "O Escritório acompanha o Escritório Pixel. Adicione ou remova pessoas e defina o comandante por lá.",
+      "repliesCommander": "Respostas: Comandante ({{name}}), definido no Escritório Pixel",
+      "repliesNoCommander": "Sem comandante: mencione alguém com @",
+      "composerPlaceholder": "Envie mensagem ao comandante ou use @ para mencionar alguém",
+      "emptyHint": "As mensagens vão para o comandante. Use @Nome para falar com outra pessoa.",
+      "commanderTargetGone": "Essa pessoa não está mais no escritório."
+    }
   }
 }

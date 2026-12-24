@@ -34539,5 +34539,39 @@
   },
   "skills": {
     "localEmpty": "Taranan beceri klasörleri boş. Yerel bir beceri ekledikten sonra listeyi yenileyin."
+  },
+  "office": {
+    "section": {
+      "title": "Ofis",
+      "expand": "Ofis’i genişlet",
+      "collapse": "Ofis’i daralt",
+      "summary_one": "{{action}}, {{count}} kişi",
+      "summary_other": "{{action}}, {{count}} kişi",
+      "peopleCount_one": "{{count}} kişi",
+      "peopleCount_other": "{{count}} kişi",
+      "emptyHint": "Piksel Ofis’te kişi ekleyin",
+      "openPixelOffice": "Piksel Ofis’i aç"
+    },
+    "chat": {
+      "openInPixelOffice": "Piksel Ofis’te aç",
+      "moreMembers_one": "+{{count}} üye daha",
+      "moreMembers_other": "+{{count}} üye daha",
+      "moreMembersTitle_one": "Sohbetteki diğer üyeler ({{count}})",
+      "moreMembersTitle_other": "Sohbetteki diğer üyeler ({{count}})",
+      "notInChatChip_one": "{{count}} kişi sohbette değil",
+      "notInChatChip_other": "{{count}} kişi sohbette değil",
+      "notInChatTitle": "Piksel Ofis’te, bu sohbette değil",
+      "reasonNotABot": "bot değil",
+      "reasonRemoteHost": "başka bir bilgisayarda",
+      "reasonOverLimit": "32 kişi sınırının üzerinde",
+      "reasonNotSynced": "henüz sohbette değil",
+      "commanderFaceAria": "{{name}}, komutan",
+      "managedLockReason": "Ofis, Piksel Ofis ile senkronize edilir. Kişi ekleme, çıkarma ve komutan atama işlemlerini oradan yapın.",
+      "repliesCommander": "Yanıtlar: Komutan ({{name}}), Piksel Ofis’te belirlenir",
+      "repliesNoCommander": "Komutan yok: birine @ ile seslenin",
+      "composerPlaceholder": "Komutana mesaj yazın veya birinden bahsetmek için @ kullanın",
+      "emptyHint": "Mesajlar komutana gider. Başka birine ulaşmak için @Ad kullanın.",
+      "commanderTargetGone": "Bu kişi artık ofiste değil."
+    }
   }
 }

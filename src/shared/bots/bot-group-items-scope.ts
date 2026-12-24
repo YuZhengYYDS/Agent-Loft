@@ -1,10 +1,16 @@
 import type { BotChatTreeChat } from './bot-chat-tree'
 import { findBotGroupRoomOfSession, type BotGroup } from './bot-group'
+import { isOfficeManagedGroup } from './office-group'
 import type { BotItem } from './bot-items'
 import { CONNECTOR_SOURCE_NAMES } from '../connectors/external-conversation-link'
 
 export type BotGroupItemsScope = 'group' | 'all'
-export type BotGroupSourceLabels = { home: string; chatFallback: string; botSettings: string }
+export type BotGroupSourceLabels = {
+  home: string
+  chatFallback: string
+  botSettings: string
+  office?: string
+}
 type ScopedItem = Pick<BotItem, 'chat' | 'madeBy'>
 export type BotChatLookup = {
   homeChatId: string | null
@@ -48,8 +54,13 @@ export const botNeedChat = (n: BotScopeNeed, l: BotChatLookup): string | null =>
         ? botActivityRowChat(n.row, l)
         : null
 
-const groupName = (gs: readonly BotGroup[], id: string) =>
-  findBotGroupRoomOfSession(gs, id)?.group.name ?? null
+const groupName = (gs: readonly BotGroup[], id: string, officeLabel?: string) => {
+  const found = findBotGroupRoomOfSession(gs, id)?.group
+  if (!found) {
+    return null
+  }
+  return officeLabel && isOfficeManagedGroup(found) ? officeLabel : found.name
+}
 
 export const botGroupItemInGroup = (i: ScopedItem, ids: ReadonlySet<string>): boolean =>
   ids.has(i.chat.id) || (i.chat.kind === 'home' && i.madeBy != null && ids.has(i.madeBy.chatId))
@@ -60,8 +71,8 @@ export const botGroupItemSource = (
   lb: BotGroupSourceLabels
 ) =>
   i.chat.kind === 'home'
-    ? ((i.madeBy ? groupName(gs, i.madeBy.chatId) : null) ?? lb.home)
-    : (groupName(gs, i.chat.id) ?? (i.chat.title || lb.chatFallback))
+    ? ((i.madeBy ? groupName(gs, i.madeBy.chatId, lb.office) : null) ?? lb.home)
+    : (groupName(gs, i.chat.id, lb.office) ?? (i.chat.title || lb.chatFallback))
 
 export const botGroupChatSource = (
   chatId: string | null,
@@ -73,9 +84,9 @@ export const botGroupChatSource = (
   chat
     ? chat.origin === 'home'
       ? lb.home
-      : (groupName(gs, chat.chatId) ?? (chat.title || null))
+      : (groupName(gs, chat.chatId, lb.office) ?? (chat.title || null))
     : chatId
-      ? (groupName(gs, chatId) ?? (chatId === homeId ? lb.home : null))
+      ? (groupName(gs, chatId, lb.office) ?? (chatId === homeId ? lb.home : null))
       : null
 
 export function botGroupNeedSource(

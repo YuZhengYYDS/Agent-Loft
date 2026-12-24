@@ -35175,5 +35175,44 @@
   },
   "skills": {
     "localEmpty": "Les dossiers de skills analysés sont vides. Ajoutez un skill local, puis actualisez la liste."
+  },
+  "office": {
+    "section": {
+      "title": "Bureau",
+      "expand": "Déplier la section Bureau",
+      "collapse": "Replier la section Bureau",
+      "summary_one": "{{action}} · {{count}} personne",
+      "summary_many": "{{action}} · {{count}} personnes",
+      "summary_other": "{{action}} · {{count}} personnes",
+      "peopleCount_one": "{{count}} personne",
+      "peopleCount_many": "{{count}} personnes",
+      "peopleCount_other": "{{count}} personnes",
+      "emptyHint": "Ajoutez des personnes dans le Bureau pixel",
+      "openPixelOffice": "Ouvrir le Bureau pixel"
+    },
+    "chat": {
+      "openInPixelOffice": "Ouvrir dans le Bureau pixel",
+      "moreMembers_one": "+{{count}} autre membre",
+      "moreMembers_many": "+{{count}} autres membres",
+      "moreMembers_other": "+{{count}} autres membres",
+      "moreMembersTitle_one": "Autres membres du chat ({{count}})",
+      "moreMembersTitle_many": "Autres membres du chat ({{count}})",
+      "moreMembersTitle_other": "Autres membres du chat ({{count}})",
+      "notInChatChip_one": "{{count}} hors du chat",
+      "notInChatChip_many": "{{count}} hors du chat",
+      "notInChatChip_other": "{{count}} hors du chat",
+      "notInChatTitle": "Dans le Bureau pixel, pas dans ce chat",
+      "reasonNotABot": "n’est pas un bot",
+      "reasonRemoteHost": "sur un autre ordinateur",
+      "reasonOverLimit": "au-delà de la limite de 32",
+      "reasonNotSynced": "pas encore dans le chat",
+      "commanderFaceAria": "{{name}}, commandant",
+      "managedLockReason": "Le Bureau suit le Bureau pixel. Ajoutez ou retirez des personnes et désignez le commandant depuis celui-ci.",
+      "repliesCommander": "Réponses : Commandant ({{name}}), défini dans le Bureau pixel",
+      "repliesNoCommander": "Aucun commandant : mentionnez quelqu’un avec @",
+      "composerPlaceholder": "Écrivez au commandant, ou @ pour mentionner quelqu’un",
+      "emptyHint": "Les messages vont au commandant. Utilisez @Nom pour vous adresser à quelqu’un d’autre.",
+      "commanderTargetGone": "Cette personne n’est plus dans le Bureau."
+    }
   }
 }
