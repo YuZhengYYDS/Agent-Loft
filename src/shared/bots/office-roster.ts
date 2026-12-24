@@ -33,6 +33,11 @@ export type OfficeRosterSummary<B extends OfficeRosterBot = Bot> = {
   readonly peopleCount: number
 }
 
+export type OfficeRosterOptions = {
+  /** Active local tower memberIds newly added to the office and temporarily held while group sync catches up. */
+  readonly heldNotSyncedMemberIds?: ReadonlySet<string>
+}
+
 function resolveMemberName(
   member: TowerMemberRecord,
   botsByHostAndId: ReadonlyMap<string, OfficeRosterBot>
@@ -48,12 +53,13 @@ function resolveMemberName(
 
 /**
  * Computes the Office chat roster, commander, not-in-chat people, and shared people count
- * from the managed group, live bots, and TowerState.
+ * from one consistent group-anchored snapshot plus office-only people from TowerState.
  */
 export function buildOfficeRosterSummary<B extends OfficeRosterBot>(
   group: Pick<BotGroup, 'hostId' | 'members' | 'remoteMembers' | 'replyMode'>,
   bots: readonly B[],
-  towerState: TowerState | null
+  towerState: TowerState | null,
+  options?: OfficeRosterOptions
 ): OfficeRosterSummary<B> {
   const botsByHostAndId = new Map<string, B>()
   for (const bot of bots) {
@@ -82,28 +88,23 @@ export function buildOfficeRosterSummary<B extends OfficeRosterBot>(
     }
   }
 
-  let commanderBotId: string | null = null
-  let commanderMemberId: string | null = null
-  if (towerState) {
-    const activeCommander = towerState.commanderMemberId
-      ? activeTowerMembers.find((member) => member.memberId === towerState.commanderMemberId)
-      : undefined
-    if (
-      activeCommander?.source.kind === 'bot' &&
-      activeCommander.source.hostId === group.hostId &&
-      groupLocalBotIds.has(activeCommander.source.botId)
-    ) {
-      commanderBotId = activeCommander.source.botId
-      commanderMemberId = activeCommander.memberId
-    }
-  } else if (group.replyMode.kind === 'bot' && groupLocalBotIds.has(group.replyMode.botId)) {
-    commanderBotId = group.replyMode.botId
-  }
-
   const localChatBots = group.members.flatMap((member) => {
     const bot = botsByHostAndId.get(`${group.hostId}\0${member.botId}`)
     return bot ? [bot] : []
   })
+  const localChatBotIds = new Set(localChatBots.map((bot) => bot.id))
+
+  // Derive commander from the group record so strip order, star, and reply line never split from group membership.
+  const commanderBotId =
+    group.replyMode.kind === 'bot' &&
+    groupLocalBotIds.has(group.replyMode.botId) &&
+    (bots.length === 0 || localChatBotIds.has(group.replyMode.botId))
+      ? group.replyMode.botId
+      : null
+  const commanderMemberId = commanderBotId
+    ? (towerLocalBotById.get(commanderBotId)?.memberId ?? null)
+    : null
+
   const orderedChatBots = orderOfficeMembers(localChatBots, commanderBotId)
   const inChat: OfficeChatMemberEntry<B>[] = orderedChatBots.map((bot) => ({
     bot,
@@ -114,6 +115,7 @@ export function buildOfficeRosterSummary<B extends OfficeRosterBot>(
   const overChatCap =
     activeLocalBotCount > OFFICE_CHAT_LOCAL_MEMBER_LIMIT ||
     group.members.length >= OFFICE_CHAT_LOCAL_MEMBER_LIMIT
+  const heldNotSynced = options?.heldNotSyncedMemberIds
   const notInChat: OfficeNotInChatPerson[] = []
   for (const member of activeTowerMembers) {
     if (member.source.kind === 'session') {
@@ -138,16 +140,36 @@ export function buildOfficeRosterSummary<B extends OfficeRosterBot>(
       continue
     }
     if (!groupLocalBotIds.has(member.source.botId)) {
+      // A local bot already removed from the live bots catalog is being deleted; skip until tower sync retires it.
+      if (
+        bots.length > 0 &&
+        !botsByHostAndId.has(`${member.source.hostId}\0${member.source.botId}`)
+      ) {
+        continue
+      }
+      const reason: OfficeNotInChatReason = overChatCap ? 'over-limit' : 'not-synced'
+      if (reason === 'not-synced' && heldNotSynced?.has(member.memberId)) {
+        continue
+      }
       notInChat.push({
         memberId: member.memberId,
         employeeNo: member.employeeNo,
         name: resolveMemberName(member, botsByHostAndId),
-        reason: overChatCap ? 'over-limit' : 'not-synced'
+        reason
       })
     }
   }
 
-  const inChatCount = Math.max(inChat.length, group.members.length)
+  // Only count unresolved group members before bots load; deleted bots drop out with their faces.
+  const unresolvedBeforeCatalogLoad =
+    bots.length === 0
+      ? group.members.filter(
+          (member) =>
+            !botsByHostAndId.has(`${group.hostId}\0${member.botId}`) &&
+            (towerState === null || towerLocalBotById.has(member.botId))
+        ).length
+      : 0
+  const inChatCount = inChat.length + unresolvedBeforeCatalogLoad
   return {
     commanderBotId,
     commanderMemberId,

@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react'
 import { Building2, MoreHorizontal, Users } from 'lucide-react'
 import { createTowerActions } from '@/components/loft/data/tower-actions'
 import { getTowerBridge } from '@/components/loft/data/tower-bridge'
-import { useTowerState } from '@/components/loft/data/use-tower-state'
 import { openPixelOffice } from '@/components/loft/pixel-office-dialog-state'
 import { TowerCommanderConfirmDialog } from '@/components/loft/ui/TowerCommanderConfirmDialog'
 import { Button } from '@/components/ui/button'
@@ -16,12 +15,10 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useTranslate } from '@/i18n/use-translate'
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
-import {
-  buildOfficeRosterSummary,
-  type OfficeChatMemberEntry
-} from '../../../../shared/bots/office-roster'
+import type { OfficeChatMemberEntry } from '../../../../shared/bots/office-roster'
 import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
 import { OfficeChatMemberStrip } from './OfficeChatMemberStrip'
+import { useOfficeRoster } from './use-office-roster'
 
 const NOOP = (): void => {}
 const RETURN_FALSE = (): boolean => false
@@ -58,15 +55,11 @@ export function OfficeChatHeader({
   bots: readonly Bot[]
 }): React.JSX.Element {
   const t = useTranslate()
-  const bridge = getTowerBridge()
-  const { state: towerState } = useTowerState(bridge)
   const towerActions = useOfficeChatCommanderAction()
   const [pendingCommander, setPendingCommander] = useState<OfficeChatMemberEntry | null>(null)
 
-  const roster = useMemo(
-    () => buildOfficeRosterSummary(group, bots, towerState),
-    [group, bots, towerState]
-  )
+  const { roster } = useOfficeRoster(group, bots)
+  const isEmpty = roster.peopleCount === 0
   const commanderEntry = roster.inChat[0]?.isCommander ? roster.inChat[0] : null
   const title = t('office.section.title', 'Office')
   const countLabel = t('office.section.peopleCount', '{{count}} people', {
@@ -86,7 +79,7 @@ export function OfficeChatHeader({
   return (
     <header
       data-office-chat-header=""
-      className="shrink-0 border-b border-border bg-chat-pane px-4 py-2.5"
+      className="@container shrink-0 border-b border-border bg-chat-pane px-4 py-2.5"
     >
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
         <div className="flex min-w-0 items-center gap-2">
@@ -96,12 +89,14 @@ export function OfficeChatHeader({
           >
             {title}
           </h2>
-          <span
-            data-office-chat-people-count=""
-            className="shrink-0 text-xs text-chat-foreground-faint tabular-nums"
-          >
-            · {countLabel}
-          </span>
+          {isEmpty ? null : (
+            <span
+              data-office-chat-people-count=""
+              className="shrink-0 text-xs text-chat-foreground-faint tabular-nums"
+            >
+              · {countLabel}
+            </span>
+          )}
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <Button
@@ -160,18 +155,32 @@ export function OfficeChatHeader({
         </div>
       </div>
 
-      <OfficeChatMemberStrip
-        inChat={roster.inChat}
-        notInChat={roster.notInChat}
-        onRequestSetCommander={setPendingCommander}
-      />
+      {isEmpty ? (
+        <button
+          type="button"
+          data-office-chat-empty-hint=""
+          onClick={() => openPixelOffice()}
+          className="mt-1.5 inline-flex cursor-pointer items-center gap-1.5 text-left text-xs leading-4 text-chat-foreground-faint transition-colors hover:text-chat-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <Building2 aria-hidden="true" className="size-3.5 shrink-0" />
+          <span>{t('office.section.emptyHint', 'Add people in the Pixel Office')}</span>
+        </button>
+      ) : (
+        <>
+          <OfficeChatMemberStrip
+            inChat={roster.inChat}
+            notInChat={roster.notInChat}
+            onRequestSetCommander={setPendingCommander}
+          />
 
-      <p
-        data-office-reply-line=""
-        className="mt-1.5 text-xs leading-4 text-chat-foreground-faint break-words"
-      >
-        {replyLine}
-      </p>
+          <p
+            data-office-reply-line=""
+            className="mt-1.5 min-h-8 text-xs leading-4 text-chat-foreground-faint break-words @[26rem]:min-h-4"
+          >
+            {replyLine}
+          </p>
+        </>
+      )}
 
       {pendingCommander?.towerMemberId ? (
         <TowerCommanderConfirmDialog

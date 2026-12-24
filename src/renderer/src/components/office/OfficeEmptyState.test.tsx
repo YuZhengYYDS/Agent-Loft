@@ -1,9 +1,13 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
+import {
+  closePixelOffice,
+  usePixelOfficeDialogState
+} from '@/components/loft/pixel-office-dialog-state'
 import { BotGroupChat } from '@/components/bots/BotGroupChat'
 
 const managedOfficeGroup: BotGroup = {
@@ -29,7 +33,18 @@ const ordinaryNamedOfficeGroup: BotGroup = {
   managedBy: undefined
 }
 
-const allGroups: readonly BotGroup[] = [managedOfficeGroup, ordinaryNamedOfficeGroup]
+const emptyManagedOfficeGroup: BotGroup = {
+  ...managedOfficeGroup,
+  id: 'group-office-empty',
+  members: [],
+  replyMode: { kind: 'mentions' }
+}
+
+const allGroups: readonly BotGroup[] = [
+  managedOfficeGroup,
+  emptyManagedOfficeGroup,
+  ordinaryNamedOfficeGroup
+]
 const allBots: readonly Bot[] = [
   {
     id: 'bot-a',
@@ -165,5 +180,24 @@ describe('Office empty state copy', () => {
         'Start a conversation with this group. Mention bots with @Name or @everyone.'
       )
     ).toBeTruthy()
+  })
+
+  it('shows the clickable add hint in the empty Office chat area when the Office has 0 members', () => {
+    function Probe(): React.JSX.Element {
+      const { open } = usePixelOfficeDialogState()
+      return <span data-testid="probe">{open ? 'open' : 'closed'}</span>
+    }
+    closePixelOffice()
+    render(
+      <TooltipProvider>
+        <Probe />
+        <BotGroupChat roomId="group-office-empty" tabId="tab-empty" isVisible isFocusedGroup />
+      </TooltipProvider>
+    )
+    const hint = document.querySelector<HTMLButtonElement>('[data-office-transcript-empty-hint]')!
+    expect(hint.textContent).toBe('Add people in the Pixel Office')
+    fireEvent.click(hint)
+    expect(screen.getByTestId('probe').textContent).toBe('open')
+    closePixelOffice()
   })
 })

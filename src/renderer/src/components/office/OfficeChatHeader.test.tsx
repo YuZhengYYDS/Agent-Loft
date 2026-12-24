@@ -192,7 +192,7 @@ describe('OfficeChatHeader', () => {
     }
     const group = makeOfficeGroup(['sage', 'fable', 'nova'], 'fable')
 
-    render(
+    const { rerender } = render(
       <TooltipProvider>
         <DialogStateProbe />
         <OfficeChatHeader group={group} bots={bots} />
@@ -248,17 +248,29 @@ describe('OfficeChatHeader', () => {
     expect(appliedIntents[0]).toMatchObject({ type: 'set-commander', memberId: 'm-sage' })
     expect(groupRpcSpy).not.toHaveBeenCalled()
 
-    // Strip order and reply line follow the new commander immediately.
-    await waitFor(() => {
-      const updatedFaces = Array.from(
-        document.querySelectorAll<HTMLElement>('[data-office-member-face]')
-      )
-      expect(updatedFaces[0]?.getAttribute('data-office-member-face')).toBe('sage')
-      expect(updatedFaces[0]?.getAttribute('data-office-commander')).toBe('true')
-      expect(document.querySelector('[data-office-reply-line]')?.textContent).toBe(
-        'Replies: Commander (Sage), set in the pixel office'
-      )
-    })
+    // Header stays anchored to the group snapshot until group.replyMode catches up (no mixed state).
+    expect(
+      document.querySelector('[data-office-member-face]')?.getAttribute('data-office-member-face')
+    ).toBe('fable')
+    expect(document.querySelector('[data-office-reply-line]')?.textContent).toBe(
+      'Replies: Commander (Fable 5.2), set in the pixel office'
+    )
+
+    // Once group catches up, strip order, commander star, and reply line flip together.
+    rerender(
+      <TooltipProvider>
+        <DialogStateProbe />
+        <OfficeChatHeader group={makeOfficeGroup(['sage', 'fable', 'nova'], 'sage')} bots={bots} />
+      </TooltipProvider>
+    )
+    const updatedFaces = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-office-member-face]')
+    )
+    expect(updatedFaces[0]?.getAttribute('data-office-member-face')).toBe('sage')
+    expect(updatedFaces[0]?.getAttribute('data-office-commander')).toBe('true')
+    expect(document.querySelector('[data-office-reply-line]')?.textContent).toBe(
+      'Replies: Commander (Sage), set in the pixel office'
+    )
   })
 
   it('shows no-commander text, overflow popover for 32+ members, not-in-chat reasons, and locked header menu', async () => {
@@ -330,5 +342,78 @@ describe('OfficeChatHeader', () => {
     expect(manageItem.getAttribute('aria-disabled')).toBe('true')
     expect(screen.queryByRole('menuitem', { name: /Delete group/i })).toBeNull()
     expect(screen.queryByRole('menuitem', { name: /Rename/i })).toBeNull()
+  })
+
+  it('shows the clickable add hint instead of 0 people / No commander when the office is empty and restores on add', async () => {
+    const user = userEvent.setup()
+    const bots = [makeBot('fable', 'Fable 5.2')]
+    currentTowerState = {
+      schemaVersion: TOWER_SCHEMA_VERSION,
+      revision: 1,
+      nextEmployeeNo: 2,
+      commanderMemberId: null,
+      commanderSince: null,
+      commanderChosenByOwner: true,
+      members: [],
+      acceptedRequests: [],
+      listingReadAt: {}
+    }
+
+    const { rerender } = render(
+      <TooltipProvider>
+        <DialogStateProbe />
+        <OfficeChatHeader group={makeOfficeGroup([], null)} bots={bots} />
+      </TooltipProvider>
+    )
+
+    expect(document.querySelector('[data-office-chat-people-count]')).toBeNull()
+    expect(document.querySelector('[data-office-reply-line]')).toBeNull()
+    expect(document.querySelector('[data-office-members-strip]')).toBeNull()
+    const hint = document.querySelector<HTMLButtonElement>('[data-office-chat-empty-hint]')!
+    expect(hint.textContent).toContain('Add people in the Pixel Office')
+    await user.click(hint)
+    expect(screen.getByTestId('pixel-office-probe').textContent).toBe('open:')
+    act(() => closePixelOffice())
+
+    // Adding a member back restores count, face strip, and reply line immediately.
+    currentTowerState = {
+      ...currentTowerState,
+      revision: 2,
+      commanderMemberId: 'm-fable',
+      members: [makeBotMember('m-fable', 1, 'fable', 'Fable 5.2')]
+    }
+    rerender(
+      <TooltipProvider>
+        <DialogStateProbe />
+        <OfficeChatHeader group={makeOfficeGroup(['fable'], 'fable')} bots={bots} />
+      </TooltipProvider>
+    )
+    expect(document.querySelector('[data-office-chat-empty-hint]')).toBeNull()
+    expect(document.querySelector('[data-office-chat-people-count]')?.textContent).toContain(
+      '1 person'
+    )
+    expect(document.querySelector('[data-office-reply-line]')?.textContent).toBe(
+      'Replies: Commander (Fable 5.2), set in the pixel office'
+    )
+  })
+
+  it('uses container-scoped stable height classes for narrow panes and uniform 24px strip items', () => {
+    const bots = [makeBot('fable', 'Fable 5.2'), makeBot('sage', 'Sage')]
+    render(
+      <TooltipProvider>
+        <OfficeChatHeader group={makeOfficeGroup(['fable', 'sage'], 'fable')} bots={bots} />
+      </TooltipProvider>
+    )
+
+    const header = document.querySelector<HTMLElement>('[data-office-chat-header]')!
+    const commanderFace = document.querySelector<HTMLElement>('[data-office-commander="true"]')!
+    const replyLine = document.querySelector<HTMLElement>('[data-office-reply-line]')!
+
+    expect(header.className).toContain('@container')
+    expect(commanderFace.className).toContain('h-6')
+    expect(replyLine.className).toContain('min-h-8')
+    expect(replyLine.className).toContain('@[26rem]:min-h-4')
+    expect(replyLine.className).toContain('break-words')
+    expect(replyLine.className).not.toContain('truncate')
   })
 })

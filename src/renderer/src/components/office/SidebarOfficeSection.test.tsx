@@ -280,4 +280,44 @@ describe('Office sidebar section, row, empty state, and Bots filter', () => {
     expect(await screen.findByText('Sage: Ordinary user group post')).toBeTruthy()
     expect(screen.queryByText('Fable 5.2: Managed office post')).toBeNull()
   })
+
+  it('shows the clickable add hint when the managed Office group has 0 members and restores the row when a person is added back', async () => {
+    const emptyOffice = makeGroup({
+      members: [],
+      replyMode: { kind: 'mentions' },
+      latest: undefined
+    })
+    mockedGroups = [emptyOffice]
+    publishBotGroups(mockedGroups, 'local')
+
+    render(
+      <TooltipProvider>
+        <PixelOfficeOpenObserver />
+        <SidebarOfficeSection onOpenOffice={() => {}} />
+      </TooltipProvider>
+    )
+
+    expect(document.querySelector('[data-office-managed-row]')).toBeNull()
+    expect(screen.queryByText('0 people')).toBeNull()
+    const emptyRow = document.querySelector<HTMLButtonElement>('[data-office-empty-row]')!
+    expect(emptyRow.textContent).toContain('Add people in the Pixel Office')
+    fireEvent.click(emptyRow)
+    expect(screen.getByTestId('pixel-office-open').textContent).toBe('open')
+
+    // Adding a member back to the same group id restores the normal Office row.
+    const restoredOffice = makeGroup({
+      id: emptyOffice.id,
+      revision: 2,
+      members: [{ botId: 'fable', sessionId: 'bot-group-member-fable' }],
+      replyMode: { kind: 'bot', botId: 'fable' }
+    })
+    mockedGroups = [restoredOffice]
+    act(() => {
+      publishBotGroups(mockedGroups, 'local')
+    })
+
+    expect(await screen.findByText('1 person')).toBeTruthy()
+    expect(document.querySelector('[data-office-empty-row]')).toBeNull()
+    expect(document.querySelector('[data-office-managed-row]')).toBeTruthy()
+  })
 })

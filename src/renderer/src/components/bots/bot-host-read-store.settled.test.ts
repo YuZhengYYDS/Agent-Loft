@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type * as BotHosts from '@/lib/bot-hosts'
 import { replaceRuntimeEnvironmentRevisions } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
+import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import { BotReadMoreFailed } from '../../../../shared/bots/bot-read-more-failed'
 import { createBotHostRead } from './bot-host-read-store'
 import type { BotReadAuthority } from './bot-read-authority'
@@ -296,5 +297,37 @@ describe('read authority', () => {
       kind: 'environment-unavailable',
       environmentId: 'env-b'
     })
+  })
+})
+
+describe('bot_not_found silence on delete', () => {
+  it('suppresses console.error for bot_not_found while still settling uncertain and logging real errors', async () => {
+    const errorSpy = vi.mocked(console.error)
+    const read = makeRead()
+    read.subscribe(bot, () => {})
+
+    const byMessage = read.requestSettled(bot)
+    await flush()
+    calls[0].reject(new Error('bot_not_found'))
+    await expect(byMessage).resolves.toEqual({ ok: false })
+    expect(errorSpy).not.toHaveBeenCalled()
+
+    const byCode = read.requestSettled(bot)
+    await flush()
+    calls[1].reject(
+      new RuntimeRpcCallError({
+        id: 'rpc-1',
+        ok: false,
+        error: { code: 'bot_not_found', message: 'gone' }
+      })
+    )
+    await expect(byCode).resolves.toEqual({ ok: false })
+    expect(errorSpy).not.toHaveBeenCalled()
+
+    const realError = read.requestSettled(bot)
+    await flush()
+    calls[2].reject(new Error('host_unreachable'))
+    await expect(realError).resolves.toEqual({ ok: false })
+    expect(errorSpy).toHaveBeenCalledTimes(1)
   })
 })

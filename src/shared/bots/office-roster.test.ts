@@ -133,19 +133,19 @@ describe('buildOfficeRosterSummary', () => {
         'removed'
       )
     ]
-    // Make bot-5 the tower commander (different from group.replyMode) to prove tower is truth.
+    // Commander comes from group.replyMode so strip order, star, and reply line never split from group membership.
     const summary = buildOfficeRosterSummary(
       group,
       [...localBots, remoteBot],
       makeTowerState(towerMembers, 'm-local-5')
     )
 
-    expect(summary.commanderBotId).toBe('bot-5')
-    expect(summary.commanderMemberId).toBe('m-local-5')
+    expect(summary.commanderBotId).toBe('bot-1')
+    expect(summary.commanderMemberId).toBe('m-local-1')
     expect(summary.inChat).toHaveLength(OFFICE_CHAT_LOCAL_MEMBER_LIMIT)
-    expect(summary.inChat[0]?.bot.id).toBe('bot-5')
+    expect(summary.inChat[0]?.bot.id).toBe('bot-1')
     expect(summary.inChat[0]?.isCommander).toBe(true)
-    expect(summary.inChat[0]?.towerMemberId).toBe('m-local-5')
+    expect(summary.inChat[0]?.towerMemberId).toBe('m-local-1')
     expect(summary.inChat[1]?.isCommander).toBe(false)
 
     expect(summary.notInChat).toEqual([
@@ -158,37 +158,106 @@ describe('buildOfficeRosterSummary', () => {
     expect(summary.peopleCount).toBe(36)
   })
 
-  it('reports no commander when tower has null or non-local commander, and falls back to group when tower is null', () => {
+  it('anchors commander to group.replyMode while tower is ahead and clears commander once group updates to mentions', () => {
     const bots = [makeBot('sage', 'Sage'), makeBot('fable', 'Fable 5.2')]
-    const group: Pick<BotGroup, 'hostId' | 'members' | 'remoteMembers' | 'replyMode'> = {
-      hostId: LOCAL_EXECUTION_HOST_ID,
-      members: [
-        { botId: 'sage', sessionId: 's1' },
-        { botId: 'fable', sessionId: 's2' }
-      ],
-      replyMode: { kind: 'bot', botId: 'fable' }
-    }
+    const groupWithCommander: Pick<BotGroup, 'hostId' | 'members' | 'remoteMembers' | 'replyMode'> =
+      {
+        hostId: LOCAL_EXECUTION_HOST_ID,
+        members: [
+          { botId: 'sage', sessionId: 's1' },
+          { botId: 'fable', sessionId: 's2' }
+        ],
+        replyMode: { kind: 'bot', botId: 'fable' }
+      }
     const members = [
       makeBotMember('m-sage', 1, 'sage', 'Sage'),
       makeBotMember('m-fable', 2, 'fable', 'Fable 5.2'),
       makeSessionMember('m-session', 3, 'Session Lead')
     ]
 
-    const noCommander = buildOfficeRosterSummary(group, bots, makeTowerState(members, null))
-    expect(noCommander.commanderBotId).toBeNull()
-    expect(noCommander.inChat.map((entry) => entry.isCommander)).toEqual([false, false])
-    expect(noCommander.peopleCount).toBe(3)
-
-    const sessionCommander = buildOfficeRosterSummary(
-      group,
+    // Tower cleared commander before group synced: keeps Fable as commander alongside Fable's avatar.
+    const towerAheadCleared = buildOfficeRosterSummary(
+      groupWithCommander,
       bots,
-      makeTowerState(members, 'm-session')
+      makeTowerState(members, null)
     )
-    expect(sessionCommander.commanderBotId).toBeNull()
+    expect(towerAheadCleared.commanderBotId).toBe('fable')
+    expect(towerAheadCleared.inChat[0]?.bot.id).toBe('fable')
+    expect(towerAheadCleared.inChat[0]?.isCommander).toBe(true)
+    expect(towerAheadCleared.peopleCount).toBe(3)
 
-    const beforeTowerLoaded = buildOfficeRosterSummary(group, bots, null)
+    // Once group updates to mentions, commander clears atomically.
+    const syncedNoCommander = buildOfficeRosterSummary(
+      { ...groupWithCommander, replyMode: { kind: 'mentions' } },
+      bots,
+      makeTowerState(members, null)
+    )
+    expect(syncedNoCommander.commanderBotId).toBeNull()
+    expect(syncedNoCommander.inChat.map((entry) => entry.isCommander)).toEqual([false, false])
+    expect(syncedNoCommander.peopleCount).toBe(3)
+
+    const beforeTowerLoaded = buildOfficeRosterSummary(groupWithCommander, bots, null)
     expect(beforeTowerLoaded.commanderBotId).toBe('fable')
     expect(beforeTowerLoaded.inChat[0]?.bot.id).toBe('fable')
     expect(beforeTowerLoaded.peopleCount).toBe(2)
+  })
+
+  it('holds newly added local bots listed in heldNotSyncedMemberIds and excludes deleted bots from peopleCount', () => {
+    const bots = [makeBot('fable', 'Fable 5.2'), makeBot('sage', 'Sage'), makeBot('quill', 'Quill')]
+    const group: Pick<BotGroup, 'hostId' | 'members' | 'remoteMembers' | 'replyMode'> = {
+      hostId: LOCAL_EXECUTION_HOST_ID,
+      members: [
+        { botId: 'fable', sessionId: 's1' },
+        { botId: 'sage', sessionId: 's2' }
+      ],
+      replyMode: { kind: 'bot', botId: 'fable' }
+    }
+    const towerWithAddedQuill = makeTowerState(
+      [
+        makeBotMember('m-fable', 1, 'fable', 'Fable 5.2'),
+        makeBotMember('m-sage', 2, 'sage', 'Sage'),
+        makeBotMember('m-quill', 3, 'quill', 'Quill'),
+        makeSessionMember('m-session', 4, 'Terminal Alex')
+      ],
+      'm-fable'
+    )
+
+    const held = buildOfficeRosterSummary(group, bots, towerWithAddedQuill, {
+      heldNotSyncedMemberIds: new Set(['m-quill'])
+    })
+    expect(held.notInChat.map((p) => p.name)).toEqual(['Terminal Alex'])
+    expect(held.peopleCount).toBe(3)
+
+    // After hold expires, an unsynced live bot converges into notInChat with reason 'not-synced'.
+    const released = buildOfficeRosterSummary(group, bots, towerWithAddedQuill)
+    expect(released.notInChat).toEqual([
+      { memberId: 'm-quill', employeeNo: 3, name: 'Quill', reason: 'not-synced' },
+      { memberId: 'm-session', employeeNo: 4, name: 'Terminal Alex', reason: 'not-a-bot' }
+    ])
+    expect(released.peopleCount).toBe(4)
+
+    // When bots.delete drops a bot from bots & group before tower retires it, never flash it as not-in-chat.
+    const deletedBeforeTowerRetires = buildOfficeRosterSummary(
+      group,
+      bots.slice(0, 2),
+      towerWithAddedQuill
+    )
+    expect(deletedBeforeTowerRetires.notInChat.map((p) => p.name)).toEqual(['Terminal Alex'])
+    expect(deletedBeforeTowerRetires.peopleCount).toBe(3)
+
+    // When bots catalog drops a deleted bot before group updates, peopleCount matches rendered faces.
+    const afterBotDeleted = buildOfficeRosterSummary(
+      group,
+      [bots[0]!],
+      makeTowerState(
+        [
+          makeBotMember('m-fable', 1, 'fable', 'Fable 5.2'),
+          makeSessionMember('m-session', 4, 'Terminal Alex')
+        ],
+        'm-fable'
+      )
+    )
+    expect(afterBotDeleted.inChat.map((entry) => entry.bot.id)).toEqual(['fable'])
+    expect(afterBotDeleted.peopleCount).toBe(2)
   })
 })

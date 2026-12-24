@@ -246,7 +246,7 @@ export function OfficeChatMemberStrip({
   return (
     <div
       data-office-members-strip=""
-      className="mt-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5"
+      className="mt-2 flex min-h-6 min-w-0 flex-wrap items-center gap-1.5"
     >
       {commander ? (
         <MemberFaceMenu
@@ -260,9 +260,9 @@ export function OfficeChatMemberStrip({
               aria-label={t('office.chat.commanderFaceAria', '{{name}}, commander', {
                 name: commander.bot.name
               })}
-              className="inline-flex h-7 max-w-44 min-w-0 shrink cursor-pointer items-center gap-1.5 rounded-full border border-border bg-secondary/60 pr-2.5 pl-1 text-xs font-medium text-chat-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex h-6 max-w-36 min-w-0 shrink cursor-pointer items-center gap-1.5 rounded-full border border-border bg-secondary/60 pr-2.5 pl-1 text-xs font-medium text-chat-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring @[26rem]:max-w-44"
             >
-              <BotAvatar bot={commander.bot} className="size-5 shrink-0 rounded-full text-2xs" />
+              <BotAvatar bot={commander.bot} className="size-4 shrink-0 rounded-full text-2xs" />
               <Star
                 aria-hidden="true"
                 data-office-commander-mark=""
@@ -278,33 +278,30 @@ export function OfficeChatMemberStrip({
         <span aria-hidden="true" className="h-4 w-px shrink-0 bg-border" />
       ) : null}
 
-      {visibleOthers.length > 0 ? (
-        <div className="flex min-w-0 flex-wrap items-center gap-1">
-          {visibleOthers.map((entry) => (
-            <MemberFaceMenu
-              key={entry.bot.id}
-              entry={entry}
-              tooltip={entry.bot.name}
-              onRequestSetCommander={onRequestSetCommander}
-              trigger={
-                <button
-                  type="button"
-                  data-office-member-face={entry.bot.id}
-                  aria-label={entry.bot.name}
-                  className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full ring-1 ring-border transition-colors hover:ring-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <BotAvatar bot={entry.bot} className="size-6 rounded-full text-2xs" />
-                </button>
-              }
-            />
-          ))}
-          {overflowOthers.length > 0 ? (
-            <OverflowMembersPopover
-              entries={overflowOthers}
-              onRequestSetCommander={onRequestSetCommander}
-            />
-          ) : null}
-        </div>
+      {visibleOthers.map((entry) => (
+        <MemberFaceMenu
+          key={entry.bot.id}
+          entry={entry}
+          tooltip={entry.bot.name}
+          onRequestSetCommander={onRequestSetCommander}
+          trigger={
+            <button
+              type="button"
+              data-office-member-face={entry.bot.id}
+              aria-label={entry.bot.name}
+              className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full ring-1 ring-border transition-colors hover:ring-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <BotAvatar bot={entry.bot} className="size-6 rounded-full text-2xs" />
+            </button>
+          }
+        />
+      ))}
+
+      {overflowOthers.length > 0 ? (
+        <OverflowMembersPopover
+          entries={overflowOthers}
+          onRequestSetCommander={onRequestSetCommander}
+        />
       ) : null}
 
       {notInChat.length > 0 ? <NotInChatPopover people={notInChat} /> : null}
