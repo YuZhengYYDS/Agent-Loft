@@ -5,12 +5,16 @@ import { applyTowerIntent, emptyTowerState } from '../../shared/tower/tower-stat
 import type { TowerIntent, TowerState } from '../../shared/tower/tower-state-contract'
 import type { BotControllerDependencies } from '../bots/bot-controller'
 import { deleteStoredBot, isBotDeleting } from '../bots/bot-delete'
+import { botsThatCouldNotStart, noteBotsThatCouldNotStart } from '../bots/bot-group-start-failures'
 import { wantedOfficeGroup } from './office-group-plan'
 import { OfficeGroupSync } from './office-group-sync'
 
 /** A tower, a bot list and a group store that checks revisions as `updateBotGroup` does, each write
  *  taking a turn of the event loop so other changes can land in between. */
-function world(botIds: string[], options: { fallback?: boolean; seeded?: boolean } = {}) {
+function world(
+  botIds: string[],
+  options: { fallback?: boolean; seeded?: boolean; inOffice?: string[] } = {}
+) {
   let n = 0
   let tower: TowerState = emptyTowerState()
   let fallback = options.fallback ?? false
@@ -25,7 +29,7 @@ function world(botIds: string[], options: { fallback?: boolean; seeded?: boolean
   const memberOf = (botId: string) =>
     tower.members.find((m) => m.source.kind === 'bot' && m.source.botId === botId)!.memberId
   if (!options.fallback) {
-    for (const botId of botIds) {
+    for (const botId of options.inOffice ?? botIds) {
       intent({ type: 'add-bot', requestId: `add-${botId}`, hostId: 'local', botId, name: botId })
     }
   }
@@ -35,6 +39,12 @@ function world(botIds: string[], options: { fallback?: boolean; seeded?: boolean
   const started: string[] = []
   const replies: string[] = []
   const logs: string[] = []
+  const attempts: string[] = []
+  /** Bots whose agent cannot start: a write that would start one fails, naming them as the real
+   *  `startMembers` does. */
+  const broken = new Set<string>()
+  /** Members a failing write also names, as a start error could. */
+  const blamed = new Set<string>()
   const tick = () => new Promise((resolve) => setTimeout(resolve, 0))
   const roomOf = (ids: string[], before: BotGroup['members'] = []) =>
     ids.map((botId) => {
@@ -53,9 +63,23 @@ function world(botIds: string[], options: { fallback?: boolean; seeded?: boolean
     deleting: isBotDeleting,
     groups: () => groups,
     log: (message) => logs.push(message),
+    couldNotStart: botsThatCouldNotStart,
     apply: async (plan) => {
-      writes.push(plan.kind)
+      attempts.push(plan.kind)
       await tick()
+      const members = groups.find((g) => g.id === 'office')?.members ?? []
+      const failing = plan.botIds.filter(
+        (botId) => broken.has(botId) && !members.some((m) => m.botId === botId)
+      )
+      if (failing.length > 0) {
+        const error = new Error(`${failing[0]} couldn't start`)
+        noteBotsThatCouldNotStart(
+          error,
+          new Map([...failing, ...blamed].map((botId) => [botId, error]))
+        )
+        throw error
+      }
+      writes.push(plan.kind)
       if (plan.kind === 'create') {
         const group: BotGroup = {
           id: 'office',
@@ -132,6 +156,9 @@ function world(botIds: string[], options: { fallback?: boolean; seeded?: boolean
     started,
     replies,
     logs,
+    attempts,
+    broken,
+    blamed,
     office,
     leave,
     deleteBot,
@@ -271,4 +298,118 @@ describe('deleting an Office bot', () => {
       expect(isBotDeleting(botId)).toBe(false)
     })
   }
+})
+
+describe('an Office bot that cannot start', () => {
+  /** An Office of a, b and c with a replying, the other bots on this computer but not in the office. */
+  async function settled(botIds: string[]) {
+    const office = world(botIds, { inOffice: ['a', 'b', 'c'] })
+    office.setCommander('a')
+    await office.sync.request()
+    return { office, revision: () => office.group()!.revision - 1 }
+  }
+
+  it('does not hold back a new commander, other joiners or a removal', async () => {
+    const { office, revision } = await settled(['a', 'b', 'c', 'd', 'x'])
+    office.broken.add('x')
+    office.add('x')
+    office.add('d')
+    office.remove('c')
+    office.setCommander('b')
+    await office.sync.request()
+
+    expect(office.office()).toEqual({
+      botIds: ['b', 'a', 'd'],
+      replyMode: { kind: 'bot', botId: 'b' }
+    })
+    expect(revision()).toBe(1)
+    expect(office.logs).toEqual([
+      "[office] left out of the Office group until they can start: x (Error: x couldn't start)"
+    ])
+  })
+
+  it('leaves out every bot that cannot start, and only those', async () => {
+    const { office, revision } = await settled(['a', 'b', 'c', 'd', 'x', 'y'])
+    office.broken.add('x')
+    office.broken.add('y')
+    office.add('x')
+    office.add('d')
+    office.add('y')
+    await office.sync.request()
+
+    expect(office.office()?.botIds).toEqual(['a', 'b', 'c', 'd'])
+    expect(revision()).toBe(1)
+    expect(office.logs).toHaveLength(1)
+    expect(office.logs[0]).toContain('x (')
+    expect(office.logs[0]).toContain('y (')
+  })
+
+  it('replies by mentions while the commander cannot start, then by the commander once it joins', async () => {
+    const { office, revision } = await settled(['a', 'b', 'c', 'x'])
+    office.broken.add('x')
+    office.add('x')
+    office.setCommander('x')
+    await office.sync.request()
+    expect(office.office()).toEqual({ botIds: ['a', 'b', 'c'], replyMode: { kind: 'mentions' } })
+    expect(revision()).toBe(1)
+
+    // Its agent is installed; any later change tries it again.
+    office.broken.delete('x')
+    await office.sync.request()
+    expect(office.office()).toEqual({
+      botIds: ['x', 'a', 'b', 'c'],
+      replyMode: { kind: 'bot', botId: 'x' }
+    })
+    expect(revision()).toBe(2)
+  })
+
+  it('tries a held-out bot again on each request, writing and logging nothing while it still fails', async () => {
+    const { office, revision } = await settled(['a', 'b', 'c', 'x'])
+    office.broken.add('x')
+    office.add('x')
+    await office.sync.request()
+    const attempts = office.attempts.length
+
+    await office.sync.request()
+    await office.sync.request()
+    expect(office.attempts).toHaveLength(attempts + 2)
+    expect(revision()).toBe(0)
+    expect(office.logs).toHaveLength(1)
+
+    office.broken.delete('x')
+    await office.sync.request()
+    expect(office.office()?.botIds).toEqual(['a', 'b', 'c', 'x'])
+    expect(revision()).toBe(1)
+  })
+
+  it('never holds out a bot that is already a member', async () => {
+    const { office, revision } = await settled(['a', 'b', 'c', 'x'])
+    office.broken.add('x')
+    office.blamed.add('b')
+    office.add('x')
+    office.setCommander('b')
+    await office.sync.request()
+
+    expect(office.office()).toEqual({
+      botIds: ['b', 'a', 'c'],
+      replyMode: { kind: 'bot', botId: 'b' }
+    })
+    expect(revision()).toBe(1)
+    expect(office.logs.join()).not.toContain('b (')
+  })
+
+  it('still makes each change in one write when every bot starts', async () => {
+    const { office, revision } = await settled(['a', 'b', 'c', 'd'])
+    const attempts = office.attempts.length
+    office.add('d')
+    office.setCommander('d')
+    await office.sync.request()
+    expect(office.office()).toEqual({
+      botIds: ['d', 'a', 'b', 'c'],
+      replyMode: { kind: 'bot', botId: 'd' }
+    })
+    expect(office.attempts).toHaveLength(attempts + 1)
+    expect(revision()).toBe(1)
+    expect(office.logs).toEqual([])
+  })
 })

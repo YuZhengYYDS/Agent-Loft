@@ -18,6 +18,7 @@ import * as remote from './bot-group-remote'
 import { closeMemberChat } from './bot-mail-chat'
 import { publishMembershipRevocation } from './bot-group-membership-revocation'
 import { removeBotGroupHome } from './bot-home-workspace'
+import { noteBotsThatCouldNotStart } from './bot-group-start-failures'
 import { withFormerSessions } from './bot-group-former-sessions'
 
 /** The bots behind these ids, refusing duplicates and bots this host cannot run in a room. */
@@ -292,6 +293,14 @@ async function startMembers(
   const failed = started.find((result) => result.status === 'rejected')
   if (failed) {
     await closeSessions(groups, members)
+    noteBotsThatCouldNotStart(
+      failed.reason,
+      new Map(
+        started.flatMap((result, index) =>
+          result.status === 'rejected' ? [[bots[index].id, result.reason] as const] : []
+        )
+      )
+    )
     throw failed.reason
   }
   return members
