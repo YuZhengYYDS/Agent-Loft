@@ -34568,5 +34568,63 @@
       "emptyHint": "メッセージは司令官に届きます。他のメンバーに送るには @名前 を使ってください。",
       "commanderTargetGone": "そのメンバーはもうオフィスにいません。"
     }
+  },
+  "tower": {
+    "role": {
+      "commander": "司令官"
+    },
+    "actions": {
+      "returnToSession": "セッションに戻る",
+      "addMember": "メンバーを追加",
+      "close": "ピクセルオフィスを閉じる",
+      "cancel": "キャンセル",
+      "save": "保存",
+      "done": "完了",
+      "confirm": "確認"
+    },
+    "description": "Agent の状態、デスク、社員証を表示する多層インタラクティブピクセルオフィス。",
+    "loading": "ピクセルオフィスを読み込み中…",
+    "error": {
+      "unsupported": "このクライアントではピクセルオフィスを利用できません",
+      "unreadable": "オフィスデータを読み込めませんでした",
+      "retry": "再試行"
+    },
+    "title": "ピクセルオフィス",
+    "badgeMenu": {
+      "rolePlaceholder": "例: フロントエンドエンジニア",
+      "triggerAria": "メンバー操作",
+      "changeAvatar": "アバターを変更",
+      "botAvatarUnavailable": "この環境ではボットのアバター編集を利用できません。",
+      "setRole": "役割を設定",
+      "clearCommander": "司令官を解除",
+      "setCommander": "司令官に設定",
+      "moveSeat": "空いているデスクへ移動",
+      "remove": "オフィスから削除",
+      "setRoleTitle": "メンバーの役割を設定",
+      "setRoleHint": "社員証の {{name}} の下に表示されます。",
+      "changeAvatarTitle": "ピクセルアバターを選択",
+      "changeAvatarHint": "オフィスと社員証の {{name}} を更新します。",
+      "clearCommanderTitle": "司令官の役割を解除しますか？",
+      "setCommanderTitle": "{{name}} を司令官に設定しますか？",
+      "clearCommanderDesc": "最上階の司令官室は別のメンバーを割り当てるまで空室のままになります。",
+      "setCommanderDesc": "{{name}} は最上階の司令官室へ移動します。社員 ID は変わりません。",
+      "removeTitle": "{{name}}（{{employeeNo}}）をオフィスから削除しますか？",
+      "removeSafeNotice": "ピクセルオフィスの表示からメンバーを取り除くだけです。ボット、ワークスペース、セッション履歴は削除されず、実行中のプロセスも停止しません。",
+      "removeConfirm": "オフィスから削除"
+    },
+    "commander": {
+      "assignTitle": "司令官を割り当て",
+      "vacantHeading": "{{floor}}F 司令官室が空いています",
+      "vacantHint": "既存のチームメンバーから最上階の司令官室に入る人を選択してください。",
+      "noMembersToAssign": "先にメンバーをオフィスへ追加してから司令官に割り当ててください。",
+      "assignButton": "割り当て"
+    },
+    "errors": {
+      "cancelled": "操作をキャンセルしました。",
+      "gone": "この項目は現在利用できません。",
+      "seatTaken": "そのデスクはたった今埋まりました。別のデスクを選択してください。",
+      "unavailable": "この操作は現在利用できません。",
+      "failed": "リクエストを完了できませんでした。もう一度お試しください。"
+    }
   }
 }

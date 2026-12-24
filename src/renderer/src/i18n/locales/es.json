@@ -35214,5 +35214,63 @@
       "emptyHint": "Los mensajes van al comandante. Usa @Nombre para dirigirte a otra persona.",
       "commanderTargetGone": "Esa persona ya no está en la oficina."
     }
+  },
+  "tower": {
+    "role": {
+      "commander": "Comandante"
+    },
+    "actions": {
+      "returnToSession": "Volver a la sesión",
+      "addMember": "Añadir miembro",
+      "close": "Cerrar Oficina Pixel",
+      "cancel": "Cancelar",
+      "save": "Guardar",
+      "done": "Listo",
+      "confirm": "Confirmar"
+    },
+    "description": "Oficina Pixel interactiva de varios pisos que muestra el estado de los agentes, escritorios y credenciales.",
+    "loading": "Cargando Oficina Pixel…",
+    "error": {
+      "unsupported": "La Oficina Pixel no está disponible en este cliente",
+      "unreadable": "No se pudieron leer los datos de la oficina",
+      "retry": "Reintentar"
+    },
+    "title": "Oficina Pixel",
+    "badgeMenu": {
+      "rolePlaceholder": "p. ej., Ingeniero frontend",
+      "triggerAria": "Acciones del miembro",
+      "changeAvatar": "Cambiar avatar",
+      "botAvatarUnavailable": "La edición del avatar del bot no está disponible en este entorno.",
+      "setRole": "Definir rol",
+      "clearCommander": "Quitar comandante",
+      "setCommander": "Establecer como comandante",
+      "moveSeat": "Mover a un escritorio libre",
+      "remove": "Quitar de la oficina",
+      "setRoleTitle": "Definir rol del miembro",
+      "setRoleHint": "Se muestra debajo de {{name}} en la credencial.",
+      "changeAvatarTitle": "Elegir avatar pixel",
+      "changeAvatarHint": "Actualiza a {{name}} en la oficina y en su credencial.",
+      "clearCommanderTitle": "¿Quitar el rol de comandante?",
+      "setCommanderTitle": "¿Establecer a {{name}} como comandante?",
+      "clearCommanderDesc": "La oficina del comandante en el último piso quedará libre hasta que asignes a otro miembro.",
+      "setCommanderDesc": "{{name}} se trasladará a la oficina del comandante en el último piso. Su ID de empleado seguirá siendo el mismo.",
+      "removeTitle": "¿Quitar a {{name}} ({{employeeNo}}) de la oficina?",
+      "removeSafeNotice": "Esto solo quita al miembro de la vista de la Oficina Pixel. No elimina el bot, el espacio de trabajo ni el historial de sesiones, ni detiene ningún proceso en ejecución.",
+      "removeConfirm": "Quitar de la oficina"
+    },
+    "commander": {
+      "assignTitle": "Asignar comandante",
+      "vacantHeading": "La oficina del comandante del piso {{floor}} está libre",
+      "vacantHint": "Elige a un miembro existente del equipo para ocupar la oficina del comandante en el último piso.",
+      "noMembersToAssign": "Añade primero un miembro a la oficina y luego asígnalo como comandante.",
+      "assignButton": "Asignar"
+    },
+    "errors": {
+      "cancelled": "Acción cancelada.",
+      "gone": "Este elemento ya no está disponible.",
+      "seatTaken": "Ese escritorio acaba de ocuparse. Elige otro escritorio.",
+      "unavailable": "Esta acción no está disponible en este momento.",
+      "failed": "No se pudo completar la solicitud. Inténtalo de nuevo."
+    }
   }
 }

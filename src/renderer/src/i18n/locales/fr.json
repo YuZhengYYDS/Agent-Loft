@@ -35214,5 +35214,63 @@
       "emptyHint": "Les messages vont au commandant. Utilisez @Nom pour vous adresser à quelqu’un d’autre.",
       "commanderTargetGone": "Cette personne n’est plus dans le Bureau."
     }
+  },
+  "tower": {
+    "role": {
+      "commander": "Commandant"
+    },
+    "actions": {
+      "returnToSession": "Revenir à la session",
+      "addMember": "Ajouter un membre",
+      "close": "Fermer le Bureau pixel",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "done": "Terminé",
+      "confirm": "Confirmer"
+    },
+    "description": "Bureau pixel interactif à plusieurs étages affichant l’état des agents, les postes et les badges d’employés.",
+    "loading": "Chargement du Bureau pixel…",
+    "error": {
+      "unsupported": "Le Bureau pixel n’est pas disponible dans ce client",
+      "unreadable": "Impossible de lire les données du bureau",
+      "retry": "Réessayer"
+    },
+    "title": "Bureau pixel",
+    "badgeMenu": {
+      "rolePlaceholder": "ex. Ingénieur frontend",
+      "triggerAria": "Actions du membre",
+      "changeAvatar": "Changer d’avatar",
+      "botAvatarUnavailable": "La modification de l’avatar d’un bot n’est pas disponible dans cet environnement.",
+      "setRole": "Définir le rôle",
+      "clearCommander": "Retirer le commandant",
+      "setCommander": "Définir comme commandant",
+      "moveSeat": "Déplacer vers un poste libre",
+      "remove": "Retirer du bureau",
+      "setRoleTitle": "Définir le rôle du membre",
+      "setRoleHint": "Affiché sous {{name}} sur le badge d’employé.",
+      "changeAvatarTitle": "Choisir un avatar pixel",
+      "changeAvatarHint": "Met à jour {{name}} dans le bureau et sur son badge.",
+      "clearCommanderTitle": "Retirer le rôle de commandant ?",
+      "setCommanderTitle": "Définir {{name}} comme commandant ?",
+      "clearCommanderDesc": "Le bureau du commandant au dernier étage restera libre jusqu’à ce que vous désigniez un autre membre.",
+      "setCommanderDesc": "{{name}} s’installera dans le bureau du commandant au dernier étage. Son identifiant reste identique.",
+      "removeTitle": "Retirer {{name}} ({{employeeNo}}) du bureau ?",
+      "removeSafeNotice": "Cela retire uniquement le membre de l’affichage du Bureau pixel. Le bot, l’espace de travail et l’historique des sessions ne sont pas supprimés, et aucun processus en cours n’est arrêté.",
+      "removeConfirm": "Retirer du bureau"
+    },
+    "commander": {
+      "assignTitle": "Désigner un commandant",
+      "vacantHeading": "Le bureau du commandant ({{floor}}e ét.) est libre",
+      "vacantHint": "Choisissez un membre existant de l’équipe pour occuper le bureau du commandant au dernier étage.",
+      "noMembersToAssign": "Ajoutez d’abord un membre au bureau, puis désignez-le comme commandant.",
+      "assignButton": "Désigner"
+    },
+    "errors": {
+      "cancelled": "Action annulée.",
+      "gone": "Cet élément n’est plus disponible.",
+      "seatTaken": "Ce poste vient d’être occupé. Choisissez-en un autre.",
+      "unavailable": "Cette action n’est pas disponible pour le moment.",
+      "failed": "Impossible de terminer la demande. Veuillez réessayer."
+    }
   }
 }

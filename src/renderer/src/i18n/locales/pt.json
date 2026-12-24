@@ -35219,5 +35219,63 @@
       "emptyHint": "As mensagens vão para o comandante. Use @Nome para falar com outra pessoa.",
       "commanderTargetGone": "Essa pessoa não está mais no escritório."
     }
+  },
+  "tower": {
+    "role": {
+      "commander": "Comandante"
+    },
+    "actions": {
+      "returnToSession": "Voltar para a sessão",
+      "addMember": "Adicionar membro",
+      "close": "Fechar Escritório Pixel",
+      "cancel": "Cancelar",
+      "save": "Salvar",
+      "done": "Concluído",
+      "confirm": "Confirmar"
+    },
+    "description": "Escritório Pixel interativo de vários andares que exibe o status dos agentes, mesas e crachás.",
+    "loading": "Carregando Escritório Pixel…",
+    "error": {
+      "unsupported": "O Escritório Pixel não está disponível neste cliente",
+      "unreadable": "Não foi possível ler os dados do escritório",
+      "retry": "Tentar novamente"
+    },
+    "title": "Escritório Pixel",
+    "badgeMenu": {
+      "rolePlaceholder": "ex.: Engenheiro Frontend",
+      "triggerAria": "Ações do membro",
+      "changeAvatar": "Alterar avatar",
+      "botAvatarUnavailable": "A edição de avatar do bot não está disponível neste ambiente.",
+      "setRole": "Definir função",
+      "clearCommander": "Remover comandante",
+      "setCommander": "Definir como comandante",
+      "moveSeat": "Mover para mesa livre",
+      "remove": "Remover do escritório",
+      "setRoleTitle": "Definir função do membro",
+      "setRoleHint": "Exibida abaixo de {{name}} no crachá.",
+      "changeAvatarTitle": "Escolher avatar pixel",
+      "changeAvatarHint": "Atualiza {{name}} no escritório e no crachá.",
+      "clearCommanderTitle": "Remover função de comandante?",
+      "setCommanderTitle": "Definir {{name}} como comandante?",
+      "clearCommanderDesc": "A sala do comandante no último andar ficará vaga até você designar outro membro.",
+      "setCommanderDesc": "{{name}} irá para a sala do comandante no último andar. O ID de funcionário continua o mesmo.",
+      "removeTitle": "Remover {{name}} ({{employeeNo}}) do escritório?",
+      "removeSafeNotice": "Isso apenas remove o membro da visualização do Escritório Pixel. Não exclui o bot, o espaço de trabalho nem o histórico de sessões, e não interrompe nenhum processo em execução.",
+      "removeConfirm": "Remover do escritório"
+    },
+    "commander": {
+      "assignTitle": "Designar comandante",
+      "vacantHeading": "Sala do comandante ({{floor}}º andar) está vaga",
+      "vacantHint": "Escolha um membro existente da equipe para ocupar a sala do comandante no último andar.",
+      "noMembersToAssign": "Adicione um membro ao escritório primeiro e depois designe-o como comandante.",
+      "assignButton": "Designar"
+    },
+    "errors": {
+      "cancelled": "Ação cancelada.",
+      "gone": "Este item não está mais disponível.",
+      "seatTaken": "Essa mesa acabou de ser ocupada. Escolha outra mesa.",
+      "unavailable": "Esta ação não está disponível no momento.",
+      "failed": "Não foi possível concluir a solicitação. Tente novamente."
+    }
   }
 }

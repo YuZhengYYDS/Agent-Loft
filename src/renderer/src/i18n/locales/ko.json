@@ -34568,5 +34568,63 @@
       "emptyHint": "메시지는 지휘관에게 전달됩니다. 다른 멤버에게 보내려면 @이름을 사용하세요.",
       "commanderTargetGone": "해당 멤버는 더 이상 오피스에 없습니다."
     }
+  },
+  "tower": {
+    "role": {
+      "commander": "지휘관"
+    },
+    "actions": {
+      "returnToSession": "세션으로 돌아가기",
+      "addMember": "멤버 추가",
+      "close": "픽셀 오피스 닫기",
+      "cancel": "취소",
+      "save": "저장",
+      "done": "완료",
+      "confirm": "확인"
+    },
+    "description": "에이전트 상태, 책상, 사원증을 표시하는 다층 대화형 픽셀 오피스입니다.",
+    "loading": "픽셀 오피스 불러오는 중…",
+    "error": {
+      "unsupported": "이 클라이언트에서는 픽셀 오피스를 사용할 수 없습니다",
+      "unreadable": "오피스 데이터를 읽을 수 없습니다",
+      "retry": "다시 시도"
+    },
+    "title": "픽셀 오피스",
+    "badgeMenu": {
+      "rolePlaceholder": "예: 프론트엔드 엔지니어",
+      "triggerAria": "멤버 작업",
+      "changeAvatar": "아바타 변경",
+      "botAvatarUnavailable": "이 환경에서는 봇 아바타 편집을 사용할 수 없습니다.",
+      "setRole": "역할 설정",
+      "clearCommander": "지휘관 해제",
+      "setCommander": "지휘관으로 설정",
+      "moveSeat": "빈 책상으로 이동",
+      "remove": "오피스에서 제거",
+      "setRoleTitle": "멤버 역할 설정",
+      "setRoleHint": "사원증의 {{name}} 아래에 표시됩니다.",
+      "changeAvatarTitle": "픽셀 아바타 선택",
+      "changeAvatarHint": "오피스와 사원증에서 {{name}}의 모습을 업데이트합니다.",
+      "clearCommanderTitle": "지휘관 역할을 해제할까요?",
+      "setCommanderTitle": "{{name}}을(를) 지휘관으로 설정할까요?",
+      "clearCommanderDesc": "다른 멤버를 지정할 때까지 최상층 지휘관실이 비어 있게 됩니다.",
+      "setCommanderDesc": "{{name}}이(가) 최상층 지휘관실로 이동합니다. 사번은 그대로 유지됩니다.",
+      "removeTitle": "{{name}}({{employeeNo}})을(를) 오피스에서 제거할까요?",
+      "removeSafeNotice": "픽셀 오피스 화면에서만 멤버를 제거합니다. 봇, 워크스페이스, 세션 기록은 삭제되지 않으며 실행 중인 프로세스도 중지되지 않습니다.",
+      "removeConfirm": "오피스에서 제거"
+    },
+    "commander": {
+      "assignTitle": "지휘관 지정",
+      "vacantHeading": "{{floor}}F 지휘관실이 비어 있습니다",
+      "vacantHint": "최상층 지휘관실에 배치할 기존 팀 멤버를 선택하세요.",
+      "noMembersToAssign": "먼저 오피스에 멤버를 추가한 뒤 지휘관으로 지정하세요.",
+      "assignButton": "지정"
+    },
+    "errors": {
+      "cancelled": "작업이 취소되었습니다.",
+      "gone": "이 항목은 더 이상 사용할 수 없습니다.",
+      "seatTaken": "해당 책상이 방금 배정되었습니다. 다른 책상을 선택하세요.",
+      "unavailable": "지금은 이 작업을 사용할 수 없습니다.",
+      "failed": "요청을 완료할 수 없습니다. 다시 시도하세요."
+    }
   }
 }
