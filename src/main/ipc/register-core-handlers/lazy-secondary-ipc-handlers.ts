@@ -3,6 +3,7 @@ import type { Store } from '../../persistence/loading-store/store'
 import type { LoftRuntimeService } from '../../runtime/loft-runtime'
 import type { StatsCollector } from '../../stats/collector'
 import { registerLazyIpcHandleGroup } from '../lazy-ipc-handle-group'
+import { provideOfficeTower } from '../../tower/office-tower-reader'
 
 export const HOSTED_REVIEW_IPC_CHANNELS = [
   'hostedReview:forBranch',
@@ -75,6 +76,8 @@ export function registerLazySecondaryIpcHandlers(
   runtime: LoftRuntimeService,
   keybindings?: KeybindingService
 ): void {
+  // An Office turn reads the tower here, where it lives.
+  provideOfficeTower(async () => (await import('../../tower/tower-runtime')).towerService())
   registerLazyIpcHandleGroup(HOSTED_REVIEW_IPC_CHANNELS, async (ipc) => {
     const { registerHostedReviewHandlers } = await import('../source-control/hosted-review')
     registerHostedReviewHandlers(store, stats, ipc)

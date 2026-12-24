@@ -24,7 +24,7 @@ import type { BotGroupRuntime } from './bot-group-runtime'
 import { settleDeadGroupMailTurns } from './bot-group-dead-mail-turns'
 import { reserveGroupTurns } from './bot-group-turn-reservation'
 import { groupOperationTurn, isGroupTurnStopped } from './bot-group-stopped-turn'
-import { botGroupTurnBody } from './bot-group-turn-body'
+import { readGroupTurnBody } from './bot-group-turn-body-read'
 import { sendGroupTurnInMode } from './bot-group-follow-up-delivery'
 import { deliverRemoteAsks } from './bot-group-remote'
 import { collectRemoteAnswers, presentPageAnswers } from './bot-group-remote-answers'
@@ -233,18 +233,7 @@ export async function deliverTurn(
     }
     const beforeRun = () => assertTurnActive(groups, message, turn, run)
     beforeRun()
-    // A hand-off serves the person's post it continues, whose words and images it carries.
-    const original =
-      (message.mentioned && message.rootRequestId && groups.store.message(message.rootRequestId)) ||
-      message
-    const body = botGroupTurnBody({
-      message,
-      original,
-      botName: turn.botName,
-      roomName: groups.store.get(message.groupId).name,
-      context,
-      run
-    })
+    const body = await readGroupTurnBody(groups, message, turn, context, run)
     const outcome = await sendGroupTurnInMode(groups, message, run, {
       kind: 'structured-session',
       host,
