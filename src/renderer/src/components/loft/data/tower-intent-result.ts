@@ -10,7 +10,8 @@ const FAILURE: Record<TowerIntentError, TowerActionFailure> = {
   'unknown-member': 'gone',
   'seat-taken': 'seat-taken',
   'no-such-seat': 'failed',
-  invalid: 'failed'
+  invalid: 'failed',
+  held: 'unavailable'
 }
 
 /** The web client's fallback bridge answers every call with undefined: that is no state. */

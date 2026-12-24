@@ -61,7 +61,8 @@ const TowerIntentSchema = lazyZodSchema(() => {
         bots: z
           .array(z.object({ botId: id(), name: towerText(), createdAt: z.number().finite() }))
           .max(TOWER_LISTING_BOT_LIMIT)
-      })
+      }),
+      byOwner: z.boolean().optional()
     }),
     z.object({
       type: z.literal('add-bot'),

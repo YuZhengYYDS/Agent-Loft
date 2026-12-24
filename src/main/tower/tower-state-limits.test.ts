@@ -8,7 +8,6 @@ import { createTowerStateFile } from './tower-state-file'
 
 // 2026-12-22T08:09:10.123Z
 const NOW = 1797926950123
-const STAMP = '20261222T080910123Z'
 
 let dir: string
 let file: string
@@ -208,14 +207,14 @@ describe('session keys of one member', () => {
     expect(logged).toEqual([])
   })
 
-  it('moves a file with 1001 keys on one member aside', async () => {
+  it('leaves a file with 1001 keys on one member in place and starts empty', async () => {
     const bytes = storedState(1001)
     writeFileSync(file, bytes)
     const state = (await start()).getState()
     expect(state.members).toEqual([])
     expect(state.revision).toBe(0)
-    expect(readdirSync(dir)).toEqual([`tower-state.json.corrupt-${STAMP}`])
-    expect(readFileSync(`${file}.corrupt-${STAMP}`, 'utf8')).toBe(bytes)
+    expect(readdirSync(dir)).toEqual(['tower-state.json'])
+    expect(readFileSync(file, 'utf8')).toBe(bytes)
   })
 })
 

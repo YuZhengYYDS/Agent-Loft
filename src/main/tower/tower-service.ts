@@ -24,12 +24,16 @@ export type TowerServiceDeps = {
   log?: (message: string, detail?: unknown) => void
   /** The state is the empty one a missing or unusable file gave, not the office as saved. */
   startedFromFallback?: boolean
+  /** The fallback stands in for a file that is still there but could not be read. */
+  startedFromUnreadable?: boolean
 }
 
 export class TowerService {
   private queue: Promise<unknown> = Promise.resolve()
   private disposed = false
   private fallback: boolean
+  private unreadable: boolean
+  private holdLogged = false
   private readonly listeners = new Set<(state: TowerState) => void>()
   private readonly now: () => number
   private readonly newId: () => string
@@ -43,6 +47,7 @@ export class TowerService {
     this.newId = deps.newId ?? randomUUID
     this.log = deps.log ?? ((message, detail) => console.error(message, detail ?? ''))
     this.fallback = deps.startedFromFallback ?? false
+    this.unreadable = deps.startedFromUnreadable ?? false
   }
 
   /** True while the state is still the empty one a missing or unusable file gave: no change saved yet. */
@@ -84,6 +89,9 @@ export class TowerService {
     if (this.disposed) {
       throw new Error('The tower is closed')
     }
+    if (this.unreadable && intent.type === 'sync-bots' && intent.byOwner !== true) {
+      return this.held()
+    }
     const result = applyTowerIntent(this.state, intent, { now: this.now(), newId: this.newId })
     if (!result.changed) {
       return result
@@ -96,11 +104,23 @@ export class TowerService {
     }
     this.state = result.state
     this.fallback = false
+    this.unreadable = false
     this.send(() => this.deps.broadcast(TOWER_CHANGED_CHANNEL, result.state))
     for (const listener of this.listeners) {
       this.send(() => listener(result.state))
     }
     return result
+  }
+
+  // Only the owner replaces an office file this build could not read: a sync on its own would refill it.
+  private held(): TowerIntentResult {
+    if (!this.holdLogged) {
+      this.holdLogged = true
+      this.log(
+        '[tower] the saved pixel office could not be read; it stays as it is until the owner opens the Pixel Office'
+      )
+    }
+    return { state: this.state, changed: false, memberId: null, addedFloor: false, error: 'held' }
   }
 
   // A window closing or a listener throwing must not fail a change that is already saved.

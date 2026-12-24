@@ -52,7 +52,7 @@ export function useTowerView(): TowerView {
   const t = useTranslate()
   const { state, error, retry, retries } = useTowerState(bridge)
   const botsEnabled = useBotsEnabled()
-  const hostsSnap = useTowerBots(bridge, botsEnabled, { state, retries })
+  const hostsSnap = useTowerBots(bridge, botsEnabled, { state, retries }, true)
   const projection = useOfficeProjection()
   const groups = useBotGroups(botsEnabled)
   const snapshot = useLiveDashboardSnapshot()
