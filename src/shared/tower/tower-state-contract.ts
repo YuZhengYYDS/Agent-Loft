@@ -98,7 +98,12 @@ export type TowerBotListing = {
 
 /** Every change to the tower. Each intent but sync-bots carries a requestId and takes effect once: the same requestId again changes nothing and returns the original member. */
 export type TowerIntent =
-  | { type: 'sync-bots'; listing: TowerBotListing }
+  | {
+      type: 'sync-bots'
+      listing: TowerBotListing
+      /** Sent with the Pixel Office open: only then may it replace an office file this build could not read. */
+      byOwner?: boolean
+    }
   | {
       type: 'add-bot'
       requestId: string
@@ -128,7 +133,8 @@ export type TowerIntent =
   | { type: 'bind-session'; requestId: string; memberId: string; sessionKey: string }
   | { type: 'unbind-session'; requestId: string; memberId: string; sessionKey: string }
 
-export type TowerIntentError = 'unknown-member' | 'seat-taken' | 'no-such-seat' | 'invalid'
+/** `held`: a sync-bots the owner did not send, while the saved office could not be read. */
+export type TowerIntentError = 'unknown-member' | 'seat-taken' | 'no-such-seat' | 'invalid' | 'held'
 
 export type TowerIntentResult = {
   state: TowerState

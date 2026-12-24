@@ -67,7 +67,11 @@ export type TowerListingSync = {
  * a state that became readable, or the owner's retry. An incomplete one only renames, so it is sent once.
  * Simultaneous mounts on the same bridge share accepted and in-flight tracking so they never overlap sync-bots.
  */
-export function createTowerListingSync(bridge: TowerBridge, mountMark: number): TowerListingSync {
+export function createTowerListingSync(
+  bridge: TowerBridge,
+  mountMark: number,
+  byOwner: () => boolean = () => false
+): TowerListingSync {
   const { accepted, inFlight, partialTried } = getSharedBridgeSync(bridge)
   const owner = Symbol('tower-listing-sync')
   const complete = new Map<string, Pending>()
@@ -79,7 +83,7 @@ export function createTowerListingSync(bridge: TowerBridge, mountMark: number): 
   const apply = (listing: TowerBotListing): Promise<boolean> => {
     const { hostId, readAt, complete: isComplete } = listing
     const promise = new Promise<unknown>((resolve) =>
-      resolve(bridge.apply({ type: 'sync-bots', listing }))
+      resolve(bridge.apply({ type: 'sync-bots', listing, ...(byOwner() ? { byOwner: true } : {}) }))
     )
       .then(
         (result) => {

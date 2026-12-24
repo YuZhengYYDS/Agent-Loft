@@ -324,7 +324,7 @@ describe('tower state file', () => {
     expect(logged).toEqual([])
   })
 
-  it('moves a file where two active members hold one session key on a host aside', async () => {
+  it('leaves a file where two active members hold one session key on a host in place', async () => {
     const bytes = JSON.stringify({
       ...EMPTY,
       revision: 4,
@@ -336,8 +336,8 @@ describe('tower state file', () => {
     })
     writeFileSync(file, bytes)
     expect((await service()).getState()).toEqual(EMPTY)
-    expect(readdirSync(dir)).toEqual([`tower-state.json.corrupt-${STAMP}`])
-    expect(readFileSync(`${file}.corrupt-${STAMP}`, 'utf8')).toBe(bytes)
+    expect(readdirSync(dir)).toEqual(['tower-state.json'])
+    expect(readFileSync(file, 'utf8')).toBe(bytes)
     expect(reasons).toEqual(['session key "k1" on host h1 is held by two active members'])
   })
 
@@ -358,7 +358,7 @@ describe('tower state file', () => {
     expect(readdirSync(dir)).toEqual(['tower-state.json'])
   })
 
-  it('moves a file that cannot be repaired aside with its bytes and says why', async () => {
+  it('keeps a file that cannot be repaired, says why, and backs it up before replacing it', async () => {
     const bytes = JSON.stringify({
       ...EMPTY,
       revision: 4,
@@ -371,8 +371,8 @@ describe('tower state file', () => {
     writeFileSync(file, bytes)
     const started = await service()
     expect(started.getState()).toEqual(EMPTY)
-    expect(readdirSync(dir)).toEqual([`tower-state.json.corrupt-${STAMP}`])
-    expect(readFileSync(`${file}.corrupt-${STAMP}`, 'utf8')).toBe(bytes)
+    expect(readdirSync(dir)).toEqual(['tower-state.json'])
+    expect(readFileSync(file, 'utf8')).toBe(bytes)
     expect(reasons).toEqual(['bot b1 on host h1 has two member records'])
 
     await started.apply({
@@ -382,7 +382,7 @@ describe('tower state file', () => {
       botId: 'b1',
       name: 'Ada'
     })
-    expect(readFileSync(`${file}.corrupt-${STAMP}`, 'utf8')).toBe(bytes)
+    expect(readFileSync(`${file}.unreadable-${STAMP}`, 'utf8')).toBe(bytes)
     expect((await service()).getState().revision).toBe(1)
   })
 
@@ -475,12 +475,12 @@ describe('tower state file', () => {
       })
     ],
     ['a schema version below the first', '{"schemaVersion":0,"revision":0}']
-  ])('moves %s aside and starts empty', async (_name, bytes) => {
+  ])('leaves %s in place and starts empty', async (_name, bytes) => {
     writeFileSync(file, bytes)
     const started = await service()
     expect(started.getState()).toEqual(EMPTY)
-    expect(readdirSync(dir)).toEqual([`tower-state.json.corrupt-${STAMP}`])
-    expect(readFileSync(join(dir, `tower-state.json.corrupt-${STAMP}`), 'utf8')).toBe(bytes)
+    expect(readdirSync(dir)).toEqual(['tower-state.json'])
+    expect(readFileSync(file, 'utf8')).toBe(bytes)
     expect(logged).toHaveLength(1)
 
     await started.apply({
@@ -490,16 +490,17 @@ describe('tower state file', () => {
       botId: 'b1',
       name: 'Ada'
     })
-    expect(readFileSync(join(dir, `tower-state.json.corrupt-${STAMP}`), 'utf8')).toBe(bytes)
+    expect(readFileSync(join(dir, `tower-state.json.unreadable-${STAMP}`), 'utf8')).toBe(bytes)
     expect((await service()).getState().revision).toBe(1)
   })
 
-  it('moves a file from a newer build aside untouched and never writes over it', async () => {
+  it('leaves a file from a newer build untouched and backs it up before writing over it', async () => {
     const bytes = '{"schemaVersion":2,"revision":7,"floors":[{"future":true}]}'
     writeFileSync(file, bytes)
     const started = await service()
     expect(started.getState()).toEqual(EMPTY)
-    expect(readdirSync(dir)).toEqual([`tower-state.json.newer-v2-${STAMP}`])
+    expect(readFileSync(file, 'utf8')).toBe(bytes)
+    expect(readdirSync(dir)).toEqual(['tower-state.json'])
     expect(logged).toHaveLength(1)
     expect(logged[0]).toContain('schemaVersion 2')
 
@@ -510,18 +511,92 @@ describe('tower state file', () => {
       botId: 'b1',
       name: 'Ada'
     })
-    expect(readFileSync(join(dir, `tower-state.json.newer-v2-${STAMP}`), 'utf8')).toBe(bytes)
+    expect(readFileSync(join(dir, `tower-state.json.unreadable-${STAMP}`), 'utf8')).toBe(bytes)
     expect(readdirSync(dir).sort()).toEqual([
       'tower-state.json',
-      `tower-state.json.newer-v2-${STAMP}`
+      `tower-state.json.unreadable-${STAMP}`
     ])
   })
 
   it('never replaces an earlier backup made in the same millisecond', async () => {
-    writeFileSync(`${file}.corrupt-${STAMP}`, 'first')
+    writeFileSync(`${file}.unreadable-${STAMP}`, 'first')
     writeFileSync(file, 'second')
-    await storage().load()
-    expect(readFileSync(`${file}.corrupt-${STAMP}`, 'utf8')).toBe('first')
-    expect(readFileSync(`${file}.corrupt-${STAMP}-1`, 'utf8')).toBe('second')
+    await (await service()).apply(ADD_ADA)
+    expect(readFileSync(`${file}.unreadable-${STAMP}`, 'utf8')).toBe('first')
+    expect(readFileSync(`${file}.unreadable-${STAMP}-1`, 'utf8')).toBe('second')
+  })
+})
+
+const ADD_ADA = {
+  type: 'add-bot',
+  requestId: 'q7',
+  hostId: 'h1',
+  botId: 'b1',
+  name: 'Ada'
+} as const
+
+describe('backing up a file the tower could not read', () => {
+  it('keeps only the three newest backups, the new one with the replaced bytes', async () => {
+    for (const stamp of ['20261201T000000000Z', '20261202T000000000Z', '20261203T000000000Z']) {
+      writeFileSync(`${file}.unreadable-${stamp}`, stamp)
+    }
+    writeFileSync(`${file}.corrupt-20261101T000000000Z`, 'from an older build')
+    writeFileSync(file, 'not json')
+    await (await service()).apply(ADD_ADA)
+    expect(readdirSync(dir).sort()).toEqual([
+      'tower-state.json',
+      'tower-state.json.corrupt-20261101T000000000Z',
+      'tower-state.json.unreadable-20261202T000000000Z',
+      'tower-state.json.unreadable-20261203T000000000Z',
+      `tower-state.json.unreadable-${STAMP}`
+    ])
+    expect(readFileSync(`${file}.unreadable-${STAMP}`, 'utf8')).toBe('not json')
+    expect(logged).toContain(
+      `[tower] kept the tower state it could not read as tower-state.json.unreadable-${STAMP} before replacing it`
+    )
+  })
+
+  it('still saves the change when the backup cannot be made', async () => {
+    writeFileSync(file, 'not json')
+    const failing = createTowerStateFile(file, {
+      now: () => NOW,
+      log: (message) => logged.push(message),
+      createBackup: async () => {
+        throw Object.assign(new Error('read-only folder'), { code: 'EROFS' })
+      }
+    })
+    const started = new TowerService(await failing.load(), {
+      storage: failing,
+      broadcast: () => {},
+      log: (message) => logged.push(message)
+    })
+    expect((await started.apply(ADD_ADA)).changed).toBe(true)
+    expect(readdirSync(dir)).toEqual(['tower-state.json'])
+    expect(JSON.parse(readFileSync(file, 'utf8')).revision).toBe(1)
+    expect(logged).toContain(
+      '[tower] could not back up the tower state it could not read; replacing it anyway'
+    )
+  })
+
+  it('backs the same bytes up once, however often the replacement is tried', async () => {
+    writeFileSync(file, 'not json')
+    let fail = true
+    const flaky = await service(async (path, contents) => {
+      if (fail) {
+        throw new Error('disk full')
+      }
+      writeFileSync(path, contents)
+    })
+    await expect(flaky.apply(ADD_ADA)).rejects.toThrow('could not be saved')
+    expect(readFileSync(file, 'utf8')).toBe('not json')
+    fail = false
+    await flaky.apply(ADD_ADA)
+    // A restart on the same bytes, as if the save above had never happened.
+    writeFileSync(file, 'not json')
+    await (await service()).apply({ ...ADD_ADA, requestId: 'q8' })
+    expect(readdirSync(dir).sort()).toEqual([
+      'tower-state.json',
+      `tower-state.json.unreadable-${STAMP}`
+    ])
   })
 })

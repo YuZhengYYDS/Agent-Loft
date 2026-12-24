@@ -30,7 +30,8 @@ async function open(directory: string): Promise<TowerService> {
   const service = new TowerService(state, {
     storage,
     broadcast: sendToEveryWindow,
-    startedFromFallback: storage.loadedFallback()
+    startedFromFallback: storage.loadedFallback(),
+    startedFromUnreadable: storage.loadedUnreadable()
   })
   let quit = false
   let stopCollab: (() => void) | null = null
@@ -59,7 +60,7 @@ export function configureTower(directory: () => string, collab?: TowerCollabStar
   startCollab ??= collab ?? null
 }
 
-/** Rejects while a bad state file cannot be moved aside, and tries again on the next call. */
+/** Rejects while a repaired state file cannot be saved, and tries again on the next call. */
 export function towerService(): Promise<TowerService> {
   if (opening) {
     return opening

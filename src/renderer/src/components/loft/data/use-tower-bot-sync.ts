@@ -17,6 +17,8 @@ type BridgeSyncLease = {
   readonly sync: TowerListingSync
   readonly mountMark: number
   readonly owners: symbol[]
+  /** Owners that are an open Pixel Office: while one is mounted, the sync is the owner's. */
+  readonly byOwner: Set<symbol>
   readonly listeners: Set<() => void>
 }
 
@@ -26,18 +28,26 @@ const bridgeSyncLeases = new WeakMap<TowerBridge, BridgeSyncLease>()
 function acquireBridgeSyncLease(
   bridge: TowerBridge,
   owner: symbol,
-  mountMark: number
+  mountMark: number,
+  byOwner: boolean
 ): BridgeSyncLease {
   let lease = bridgeSyncLeases.get(bridge)
   if (!lease) {
+    const owned = new Set<symbol>(byOwner ? [owner] : [])
     lease = {
-      sync: createTowerListingSync(bridge, mountMark),
+      sync: createTowerListingSync(bridge, mountMark, () => owned.size > 0),
       mountMark,
       owners: [owner],
+      byOwner: owned,
       listeners: new Set()
     }
     bridgeSyncLeases.set(bridge, lease)
     return lease
+  }
+  if (byOwner && !lease.byOwner.has(owner)) {
+    lease.byOwner.add(owner)
+    // A listing the office held back while no one had it open goes again now.
+    lease.sync.retried()
   }
   if (!lease.owners.includes(owner)) {
     lease.owners.push(owner)
@@ -51,6 +61,7 @@ function releaseBridgeSyncLease(bridge: TowerBridge, owner: symbol): void {
   if (!lease) {
     return
   }
+  lease.byOwner.delete(owner)
   const index = lease.owners.indexOf(owner)
   if (index !== -1) {
     lease.owners.splice(index, 1)
@@ -82,7 +93,8 @@ function isBridgeSyncOwner(bridge: TowerBridge | null, owner: symbol): boolean {
 
 /**
  * Tells the office about each host's bots as the catalog reads them, once per read, and again when the state
- * in hand shows the office does not hold a complete one. `mountMark` is botHostLinkReadMark at the mount.
+ * in hand shows the office does not hold a complete one. `mountMark` is botHostLinkReadMark at the mount;
+ * `byOwner` marks an open Pixel Office.
  * Simultaneous mounts on the same bridge share one TowerListingSync instance.
  */
 export function useTowerBotSync(
@@ -90,7 +102,8 @@ export function useTowerBotSync(
   snapshot: TowerBotHostsSnapshot,
   mountMark: number,
   { state, retries }: TowerStateInHand,
-  ownerOverride?: symbol
+  ownerOverride?: symbol,
+  byOwner = false
 ): void {
   const [defaultOwner] = useState(() => Symbol('tower-bot-sync'))
   const owner = ownerOverride ?? defaultOwner
@@ -99,13 +112,13 @@ export function useTowerBotSync(
     if (!bridge) {
       return undefined
     }
-    const lease = acquireBridgeSyncLease(bridge, owner, mountMark)
+    const lease = acquireBridgeSyncLease(bridge, owner, mountMark, byOwner)
     sync.current = lease.sync
     return () => {
       releaseBridgeSyncLease(bridge, owner)
       sync.current = null
     }
-  }, [bridge, mountMark, owner])
+  }, [bridge, mountMark, owner, byOwner])
   // After the effect above, so a new sync hears the state before it is offered a listing.
   useEffect(() => sync.current?.stateChanged(state), [bridge, mountMark, state])
   useEffect(() => sync.current?.offer(snapshot), [bridge, mountMark, snapshot])
@@ -127,7 +140,8 @@ export function useTowerBotSync(
 export function useTowerBots(
   bridge: TowerBridge | null,
   enabled: boolean,
-  inHand: TowerStateInHand
+  inHand: TowerStateInHand,
+  byOwner = false
 ): TowerBotHostsSnapshot {
   const [owner] = useState(() => Symbol('tower-bots'))
   // Only a read sent after this is one the office asked for or saw sent.
@@ -141,7 +155,7 @@ export function useTowerBots(
   const snapshot = useTowerBotHosts(enabled)
   const canRead = useCallback(() => isBridgeSyncOwner(activeBridge, owner), [activeBridge, owner])
   // Claim sync ownership before useTowerBotReads triggers host reads, so only the single owner reads.
-  useTowerBotSync(activeBridge, snapshot, mountMark, inHand, owner)
+  useTowerBotSync(activeBridge, snapshot, mountMark, inHand, owner, byOwner)
   useTowerBotReads(enabled && isOwner ? snapshot : NO_TOWER_BOT_HOSTS, mountMark, canRead)
   return snapshot
 }
