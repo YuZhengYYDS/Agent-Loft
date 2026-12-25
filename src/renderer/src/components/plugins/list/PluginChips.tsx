@@ -35,7 +35,6 @@ export function PluginChips({
   hideSource?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
-  const installed = entry.installed
   const source = hideSource ? null : pluginVerifiedSourceLabel(entry.verifiedSource, t)
   return (
     <>
@@ -48,7 +47,7 @@ export function PluginChips({
           <span className="whitespace-normal wrap-anywhere">{source}</span>
         </Badge>
       ) : null}
-      {installed?.bundled ? (
+      {entry.verifiedSource.kind === 'bundled' ? (
         <Badge variant="hostContext">
           {t('auto.components.settings.PluginSettingsRow.bundled', 'Bundled')}
         </Badge>

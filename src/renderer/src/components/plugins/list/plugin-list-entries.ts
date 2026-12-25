@@ -65,11 +65,16 @@ export function pluginEntryManagingTeams(entry: PluginListEntry): string[] | und
   return entry.installed ? entry.installed.managedByTeams : entry.listing?.managedByTeams
 }
 
+/** True only when the host verified the active installed bytes against a bundled lock entry. */
+export function isVerifiedBundledPlugin(plugin: PluginHostListEntry | null | undefined): boolean {
+  return Boolean(plugin?.bundled && plugin.official && plugin.source?.kind === 'bundled')
+}
+
 function installedVerifiedSource(
   plugin: PluginHostListEntry,
   catalog: string | null
 ): PluginVerifiedSource {
-  if (plugin.bundled) {
+  if (isVerifiedBundledPlugin(plugin)) {
     return { kind: 'bundled' }
   }
   if (plugin.isDev) {
@@ -276,7 +281,7 @@ export function buildPluginListEntries(
         entry.installCountEligible =
           !plugin.isDev &&
           ((plugin.source?.kind === 'marketplace' && isPublicCatalogListing(own, catalogById)) ||
-            (plugin.bundled && isPublicCatalogListing(listing, catalogById)))
+            (isVerifiedBundledPlugin(plugin) && isPublicCatalogListing(listing, catalogById)))
         entry.alsoListedBy = pluginListings
           .filter((candidate) => candidate !== own)
           .map((candidate) => candidate.marketplaceName)

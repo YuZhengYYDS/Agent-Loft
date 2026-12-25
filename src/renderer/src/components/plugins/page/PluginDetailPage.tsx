@@ -8,6 +8,7 @@ import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translat
 import { pluginOfficialLabel } from '../presentation/plugin-official-label'
 import { Button } from '../../ui/button'
 import {
+  isVerifiedBundledPlugin,
   needsNewerLoft,
   pluginEntryManagingTeams,
   type PluginListEntry
@@ -66,9 +67,12 @@ type PluginDetailPageProps = {
   onOpenPlugin: (pluginKey: string) => void
 }
 
-function sourceLabel(entry: PluginListEntry, t: Translate = translate): string | null {
+export function pluginDetailSourceLabel(
+  entry: PluginListEntry,
+  t: Translate = translate
+): string | null {
   const source = entry.installed?.source
-  if (entry.installed?.bundled || source?.kind === 'bundled') {
+  if (isVerifiedBundledPlugin(entry.installed)) {
     return t('auto.components.settings.PluginDetailPage.bundled', 'Bundled with Agent Loft')
   }
   if (source?.kind === 'local-path') {
@@ -77,7 +81,11 @@ function sourceLabel(entry: PluginListEntry, t: Translate = translate): string |
   if (source?.kind === 'git') {
     return t('auto.components.settings.PluginDetailPage.gitUrl', 'Git URL')
   }
-  // Why: the verified-source chip already names a community catalog.
+  // Why: the verified-source chip already names a community catalog, and unverified/dev
+  // installs must not inherit a catalog's name from an unrelated listing with the same key.
+  if (entry.installed && entry.verifiedSource.kind !== 'official') {
+    return null
+  }
   return entry.verifiedSource.kind === 'catalog' ? null : (entry.listing?.marketplaceName ?? null)
 }
 
@@ -296,7 +304,7 @@ export function PluginDetailPage({
             {[
               version ? `v${version}` : null,
               installCount !== null ? pluginInstallCountLabel(installCount, t, intlLocale) : null,
-              sourceLabel(entry, t)
+              pluginDetailSourceLabel(entry, t)
             ]
               .filter(Boolean)
               .map((fact, index) => (

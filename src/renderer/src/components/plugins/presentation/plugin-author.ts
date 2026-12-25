@@ -1,7 +1,11 @@
 // @protected-copy
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import { pluginEntryManagingTeams, type PluginListEntry } from '../list/plugin-list-entries'
+import {
+  isVerifiedBundledPlugin,
+  pluginEntryManagingTeams,
+  type PluginListEntry
+} from '../list/plugin-list-entries'
 import { LOCAL_PLUGIN_PUBLISHER } from '../../../../../shared/plugins/installation/plugin-publisher-derivation'
 import { sanitizePluginDisplayText } from '../../../../../shared/plugins/manifest/plugin-display-text'
 
@@ -51,7 +55,7 @@ export function pluginAuthor(
   const provenance: PluginAuthor['provenance'] =
     installed?.isDev || sourceKind === 'local-path'
       ? 'manifest'
-      : sourceKind === 'bundled'
+      : isVerifiedBundledPlugin(installed)
         ? 'bundled'
         : sourceKind === 'git'
           ? 'git'
