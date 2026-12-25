@@ -14001,19 +14001,20 @@
           "switchBack": "切换回去"
         },
         "pluginError": {
-          "installManifestMissing": "未找到可读的 agent-loft-plugin.json，请选择插件的根文件夹",
-          "installManifestInvalid": "agent-loft-plugin.json 无效，请要求插件作者修复清单",
-          "incompatible": "此插件需要不同版本的 Agent Loft",
-          "installUnsafePath": "插件包含不安全的文件路径或符号链接，未安装",
-          "installLimit": "插件超过 Agent Loft 的安装大小或文件数量限制",
-          "installGit": "无法获取此 Git 版本。请检查 URL、#ref 和访问权限",
-          "invalidManifestMissing": "插件根目录缺少 agent-loft-plugin.json，请添加它，然后刷新插件",
-          "invalidManifest": "agent-loft-plugin.json 无效，请修复它，然后刷新插件",
-          "installedManifestUnloadable": "此版本无法在当前 Agent Loft 中加载。请更新或重新安装",
-          "invalidArtifact": "工作进程或面板文件缺失或不安全。修复后请刷新",
           "consentChanged": "你审查期间此插件发生了变化。请重新审查",
+          "incompatible": "此插件需要不同版本的 Agent Loft",
+          "installGit": "无法获取此 Git 版本。请检查 URL、#ref 和访问权限",
           "installGitMoved": "Agent Loft 检查后仓库发生了变化。请重试",
-          "installReservedIdentity": "此插件使用了为 Agent Loft 官方插件保留的名称，而官方插件只能从 Agent Loft 的目录安装；如果这是你自己的副本或复刻版本，请修改 agent-loft-plugin.json 中的“id”，使其不以“orca-”开头，并将“publisher”设为你自己的名字"
+          "installLimit": "插件超过 Agent Loft 的安装大小或文件数量限制",
+          "installManifestInvalid": "agent-loft-plugin.json 无效，请要求插件作者修复清单",
+          "installManifestMissing": "未找到可读的 agent-loft-plugin.json，请选择插件的根文件夹",
+          "installReservedIdentity": "此插件使用了为 Agent Loft 官方插件保留的名称，而官方插件只能从 Agent Loft 的目录安装；如果这是你自己的副本或复刻版本，请修改 agent-loft-plugin.json 中的“id”，使其不以“orca-”开头，并将“publisher”设为你自己的名字",
+          "installUnsafePath": "插件包含不安全的文件路径或符号链接，未安装",
+          "installedManifestUnloadable": "此版本无法在当前 Agent Loft 中加载。请更新或重新安装",
+          "installedOldPluginApi": "此插件专为旧版 Agent Loft 构建，无法加载。请更新或重新安装",
+          "invalidArtifact": "工作进程或面板文件缺失或不安全。修复后请刷新",
+          "invalidManifest": "agent-loft-plugin.json 无效，请修复它，然后刷新插件",
+          "invalidManifestMissing": "插件根目录缺少 agent-loft-plugin.json，请添加它，然后刷新插件"
         },
         "plugins": {
           "search": {
@@ -15030,27 +15031,31 @@
           "sources": "目录来源…"
         },
         "PluginManager": {
-          "catalogLoading": "目录",
-          "catalogFailedTitle": "无法加载插件目录",
+          "allInstalledTitle": "目录中的插件已全部安装",
+          "allPlugins": "所有插件",
+          "browseAll": "浏览所有插件",
           "catalogFailedBody": "已安装的插件仍可正常使用",
-          "retry": "重试",
-          "sourceFailedBody": "已安装的插件仍可正常使用",
-          "sources": "来源…",
-          "sourceStaleBody": "显示的是 {{value0}} 的副本",
-          "shownOf": "{{value0}} / {{value1}}",
+          "catalogFailedTitle": "无法加载插件目录",
+          "catalogLoading": "目录",
           "installed": "已安装",
           "installedFailedTitle": "无法读取已安装的插件",
-          "updatesTitle": "更新",
-          "refreshLabel": "刷新目录",
+          "namedSourceFailedTitle": "无法加载 {{value0}}",
+          "namedSourceStaleTitle": "无法刷新 {{value0}}",
           "noResultsTitle": "没有与“{{value0}}”匹配的插件",
           "noneInstalledTitle": "尚未安装插件",
-          "browseAll": "浏览所有插件",
+          "notFromCatalog": "非目录来源",
+          "refreshLabel": "刷新目录",
           "resultCount": "{{value0}} 个插件匹配",
           "resultCountOne": "1 个插件匹配",
+          "results": "结果",
+          "retry": "重试",
+          "showInstalled": "显示已安装的插件",
+          "shownOf": "{{value0}} / {{value1}}",
+          "sourceFailedBody": "已安装的插件仍可正常使用",
+          "sourceStaleBody": "显示的是 {{value0}} 的副本",
+          "sources": "来源…",
           "updateAll": "全部更新…",
-          "notFromCatalog": "非目录来源",
-          "allInstalledTitle": "目录中的插件已全部安装",
-          "showInstalled": "显示已安装的插件"
+          "updatesTitle": "更新"
         },
         "PluginDetailPage": {
           "bundled": "随 Agent Loft 附带",
@@ -21127,13 +21132,24 @@
         }
       },
       "plugins": {
-        "list": {
-          "PluginsSectionDescription": {
-            "openWith": "打开方式（在 Agent Loft 文本字段中输入时除外）"
-          }
+        "PluginBrowseAll": {
+          "showEverything": "所有插件",
+          "showMore": "显示更多 · 剩余 {{value0}} 个",
+          "sortLabel": "排序插件",
+          "sortName": "名称",
+          "sortNewest": "最新",
+          "sortPopular": "最多安装"
         },
-        "pluginInstallCount": {
-          "installs": "{{value0}} 次安装"
+        "PluginCatalogHighlights": {
+          "added": "{{value0}}添加",
+          "justNow": "刚刚",
+          "newThisWeek": "本周新增",
+          "popular": "热门",
+          "popularDetail": "安装最多的工具",
+          "seeAll": "查看全部",
+          "seeAllLabel": "查看全部：{{value0}}",
+          "topThemes": "热门主题",
+          "topThemesDetail": "主题和图标"
         },
         "PluginCatalogLinkDialog": {
           "failed": "无法添加此目录",
@@ -21142,8 +21158,14 @@
           "add": "添加目录",
           "body": "有链接请求显示此目录中的 {{value0}}。请只添加你信任的人的目录"
         },
-        "pluginNameDisambiguation": {
-          "nameWithPublisher": "{{value0}}（{{value1}}）"
+        "PluginCommandReplacementRow": {
+          "title": "{{value0}} 代替 Agent Loft 自带的 {{value1}} 运行",
+          "conflict": "未使用：先安装的 {{value0}} 已替代它",
+          "detail": "从其快捷键、命令面板和菜单触发时生效，如果插件失败，则运行 Agent Loft 自带的命令",
+          "switch": "使用 {{value0}} 代替 Agent Loft 自带的 {{value1}}"
+        },
+        "PluginsPage": {
+          "close": "关闭插件"
         },
         "declarative": {
           "PluginDeclarativeView": {
@@ -21165,18 +21187,16 @@
             "loading": "加载中…"
           }
         },
-        "PluginCommandReplacementRow": {
-          "title": "{{value0}} 代替 Agent Loft 自带的 {{value1}} 运行",
-          "conflict": "未使用：先安装的 {{value0}} 已替代它",
-          "detail": "从其快捷键、命令面板和菜单触发时生效，如果插件失败，则运行 Agent Loft 自带的命令",
-          "switch": "使用 {{value0}} 代替 Agent Loft 自带的 {{value1}}"
+        "list": {
+          "PluginsSectionDescription": {
+            "openWith": "打开方式（在 Agent Loft 文本字段中输入时除外）"
+          }
         },
-        "PluginCatalogHighlights": {
-          "justNow": "刚刚",
-          "added": "{{value0}}添加"
+        "pluginInstallCount": {
+          "installs": "{{value0}} 次安装"
         },
-        "PluginsPage": {
-          "close": "关闭插件"
+        "pluginNameDisambiguation": {
+          "nameWithPublisher": "{{value0}}（{{value1}}）"
         }
       },
       "agent-workspace-trust-decision": {
@@ -33774,12 +33794,13 @@
       "teamPublisher": "你的团队"
     },
     "displayText": {
-      "tb0b38488": "适用于 Agent Loft 的 GitHub 主题",
-      "tb8aa98fc": "适用于 Agent Loft 的 VS Code 默认主题",
-      "tfc425a57": "Multipass 虚拟机配方",
-      "t0f9f5503": "GitHub 官方的 VS Code 主题：Light Default、Dark Default、Dark Dimmed 以及高对比度版本",
+      "t03c962fc": "适用于 Agent Loft 的 Multipass 虚拟机配方",
       "t0b4f7e19": "VS Code 默认配色主题的非官方移植版：Dark Modern、Light Modern、Dark+ 和 Light+",
-      "tc86eed7d": "一套经过审核的入门生命周期，适用于一次性的 Multipass 工作区"
+      "t0f9f5503": "GitHub 官方的 VS Code 主题：Light Default、Dark Default、Dark Dimmed 以及高对比度版本",
+      "t4a7f4c1d": "适用于 Agent Loft 的 VS Code 默认主题",
+      "t7ff7a831": "适用于 Agent Loft 的 GitHub 主题",
+      "tc86eed7d": "一套经过审核的入门生命周期，适用于一次性的 Multipass 工作区",
+      "tfc425a57": "Multipass 虚拟机配方"
     }
   },
   "checks": {

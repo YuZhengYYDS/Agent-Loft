@@ -33,6 +33,7 @@ import {
   customEditorFrame
 } from '../../../shared/plugins/contributions/plugin-custom-editor-contribution'
 import { pluginExecutionProfile } from '../../../shared/plugins/contributions/plugin-execution-profile'
+import { pluginDisplayNameFromKey } from '../../../shared/plugins/plugin-display-name'
 import { isRequiredTeamPluginInstall } from '../installation/plugin-team-install-policy'
 import { installedPluginReleasePolicyError } from '../activation/plugin-activation-policy'
 
@@ -96,6 +97,15 @@ export function projectPluginPanelRetention(
   return panel.whenHidden === 'keep' && panel.ui !== 'components' ? { retainWhenHidden: true } : {}
 }
 
+const isOfficialPluginLockEntry = (
+  lockEntry: PluginLockEntry | undefined,
+  bundled: boolean
+): boolean =>
+  bundled ||
+  (lockEntry?.source.kind === 'marketplace' &&
+    isOfficialMarketplaceGitSource(lockEntry.source.marketplace.url) &&
+    isOfficialOrganizationGitSource(lockEntry.source.plugin.url))
+
 /** A name stays in `icon`; a path icon goes to `iconPath` so older clients never see an object. */
 export function projectPluginPanelIcon(
   icon: PluginPanelContribution['icon']
@@ -123,23 +133,26 @@ export async function buildPluginList(
       if (isInvalidDiscoveredPlugin(plugin)) {
         // Invalid dev paths may expose private absolute paths; use opaque identities for clients.
         const fallbackKey = plugin.pluginKey ?? `invalid-development-plugin-${index + 1}`
-        // Why the lock entry: it says which catalog installed it, so the list can offer an update.
         const lockEntry =
           !plugin.isDev && plugin.pluginKey ? lock.plugins[plugin.pluginKey] : undefined
+        const bundled = lockEntry?.source.kind === 'bundled'
         return {
           pluginKey: fallbackKey,
           consentFingerprint: null,
-          name: fallbackKey,
+          name: plugin.pluginKey ? pluginDisplayNameFromKey(plugin.pluginKey) : fallbackKey,
           version: lockEntry?.version ?? '0.0.0',
-          publisher: '',
+          publisher:
+            !plugin.isDev && plugin.pluginKey
+              ? (splitQualifiedPluginKey(plugin.pluginKey)?.publisher ?? '')
+              : '',
           status: 'invalid' as const,
           needsReconsent: false,
           ...(isRequiredTeamPluginInstall(lockEntry) ? { requiredByTeam: true as const } : {}),
           error: plugin.error,
           isDev: plugin.isDev,
           ...devChangeCountOf(plugin),
-          official: false,
-          bundled: false,
+          official: isOfficialPluginLockEntry(lockEntry, bundled),
+          bundled,
           capabilities: [],
           panels: [],
           customEditors: [],
@@ -190,11 +203,7 @@ export async function buildPluginList(
         lockEntry?.source.kind === 'marketplace'
           ? service.options.getCatalogManagingTeams?.(lockEntry.source.marketplace)
           : undefined
-      const official =
-        bundled ||
-        (lockEntry?.source.kind === 'marketplace' &&
-          isOfficialMarketplaceGitSource(lockEntry.source.marketplace.url) &&
-          isOfficialOrganizationGitSource(lockEntry.source.plugin.url))
+      const official = isOfficialPluginLockEntry(lockEntry, bundled)
       return {
         pluginKey: plugin.pluginKey,
         consentFingerprint: plugin.consentFingerprint,

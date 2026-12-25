@@ -15481,19 +15481,20 @@
           "commandLabel": "{{value0}} · команда {{value1}}"
         },
         "pluginError": {
-          "installManifestMissing": "Не найден доступный для чтения agent-loft-plugin.json. Выберите корневую папку плагина.",
-          "installManifestInvalid": "Некорректный agent-loft-plugin.json. Попросите автора плагина исправить манифест.",
-          "incompatible": "Для этого плагина нужна другая версия Agent Loft.",
-          "installUnsafePath": "Плагин содержит небезопасный путь или символическую ссылку и не был установлен.",
-          "installLimit": "Плагин превышает ограничения Agent Loft по размеру установки или числу файлов.",
-          "installGit": "Agent Loft не удалось загрузить закреплённую ревизию Git. Проверьте URL, #ref, доступ и системную настройку Git.",
-          "invalidManifestMissing": "В корне плагина нет agent-loft-plugin.json. Добавьте его и обновите плагины.",
-          "invalidManifest": "Некорректный agent-loft-plugin.json. Исправьте его и обновите плагины.",
-          "installedManifestUnloadable": "Эта версия не загружается в этой версии Agent Loft. Обновите или переустановите её.",
-          "invalidArtifact": "Заявленный файл фонового процесса или панели отсутствует либо небезопасен. Исправьте файлы плагина и обновите список.",
           "consentChanged": "Плагин изменился во время проверки. Закройте диалог и проверьте обновлённые разрешения.",
+          "incompatible": "Для этого плагина нужна другая версия Agent Loft.",
+          "installGit": "Agent Loft не удалось загрузить закреплённую ревизию Git. Проверьте URL, #ref, доступ и системную настройку Git.",
           "installGitMoved": "Репозиторий изменился после проверки Agent Loft. Попробуйте ещё раз.",
-          "installReservedIdentity": "Этот плагин использует имя, зарезервированное для официальных плагинов Agent Loft, которые устанавливаются только из каталога Agent Loft. Для своей копии или форка измените \"id\" в agent-loft-plugin.json, чтобы он не начинался с \"orca-\", и укажите своё имя в \"publisher\"."
+          "installLimit": "Плагин превышает ограничения Agent Loft по размеру установки или числу файлов.",
+          "installManifestInvalid": "Некорректный agent-loft-plugin.json. Попросите автора плагина исправить манифест.",
+          "installManifestMissing": "Не найден доступный для чтения agent-loft-plugin.json. Выберите корневую папку плагина.",
+          "installReservedIdentity": "Этот плагин использует имя, зарезервированное для официальных плагинов Agent Loft, которые устанавливаются только из каталога Agent Loft. Для своей копии или форка измените \"id\" в agent-loft-plugin.json, чтобы он не начинался с \"orca-\", и укажите своё имя в \"publisher\".",
+          "installUnsafePath": "Плагин содержит небезопасный путь или символическую ссылку и не был установлен.",
+          "installedManifestUnloadable": "Эта версия не загружается в этой версии Agent Loft. Обновите или переустановите её.",
+          "installedOldPluginApi": "Этот плагин создан для более старой версии Agent Loft и не может загрузиться. Обновите или переустановите его.",
+          "invalidArtifact": "Заявленный файл фонового процесса или панели отсутствует либо небезопасен. Исправьте файлы плагина и обновите список.",
+          "invalidManifest": "Некорректный agent-loft-plugin.json. Исправьте его и обновите плагины.",
+          "invalidManifestMissing": "В корне плагина нет agent-loft-plugin.json. Добавьте его и обновите плагины."
         },
         "plugins": {
           "search": {
@@ -16759,27 +16760,31 @@
           "pageGone": "Этот плагин больше не установлен и не указан в каталоге."
         },
         "PluginManager": {
-          "retry": "Повторить",
+          "allInstalledTitle": "Все плагины из каталога установлены",
+          "allPlugins": "Все плагины",
+          "browseAll": "Все плагины",
+          "catalogFailedBody": "Установленные плагины продолжают работать.",
+          "catalogFailedTitle": "Не удалось загрузить каталог плагинов.",
+          "catalogLoading": "Каталог",
           "installed": "Установленные",
           "installedFailedTitle": "Не удалось прочитать установленные плагины.",
-          "updatesTitle": "Обновления",
-          "refreshLabel": "Обновить каталоги",
+          "namedSourceFailedTitle": "Не удалось загрузить {{value0}}.",
+          "namedSourceStaleTitle": "Не удалось обновить {{value0}}.",
           "noResultsTitle": "Нет плагинов по запросу «{{value0}}»",
           "noneInstalledTitle": "Плагины не установлены",
-          "browseAll": "Все плагины",
+          "notFromCatalog": "не из каталога",
+          "refreshLabel": "Обновить каталоги",
           "resultCount": "Найдено плагинов: {{value0}}",
           "resultCountOne": "Найден 1 плагин",
-          "updateAll": "Обновить все…",
-          "notFromCatalog": "не из каталога",
-          "allInstalledTitle": "Все плагины из каталога установлены",
+          "results": "Результаты",
+          "retry": "Повторить",
           "showInstalled": "Показать установленные плагины",
-          "catalogLoading": "Каталог",
-          "catalogFailedTitle": "Не удалось загрузить каталог плагинов.",
-          "catalogFailedBody": "Установленные плагины продолжают работать.",
+          "shownOf": "{{value0}} из {{value1}}",
           "sourceFailedBody": "Установленные плагины продолжают работать.",
-          "sources": "Источники…",
           "sourceStaleBody": "Показана копия от {{value0}}.",
-          "shownOf": "{{value0}} из {{value1}}"
+          "sources": "Источники…",
+          "updateAll": "Обновить все…",
+          "updatesTitle": "Обновления"
         },
         "PluginManagerRows": {
           "requiredByTeam": "Требуется вашей командой",
@@ -22893,13 +22898,40 @@
         }
       },
       "plugins": {
-        "list": {
-          "PluginsSectionDescription": {
-            "openWith": "Открыть с помощью (кроме ввода в текстовом поле Agent Loft)"
-          }
+        "PluginBrowseAll": {
+          "showEverything": "Все плагины",
+          "showMore": "Показать ещё · осталось {{value0}}",
+          "sortLabel": "Сортировать плагины",
+          "sortName": "По названию",
+          "sortNewest": "Сначала новые",
+          "sortPopular": "По числу установок"
         },
-        "pluginInstallCount": {
-          "installs": "Установок: {{value0}}"
+        "PluginCatalogHighlights": {
+          "added": "Добавлено {{value0}}",
+          "justNow": "только что",
+          "newThisWeek": "Новинки недели",
+          "popular": "Популярные",
+          "popularDetail": "самые устанавливаемые инструменты",
+          "seeAll": "Показать все",
+          "seeAllLabel": "Показать все: {{value0}}",
+          "topThemes": "Популярные темы",
+          "topThemesDetail": "темы и значки"
+        },
+        "PluginCatalogLinkDialog": {
+          "failed": "Не удалось добавить этот каталог.",
+          "title": "Добавить каталог {{value0}}?",
+          "cancel": "Отмена",
+          "add": "Добавить каталог",
+          "body": "Ссылка запросила показ {{value0}} из этого каталога. Добавляйте каталоги только от тех, кому доверяете."
+        },
+        "PluginCommandReplacementRow": {
+          "title": "Команда «{{value0}}» выполняется вместо команды Agent Loft «{{value1}}»",
+          "conflict": "Не используется: его заменяет {{value0}}, установленный раньше",
+          "detail": "По сочетанию клавиш, из палитры и меню. Если плагин даёт сбой, выполняется собственная команда Agent Loft.",
+          "switch": "Использовать команду «{{value0}}» вместо команды Agent Loft «{{value1}}»"
+        },
+        "PluginsPage": {
+          "close": "Закрыть плагины"
         },
         "declarative": {
           "PluginDeclarativeView": {
@@ -22921,28 +22953,16 @@
             "loading": "Загрузка…"
           }
         },
-        "PluginCommandReplacementRow": {
-          "title": "Команда «{{value0}}» выполняется вместо команды Agent Loft «{{value1}}»",
-          "conflict": "Не используется: его заменяет {{value0}}, установленный раньше",
-          "detail": "По сочетанию клавиш, из палитры и меню. Если плагин даёт сбой, выполняется собственная команда Agent Loft.",
-          "switch": "Использовать команду «{{value0}}» вместо команды Agent Loft «{{value1}}»"
+        "list": {
+          "PluginsSectionDescription": {
+            "openWith": "Открыть с помощью (кроме ввода в текстовом поле Agent Loft)"
+          }
         },
-        "PluginCatalogLinkDialog": {
-          "failed": "Не удалось добавить этот каталог.",
-          "title": "Добавить каталог {{value0}}?",
-          "cancel": "Отмена",
-          "add": "Добавить каталог",
-          "body": "Ссылка запросила показ {{value0}} из этого каталога. Добавляйте каталоги только от тех, кому доверяете."
+        "pluginInstallCount": {
+          "installs": "Установок: {{value0}}"
         },
         "pluginNameDisambiguation": {
           "nameWithPublisher": "{{value0}} ({{value1}})"
-        },
-        "PluginCatalogHighlights": {
-          "justNow": "только что",
-          "added": "Добавлено {{value0}}"
-        },
-        "PluginsPage": {
-          "close": "Закрыть плагины"
         }
       },
       "agent-workspace-trust-decision": {
@@ -34790,12 +34810,13 @@
       "teamPublisher": "Ваша команда"
     },
     "displayText": {
-      "tb0b38488": "Темы GitHub для Agent Loft",
-      "tb8aa98fc": "Стандартные темы VS Code для Agent Loft",
-      "tfc425a57": "Рецепты виртуальных машин Multipass",
-      "t0f9f5503": "Собственные темы GitHub для VS Code: Light Default, Dark Default, Dark Dimmed и высококонтрастные варианты.",
+      "t03c962fc": "Рецепты виртуальных машин Multipass для Agent Loft",
       "t0b4f7e19": "Неофициальные порты стандартных цветовых тем VS Code: Dark Modern, Light Modern, Dark+ и Light+.",
-      "tc86eed7d": "Проверенный стартовый жизненный цикл для одноразовых рабочих пространств Multipass."
+      "t0f9f5503": "Собственные темы GitHub для VS Code: Light Default, Dark Default, Dark Dimmed и высококонтрастные варианты.",
+      "t4a7f4c1d": "Стандартные темы VS Code для Agent Loft",
+      "t7ff7a831": "Темы GitHub для Agent Loft",
+      "tc86eed7d": "Проверенный стартовый жизненный цикл для одноразовых рабочих пространств Multipass.",
+      "tfc425a57": "Рецепты виртуальных машин Multipass"
     }
   },
   "agentPicker": {

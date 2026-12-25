@@ -14207,19 +14207,20 @@
           "switchBack": "Volver"
         },
         "pluginError": {
-          "installManifestMissing": "No se encontró un agent-loft-plugin.json legible. Elige la carpeta raíz del plugin.",
-          "installManifestInvalid": "agent-loft-plugin.json no es válido. Pide al autor del plugin que corrija el manifiesto.",
-          "incompatible": "Este plugin requiere otra versión de Agent Loft.",
-          "installUnsafePath": "El plugin contiene una ruta de archivo o un enlace simbólico no seguros y no se instaló.",
-          "installLimit": "El plugin supera los límites de tamaño o cantidad de archivos de Agent Loft.",
-          "installGit": "No se pudo obtener esta revisión de Git. Revisa la URL, el #ref y el acceso.",
-          "invalidManifestMissing": "A la raíz del plugin le falta agent-loft-plugin.json. Añádelo y actualiza los plugins.",
-          "invalidManifest": "agent-loft-plugin.json no es válido. Corrígelo y actualiza los plugins.",
-          "installedManifestUnloadable": "Esta versión no se puede cargar en este Agent Loft. Actualízala o reinstálala.",
-          "invalidArtifact": "Falta un archivo de proceso o de panel, o no es seguro. Corrígelo y actualiza.",
           "consentChanged": "Este plugin cambió mientras lo revisabas. Revísalo de nuevo.",
+          "incompatible": "Este plugin requiere otra versión de Agent Loft.",
+          "installGit": "No se pudo obtener esta revisión de Git. Revisa la URL, el #ref y el acceso.",
           "installGitMoved": "El repositorio cambió después de que Agent Loft lo comprobara. Inténtalo de nuevo.",
-          "installReservedIdentity": "Este plugin usa un nombre reservado para los plugins oficiales de Agent Loft, que solo se instalan desde el catálogo de Agent Loft. Para tu propia copia o fork, cambia \"id\" en agent-loft-plugin.json para que no empiece por \"orca-\" y pon tu propio nombre en \"publisher\"."
+          "installLimit": "El plugin supera los límites de tamaño o cantidad de archivos de Agent Loft.",
+          "installManifestInvalid": "agent-loft-plugin.json no es válido. Pide al autor del plugin que corrija el manifiesto.",
+          "installManifestMissing": "No se encontró un agent-loft-plugin.json legible. Elige la carpeta raíz del plugin.",
+          "installReservedIdentity": "Este plugin usa un nombre reservado para los plugins oficiales de Agent Loft, que solo se instalan desde el catálogo de Agent Loft. Para tu propia copia o fork, cambia \"id\" en agent-loft-plugin.json para que no empiece por \"orca-\" y pon tu propio nombre en \"publisher\".",
+          "installUnsafePath": "El plugin contiene una ruta de archivo o un enlace simbólico no seguros y no se instaló.",
+          "installedManifestUnloadable": "Esta versión no se puede cargar en este Agent Loft. Actualízala o reinstálala.",
+          "installedOldPluginApi": "Este complemento se creó para una versión anterior de Agent Loft y no se puede cargar. Actualízalo o reinstálalo.",
+          "invalidArtifact": "Falta un archivo de proceso o de panel, o no es seguro. Corrígelo y actualiza.",
+          "invalidManifest": "agent-loft-plugin.json no es válido. Corrígelo y actualiza los plugins.",
+          "invalidManifestMissing": "A la raíz del plugin le falta agent-loft-plugin.json. Añádelo y actualiza los plugins."
         },
         "plugins": {
           "search": {
@@ -15238,27 +15239,31 @@
           "sources": "Fuentes del catálogo…"
         },
         "PluginManager": {
-          "catalogLoading": "Catálogo",
-          "catalogFailedTitle": "No se pudo cargar el catálogo de plugins.",
+          "allInstalledTitle": "Todos los plugins del catálogo están instalados",
+          "allPlugins": "Todos los complementos",
+          "browseAll": "Ver todos los plugins",
           "catalogFailedBody": "Tus plugins instalados siguen funcionando.",
-          "retry": "Reintentar",
-          "sourceFailedBody": "Tus plugins instalados siguen funcionando.",
-          "sources": "Fuentes…",
-          "sourceStaleBody": "Se muestra la copia de {{value0}}.",
-          "shownOf": "{{value0}} de {{value1}}",
+          "catalogFailedTitle": "No se pudo cargar el catálogo de plugins.",
+          "catalogLoading": "Catálogo",
           "installed": "Instalados",
           "installedFailedTitle": "No se pudieron leer tus plugins instalados.",
-          "updatesTitle": "Actualizaciones",
-          "refreshLabel": "Actualizar catálogos",
+          "namedSourceFailedTitle": "No se pudo cargar {{value0}}.",
+          "namedSourceStaleTitle": "No se pudo actualizar {{value0}}.",
           "noResultsTitle": "Ningún plugin coincide con «{{value0}}»",
           "noneInstalledTitle": "No hay plugins instalados",
-          "browseAll": "Ver todos los plugins",
+          "notFromCatalog": "fuera de catálogo",
+          "refreshLabel": "Actualizar catálogos",
           "resultCount": "{{value0}} plugins coinciden",
           "resultCountOne": "1 plugin coincide",
+          "results": "Resultados",
+          "retry": "Reintentar",
+          "showInstalled": "Mostrar plugins instalados",
+          "shownOf": "{{value0}} de {{value1}}",
+          "sourceFailedBody": "Tus plugins instalados siguen funcionando.",
+          "sourceStaleBody": "Se muestra la copia de {{value0}}.",
+          "sources": "Fuentes…",
           "updateAll": "Actualizar todo…",
-          "notFromCatalog": "fuera de catálogo",
-          "allInstalledTitle": "Todos los plugins del catálogo están instalados",
-          "showInstalled": "Mostrar plugins instalados"
+          "updatesTitle": "Actualizaciones"
         },
         "PluginDetailPage": {
           "bundled": "Incluido con Agent Loft",
@@ -21439,13 +21444,40 @@
         }
       },
       "plugins": {
-        "list": {
-          "PluginsSectionDescription": {
-            "openWith": "Abrir con (excepto al escribir en un campo de texto de Agent Loft)"
-          }
+        "PluginBrowseAll": {
+          "showEverything": "Todos los complementos",
+          "showMore": "Mostrar más · quedan {{value0}}",
+          "sortLabel": "Ordenar complementos",
+          "sortName": "Nombre",
+          "sortNewest": "Más recientes",
+          "sortPopular": "Más instalados"
         },
-        "pluginInstallCount": {
-          "installs": "{{value0}} instalaciones"
+        "PluginCatalogHighlights": {
+          "added": "Agregado {{value0}}",
+          "justNow": "justo ahora",
+          "newThisWeek": "Nuevos esta semana",
+          "popular": "Populares",
+          "popularDetail": "herramientas más instaladas",
+          "seeAll": "Ver todo",
+          "seeAllLabel": "Ver todo: {{value0}}",
+          "topThemes": "Temas destacados",
+          "topThemesDetail": "temas e iconos"
+        },
+        "PluginCatalogLinkDialog": {
+          "failed": "No se pudo añadir este catálogo.",
+          "title": "¿Añadir el catálogo {{value0}}?",
+          "cancel": "Cancelar",
+          "add": "Añadir catálogo",
+          "body": "Un enlace pidió mostrar {{value0}} de este catálogo. Añade catálogos solo de personas en las que confíes."
+        },
+        "PluginCommandReplacementRow": {
+          "title": "{{value0}} se ejecuta en lugar de {{value1}} de Agent Loft",
+          "conflict": "No se usa: {{value0}}, instalado antes, lo reemplaza",
+          "detail": "Desde su atajo, la paleta y los menús. Si el plugin falla, se ejecuta el de Agent Loft.",
+          "switch": "Usar {{value0}} en lugar de {{value1}} de Agent Loft"
+        },
+        "PluginsPage": {
+          "close": "Cerrar plugins"
         },
         "declarative": {
           "PluginDeclarativeView": {
@@ -21467,28 +21499,16 @@
             "loading": "Cargando…"
           }
         },
-        "PluginCommandReplacementRow": {
-          "title": "{{value0}} se ejecuta en lugar de {{value1}} de Agent Loft",
-          "conflict": "No se usa: {{value0}}, instalado antes, lo reemplaza",
-          "detail": "Desde su atajo, la paleta y los menús. Si el plugin falla, se ejecuta el de Agent Loft.",
-          "switch": "Usar {{value0}} en lugar de {{value1}} de Agent Loft"
+        "list": {
+          "PluginsSectionDescription": {
+            "openWith": "Abrir con (excepto al escribir en un campo de texto de Agent Loft)"
+          }
         },
-        "PluginCatalogLinkDialog": {
-          "failed": "No se pudo añadir este catálogo.",
-          "title": "¿Añadir el catálogo {{value0}}?",
-          "cancel": "Cancelar",
-          "add": "Añadir catálogo",
-          "body": "Un enlace pidió mostrar {{value0}} de este catálogo. Añade catálogos solo de personas en las que confíes."
+        "pluginInstallCount": {
+          "installs": "{{value0}} instalaciones"
         },
         "pluginNameDisambiguation": {
           "nameWithPublisher": "{{value0}} ({{value1}})"
-        },
-        "PluginCatalogHighlights": {
-          "justNow": "justo ahora",
-          "added": "Agregado {{value0}}"
-        },
-        "PluginsPage": {
-          "close": "Cerrar plugins"
         }
       },
       "agent-workspace-trust-decision": {
@@ -34321,12 +34341,13 @@
       "teamPublisher": "Tu equipo"
     },
     "displayText": {
-      "tb0b38488": "Temas de GitHub para Agent Loft",
-      "tb8aa98fc": "Temas predeterminados de VS Code para Agent Loft",
-      "tfc425a57": "Recetas de VM de Multipass",
-      "t0f9f5503": "Los temas de VS Code de GitHub: Light Default, Dark Default, Dark Dimmed y las variantes de alto contraste.",
+      "t03c962fc": "Recetas de VM de Multipass para Agent Loft",
       "t0b4f7e19": "Adaptaciones no oficiales de los temas de color predeterminados de VS Code: Dark Modern, Light Modern, Dark+ y Light+.",
-      "tc86eed7d": "Un ciclo de vida inicial revisado para espacios de trabajo desechables de Multipass."
+      "t0f9f5503": "Los temas de VS Code de GitHub: Light Default, Dark Default, Dark Dimmed y las variantes de alto contraste.",
+      "t4a7f4c1d": "Temas predeterminados de VS Code para Agent Loft",
+      "t7ff7a831": "Temas de GitHub para Agent Loft",
+      "tc86eed7d": "Un ciclo de vida inicial revisado para espacios de trabajo desechables de Multipass.",
+      "tfc425a57": "Recetas de VM de Multipass"
     },
     "frameSaveAs": {
       "title": "Guardar archivo",

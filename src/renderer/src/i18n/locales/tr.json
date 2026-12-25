@@ -14992,19 +14992,20 @@
           "commandLabel": "{{value0}} · {{value1}} komutu"
         },
         "pluginError": {
-          "installManifestMissing": "Okunabilir bir agent-loft-plugin.json bulunamadı. Eklentinin kök klasörünü seçin.",
-          "installManifestInvalid": "agent-loft-plugin.json geçersiz. Eklenti yazarından manifest'i düzeltmesini isteyin.",
-          "incompatible": "Bu eklenti farklı bir Agent Loft sürümü gerektiriyor.",
-          "installUnsafePath": "Eklenti güvenli olmayan bir dosya yolu veya sembolik bağlantı içeriyor ve yüklenmedi.",
-          "installLimit": "Eklenti, Agent Loft'nın yükleme boyutu veya dosya sayısı sınırlarını aşıyor.",
-          "installGit": "Agent Loft, sabitlenmiş Git revizyonunu getiremedi. URL'yi, #ref'i, erişimi ve sistem Git kurulumunu kontrol edin.",
-          "invalidManifestMissing": "Eklenti kökünde agent-loft-plugin.json eksik. Ekleyip eklentileri yenileyin.",
-          "invalidManifest": "agent-loft-plugin.json geçersiz. Düzeltip eklentileri yenileyin.",
-          "installedManifestUnloadable": "Bu sürüm bu Agent Loft'da yüklenemiyor. Güncelleyin veya yeniden yükleyin.",
-          "invalidArtifact": "Bildirilen bir worker veya panel dosyası eksik ya da güvenli değil. Eklenti dosyalarını düzeltip yenileyin.",
           "consentChanged": "Eklenti, siz incelerken değişti. Bu iletişim kutusunu kapatıp güncellenmiş izinleri inceleyin.",
+          "incompatible": "Bu eklenti farklı bir Agent Loft sürümü gerektiriyor.",
+          "installGit": "Agent Loft, sabitlenmiş Git revizyonunu getiremedi. URL'yi, #ref'i, erişimi ve sistem Git kurulumunu kontrol edin.",
           "installGitMoved": "Agent Loft denetledikten sonra depo değişti. Yeniden deneyin.",
-          "installReservedIdentity": "Bu eklenti, yalnızca Agent Loft kataloğundan kurulabilen resmî eklentilere ayrılmış bir ad kullanıyor. Kendi kopyanız veya çatalınız için agent-loft-plugin.json dosyasındaki \"id\" değerini \"orca-\" ile başlamayacak şekilde değiştirin ve \"publisher\" alanına kendi adınızı yazın."
+          "installLimit": "Eklenti, Agent Loft'nın yükleme boyutu veya dosya sayısı sınırlarını aşıyor.",
+          "installManifestInvalid": "agent-loft-plugin.json geçersiz. Eklenti yazarından manifest'i düzeltmesini isteyin.",
+          "installManifestMissing": "Okunabilir bir agent-loft-plugin.json bulunamadı. Eklentinin kök klasörünü seçin.",
+          "installReservedIdentity": "Bu eklenti, yalnızca Agent Loft kataloğundan kurulabilen resmî eklentilere ayrılmış bir ad kullanıyor. Kendi kopyanız veya çatalınız için agent-loft-plugin.json dosyasındaki \"id\" değerini \"orca-\" ile başlamayacak şekilde değiştirin ve \"publisher\" alanına kendi adınızı yazın.",
+          "installUnsafePath": "Eklenti güvenli olmayan bir dosya yolu veya sembolik bağlantı içeriyor ve yüklenmedi.",
+          "installedManifestUnloadable": "Bu sürüm bu Agent Loft'da yüklenemiyor. Güncelleyin veya yeniden yükleyin.",
+          "installedOldPluginApi": "Bu eklenti daha eski bir Agent Loft sürümü için oluşturulduğundan yüklenemiyor. Güncelleyin veya yeniden yükleyin.",
+          "invalidArtifact": "Bildirilen bir worker veya panel dosyası eksik ya da güvenli değil. Eklenti dosyalarını düzeltip yenileyin.",
+          "invalidManifest": "agent-loft-plugin.json geçersiz. Düzeltip eklentileri yenileyin.",
+          "invalidManifestMissing": "Eklenti kökünde agent-loft-plugin.json eksik. Ekleyip eklentileri yenileyin."
         },
         "plugins": {
           "search": {
@@ -16219,27 +16220,31 @@
           "pageGone": "Bu eklenti artık yüklü değil veya listelenmiyor."
         },
         "PluginManager": {
-          "retry": "Tekrar dene",
+          "allInstalledTitle": "Katalogdaki tüm eklentiler yüklü",
+          "allPlugins": "Tüm eklentiler",
+          "browseAll": "Tüm eklentilere göz at",
+          "catalogFailedBody": "Yüklü eklentileriniz çalışmaya devam eder.",
+          "catalogFailedTitle": "Eklenti kataloğu yüklenemedi.",
+          "catalogLoading": "Katalog",
           "installed": "Yüklü",
           "installedFailedTitle": "Yüklü eklentileriniz okunamadı.",
-          "updatesTitle": "Güncellemeler",
-          "refreshLabel": "Katalogları yenile",
+          "namedSourceFailedTitle": "{{value0}} yüklenemedi.",
+          "namedSourceStaleTitle": "{{value0}} yenilenemedi.",
           "noResultsTitle": "“{{value0}}” ile eşleşen eklenti yok",
           "noneInstalledTitle": "Yüklü eklenti yok",
-          "browseAll": "Tüm eklentilere göz at",
+          "notFromCatalog": "katalog dışı",
+          "refreshLabel": "Katalogları yenile",
           "resultCount": "{{value0}} eklenti eşleşiyor",
           "resultCountOne": "1 eklenti eşleşiyor",
-          "updateAll": "Tümünü güncelle…",
-          "notFromCatalog": "katalog dışı",
-          "allInstalledTitle": "Katalogdaki tüm eklentiler yüklü",
+          "results": "Sonuçlar",
+          "retry": "Tekrar dene",
           "showInstalled": "Yüklü eklentileri göster",
-          "catalogLoading": "Katalog",
-          "catalogFailedTitle": "Eklenti kataloğu yüklenemedi.",
-          "catalogFailedBody": "Yüklü eklentileriniz çalışmaya devam eder.",
+          "shownOf": "{{value0}} / {{value1}}",
           "sourceFailedBody": "Yüklü eklentileriniz çalışmaya devam eder.",
-          "sources": "Kaynaklar…",
           "sourceStaleBody": "{{value0}} tarihli kopya gösteriliyor.",
-          "shownOf": "{{value0}} / {{value1}}"
+          "sources": "Kaynaklar…",
+          "updateAll": "Tümünü güncelle…",
+          "updatesTitle": "Güncellemeler"
         },
         "PluginManagerRows": {
           "requiredByTeam": "Ekibiniz tarafından zorunlu tutuluyor",
@@ -22163,13 +22168,24 @@
         }
       },
       "plugins": {
-        "list": {
-          "PluginsSectionDescription": {
-            "openWith": "Birlikte aç (bir Agent Loft metin alanına yazarken hariç)"
-          }
+        "PluginBrowseAll": {
+          "showEverything": "Tüm eklentiler",
+          "showMore": "Daha fazla göster · {{value0}} kaldı",
+          "sortLabel": "Eklentileri sırala",
+          "sortName": "Ad",
+          "sortNewest": "En yeni",
+          "sortPopular": "En çok yüklenen"
         },
-        "pluginInstallCount": {
-          "installs": "{{value0}} yükleme"
+        "PluginCatalogHighlights": {
+          "added": "{{value0}} eklendi",
+          "justNow": "az önce",
+          "newThisWeek": "Bu hafta yeni",
+          "popular": "Popüler",
+          "popularDetail": "en çok yüklenen araçlar",
+          "seeAll": "Tümünü gör",
+          "seeAllLabel": "Tümünü gör: {{value0}}",
+          "topThemes": "Popüler temalar",
+          "topThemesDetail": "temalar ve simgeler"
         },
         "PluginCatalogLinkDialog": {
           "failed": "Bu katalog eklenemedi.",
@@ -22178,8 +22194,14 @@
           "add": "Katalog ekle",
           "body": "Bir bağlantı bu katalogdan {{value0}} öğesini göstermek istedi. Yalnızca güvendiğiniz kişilerin kataloglarını ekleyin."
         },
-        "pluginNameDisambiguation": {
-          "nameWithPublisher": "{{value0}} ({{value1}})"
+        "PluginCommandReplacementRow": {
+          "title": "Agent Loft’nın {{value1}} işlemi yerine {{value0}} çalışır",
+          "conflict": "Kullanılmıyor: Daha önce kurulan {{value0}} bunun yerini alıyor",
+          "detail": "Kısayoldan, komut paletinden veya menülerden çalıştırabilirsiniz. Eklenti başarısız olursa Agent Loft’nın kendi işlemi çalışır.",
+          "switch": "Agent Loft’nın {{value1}} işlemi yerine {{value0}} kullan"
+        },
+        "PluginsPage": {
+          "close": "Eklentileri kapat"
         },
         "declarative": {
           "PluginDeclarativeView": {
@@ -22201,18 +22223,16 @@
             "loading": "Yükleniyor…"
           }
         },
-        "PluginCommandReplacementRow": {
-          "title": "Agent Loft’nın {{value1}} işlemi yerine {{value0}} çalışır",
-          "conflict": "Kullanılmıyor: Daha önce kurulan {{value0}} bunun yerini alıyor",
-          "detail": "Kısayoldan, komut paletinden veya menülerden çalıştırabilirsiniz. Eklenti başarısız olursa Agent Loft’nın kendi işlemi çalışır.",
-          "switch": "Agent Loft’nın {{value1}} işlemi yerine {{value0}} kullan"
+        "list": {
+          "PluginsSectionDescription": {
+            "openWith": "Birlikte aç (bir Agent Loft metin alanına yazarken hariç)"
+          }
         },
-        "PluginCatalogHighlights": {
-          "justNow": "az önce",
-          "added": "{{value0}} eklendi"
+        "pluginInstallCount": {
+          "installs": "{{value0}} yükleme"
         },
-        "PluginsPage": {
-          "close": "Eklentileri kapat"
+        "pluginNameDisambiguation": {
+          "nameWithPublisher": "{{value0}} ({{value1}})"
         }
       },
       "agent-workspace-trust-decision": {
@@ -33506,12 +33526,13 @@
       "teamPublisher": "Ekibiniz"
     },
     "displayText": {
-      "tb0b38488": "Agent Loft için GitHub Temaları",
-      "tb8aa98fc": "Agent Loft için VS Code Varsayılan Temaları",
-      "tfc425a57": "Multipass VM Tarifleri",
-      "t0f9f5503": "GitHub'ın kendi VS Code temaları: Light Default, Dark Default, Dark Dimmed ve yüksek kontrastlı varyantlar.",
+      "t03c962fc": "Agent Loft için Multipass VM Tarifleri",
       "t0b4f7e19": "VS Code'un varsayılan renk temalarının resmî olmayan portları: Dark Modern, Light Modern, Dark+ ve Light+.",
-      "tc86eed7d": "Tek kullanımlık Multipass çalışma alanları için gözden geçirilmiş bir başlangıç yaşam döngüsü."
+      "t0f9f5503": "GitHub'ın kendi VS Code temaları: Light Default, Dark Default, Dark Dimmed ve yüksek kontrastlı varyantlar.",
+      "t4a7f4c1d": "Agent Loft için VS Code Varsayılan Temaları",
+      "t7ff7a831": "Agent Loft için GitHub Temaları",
+      "tc86eed7d": "Tek kullanımlık Multipass çalışma alanları için gözden geçirilmiş bir başlangıç yaşam döngüsü.",
+      "tfc425a57": "Multipass VM Tarifleri"
     }
   },
   "checks": {

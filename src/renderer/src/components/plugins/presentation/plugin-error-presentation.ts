@@ -87,6 +87,13 @@ export function invalidPluginErrorMessage(
   t: Translate = translate
 ): string {
   const oldApi = oldPluginApiDetail(detailValue)
+  // Why installed first: installed copies are immutable; never leak local paths or shell commands.
+  if (oldApi && installed) {
+    return t(
+      'auto.components.settings.pluginError.installedOldPluginApi',
+      "This plugin was built for an older Agent Loft version and can't load. Update or reinstall it."
+    )
+  }
   if (oldApi) {
     return oldApi
   }
