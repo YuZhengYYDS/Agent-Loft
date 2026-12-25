@@ -154,6 +154,7 @@ const pluginThemeRegistrationSchema = lazyZodSchema(() =>
       revision: z.string().max(128),
       pluginKey: z.string(),
       pluginName: z.string(),
+      official: z.boolean().optional(),
       label: z.string()
     })
     .refine(hasRequiredTokens)

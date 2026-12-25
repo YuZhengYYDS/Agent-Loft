@@ -115,8 +115,12 @@ const seedOriginal = (profile) =>
     }))
   )
 /** The 1.7.x edition: upstream files with the 1.8.0 README and a manifest of the old version and engines key. */
-function previousEdition(pin) {
-  const tree = join(stage, 'previous', pin.pluginKey)
+function previousEdition(pin, manifestFilename = PLUGIN_MANIFEST_FILE) {
+  const tree = join(
+    stage,
+    manifestFilename === PLUGIN_MANIFEST_FILE ? 'previous' : 'previous-orca-manifest',
+    pin.pluginKey
+  )
   fs.cpSync(join(root, pin.pluginKey), tree, { recursive: true })
   // 1.7.x shipped upstream's other files as is; 1.8.0 fixes the recipe's VM name.
   fs.cpSync(join(oldRoot, pin.legacyKey), tree, {
@@ -127,7 +131,11 @@ function previousEdition(pin) {
   const meta = JSON.parse(fs.readFileSync(file, 'utf8'))
   meta.version = '1.0.1'
   meta.engines = { [LEGACY_PLUGIN_SDK_NAME]: meta.engines[PLUGIN_ENGINES_KEY] }
-  fs.writeFileSync(file, `${JSON.stringify(meta, null, 2)}\n`)
+  const target = join(tree, manifestFilename)
+  if (target !== file) {
+    fs.unlinkSync(file)
+  }
+  fs.writeFileSync(target, `${JSON.stringify(meta, null, 2)}\n`)
   return { pluginKey: pin.pluginKey, tree }
 }
 
@@ -251,7 +259,7 @@ async function check() {
 
   // An intact 1.7.x edition (old plugin API) upgrades in place; a modified one is kept.
   const previous = join(stage, 'previous-profile')
-  const editions = pins.map(previousEdition)
+  const editions = pins.map((pin) => previousEdition(pin))
   for (const [i, edition] of editions.entries()) {
     const legacy = await hashPluginTree(edition.tree, { legacyDomain: true })
     assert.equal(pins[i].previousHashes[0], legacy.hash)
@@ -271,6 +279,25 @@ async function check() {
   assert.equal(upgradedLock[github.pluginKey].contentHash, github.contentHash)
   assert.equal(upgradedLock[recipe.pluginKey].contentHash, recipe.previousHashes[0])
   assert.match(fs.readFileSync(edited, 'utf8'), /local edits$/)
+
+  // An intact pre-rename 1.0.1 edition (orca-plugin.json, Dec 2026) also upgrades in place.
+  const preRename = join(stage, 'pre-rename-profile')
+  const preRenameEditions = pins.map((pin) => previousEdition(pin, LEGACY_PLUGIN_MANIFEST_FILE))
+  for (const [i, edition] of preRenameEditions.entries()) {
+    const legacy = await hashPluginTree(edition.tree, { legacyDomain: true })
+    assert.equal(pins[i].previousHashes[2], legacy.hash)
+  }
+  await seed(preRename, preRenameEditions)
+  const preRenameUpgraded = await bootstrapBundledPlugins({ ...options, userDataPath: preRename })
+  assert.deepEqual(preRenameUpgraded.errors, [])
+  assert.deepEqual(
+    preRenameUpgraded.installed,
+    pins.map((p) => p.pluginKey)
+  )
+  const preRenameLock = (await readPluginLockfile(getUserPluginsDir(preRename))).plugins
+  for (const pin of pins) {
+    assert.equal(preRenameLock[pin.pluginKey].contentHash, pin.contentHash)
+  }
 
   // A blocked or tampered replacement must not retire the original or rewrite preferences.
   const fresh = join(stage, 'blocked')

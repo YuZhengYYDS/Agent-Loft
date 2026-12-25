@@ -15020,19 +15020,20 @@
           "commandLabel": "{{value0}} · {{value1}} command"
         },
         "pluginError": {
-          "installManifestMissing": "No readable agent-loft-plugin.json was found. Choose the plugin's root folder.",
-          "installManifestInvalid": "agent-loft-plugin.json is invalid. Ask the plugin author to fix the manifest.",
-          "incompatible": "This plugin requires a different Agent Loft version.",
-          "installUnsafePath": "The plugin contains an unsafe file path or symlink and was not installed.",
-          "installLimit": "The plugin exceeds Agent Loft's install size or file-count limits.",
-          "installGit": "Couldn't fetch this Git revision. Check the URL, #ref, and access.",
-          "invalidManifestMissing": "The plugin root is missing agent-loft-plugin.json. Add it, then refresh plugins.",
-          "invalidManifest": "agent-loft-plugin.json is invalid. Fix it, then refresh plugins.",
-          "installedManifestUnloadable": "This version can't load in this Agent Loft. Update or reinstall it.",
-          "invalidArtifact": "A worker or panel file is missing or unsafe. Fix it, then refresh.",
           "consentChanged": "This plugin changed while you were reviewing it. Review it again.",
+          "incompatible": "This plugin requires a different Agent Loft version.",
+          "installGit": "Couldn't fetch this Git revision. Check the URL, #ref, and access.",
           "installGitMoved": "The repository changed after Agent Loft checked it. Try again.",
-          "installReservedIdentity": "This plugin uses a name reserved for official Agent Loft plugins, which install only from Agent Loft’s catalog. For your own copy or fork, change \"id\" in agent-loft-plugin.json so it doesn’t start with \"orca-\", and set \"publisher\" to your own name."
+          "installLimit": "The plugin exceeds Agent Loft's install size or file-count limits.",
+          "installManifestInvalid": "agent-loft-plugin.json is invalid. Ask the plugin author to fix the manifest.",
+          "installManifestMissing": "No readable agent-loft-plugin.json was found. Choose the plugin's root folder.",
+          "installReservedIdentity": "This plugin uses a name reserved for official Agent Loft plugins, which install only from Agent Loft’s catalog. For your own copy or fork, change \"id\" in agent-loft-plugin.json so it doesn’t start with \"orca-\", and set \"publisher\" to your own name.",
+          "installUnsafePath": "The plugin contains an unsafe file path or symlink and was not installed.",
+          "installedManifestUnloadable": "This version can't load in this Agent Loft. Update or reinstall it.",
+          "installedOldPluginApi": "This plugin was built for an older Agent Loft version and can't load. Update or reinstall it.",
+          "invalidArtifact": "A worker or panel file is missing or unsafe. Fix it, then refresh.",
+          "invalidManifest": "agent-loft-plugin.json is invalid. Fix it, then refresh plugins.",
+          "invalidManifestMissing": "The plugin root is missing agent-loft-plugin.json. Add it, then refresh plugins."
         },
         "plugins": {
           "search": {
@@ -33777,12 +33778,13 @@
       "teamPublisher": "Your team"
     },
     "displayText": {
-      "tb0b38488": "GitHub Themes for Agent Loft",
-      "tb8aa98fc": "VS Code Default Themes for Agent Loft",
-      "tfc425a57": "Multipass VM Recipes",
-      "t0f9f5503": "GitHub's own VS Code themes: Light Default, Dark Default, Dark Dimmed and the high-contrast variants.",
+      "t03c962fc": "Multipass VM Recipes for Agent Loft",
       "t0b4f7e19": "Unofficial ports of VS Code's default color themes: Dark Modern, Light Modern, Dark+ and Light+.",
-      "tc86eed7d": "A reviewed starter lifecycle for disposable Multipass workspaces."
+      "t0f9f5503": "GitHub's own VS Code themes: Light Default, Dark Default, Dark Dimmed and the high-contrast variants.",
+      "t4a7f4c1d": "VS Code Default Themes for Agent Loft",
+      "t7ff7a831": "GitHub Themes for Agent Loft",
+      "tc86eed7d": "A reviewed starter lifecycle for disposable Multipass workspaces.",
+      "tfc425a57": "Multipass VM Recipes"
     }
   },
   "checks": {

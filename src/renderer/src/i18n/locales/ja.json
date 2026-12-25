@@ -13990,19 +13990,20 @@
           "switchBack": "元に戻す"
         },
         "pluginError": {
-          "installManifestMissing": "読み取り可能なagent-loft-plugin.jsonが見つかりません。プラグインのルートフォルダーを選択してください。",
-          "installManifestInvalid": "agent-loft-plugin.jsonが無効です。プラグイン作成者にマニフェストの修正を依頼してください。",
-          "incompatible": "このプラグインには異なる Agent Loft バージョンが必要です。",
-          "installUnsafePath": "プラグインに安全でないファイルパスまたはシンボリックリンクが含まれているためインストールされませんでした。",
-          "installLimit": "プラグインが Agent Loft のインストールサイズまたはファイル数制限を超過しています。",
-          "installGit": "この Git リビジョンを取得できませんでした。URL、#ref、アクセス権を確認してください。",
-          "invalidManifestMissing": "プラグインルートにagent-loft-plugin.jsonがありません。追加してからプラグインを更新してください。",
-          "invalidManifest": "agent-loft-plugin.jsonが無効です。修正してからプラグインを更新してください。",
-          "installedManifestUnloadable": "このバージョンはこの Agent Loft では読み込めません。更新するか再インストールしてください。",
-          "invalidArtifact": "ワーカーまたはパネルのファイルが見つからないか安全ではありません。修正してから更新してください。",
           "consentChanged": "確認中にこのプラグインが変更されました。もう一度確認してください。",
+          "incompatible": "このプラグインには異なる Agent Loft バージョンが必要です。",
+          "installGit": "この Git リビジョンを取得できませんでした。URL、#ref、アクセス権を確認してください。",
           "installGitMoved": "Agent Loft が確認した後にリポジトリが変更されました。もう一度お試しください。",
-          "installReservedIdentity": "このプラグインは Agent Loft 公式プラグイン用に予約された名前を使用しています。公式プラグインは Agent Loft のカタログからのみインストールできます。独自のコピーやフォークの場合は、agent-loft-plugin.json の \"id\" を \"orca-\" で始まらないように変更し、\"publisher\" を自分の名前に設定してください。"
+          "installLimit": "プラグインが Agent Loft のインストールサイズまたはファイル数制限を超過しています。",
+          "installManifestInvalid": "agent-loft-plugin.jsonが無効です。プラグイン作成者にマニフェストの修正を依頼してください。",
+          "installManifestMissing": "読み取り可能なagent-loft-plugin.jsonが見つかりません。プラグインのルートフォルダーを選択してください。",
+          "installReservedIdentity": "このプラグインは Agent Loft 公式プラグイン用に予約された名前を使用しています。公式プラグインは Agent Loft のカタログからのみインストールできます。独自のコピーやフォークの場合は、agent-loft-plugin.json の \"id\" を \"orca-\" で始まらないように変更し、\"publisher\" を自分の名前に設定してください。",
+          "installUnsafePath": "プラグインに安全でないファイルパスまたはシンボリックリンクが含まれているためインストールされませんでした。",
+          "installedManifestUnloadable": "このバージョンはこの Agent Loft では読み込めません。更新するか再インストールしてください。",
+          "installedOldPluginApi": "このプラグインは古いバージョンの Agent Loft 向けに作成されているため読み込めません。更新するか再インストールしてください。",
+          "invalidArtifact": "ワーカーまたはパネルのファイルが見つからないか安全ではありません。修正してから更新してください。",
+          "invalidManifest": "agent-loft-plugin.jsonが無効です。修正してからプラグインを更新してください。",
+          "invalidManifestMissing": "プラグインルートにagent-loft-plugin.jsonがありません。追加してからプラグインを更新してください。"
         },
         "plugins": {
           "search": {
@@ -15014,27 +15015,31 @@
           "sources": "カタログのソース…"
         },
         "PluginManager": {
-          "catalogLoading": "カタログ",
-          "catalogFailedTitle": "プラグインカタログを読み込めませんでした。",
+          "allInstalledTitle": "カタログのプラグインはすべてインストール済みです",
+          "allPlugins": "すべてのプラグイン",
+          "browseAll": "すべてのプラグインを表示",
           "catalogFailedBody": "インストール済みのプラグインは引き続き動作します。",
-          "retry": "再試行",
-          "sourceFailedBody": "インストール済みのプラグインは引き続き動作します。",
-          "sources": "ソース…",
-          "sourceStaleBody": "{{value0}} のコピーを表示しています。",
-          "shownOf": "{{value1}} 件中 {{value0}} 件",
+          "catalogFailedTitle": "プラグインカタログを読み込めませんでした。",
+          "catalogLoading": "カタログ",
           "installed": "インストール済み",
           "installedFailedTitle": "インストール済みのプラグインを読み取れませんでした。",
-          "updatesTitle": "アップデート",
-          "refreshLabel": "カタログを更新",
+          "namedSourceFailedTitle": "{{value0}} を読み込めませんでした。",
+          "namedSourceStaleTitle": "{{value0}} を更新できませんでした。",
           "noResultsTitle": "「{{value0}}」に一致するプラグインはありません",
           "noneInstalledTitle": "インストール済みのプラグインはありません",
-          "browseAll": "すべてのプラグインを表示",
+          "notFromCatalog": "カタログ外",
+          "refreshLabel": "カタログを更新",
           "resultCount": "{{value0}} 件のプラグインが一致",
           "resultCountOne": "1 件のプラグインが一致",
+          "results": "結果",
+          "retry": "再試行",
+          "showInstalled": "インストール済みのプラグインを表示",
+          "shownOf": "{{value1}} 件中 {{value0}} 件",
+          "sourceFailedBody": "インストール済みのプラグインは引き続き動作します。",
+          "sourceStaleBody": "{{value0}} のコピーを表示しています。",
+          "sources": "ソース…",
           "updateAll": "すべてアップデート…",
-          "notFromCatalog": "カタログ外",
-          "allInstalledTitle": "カタログのプラグインはすべてインストール済みです",
-          "showInstalled": "インストール済みのプラグインを表示"
+          "updatesTitle": "アップデート"
         },
         "PluginDetailPage": {
           "bundled": "Agent Loft に同梱",
@@ -21116,13 +21121,40 @@
         }
       },
       "plugins": {
-        "list": {
-          "PluginsSectionDescription": {
-            "openWith": "次で開く（Agent Loft のテキストフィールドで入力中を除く）"
-          }
+        "PluginBrowseAll": {
+          "showEverything": "すべてのプラグイン",
+          "showMore": "さらに表示 · 残り {{value0}} 件",
+          "sortLabel": "プラグインを並べ替え",
+          "sortName": "名前",
+          "sortNewest": "新着",
+          "sortPopular": "インストール数順"
         },
-        "pluginInstallCount": {
-          "installs": "{{value0}} 件のインストール"
+        "PluginCatalogHighlights": {
+          "added": "追加: {{value0}}",
+          "justNow": "たった今",
+          "newThisWeek": "今週の新着",
+          "popular": "人気",
+          "popularDetail": "よくインストールされているツール",
+          "seeAll": "すべて表示",
+          "seeAllLabel": "すべて表示: {{value0}}",
+          "topThemes": "人気のテーマ",
+          "topThemesDetail": "テーマとアイコン"
+        },
+        "PluginCatalogLinkDialog": {
+          "failed": "このカタログを追加できませんでした。",
+          "title": "カタログ {{value0}} を追加しますか？",
+          "cancel": "キャンセル",
+          "add": "カタログを追加",
+          "body": "リンクがこのカタログの {{value0}} の表示を求めています。カタログは信頼できる相手からのものだけを追加してください。"
+        },
+        "PluginCommandReplacementRow": {
+          "title": "Agent Loft の {{value1}} の代わりに {{value0}} が実行されます",
+          "conflict": "使用されていません: 先にインストールされた {{value0}} がこれを置き換えています",
+          "detail": "ショートカット、パレット、メニューから実行した場合が対象です。プラグインが失敗した場合は Agent Loft 本来のコマンドが実行されます。",
+          "switch": "Agent Loft の {{value1}} の代わりに {{value0}} を使用"
+        },
+        "PluginsPage": {
+          "close": "プラグインを閉じる"
         },
         "declarative": {
           "PluginDeclarativeView": {
@@ -21144,28 +21176,16 @@
             "loading": "読み込み中…"
           }
         },
-        "PluginCommandReplacementRow": {
-          "title": "Agent Loft の {{value1}} の代わりに {{value0}} が実行されます",
-          "conflict": "使用されていません: 先にインストールされた {{value0}} がこれを置き換えています",
-          "detail": "ショートカット、パレット、メニューから実行した場合が対象です。プラグインが失敗した場合は Agent Loft 本来のコマンドが実行されます。",
-          "switch": "Agent Loft の {{value1}} の代わりに {{value0}} を使用"
+        "list": {
+          "PluginsSectionDescription": {
+            "openWith": "次で開く（Agent Loft のテキストフィールドで入力中を除く）"
+          }
         },
-        "PluginCatalogLinkDialog": {
-          "failed": "このカタログを追加できませんでした。",
-          "title": "カタログ {{value0}} を追加しますか？",
-          "cancel": "キャンセル",
-          "add": "カタログを追加",
-          "body": "リンクがこのカタログの {{value0}} の表示を求めています。カタログは信頼できる相手からのものだけを追加してください。"
+        "pluginInstallCount": {
+          "installs": "{{value0}} 件のインストール"
         },
         "pluginNameDisambiguation": {
           "nameWithPublisher": "{{value0}}（{{value1}}）"
-        },
-        "PluginCatalogHighlights": {
-          "justNow": "たった今",
-          "added": "追加: {{value0}}"
-        },
-        "PluginsPage": {
-          "close": "プラグインを閉じる"
         }
       },
       "agent-workspace-trust-decision": {
@@ -30246,12 +30266,13 @@
       "teamPublisher": "あなたのチーム"
     },
     "displayText": {
-      "tb0b38488": "Agent Loft 用 GitHub テーマ",
-      "tb8aa98fc": "Agent Loft 用 VS Code デフォルトテーマ",
-      "tfc425a57": "Multipass VM レシピ",
-      "t0f9f5503": "GitHub 公式の VS Code テーマ: Light Default、Dark Default、Dark Dimmed、およびハイコントラストのバリエーション。",
+      "t03c962fc": "Agent Loft 用 Multipass VM レシピ",
       "t0b4f7e19": "VS Code のデフォルトのカラーテーマの非公式ポート: Dark Modern、Light Modern、Dark+、Light+。",
-      "tc86eed7d": "使い捨ての Multipass ワークスペース向けに、レビュー済みのスターターライフサイクルを提供します。"
+      "t0f9f5503": "GitHub 公式の VS Code テーマ: Light Default、Dark Default、Dark Dimmed、およびハイコントラストのバリエーション。",
+      "t4a7f4c1d": "Agent Loft 用 VS Code デフォルトテーマ",
+      "t7ff7a831": "Agent Loft 用 GitHub テーマ",
+      "tc86eed7d": "使い捨ての Multipass ワークスペース向けに、レビュー済みのスターターライフサイクルを提供します。",
+      "tfc425a57": "Multipass VM レシピ"
     }
   },
   "checks": {

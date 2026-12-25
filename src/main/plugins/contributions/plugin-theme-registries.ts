@@ -19,6 +19,7 @@ async function readTheme<T>(
     revision: string
     pluginKey: string
     pluginName: string
+    official?: boolean
     label: string
   }
 > {
@@ -34,6 +35,7 @@ async function readTheme<T>(
       revision: createHash('sha256').update(text).digest('hex').slice(0, 32),
       pluginKey: plugin.pluginKey,
       pluginName: plugin.manifest.name,
+      ...(plugin.official !== undefined ? { official: plugin.official } : {}),
       label: contribution.title
     }
   } catch (error) {

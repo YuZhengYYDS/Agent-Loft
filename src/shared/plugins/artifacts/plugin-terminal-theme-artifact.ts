@@ -34,6 +34,7 @@ const pluginTerminalThemeRegistrationSchema = lazyZodSchema(() =>
     id: pluginContentIdSchema,
     pluginKey: z.string(),
     pluginName: z.string(),
+    official: z.boolean().optional(),
     label: z.string(),
     mode: terminalModeSchema,
     terminal: z.partialRecord(terminalColorKeySchema, z.string())

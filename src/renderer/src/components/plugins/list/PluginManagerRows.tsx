@@ -5,7 +5,7 @@ import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { Button } from '../../ui/button'
 import { DropdownMenuItem, DropdownMenuSeparator } from '../../ui/dropdown-menu'
-import type { PluginListEntry } from './plugin-list-entries'
+import { isVerifiedBundledPlugin, type PluginListEntry } from './plugin-list-entries'
 import { Switch } from '@/components/ui/switch'
 import {
   pluginNeedsReview,
@@ -157,6 +157,7 @@ export function installedPluginControls(
     )
   }
 
+  const verifiedBundled = isVerifiedBundledPlugin(plugin)
   const requiredByTeam = plugin.requiredByTeam
     ? t('auto.components.settings.PluginManagerRows.requiredByTeam', 'Required by your team')
     : null
@@ -218,7 +219,7 @@ export function installedPluginControls(
             {t('auto.components.settings.PluginManagerRows.checkUpdate', 'Check for update')}
           </DropdownMenuItem>
         ) : null}
-        {plugin.source?.kind === 'marketplace' || removable || plugin.bundled || requiredByTeam ? (
+        {plugin.source?.kind === 'marketplace' || removable || verifiedBundled || requiredByTeam ? (
           <DropdownMenuSeparator />
         ) : null}
         {plugin.source?.kind === 'marketplace' ? (
@@ -237,7 +238,7 @@ export function installedPluginControls(
           </DropdownMenuItem>
         ) : requiredByTeam ? (
           <DropdownMenuItem disabled>{requiredByTeam}</DropdownMenuItem>
-        ) : plugin.bundled ? (
+        ) : verifiedBundled ? (
           <DropdownMenuItem disabled>
             <Trash2 />
             {t(

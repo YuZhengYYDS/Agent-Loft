@@ -569,6 +569,7 @@
     "auto.components.settings.pluginError.installReservedIdentity",
     "auto.components.settings.pluginError.installUnsafePath",
     "auto.components.settings.pluginError.installedManifestUnloadable",
+    "auto.components.settings.pluginError.installedOldPluginApi",
     "auto.components.settings.pluginError.invalidArtifact",
     "auto.components.settings.pluginError.invalidManifest",
     "auto.components.settings.pluginError.invalidManifestMissing",

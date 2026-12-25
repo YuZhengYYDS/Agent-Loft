@@ -15000,19 +15000,20 @@
           "commandLabel": "{{value0}} · {{value1}} 命令"
         },
         "pluginError": {
-          "installManifestMissing": "未找到可讀的 agent-loft-plugin.json。請選擇外掛的根資料夾。",
-          "installManifestInvalid": "agent-loft-plugin.json 無效。請要求外掛作者修復清單。",
-          "incompatible": "此外掛需要不同版本的 Agent Loft。",
-          "installUnsafePath": "外掛包含不安全的檔案路徑或符號連結，未安裝。",
-          "installLimit": "外掛超過 Agent Loft 的安裝大小或檔案數量限制。",
-          "installGit": "無法取得此 Git 版本。請檢查 URL、#ref 和存取權限。",
-          "invalidManifestMissing": "外掛根目錄缺少 agent-loft-plugin.json。請新增它，然後重新整理外掛。",
-          "invalidManifest": "agent-loft-plugin.json 無效。請修復它，然後重新整理外掛。",
-          "installedManifestUnloadable": "此版本無法在這個 Agent Loft 中載入。請更新或重新安裝。",
-          "invalidArtifact": "工作行程或面板檔案缺失或不安全。請修正後重新整理。",
           "consentChanged": "此外掛在你審查期間已變更。請重新審查。",
+          "incompatible": "此外掛需要不同版本的 Agent Loft。",
+          "installGit": "無法取得此 Git 版本。請檢查 URL、#ref 和存取權限。",
           "installGitMoved": "Agent Loft 檢查後存放庫已變更。請再試一次。",
-          "installReservedIdentity": "此外掛使用了保留給 Agent Loft 官方外掛的名稱，官方外掛只能從 Agent Loft 外掛目錄安裝。若是你自己的副本或 fork，請將 agent-loft-plugin.json 中的「id」改成不以「orca-」開頭，並將「publisher」設為你自己的名稱。"
+          "installLimit": "外掛超過 Agent Loft 的安裝大小或檔案數量限制。",
+          "installManifestInvalid": "agent-loft-plugin.json 無效。請要求外掛作者修復清單。",
+          "installManifestMissing": "未找到可讀的 agent-loft-plugin.json。請選擇外掛的根資料夾。",
+          "installReservedIdentity": "此外掛使用了保留給 Agent Loft 官方外掛的名稱，官方外掛只能從 Agent Loft 外掛目錄安裝。若是你自己的副本或 fork，請將 agent-loft-plugin.json 中的「id」改成不以「orca-」開頭，並將「publisher」設為你自己的名稱。",
+          "installUnsafePath": "外掛包含不安全的檔案路徑或符號連結，未安裝。",
+          "installedManifestUnloadable": "此版本無法在這個 Agent Loft 中載入。請更新或重新安裝。",
+          "installedOldPluginApi": "此外掛是為舊版 Agent Loft 建置，無法載入。請更新或重新安裝。",
+          "invalidArtifact": "工作行程或面板檔案缺失或不安全。請修正後重新整理。",
+          "invalidManifest": "agent-loft-plugin.json 無效。請修復它，然後重新整理外掛。",
+          "invalidManifestMissing": "外掛根目錄缺少 agent-loft-plugin.json。請新增它，然後重新整理外掛。"
         },
         "plugins": {
           "search": {
@@ -16227,27 +16228,31 @@
           "pageGone": "此外掛已不再安裝或列出。"
         },
         "PluginManager": {
-          "retry": "重試",
+          "allInstalledTitle": "目錄中的外掛已全部安裝",
+          "allPlugins": "所有外掛",
+          "browseAll": "瀏覽所有外掛",
+          "catalogFailedBody": "已安裝的外掛仍可正常運作。",
+          "catalogFailedTitle": "無法載入外掛目錄。",
+          "catalogLoading": "目錄",
           "installed": "已安裝",
           "installedFailedTitle": "無法讀取你已安裝的外掛。",
-          "updatesTitle": "更新",
-          "refreshLabel": "重新整理目錄",
+          "namedSourceFailedTitle": "無法載入 {{value0}}。",
+          "namedSourceStaleTitle": "無法重新整理 {{value0}}。",
           "noResultsTitle": "沒有符合「{{value0}}」的外掛",
           "noneInstalledTitle": "沒有已安裝的外掛",
-          "browseAll": "瀏覽所有外掛",
+          "notFromCatalog": "非目錄來源",
+          "refreshLabel": "重新整理目錄",
           "resultCount": "{{value0}} 個外掛符合",
           "resultCountOne": "1 個外掛符合",
-          "updateAll": "全部更新…",
-          "notFromCatalog": "非目錄來源",
-          "allInstalledTitle": "目錄中的外掛已全部安裝",
+          "results": "結果",
+          "retry": "重試",
           "showInstalled": "顯示已安裝的外掛",
-          "catalogLoading": "目錄",
-          "catalogFailedTitle": "無法載入外掛目錄。",
-          "catalogFailedBody": "已安裝的外掛仍可正常運作。",
+          "shownOf": "{{value0}} / {{value1}}",
           "sourceFailedBody": "已安裝的外掛仍可正常運作。",
-          "sources": "來源…",
           "sourceStaleBody": "顯示的是 {{value0}} 的副本。",
-          "shownOf": "{{value0}} / {{value1}}"
+          "sources": "來源…",
+          "updateAll": "全部更新…",
+          "updatesTitle": "更新"
         },
         "PluginManagerRows": {
           "requiredByTeam": "由你的團隊要求",
@@ -22174,13 +22179,40 @@
         }
       },
       "plugins": {
-        "list": {
-          "PluginsSectionDescription": {
-            "openWith": "開啟方式（在 Agent Loft 文字欄位中輸入時除外）"
-          }
+        "PluginBrowseAll": {
+          "showEverything": "所有外掛",
+          "showMore": "顯示更多 · 尚餘 {{value0}} 個",
+          "sortLabel": "排序外掛",
+          "sortName": "名稱",
+          "sortNewest": "最新",
+          "sortPopular": "最多安裝"
         },
-        "pluginInstallCount": {
-          "installs": "{{value0}} 次安裝"
+        "PluginCatalogHighlights": {
+          "added": "{{value0}}新增",
+          "justNow": "剛剛",
+          "newThisWeek": "本週新增",
+          "popular": "熱門",
+          "popularDetail": "安裝最多的工具",
+          "seeAll": "查看全部",
+          "seeAllLabel": "查看全部：{{value0}}",
+          "topThemes": "熱門主題",
+          "topThemesDetail": "主題與圖示"
+        },
+        "PluginCatalogLinkDialog": {
+          "failed": "無法新增此目錄。",
+          "title": "要新增目錄 {{value0}} 嗎？",
+          "cancel": "取消",
+          "add": "新增目錄",
+          "body": "有連結要求顯示此目錄中的 {{value0}}。請只新增你信任之人的目錄。"
+        },
+        "PluginCommandReplacementRow": {
+          "title": "由 {{value0}} 取代 Agent Loft 的 {{value1}} 執行",
+          "conflict": "未使用：先安裝的 {{value0}} 已取代它",
+          "detail": "適用於其快速鍵、命令面板和選單。如果外掛失敗，則改為執行 Agent Loft 原本的命令。",
+          "switch": "使用 {{value0}} 取代 Agent Loft 的 {{value1}}"
+        },
+        "PluginsPage": {
+          "close": "關閉外掛"
         },
         "declarative": {
           "PluginDeclarativeView": {
@@ -22202,28 +22234,16 @@
             "loading": "載入中…"
           }
         },
-        "PluginCommandReplacementRow": {
-          "title": "由 {{value0}} 取代 Agent Loft 的 {{value1}} 執行",
-          "conflict": "未使用：先安裝的 {{value0}} 已取代它",
-          "detail": "適用於其快速鍵、命令面板和選單。如果外掛失敗，則改為執行 Agent Loft 原本的命令。",
-          "switch": "使用 {{value0}} 取代 Agent Loft 的 {{value1}}"
+        "list": {
+          "PluginsSectionDescription": {
+            "openWith": "開啟方式（在 Agent Loft 文字欄位中輸入時除外）"
+          }
         },
-        "PluginCatalogLinkDialog": {
-          "failed": "無法新增此目錄。",
-          "title": "要新增目錄 {{value0}} 嗎？",
-          "cancel": "取消",
-          "add": "新增目錄",
-          "body": "有連結要求顯示此目錄中的 {{value0}}。請只新增你信任之人的目錄。"
+        "pluginInstallCount": {
+          "installs": "{{value0}} 次安裝"
         },
         "pluginNameDisambiguation": {
           "nameWithPublisher": "{{value0}}（{{value1}}）"
-        },
-        "PluginCatalogHighlights": {
-          "justNow": "剛剛",
-          "added": "{{value0}}新增"
-        },
-        "PluginsPage": {
-          "close": "關閉外掛"
         }
       },
       "agent-workspace-trust-decision": {
@@ -33603,12 +33623,13 @@
       "teamPublisher": "你的團隊"
     },
     "displayText": {
-      "tb0b38488": "Agent Loft 的 GitHub 主題",
-      "tb8aa98fc": "Agent Loft 的 VS Code 預設主題",
-      "tfc425a57": "Multipass 虛擬機器範本",
-      "t0f9f5503": "GitHub 自家的 VS Code 主題：Light Default、Dark Default、Dark Dimmed 以及高對比變體。",
+      "t03c962fc": "Agent Loft 的 Multipass 虛擬機器範本",
       "t0b4f7e19": "VS Code 預設色彩主題的非官方移植版：Dark Modern、Light Modern、Dark+ 和 Light+。",
-      "tc86eed7d": "經過審查的入門生命週期，適用於可丟棄的 Multipass 工作區。"
+      "t0f9f5503": "GitHub 自家的 VS Code 主題：Light Default、Dark Default、Dark Dimmed 以及高對比變體。",
+      "t4a7f4c1d": "Agent Loft 的 VS Code 預設主題",
+      "t7ff7a831": "Agent Loft 的 GitHub 主題",
+      "tc86eed7d": "經過審查的入門生命週期，適用於可丟棄的 Multipass 工作區。",
+      "tfc425a57": "Multipass 虛擬機器範本"
     }
   },
   "checks": {

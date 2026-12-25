@@ -30,8 +30,8 @@ import { validateDeclaredPluginArtifacts } from '../artifacts/plugin-artifact-va
 import { validatePluginFontArtifacts } from '../media/plugin-font-files'
 import { readPluginManifestText, refusedLegacyDevFolder } from '../artifacts/plugin-manifest-file'
 import { readPluginCurrentPointer } from '../installation/plugin-current-pointer'
-import { readPluginLockfile } from '../installation/plugin-install-lockfile-store'
 import { hashPluginTree } from '../artifacts/plugin-content-hash'
+import { annotateInstalledPluginLockMetadata } from './plugin-official-lock'
 import { hashDeclarativePluginContent } from '../artifacts/plugin-declarative-content-integrity'
 import { pluginDevChangeCount } from '../development/plugin-dev-revision'
 import {
@@ -55,6 +55,8 @@ export type ValidDiscoveredPlugin = {
   consentContentHash?: string | null
   /** Null for mutable dev trees. */
   contentHash: string | null
+  /** Host-verified official/bundled provenance bound to the installed bytes; false for dev folders. */
+  official?: boolean
   /** Present for team requirements only and bound to the installed bytes. */
   teamPolicyInstall?: Pick<PluginLockEntry, 'pluginKey' | 'version' | 'source'>
   /** Dev worker plugins: hash of the working tree, so a save restarts the worker. */
@@ -67,6 +69,8 @@ export type ValidDiscoveredPlugin = {
 export type InvalidDiscoveredPlugin = {
   pluginKey?: string
   rootDir: string
+  /** Active current-version hash when the pointer resolved to a valid hash directory. */
+  contentHash?: string
   error: string
   devChangeCount?: number
   isDev: boolean
@@ -222,13 +226,14 @@ async function readInstalledPlugin(
   const publisher = splitQualifiedPluginKey(dirName)?.publisher ?? ''
   const discovered = await readManifestDir(versionDir, hostVersion, false, publisher, contentHash)
   if (isInvalidDiscoveredPlugin(discovered)) {
-    return { ...discovered, pluginKey: dirName }
+    return { ...discovered, pluginKey: dirName, contentHash }
   }
   // Install directory names own uninstall identity; mismatched manifests could duplicate ownership.
   if (discovered.pluginKey !== dirName) {
     return {
       pluginKey: dirName,
       rootDir: versionDir,
+      contentHash,
       error: `manifest id "${discovered.manifest.id}" does not match install directory "${dirName}"`,
       isDev: false
     }
@@ -284,33 +289,26 @@ export async function discoverPlugins(options: {
     ...(await readInstalledPlugins(options.pluginsDir, installedEntries, options.hostVersion))
   )
   const requiredKeys = new Set(options.requiredPluginKeys ?? getRequiredTeamPlugins())
-  if (requiredKeys.size > 0) {
-    const lock = await readPluginLockfile(options.pluginsDir, {
-      persistRecovery: options.persistLockfileRecovery
-    })
-    for (const plugin of discovered) {
-      if (!isInvalidDiscoveredPlugin(plugin) && requiredKeys.has(plugin.pluginKey)) {
-        const entry = lock.plugins[plugin.pluginKey]
-        if (
-          entry?.contentHash === plugin.contentHash &&
-          entry.version === plugin.manifest.version
-        ) {
-          plugin.teamPolicyInstall = entry
-        }
-      }
-    }
+  if (installedEntries.length > 0) {
+    await annotateInstalledPluginLockMetadata(
+      discovered,
+      options.pluginsDir,
+      requiredKeys,
+      options.persistLockfileRecovery
+    )
   }
   const devPaths = teamAllowsMemberPluginSource() ? options.devPluginPaths : []
   for (const devPath of devPaths) {
     // Why read the count first: a save during the read bumps it again and schedules another refresh.
     const devChangeCount = pluginDevChangeCount(devPath)
-    const plugin = {
+    const plugin: DiscoveredPlugin = {
       ...((await refusedLegacyDevFolder(devPath, options.legacyDevPluginPaths)) ??
         (await readManifestDir(devPath, options.hostVersion, true))),
       devChangeCount
     }
     // Dev paths override installed identities; two dev paths still cannot claim one identity.
     if (!isInvalidDiscoveredPlugin(plugin)) {
+      plugin.official = false
       if (requiredKeys.has(plugin.pluginKey)) {
         continue
       }

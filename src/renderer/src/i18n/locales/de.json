@@ -14986,19 +14986,20 @@
           "commandLabel": "{{value0}} · Befehl für {{value1}}"
         },
         "pluginError": {
-          "installManifestMissing": "Keine lesbare agent-loft-plugin.json gefunden. Den Stammordner des Plugins auswählen.",
-          "installManifestInvalid": "agent-loft-plugin.json ist ungültig. Den Plugin-Autor bitten, das Manifest zu korrigieren.",
-          "incompatible": "Dieses Plugin erfordert eine andere Agent Loft-Version.",
-          "installUnsafePath": "Das Plugin enthält einen unsicheren Dateipfad oder symbolischen Link und wurde nicht installiert.",
-          "installLimit": "Das Plugin überschreitet die von Agent Loft vorgegebenen Grenzen für Installationsgröße oder Dateianzahl.",
-          "installGit": "Agent Loft konnte die fixierte Git-Revision nicht abrufen. URL, #ref, Zugriffsrechte und die Git-Konfiguration des Systems prüfen.",
-          "invalidManifestMissing": "Im Stammordner des Plugins fehlt agent-loft-plugin.json. Die Datei hinzufügen und anschließend die Plugins aktualisieren.",
-          "invalidManifest": "agent-loft-plugin.json ist ungültig. Die Datei korrigieren und anschließend die Plugins aktualisieren.",
-          "installedManifestUnloadable": "Diese Version kann in dieser Agent Loft-Version nicht geladen werden. Aktualisieren oder neu installieren.",
-          "invalidArtifact": "Eine deklarierte Datei für einen Hintergrundprozess oder ein Panel fehlt oder ist unsicher. Die Plugin-Dateien korrigieren und anschließend aktualisieren.",
           "consentChanged": "Das Plugin wurde während der Prüfung geändert. Diesen Dialog schließen und die aktualisierten Berechtigungen prüfen.",
+          "incompatible": "Dieses Plugin erfordert eine andere Agent Loft-Version.",
+          "installGit": "Agent Loft konnte die fixierte Git-Revision nicht abrufen. URL, #ref, Zugriffsrechte und die Git-Konfiguration des Systems prüfen.",
           "installGitMoved": "Das Repository hat sich geändert, nachdem Agent Loft es geprüft hat. Erneut versuchen.",
-          "installReservedIdentity": "Dieses Plugin verwendet einen Namen, der offiziellen Agent Loft-Plugins vorbehalten ist, die nur aus dem Agent Loft-Katalog installiert werden. Ändere für deine eigene Kopie oder deinen Fork \"id\" in agent-loft-plugin.json so, dass sie nicht mit \"orca-\" beginnt, und setze \"publisher\" auf deinen eigenen Namen."
+          "installLimit": "Das Plugin überschreitet die von Agent Loft vorgegebenen Grenzen für Installationsgröße oder Dateianzahl.",
+          "installManifestInvalid": "agent-loft-plugin.json ist ungültig. Den Plugin-Autor bitten, das Manifest zu korrigieren.",
+          "installManifestMissing": "Keine lesbare agent-loft-plugin.json gefunden. Den Stammordner des Plugins auswählen.",
+          "installReservedIdentity": "Dieses Plugin verwendet einen Namen, der offiziellen Agent Loft-Plugins vorbehalten ist, die nur aus dem Agent Loft-Katalog installiert werden. Ändere für deine eigene Kopie oder deinen Fork \"id\" in agent-loft-plugin.json so, dass sie nicht mit \"orca-\" beginnt, und setze \"publisher\" auf deinen eigenen Namen.",
+          "installUnsafePath": "Das Plugin enthält einen unsicheren Dateipfad oder symbolischen Link und wurde nicht installiert.",
+          "installedManifestUnloadable": "Diese Version kann in dieser Agent Loft-Version nicht geladen werden. Aktualisieren oder neu installieren.",
+          "installedOldPluginApi": "Dieses Plugin wurde für eine ältere Agent Loft-Version erstellt und kann nicht geladen werden. Aktualisieren oder neu installieren.",
+          "invalidArtifact": "Eine deklarierte Datei für einen Hintergrundprozess oder ein Panel fehlt oder ist unsicher. Die Plugin-Dateien korrigieren und anschließend aktualisieren.",
+          "invalidManifest": "agent-loft-plugin.json ist ungültig. Die Datei korrigieren und anschließend die Plugins aktualisieren.",
+          "invalidManifestMissing": "Im Stammordner des Plugins fehlt agent-loft-plugin.json. Die Datei hinzufügen und anschließend die Plugins aktualisieren."
         },
         "plugins": {
           "search": {
@@ -16213,27 +16214,31 @@
           "pageGone": "Dieses Plugin ist nicht mehr installiert oder gelistet."
         },
         "PluginManager": {
-          "retry": "Erneut versuchen",
+          "allInstalledTitle": "Alle Katalog-Plugins sind installiert",
+          "allPlugins": "Alle Plugins",
+          "browseAll": "Alle Plugins durchsuchen",
+          "catalogFailedBody": "Deine installierten Plugins funktionieren weiterhin.",
+          "catalogFailedTitle": "Der Plugin-Katalog konnte nicht geladen werden.",
+          "catalogLoading": "Katalog",
           "installed": "Installiert",
           "installedFailedTitle": "Deine installierten Plugins konnten nicht gelesen werden.",
-          "updatesTitle": "Updates",
-          "refreshLabel": "Kataloge aktualisieren",
+          "namedSourceFailedTitle": "{{value0}} konnte nicht geladen werden.",
+          "namedSourceStaleTitle": "{{value0}} konnte nicht aktualisiert werden.",
           "noResultsTitle": "Keine Plugins entsprechen „{{value0}}“",
           "noneInstalledTitle": "Keine Plugins installiert",
-          "browseAll": "Alle Plugins durchsuchen",
+          "notFromCatalog": "nicht aus einem Katalog",
+          "refreshLabel": "Kataloge aktualisieren",
           "resultCount": "{{value0}} Plugins gefunden",
           "resultCountOne": "1 Plugin gefunden",
-          "updateAll": "Alle aktualisieren…",
-          "notFromCatalog": "nicht aus einem Katalog",
-          "allInstalledTitle": "Alle Katalog-Plugins sind installiert",
+          "results": "Ergebnisse",
+          "retry": "Erneut versuchen",
           "showInstalled": "Installierte Plugins anzeigen",
-          "catalogLoading": "Katalog",
-          "catalogFailedTitle": "Der Plugin-Katalog konnte nicht geladen werden.",
-          "catalogFailedBody": "Deine installierten Plugins funktionieren weiterhin.",
+          "shownOf": "{{value0}} von {{value1}}",
           "sourceFailedBody": "Deine installierten Plugins funktionieren weiterhin.",
-          "sources": "Quellen…",
           "sourceStaleBody": "Angezeigt wird die Kopie vom {{value0}}.",
-          "shownOf": "{{value0}} von {{value1}}"
+          "sources": "Quellen…",
+          "updateAll": "Alle aktualisieren…",
+          "updatesTitle": "Updates"
         },
         "PluginManagerRows": {
           "requiredByTeam": "Vom Team vorgeschrieben",
@@ -22160,13 +22165,40 @@
         }
       },
       "plugins": {
-        "list": {
-          "PluginsSectionDescription": {
-            "openWith": "Öffnen mit (außer beim Tippen in einem Agent Loft-Textfeld)"
-          }
+        "PluginBrowseAll": {
+          "showEverything": "Alle Plugins",
+          "showMore": "Mehr anzeigen · noch {{value0}}",
+          "sortLabel": "Plugins sortieren",
+          "sortName": "Name",
+          "sortNewest": "Neueste",
+          "sortPopular": "Am häufigsten installiert"
         },
-        "pluginInstallCount": {
-          "installs": "{{value0}} Installationen"
+        "PluginCatalogHighlights": {
+          "added": "Hinzugefügt {{value0}}",
+          "justNow": "gerade eben",
+          "newThisWeek": "Neu diese Woche",
+          "popular": "Beliebt",
+          "popularDetail": "am häufigsten installierte Tools",
+          "seeAll": "Alle anzeigen",
+          "seeAllLabel": "Alle anzeigen: {{value0}}",
+          "topThemes": "Beliebte Themes",
+          "topThemesDetail": "Themes und Symbole"
+        },
+        "PluginCatalogLinkDialog": {
+          "failed": "Dieser Katalog konnte nicht hinzugefügt werden.",
+          "title": "Katalog {{value0}} hinzufügen?",
+          "cancel": "Abbrechen",
+          "add": "Katalog hinzufügen",
+          "body": "Ein Link möchte {{value0}} aus diesem Katalog anzeigen. Füge Kataloge nur von Personen hinzu, denen du vertraust."
+        },
+        "PluginCommandReplacementRow": {
+          "title": "{{value0}} wird anstelle von Agent Lofts {{value1}} ausgeführt",
+          "conflict": "Nicht verwendet: {{value0}} wurde zuerst installiert und ersetzt es",
+          "detail": "Über das Tastenkürzel, die Befehlspalette und Menüs. Schlägt das Plugin fehl, wird Agent Lofts eigene Version ausgeführt.",
+          "switch": "{{value0}} anstelle von Agent Lofts {{value1}} verwenden"
+        },
+        "PluginsPage": {
+          "close": "Plugins schließen"
         },
         "declarative": {
           "PluginDeclarativeView": {
@@ -22188,28 +22220,16 @@
             "loading": "Wird geladen…"
           }
         },
-        "PluginCommandReplacementRow": {
-          "title": "{{value0}} wird anstelle von Agent Lofts {{value1}} ausgeführt",
-          "conflict": "Nicht verwendet: {{value0}} wurde zuerst installiert und ersetzt es",
-          "detail": "Über das Tastenkürzel, die Befehlspalette und Menüs. Schlägt das Plugin fehl, wird Agent Lofts eigene Version ausgeführt.",
-          "switch": "{{value0}} anstelle von Agent Lofts {{value1}} verwenden"
+        "list": {
+          "PluginsSectionDescription": {
+            "openWith": "Öffnen mit (außer beim Tippen in einem Agent Loft-Textfeld)"
+          }
         },
-        "PluginCatalogLinkDialog": {
-          "failed": "Dieser Katalog konnte nicht hinzugefügt werden.",
-          "title": "Katalog {{value0}} hinzufügen?",
-          "cancel": "Abbrechen",
-          "add": "Katalog hinzufügen",
-          "body": "Ein Link möchte {{value0}} aus diesem Katalog anzeigen. Füge Kataloge nur von Personen hinzu, denen du vertraust."
+        "pluginInstallCount": {
+          "installs": "{{value0}} Installationen"
         },
         "pluginNameDisambiguation": {
           "nameWithPublisher": "{{value0}} ({{value1}})"
-        },
-        "PluginCatalogHighlights": {
-          "justNow": "gerade eben",
-          "added": "Hinzugefügt {{value0}}"
-        },
-        "PluginsPage": {
-          "close": "Plugins schließen"
         }
       },
       "agent-workspace-trust-decision": {
@@ -33572,12 +33592,13 @@
       "teamPublisher": "Team"
     },
     "displayText": {
-      "tb0b38488": "GitHub-Themes für Agent Loft",
-      "tb8aa98fc": "Standard-Themes von VS Code für Agent Loft",
-      "tfc425a57": "Multipass-VM-Rezepte",
-      "t0f9f5503": "Die eigenen VS-Code-Themes von GitHub: Light Default, Dark Default, Dark Dimmed und die Varianten mit hohem Kontrast.",
+      "t03c962fc": "Multipass-VM-Rezepte für Agent Loft",
       "t0b4f7e19": "Inoffizielle Portierungen der Standard-Farbthemes von VS Code: Dark Modern, Light Modern, Dark+ und Light+.",
-      "tc86eed7d": "Ein geprüfter Starter-Lebenszyklus für Wegwerf-Multipass-Arbeitsbereiche."
+      "t0f9f5503": "Die eigenen VS-Code-Themes von GitHub: Light Default, Dark Default, Dark Dimmed und die Varianten mit hohem Kontrast.",
+      "t4a7f4c1d": "Standard-Themes von VS Code für Agent Loft",
+      "t7ff7a831": "GitHub-Themes für Agent Loft",
+      "tc86eed7d": "Ein geprüfter Starter-Lebenszyklus für Wegwerf-Multipass-Arbeitsbereiche.",
+      "tfc425a57": "Multipass-VM-Rezepte"
     },
     "frameSaveAs": {
       "title": "Datei speichern",
