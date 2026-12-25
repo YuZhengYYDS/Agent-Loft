@@ -8,7 +8,7 @@ import { sanitizePluginDisplayText } from '../../../../../shared/plugins/manifes
 export type PluginAuthor = {
   publisher: string
   catalog: string | null
-  provenance: 'catalog' | 'git' | 'manifest' | 'unknown'
+  provenance: 'bundled' | 'catalog' | 'git' | 'manifest' | 'unknown'
 }
 
 function managingTeamNames(teams: string[]): string {
@@ -51,11 +51,13 @@ export function pluginAuthor(
   const provenance: PluginAuthor['provenance'] =
     installed?.isDev || sourceKind === 'local-path'
       ? 'manifest'
-      : sourceKind === 'git'
-        ? 'git'
-        : catalog || sourceKind === 'marketplace' || (!installed && entry.listing)
-          ? 'catalog'
-          : 'unknown'
+      : sourceKind === 'bundled'
+        ? 'bundled'
+        : sourceKind === 'git'
+          ? 'git'
+          : catalog || sourceKind === 'marketplace' || (!installed && entry.listing)
+            ? 'catalog'
+            : 'unknown'
   return { publisher, catalog, provenance }
 }
 

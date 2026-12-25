@@ -259,7 +259,7 @@ async function check() {
 
   // An intact 1.7.x edition (old plugin API) upgrades in place; a modified one is kept.
   const previous = join(stage, 'previous-profile')
-  const editions = pins.map(previousEdition)
+  const editions = pins.map((pin) => previousEdition(pin))
   for (const [i, edition] of editions.entries()) {
     const legacy = await hashPluginTree(edition.tree, { legacyDomain: true })
     assert.equal(pins[i].previousHashes[0], legacy.hash)

@@ -45,16 +45,24 @@ export function disambiguatedPluginNames(
   )
 }
 
-/** The Loft-derived publisher in a plugin key; Agent Loft's reserved one marks official content. */
-function contentPublisher(pluginKey: string): Pick<PluginNameCandidate, 'publisher' | 'official'> {
+/** The Loft-derived publisher in a plugin key; explicit host trust overrides publisher inference. */
+function contentPublisher(
+  pluginKey: string,
+  official?: boolean
+): Pick<PluginNameCandidate, 'publisher' | 'official'> {
   return {
     publisher: splitQualifiedPluginKey(pluginKey)?.publisher ?? null,
-    official: hasOfficialPluginPublisher(pluginKey)
+    official: official ?? hasOfficialPluginPublisher(pluginKey)
   }
 }
 
 /** Plugin content (a theme, icon theme, language pack) offered in one picker. */
-export type PluginContentLabelItem = { id: string; pluginKey: string; label: string }
+export type PluginContentLabelItem = {
+  id: string
+  pluginKey: string
+  label: string
+  official?: boolean
+}
 
 /**
  * Labels for one picker's plugin content. `plainLabels` are Agent Loft's own choices in the same picker
@@ -76,7 +84,7 @@ export function disambiguatedPluginContentLabels(
       ...items.map((item) => ({
         key: item.id,
         name: item.label,
-        ...contentPublisher(item.pluginKey)
+        ...contentPublisher(item.pluginKey, item.official)
       }))
     ],
     t
@@ -85,15 +93,23 @@ export function disambiguatedPluginContentLabels(
 
 /** Plugin names for the plugins behind some content, keyed by plugin key. */
 export function disambiguatedContentPluginNames(
-  items: readonly { pluginKey: string; pluginName: string }[],
+  items: readonly { pluginKey: string; pluginName: string; official?: boolean }[],
   t?: Translate
 ): Map<string, string> {
-  const byPlugin = new Map(items.map((item) => [item.pluginKey, item.pluginName]))
+  const byPlugin = new Map<string, { name: string; official?: boolean }>()
+  for (const item of items) {
+    const existing = byPlugin.get(item.pluginKey)
+    if (!existing) {
+      byPlugin.set(item.pluginKey, { name: item.pluginName, official: item.official })
+    } else if (existing.official === undefined && item.official !== undefined) {
+      byPlugin.set(item.pluginKey, { name: existing.name, official: item.official })
+    }
+  }
   return disambiguatedPluginNames(
-    [...byPlugin].map(([pluginKey, name]) => ({
+    [...byPlugin].map(([pluginKey, { name, official }]) => ({
       key: pluginKey,
       name,
-      ...contentPublisher(pluginKey)
+      ...contentPublisher(pluginKey, official)
     })),
     t
   )

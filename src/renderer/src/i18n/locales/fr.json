@@ -22069,7 +22069,7 @@
       "plugins": {
         "PluginBrowseAll": {
           "showEverything": "Tous les plugins",
-          "showMore": "Afficher plus · {{value0}} restants",
+          "showMore": "Afficher plus · {{value0}} à afficher",
           "sortLabel": "Trier les plugins",
           "sortName": "Nom",
           "sortNewest": "Plus récents",

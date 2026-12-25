@@ -1,18 +1,26 @@
 import { describe, expect, it } from 'vitest'
 import { pluginDisplayText } from './plugin-display-text'
+import { englishTextHash } from '../text/english-text-hash'
 import en from '../../renderer/src/i18n/locales/en.json'
 import zh from '../../renderer/src/i18n/locales/zh.json'
 import enRuntimeRequired from '../../renderer/src/i18n/en-runtime-required.json'
 
-function lookup(catalog: unknown) {
-  return (key: string, fallback: string): string => {
-    const value = key.split('.').reduce<unknown>((cursor, segment) => {
-      if (!cursor || typeof cursor !== 'object') {
-        return undefined
-      }
-      return Object.getOwnPropertyDescriptor(cursor, segment)?.value
-    }, catalog)
-    return typeof value === 'string' ? value : fallback
+function lookupRaw(catalog: unknown, key: string): unknown {
+  return key.split('.').reduce<unknown>((cursor, segment) => {
+    if (!cursor || typeof cursor !== 'object') {
+      return undefined
+    }
+    return Object.getOwnPropertyDescriptor(cursor, segment)?.value
+  }, catalog)
+}
+
+function strictLookup(catalog: unknown) {
+  return (key: string): string => {
+    const value = lookupRaw(catalog, key)
+    if (typeof value !== 'string') {
+      throw new Error(`missing translation key: ${key}`)
+    }
+    return value
   }
 }
 
@@ -38,17 +46,23 @@ describe('pluginDisplayText bundled plugin localization', () => {
     ]
   ] as const
 
-  it('resolves non-empty localized Chinese titles and descriptions for all packaged bundled plugins', () => {
-    const zhT = lookup(zh)
+  it('resolves non-empty localized Chinese titles and descriptions without English fallback masking', () => {
+    const zhT = strictLookup(zh)
     for (const [english, expectedZh] of [...packagedTitles, ...packagedDescriptions]) {
+      const key = `plugins.displayText.t${englishTextHash(english)}`
+      expect(lookupRaw(zh, key)).toBe(expectedZh)
       expect(pluginDisplayText(english, true, zhT)).toBe(expectedZh)
+      expect(pluginDisplayText(english, false, zhT)).toBe(english)
     }
   })
 
-  it('ships matching FNV-1a entries in en.json and en-runtime-required.json', () => {
-    const enT = lookup(en)
-    const runtimeT = lookup(enRuntimeRequired)
+  it('ships exact FNV-1a entries in en.json and en-runtime-required.json without fallback', () => {
+    const enT = strictLookup(en)
+    const runtimeT = strictLookup(enRuntimeRequired)
     for (const [english] of [...packagedTitles, ...packagedDescriptions]) {
+      const key = `plugins.displayText.t${englishTextHash(english)}`
+      expect(lookupRaw(en, key)).toBe(english)
+      expect(lookupRaw(enRuntimeRequired, key)).toBe(english)
       expect(pluginDisplayText(english, true, enT)).toBe(english)
       expect(pluginDisplayText(english, true, runtimeT)).toBe(english)
     }

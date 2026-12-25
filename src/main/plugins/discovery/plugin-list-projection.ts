@@ -5,6 +5,7 @@ import { needsReconsent } from '../../../shared/plugins/approval/plugin-consent-
 import { pluginPanelTabKey } from '../../../shared/plugins/frames/plugin-tab-key'
 import type { PluginLockfile } from '../../../shared/plugins/installation/plugin-install-lockfile'
 import { isInvalidDiscoveredPlugin, type DiscoveredPlugin } from './plugin-discovery'
+import { isOfficialPluginLockEntry, resolveInvalidPluginLock } from './plugin-official-lock'
 import { pluginFontSlot } from '../../../shared/plugins/contributions/plugin-font-contribution'
 import {
   pluginInstalledImageUrl,
@@ -16,8 +17,6 @@ import type { PluginListProjectionContext } from './plugin-list-projection-conte
 import { listPluginVmRecipeCommands } from '../../../shared/plugins/artifacts/plugin-vm-recipe-artifact'
 import { pluginMcpServerListing } from '../../../shared/plugins/contributions/plugin-mcp-server-contribution'
 import {
-  isOfficialMarketplaceGitSource,
-  isOfficialOrganizationGitSource,
   pluginSourceLabel,
   splitQualifiedPluginKey
 } from '../../../shared/plugins/catalog/plugin-marketplace'
@@ -97,15 +96,6 @@ export function projectPluginPanelRetention(
   return panel.whenHidden === 'keep' && panel.ui !== 'components' ? { retainWhenHidden: true } : {}
 }
 
-const isOfficialPluginLockEntry = (
-  lockEntry: PluginLockEntry | undefined,
-  bundled: boolean
-): boolean =>
-  bundled ||
-  (lockEntry?.source.kind === 'marketplace' &&
-    isOfficialMarketplaceGitSource(lockEntry.source.marketplace.url) &&
-    isOfficialOrganizationGitSource(lockEntry.source.plugin.url))
-
 /** A name stays in `icon`; a path icon goes to `iconPath` so older clients never see an object. */
 export function projectPluginPanelIcon(
   icon: PluginPanelContribution['icon']
@@ -133,9 +123,10 @@ export async function buildPluginList(
       if (isInvalidDiscoveredPlugin(plugin)) {
         // Invalid dev paths may expose private absolute paths; use opaque identities for clients.
         const fallbackKey = plugin.pluginKey ?? `invalid-development-plugin-${index + 1}`
-        const lockEntry =
-          !plugin.isDev && plugin.pluginKey ? lock.plugins[plugin.pluginKey] : undefined
-        const bundled = lockEntry?.source.kind === 'bundled'
+        const { lockEntry, bundled, official, requiredByTeam } = resolveInvalidPluginLock(
+          lock,
+          plugin
+        )
         return {
           pluginKey: fallbackKey,
           consentFingerprint: null,
@@ -147,11 +138,11 @@ export async function buildPluginList(
               : '',
           status: 'invalid' as const,
           needsReconsent: false,
-          ...(isRequiredTeamPluginInstall(lockEntry) ? { requiredByTeam: true as const } : {}),
+          ...(requiredByTeam ? { requiredByTeam: true as const } : {}),
           error: plugin.error,
           isDev: plugin.isDev,
           ...devChangeCountOf(plugin),
-          official: isOfficialPluginLockEntry(lockEntry, bundled),
+          official,
           bundled,
           capabilities: [],
           panels: [],

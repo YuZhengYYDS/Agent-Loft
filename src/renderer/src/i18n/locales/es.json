@@ -21446,7 +21446,7 @@
       "plugins": {
         "PluginBrowseAll": {
           "showEverything": "Todos los complementos",
-          "showMore": "Mostrar más · quedan {{value0}}",
+          "showMore": "Mostrar más · sin mostrar: {{value0}}",
           "sortLabel": "Ordenar complementos",
           "sortName": "Nombre",
           "sortNewest": "Más recientes",

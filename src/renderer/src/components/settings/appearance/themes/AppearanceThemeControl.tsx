@@ -82,7 +82,8 @@ function themeOptionLabels(
       ...catalogThemes.map((theme) => ({
         id: theme.value,
         pluginKey: theme.listing.pluginKey,
-        label: theme.label
+        label: theme.label,
+        official: theme.listing.official
       }))
     ],
     undefined,

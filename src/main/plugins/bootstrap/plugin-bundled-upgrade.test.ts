@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 import loftBundles from './loft-bundles.json'
 import { BUNDLED_PLUGIN_INDEX_FILENAME, bootstrapBundledPlugins } from './plugin-bundled-bootstrap'
 import { hashPluginTree } from '../artifacts/plugin-content-hash'
+import { PluginContentVerifier } from '../artifacts/plugin-content-integrity'
+import { createPluginThemeRegistry } from '../contributions/plugin-theme-registries'
 import {
   discoverPlugins,
   getUserPluginsDir,
@@ -172,6 +174,23 @@ describe('bundled plugin in-place upgrade from Dec 18 v1.0.1 bundles', () => {
     })
     expect(discovered).toHaveLength(1)
     expect(isInvalidDiscoveredPlugin(discovered[0]!)).toBe(false)
+    expect(!isInvalidDiscoveredPlugin(discovered[0]!) && discovered[0]!.official).toBe(true)
+
+    const themeRegistry = createPluginThemeRegistry(new PluginContentVerifier())
+    await themeRegistry.reconcile(discovered, () => true)
+    expect(themeRegistry.list().length).toBeGreaterThan(0)
+    expect(themeRegistry.list().every((theme) => theme.official === true)).toBe(true)
+
+    // A dev copy of the same plugin tree must not inherit official trust.
+    const devDiscovered = await discoverPlugins({
+      pluginsDir: join(stage, 'empty-plugins'),
+      devPluginPaths: [bundleDir],
+      hostVersion: '1.8.0'
+    })
+    expect(devDiscovered).toHaveLength(1)
+    expect(!isInvalidDiscoveredPlugin(devDiscovered[0]!) && devDiscovered[0]!.official).toBe(false)
+    await themeRegistry.reconcile(devDiscovered, () => true)
+    expect(themeRegistry.list().every((theme) => theme.official === false)).toBe(true)
 
     // A locally modified v1.0.1 install must never be overwritten.
     const modifiedProfile = await seedProfile('modified-profile', true)
