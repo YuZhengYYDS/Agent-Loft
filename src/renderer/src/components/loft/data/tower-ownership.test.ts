@@ -176,6 +176,83 @@ describe('assignTowerSessions', () => {
     expect(idsOf(owned, 'ben')).toEqual([])
   })
 
+  it('isolates seeded group panes and multi-hop parent chains by hostId so a remote seed never claims a local worker', () => {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: ownership reads only host, id and folderWorkspaceId.
+    const remoteBen = { ...BEN, hostId: 'runtime:r' } as unknown as Bot
+    const members = [
+      applyTowerIntent(
+        emptyTowerState(),
+        {
+          type: 'add-bot',
+          requestId: 'x-remote-ben',
+          hostId: 'runtime:r',
+          botId: 'ben',
+          name: 'ben'
+        },
+        { now: 1, newId: () => 'mm-remote-ben' }
+      ).state.members[0]
+    ]
+    const localWorker = row('w-local', 'git-1', {
+      hostId: 'local',
+      paneKey: 'pane-w-local',
+      parentPaneKey: chatPaneKey('bot-group-member-X')
+    })
+    const remoteChildOfLocal = row('w-remote-cross', 'git-2', {
+      hostId: 'runtime:r',
+      paneKey: 'pane-w-remote-cross',
+      parentPaneKey: 'pane-w-local'
+    })
+    const groups = [
+      {
+        hostId: 'runtime:r' as const,
+        folderWorkspaceId: 'ws-room-r',
+        members: [{ botId: 'ben', sessionId: 'bot-group-member-X' }],
+        threads: []
+      }
+    ]
+    const rows = [localWorker, remoteChildOfLocal]
+    const owned = assignTowerSessions({
+      members,
+      botsByRef: new Map([[botRefKey(remoteBen), remoteBen]]),
+      groups,
+      rows
+    })
+    expect(owned.get('mm-remote-ben')).toEqual([])
+
+    const ownedIds = new Set([...owned.values()].flatMap((list) => list.map((r) => r.view.id)))
+    const candidates = sessionCandidates({
+      state: { ...emptyTowerState(), members },
+      bots: [remoteBen],
+      sessionRows: rows,
+      groups,
+      ownedIds,
+      agentLabel: (a) => a,
+      formatEmployeeNo: (n) => `AL-${n}`
+    })
+    expect(candidates.map((c) => [c.hostId, c.sessionKey])).toContainEqual(['local', 'key-w-local'])
+  })
+
+  it('never reclaims a stale or unrelated bot-group-member-* session under Home fallback', () => {
+    const adaHome = folderWorkspaceKey('home-ada')
+    const staleSeat = row('bot-group-member-retired', adaHome, {
+      entityId: 'bot-group-member-retired',
+      paneKey: chatPaneKey('bot-group-member-retired')
+    })
+    const owned = assignTowerSessions(inputs([row('home-1', adaHome), staleSeat]))
+    expect(idsOf(owned, 'ada')).toEqual([['home-1', 'home']])
+    const ownedIds = new Set([...owned.values()].flatMap((list) => list.map((r) => r.view.id)))
+    const candidates = sessionCandidates({
+      state,
+      bots: [ADA, BEN],
+      sessionRows: [staleSeat],
+      groups: inputs([]).groups,
+      ownedIds,
+      agentLabel: (a) => a,
+      formatEmployeeNo: (n) => `AL-${n}`
+    })
+    expect(candidates).toEqual([])
+  })
+
   it.each([
     ['a then b', ['ada', 'ben']],
     ['b then a', ['ben', 'ada']]

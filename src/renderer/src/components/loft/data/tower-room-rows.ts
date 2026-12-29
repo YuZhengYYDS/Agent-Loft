@@ -5,7 +5,7 @@ import { chatPaneKey } from '../../../../../shared/agent-session/view/chat-pane-
 import type { Bot } from '../../../../../shared/bot-types'
 import type { BotGroup } from '../../../../../shared/bots/bot-group-record-schema'
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
-import type { TowerEntryFact } from './tower-entry-facts'
+import { towerEntryFactKey, type TowerEntryFact } from './tower-entry-facts'
 import { towerBotKey } from './tower-keys'
 import { towerSeenEndedTurn, towerSessionStatus } from './tower-status'
 import { sortTowerSessionRows, type TowerSessionRow } from './tower-sessions'
@@ -84,7 +84,7 @@ export function buildTowerRoomRows(
     ) {
       return []
     }
-    const fact = facts.get(card.paneKey)
+    const fact = facts.get(towerEntryFactKey(group.hostId, card.paneKey))
     const groupTitle = botGroupDisplayName(group, t)
     return [
       {
@@ -118,6 +118,7 @@ export function buildTowerRoomRows(
         paneKey: card.paneKey,
         entityId: sessionId,
         parentPaneKey: card.parentPaneKey ?? null,
+        dispatchId: fact?.dispatchId ?? null,
         hasCard: true
       }
     ]

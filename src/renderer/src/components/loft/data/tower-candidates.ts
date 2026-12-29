@@ -1,3 +1,4 @@
+import { isBotGroupMemberSession } from '../../../../../shared/bots/bot-group'
 import {
   TOWER_STATUS_PRIORITY,
   type TowerStatus
@@ -83,6 +84,7 @@ export function sessionCandidateGroups(
     const identity = towerHomeKey(row.hostId, row.sessionKey)
     if (
       row.tabless ||
+      isBotGroupMemberSession(row.entityId) ||
       inputs.ownedIds.has(row.view.id) ||
       homes.has(towerHomeKey(row.hostId, row.worktreeId)) ||
       bound.has(identity)

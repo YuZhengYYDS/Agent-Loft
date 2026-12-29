@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Bot } from '../../../../../shared/bot-types'
+import { botOthersWorkScope } from '../../../../../shared/bots/bot-others-work'
 import { reuseEqualJson } from '../../../../../shared/reuse-equal-json'
 import { formatTowerEmployeeNo } from '../../../../../shared/tower/tower-employee-no'
 import { planTowerFloors } from '../../../../../shared/tower/tower-floor-plan'
@@ -265,5 +266,76 @@ describe('buildTowerView', () => {
     expect(task([row('s1', 'idle', ADA)], { ...asks, ...waits })).toBe('Accept case 12')
     expect(task([row('s1', 'idle', ADA)], waits)).toBe('Release 1.2')
     expect(task([row('s1', 'idle', ADA)], {})).toBe(null)
+  })
+
+  it('excludes hidden others-work tabless cards from member status and room counts while keeping list visibility', () => {
+    const othersPane = 'structured-agent-session-teammate-1:leaf'
+    const othersRow: TowerSessionRow = {
+      ...row('teammate-1', 'needs-input', ADA),
+      paneKey: othersPane,
+      entityId: 'teammate-1',
+      tabless: true
+    }
+    const scope = botOthersWorkScope({
+      chatIds: ['teammate-1'],
+      paneKeys: [othersPane],
+      dispatchIds: [],
+      workspaces: [],
+      automationIds: []
+    })
+    const v = view(
+      state,
+      [othersRow],
+      deps({ othersWorkScope: (key) => (key === botRefKey(ADA) ? scope : undefined) })
+    )
+    const ada = v.members.find((m) => m.name === 'Ada')
+    expect(ada?.status).toBe('idle')
+    expect(ada?.pendingQuestion).toBe(null)
+    expect(ada?.sessions).toHaveLength(1)
+    expect(v.counts).toEqual({ members: 3, working: 0, needsInput: 0, failed: 0 })
+  })
+
+  it('deduplicates live session rows against recorded worker rows by (hostId, dispatchId) preferring settled DB status', () => {
+    const liveWorker: TowerSessionRow = {
+      ...row('w1', 'running', FABLE),
+      dispatchId: 'ctx_shared',
+      task: 'Audit PR'
+    }
+    const v = view(
+      state,
+      [liveWorker],
+      deps({
+        extraTasks: (memberId) =>
+          memberId === state.commanderMemberId
+            ? [
+                {
+                  id: 'worker:ctx_shared',
+                  title: 'Audit PR',
+                  state: 'completed',
+                  at: 200,
+                  assigneeMemberId: null,
+                  assigneeLabel: 'codex',
+                  source: 'worker',
+                  dispatchKey: JSON.stringify(['local', 'ctx_shared'])
+                },
+                {
+                  id: 'worker:ctx_shared',
+                  title: 'Remote same dispatchId',
+                  state: 'running',
+                  at: 150,
+                  assigneeMemberId: null,
+                  assigneeLabel: 'codex',
+                  source: 'worker',
+                  dispatchKey: JSON.stringify(['runtime:env-1', 'ctx_shared'])
+                }
+              ]
+            : []
+      })
+    )
+    const commander = v.members.find((m) => m.isCommander)
+    expect(commander?.recentTasks.map((t) => [t.title, t.state, t.source])).toEqual([
+      ['Audit PR', 'completed', 'worker'],
+      ['Remote same dispatchId', 'running', 'worker']
+    ])
   })
 })

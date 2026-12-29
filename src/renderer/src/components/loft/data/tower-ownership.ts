@@ -1,4 +1,5 @@
 import { chatPaneKey } from '../../../../../shared/agent-session/view/chat-pane-address'
+import { isBotGroupMemberSession } from '../../../../../shared/bots/bot-group'
 import type { BotGroup } from '../../../../../shared/bots/bot-group-record-schema'
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import type { TowerMemberRecord } from '../../../../../shared/tower/tower-state-contract'
@@ -17,12 +18,16 @@ export type TowerOwnershipInputs = {
   members: readonly TowerMemberRecord[]
   /** botRefKey (host and id) to the bot as listed. */
   botsByRef: ReadonlyMap<string, Bot>
-  groups: readonly Pick<BotGroup, 'hostId' | 'folderWorkspaceId' | 'members' | 'threads'>[]
+  groups: readonly (Pick<BotGroup, 'folderWorkspaceId' | 'members' | 'threads'> & {
+    hostId: string
+  })[]
   rows: readonly TowerSessionRow[]
 }
 
 const withOrigin = (row: TowerSessionRow, origin: 'home' | 'group' | 'worker'): TowerSessionRow =>
   row.view.origin === origin ? row : { ...row, view: { ...row.view, origin } }
+
+const hostPaneKey = (hostId: string, paneKey: string): string => JSON.stringify([hostId, paneKey])
 
 /** The same test the app asks for "this tab is the agent's Home"; never the title. */
 function markHomeChat(rows: readonly TowerSessionRow[], bot: Bot): TowerSessionRow[] {
@@ -99,9 +104,9 @@ function recordPaneHost(
 
 /**
  * Each active member's sessions: a bot's group-room seats, its home tabs, and the workers they started
- * (transitively along `parentPaneKey` with cycle detection, including workers whose parent group/home
- * session is currently tabless/cardless). A session member has the sessions it bound, and their workers.
- * A session goes to the first member that claims it.
+ * (transitively along same-host `(hostId, parentPaneKey)` chains with cycle detection, including
+ * workers whose parent group/home session is currently tabless/cardless). A session member has the
+ * sessions it bound, and their workers. A session goes to the first member that claims it.
  */
 export function assignTowerSessions(inputs: TowerOwnershipInputs): Map<string, TowerSessionRow[]> {
   const taken = new Set<string>()
@@ -123,20 +128,19 @@ export function assignTowerSessions(inputs: TowerOwnershipInputs): Map<string, T
     if (source.kind === 'bot') {
       const bot = inputs.botsByRef.get(towerBotKey(source.hostId, source.botId))
       // Claim group seats first so bot-group-member-* rows sitting in bot.folderWorkspaceId keep origin 'group'.
+      // Never reclaim stale/invalid bot-group-member-* rows under Home fallback if groupRows rejected them.
+      const homeRows = bot
+        ? markHomeChat(
+            botSessionRows(inputs.rows, {
+              hostId: bot.hostId,
+              worktreeId: folderWorkspaceKey(bot.folderWorkspaceId)
+            }).filter((row) => !isBotGroupMemberSession(row.entityId)),
+            bot
+          )
+        : []
       const claimed = [
         ...claim(groupRows(inputs.rows, inputs.groups, source, bot?.folderWorkspaceId), 'group'),
-        ...claim(
-          bot
-            ? markHomeChat(
-                botSessionRows(inputs.rows, {
-                  hostId: bot.hostId,
-                  worktreeId: folderWorkspaceKey(bot.folderWorkspaceId)
-                }),
-                bot
-              )
-            : [],
-          'home'
-        )
+        ...claim(homeRows, 'home')
       ]
       owned.set(member.memberId, claimed)
       const panes = new Set<string>(claimed.flatMap((row) => (row.paneKey ? [row.paneKey] : [])))
@@ -169,32 +173,34 @@ export function assignTowerSessions(inputs: TowerOwnershipInputs): Map<string, T
     }
   }
   const rootPaneOwner = new Map<string, string>()
-  for (const [memberId, { panes }] of memberSeedPanes) {
+  for (const [memberId, { hostId, panes }] of memberSeedPanes) {
     for (const paneKey of panes) {
-      if (hostsOfPane.get(paneKey)?.size === 1 && !rootPaneOwner.has(paneKey)) {
-        rootPaneOwner.set(paneKey, memberId)
+      const qualified = hostPaneKey(hostId, paneKey)
+      if (hostsOfPane.get(paneKey)?.size === 1 && !rootPaneOwner.has(qualified)) {
+        rootPaneOwner.set(qualified, memberId)
       }
     }
   }
-  const parentByPaneKey = new Map<string, string>()
+  const parentByHostPane = new Map<string, string>()
   for (const row of inputs.rows) {
     if (row.paneKey && row.parentPaneKey && hostsOfPane.get(row.paneKey)?.size === 1) {
-      parentByPaneKey.set(row.paneKey, row.parentPaneKey)
+      parentByHostPane.set(hostPaneKey(row.hostId, row.paneKey), row.parentPaneKey)
     }
   }
-  const resolveOwnerMember = (startParentPaneKey: string): string | null => {
+  const resolveOwnerMember = (hostId: string, startParentPaneKey: string): string | null => {
     const visited = new Set<string>()
     let current: string | undefined = startParentPaneKey
     while (current && !visited.has(current)) {
       if (hostsOfPane.get(current)?.size !== 1) {
         return null
       }
-      const owner = rootPaneOwner.get(current)
+      const qualified = hostPaneKey(hostId, current)
+      const owner = rootPaneOwner.get(qualified)
       if (owner) {
         return owner
       }
       visited.add(current)
-      current = parentByPaneKey.get(current)
+      current = parentByHostPane.get(qualified)
     }
     return null
   }
@@ -203,7 +209,7 @@ export function assignTowerSessions(inputs: TowerOwnershipInputs): Map<string, T
     if (!row.parentPaneKey || taken.has(row.view.id)) {
       continue
     }
-    const owner = resolveOwnerMember(row.parentPaneKey)
+    const owner = resolveOwnerMember(row.hostId, row.parentPaneKey)
     if (!owner) {
       continue
     }

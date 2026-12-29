@@ -16,14 +16,14 @@ import {
   type DashboardCardContextState
 } from './dashboard-card-context'
 import {
+  buildDashboardSnapshotWorkspace,
   collectActiveDashboardWorkspaces,
-  dashboardCardMapWorkspaceMetadata,
   type ActiveDashboardWorkspace
 } from './dashboard-snapshot-workspaces'
-import { boundedLabel } from './dashboard-card-labels'
 import { buildDashboardSnapshotCard } from './dashboard-snapshot-card'
 import { replaceDashboardCards } from './dashboard-card-changes'
 import { buildDashboardSnapshotFilterOptions } from './dashboard-snapshot-filter-options'
+import { createHostMatchedDashboardRowsLookup } from './dashboard-row-host-match'
 import { groupSubagentsByParentPaneKey } from './dashboard-subagent-cards'
 import type { Translate } from '@/i18n/use-translate'
 import { structuralValuesEqualIgnoringUndefined as equal } from '../../../../../shared/collections/structural-value-equality'
@@ -124,6 +124,8 @@ export function buildDashboardSnapshot(
         ? undefined
         : buildDashboardSnapshotFilterOptions(state, activeWorktrees)
 
+  const rowsForWorkspace = createHostMatchedDashboardRowsLookup(state, activeWorktrees)
+
   for (const workspace of rebuildWorkspaces) {
     const { repo, worktree } = workspace
     const worktreeId = worktree.id
@@ -133,7 +135,7 @@ export function buildDashboardSnapshot(
     const terminalLayoutsByTabId = selectTerminalLayoutsForWorktree(state, worktreeId)
     const paneTitlesByTabId = selectRuntimePaneTitlesForWorktree(state, worktreeId)
 
-    const rows = state.agentStatusByPaneKey.projection.list(worktreeId)
+    const rows = rowsForWorkspace(workspace)
     const subagentsByParentPaneKey = includeCardDetails
       ? groupSubagentsByParentPaneKey(rows)
       : undefined
@@ -143,25 +145,7 @@ export function buildDashboardSnapshot(
         ? resolveDashboardCardContext(state, repo, worktree, t)
         : undefined
     if (!previous && workspaces && workspaces.length < DASHBOARD_MAX_MAP_WORKSPACES) {
-      const hostMetadata = dashboardCardMapWorkspaceMetadata(
-        workspace,
-        null,
-        undefined,
-        clientHost.platform
-      )
-      workspaces.push({
-        repoId: workspace.projectId,
-        worktreeId,
-        repoName: boundedLabel(workspace.projectName),
-        worktreeName: boundedLabel(worktree.displayName),
-        ...(worktree.parentWorktreeId ? { parentWorktreeId: worktree.parentWorktreeId } : {}),
-        ...hostMetadata,
-        workspaceStatusId: context?.workspaceStatus.id,
-        workspaceStatusLabel: context?.workspaceStatus.label,
-        workspaceStatusColor: context?.workspaceStatus.color,
-        hasReview: context?.hasReview,
-        review: context?.review
-      })
+      workspaces.push(buildDashboardSnapshotWorkspace(workspace, context, clientHost.platform))
     }
 
     for (const row of rows) {

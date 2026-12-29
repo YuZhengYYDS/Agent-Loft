@@ -68,6 +68,7 @@ export function workerTaskRecord(
     return null
   }
   const worktreeId = row.workspaceId ?? row.worker?.worktreeId ?? null
+  const effectiveHost = row.hostId ?? hostId ?? ''
   return {
     id: `worker:${row.dispatchId}`,
     title: row.title,
@@ -75,7 +76,8 @@ export function workerTaskRecord(
     at: row.at,
     assigneeMemberId: worktreeId ? owners.workspaceMember(row.hostId ?? hostId, worktreeId) : null,
     assigneeLabel: row.worker?.agent ?? null,
-    source: 'worker'
+    source: 'worker',
+    dispatchKey: JSON.stringify([effectiveHost, row.dispatchId])
   }
 }
 
@@ -143,7 +145,19 @@ export function buildCommanderBoard(inputs: TowerBoardInputs): TowerCommanderBoa
       : null,
     failed: settledTasks ? settledTasks.filter((t) => t.state === 'failed') : null,
     dispatches:
-      workers && settledTasks ? [...asTasks(workers), ...settledTasks].sort(newestFirst) : null,
+      workers && settledTasks
+        ? (() => {
+            const byKey = new Map<string, TowerTaskRecord>()
+            // Settled persisted DB rows take precedence over live rows for the same (hostId, dispatchId).
+            for (const task of [...settledTasks, ...asTasks(workers)]) {
+              const key = task.dispatchKey ?? task.id
+              if (!byKey.has(key)) {
+                byKey.set(key, task)
+              }
+            }
+            return [...byKey.values()].sort(newestFirst)
+          })()
+        : null,
     events: inputs.events
   }
 }

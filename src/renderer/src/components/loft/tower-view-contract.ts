@@ -57,6 +57,8 @@ export type TowerTaskRecord = {
   /** Shown when the assignee is not a member, such as a worker's agent name. */
   assigneeLabel: string | null
   source: 'bot-item' | 'worker' | 'session'
+  /** Host-qualified `(hostId, dispatchId)` key used to deduplicate live session rows against persisted worker rows. */
+  dispatchKey?: string
 }
 
 export type TowerMemberView = {

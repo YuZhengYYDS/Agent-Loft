@@ -71,7 +71,7 @@ export function recordedWorkerRow(
     origin,
     paneKey: paneKey ?? worker.paneKey,
     workspaceId: worker.worktreeId,
-    at: worker.startedAt,
+    at: worker.settledAt ?? worker.startedAt,
     worker
   }
 }

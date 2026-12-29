@@ -4,9 +4,11 @@ import {
 } from '../../../../../shared/agent-session/view/chat-pane-address'
 import type { DashboardCard } from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
 import type { Bot } from '../../../../../shared/bot-types'
+import { isBotGroupMemberSession } from '../../../../../shared/bots/bot-group'
+import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import type { OfficeRow } from '../office-state-model'
-import type { TowerEntryFact } from './tower-entry-facts'
+import { towerEntryFactKey, type TowerEntryFact } from './tower-entry-facts'
 import { towerHomeKey } from './tower-keys'
 import {
   NO_TOWER_NATIVE_QUESTIONS,
@@ -27,6 +29,30 @@ export type TowerCardSession = {
 
 export const towerCardSessionId = (entry: Pick<TowerCardSession, 'hostId' | 'card'>): string =>
   JSON.stringify(['card', entry.hostId, entry.card.paneKey])
+
+/** Routes a click on a tabless card row to its bot's Home, its dashboard target, or its workspace. */
+export function openTowerCardSession(
+  entry: TowerCardSession,
+  bots: readonly Bot[],
+  deps: {
+    openBotHome: (bot: Bot) => boolean
+    revealCard: (card: DashboardCard) => boolean
+    activateWorkspace: (worktreeId: string, executionHostId?: ExecutionHostId) => boolean
+  }
+): boolean {
+  const bot = bots.find(
+    (candidate) =>
+      candidate.hostId === entry.hostId &&
+      folderWorkspaceKey(candidate.folderWorkspaceId) === entry.card.worktreeId
+  )
+  if (bot) {
+    return deps.openBotHome(bot)
+  }
+  if (deps.revealCard(entry.card)) {
+    return true
+  }
+  return deps.activateWorkspace(entry.card.worktreeId, entry.card.executionHostId)
+}
 
 /**
  * Unmatched live dashboard cards belonging to a bot home (background runs/chats) or carrying a
@@ -71,7 +97,11 @@ export function towerTablessCardSessions(
     if (covered.has(coverKey)) {
       continue
     }
-    const bot = botByHome.get(towerHomeKey(hostId, card.worktreeId))
+    const chatSessionId = chatPaneKeySessionId(card.paneKey)
+    const bot =
+      chatSessionId && isBotGroupMemberSession(chatSessionId)
+        ? undefined
+        : botByHome.get(towerHomeKey(hostId, card.worktreeId))
     if (!bot && !card.parentPaneKey) {
       continue
     }
@@ -80,7 +110,7 @@ export function towerTablessCardSessions(
       hostId,
       card,
       botName: bot?.name ?? null,
-      chatSessionId: chatPaneKeySessionId(card.paneKey)
+      chatSessionId
     })
   }
   return result
@@ -95,7 +125,7 @@ export function buildTowerCardRows(
     const { hostId, card, botName, chatSessionId } = entry
     const isChat = chatSessionId !== null
     const sessionKey = isChat ? card.paneKey : `${card.tabId}:${card.leafId ?? ''}`
-    const fact = facts.get(card.paneKey)
+    const fact = facts.get(towerEntryFactKey(hostId, card.paneKey))
     const workspace = [
       ...new Set([card.hostLabel, botName, card.repoName, card.worktreeName].filter(Boolean))
     ].join(' / ')
@@ -132,6 +162,7 @@ export function buildTowerCardRows(
       paneKey: card.paneKey,
       entityId: chatSessionId ?? card.tabId,
       parentPaneKey: card.parentPaneKey ?? null,
+      dispatchId: fact?.dispatchId ?? null,
       hasCard: true,
       tabless: true
     }

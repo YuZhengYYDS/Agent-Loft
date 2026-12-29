@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { botRefKey } from '@/lib/bot-hosts'
 import { chatPaneKey } from '../../../../../shared/agent-session/view/chat-pane-address'
 import type { DashboardCard } from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
@@ -6,8 +6,13 @@ import type { Bot } from '../../../../../shared/bot-types'
 import type { BotGroup } from '../../../../../shared/bots/bot-group-record-schema'
 import { applyTowerIntent, emptyTowerState } from '../../../../../shared/tower/tower-state-reducer'
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
-import { buildTowerCardRows, towerTablessCardSessions } from './tower-card-rows'
+import {
+  buildTowerCardRows,
+  openTowerCardSession,
+  towerTablessCardSessions
+} from './tower-card-rows'
 import { sessionCandidates } from './tower-candidates'
+import { towerEntryFactKey, towerEntryMatchesHost } from './tower-entry-facts'
 import { assignTowerSessions } from './tower-ownership'
 import { towerRoomSessions } from './tower-room-rows'
 
@@ -160,5 +165,88 @@ describe('tabless dashboard cards', () => {
       formatEmployeeNo: (n) => `AL-${n}`
     })
     expect(candidates).toEqual([])
+  })
+
+  it('never backfills a stale bot-group-member-* card as a tabless Home card and keeps facts host-qualified', () => {
+    const staleSeatCard = card({
+      paneKey: chatPaneKey('bot-group-member-retired'),
+      worktreeId: ADA_HOME,
+      task: 'Old room turn'
+    })
+    const localWorker = card({
+      paneKey: chatPaneKey('shared-worker'),
+      worktreeId: 'repo-1::/wt-worker',
+      parentPaneKey: chatPaneKey('bot-group-member-ada'),
+      executionHostId: 'local'
+    })
+    const remoteWorker = card({
+      paneKey: chatPaneKey('shared-worker'),
+      worktreeId: 'repo-1::/wt-worker',
+      parentPaneKey: chatPaneKey('bot-group-member-ada'),
+      executionHostId: 'runtime:env-1'
+    })
+
+    const extra = towerTablessCardSessions(
+      [staleSeatCard, localWorker, remoteWorker],
+      [],
+      [],
+      [ada]
+    )
+    expect(extra.map((entry) => [entry.hostId, entry.card.paneKey])).toEqual([
+      ['local', localWorker.paneKey],
+      ['runtime:env-1', remoteWorker.paneKey]
+    ])
+
+    expect(towerEntryMatchesHost({ connectionId: null }, 'local')).toBe(true)
+    expect(towerEntryMatchesHost({ connectionId: null }, 'runtime:env-1')).toBe(false)
+    expect(towerEntryMatchesHost({ connectionId: 'runtime:env-1' }, 'runtime:env-1')).toBe(true)
+
+    const facts = new Map([
+      [
+        towerEntryFactKey('local', localWorker.paneKey),
+        {
+          model: 'claude-opus-4',
+          pendingInputOrApproval: true,
+          dispatchId: 'ctx_local',
+          dispatchStatus: 'dispatched',
+          taskTitle: 'Local task'
+        }
+      ]
+    ])
+    const rows = buildTowerCardRows(extra, facts)
+    const localRow = rows.find((r) => r.hostId === 'local')
+    const remoteRow = rows.find((r) => r.hostId === 'runtime:env-1')
+    expect(localRow?.view).toMatchObject({ model: 'claude-opus-4', status: 'needs-input' })
+    expect(localRow?.dispatchId).toBe('ctx_local')
+    expect(remoteRow?.view).toMatchObject({ model: null, status: 'running' })
+    expect(remoteRow?.dispatchId).toBe(null)
+  })
+
+  it('routes tabless card clicks to bot Home or reveals/activates the worker workspace cleanly', () => {
+    const bgBotCard = card({
+      paneKey: chatPaneKey('bg-auto-run-1'),
+      worktreeId: ADA_HOME
+    })
+    const workerCard = card({
+      paneKey: chatPaneKey('worker-closed-tab'),
+      worktreeId: 'repo-1::/wt-worker',
+      parentPaneKey: chatPaneKey('bot-group-member-ada')
+    })
+    const [bgEntry, workerEntry] = towerTablessCardSessions([bgBotCard, workerCard], [], [], [ada])
+
+    const openBotHome = vi.fn(() => true)
+    const revealCard = vi.fn(() => false)
+    const activateWorkspace = vi.fn(() => true)
+
+    expect(
+      openTowerCardSession(bgEntry, [ada], { openBotHome, revealCard, activateWorkspace })
+    ).toBe(true)
+    expect(openBotHome).toHaveBeenCalledWith(ada)
+
+    expect(
+      openTowerCardSession(workerEntry, [ada], { openBotHome, revealCard, activateWorkspace })
+    ).toBe(true)
+    expect(revealCard).toHaveBeenCalledWith(workerCard)
+    expect(activateWorkspace).toHaveBeenCalledWith('repo-1::/wt-worker', 'local')
   })
 })
