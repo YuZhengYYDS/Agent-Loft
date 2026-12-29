@@ -1,7 +1,10 @@
+import { openBotSession } from '@/components/bots/bot-session-open'
 import { revealDashboardAgent } from '@/components/dashboard/navigation/reveal-dashboard-agent'
+import { openExistingStructuredSession } from '@/lib/agent-session/open/open-existing-structured-session'
 import { openBotGroup } from '@/lib/bot-group-catalog'
 import { openBotHome } from '@/lib/bot-home-open'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
+import { structuredAgentSessionTargetForHost } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import type { Bot } from '../../../../../shared/bot-types'
 import { revealSession } from '../office-state'
 import { pickHomePlace } from './tower-candidates'
@@ -34,14 +37,30 @@ export function openTowerTarget(
   return extra
     ? openTowerCardSession(extra, bots, {
         openBotHome,
-        revealCard: (card) =>
+        openBotSession: (bot, sessionId) => {
+          openBotSession(bot, sessionId)
+          return true
+        },
+        revealCard: (card, chatSessionId) =>
           revealDashboardAgent({
             repoId: card.repoId,
             worktreeId: card.worktreeId,
             executionHostId: card.executionHostId,
             tabId: card.tabId,
-            leafId: card.leafId
+            leafId: card.leafId,
+            ...(chatSessionId ? { sessionId: chatSessionId } : {})
           }),
+        openChatSession: ({ hostId, worktreeId, sessionId }) => {
+          const hostTarget = structuredAgentSessionTargetForHost(hostId)
+          if (!hostTarget) {
+            return false
+          }
+          void openExistingStructuredSession(
+            { workspaceId: worktreeId, sessionId },
+            { target: hostTarget, present: () => {} }
+          ).catch(() => {})
+          return true
+        },
         activateWorkspace: (worktreeId, executionHostId) =>
           activateAndRevealWorkspace(
             worktreeId,

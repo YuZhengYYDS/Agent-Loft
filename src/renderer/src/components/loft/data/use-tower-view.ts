@@ -72,14 +72,31 @@ export function useTowerView(): TowerView {
     () => [
       ...projection.rows.flatMap((row) =>
         row.card && row.target.executionHostId
-          ? [{ hostId: row.target.executionHostId, paneKey: row.card.paneKey }]
+          ? [
+              {
+                hostId: row.target.executionHostId,
+                paneKey: row.card.paneKey,
+                tabId: row.tab.id,
+                worktreeId: row.target.worktreeId,
+                verifiedHost: true as const
+              }
+            ]
           : []
       ),
       ...roomEntries.map((entry) => ({
         hostId: entry.group.hostId,
-        paneKey: entry.card.paneKey
+        paneKey: entry.card.paneKey,
+        tabId: entry.card.tabId,
+        worktreeId: entry.card.worktreeId,
+        verifiedHost: true as const
       })),
-      ...cardEntries.map((entry) => ({ hostId: entry.hostId, paneKey: entry.card.paneKey }))
+      ...cardEntries.map((entry) => ({
+        hostId: entry.hostId,
+        paneKey: entry.card.paneKey,
+        tabId: entry.card.tabId,
+        worktreeId: entry.card.worktreeId,
+        verifiedHost: true as const
+      }))
     ],
     [projection.rows, roomEntries, cardEntries]
   )
@@ -168,7 +185,7 @@ export function useTowerView(): TowerView {
       owners: {
         botMember: (botId) => botMembers.get(towerBotKey(commanderHost, botId)) ?? null,
         workspaceMember: (hostId, worktreeId) =>
-          homeMembers.get(towerHomeKey(hostId ?? commanderHost, worktreeId)) ?? null
+          hostId ? (homeMembers.get(towerHomeKey(hostId, worktreeId)) ?? null) : null
       }
     })
     const boardTasks = [

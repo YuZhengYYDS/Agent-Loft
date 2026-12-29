@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { botRefKey } from '@/lib/bot-hosts'
 import { chatPaneKey } from '../../../../../shared/agent-session/view/chat-pane-address'
+import type { AgentStatusEntry } from '../../../../../shared/agent-status/contracts/agent-status-types'
 import type { DashboardCard } from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
 import type { Bot } from '../../../../../shared/bot-types'
 import type { BotGroup } from '../../../../../shared/bots/bot-group-record-schema'
@@ -13,6 +14,7 @@ import {
 } from './tower-card-rows'
 import { sessionCandidates } from './tower-candidates'
 import { towerEntryFactKey, towerEntryMatchesHost } from './tower-entry-facts'
+import { selectTowerEntryFacts } from './use-tower-entry-facts'
 import { assignTowerSessions } from './tower-ownership'
 import { towerRoomSessions } from './tower-room-rows'
 
@@ -222,7 +224,13 @@ describe('tabless dashboard cards', () => {
     expect(remoteRow?.dispatchId).toBe(null)
   })
 
-  it('routes tabless card clicks to bot Home or reveals/activates the worker workspace cleanly', () => {
+  it('routes non-Home side-chats to their chat session, Home to Home, and worker chats to openChatSession before workspace fallback', () => {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: tests read only these Bot fields.
+    const adaWithHome = { ...ada, chatSessionId: 'home-chat-ada' } as Bot
+    const homeCard = card({
+      paneKey: chatPaneKey('home-chat-ada'),
+      worktreeId: ADA_HOME
+    })
     const bgBotCard = card({
       paneKey: chatPaneKey('bg-auto-run-1'),
       worktreeId: ADA_HOME
@@ -230,23 +238,138 @@ describe('tabless dashboard cards', () => {
     const workerCard = card({
       paneKey: chatPaneKey('worker-closed-tab'),
       worktreeId: 'repo-1::/wt-worker',
-      parentPaneKey: chatPaneKey('bot-group-member-ada')
+      parentPaneKey: chatPaneKey('bot-group-member-ada'),
+      executionHostId: 'runtime:env-1'
     })
-    const [bgEntry, workerEntry] = towerTablessCardSessions([bgBotCard, workerCard], [], [], [ada])
+    const [homeEntry, bgEntry, workerEntry] = towerTablessCardSessions(
+      [homeCard, bgBotCard, workerCard],
+      [],
+      [],
+      [adaWithHome]
+    )
 
     const openBotHome = vi.fn(() => true)
+    const openBotSession = vi.fn(() => true)
     const revealCard = vi.fn(() => false)
+    const openChatSession = vi.fn(() => true)
     const activateWorkspace = vi.fn(() => true)
 
+    // Home card opens Home.
     expect(
-      openTowerCardSession(bgEntry, [ada], { openBotHome, revealCard, activateWorkspace })
+      openTowerCardSession(homeEntry, [adaWithHome], {
+        openBotHome,
+        openBotSession,
+        revealCard,
+        openChatSession,
+        activateWorkspace
+      })
     ).toBe(true)
-    expect(openBotHome).toHaveBeenCalledWith(ada)
+    expect(openBotHome).toHaveBeenCalledWith(adaWithHome)
 
+    // Non-Home side-chat card opens its actual chat session instead of Home.
     expect(
-      openTowerCardSession(workerEntry, [ada], { openBotHome, revealCard, activateWorkspace })
+      openTowerCardSession(bgEntry, [adaWithHome], {
+        openBotHome,
+        openBotSession,
+        revealCard,
+        openChatSession,
+        activateWorkspace
+      })
     ).toBe(true)
-    expect(revealCard).toHaveBeenCalledWith(workerCard)
-    expect(activateWorkspace).toHaveBeenCalledWith('repo-1::/wt-worker', 'local')
+    expect(openBotSession).toHaveBeenCalledWith(adaWithHome, 'bg-auto-run-1')
+
+    // Tabless remote worker chat passes chatSessionId to revealCard, then opens the structured chat on its host.
+    expect(
+      openTowerCardSession(workerEntry, [adaWithHome], {
+        openBotHome,
+        openBotSession,
+        revealCard,
+        openChatSession,
+        activateWorkspace
+      })
+    ).toBe(true)
+    expect(revealCard).toHaveBeenCalledWith(workerCard, 'worker-closed-tab')
+    expect(openChatSession).toHaveBeenCalledWith({
+      hostId: 'runtime:env-1',
+      worktreeId: 'repo-1::/wt-worker',
+      sessionId: 'worker-closed-tab'
+    })
+    expect(activateWorkspace).not.toHaveBeenCalled()
+  })
+
+  it('preserves needs-input approval, real model, and dispatchId for a remote native structured session without connectionId', () => {
+    const remotePane = chatPaneKey('remote-native-session')
+    const remoteCard = card({
+      paneKey: remotePane,
+      worktreeId: 'repo-1::/wt-remote',
+      parentPaneKey: chatPaneKey('bot-group-member-ada'),
+      executionHostId: 'runtime:env-1',
+      dotState: 'working',
+      bucket: 'working'
+    })
+    const remoteStatusEntry: AgentStatusEntry = {
+      paneKey: remotePane,
+      worktreeId: 'repo-1::/wt-remote',
+      tabId: 'tab-remote-native',
+      state: 'working',
+      prompt: 'Deploy release',
+      updatedAt: 100,
+      stateStartedAt: 100,
+      agentType: 'claude',
+      model: 'claude-opus-4-1',
+      stateHistory: [],
+      orchestration: {
+        taskId: 'task-remote-1',
+        dispatchId: 'ctx_remote_native',
+        dispatchStatus: 'dispatched',
+        attention: { requiresAction: true, categories: ['approval'] }
+      }
+    }
+    const statuses = new Map<string, AgentStatusEntry>([[remotePane, remoteStatusEntry]])
+    const facts = selectTowerEntryFacts(
+      [
+        {
+          hostId: 'runtime:env-1',
+          paneKey: remotePane,
+          tabId: 'tab-remote-native',
+          worktreeId: 'repo-1::/wt-remote',
+          verifiedHost: true
+        }
+      ],
+      statuses
+    )
+    const entries = towerTablessCardSessions([remoteCard], [], [], [ada])
+    const [row] = buildTowerCardRows(entries, facts)
+    expect(row?.view).toMatchObject({
+      status: 'needs-input',
+      model: 'claude-opus-4-1'
+    })
+    expect(row?.dispatchId).toBe('ctx_remote_native')
+
+    // Still refuses explicit local entries against a remote verified target.
+    const localFacts = selectTowerEntryFacts(
+      [{ hostId: 'runtime:env-1', paneKey: remotePane, verifiedHost: true }],
+      new Map<string, AgentStatusEntry>([
+        [remotePane, { ...remoteStatusEntry, connectionId: null }]
+      ])
+    )
+    expect(localFacts.size).toBe(0)
+
+    // Refuses bare connectionId when ssh:<env> and runtime:<env> both request the same paneKey.
+    expect(
+      towerEntryMatchesHost({ connectionId: 'env-1' }, 'runtime:env-1', {
+        candidateHostIds: ['ssh:env-1', 'runtime:env-1']
+      })
+    ).toBe(false)
+    expect(
+      towerEntryMatchesHost({ connectionId: 'ssh:env-1' }, 'runtime:env-1', {
+        candidateHostIds: ['ssh:env-1', 'runtime:env-1']
+      })
+    ).toBe(false)
+    expect(
+      towerEntryMatchesHost({ connectionId: 'ssh:env-1' }, 'ssh:env-1', {
+        candidateHostIds: ['ssh:env-1', 'runtime:env-1']
+      })
+    ).toBe(true)
   })
 })

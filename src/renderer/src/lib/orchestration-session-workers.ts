@@ -91,6 +91,7 @@ export function sameWorker(a: OrchestrationSessionWorker, b: OrchestrationSessio
     a.pendingQuestion === b.pendingQuestion &&
     a.liveness === b.liveness &&
     a.host === b.host &&
+    a.hostEnvironmentId === b.hostEnvironmentId &&
     a.worktreeId === b.worktreeId &&
     a.address === b.address &&
     a.paneKey === b.paneKey &&

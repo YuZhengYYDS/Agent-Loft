@@ -1,19 +1,33 @@
 import { describe, expect, it } from 'vitest'
 import type { BotActivityRead } from '../../../../../shared/bots/bot-activity-schema'
 import type { BotWorkerRow } from '../../../../../shared/bots/bot-activity-model'
+import { handedAgentRows } from '../../../../../shared/bots/bot-activity-handed-agents'
+import { recordedWorkerRow } from '../../../../../shared/bots/bot-activity-recorded-workers'
 import type { BotItem } from '../../../../../shared/bots/bot-items'
-import { buildCommanderBoard, type TowerTaskOwners } from './tower-tasks'
+import type { OrchestrationSessionWorker } from '../../../../../shared/orchestration-session-workers'
+import {
+  buildCommanderBoard,
+  towerTaskRenderKey,
+  workerTaskRecord,
+  type TowerTaskOwners
+} from './tower-tasks'
 
 const owners: TowerTaskOwners = {
   botMember: (botId) => (botId === 'bot-ada' ? 'member-ada' : null),
-  workspaceMember: (_host, worktreeId) => (worktreeId === 'wt-ben' ? 'member-ben' : null)
+  workspaceMember: (host, worktreeId) =>
+    worktreeId === 'wt-ben' && host === 'local'
+      ? 'member-ben'
+      : worktreeId === 'wt-ben' && host === 'runtime:env-remote'
+        ? 'member-ben-remote'
+        : null
 }
 
 function worker(
   dispatchId: string,
   dot: BotWorkerRow['dot'],
   worktreeId: string,
-  at: number
+  at: number,
+  overrides: Partial<BotWorkerRow> = {}
 ): BotWorkerRow {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the board reads only these fields.
   return {
@@ -24,8 +38,33 @@ function worker(
     dot,
     workspaceId: worktreeId,
     at,
-    worker: { agent: 'codex', worktreeId }
+    worker: { agent: 'codex', worktreeId },
+    ...overrides
   } as BotWorkerRow
+}
+
+function persistedWorker(
+  overrides: Partial<OrchestrationSessionWorker> = {}
+): OrchestrationSessionWorker {
+  return {
+    dispatchId: 'd_persisted',
+    taskId: 't_persisted',
+    runId: 'r_persisted',
+    title: 'Persisted worker',
+    agent: 'codex',
+    state: 'working',
+    activity: 'done',
+    pendingQuestion: false,
+    liveness: 'live',
+    host: 'local',
+    worktreeId: 'wt-ben',
+    address: 'structworker_1',
+    paneKey: null,
+    chatSessionId: 'chat-1',
+    startedAt: 100,
+    settledAt: null,
+    ...overrides
+  }
 }
 
 function activity(workers: BotWorkerRow[], completed: BotWorkerRow[]): BotActivityRead {
@@ -114,5 +153,117 @@ describe('buildCommanderBoard', () => {
       'worker:d2',
       'worker:d3'
     ])
+  })
+
+  it('preserves remote worker.hostEnvironmentId separately from commander host and never attributes remote execution to a local resident sharing the same workspace', () => {
+    const remoteKnown = recordedWorkerRow(
+      persistedWorker({
+        dispatchId: 'd_remote_known',
+        host: 'remote',
+        hostEnvironmentId: 'env-remote',
+        worktreeId: 'wt-ben',
+        activity: 'working'
+      }),
+      { kind: 'chat' },
+      null
+    )
+    expect(remoteKnown.hostId).toBe('runtime:env-remote')
+
+    const remoteUnknown = recordedWorkerRow(
+      persistedWorker({
+        dispatchId: 'd_remote_unknown',
+        host: 'remote',
+        hostEnvironmentId: undefined,
+        worktreeId: 'wt-ben',
+        activity: 'working'
+      }),
+      { kind: 'chat' },
+      null
+    )
+
+    const knownTask = workerTaskRecord(remoteKnown, 'local', owners)
+    const unknownTask = workerTaskRecord(remoteUnknown, 'local', owners)
+    // Remote execution with known env goes to remote resident, NEVER local member-ben.
+    expect(knownTask?.assigneeMemberId).toBe('member-ben-remote')
+    expect(knownTask?.hostId).toBe('runtime:env-remote')
+    // Remote execution with unknown env must NEVER fall back to local member-ben.
+    expect(unknownTask?.assigneeMemberId).toBeNull()
+  })
+
+  it('keeps a done session turn active when its persisted dispatch record is still working without settledAt', () => {
+    const stillWorkingRow = recordedWorkerRow(
+      persistedWorker({
+        dispatchId: 'd_bg_wait',
+        state: 'working',
+        activity: 'done',
+        backgroundWait: { since: 150, commands: ['pnpm test'] },
+        settledAt: null
+      }),
+      { kind: 'chat' },
+      null
+    )
+    // recordedWorkerRow marks dot='done' while its persisted dispatch is still working.
+    expect(stillWorkingRow.dot).toBe('done')
+
+    const board = buildCommanderBoard({
+      commanderHostId: 'local',
+      activity: activity([stillWorkingRow], []),
+      items: [],
+      owners,
+      events: []
+    })
+    expect(board.subtasks?.map((t) => [t.id, t.state])).toEqual([['worker:d_bg_wait', 'running']])
+    expect(board.completed).toEqual([])
+  })
+
+  it('keeps empty-dispatchId handed agents distinct, merges dispatches before splitting columns, and produces host-qualified React keys', () => {
+    const handed = handedAgentRows([
+      {
+        paneKey: 'tab-1:leaf-1',
+        entry: { state: 'working', prompt: 'Fix auth', stateStartedAt: 50 },
+        worktreeId: 'repo::/wt-auth'
+      },
+      {
+        paneKey: 'tab-2:leaf-2',
+        entry: { state: 'working', prompt: 'Fix billing', stateStartedAt: 40 },
+        worktreeId: 'repo::/wt-billing'
+      }
+    ])
+    const board = buildCommanderBoard({
+      commanderHostId: 'local',
+      activity: activity(
+        [
+          ...handed,
+          // Stale active row for d_both that is already settled in completed:
+          worker('d_both', 'working', 'wt-ben', 60),
+          // Cross-host workers sharing the same dispatchId:
+          worker('d_cross', 'working', 'wt-ben', 30),
+          worker('d_cross', 'working', 'wt-ben', 25, { hostId: 'runtime:env-remote' })
+        ],
+        [worker('d_both', 'done', 'wt-ben', 70)]
+      ),
+      items: [],
+      owners,
+      events: []
+    })
+
+    // Both empty-dispatchId handed agents survive without colliding or merging.
+    expect(board.subtasks?.map((t) => t.title)).toEqual([
+      'Fix auth',
+      'Fix billing',
+      'Task d_cross',
+      'Task d_cross'
+    ])
+    // d_both merged BEFORE splitting: present ONLY in completed, NEVER in subtasks.
+    expect(board.subtasks?.some((t) => t.id === 'worker:d_both')).toBe(false)
+    expect(board.completed?.map((t) => t.id)).toEqual(['worker:d_both'])
+
+    // Cross-host tasks sharing the same id ('worker:d_cross') have distinct host-qualified React keys.
+    const crossTasks = board.subtasks?.filter((t) => t.id === 'worker:d_cross') ?? []
+    expect(crossTasks).toHaveLength(2)
+    const keys = crossTasks.map(towerTaskRenderKey)
+    expect(new Set(keys).size).toBe(2)
+    expect(keys.some((k) => k.includes('local'))).toBe(true)
+    expect(keys.some((k) => k.includes('runtime:env-remote'))).toBe(true)
   })
 })

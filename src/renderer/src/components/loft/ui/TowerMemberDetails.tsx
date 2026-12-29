@@ -16,6 +16,7 @@ import type {
   TowerMemberView
 } from '../tower-view-contract'
 import { TowerStatusGlyph } from './TowerBrandIcon'
+import { towerTaskRenderKey } from '../data/tower-tasks'
 import { TowerCommanderBoard } from './TowerCommanderBoard'
 import {
   formatTowerTaskTitle,
@@ -209,7 +210,10 @@ export const TowerMemberDetails = memo(function TowerMemberDetails({
           </div>
           <ul className="space-y-1 p-2">
             {member.recentTasks.map((task) => (
-              <li key={task.id} className="flex items-start gap-2 rounded-md px-1.5 py-1.5 text-xs">
+              <li
+                key={towerTaskRenderKey(task)}
+                className="flex items-start gap-2 rounded-md px-1.5 py-1.5 text-xs"
+              >
                 <TowerStatusGlyph status={task.state} compact />
                 <span className="min-w-0 flex-1">
                   <span className="block break-words font-medium text-foreground">

@@ -122,10 +122,9 @@ export function collectActiveDashboardWorkspaces(
       if (worktree.isArchived) {
         continue
       }
-      seenWorkspaceIds.add(worktree.id)
-      const workspaceHostLabel = includeMapMetadata
-        ? resolveHostLabel(getWorktreeExecutionHostId(worktree, repo))
-        : undefined
+      const hostId = getWorktreeExecutionHostId(worktree, repo)
+      seenWorkspaceIds.add(`${hostId}\0${worktree.id}`)
+      const workspaceHostLabel = includeMapMetadata ? resolveHostLabel(hostId) : undefined
       workspaces.push({
         projectId: repo.id,
         projectName: repo.displayName,
@@ -146,13 +145,12 @@ export function collectActiveDashboardWorkspaces(
   )
   for (const folderWorkspace of state.folderWorkspaces ?? []) {
     const worktree = folderWorkspaceToWorktree(folderWorkspace)
-    if (folderWorkspace.isArchived || seenWorkspaceIds.has(worktree.id)) {
+    const hostId = getWorktreeExecutionHostId(worktree, undefined)
+    if (folderWorkspace.isArchived || seenWorkspaceIds.has(`${hostId}\0${worktree.id}`)) {
       continue
     }
     const projectGroup = projectGroupsById.get(folderWorkspace.projectGroupId)
-    const workspaceHostLabel = includeMapMetadata
-      ? resolveHostLabel(getWorktreeExecutionHostId(worktree, undefined))
-      : undefined
+    const workspaceHostLabel = includeMapMetadata ? resolveHostLabel(hostId) : undefined
     workspaces.push({
       projectId: `folder-workspace:${folderWorkspace.projectGroupId}`,
       projectName: projectGroup?.name ?? folderWorkspace.name,

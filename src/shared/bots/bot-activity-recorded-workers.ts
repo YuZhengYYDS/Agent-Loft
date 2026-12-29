@@ -1,4 +1,5 @@
 // A bot chat's workers as the host records them, merged into the bot's Activity rows.
+import { parseExecutionHostId, toRuntimeExecutionHostId } from '../execution-host/execution-host'
 import {
   sessionWorkerAgentState,
   sessionWorkerIsRunning,
@@ -57,11 +58,25 @@ export function workingWorkerRowCount(rows: readonly { dot: AgentDotState }[]): 
   return rows.filter((row) => row.dot === 'working' || row.dot === 'monitoring').length
 }
 
+function recordedWorkerHostId(
+  worker: Pick<OrchestrationSessionWorker, 'hostEnvironmentId'>
+): `runtime:${string}` | undefined {
+  const raw = worker.hostEnvironmentId?.trim()
+  if (!raw) {
+    return undefined
+  }
+  const parsed = parseExecutionHostId(raw)
+  return parsed?.kind === 'runtime'
+    ? toRuntimeExecutionHostId(parsed.environmentId)
+    : toRuntimeExecutionHostId(raw)
+}
+
 export function recordedWorkerRow(
   worker: OrchestrationSessionWorker,
   origin: BotActivityOrigin,
   paneKey: string | null
 ): BotWorkerRow {
+  const hostId = recordedWorkerHostId(worker)
   return {
     kind: 'worker',
     key: `worker:${worker.dispatchId}`,
@@ -71,6 +86,7 @@ export function recordedWorkerRow(
     origin,
     paneKey: paneKey ?? worker.paneKey,
     workspaceId: worker.worktreeId,
+    ...(hostId ? { hostId } : {}),
     at: worker.settledAt ?? worker.startedAt,
     worker
   }

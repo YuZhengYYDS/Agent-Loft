@@ -85,7 +85,8 @@ function sessionTasks(memberId: string, rows: readonly TowerSessionRow[]): Tower
     const ended = row.view.status === 'idle' ? row.endedTurn : null
     const state = live ?? ended?.state
     const title = row.task ?? ''
-    const dispatchKey = row.dispatchId ? JSON.stringify([row.hostId, row.dispatchId]) : undefined
+    const dispatchId = row.dispatchId?.trim() || ''
+    const dispatchKey = dispatchId ? JSON.stringify([row.hostId, dispatchId]) : undefined
     return state && title
       ? [
           {
@@ -98,6 +99,7 @@ function sessionTasks(memberId: string, rows: readonly TowerSessionRow[]): Tower
             assigneeMemberId: memberId,
             assigneeLabel: null,
             source: 'session',
+            ...(row.hostId ? { hostId: row.hostId } : {}),
             ...(dispatchKey ? { dispatchKey } : {})
           }
         ]
@@ -106,15 +108,16 @@ function sessionTasks(memberId: string, rows: readonly TowerSessionRow[]): Tower
 }
 
 function taskPriority(task: TowerTaskRecord): number {
+  // Authoritative persisted dispatch records always outrank ephemeral session turn status.
+  const authoritative = task.source === 'worker' ? 4 : 0
   const settled = FINISHED_TASK_STATES.includes(task.state) ? 2 : 0
-  const authoritative = task.source === 'worker' ? 1 : 0
-  return settled + authoritative
+  return authoritative + settled
 }
 
 export function mergeTowerTasks(...lists: (readonly TowerTaskRecord[])[]): TowerTaskRecord[] {
   const byKey = new Map<string, TowerTaskRecord>()
   for (const task of lists.flat()) {
-    const key = task.dispatchKey ?? task.id
+    const key = task.dispatchKey ?? (task.hostId ? `${task.hostId}:${task.id}` : task.id)
     const existing = byKey.get(key)
     if (!existing || taskPriority(task) > taskPriority(existing)) {
       byKey.set(key, task)

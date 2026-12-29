@@ -338,4 +338,38 @@ describe('buildTowerView', () => {
       ['Remote same dispatchId', 'running', 'worker']
     ])
   })
+
+  it('trusts an active persisted worker dispatch over a finished chat session turn for the same dispatchId', () => {
+    const doneTurnSession: TowerSessionRow = {
+      ...row('w-bg', 'completed', FABLE),
+      dispatchId: 'ctx_open_dispatch',
+      task: 'Wait for background CI'
+    }
+    const v = view(
+      state,
+      [doneTurnSession],
+      deps({
+        extraTasks: (memberId) =>
+          memberId === state.commanderMemberId
+            ? [
+                {
+                  id: 'worker:ctx_open_dispatch',
+                  title: 'Wait for background CI',
+                  state: 'running',
+                  at: 180,
+                  assigneeMemberId: null,
+                  assigneeLabel: 'codex',
+                  source: 'worker',
+                  hostId: 'local',
+                  dispatchKey: JSON.stringify(['local', 'ctx_open_dispatch'])
+                }
+              ]
+            : []
+      })
+    )
+    const commander = v.members.find((m) => m.isCommander)
+    expect(commander?.recentTasks.map((t) => [t.title, t.state, t.source])).toEqual([
+      ['Wait for background CI', 'running', 'worker']
+    ])
+  })
 })

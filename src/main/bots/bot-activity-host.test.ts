@@ -252,6 +252,17 @@ describe('readBotActivity group seat creators', () => {
         null
       )
       expect(settledRow.at).toBe(999)
+
+      const remoteSettledRow = recordedWorkerRow(
+        {
+          ...completedRecordedWorker('d_remote', 'Remote task', 100, 1000),
+          host: 'remote',
+          hostEnvironmentId: 'env-mac-studio'
+        },
+        { kind: 'chat' },
+        null
+      )
+      expect(remoteSettledRow.hostId).toBe('runtime:env-mac-studio')
     } finally {
       db.close()
     }

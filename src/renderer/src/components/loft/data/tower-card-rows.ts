@@ -30,13 +30,15 @@ export type TowerCardSession = {
 export const towerCardSessionId = (entry: Pick<TowerCardSession, 'hostId' | 'card'>): string =>
   JSON.stringify(['card', entry.hostId, entry.card.paneKey])
 
-/** Routes a click on a tabless card row to its bot's Home, its dashboard target, or its workspace. */
+/** Routes a click on a tabless card row to its bot chat/Home, its dashboard target, or its workspace. */
 export function openTowerCardSession(
   entry: TowerCardSession,
   bots: readonly Bot[],
   deps: {
     openBotHome: (bot: Bot) => boolean
-    revealCard: (card: DashboardCard) => boolean
+    openBotSession?: (bot: Bot, sessionId: string) => boolean
+    revealCard: (card: DashboardCard, chatSessionId: string | null) => boolean
+    openChatSession?: (args: { hostId: string; worktreeId: string; sessionId: string }) => boolean
     activateWorkspace: (worktreeId: string, executionHostId?: ExecutionHostId) => boolean
   }
 ): boolean {
@@ -46,10 +48,24 @@ export function openTowerCardSession(
       folderWorkspaceKey(candidate.folderWorkspaceId) === entry.card.worktreeId
   )
   if (bot) {
+    if (entry.chatSessionId && entry.chatSessionId !== bot.chatSessionId && deps.openBotSession) {
+      return deps.openBotSession(bot, entry.chatSessionId)
+    }
     return deps.openBotHome(bot)
   }
-  if (deps.revealCard(entry.card)) {
+  if (deps.revealCard(entry.card, entry.chatSessionId)) {
     return true
+  }
+  if (entry.chatSessionId && deps.openChatSession) {
+    if (
+      deps.openChatSession({
+        hostId: entry.hostId,
+        worktreeId: entry.card.worktreeId,
+        sessionId: entry.chatSessionId
+      })
+    ) {
+      return true
+    }
   }
   return deps.activateWorkspace(entry.card.worktreeId, entry.card.executionHostId)
 }
