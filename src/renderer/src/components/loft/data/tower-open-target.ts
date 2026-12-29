@@ -6,6 +6,7 @@ import { openBotHome } from '@/lib/bot-home-open'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { structuredAgentSessionTargetForHost } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import type { Bot } from '../../../../../shared/bot-types'
+import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { revealSession } from '../office-state'
 import { pickHomePlace } from './tower-candidates'
 import { openTowerCardSession, towerCardSessionId, type TowerCardSession } from './tower-card-rows'
@@ -53,6 +54,15 @@ export function openTowerTarget(
         openChatSession: ({ hostId, worktreeId, sessionId }) => {
           const hostTarget = structuredAgentSessionTargetForHost(hostId)
           if (!hostTarget) {
+            return false
+          }
+          const executionHostId = parseExecutionHostId(hostId)?.id
+          if (
+            activateAndRevealWorkspace(worktreeId, {
+              ...(executionHostId ? { executionHostId } : {}),
+              providesInitialSurface: true
+            }) === false
+          ) {
             return false
           }
           void openExistingStructuredSession(

@@ -3,12 +3,14 @@ import { chatPaneKey } from '../../../../../shared/agent-session/view/chat-pane-
 import {
   canonicalExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
-  toRuntimeExecutionHostId,
-  toSshExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import { getPtyExecutionHost } from '../../../../../shared/terminal/pty/lifecycle/terminal-execution-host'
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
+import {
+  matchesHostEvidence,
+  type PairedHubHostBinding
+} from '@/components/dashboard/snapshot/paired-hub-host-binding'
 
 /** The few AgentStatusEntry fields the tower reads, as primitives so a selector can compare them cheaply. */
 export type TowerEntryFact = {
@@ -25,12 +27,15 @@ export type TowerEntryHostMatchOptions = {
   allowImplicitLocal?: boolean
   /** Explicitly verified host from a snapshot card or tab (used when a native structured session omits `connectionId`). */
   verifiedHostId?: string | null
-  /** Explicit host resolved from the entry's matching unified tab by `tabId`. */
+  /** Explicit host(s) resolved from the entry's matching unified tab by `tabId`. */
   tabHostId?: string | null
+  tabHostIds?: readonly ExecutionHostId[]
   /** Sole same-pane tab host, consulted only when entry lacks explicit PTY/connection/tabId provenance. */
   fallbackTabHostId?: string | null
   /** All distinct target hosts requesting this paneKey, used to refuse ambiguous bare connectionIds. */
   candidateHostIds?: readonly string[]
+  /** Unique, verified paired-HUB ownership binding for this worktree, when one exists. */
+  pairedHubBinding?: PairedHubHostBinding | null
 }
 
 /** Host-qualified lookup key so two hosts sharing a paneKey never mirror facts across hosts. */
@@ -44,11 +49,11 @@ export function resolveTowerEntryTabHost(
   paneKey: string,
   entry: Pick<AgentStatusEntry, 'tabId' | 'worktreeId'> | undefined,
   fallback?: { tabId?: string; worktreeId?: string }
-): { exact: ExecutionHostId | 'conflict' | undefined; fallback: ExecutionHostId | undefined } {
+): { exact: readonly ExecutionHostId[]; fallback: ExecutionHostId | undefined } {
   const worktreeId = entry?.worktreeId ?? fallback?.worktreeId
   const unifiedTabs = worktreeId ? unifiedTabsByWorktree?.[worktreeId] : undefined
   if (!unifiedTabs?.length) {
-    return { exact: undefined, fallback: undefined }
+    return { exact: [], fallback: undefined }
   }
   const targetTabId = entry?.tabId ?? fallback?.tabId
   if (targetTabId) {
@@ -66,24 +71,21 @@ export function resolveTowerEntryTabHost(
           hosts.add(canonicalExecutionHostId(tab.executionHostId) ?? tab.executionHostId)
         }
       }
-      if (hosts.size > 1) {
-        return { exact: 'conflict', fallback: undefined }
-      }
-      return { exact: hosts.size === 1 ? [...hosts][0] : undefined, fallback: undefined }
+      return { exact: [...hosts], fallback: undefined }
     }
     if (entry?.tabId) {
-      return { exact: undefined, fallback: undefined }
+      return { exact: [], fallback: undefined }
     }
   }
   const samePaneTabs = unifiedTabs.filter(
     (tab) => tab.contentType === 'agent-session' && chatPaneKey(tab.entityId) === paneKey
   )
   if (samePaneTabs.length !== 1) {
-    return { exact: undefined, fallback: undefined }
+    return { exact: [], fallback: undefined }
   }
   const soleHost = samePaneTabs[0]?.executionHostId
   return {
-    exact: undefined,
+    exact: [],
     fallback: soleHost ? (canonicalExecutionHostId(soleHost) ?? soleHost) : undefined
   }
 }
@@ -96,67 +98,54 @@ export function towerEntryMatchesHost(
   if (!entry || !hostId) {
     return false
   }
-  const targetHost = canonicalExecutionHostId(hostId) ?? hostId
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: callers pass ExecutionHostId or wire host strings preserved when unparseable.
+  const targetHost = (canonicalExecutionHostId(hostId) ?? hostId) as ExecutionHostId
   const rawPtyHost = getPtyExecutionHost(entry.terminalHandle)
-  if (rawPtyHost === 'foreign') {
-    return false
-  }
-  const ptyHost = rawPtyHost ? (canonicalExecutionHostId(rawPtyHost) ?? rawPtyHost) : undefined
-  const tabHost = options?.tabHostId
-    ? (canonicalExecutionHostId(options.tabHostId) ?? options.tabHostId)
-    : undefined
+  const ptyHosts: readonly ExecutionHostId[] | 'conflict' =
+    rawPtyHost === 'foreign'
+      ? 'conflict'
+      : rawPtyHost
+        ? [canonicalExecutionHostId(rawPtyHost) ?? rawPtyHost]
+        : []
+  const tabHosts: readonly ExecutionHostId[] = options?.tabHostIds
+    ? options.tabHostIds.map((host) => canonicalExecutionHostId(host) ?? host)
+    : options?.tabHostId
+      ? [
+          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: callers pass ExecutionHostId or wire host strings preserved when unparseable.
+          (canonicalExecutionHostId(options.tabHostId) ?? options.tabHostId) as ExecutionHostId
+        ]
+      : []
   const fallbackTabHost = options?.fallbackTabHostId
-    ? (canonicalExecutionHostId(options.fallbackTabHostId) ?? options.fallbackTabHostId)
+    ? // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: callers pass ExecutionHostId or wire host strings preserved when unparseable.
+      ((canonicalExecutionHostId(options.fallbackTabHostId) ??
+        options.fallbackTabHostId) as ExecutionHostId)
     : undefined
-  if (ptyHost && tabHost && ptyHost !== tabHost) {
-    return false
-  }
-  const provenHost = ptyHost ?? tabHost
+  const candidateHosts = options?.candidateHostIds
+    ? new Set<ExecutionHostId>(
+        options.candidateHostIds.map(
+          (candidate) =>
+            // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: callers pass ExecutionHostId or wire host strings preserved when unparseable.
+            (canonicalExecutionHostId(candidate) ?? candidate) as ExecutionHostId
+        )
+      )
+    : undefined
 
-  if (entry.connectionId === null) {
-    if (provenHost && provenHost !== LOCAL_EXECUTION_HOST_ID) {
-      return false
+  return matchesHostEvidence({
+    targetHost,
+    ptyHosts,
+    tabHosts,
+    fallbackTabHost,
+    connectionId: entry.connectionId,
+    pairedHubBinding: options?.pairedHubBinding,
+    candidateHosts,
+    onNoEvidence: () => {
+      if (options?.verifiedHostId) {
+        const verified = canonicalExecutionHostId(options.verifiedHostId) ?? options.verifiedHostId
+        return verified === targetHost
+      }
+      return options?.allowImplicitLocal !== false && targetHost === LOCAL_EXECUTION_HOST_ID
     }
-    return targetHost === LOCAL_EXECUTION_HOST_ID
-  }
-  if (entry.connectionId === undefined || !entry.connectionId.trim()) {
-    const resolvedHost = provenHost ?? fallbackTabHost
-    if (resolvedHost) {
-      return resolvedHost === targetHost
-    }
-    if (options?.verifiedHostId) {
-      const verified = canonicalExecutionHostId(options.verifiedHostId) ?? options.verifiedHostId
-      return verified === targetHost
-    }
-    return options?.allowImplicitLocal !== false && targetHost === LOCAL_EXECUTION_HOST_ID
-  }
-
-  const trimmed = entry.connectionId.trim()
-  const exactConnHost = canonicalExecutionHostId(trimmed)
-  if (exactConnHost) {
-    if (provenHost && provenHost !== exactConnHost) {
-      return false
-    }
-    return exactConnHost === targetHost
-  }
-
-  const sshHost = toSshExecutionHostId(trimmed)
-  const runtimeHost = toRuntimeExecutionHostId(trimmed)
-  if (provenHost) {
-    if (provenHost !== sshHost && provenHost !== runtimeHost) {
-      return false
-    }
-    return provenHost === targetHost
-  }
-  if (options?.candidateHostIds) {
-    const candidates = new Set(
-      options.candidateHostIds.map((candidate) => canonicalExecutionHostId(candidate) ?? candidate)
-    )
-    if (candidates.has(sshHost) && candidates.has(runtimeHost)) {
-      return false
-    }
-  }
-  return targetHost === runtimeHost || targetHost === sshHost
+  })
 }
 
 export function towerEntryFact(entry: AgentStatusEntry | undefined): TowerEntryFact | null {

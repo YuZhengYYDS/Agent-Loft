@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { Bot } from '../../../../../shared/bot-types'
+import { buildBotActivity } from '../../../../../shared/bots/bot-activity-model'
+import { recordedWorkerRow } from '../../../../../shared/bots/bot-activity-recorded-workers'
 import { botOthersWorkScope } from '../../../../../shared/bots/bot-others-work'
+import type { OrchestrationSessionWorker } from '../../../../../shared/orchestration-session-workers'
 import { reuseEqualJson } from '../../../../../shared/reuse-equal-json'
 import { formatTowerEmployeeNo } from '../../../../../shared/tower/tower-employee-no'
 import { planTowerFloors } from '../../../../../shared/tower/tower-floor-plan'
@@ -8,7 +11,8 @@ import { applyTowerIntent, emptyTowerState } from '../../../../../shared/tower/t
 import type { TowerIntent, TowerState } from '../../../../../shared/tower/tower-state-contract'
 import type { TowerSessionRow } from './tower-sessions'
 import { botRefKey } from '@/lib/bot-hosts'
-import type { TowerMemberDeps } from './tower-members'
+import { mergeTowerTasks, type TowerMemberDeps } from './tower-members'
+import { workerTaskRecord } from './tower-tasks'
 import { buildTowerView, NOT_READY_TOWER_VIEW } from './tower-view-build'
 
 function bot(id: string, name: string, over: Partial<Bot> = {}): Bot {
@@ -339,37 +343,166 @@ describe('buildTowerView', () => {
     ])
   })
 
-  it('trusts an active persisted worker dispatch over a finished chat session turn for the same dispatchId', () => {
+  it('trusts an active persisted worker dispatch over a finished chat session turn for the same dispatchId in both orders', () => {
     const doneTurnSession: TowerSessionRow = {
       ...row('w-bg', 'completed', FABLE),
       dispatchId: 'ctx_open_dispatch',
       task: 'Wait for background CI'
     }
+    const persistedOpenRow = recordedWorkerRow(
+      {
+        dispatchId: 'ctx_open_dispatch',
+        taskId: 't_open',
+        runId: 'r_open',
+        title: 'Wait for background CI',
+        agent: 'codex',
+        state: 'working',
+        activity: 'done',
+        pendingQuestion: false,
+        liveness: 'live',
+        host: 'local',
+        worktreeId: 'wt-bg',
+        address: 'structworker_bg',
+        paneKey: null,
+        chatSessionId: 'chat-bg',
+        startedAt: 180,
+        settledAt: null
+      } satisfies OrchestrationSessionWorker,
+      { kind: 'chat' },
+      null
+    )
+    const persistedOpenTask = workerTaskRecord(persistedOpenRow, 'local', {
+      botMember: () => null,
+      workspaceMember: () => null
+    })!
+    expect(persistedOpenTask.persisted).toBe(true)
+
     const v = view(
       state,
       [doneTurnSession],
       deps({
-        extraTasks: (memberId) =>
-          memberId === state.commanderMemberId
-            ? [
-                {
-                  id: 'worker:ctx_open_dispatch',
-                  title: 'Wait for background CI',
-                  state: 'running',
-                  at: 180,
-                  assigneeMemberId: null,
-                  assigneeLabel: 'codex',
-                  source: 'worker',
-                  hostId: 'local',
-                  dispatchKey: JSON.stringify(['local', 'ctx_open_dispatch'])
-                }
-              ]
-            : []
+        extraTasks: (memberId) => (memberId === state.commanderMemberId ? [persistedOpenTask] : [])
       })
     )
     const commander = v.members.find((m) => m.isCommander)
     expect(commander?.recentTasks.map((t) => [t.title, t.state, t.source])).toEqual([
       ['Wait for background CI', 'running', 'worker']
     ])
+
+    // Both input orders preserve genuinely persisted open working dispatch over a finished session turn.
+    const finishedTurnTask = {
+      id: 'session:sess-w-bg',
+      title: 'Wait for background CI',
+      state: 'completed' as const,
+      at: 200,
+      assigneeMemberId: 'm3',
+      assigneeLabel: null,
+      source: 'session' as const,
+      hostId: 'local',
+      dispatchKey: persistedOpenTask.dispatchKey
+    }
+    expect(mergeTowerTasks([finishedTurnTask], [persistedOpenTask]).map((t) => t.state)).toEqual([
+      'running'
+    ])
+    expect(mergeTowerTasks([persistedOpenTask], [finishedTurnTask]).map((t) => t.state)).toEqual([
+      'running'
+    ])
+  })
+
+  it('never lets a live-only nested worker without persisted DB state overwrite a settled failed dispatch in either order', () => {
+    const parentPane = 'pane-parent-worker'
+    const childPane = 'pane-nested-worker'
+    const botActivity = buildBotActivity({
+      bot: FABLE,
+      sessions: [
+        { paneKey: 'structured-agent-session-home:leaf', sessionId: 'home', label: 'Home' }
+      ],
+      links: [],
+      workers: [
+        {
+          paneKey: parentPane,
+          worktreeId: 'wt-parent',
+          entry: { state: 'working', prompt: 'Parent', stateStartedAt: 100 },
+          orchestration: {
+            taskId: 't_parent',
+            dispatchId: 'ctx_parent',
+            dispatchStatus: 'dispatched',
+            taskTitle: 'Parent dispatch',
+            parentPaneKey: 'structured-agent-session-home:leaf'
+          }
+        },
+        {
+          paneKey: childPane,
+          worktreeId: 'wt-nested',
+          entry: { state: 'working', prompt: 'Nested', stateStartedAt: 120 },
+          orchestration: {
+            taskId: 't_nested',
+            dispatchId: 'ctx_nested',
+            dispatchStatus: 'dispatched',
+            taskTitle: 'Nested audit',
+            parentPaneKey: parentPane
+          }
+        }
+      ],
+      automations: [],
+      runs: [],
+      sessionStatus: () => null
+    })
+    const liveNestedRow = botActivity.workers.find((w) => w.dispatchId === 'ctx_nested')!
+    expect(liveNestedRow.worker).toBeNull()
+    const liveNestedTask = workerTaskRecord(liveNestedRow, 'local', {
+      botMember: () => null,
+      workspaceMember: () => null
+    })!
+    expect(liveNestedTask.persisted).toBeUndefined()
+    expect(liveNestedTask.state).toBe('running')
+
+    const failedSessionRow: TowerSessionRow = {
+      ...row('w-nested', 'failed', FABLE),
+      dispatchId: 'ctx_nested',
+      task: 'Nested audit'
+    }
+    const v = view(
+      state,
+      [failedSessionRow],
+      deps({
+        extraTasks: (memberId) => (memberId === state.commanderMemberId ? [liveNestedTask] : [])
+      })
+    )
+    const commander = v.members.find((m) => m.isCommander)
+    expect(commander?.recentTasks.map((t) => [t.title, t.state])).toEqual([
+      ['Nested audit', 'failed']
+    ])
+
+    // Both input orders ([failed, running] and [running, failed]) preserve settled failed status
+    // whether failed comes from a settled session row or a persisted DB dispatch record.
+    const settledSessionFailed = {
+      id: 'session:sess-w-nested',
+      title: 'Nested audit',
+      state: 'failed' as const,
+      at: 110,
+      assigneeMemberId: 'm3',
+      assigneeLabel: null,
+      source: 'session' as const,
+      hostId: 'local',
+      dispatchKey: liveNestedTask.dispatchKey
+    }
+    const settledPersistedFailed = {
+      ...liveNestedTask,
+      state: 'failed' as const,
+      persisted: true as const
+    }
+    expect(mergeTowerTasks([settledSessionFailed], [liveNestedTask]).map((t) => t.state)).toEqual([
+      'failed'
+    ])
+    expect(mergeTowerTasks([liveNestedTask], [settledSessionFailed]).map((t) => t.state)).toEqual([
+      'failed'
+    ])
+    expect(mergeTowerTasks([settledPersistedFailed], [liveNestedTask]).map((t) => t.state)).toEqual(
+      ['failed']
+    )
+    expect(mergeTowerTasks([liveNestedTask], [settledPersistedFailed]).map((t) => t.state)).toEqual(
+      ['failed']
+    )
   })
 })

@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
 import { useShallow } from '@/store/shallow'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
+import { createStorePairedHubBindingLookup } from '@/components/dashboard/snapshot/paired-hub-host-binding'
+import type { DashboardWorkspaceState } from '@/components/dashboard/snapshot/dashboard-snapshot-workspaces'
 import type { AgentStatusEntry } from '../../../../../shared/agent-status/contracts/agent-status-types'
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import {
@@ -26,7 +28,8 @@ export type TowerEntryFactTarget = {
 export function selectTowerEntryFacts(
   targets: readonly TowerEntryFactTarget[],
   statuses: ReadonlyMap<string, AgentStatusEntry>,
-  unifiedTabsByWorktree?: Readonly<Record<string, readonly Tab[]>>
+  unifiedTabsByWorktree?: Readonly<Record<string, readonly Tab[]>>,
+  workspaceState?: DashboardWorkspaceState
 ): Map<string, TowerEntryFact> {
   const unique = new Map<string, TowerEntryFactTarget>()
   const hostsByPane = new Map<string, Set<string>>()
@@ -40,11 +43,12 @@ export function selectTowerEntryFacts(
     hostsByPane.set(target.paneKey, hosts)
   }
   const facts = new Map<string, TowerEntryFact>()
+  const lookupBinding = createStorePairedHubBindingLookup(workspaceState)
   for (const [key, target] of unique) {
     const entry = statuses.get(target.paneKey)
     const hosts = [...(hostsByPane.get(target.paneKey) ?? [])]
     const sharedPane = hosts.length > 1
-    const { exact: tabHost, fallback: fallbackTabHost } = resolveTowerEntryTabHost(
+    const { exact: tabHosts, fallback: fallbackTabHost } = resolveTowerEntryTabHost(
       unifiedTabsByWorktree,
       target.paneKey,
       entry,
@@ -53,15 +57,15 @@ export function selectTowerEntryFacts(
         worktreeId: target.worktreeId
       }
     )
-    if (tabHost === 'conflict') {
-      continue
-    }
+    const worktreeId = target.worktreeId ?? entry?.worktreeId
+    const pairedHubBinding = lookupBinding(worktreeId, target.hostId)
     const matched = towerEntryMatchesHost(entry, target.hostId, {
       allowImplicitLocal: !sharedPane,
       verifiedHostId: target.verifiedHost && !sharedPane ? target.hostId : null,
-      tabHostId: tabHost,
+      tabHostIds: tabHosts,
       fallbackTabHostId: fallbackTabHost,
-      candidateHostIds: hosts
+      candidateHostIds: hosts,
+      pairedHubBinding
     })
     const fact = matched ? towerEntryFact(entry) : null
     if (fact) {
@@ -109,35 +113,57 @@ export function useTowerEntryFacts(
     )
   }, [joined])
   const packed = useAppStoreFields(
-    ['agentStatusByPaneKey', 'unifiedTabsByWorktree'],
-    useShallow(({ agentStatusByPaneKey, unifiedTabsByWorktree }) =>
-      parsed.map(([, target, hosts]) => {
-        const entry = agentStatusByPaneKey.get(target.paneKey)
-        const sharedPane = hosts.length > 1
-        const { exact: tabHost, fallback: fallbackTabHost } = resolveTowerEntryTabHost(
-          unifiedTabsByWorktree,
-          target.paneKey,
-          entry,
-          {
-            tabId: target.tabId,
-            worktreeId: target.worktreeId
-          }
-        )
-        if (tabHost === 'conflict') {
-          return ''
-        }
-        return packTowerEntryFact(
-          towerEntryMatchesHost(entry, target.hostId, {
-            allowImplicitLocal: !sharedPane,
-            verifiedHostId: target.verifiedHost && !sharedPane ? target.hostId : null,
-            tabHostId: tabHost,
-            fallbackTabHostId: fallbackTabHost,
-            candidateHostIds: hosts
-          })
-            ? towerEntryFact(entry)
-            : null
-        )
-      })
+    [
+      'agentStatusByPaneKey',
+      'unifiedTabsByWorktree',
+      'repos',
+      'worktreesByRepo',
+      'folderWorkspaces',
+      'projectGroups'
+    ],
+    useShallow(
+      ({
+        agentStatusByPaneKey,
+        unifiedTabsByWorktree,
+        repos,
+        worktreesByRepo,
+        folderWorkspaces,
+        projectGroups
+      }) => {
+        const lookupBinding = createStorePairedHubBindingLookup({
+          repos,
+          worktreesByRepo,
+          folderWorkspaces,
+          projectGroups
+        })
+        return parsed.map(([, target, hosts]) => {
+          const entry = agentStatusByPaneKey.get(target.paneKey)
+          const sharedPane = hosts.length > 1
+          const { exact: tabHosts, fallback: fallbackTabHost } = resolveTowerEntryTabHost(
+            unifiedTabsByWorktree,
+            target.paneKey,
+            entry,
+            {
+              tabId: target.tabId,
+              worktreeId: target.worktreeId
+            }
+          )
+          const worktreeId = target.worktreeId ?? entry?.worktreeId
+          const pairedHubBinding = lookupBinding(worktreeId, target.hostId)
+          return packTowerEntryFact(
+            towerEntryMatchesHost(entry, target.hostId, {
+              allowImplicitLocal: !sharedPane,
+              verifiedHostId: target.verifiedHost && !sharedPane ? target.hostId : null,
+              tabHostIds: tabHosts,
+              fallbackTabHostId: fallbackTabHost,
+              candidateHostIds: hosts,
+              pairedHubBinding
+            })
+              ? towerEntryFact(entry)
+              : null
+          )
+        })
+      }
     )
   )
   return useMemo(() => {

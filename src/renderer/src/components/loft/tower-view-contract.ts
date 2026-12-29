@@ -61,6 +61,8 @@ export type TowerTaskRecord = {
   hostId?: string
   /** Host-qualified `(hostId, dispatchId)` key used to deduplicate live session rows against persisted worker rows. */
   dispatchKey?: string
+  /** True only when backed by a real persisted orchestration dispatch DB record. */
+  persisted?: boolean
 }
 
 export type TowerMemberView = {

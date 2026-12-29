@@ -15,8 +15,10 @@ import {
 } from '@/lib/agent-session/open/chat-open-intent'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
 import {
+  canonicalExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
-  parseExecutionHostId
+  parseExecutionHostId,
+  toRuntimeExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import { selectFocusedChatTab } from '@/lib/focused-chat-workers'
 import { selectWorkspaceShown } from '@/lib/workspace/creation/worktree-creation-surface'
@@ -183,8 +185,12 @@ async function markSeen(bot: BotRef, sessionIds: string[]): Promise<void> {
   }
 }
 
-/** The chat's tab when it is the one on screen, where activating it again would change nothing. */
-function shownChatTab(workspaceId: string, sessionId: string): { id: string } | null {
+/** The chat's tab when it is the one on screen on the same host, where activating it again would change nothing. */
+function shownChatTab(
+  workspaceId: string,
+  sessionId: string,
+  expectedHostId?: string | null
+): { id: string } | null {
   if (isBotGroupMemberSession(sessionId)) {
     return null
   }
@@ -193,7 +199,29 @@ function shownChatTab(workspaceId: string, sessionId: string): { id: string } | 
     return null
   }
   const tab = selectFocusedChatTab(state, workspaceId)
-  return tab?.entityId === sessionId ? tab : null
+  if (!tab || tab.entityId !== sessionId) {
+    return null
+  }
+  if (expectedHostId) {
+    const expected = canonicalExecutionHostId(expectedHostId) ?? expectedHostId
+    const tabHost = tab.executionHostId
+      ? (canonicalExecutionHostId(tab.executionHostId) ?? tab.executionHostId)
+      : null
+    const activeHost = state.activeWorkspaceExecutionHostId
+      ? (canonicalExecutionHostId(state.activeWorkspaceExecutionHostId) ??
+        state.activeWorkspaceExecutionHostId)
+      : null
+    if (tabHost && tabHost !== expected) {
+      return null
+    }
+    if (activeHost && activeHost !== expected) {
+      return null
+    }
+    if (!tabHost && !activeHost && expected !== LOCAL_EXECUTION_HOST_ID) {
+      return null
+    }
+  }
+  return tab
 }
 
 /** Opens one of the agent's chats as a focused tab in `workspaceId` (defaulting to the agent's Home).
@@ -208,9 +236,17 @@ export function openBotSession(
   // Only a viewed teammate's workspace resolves elsewhere; any other open is the agent's own Home.
   const resolved = workspaceId && 'name' in bot ? resolveWorkspaceAction(bot, workspaceId) : null
   const teammate = resolved?.isOwnWorkspace === false ? resolved : null
+  const expectedHostId = teammate
+    ? teammate.target
+      ? teammate.target.kind === 'local'
+        ? LOCAL_EXECUTION_HOST_ID
+        : toRuntimeExecutionHostId(teammate.target.environmentId)
+      : null
+    : (resolved?.agent ?? bot).hostId
   const shown = shownChatTab(
     resolved?.workspaceId ?? folderWorkspaceKey(bot.folderWorkspaceId),
-    sessionId
+    sessionId,
+    expectedHostId
   )
   if (shown) {
     cancelPendingBotThreadOpen()

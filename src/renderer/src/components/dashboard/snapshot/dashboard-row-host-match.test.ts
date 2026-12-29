@@ -3,7 +3,10 @@ import { chatPaneKey } from '../../../../../shared/agent-session/view/chat-pane-
 import type { AgentStatusEntry } from '../../../../../shared/agent-status/contracts/agent-status-types'
 import { toRemoteRuntimePtyId } from '../../../../../shared/remote-runtime/remote-runtime-pty-id'
 import { toAppSshPtyId } from '../../../../../shared/remote-runtime/ssh/ssh-pty-id'
+import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import { makeStructuredChatTab } from '@/store/slices/tabs/tab-group.test-fixture'
+import { makeTab } from '@/store/terminals/testing/terminal-tab.test-fixture'
+import { withRepoHostOwnership } from '@/store/slices/worktrees/listing/worktree-host-ownership'
 import { acceptedAgentStatuses } from '@/store/slices/agent-status/status-ownership/accepted-agent-statuses'
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import { buildDashboardSnapshot, type DashboardSnapshotInput } from './build-dashboard-snapshot'
@@ -258,5 +261,232 @@ describe('buildDashboardSnapshot host-qualified row isolation', () => {
       1000
     )
     expect(schemeConflict.cards).toEqual([])
+  })
+
+  it('keeps 1 live card for a verified paired-HUB SSH + runtime worktree while rejecting unverified or non-unique cross-scheme collisions', () => {
+    const wtId = 'repo-hub::/srv/project'
+    const leafId = '11111111-1111-4111-8111-111111111111'
+    const paneKey = makePaneKey('tab-ssh', leafId)
+    const rawPairedWorktree: {
+      id: string
+      repoId: string
+      path: string
+      displayName: string
+      branch: string
+      head: string
+      isBare: boolean
+      isMainWorktree: boolean
+      hostId: 'ssh:box-1'
+      runtimeOwnerEnvironmentId?: string
+    } = {
+      id: wtId,
+      repoId: 'repo-hub',
+      path: '/srv/project',
+      displayName: 'main',
+      branch: 'main',
+      head: 'abc123',
+      isBare: false,
+      isMainWorktree: true,
+      hostId: 'ssh:box-1'
+    }
+    const pairedWorktree = withRepoHostOwnership(rawPairedWorktree, 'runtime:hub-1')
+    expect(pairedWorktree.hostId).toBe('ssh:box-1')
+    expect(pairedWorktree.runtimeOwnerEnvironmentId).toBe('hub-1')
+
+    const makePairedState = (
+      entry: AgentStatusEntry,
+      overrides: Partial<DashboardSnapshotInput> = {}
+    ): DashboardSnapshotInput =>
+      makeSnapshotState(entry, {
+        folderWorkspaces: [],
+        projectGroups: [],
+        tabsByWorktree: {
+          [wtId]: [makeTab({ id: 'tab-ssh', worktreeId: wtId })]
+        },
+        terminalLayoutsByTabId: {
+          'tab-ssh': {
+            root: { type: 'leaf', leafId },
+            activeLeafId: leafId,
+            expandedLeafId: null
+          }
+        },
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: buildDashboardSnapshot reads only these repo fields in tests.
+        repos: [
+          {
+            id: 'repo-hub',
+            displayName: 'Hub Repo',
+            path: '/srv/project',
+            executionHostId: 'runtime:hub-1'
+          }
+        ] as unknown as DashboardSnapshotInput['repos'],
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: buildDashboardSnapshot reads only these worktree fields in tests.
+        worktreesByRepo: {
+          'repo-hub': [pairedWorktree]
+        } as unknown as DashboardSnapshotInput['worktreesByRepo'],
+        ...overrides
+      })
+
+    // Legitimate paired-HUB SSH transport (bare or explicit ssh:box-1) + runtime:hub-1 PTY emits 1 card.
+    const bareSshWithHubPty = buildDashboardSnapshot(
+      makePairedState(
+        makeEntry({
+          paneKey,
+          worktreeId: wtId,
+          connectionId: 'box-1',
+          terminalHandle: toRemoteRuntimePtyId('pty-hub', 'hub-1')
+        })
+      ),
+      1000
+    )
+    expect(bareSshWithHubPty.cards).toHaveLength(1)
+    expect(bareSshWithHubPty.cards[0]).toMatchObject({
+      paneKey,
+      worktreeId: wtId,
+      executionHostId: 'ssh:box-1',
+      dotState: 'working'
+    })
+
+    const explicitSshWithHubPty = buildDashboardSnapshot(
+      makePairedState(
+        makeEntry({
+          paneKey,
+          worktreeId: wtId,
+          connectionId: 'ssh:box-1',
+          terminalHandle: toRemoteRuntimePtyId('pty-hub', 'hub-1')
+        })
+      ),
+      1000
+    )
+    expect(explicitSshWithHubPty.cards).toHaveLength(1)
+    expect(explicitSshWithHubPty.cards[0]?.executionHostId).toBe('ssh:box-1')
+
+    // Same-ID paired-HUB binding (ssh:env-1 via runtime:env-1) also emits 1 card when verified on the worktree.
+    const sameIdPaired = withRepoHostOwnership(
+      { ...pairedWorktree, hostId: 'ssh:env-1' as const, runtimeOwnerEnvironmentId: undefined },
+      'runtime:env-1'
+    )
+    const sameIdPairedSnap = buildDashboardSnapshot(
+      makePairedState(
+        makeEntry({
+          paneKey,
+          worktreeId: wtId,
+          connectionId: 'ssh:env-1',
+          terminalHandle: toRemoteRuntimePtyId('pty-same', 'env-1')
+        }),
+        {
+          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test fixture slice.
+          repos: [
+            {
+              id: 'repo-hub',
+              displayName: 'Hub Repo',
+              path: '/srv/project',
+              executionHostId: 'runtime:env-1'
+            }
+          ] as unknown as DashboardSnapshotInput['repos'],
+          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test fixture slice.
+          worktreesByRepo: {
+            'repo-hub': [sameIdPaired]
+          } as unknown as DashboardSnapshotInput['worktreesByRepo']
+        }
+      ),
+      1000
+    )
+    expect(sameIdPairedSnap.cards).toHaveLength(1)
+    expect(sameIdPairedSnap.cards[0]?.executionHostId).toBe('ssh:env-1')
+
+    // Negative control 1: explicit local or unrelated host on the paired worktree still drops to 0.
+    expect(
+      buildDashboardSnapshot(
+        makePairedState(makeEntry({ paneKey, worktreeId: wtId, connectionId: null })),
+        1000
+      ).cards
+    ).toEqual([])
+    expect(
+      buildDashboardSnapshot(
+        makePairedState(
+          makeEntry({
+            paneKey,
+            worktreeId: wtId,
+            connectionId: 'ssh:box-1',
+            terminalHandle: toRemoteRuntimePtyId('pty-other', 'hub-other')
+          })
+        ),
+        1000
+      ).cards
+    ).toEqual([])
+
+    // Negative control 2: single non-paired runtime:env-1 worktree (no SSH binding) refuses ssh:env-1 evidence.
+    const nonPairedRuntimeSnap = buildDashboardSnapshot(
+      makePairedState(
+        makeEntry({
+          paneKey,
+          worktreeId: wtId,
+          connectionId: 'ssh:env-1',
+          terminalHandle: toRemoteRuntimePtyId('pty-r', 'env-1')
+        }),
+        {
+          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test fixture slice.
+          repos: [
+            {
+              id: 'repo-hub',
+              displayName: 'Runtime Repo',
+              path: '/srv/project',
+              executionHostId: 'runtime:env-1'
+            }
+          ] as unknown as DashboardSnapshotInput['repos'],
+          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test fixture slice.
+          worktreesByRepo: {
+            'repo-hub': [
+              { ...pairedWorktree, hostId: 'runtime:env-1', runtimeOwnerEnvironmentId: 'env-1' }
+            ]
+          } as unknown as DashboardSnapshotInput['worktreesByRepo']
+        }
+      ),
+      1000
+    )
+    expect(nonPairedRuntimeSnap.cards).toEqual([])
+
+    // Negative control 3: non-unique paired-HUB binding (another workspace also claims runtime:hub-1 for wtId) refuses cross-scheme match.
+    const nonUniquePairedSnap = buildDashboardSnapshot(
+      makePairedState(
+        makeEntry({
+          paneKey,
+          worktreeId: wtId,
+          connectionId: 'ssh:box-1',
+          terminalHandle: toRemoteRuntimePtyId('pty-hub', 'hub-1')
+        }),
+        {
+          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test fixture slice.
+          repos: [
+            {
+              id: 'repo-hub',
+              displayName: 'Hub Repo',
+              path: '/srv/project',
+              executionHostId: 'runtime:hub-1'
+            },
+            {
+              id: 'repo-dup',
+              displayName: 'Dup Repo',
+              path: '/srv/project',
+              executionHostId: 'runtime:hub-1'
+            }
+          ] as unknown as DashboardSnapshotInput['repos'],
+          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test fixture slice.
+          worktreesByRepo: {
+            'repo-hub': [pairedWorktree],
+            'repo-dup': [
+              {
+                ...pairedWorktree,
+                repoId: 'repo-dup',
+                hostId: 'runtime:hub-1',
+                runtimeOwnerEnvironmentId: 'hub-1'
+              }
+            ]
+          } as unknown as DashboardSnapshotInput['worktreesByRepo']
+        }
+      ),
+      1000
+    )
+    expect(nonUniquePairedSnap.cards).toEqual([])
   })
 })

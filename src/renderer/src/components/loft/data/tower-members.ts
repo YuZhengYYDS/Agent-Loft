@@ -108,10 +108,10 @@ function sessionTasks(memberId: string, rows: readonly TowerSessionRow[]): Tower
 }
 
 function taskPriority(task: TowerTaskRecord): number {
-  // Authoritative persisted dispatch records always outrank ephemeral session turn status.
-  const authoritative = task.source === 'worker' ? 4 : 0
+  // Only records backed by real persisted DB dispatch state outrank ephemeral live/session status.
+  const persisted = task.persisted === true ? 4 : 0
   const settled = FINISHED_TASK_STATES.includes(task.state) ? 2 : 0
-  return authoritative + settled
+  return persisted + settled
 }
 
 export function mergeTowerTasks(...lists: (readonly TowerTaskRecord[])[]): TowerTaskRecord[] {

@@ -54,6 +54,14 @@ function workerDotState(dot: AgentDotState): TowerTaskState | null {
   }
 }
 
+function hasAuthoritativePersistedState(row: BotWorkerRow): boolean {
+  const state = row.worker?.state
+  if (!state) {
+    return false
+  }
+  return state !== 'working' || row.worker?.settledAt == null
+}
+
 /** Trust the persisted dispatch lifecycle over a finished chat turn so open working dispatches stay active. */
 function workerState(row: BotWorkerRow): TowerTaskState | null {
   const persisted = row.worker
@@ -143,6 +151,7 @@ export function workerTaskRecord(
   const hostKey =
     executionHost ??
     (row.worker?.host === 'remote' ? `${hostId?.trim() || 'unknown'}:remote` : (hostId ?? ''))
+  const persisted = hasAuthoritativePersistedState(row)
   return {
     id: dispatchId ? `worker:${dispatchId}` : row.key,
     title: row.title,
@@ -152,6 +161,7 @@ export function workerTaskRecord(
       worktreeId && executionHost ? owners.workspaceMember(executionHost, worktreeId) : null,
     assigneeLabel: row.worker?.agent ?? null,
     source: 'worker',
+    ...(persisted ? { persisted: true } : {}),
     ...(hostKey ? { hostId: hostKey } : {}),
     ...(dispatchId ? { dispatchKey: JSON.stringify([hostKey, dispatchId]) } : {})
   }
@@ -195,7 +205,7 @@ function workerMergePriority(
   task: TowerTaskRecord,
   fromSettled: boolean
 ): number {
-  const persisted = row.worker?.state != null ? 4 : 0
+  const persisted = hasAuthoritativePersistedState(row) ? 4 : 0
   const finished = FINISHED_TASK_STATES.includes(task.state) ? 2 : 0
   const settledList = fromSettled ? 1 : 0
   return persisted + finished + settledList

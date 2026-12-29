@@ -266,4 +266,46 @@ describe('buildCommanderBoard', () => {
     expect(keys.some((k) => k.includes('local'))).toBe(true)
     expect(keys.some((k) => k.includes('runtime:env-remote'))).toBe(true)
   })
+
+  it('marks only rows backed by real persisted DB dispatch state as persisted and preserves settled failed nested dispatches', () => {
+    const liveOnlyRunning = worker('d_nested', 'working', 'wt-ben', 200, { worker: null })
+    const persistedFailed = recordedWorkerRow(
+      persistedWorker({
+        dispatchId: 'd_nested',
+        state: 'failed',
+        activity: 'done',
+        settledAt: 150
+      }),
+      { kind: 'chat' },
+      null
+    )
+    const persistedOpen = recordedWorkerRow(
+      persistedWorker({
+        dispatchId: 'd_open',
+        state: 'working',
+        activity: 'done',
+        settledAt: null
+      }),
+      { kind: 'chat' },
+      null
+    )
+
+    expect(workerTaskRecord(liveOnlyRunning, 'local', owners)?.persisted).toBeUndefined()
+    expect(workerTaskRecord(persistedFailed, 'local', owners)?.persisted).toBe(true)
+    expect(workerTaskRecord(persistedOpen, 'local', owners)?.persisted).toBe(true)
+
+    const board = buildCommanderBoard({
+      commanderHostId: 'local',
+      activity: activity(
+        [liveOnlyRunning, persistedOpen],
+        [persistedFailed, worker('d_open', 'done', 'wt-ben', 250, { worker: null })]
+      ),
+      items: [],
+      owners,
+      events: []
+    })
+    expect(board.failed?.map((t) => t.id)).toEqual(['worker:d_nested'])
+    expect(board.subtasks?.map((t) => [t.id, t.state])).toEqual([['worker:d_open', 'running']])
+    expect(board.completed).toEqual([])
+  })
 })

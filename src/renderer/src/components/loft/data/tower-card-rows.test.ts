@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 import { botRefKey } from '@/lib/bot-hosts'
+import { withRepoHostOwnership } from '@/store/slices/worktrees/listing/worktree-host-ownership'
 import { chatPaneKey } from '../../../../../shared/agent-session/view/chat-pane-address'
 import type { AgentStatusEntry } from '../../../../../shared/agent-status/contracts/agent-status-types'
 import type { DashboardCard } from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
+import { toRemoteRuntimePtyId } from '../../../../../shared/remote-runtime/remote-runtime-pty-id'
 import type { Bot } from '../../../../../shared/bot-types'
 import type { BotGroup } from '../../../../../shared/bots/bot-group-record-schema'
 import { applyTowerIntent, emptyTowerState } from '../../../../../shared/tower/tower-state-reducer'
@@ -371,5 +373,125 @@ describe('tabless dashboard cards', () => {
         candidateHostIds: ['ssh:env-1', 'runtime:env-1']
       })
     ).toBe(true)
+  })
+
+  it('resolves Tower entry facts for a verified paired-HUB SSH + runtime worktree and still rejects unverified cross-scheme collisions', () => {
+    const wtId = 'repo-hub::/srv/worker'
+    const paneKey = 'tab-ssh:leaf-1'
+    const pairedWorktree = withRepoHostOwnership(
+      {
+        id: wtId,
+        repoId: 'repo-hub',
+        path: '/srv/worker',
+        displayName: 'worker',
+        branch: 'main',
+        head: 'abc',
+        isBare: false,
+        isMainWorktree: true,
+        hostId: 'ssh:box-1' as const
+      },
+      'runtime:hub-1'
+    )
+    const pairedEntry: AgentStatusEntry = {
+      paneKey,
+      worktreeId: wtId,
+      tabId: 'tab-ssh',
+      state: 'working',
+      prompt: 'Run paired SSH audit',
+      updatedAt: 200,
+      stateStartedAt: 200,
+      agentType: 'claude',
+      model: 'claude-opus-4-1',
+      connectionId: 'ssh:box-1',
+      terminalHandle: toRemoteRuntimePtyId('pty-hub-1', 'hub-1'),
+      stateHistory: [],
+      orchestration: {
+        taskId: 'task-paired-1',
+        dispatchId: 'ctx_paired_ssh',
+        dispatchStatus: 'dispatched',
+        attention: { requiresAction: true, categories: ['approval'] }
+      }
+    }
+    const workspaceState = {
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test fixture slice.
+      repos: [
+        {
+          id: 'repo-hub',
+          displayName: 'Hub Repo',
+          path: '/srv/worker',
+          executionHostId: 'runtime:hub-1'
+        }
+      ] as never,
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test fixture slice.
+      worktreesByRepo: { 'repo-hub': [pairedWorktree] } as never
+    }
+    const pairedCard = card({
+      paneKey,
+      worktreeId: wtId,
+      parentPaneKey: chatPaneKey('bot-group-member-ada'),
+      executionHostId: 'ssh:box-1',
+      dotState: 'working',
+      bucket: 'working'
+    })
+    const facts = selectTowerEntryFacts(
+      [
+        {
+          hostId: 'ssh:box-1',
+          paneKey,
+          tabId: 'tab-ssh',
+          worktreeId: wtId,
+          verifiedHost: true
+        }
+      ],
+      new Map([[paneKey, pairedEntry]]),
+      undefined,
+      workspaceState
+    )
+    const entries = towerTablessCardSessions([pairedCard], [], [], [ada])
+    const [row] = buildTowerCardRows(entries, facts)
+    expect(entries).toHaveLength(1)
+    expect(row?.view).toMatchObject({
+      status: 'needs-input',
+      model: 'claude-opus-4-1'
+    })
+    expect(row?.dispatchId).toBe('ctx_paired_ssh')
+
+    // Negative control: same env ID (ssh:env-1 vs runtime:env-1) WITHOUT a verified paired-HUB binding refuses fact match.
+    const unverifiedEntry: AgentStatusEntry = {
+      ...pairedEntry,
+      connectionId: 'ssh:env-1',
+      terminalHandle: toRemoteRuntimePtyId('pty-r', 'env-1')
+    }
+    const unverifiedFacts = selectTowerEntryFacts(
+      [
+        {
+          hostId: 'runtime:env-1',
+          paneKey,
+          tabId: 'tab-ssh',
+          worktreeId: wtId,
+          verifiedHost: true
+        }
+      ],
+      new Map([[paneKey, unverifiedEntry]]),
+      undefined,
+      {
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test fixture slice.
+        repos: [
+          {
+            id: 'repo-hub',
+            displayName: 'Runtime Repo',
+            path: '/srv/worker',
+            executionHostId: 'runtime:env-1'
+          }
+        ] as never,
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test fixture slice.
+        worktreesByRepo: {
+          'repo-hub': [
+            { ...pairedWorktree, hostId: 'runtime:env-1', runtimeOwnerEnvironmentId: 'env-1' }
+          ]
+        } as never
+      }
+    )
+    expect(unverifiedFacts.size).toBe(0)
   })
 })
