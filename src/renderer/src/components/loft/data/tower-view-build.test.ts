@@ -788,4 +788,39 @@ describe('buildTowerView', () => {
       mergeTowerTasks([persistedOpenWorking], [explicitSessionFailed]).map((t) => t.state)
     ).toEqual(['running'])
   })
+
+  it('keeps session needs-input and waiting over a non-persisted live nested worker running in Recent Tasks', () => {
+    const liveWorkerRunning = {
+      id: 'worker:ctx_nested_active',
+      title: 'Nested active task',
+      state: 'running' as const,
+      at: 120,
+      assigneeMemberId: null,
+      assigneeLabel: 'codex',
+      source: 'worker' as const,
+      hostId: 'local',
+      dispatchKey: JSON.stringify(['local', 'ctx_nested_active'])
+    }
+    for (const expectedState of ['needs-input', 'waiting'] as const) {
+      const sessionRow: TowerSessionRow = {
+        ...row(`w-active-${expectedState}`, expectedState, FABLE),
+        dispatchId: 'ctx_nested_active',
+        task: 'Nested active task'
+      }
+      const v = view(
+        state,
+        [sessionRow],
+        deps({
+          extraTasks: (memberId) =>
+            memberId === state.commanderMemberId ? [liveWorkerRunning] : []
+        })
+      )
+      const commander = v.members.find((m) => m.isCommander)
+      expect(
+        commander?.recentTasks
+          .filter((t) => t.dispatchKey === liveWorkerRunning.dispatchKey)
+          .map((t) => t.state)
+      ).toEqual([expectedState])
+    }
+  })
 })

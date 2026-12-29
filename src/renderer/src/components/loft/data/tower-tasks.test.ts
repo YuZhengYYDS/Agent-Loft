@@ -6,6 +6,7 @@ import { handedAgentRows } from '../../../../../shared/bots/bot-activity-handed-
 import { recordedWorkerRow } from '../../../../../shared/bots/bot-activity-recorded-workers'
 import type { BotItem } from '../../../../../shared/bots/bot-items'
 import type { OrchestrationSessionWorker } from '../../../../../shared/orchestration-session-workers'
+import { mergeTowerTasks } from './tower-members'
 import {
   buildCommanderBoard,
   towerTaskRenderKey,
@@ -491,5 +492,105 @@ describe('buildCommanderBoard', () => {
         ['worker:ctx_nested_u_fail', 'failed']
       ])
     }
+  })
+
+  it('ranks non-persisted active candidates by specificity (needs-input > waiting > running) before worker-source tiebreaks in both orders', () => {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: buildBotActivity reads only these Bot fields.
+    const commanderBot = { id: 'bot-cmd', name: 'Commander', hostId: 'local' } as Bot
+    const built = buildBotActivity({
+      bot: commanderBot,
+      sessions: [
+        { paneKey: 'structured-agent-session-home:leaf', sessionId: 'home', label: 'Home' }
+      ],
+      links: [],
+      workers: [
+        {
+          paneKey: 'pane-parent-active',
+          worktreeId: 'wt-parent',
+          entry: { state: 'working', prompt: 'Parent', stateStartedAt: 100 },
+          orchestration: {
+            taskId: 't_parent',
+            dispatchId: 'ctx_parent_active',
+            dispatchStatus: 'dispatched',
+            taskTitle: 'Parent dispatch',
+            parentPaneKey: 'structured-agent-session-home:leaf'
+          }
+        },
+        {
+          paneKey: 'pane-nested-active',
+          worktreeId: 'wt-ben',
+          entry: { state: 'working', prompt: 'Nested active', stateStartedAt: 120 },
+          orchestration: {
+            taskId: 't_nested_active',
+            dispatchId: 'ctx_nested_active',
+            dispatchStatus: 'dispatched',
+            taskTitle: 'Nested active task',
+            parentPaneKey: 'pane-parent-active'
+          }
+        }
+      ],
+      automations: [],
+      runs: [],
+      sessionStatus: () => null
+    })
+
+    const liveWorkerRow = built.workers.find((row) => row.dispatchId === 'ctx_nested_active')!
+    expect(liveWorkerRow.worker).toBeNull()
+    const liveWorkerRunning = workerTaskRecord(liveWorkerRow, 'local', owners)!
+    expect(liveWorkerRunning.persisted).toBeUndefined()
+    expect(liveWorkerRunning.state).toBe('running')
+
+    const liveWorkerWaiting = { ...liveWorkerRunning, state: 'waiting' as const }
+    const sessionCandidate = (state: 'needs-input' | 'waiting' | 'running') => ({
+      id: `session:sess-${state}`,
+      title: 'Nested active task',
+      state,
+      at: 130,
+      assigneeMemberId: 'member-ben',
+      assigneeLabel: null,
+      source: 'session' as const,
+      hostId: 'local',
+      dispatchKey: liveWorkerRunning.dispatchKey
+    })
+
+    // 1. Non-persisted [session: needs-input, live worker: running] in both orders -> needs-input.
+    expect(
+      mergeTowerTasks([sessionCandidate('needs-input')], [liveWorkerRunning]).map((t) => t.state)
+    ).toEqual(['needs-input'])
+    expect(
+      mergeTowerTasks([liveWorkerRunning], [sessionCandidate('needs-input')]).map((t) => t.state)
+    ).toEqual(['needs-input'])
+
+    // 2. Non-persisted [session: waiting, live worker: running] in both orders -> waiting.
+    expect(
+      mergeTowerTasks([sessionCandidate('waiting')], [liveWorkerRunning]).map((t) => t.state)
+    ).toEqual(['waiting'])
+    expect(
+      mergeTowerTasks([liveWorkerRunning], [sessionCandidate('waiting')]).map((t) => t.state)
+    ).toEqual(['waiting'])
+
+    // 3. Non-persisted [session: needs-input, live worker: waiting] in both orders -> needs-input.
+    expect(
+      mergeTowerTasks([sessionCandidate('needs-input')], [liveWorkerWaiting]).map((t) => t.state)
+    ).toEqual(['needs-input'])
+    expect(
+      mergeTowerTasks([liveWorkerWaiting], [sessionCandidate('needs-input')]).map((t) => t.state)
+    ).toEqual(['needs-input'])
+
+    // Equal active states still tie-break to worker in both orders, while persisted open working
+    // and finished turn states still outrank non-persisted needs-input.
+    expect(
+      mergeTowerTasks([sessionCandidate('waiting')], [liveWorkerWaiting]).map((t) => t.source)
+    ).toEqual(['worker'])
+    expect(
+      mergeTowerTasks([liveWorkerWaiting], [sessionCandidate('waiting')]).map((t) => t.source)
+    ).toEqual(['worker'])
+    const persistedOpen = { ...liveWorkerRunning, persisted: true as const }
+    expect(
+      mergeTowerTasks([sessionCandidate('needs-input')], [persistedOpen]).map((t) => t.state)
+    ).toEqual(['running'])
+    expect(
+      mergeTowerTasks([persistedOpen], [sessionCandidate('needs-input')]).map((t) => t.state)
+    ).toEqual(['running'])
   })
 })

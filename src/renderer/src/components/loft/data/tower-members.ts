@@ -127,16 +127,17 @@ function taskPriority(task: TowerTaskRecord): number {
   const workerBonus = task.source === 'worker' ? 1 : 0
   if (task.persisted === true) {
     // Verified persisted DB dispatch state strictly outranks ephemeral live/session status.
-    return (isFinished ? (isFailure ? 10 : 8) : 6) + workerBonus
+    return (isFinished ? (isFailure ? 14 : 12) : 10) + workerBonus
   }
   if (isFailure) {
     // Explicit turn failure/cancellation strictly outranks derived-from-done completion.
-    return 4 + workerBonus
+    return 8 + workerBonus
   }
   if (isFinished) {
-    return 2 + workerBonus
+    return 6 + workerBonus
   }
-  return workerBonus
+  const activeRank = task.state === 'needs-input' ? 4 : task.state === 'waiting' ? 2 : 0
+  return activeRank + workerBonus
 }
 
 export function mergeTowerTasks(...lists: (readonly TowerTaskRecord[])[]): TowerTaskRecord[] {
