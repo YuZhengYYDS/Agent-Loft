@@ -1,4 +1,5 @@
 // A bot chat's workers as the host records them, merged into the bot's Activity rows.
+import { parseExecutionHostId, toRuntimeExecutionHostId } from '../execution-host/execution-host'
 import {
   sessionWorkerAgentState,
   sessionWorkerIsRunning,
@@ -6,12 +7,14 @@ import {
 } from '../orchestration-session-workers'
 import type { AgentDotState } from '../agent-dot-state'
 import { agentRowDotState } from '../agent-row-dot-state'
+import { agentVerdictDisplayMark } from '../agent-status/lifecycle/agent-main-agent-verdict'
 import { chatPaneKey } from '../agent-session/view/chat-pane-address'
 import { sliceAtCodeUnitLimit } from '../text/surrogate-safe-text-slice'
 import type {
   BotActivityInput,
   BotActivityOrigin,
   BotActivityStatus,
+  BotWorkerObservation,
   BotWorkerRow,
   BotWorkerTool
 } from './bot-activity-model'
@@ -57,11 +60,25 @@ export function workingWorkerRowCount(rows: readonly { dot: AgentDotState }[]): 
   return rows.filter((row) => row.dot === 'working' || row.dot === 'monitoring').length
 }
 
+function recordedWorkerHostId(
+  worker: Pick<OrchestrationSessionWorker, 'hostEnvironmentId'>
+): `runtime:${string}` | undefined {
+  const raw = worker.hostEnvironmentId?.trim()
+  if (!raw) {
+    return undefined
+  }
+  const parsed = parseExecutionHostId(raw)
+  return parsed?.kind === 'runtime'
+    ? toRuntimeExecutionHostId(parsed.environmentId)
+    : toRuntimeExecutionHostId(raw)
+}
+
 export function recordedWorkerRow(
   worker: OrchestrationSessionWorker,
   origin: BotActivityOrigin,
   paneKey: string | null
 ): BotWorkerRow {
+  const hostId = recordedWorkerHostId(worker)
   return {
     kind: 'worker',
     key: `worker:${worker.dispatchId}`,
@@ -71,8 +88,52 @@ export function recordedWorkerRow(
     origin,
     paneKey: paneKey ?? worker.paneKey,
     workspaceId: worker.worktreeId,
-    at: worker.startedAt,
+    ...(hostId ? { hostId } : {}),
+    at: worker.settledAt ?? worker.startedAt,
     worker
+  }
+}
+
+/** Preserve explicit main-agent turn failure/cancellation marks over plain combined status. */
+export function activityEntryDot(entry: BotActivityStatus): AgentDotState {
+  return agentVerdictDisplayMark(entry) ?? agentRowDotState(entry.state, entry.workingMode)
+}
+
+export function observedWorkerRow(
+  worker: BotWorkerObservation,
+  origin: BotActivityOrigin,
+  recorded: OrchestrationSessionWorker | null
+): BotWorkerRow {
+  const { orchestration, entry } = worker
+  if (recorded) {
+    const row = recordedWorkerRow(recorded, origin, worker.paneKey)
+    // The record has no tool; the pane's own status does.
+    return { ...row, ...botWorkerTool(entry, row.dot) }
+  }
+  const dot: AgentDotState =
+    orchestration.dispatchStatus === 'completed'
+      ? 'done'
+      : orchestration.dispatchStatus === 'failed' ||
+          orchestration.dispatchStatus === 'circuit_broken'
+        ? 'failed'
+        : entry
+          ? activityEntryDot(entry)
+          : 'working'
+  return {
+    kind: 'worker',
+    key: `worker:${orchestration.dispatchId}`,
+    dispatchId: orchestration.dispatchId,
+    title: clipActivityTitle(
+      orchestration.taskTitle || orchestration.displayName || entry?.prompt || ''
+    ),
+    dot,
+    origin,
+    paneKey: worker.paneKey,
+    workspaceId: worker.worktreeId,
+    ...(orchestration.dispatchStatus ? { dispatchStatus: orchestration.dispatchStatus } : {}),
+    at: entry?.stateStartedAt ?? 0,
+    worker: null,
+    ...botWorkerTool(entry, dot)
   }
 }
 
@@ -80,7 +141,7 @@ export function recordedWorkerRow(
 export function workerRowIsRunning(row: BotWorkerRow): boolean {
   return row.worker
     ? sessionWorkerIsRunning(row.worker)
-    : row.dot !== 'done' && row.dot !== 'failed'
+    : row.dot !== 'done' && row.dot !== 'failed' && row.dot !== 'interrupted'
 }
 
 /** The bot's recorded workers by dispatch, each credited to what started the chat or pane that created it. */

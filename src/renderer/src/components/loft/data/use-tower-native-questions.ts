@@ -12,12 +12,14 @@ import {
   towerNativeQuestion,
   towerNativeQuestionKey
 } from './tower-native-questions'
+import type { TowerCardSession } from './tower-card-rows'
 import type { TowerRoomSession } from './tower-room-rows'
 
 /** Native chats' awaited question text by pane key, read from their hosts' status feeds. */
 export function useTowerNativeQuestions(
   rows: readonly OfficeRow[],
-  rooms: readonly TowerRoomSession[]
+  rooms: readonly TowerRoomSession[],
+  extraCards: readonly TowerCardSession[] = []
 ): ReadonlyMap<string, string> {
   const joined = JSON.stringify([
     ...rows.flatMap((row) =>
@@ -25,7 +27,10 @@ export function useTowerNativeQuestions(
         ? [[chatPaneKey(row.tab.entityId), row.target.executionHostId ?? '', row.tab.entityId]]
         : []
     ),
-    ...rooms.map((room) => [chatPaneKey(room.sessionId), room.group.hostId, room.sessionId])
+    ...rooms.map((room) => [chatPaneKey(room.sessionId), room.group.hostId, room.sessionId]),
+    ...extraCards.flatMap((entry) =>
+      entry.chatSessionId ? [[entry.card.paneKey, entry.hostId, entry.chatSessionId]] : []
+    )
   ])
   const watched = useMemo(() => {
     const parsed: [string, string, string][] = JSON.parse(joined)

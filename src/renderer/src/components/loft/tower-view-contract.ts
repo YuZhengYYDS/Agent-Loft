@@ -57,6 +57,12 @@ export type TowerTaskRecord = {
   /** Shown when the assignee is not a member, such as a worker's agent name. */
   assigneeLabel: string | null
   source: 'bot-item' | 'worker' | 'session'
+  /** Execution host owning this task, used for host-qualified React render keys. */
+  hostId?: string
+  /** Host-qualified `(hostId, dispatchId)` key used to deduplicate live session rows against persisted worker rows. */
+  dispatchKey?: string
+  /** True only when backed by a real persisted orchestration dispatch DB record. */
+  persisted?: boolean
 }
 
 export type TowerMemberView = {

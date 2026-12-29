@@ -1,6 +1,7 @@
 import type { BotMascotId } from '../../../../../shared/bot-avatar'
 import type { Bot } from '../../../../../shared/bot-types'
 import { wornBotOutfit } from '../../../../../shared/bots/bot-avatar-outfit'
+import type { BotOthersWorkScope } from '../../../../../shared/bots/bot-others-work'
 import type {
   TowerFloorPlan,
   TowerMemberRecord,
@@ -40,6 +41,8 @@ export type TowerMemberDeps = {
   }) => BotMascotId
   /** What the bot's own items say, by botRefKey; null while unread. */
   itemFacts: (botKey: string) => TowerItemFacts | null
+  /** Work belonging to someone else on a shared bot, excluded from status/counts while staying in lists. */
+  othersWorkScope?: (botKey: string) => BotOthersWorkScope | undefined
   /** Records a source beyond the sessions supplies (commander dispatches). */
   extraTasks: (memberId: string) => readonly TowerTaskRecord[]
 }
@@ -75,13 +78,28 @@ const FINISHED_TASK_STATES: readonly TowerTaskState[] = ['completed', 'failed', 
 
 const isSeatIndex = (seat: number): seat is TowerSeatIndex => seat >= 0 && seat <= 4
 
+function settledSessionDispatchState(
+  dispatchStatus: string | null | undefined
+): 'completed' | 'failed' | null {
+  if (dispatchStatus === 'completed') {
+    return 'completed'
+  }
+  if (dispatchStatus === 'failed' || dispatchStatus === 'circuit_broken') {
+    return 'failed'
+  }
+  return null
+}
+
 function sessionTasks(memberId: string, rows: readonly TowerSessionRow[]): TowerTaskRecord[] {
   return rows.flatMap((row): TowerTaskRecord[] => {
+    const settledDispatch = settledSessionDispatchState(row.dispatchStatus)
     const live = taskStateOf(row.view.status)
     // An idle session keeps a record only for a turn its card still reports as ended.
     const ended = row.view.status === 'idle' ? row.endedTurn : null
-    const state = live ?? ended?.state
+    const state = settledDispatch ?? live ?? ended?.state
     const title = row.task ?? ''
+    const dispatchId = row.dispatchId?.trim() || ''
+    const dispatchKey = dispatchId ? JSON.stringify([row.hostId, dispatchId]) : undefined
     return state && title
       ? [
           {
@@ -93,19 +111,68 @@ function sessionTasks(memberId: string, rows: readonly TowerSessionRow[]): Tower
               (FINISHED_TASK_STATES.includes(state) ? row.finishedAt : null) ?? row.view.updatedAt,
             assigneeMemberId: memberId,
             assigneeLabel: null,
-            source: 'session'
+            source: 'session',
+            ...(settledDispatch ? { persisted: true } : {}),
+            ...(row.hostId ? { hostId: row.hostId } : {}),
+            ...(dispatchKey ? { dispatchKey } : {})
           }
         ]
       : []
   })
 }
 
+function taskPriority(task: TowerTaskRecord): number {
+  const isFinished = FINISHED_TASK_STATES.includes(task.state)
+  const isFailure = task.state === 'failed' || task.state === 'cancelled'
+  const workerBonus = task.source === 'worker' ? 1 : 0
+  if (task.persisted === true) {
+    // Verified persisted DB dispatch state strictly outranks ephemeral live/session status.
+    return (isFinished ? (isFailure ? 14 : 12) : 10) + workerBonus
+  }
+  if (isFailure) {
+    // Explicit turn failure/cancellation strictly outranks derived-from-done completion.
+    return 8 + workerBonus
+  }
+  if (isFinished) {
+    return 6 + workerBonus
+  }
+  const activeRank = task.state === 'needs-input' ? 4 : task.state === 'waiting' ? 2 : 0
+  return activeRank + workerBonus
+}
+
 export function mergeTowerTasks(...lists: (readonly TowerTaskRecord[])[]): TowerTaskRecord[] {
-  const seen = new Set<string>()
-  return lists
-    .flat()
-    .filter((task) => !seen.has(task.id) && seen.add(task.id))
-    .sort((a, b) => (b.at ?? 0) - (a.at ?? 0))
+  const byKey = new Map<string, TowerTaskRecord>()
+  for (const task of lists.flat()) {
+    const key = task.dispatchKey ?? (task.hostId ? `${task.hostId}:${task.id}` : task.id)
+    const existing = byKey.get(key)
+    if (!existing || taskPriority(task) > taskPriority(existing)) {
+      byKey.set(key, task)
+    }
+  }
+  return [...byKey.values()].sort((a, b) => (b.at ?? 0) - (a.at ?? 0))
+}
+
+function isOthersSessionRow(
+  row: TowerSessionRow,
+  scope: BotOthersWorkScope,
+  botHostId: ExecutionHostId
+): boolean {
+  if (row.view.kind === 'chat' && scope.hasChat(row.entityId)) {
+    return true
+  }
+  if (row.paneKey !== null && scope.hasPane(row.paneKey)) {
+    return true
+  }
+  if (row.dispatchId && scope.hasDispatch(row.dispatchId)) {
+    return true
+  }
+  if (row.view.origin === 'worker') {
+    const rowHost = canonicalExecutionHostId(row.hostId) ?? undefined
+    if (scope.hasWorkspace(row.worktreeId, rowHost, botHostId)) {
+      return true
+    }
+  }
+  return false
 }
 
 const avatarHost = (hostId: string): ExecutionHostId =>
@@ -150,14 +217,18 @@ export function buildTowerMemberView(
   const refKey = source.kind === 'bot' ? towerBotKey(source.hostId, source.botId) : null
   const avatar = avatarOf(member, bot)
   const sessions = rows.map((row) => row.view)
+  const othersScope = refKey ? deps.othersWorkScope?.(refKey) : undefined
+  const statusRows = othersScope
+    ? rows.filter((row) => !isOthersSessionRow(row, othersScope, avatarHost(source.hostId)))
+    : rows
   const items = refKey ? deps.itemFacts(refKey) : null
-  const statuses = sessions.map((s) => s.status)
+  const statuses = statusRows.map((row) => row.view.status)
   const itemWaitingShows = (items?.waiting ?? false) && !statuses.includes('running')
   // A request that has ended is a recent task, never the current one.
-  const current = rows.find(
+  const current = statusRows.find(
     (row) => row.task && TOWER_IN_PROGRESS_STATUSES.includes(row.view.status)
   )
-  const withUpdate = Math.max(0, ...sessions.map((s) => s.updatedAt ?? 0))
+  const withUpdate = Math.max(0, ...statusRows.map((row) => row.view.updatedAt ?? 0))
   const agent = bot?.agent ?? (source.kind === 'session' ? source.agent : null)
   return {
     memberId: member.memberId,
@@ -200,14 +271,14 @@ export function buildTowerMemberView(
           : null),
     // A question already on a session wins over the item's.
     pendingQuestion:
-      sessions.find((s) => s.pendingQuestion)?.pendingQuestion ??
+      statusRows.find((row) => row.view.pendingQuestion)?.view.pendingQuestion ??
       (items?.needsYou ? items.question : null),
     waitingOn: itemWaitingShows ? (items?.waitingOn ?? null) : null,
     workspace: sessions[0]?.workspace ?? null,
     updatedAt: withUpdate || null,
     sessions,
     recentTasks: mergeTowerTasks(
-      sessionTasks(member.memberId, rows),
+      sessionTasks(member.memberId, statusRows),
       deps.extraTasks(member.memberId)
     )
   }

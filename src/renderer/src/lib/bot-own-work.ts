@@ -16,7 +16,7 @@ import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace
 import type { Worktree } from '../../../shared/worktree/types'
 import { readHostBots } from './bot-catalog-snapshot'
 import { createBotHostPerBotRead } from './bot-host-per-bot-read'
-import type { BotRef } from './bot-hosts'
+import { botRefKey, type BotRef } from './bot-hosts'
 import { isWorkspaceOwnedByThisWindow } from './workspace/ownership/window-ownership-client'
 
 function isBotOwnedByThisWindow(hostId: ExecutionHostId, botId: string): boolean {
@@ -97,6 +97,24 @@ export function useBotStatusWorkers<W extends Pick<Worktree, 'id' | 'hostId'>>(
     () => (bot ? botStatusWorkers(workers, placeOf, bot.hostId, scope) : workers),
     [workers, bot, scope]
   )
+}
+
+/** Each bot's others-work scope for status surfaces watching many bots at once. */
+export function useBotsOthersWorkScopes(
+  bots: readonly BotRef[]
+): ReadonlyMap<string, BotOthersWorkScope> {
+  const hasBots = bots.length > 0
+  const all = ownWork.useAll(hasBots)
+  return useMemo(() => {
+    const scopes = new Map<string, BotOthersWorkScope>()
+    for (const bot of bots) {
+      const others = all.get(bot.hostId)?.[bot.id]?.others
+      if (others) {
+        scopes.set(botRefKey(bot), botOthersWorkScope(others))
+      }
+    }
+    return scopes
+  }, [bots, all])
 }
 
 /** `useBotStatusWorkers` for many agents at once, each with its workers. */

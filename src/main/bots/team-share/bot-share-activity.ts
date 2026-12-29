@@ -44,6 +44,8 @@ export function botShareActivityHost(
     ...base,
     bots: () => [bot],
     chatTabs: async () => theirs,
+    // Group/Office seats belong to the owner's rooms, never to a teammate's shared view.
+    groupSessions: undefined,
     // Their thread chats are among their chats; another person's threads are not.
     externalConversations: () => [],
     automations: () => [],

@@ -11,21 +11,24 @@ export type CreatedDispatch = {
 // Each creator column is matched through its own index; ids arrive as one JSON array, so no variable limit.
 export const DISPATCHES_CREATED_BY_ANY_SQL = `
   WITH created AS (
-    SELECT rowid AS seq, id, status, creator_loft_session_id, creator_pane_key FROM dispatch_contexts
+    SELECT rowid AS seq, id, status, completed_at, creator_loft_session_id, creator_pane_key FROM dispatch_contexts
     WHERE creator_loft_session_id IN (SELECT value FROM json_each(?1))
     UNION ALL
-    SELECT rowid AS seq, id, status, creator_loft_session_id, creator_pane_key FROM dispatch_contexts
+    SELECT rowid AS seq, id, status, completed_at, creator_loft_session_id, creator_pane_key FROM dispatch_contexts
     WHERE creator_pane_key IN (SELECT value FROM json_each(?2))
       AND (creator_loft_session_id IS NULL OR creator_loft_session_id NOT IN (SELECT value FROM json_each(?1)))
   )
   SELECT id, creator_loft_session_id, creator_pane_key FROM created
   WHERE status IN ('pending', 'dispatched')
-  UNION
+  UNION ALL
   SELECT id, creator_loft_session_id, creator_pane_key FROM (
-    SELECT * FROM created ORDER BY seq DESC LIMIT ?3
+    SELECT * FROM created
+    WHERE status NOT IN ('pending', 'dispatched')
+    ORDER BY julianday(completed_at) DESC, seq DESC
+    LIMIT ?3
   )`
 
-/** In one query: every unsettled Dispatch these chats or panes created, and their newest `recentLimit` of any status. */
+/** In one query: every unsettled Dispatch these chats or panes created, and their newest `recentLimit` settled ones. */
 export function listDispatchesCreatedByAny(
   this: OrchestrationDbConnection,
   creators: { loftSessionIds: readonly string[]; paneKeys: readonly string[] },

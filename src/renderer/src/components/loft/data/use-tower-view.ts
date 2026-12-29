@@ -6,10 +6,12 @@ import { useBotPurposes } from '@/components/bots/use-bot-purposes'
 import { useBotActivityRead } from '@/components/bots/use-bot-activity'
 import { useBotGroups } from '@/lib/bot-group-list'
 import { useBotsEnabled } from '@/lib/bot-catalog'
+import { useBotsOthersWorkScopes } from '@/lib/bot-own-work'
 import { botAgentLabel } from '@/components/bots/bot-presentation'
 import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
 import { formatAgentTypeLabel } from '../../../../../shared/agent-status/presentation/agent-type-label'
 import { isBotAgent, type Bot } from '../../../../../shared/bot-types'
+import { scopeBotActivityForStatus } from '../../../../../shared/bots/bot-others-work'
 import { botTemplate } from '../../../../../shared/bots/bot-templates'
 import { botTemplateText } from '../../../../../shared/bots/bot-template-text'
 import { reuseEqualJson } from '../../../../../shared/reuse-equal-json'
@@ -18,18 +20,18 @@ import { formatTowerEmployeeNo } from '../../../../../shared/tower/tower-employe
 import { planTowerFloors } from '../../../../../shared/tower/tower-floor-plan'
 import { towerPersonMascotId } from '../../../../../shared/tower/tower-person-fallback'
 import type { TowerCollabSubscribe, TowerActions, TowerView } from '../tower-view-contract'
-import { openBotHome } from '@/lib/bot-home-open'
-import { useOfficeProjection, revealSession } from '../office-state'
+import { useOfficeProjection } from '../office-state'
 import { getTowerBridge } from './tower-bridge'
 import { towerBotKey, towerHomeKey } from './tower-keys'
-import { findSessionCandidate, pickHomePlace } from './tower-candidates'
+import { findSessionCandidate } from './tower-candidates'
 import { createTowerActions } from './tower-actions'
 import { towerBotHostsSettled } from './tower-bot-listings'
 import { readTowerLatest, publishTowerLatest } from './tower-latest'
 import { buildTowerSessionRows, sortTowerSessionRows } from './tower-sessions'
-import { buildTowerRoomRows, towerRoomSessionId, towerRoomSessions } from './tower-room-rows'
+import { buildTowerCardRows, towerTablessCardSessions } from './tower-card-rows'
+import { openTowerMemberHome, openTowerTarget } from './tower-open-target'
+import { buildTowerRoomRows, towerRoomSessions } from './tower-room-rows'
 import { useLiveDashboardSnapshot } from '@/components/dashboard/snapshot/useLiveDashboardSnapshot'
-import { openBotGroup } from '@/lib/bot-group-catalog'
 import { towerItemFacts } from './tower-item-facts'
 import { buildCommanderBoard } from './tower-tasks'
 import { buildTowerViewParts, NOT_READY_TOWER_VIEW, unreadyTowerView } from './tower-view-build'
@@ -53,31 +55,61 @@ export function useTowerView(): TowerView {
   const { state, error, retry, retries } = useTowerState(bridge)
   const botsEnabled = useBotsEnabled()
   const hostsSnap = useTowerBots(bridge, botsEnabled, { state, retries }, true)
+  const bots = useMemo(() => hostsSnap.hosts.flatMap((host) => host.bots), [hostsSnap])
+  const botsByRef = useMemo(() => new Map(bots.map((bot) => [botRefKey(bot), bot])), [bots])
   const projection = useOfficeProjection()
   const groups = useBotGroups(botsEnabled)
   const snapshot = useLiveDashboardSnapshot()
   const roomEntries = useMemo(
-    () => towerRoomSessions(groups, snapshot.cards),
-    [groups, snapshot.cards]
+    () => towerRoomSessions(groups, snapshot.cards, botsByRef),
+    [groups, snapshot.cards, botsByRef]
   )
-  const paneKeys = useMemo(
+  const cardEntries = useMemo(
+    () => towerTablessCardSessions(snapshot.cards, projection.rows, roomEntries, bots),
+    [snapshot.cards, projection.rows, roomEntries, bots]
+  )
+  const factTargets = useMemo(
     () => [
-      ...projection.rows.flatMap((row) => (row.card ? [row.card.paneKey] : [])),
-      ...roomEntries.map((entry) => entry.card.paneKey)
+      ...projection.rows.flatMap((row) =>
+        row.card && row.target.executionHostId
+          ? [
+              {
+                hostId: row.target.executionHostId,
+                paneKey: row.card.paneKey,
+                tabId: row.tab.id,
+                worktreeId: row.target.worktreeId,
+                verifiedHost: true as const
+              }
+            ]
+          : []
+      ),
+      ...roomEntries.map((entry) => ({
+        hostId: entry.group.hostId,
+        paneKey: entry.card.paneKey,
+        tabId: entry.card.tabId,
+        worktreeId: entry.card.worktreeId,
+        verifiedHost: true as const
+      })),
+      ...cardEntries.map((entry) => ({
+        hostId: entry.hostId,
+        paneKey: entry.card.paneKey,
+        tabId: entry.card.tabId,
+        worktreeId: entry.card.worktreeId,
+        verifiedHost: true as const
+      }))
     ],
-    [projection.rows, roomEntries]
+    [projection.rows, roomEntries, cardEntries]
   )
-  const facts = useTowerEntryFacts(paneKeys)
-  const nativeQuestions = useTowerNativeQuestions(projection.rows, roomEntries)
+  const facts = useTowerEntryFacts(factTargets)
+  const nativeQuestions = useTowerNativeQuestions(projection.rows, roomEntries, cardEntries)
   const sessionRows = useMemo(() => {
     const own = buildTowerSessionRows(projection.rows, facts, nativeQuestions)
     return sortTowerSessionRows([
       ...own,
-      ...buildTowerRoomRows(roomEntries, facts, own, nativeQuestions, t)
+      ...buildTowerRoomRows(roomEntries, facts, own, nativeQuestions, t),
+      ...buildTowerCardRows(cardEntries, facts, nativeQuestions)
     ])
-  }, [projection.rows, roomEntries, facts, nativeQuestions, t])
-  const bots = useMemo(() => hostsSnap.hosts.flatMap((host) => host.bots), [hostsSnap])
-  const botsByRef = useMemo(() => new Map(bots.map((bot) => [botRefKey(bot), bot])), [bots])
+  }, [projection.rows, roomEntries, cardEntries, facts, nativeQuestions, t])
   const specialties = useBotPurposes(botsEnabled)
   const hostLabels = useBotHostLabels(hostsSnap.hosts.map((host) => host.hostId))
   const offlineHosts = useMemo(
@@ -111,6 +143,7 @@ export function useTowerView(): TowerView {
     memberBots,
     commanderBot ? botRefKey(commanderBot) : undefined
   )
+  const othersWorkScopes = useBotsOthersWorkScopes(memberBots)
   const items = commanderBot ? (itemsByBot.get(botRefKey(commanderBot)) ?? null) : null
   const events = useTowerCollabLog(bridge)
 
@@ -139,22 +172,28 @@ export function useTowerView(): TowerView {
     // oxlint-disable-next-line react/purity
     const now = Date.now()
     const commanderHost: string = commanderBot?.hostId ?? ''
+    const commanderOthers = commanderBot ? othersWorkScopes.get(botRefKey(commanderBot)) : undefined
+    const commanderActivity =
+      activity && commanderBot && commanderOthers
+        ? scopeBotActivityForStatus(activity, commanderOthers, commanderBot.hostId)
+        : activity
     const board = buildCommanderBoard({
       commanderHostId: commanderHost,
-      activity,
+      activity: commanderActivity,
       items,
       events,
       owners: {
         botMember: (botId) => botMembers.get(towerBotKey(commanderHost, botId)) ?? null,
         workspaceMember: (hostId, worktreeId) =>
-          homeMembers.get(towerHomeKey(hostId ?? commanderHost, worktreeId)) ?? null
+          hostId ? (homeMembers.get(towerHomeKey(hostId, worktreeId)) ?? null) : null
       }
     })
     const boardTasks = [
       ...(board.coordinating ?? []),
       ...(board.subtasks ?? []),
       ...(board.completed ?? []),
-      ...(board.failed ?? [])
+      ...(board.failed ?? []),
+      ...(board.dispatches ?? []).filter((task) => task.state === 'cancelled')
     ]
     const next = buildTowerViewParts({
       ready: true,
@@ -178,6 +217,7 @@ export function useTowerView(): TowerView {
         formatEmployeeNo: formatTowerEmployeeNo,
         personMascotId: towerPersonMascotId,
         itemFacts: (botKey) => towerItemFacts(itemsByBot.get(botKey), now),
+        othersWorkScope: (botKey) => othersWorkScopes.get(botKey),
         extraTasks: (memberId) =>
           memberId === state.commanderMemberId
             ? (board.dispatches ?? NO_MEMBER_TASKS)
@@ -200,6 +240,7 @@ export function useTowerView(): TowerView {
     activity,
     items,
     itemsByBot,
+    othersWorkScopes,
     groups,
     events,
     t
@@ -222,21 +263,9 @@ export function useTowerView(): TowerView {
         places,
         sessionRows,
         retry,
-        openTarget: (id) => {
-          const target = targets.get(id)
-          if (target) {
-            return revealSession(target)
-          }
-          const room = roomEntries.find((entry) => towerRoomSessionId(entry) === id)
-          if (!room) {
-            return false
-          }
-          // The room opens (or its tab is shown) asynchronously; a room that cannot open has told the person itself.
-          openBotGroup(room.group, room.threadId ?? undefined).catch(() => {})
-          return true
-        }
+        openTarget: (id) => openTowerTarget(id, targets, roomEntries, cardEntries, bots)
       }),
-    [view, botsByRef, places, sessionRows, targets, roomEntries, retry]
+    [view, botsByRef, bots, places, sessionRows, targets, roomEntries, cardEntries, retry]
   )
   return view
 }
@@ -248,34 +277,7 @@ export function useTowerActions(): TowerActions {
       createTowerActions({
         bridge: getTowerBridge,
         openSession: (id) => readTowerLatest()?.openTarget(id) ?? false,
-        openHome: (memberId) => {
-          const latest = readTowerLatest()
-          const member = latest?.view.members.find((m) => m.memberId === memberId)
-          if (!latest || !member) {
-            return false
-          }
-          if (member.source.kind === 'bot') {
-            const bot = latest.botsByRef.get(towerBotKey(member.source.hostId, member.source.botId))
-            return bot ? openBotHome(bot) : false
-          }
-          // Open in several places, a session has no first one: the recorded place, else the only live one.
-          const places = member.sessions.flatMap((session) => {
-            const row = latest.sessionRows.find((r) => r.view.id === session.id)
-            return row && session.origin === 'home'
-              ? [
-                  {
-                    id: session.id,
-                    worktreeId: row.worktreeId,
-                    status: row.view.status,
-                    hasCard: row.hasCard
-                  }
-                ]
-              : []
-          })
-          const recorded = member.source.kind === 'session' ? member.source.worktreeId : ''
-          const place = pickHomePlace(places, recorded)
-          return place ? latest.openTarget(place.id) : false
-        },
+        openHome: (memberId) => openTowerMemberHome(readTowerLatest(), memberId),
         botName: (ref) =>
           readTowerLatest()?.botsByRef.get(towerBotKey(ref.hostId, ref.botId))?.name ?? null,
         sessionCandidate: (session) => {

@@ -26,7 +26,10 @@ export function revealSession(target: OfficeTarget): boolean {
   if (target.leafId && layout?.root && !layoutContainsLeafId(layout.root, target.leafId)) {
     return false
   }
-  return revealDashboardAgent(target)
+  return revealDashboardAgent({
+    ...target,
+    ...(target.contentType === 'agent-session' ? { sessionId: target.entityId } : {})
+  })
 }
 
 export function useOfficeProjection(): ReturnType<typeof projectOfficeSessions> {

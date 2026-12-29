@@ -1,6 +1,5 @@
 // A bot's one feed, built by its host at read time from its sessions, its automations and the workers they started.
 import type { AgentDotState } from '../agent-dot-state'
-import { agentRowDotState } from '../agent-row-dot-state'
 import { getToneForAutomationRunStatus } from '../automation-last-run'
 import { getAutomationRunLastRunAt } from '../automations/history/automation-run'
 import type {
@@ -15,8 +14,9 @@ import type { ExternalConversationLink } from '../connectors/external-conversati
 import { externalConversationTitle } from '../external-conversation-title'
 import { botAutomationRows, type BotAutomationRow } from './bot-automation-rows'
 import {
-  botWorkerTool,
+  activityEntryDot,
   clipActivityTitle,
+  observedWorkerRow,
   recordedWorkerRow,
   recordedWorkersByDispatch,
   workerRowIsRunning
@@ -48,6 +48,8 @@ export type BotWorkerRow = {
   workspaceId: string | null
   /** The paired computer the workspace runs on; absent on this computer. */
   hostId?: `runtime:${string}`
+  /** Runtime-authoritative dispatch lifecycle status when known, preserved even for nested workers without a recorded row. */
+  dispatchStatus?: AgentStatusOrchestrationContext['dispatchStatus']
   at: number
   /** The host's own record of this worker, when a bot chat started it. */
   worker: OrchestrationSessionWorker | null
@@ -111,7 +113,14 @@ export type BotSessionTab = { paneKey: string; sessionId: string; label: string 
 /** The parts of an agent's status row Activity reads. */
 export type BotActivityStatus = Pick<
   AgentStatusEntry,
-  'state' | 'workingMode' | 'prompt' | 'stateStartedAt' | 'toolName' | 'toolInput'
+  | 'state'
+  | 'workingMode'
+  | 'prompt'
+  | 'stateStartedAt'
+  | 'toolName'
+  | 'toolInput'
+  | 'interrupted'
+  | 'mainAgent'
 >
 
 /** An orchestration worker as the agent-status store sees it. */
@@ -152,63 +161,22 @@ function sessionOrigin(
     : { kind: 'session', label: session.label }
 }
 
-function workerRow(
-  worker: BotWorkerObservation,
-  origin: BotActivityOrigin,
-  recorded: OrchestrationSessionWorker | null
-): BotWorkerRow {
-  const { orchestration, entry } = worker
-  if (recorded) {
-    const row = recordedWorkerRow(recorded, origin, worker.paneKey)
-    // The record has no tool; the pane's own status does.
-    return { ...row, ...botWorkerTool(entry, row.dot) }
-  }
-  const dot: AgentDotState =
-    orchestration.dispatchStatus === 'completed'
-      ? 'done'
-      : orchestration.dispatchStatus === 'failed' ||
-          orchestration.dispatchStatus === 'circuit_broken'
-        ? 'failed'
-        : entry
-          ? agentRowDotState(entry.state, entry.workingMode)
-          : 'working'
-  return {
-    kind: 'worker',
-    key: `worker:${orchestration.dispatchId}`,
-    dispatchId: orchestration.dispatchId,
-    title: clipActivityTitle(
-      orchestration.taskTitle || orchestration.displayName || entry?.prompt || ''
-    ),
-    dot,
-    origin,
-    paneKey: worker.paneKey,
-    workspaceId: worker.worktreeId,
-    at: entry?.stateStartedAt ?? 0,
-    worker: null,
-    ...botWorkerTool(entry, dot)
-  }
-}
-
 const byNewest = (a: { at: number }, b: { at: number }): number => b.at - a.at
 
 function sessionDot(entry: BotActivityStatus | null): AgentDotState | null {
-  return entry ? agentRowDotState(entry.state, entry.workingMode) : null
+  return entry ? activityEntryDot(entry) : null
 }
 
 /** The dot a run's own status draws, for a run row without a chat status to show. */
 export function automationRunDot(status: AutomationRunStatus): AgentDotState {
-  switch (getToneForAutomationRunStatus(status)) {
-    case 'running':
-      return 'working'
-    case 'succeeded':
-      return 'done'
-    case 'failed':
-      return 'failed'
-    case 'skipped':
-    case 'never':
-    case 'unknown':
-      return 'idle'
-  }
+  const tone = getToneForAutomationRunStatus(status)
+  return tone === 'running'
+    ? 'working'
+    : tone === 'succeeded'
+      ? 'done'
+      : tone === 'failed'
+        ? 'failed'
+        : 'idle'
 }
 
 /** Still going, or waiting on someone: everything else is finished. */
@@ -281,7 +249,7 @@ export function buildBotActivity(input: BotActivityInput): BotActivity {
     }
     const recorded = recordedByDispatch.get(worker.orchestration.dispatchId)
     recordedByDispatch.delete(worker.orchestration.dispatchId)
-    placeWorker(workerRow(worker, origin, recorded?.worker ?? null))
+    placeWorker(observedWorkerRow(worker, origin, recorded?.worker ?? null))
   }
   // A chat worker has no terminal pane for the runtime's projection to see; its host record stands alone.
   for (const { worker, origin } of recordedByDispatch.values()) {

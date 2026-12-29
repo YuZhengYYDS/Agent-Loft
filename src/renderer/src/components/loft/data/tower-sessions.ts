@@ -5,7 +5,7 @@ import {
 } from '../../../../../shared/tower/tower-status-contract'
 import type { TowerSessionView } from '../tower-view-contract'
 import type { OfficeRow } from '../office-state-model'
-import type { TowerEntryFact } from './tower-entry-facts'
+import { towerEntryFactKey, type TowerEntryFact } from './tower-entry-facts'
 import { towerSeenEndedTurn, towerSessionStatus, type TowerEndedTurn } from './tower-status'
 import {
   NO_TOWER_NATIVE_QUESTIONS,
@@ -31,8 +31,14 @@ export type TowerSessionRow = {
   entityId: string
   /** DashboardCard.parentPaneKey: the pane that started this one. */
   parentPaneKey: string | null
+  /** AgentStatusEntry.orchestration.dispatchId: links a live worker session to its DB dispatch record. */
+  dispatchId?: string | null
+  /** AgentStatusEntry.orchestration.dispatchStatus: runtime-authoritative dispatch lifecycle status when known. */
+  dispatchStatus?: string | null
   /** The dashboard has a status card for it, whatever its status. */
   hasCard: boolean
+  /** Projected from a live DashboardCard with no local tab in this window. */
+  tabless?: true
 }
 
 export function towerSessionKey(row: Pick<OfficeRow, 'tab' | 'target'>): string {
@@ -56,7 +62,7 @@ export function buildTowerSessionRows(
     const { card, session, target } = row
     const sessionKey = towerSessionKey(row)
     const hostId = target.executionHostId ?? ''
-    const fact = card ? facts.get(card.paneKey) : undefined
+    const fact = card ? facts.get(towerEntryFactKey(hostId, card.paneKey)) : undefined
     const outcome = row.terminal?.agentLaunchPane?.outcome?.kind
     const status = towerSessionStatus({
       card,
@@ -96,6 +102,8 @@ export function buildTowerSessionRows(
       paneKey: card?.paneKey ?? (row.target.contentType === 'agent-session' ? sessionKey : null),
       entityId: row.tab.entityId,
       parentPaneKey: card?.parentPaneKey ?? null,
+      dispatchId: fact?.dispatchId ?? null,
+      dispatchStatus: fact?.dispatchStatus ?? null,
       hasCard: card !== undefined
     }
   })

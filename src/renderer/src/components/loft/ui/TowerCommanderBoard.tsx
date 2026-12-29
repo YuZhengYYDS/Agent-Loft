@@ -10,6 +10,7 @@ import type {
   TowerTaskRecord
 } from '../tower-view-contract'
 import { TowerStatusGlyph } from './TowerBrandIcon'
+import { towerTaskRenderKey } from '../data/tower-tasks'
 import { mergeCollabEventFeed } from './tower-collab-runner'
 import { formatTowerTaskTitle, towerTaskStateLabel } from './tower-presentation'
 
@@ -123,7 +124,7 @@ function TaskListSection({
               </>
             )
             return (
-              <li key={task.id}>
+              <li key={towerTaskRenderKey(task)}>
                 {task.assigneeMemberId ? (
                   <button
                     type="button"

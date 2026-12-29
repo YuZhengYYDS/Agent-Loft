@@ -35,14 +35,17 @@ const mocks = vi.hoisted(() => {
     fetchFolderWorkspaces: vi.fn(),
     admit: vi.fn(),
     activate: vi.fn(),
-    shownChat: vi.fn<() => { entityId: string; id: string } | null>(() => null),
+    shownChat: vi.fn<() => { entityId: string; id: string; executionHostId?: string } | null>(
+      () => null
+    ),
     unavailable: vi.fn(),
     callBotRpc: vi.fn(),
     /** The user shows another workspace, as a workspace switch writes the store. */
-    show: (workspace: string): void =>
+    show: (workspace: string, hostId: string | null = null): void =>
       write(() => {
         state.activeWorkspaceKey = workspace
         state.activeWorktreeId = workspace
+        state.activeWorkspaceExecutionHostId = hostId
       }),
     /** The pending-creation row's click: setActivePendingWorktreeCreation writes only this field. */
     pickPending: (creationId: string | null): void =>
@@ -156,6 +159,7 @@ function reset(): void {
   mocks.listeners.clear()
   mocks.state.activeWorkspaceKey = 'folder:elsewhere'
   mocks.state.activeWorktreeId = 'folder:elsewhere'
+  mocks.state.activeWorkspaceExecutionHostId = null
   mocks.state.activePendingCreationId = null
   mocks.state.unifiedTabsByWorktree = {}
   mocks.state.fetchFolderWorkspaces = mocks.fetchFolderWorkspaces
@@ -168,9 +172,13 @@ function reset(): void {
 describe('openBotChatTab', () => {
   beforeEach(reset)
 
-  it('retires an older pending open when the user reopens the visible bot chat', () => {
-    mocks.show('folder:home-1')
-    mocks.shownChat.mockReturnValue({ entityId: 'chat-1', id: 'tab-1' })
+  it('retires an older pending open when the user reopens the visible bot chat on the same host', () => {
+    mocks.show('folder:home-1', 'runtime:env-1')
+    mocks.shownChat.mockReturnValue({
+      entityId: 'chat-1',
+      id: 'tab-1',
+      executionHostId: 'runtime:env-1'
+    })
     const older = watchChatOpenIntent('pending-chat')
     try {
       openBotSession(serverBot, 'chat-1')
@@ -179,6 +187,28 @@ describe('openBotChatTab', () => {
     } finally {
       older.stop()
     }
+  })
+
+  it('does not focus a visible local tab when opening a remote side-chat sharing the same workspace and session key', async () => {
+    mocks.show('folder:home-1', 'local')
+    mocks.shownChat.mockReturnValue({
+      entityId: 'chat-1',
+      id: 'tab-local-1',
+      executionHostId: 'local'
+    })
+    mocks.admit.mockReturnValue(opened)
+
+    openBotSession(serverBot, 'chat-1')
+    await vi.waitFor(() => expect(mocks.activate).toHaveBeenCalledTimes(1))
+    expect(mocks.admit).toHaveBeenCalledWith('home-1', {
+      executionHostId: 'runtime:env-1',
+      revealInSidebar: false
+    })
+    expect(mocks.activate).toHaveBeenCalledWith(
+      chatOne,
+      expect.objectContaining({ retry: expect.any(Function) }),
+      { kind: 'environment', environmentId: 'env-1' }
+    )
   })
 
   it('opens a server bot Home before the chat, on the bot’s host', async () => {

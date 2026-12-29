@@ -3,6 +3,7 @@ import { selectedSavedAccount } from '../providers/accounts/selected-saved-accou
 import { parsePaneKey } from '../../shared/workspace-layout/stable-pane-id'
 import type { AgentStatusIpcPayload } from '../../shared/agent-status/contracts/agent-status-ipc-payload'
 import type { AgentStatusOrchestrationContext } from '../../shared/agent-status/contracts/agent-status-types'
+import { agentVerdictFields } from '../../shared/agent-status/lifecycle/agent-main-agent-verdict'
 import type { Automation } from '../../shared/automations/automation-definition'
 import type { AutomationRun } from '../../shared/automations/history/automation-run'
 import type { Bot } from '../../shared/bot-types'
@@ -25,6 +26,7 @@ import { lookAroundUpNext } from './bot-look-around-state'
 import { lookAroundDueAt, lookAroundNextAt } from './bot-look-around-schedule'
 import { botLookAround } from '../../shared/bots/bot-look-around'
 import { createSharedBotBuilds } from './shared-bot-builds'
+import { botGroupActivitySessions } from './bot-activity-group-sessions'
 import type { BotActivityRead } from '../../shared/bots/bot-activity-schema'
 import { chatPaneKey } from '../../shared/agent-session/view/structured-agent-session-projection'
 import { orchestrationReader } from '../runtime/orchestration/db/reader-worker/orchestration-reader-client'
@@ -37,6 +39,8 @@ export type BotActivityHost = {
   externalConversations: (folderWorkspaceId: string) => readonly ExternalConversationLink[]
   /** The workspace's chat tabs. */
   chatTabs: (workspaceId: string) => Promise<readonly { sessionId: string; title: string }[]>
+  /** The bot's seats in group rooms and threads (background chats without tabs). */
+  groupSessions?: (botId: string) => readonly { sessionId: string; title: string }[]
   statusRows: () => readonly AgentStatusIpcPayload[]
   /** Each pane's Dispatch, which hook status rows never carry. */
   orchestrationByPaneKey?: () =>
@@ -67,7 +71,8 @@ export function activityStatus(row: AgentStatusIpcPayload | undefined): BotActiv
         prompt: row.prompt,
         stateStartedAt: row.stateStartedAt,
         ...(row.toolName ? { toolName: row.toolName } : {}),
-        ...(row.toolInput ? { toolInput: row.toolInput } : {})
+        ...(row.toolInput ? { toolInput: row.toolInput } : {}),
+        ...agentVerdictFields(row)
       }
     : null
 }
@@ -175,11 +180,18 @@ export async function readBotActivity(
   }
   const workspaceId = folderWorkspaceKey(bot.folderWorkspaceId)
   const links = host.externalConversations(bot.folderWorkspaceId)
-  const sessions = (await host.chatTabs(workspaceId)).map((tab) => ({
+  const tabSessions = (await host.chatTabs(workspaceId)).map((tab) => ({
     paneKey: chatPaneKey(tab.sessionId),
     sessionId: tab.sessionId,
     label: tab.title
   }))
+  const seenSessionIds = new Set(tabSessions.map((session) => session.sessionId))
+  const groupSessionTabs = (host.groupSessions?.(bot.id) ?? []).flatMap((seat) =>
+    seenSessionIds.has(seat.sessionId)
+      ? []
+      : [{ paneKey: chatPaneKey(seat.sessionId), sessionId: seat.sessionId, label: seat.title }]
+  )
+  const sessions = [...tabSessions, ...groupSessionTabs]
   // Taken before the automations are read, so a wait saved before it is in them unless it ended.
   const readAt = Date.now()
   const automations = host
@@ -244,6 +256,7 @@ export function runtimeBotActivityHost(runtime: LoftRuntimeService): BotActivity
       runtime.listFolderWorkspaces().find((folder) => folder.id === folderWorkspaceId)
         ?.externalConversations ?? [],
     chatTabs: async (workspaceId) => runtime.listChatSessionTabs(workspaceId),
+    groupSessions: (botId) => botGroupActivitySessions(runtime, botId),
     statusRows: () => runtime.getAgentStatusSnapshotFn?.() ?? [],
     orchestrationByPaneKey: () => runtime.agentOrchestrationByPaneKey(),
     pairedHandedAgents: (bot) => readPairedHandedAgents(runtime, bot),

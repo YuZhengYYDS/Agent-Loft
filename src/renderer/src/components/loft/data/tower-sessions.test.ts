@@ -5,6 +5,7 @@ import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-
 import { chatPaneKey } from '../../../../../shared/agent-session/view/chat-pane-address'
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import { projectOfficeSessions } from '../office-state-model'
+import { towerEntryFactKey } from './tower-entry-facts'
 import { botSessionRows, buildTowerSessionRows } from './tower-sessions'
 import { towerNativeQuestion, towerNativeQuestionKey } from './tower-native-questions'
 
@@ -79,8 +80,14 @@ describe('tower session rows', () => {
     )
     const facts = new Map([
       [
-        chatPaneKey('chat-t1'),
-        { model: 'sonnet', pendingInputOrApproval: false, dispatchStatus: null, taskTitle: null }
+        towerEntryFactKey('local', chatPaneKey('chat-t1')),
+        {
+          model: 'sonnet',
+          pendingInputOrApproval: false,
+          dispatchId: null,
+          dispatchStatus: null,
+          taskTitle: null
+        }
       ]
     ])
     const [row] = buildTowerSessionRows(rows, facts)

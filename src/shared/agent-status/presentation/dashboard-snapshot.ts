@@ -200,4 +200,6 @@ export type DashboardRevealAgentArgs = {
   executionHostId?: ExecutionHostId
   tabId: string
   leafId: string | null
+  /** Explicit structured chat session id when revealing a native chat agent. */
+  sessionId?: string | null
 }
