@@ -617,4 +617,175 @@ describe('buildTowerView', () => {
       mergeTowerTasks([olderHostWorkerFailed], [sessionCompletedTask]).map((t) => t.state)
     ).toEqual(['failed'])
   })
+
+  it('ranks explicit turn failure and cancellation on unsettled nested dispatches above derived-from-done completed in both orders across Whiteboard and Recent Tasks', () => {
+    const parentPane = 'pane-parent-unsettled'
+    const childFailPane = 'pane-nested-unsettled-fail'
+    const childCancelPane = 'pane-nested-unsettled-cancel'
+    const botActivity = buildBotActivity({
+      bot: FABLE,
+      sessions: [
+        { paneKey: 'structured-agent-session-home:leaf', sessionId: 'home', label: 'Home' }
+      ],
+      links: [],
+      workers: [
+        {
+          paneKey: parentPane,
+          worktreeId: 'wt-parent',
+          entry: { state: 'working', prompt: 'Parent', stateStartedAt: 100 },
+          orchestration: {
+            taskId: 't_parent',
+            dispatchId: 'ctx_parent_u',
+            dispatchStatus: 'dispatched',
+            taskTitle: 'Parent dispatch',
+            parentPaneKey: 'structured-agent-session-home:leaf'
+          }
+        },
+        {
+          paneKey: childFailPane,
+          worktreeId: 'wt-nested',
+          entry: {
+            state: 'done',
+            prompt: 'Nested fail',
+            stateStartedAt: 150,
+            mainAgent: { state: 'done', outcome: 'failure', stateStartedAt: 150 }
+          },
+          orchestration: {
+            taskId: 't_nested_fail_u',
+            dispatchId: 'ctx_nested_fail_u',
+            dispatchStatus: 'dispatched',
+            taskTitle: 'Unsettled nested failure',
+            parentPaneKey: parentPane
+          }
+        },
+        {
+          paneKey: childCancelPane,
+          worktreeId: 'wt-nested',
+          entry: {
+            state: 'done',
+            prompt: 'Nested cancel',
+            stateStartedAt: 160,
+            mainAgent: { state: 'done', outcome: 'cancellation', stateStartedAt: 160 }
+          },
+          orchestration: {
+            taskId: 't_nested_cancel_u',
+            dispatchId: 'ctx_nested_cancel_u',
+            dispatchStatus: 'dispatched',
+            taskTitle: 'Unsettled nested cancellation',
+            parentPaneKey: parentPane
+          }
+        }
+      ],
+      automations: [],
+      runs: [],
+      sessionStatus: () => null
+    })
+
+    const owners = { botMember: () => null, workspaceMember: () => null }
+    const board = buildCommanderBoard({
+      commanderHostId: 'local',
+      activity: { ...botActivity, readAt: 200 },
+      items: [],
+      owners,
+      events: []
+    })
+    // Whiteboard shows failed (never completed) for the unsettled failed nested dispatch.
+    expect(board.failed?.map((t) => [t.id, t.state])).toEqual([
+      ['worker:ctx_nested_fail_u', 'failed']
+    ])
+    expect(board.completed).toEqual([])
+
+    const failedSessionRow: TowerSessionRow = {
+      ...row('w-nested-u-fail', 'failed', FABLE),
+      dispatchId: 'ctx_nested_fail_u',
+      task: 'Unsettled nested failure'
+    }
+    const cancelledSessionRow: TowerSessionRow = {
+      ...row('w-nested-u-cancel', 'cancelled', FABLE),
+      dispatchId: 'ctx_nested_cancel_u',
+      task: 'Unsettled nested cancellation'
+    }
+    const v = view(
+      state,
+      [failedSessionRow, cancelledSessionRow],
+      deps({
+        extraTasks: (memberId) =>
+          memberId === state.commanderMemberId ? (board.dispatches ?? []) : []
+      })
+    )
+    const commander = v.members.find((m) => m.isCommander)
+    expect(
+      commander?.recentTasks
+        .filter(
+          (t) =>
+            t.dispatchKey === JSON.stringify(['local', 'ctx_nested_fail_u']) ||
+            t.dispatchKey === JSON.stringify(['local', 'ctx_nested_cancel_u'])
+        )
+        .map((t) => [t.title, t.state])
+    ).toEqual([
+      ['Unsettled nested cancellation', 'cancelled'],
+      ['Unsettled nested failure', 'failed']
+    ])
+
+    // Even when an older host emits a derived-from-done worker 'completed' without persisted settlement,
+    // explicit session 'failed' / 'cancelled' strictly outranks it in BOTH input orders.
+    const derivedWorkerCompleted = {
+      id: 'worker:ctx_nested_fail_u',
+      title: 'Unsettled nested failure',
+      state: 'completed' as const,
+      at: 200,
+      assigneeMemberId: null,
+      assigneeLabel: 'codex',
+      source: 'worker' as const,
+      hostId: 'local',
+      dispatchKey: JSON.stringify(['local', 'ctx_nested_fail_u'])
+    }
+    const explicitSessionFailed = {
+      id: 'session:sess-w-nested-u-fail',
+      title: 'Unsettled nested failure',
+      state: 'failed' as const,
+      at: 150,
+      assigneeMemberId: 'm3',
+      assigneeLabel: null,
+      source: 'session' as const,
+      hostId: 'local',
+      dispatchKey: derivedWorkerCompleted.dispatchKey
+    }
+    const explicitSessionCancelled = {
+      ...explicitSessionFailed,
+      state: 'cancelled' as const
+    }
+    expect(
+      mergeTowerTasks([derivedWorkerCompleted], [explicitSessionFailed]).map((t) => t.state)
+    ).toEqual(['failed'])
+    expect(
+      mergeTowerTasks([explicitSessionFailed], [derivedWorkerCompleted]).map((t) => t.state)
+    ).toEqual(['failed'])
+    expect(
+      mergeTowerTasks([derivedWorkerCompleted], [explicitSessionCancelled]).map((t) => t.state)
+    ).toEqual(['cancelled'])
+    expect(
+      mergeTowerTasks([explicitSessionCancelled], [derivedWorkerCompleted]).map((t) => t.state)
+    ).toEqual(['cancelled'])
+
+    // Verified persisted settlement and persisted open working STILL outrank non-persisted turn failure in both orders.
+    const persistedSettledCompleted = { ...derivedWorkerCompleted, persisted: true as const }
+    const persistedOpenWorking = {
+      ...derivedWorkerCompleted,
+      state: 'running' as const,
+      persisted: true as const
+    }
+    expect(
+      mergeTowerTasks([explicitSessionFailed], [persistedSettledCompleted]).map((t) => t.state)
+    ).toEqual(['completed'])
+    expect(
+      mergeTowerTasks([persistedSettledCompleted], [explicitSessionFailed]).map((t) => t.state)
+    ).toEqual(['completed'])
+    expect(
+      mergeTowerTasks([explicitSessionFailed], [persistedOpenWorking]).map((t) => t.state)
+    ).toEqual(['running'])
+    expect(
+      mergeTowerTasks([persistedOpenWorking], [explicitSessionFailed]).map((t) => t.state)
+    ).toEqual(['running'])
+  })
 })

@@ -3,6 +3,7 @@ import { selectedSavedAccount } from '../providers/accounts/selected-saved-accou
 import { parsePaneKey } from '../../shared/workspace-layout/stable-pane-id'
 import type { AgentStatusIpcPayload } from '../../shared/agent-status/contracts/agent-status-ipc-payload'
 import type { AgentStatusOrchestrationContext } from '../../shared/agent-status/contracts/agent-status-types'
+import { agentVerdictFields } from '../../shared/agent-status/lifecycle/agent-main-agent-verdict'
 import type { Automation } from '../../shared/automations/automation-definition'
 import type { AutomationRun } from '../../shared/automations/history/automation-run'
 import type { Bot } from '../../shared/bot-types'
@@ -70,7 +71,8 @@ export function activityStatus(row: AgentStatusIpcPayload | undefined): BotActiv
         prompt: row.prompt,
         stateStartedAt: row.stateStartedAt,
         ...(row.toolName ? { toolName: row.toolName } : {}),
-        ...(row.toolInput ? { toolInput: row.toolInput } : {})
+        ...(row.toolInput ? { toolInput: row.toolInput } : {}),
+        ...agentVerdictFields(row)
       }
     : null
 }

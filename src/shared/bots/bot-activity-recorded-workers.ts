@@ -7,12 +7,14 @@ import {
 } from '../orchestration-session-workers'
 import type { AgentDotState } from '../agent-dot-state'
 import { agentRowDotState } from '../agent-row-dot-state'
+import { agentVerdictDisplayMark } from '../agent-status/lifecycle/agent-main-agent-verdict'
 import { chatPaneKey } from '../agent-session/view/chat-pane-address'
 import { sliceAtCodeUnitLimit } from '../text/surrogate-safe-text-slice'
 import type {
   BotActivityInput,
   BotActivityOrigin,
   BotActivityStatus,
+  BotWorkerObservation,
   BotWorkerRow,
   BotWorkerTool
 } from './bot-activity-model'
@@ -92,11 +94,54 @@ export function recordedWorkerRow(
   }
 }
 
+/** Preserve explicit main-agent turn failure/cancellation marks over plain combined status. */
+export function activityEntryDot(entry: BotActivityStatus): AgentDotState {
+  return agentVerdictDisplayMark(entry) ?? agentRowDotState(entry.state, entry.workingMode)
+}
+
+export function observedWorkerRow(
+  worker: BotWorkerObservation,
+  origin: BotActivityOrigin,
+  recorded: OrchestrationSessionWorker | null
+): BotWorkerRow {
+  const { orchestration, entry } = worker
+  if (recorded) {
+    const row = recordedWorkerRow(recorded, origin, worker.paneKey)
+    // The record has no tool; the pane's own status does.
+    return { ...row, ...botWorkerTool(entry, row.dot) }
+  }
+  const dot: AgentDotState =
+    orchestration.dispatchStatus === 'completed'
+      ? 'done'
+      : orchestration.dispatchStatus === 'failed' ||
+          orchestration.dispatchStatus === 'circuit_broken'
+        ? 'failed'
+        : entry
+          ? activityEntryDot(entry)
+          : 'working'
+  return {
+    kind: 'worker',
+    key: `worker:${orchestration.dispatchId}`,
+    dispatchId: orchestration.dispatchId,
+    title: clipActivityTitle(
+      orchestration.taskTitle || orchestration.displayName || entry?.prompt || ''
+    ),
+    dot,
+    origin,
+    paneKey: worker.paneKey,
+    workspaceId: worker.worktreeId,
+    ...(orchestration.dispatchStatus ? { dispatchStatus: orchestration.dispatchStatus } : {}),
+    at: entry?.stateStartedAt ?? 0,
+    worker: null,
+    ...botWorkerTool(entry, dot)
+  }
+}
+
 /** An open worker keeps its row up top, idle or not; anything settled is history. */
 export function workerRowIsRunning(row: BotWorkerRow): boolean {
   return row.worker
     ? sessionWorkerIsRunning(row.worker)
-    : row.dot !== 'done' && row.dot !== 'failed'
+    : row.dot !== 'done' && row.dot !== 'failed' && row.dot !== 'interrupted'
 }
 
 /** The bot's recorded workers by dispatch, each credited to what started the chat or pane that created it. */

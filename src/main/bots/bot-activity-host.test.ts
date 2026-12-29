@@ -267,4 +267,78 @@ describe('readBotActivity group seat creators', () => {
       db.close()
     }
   })
+
+  it('preserves explicit turn failure and cancellation verdicts on unsettled nested dispatches during readBotActivity', async () => {
+    const parentRow = liveWorkerRow('ctx_parent', OFFICE_SEAT, 'Parent worker')
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Activity reads only these fields of a row.
+    const nestedFailedRow = {
+      ...liveWorkerRow('ctx_nested_fail', OFFICE_SEAT, 'Nested failed turn'),
+      state: 'done',
+      stateStartedAt: 30,
+      mainAgent: { state: 'done', outcome: 'failure', stateStartedAt: 30 },
+      orchestration: {
+        taskId: 'task-nested-fail',
+        dispatchId: 'ctx_nested_fail',
+        dispatchStatus: 'dispatched',
+        taskTitle: 'Nested failed turn',
+        parentPaneKey: parentRow.paneKey
+      }
+    } as unknown as AgentStatusIpcPayload
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Activity reads only these fields of a row.
+    const nestedCancelledRow = {
+      ...liveWorkerRow('ctx_nested_cancel', OFFICE_SEAT, 'Nested cancelled turn'),
+      state: 'done',
+      stateStartedAt: 35,
+      mainAgent: { state: 'done', outcome: 'cancellation', stateStartedAt: 35 },
+      orchestration: {
+        taskId: 'task-nested-cancel',
+        dispatchId: 'ctx_nested_cancel',
+        dispatchStatus: 'dispatched',
+        taskTitle: 'Nested cancelled turn',
+        parentPaneKey: parentRow.paneKey
+      }
+    } as unknown as AgentStatusIpcPayload
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Activity reads only these fields of a row.
+    const nestedLegacyInterruptedRow = {
+      ...liveWorkerRow('ctx_nested_legacy_cancel', OFFICE_SEAT, 'Nested legacy interrupted turn'),
+      state: 'done',
+      stateStartedAt: 32,
+      interrupted: true,
+      orchestration: {
+        taskId: 'task-nested-legacy-cancel',
+        dispatchId: 'ctx_nested_legacy_cancel',
+        dispatchStatus: 'dispatched',
+        taskTitle: 'Nested legacy interrupted turn',
+        parentPaneKey: parentRow.paneKey
+      }
+    } as unknown as AgentStatusIpcPayload
+
+    const host: BotActivityHost = {
+      bots: () => [commander],
+      externalConversations: () => [],
+      chatTabs: async () => [{ sessionId: 'home-chat-neon', title: 'Home' }],
+      groupSessions: () => [{ sessionId: OFFICE_SEAT, title: 'Office' }],
+      statusRows: () => [
+        parentRow,
+        nestedFailedRow,
+        nestedCancelledRow,
+        nestedLegacyInterruptedRow
+      ],
+      automations: () => [],
+      automationRuns: () => new Map(),
+      recordedWorkers: async () => []
+    }
+
+    const activity = await readBotActivity(host, commander.id)
+    expect(activity.workers.map((w) => w.dispatchId)).toEqual(['ctx_parent'])
+    expect(
+      activity.completed.map((row) =>
+        row.kind === 'worker' ? [row.dispatchId, row.dot, row.dispatchStatus] : null
+      )
+    ).toEqual([
+      ['ctx_nested_cancel', 'interrupted', 'dispatched'],
+      ['ctx_nested_legacy_cancel', 'interrupted', 'dispatched'],
+      ['ctx_nested_fail', 'failed', 'dispatched']
+    ])
+  })
 })

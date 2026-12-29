@@ -124,18 +124,19 @@ function sessionTasks(memberId: string, rows: readonly TowerSessionRow[]): Tower
 function taskPriority(task: TowerTaskRecord): number {
   const isFinished = FINISHED_TASK_STATES.includes(task.state)
   const isFailure = task.state === 'failed' || task.state === 'cancelled'
+  const workerBonus = task.source === 'worker' ? 1 : 0
   if (task.persisted === true) {
     // Verified persisted DB dispatch state strictly outranks ephemeral live/session status.
-    return isFinished ? (isFailure ? 10 : 9) : 8
+    return (isFinished ? (isFailure ? 10 : 8) : 6) + workerBonus
+  }
+  if (isFailure) {
+    // Explicit turn failure/cancellation strictly outranks derived-from-done completion.
+    return 4 + workerBonus
   }
   if (isFinished) {
-    // Worker dispatch records and explicit failures outrank generic session turn completion.
-    if (task.source === 'worker') {
-      return isFailure ? 6 : 5
-    }
-    return isFailure ? 4 : 3
+    return 2 + workerBonus
   }
-  return 1
+  return workerBonus
 }
 
 export function mergeTowerTasks(...lists: (readonly TowerTaskRecord[])[]): TowerTaskRecord[] {

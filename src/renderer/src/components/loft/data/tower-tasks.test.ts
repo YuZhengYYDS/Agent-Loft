@@ -383,4 +383,113 @@ describe('buildCommanderBoard', () => {
     expect(orderFailedThenDone.failed?.map((t) => t.id)).toEqual(['worker:ctx_nested_fail'])
     expect(orderFailedThenDone.completed).toEqual([])
   })
+
+  it('preserves explicit turn failure and cancellation on unsettled nested dispatches over derived done completion in both orders', () => {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: buildBotActivity reads only these Bot fields.
+    const commanderBot = { id: 'bot-cmd', name: 'Commander', hostId: 'local' } as Bot
+    const built = buildBotActivity({
+      bot: commanderBot,
+      sessions: [
+        { paneKey: 'structured-agent-session-home:leaf', sessionId: 'home', label: 'Home' }
+      ],
+      links: [],
+      workers: [
+        {
+          paneKey: 'pane-parent',
+          worktreeId: 'wt-parent',
+          entry: { state: 'working', prompt: 'Parent', stateStartedAt: 100 },
+          orchestration: {
+            taskId: 't_parent',
+            dispatchId: 'ctx_parent',
+            dispatchStatus: 'dispatched',
+            taskTitle: 'Parent dispatch',
+            parentPaneKey: 'structured-agent-session-home:leaf'
+          }
+        },
+        {
+          paneKey: 'pane-nested-unsettled-fail',
+          worktreeId: 'wt-ben',
+          entry: {
+            state: 'done',
+            prompt: 'Nested fail',
+            stateStartedAt: 150,
+            mainAgent: { state: 'done', outcome: 'failure', stateStartedAt: 150 }
+          },
+          orchestration: {
+            taskId: 't_nested_u_fail',
+            dispatchId: 'ctx_nested_u_fail',
+            dispatchStatus: 'dispatched',
+            taskTitle: 'Unsettled nested failure',
+            parentPaneKey: 'pane-parent'
+          }
+        },
+        {
+          paneKey: 'pane-nested-unsettled-cancel',
+          worktreeId: 'wt-ben',
+          entry: {
+            state: 'done',
+            prompt: 'Nested cancel',
+            stateStartedAt: 160,
+            mainAgent: { state: 'done', outcome: 'cancellation', stateStartedAt: 160 }
+          },
+          orchestration: {
+            taskId: 't_nested_u_cancel',
+            dispatchId: 'ctx_nested_u_cancel',
+            dispatchStatus: 'dispatched',
+            taskTitle: 'Unsettled nested cancellation',
+            parentPaneKey: 'pane-parent'
+          }
+        }
+      ],
+      automations: [],
+      runs: [],
+      sessionStatus: () => null
+    })
+
+    const nestedFailedRow = built.completed.find(
+      (row): row is BotWorkerRow => row.kind === 'worker' && row.dispatchId === 'ctx_nested_u_fail'
+    )!
+    const nestedCancelledRow = built.completed.find(
+      (row): row is BotWorkerRow =>
+        row.kind === 'worker' && row.dispatchId === 'ctx_nested_u_cancel'
+    )!
+    expect(nestedFailedRow.dot).toBe('failed')
+    expect(nestedCancelledRow.dot).toBe('interrupted')
+    expect(workerTaskRecord(nestedFailedRow, 'local', owners)?.persisted).toBeUndefined()
+    expect(workerTaskRecord(nestedCancelledRow, 'local', owners)?.persisted).toBeUndefined()
+
+    const derivedFailDone = worker('ctx_nested_u_fail', 'done', 'wt-ben', 200, { worker: null })
+    const derivedCancelDone = worker('ctx_nested_u_cancel', 'done', 'wt-ben', 210, { worker: null })
+
+    const orderDoneFirst = buildCommanderBoard({
+      commanderHostId: 'local',
+      activity: activity(
+        [],
+        [derivedFailDone, nestedFailedRow, derivedCancelDone, nestedCancelledRow]
+      ),
+      items: [],
+      owners,
+      events: []
+    })
+    const orderVerdictFirst = buildCommanderBoard({
+      commanderHostId: 'local',
+      activity: activity(
+        [],
+        [nestedFailedRow, derivedFailDone, nestedCancelledRow, derivedCancelDone]
+      ),
+      items: [],
+      owners,
+      events: []
+    })
+
+    for (const board of [orderDoneFirst, orderVerdictFirst]) {
+      expect(board.failed?.map((t) => t.id)).toEqual(['worker:ctx_nested_u_fail'])
+      expect(board.completed).toEqual([])
+      expect(board.subtasks).toEqual([])
+      expect(board.dispatches?.map((t) => [t.id, t.state])).toEqual([
+        ['worker:ctx_nested_u_cancel', 'cancelled'],
+        ['worker:ctx_nested_u_fail', 'failed']
+      ])
+    }
+  })
 })

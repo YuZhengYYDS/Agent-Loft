@@ -192,7 +192,8 @@ export function useTowerView(): TowerView {
       ...(board.coordinating ?? []),
       ...(board.subtasks ?? []),
       ...(board.completed ?? []),
-      ...(board.failed ?? [])
+      ...(board.failed ?? []),
+      ...(board.dispatches ?? []).filter((task) => task.state === 'cancelled')
     ]
     const next = buildTowerViewParts({
       ready: true,
