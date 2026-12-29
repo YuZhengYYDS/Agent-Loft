@@ -62,11 +62,13 @@ export function resolveWorkspacePairedHubBinding(
 
   if (worktreeHost?.kind === 'ssh' && runtimeOwnerHost) {
     const sshHostId = toSshExecutionHostId(worktreeHost.targetId)
-    if (repoRuntimeHost && repoRuntimeHost !== runtimeOwnerHost) {
-      return null
-    }
-    if (repoHost?.kind === 'ssh' && toSshExecutionHostId(repoHost.targetId) !== sshHostId) {
-      return null
+    if (repo) {
+      if (repoRuntimeHost !== runtimeOwnerHost) {
+        return null
+      }
+      if (repoSshHost && repoSshHost !== sshHostId) {
+        return null
+      }
     }
     return { sshHostId, runtimeHostId: runtimeOwnerHost }
   }
@@ -131,21 +133,40 @@ export type WorktreeBindingIndex = {
   uniqueBindingsByWorktree: Map<string, PairedHubHostBinding[]>
 }
 
+function bindingCandidateKey(
+  primaryHost: ExecutionHostId,
+  binding: PairedHubHostBinding | null
+): string {
+  return binding
+    ? `paired\0${primaryHost}\0${binding.runtimeHostId}\0${binding.sshHostId}`
+    : `host\0${primaryHost}`
+}
+
 export function buildWorktreeBindingIndex(
   workspaces: readonly ActiveDashboardWorkspace[]
 ): WorktreeBindingIndex {
   const counts = new Map<string, number>()
   const hostsByWorktree = new Map<string, Set<ExecutionHostId>>()
   const claimCountsByWorktree = new Map<string, Map<ExecutionHostId, number>>()
+  const seenCandidatesByWorktree = new Map<string, Set<string>>()
   const rawBindings = new WeakMap<ActiveDashboardWorkspace, PairedHubHostBinding | null>()
 
   for (const workspace of workspaces) {
     const id = workspace.worktree.id
-    counts.set(id, (counts.get(id) ?? 0) + 1)
     const primaryHost = workspaceExecutionHostId(workspace)
     const binding = resolveWorkspacePairedHubBinding(workspace.worktree, workspace.repo)
     rawBindings.set(workspace, binding)
 
+    // Deduplicate identical (worktreeId, primaryHost, transportHostId, executionHostId) candidates.
+    const candidateKey = bindingCandidateKey(primaryHost, binding)
+    const seenCandidates = seenCandidatesByWorktree.get(id) ?? new Set<string>()
+    if (seenCandidates.has(candidateKey)) {
+      continue
+    }
+    seenCandidates.add(candidateKey)
+    seenCandidatesByWorktree.set(id, seenCandidates)
+
+    counts.set(id, (counts.get(id) ?? 0) + 1)
     const claimed = binding ? [binding.sshHostId, binding.runtimeHostId] : [primaryHost]
     const hostSet = hostsByWorktree.get(id) ?? new Set<ExecutionHostId>()
     const claims = claimCountsByWorktree.get(id) ?? new Map<ExecutionHostId, number>()
@@ -162,6 +183,7 @@ export function buildWorktreeBindingIndex(
     PairedHubHostBinding | null
   >()
   const uniqueBindingsByWorktree = new Map<string, PairedHubHostBinding[]>()
+  const seenUniqueByWorktree = new Map<string, Set<string>>()
   for (const workspace of workspaces) {
     const id = workspace.worktree.id
     const binding = rawBindings.get(workspace) ?? null
@@ -172,9 +194,15 @@ export function buildWorktreeBindingIndex(
         : null
     uniqueBindingsByWorkspace.set(workspace, unique)
     if (unique) {
-      const list = uniqueBindingsByWorktree.get(id) ?? []
-      list.push(unique)
-      uniqueBindingsByWorktree.set(id, list)
+      const uniqueKey = `${unique.runtimeHostId}\0${unique.sshHostId}`
+      const seen = seenUniqueByWorktree.get(id) ?? new Set<string>()
+      if (!seen.has(uniqueKey)) {
+        seen.add(uniqueKey)
+        seenUniqueByWorktree.set(id, seen)
+        const list = uniqueBindingsByWorktree.get(id) ?? []
+        list.push(unique)
+        uniqueBindingsByWorktree.set(id, list)
+      }
     }
   }
 

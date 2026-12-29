@@ -33,6 +33,8 @@ export type TowerSessionRow = {
   parentPaneKey: string | null
   /** AgentStatusEntry.orchestration.dispatchId: links a live worker session to its DB dispatch record. */
   dispatchId?: string | null
+  /** AgentStatusEntry.orchestration.dispatchStatus: runtime-authoritative dispatch lifecycle status when known. */
+  dispatchStatus?: string | null
   /** The dashboard has a status card for it, whatever its status. */
   hasCard: boolean
   /** Projected from a live DashboardCard with no local tab in this window. */
@@ -101,6 +103,7 @@ export function buildTowerSessionRows(
       entityId: row.tab.entityId,
       parentPaneKey: card?.parentPaneKey ?? null,
       dispatchId: fact?.dispatchId ?? null,
+      dispatchStatus: fact?.dispatchStatus ?? null,
       hasCard: card !== undefined
     }
   })

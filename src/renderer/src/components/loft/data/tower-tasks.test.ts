@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { BotActivityRead } from '../../../../../shared/bots/bot-activity-schema'
-import type { BotWorkerRow } from '../../../../../shared/bots/bot-activity-model'
+import { buildBotActivity, type BotWorkerRow } from '../../../../../shared/bots/bot-activity-model'
+import type { Bot } from '../../../../../shared/bot-types'
 import { handedAgentRows } from '../../../../../shared/bots/bot-activity-handed-agents'
 import { recordedWorkerRow } from '../../../../../shared/bots/bot-activity-recorded-workers'
 import type { BotItem } from '../../../../../shared/bots/bot-items'
@@ -307,5 +308,79 @@ describe('buildCommanderBoard', () => {
     expect(board.failed?.map((t) => t.id)).toEqual(['worker:d_nested'])
     expect(board.subtasks?.map((t) => [t.id, t.state])).toEqual([['worker:d_open', 'running']])
     expect(board.completed).toEqual([])
+  })
+
+  it('deterministically resolves a settled failed nested child dispatch over generic completed status in both input orders', () => {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: buildBotActivity reads only these Bot fields.
+    const commanderBot = { id: 'bot-cmd', name: 'Commander', hostId: 'local' } as Bot
+    const built = buildBotActivity({
+      bot: commanderBot,
+      sessions: [
+        { paneKey: 'structured-agent-session-home:leaf', sessionId: 'home', label: 'Home' }
+      ],
+      links: [],
+      workers: [
+        {
+          paneKey: 'pane-parent',
+          worktreeId: 'wt-parent',
+          entry: { state: 'working', prompt: 'Parent', stateStartedAt: 100 },
+          orchestration: {
+            taskId: 't_parent',
+            dispatchId: 'ctx_parent',
+            dispatchStatus: 'dispatched',
+            taskTitle: 'Parent dispatch',
+            parentPaneKey: 'structured-agent-session-home:leaf'
+          }
+        },
+        {
+          paneKey: 'pane-nested-failed',
+          worktreeId: 'wt-ben',
+          // Generic chat session turn ended normally ('done'), while DB dispatch settled as 'failed'.
+          entry: { state: 'done', prompt: 'Nested child', stateStartedAt: 150 },
+          orchestration: {
+            taskId: 't_nested_fail',
+            dispatchId: 'ctx_nested_fail',
+            dispatchStatus: 'failed',
+            taskTitle: 'Nested child check',
+            parentPaneKey: 'pane-parent'
+          }
+        }
+      ],
+      automations: [],
+      runs: [],
+      sessionStatus: () => null
+    })
+
+    const settledNestedFailed = built.completed.find(
+      (row): row is BotWorkerRow => row.kind === 'worker' && row.dispatchId === 'ctx_nested_fail'
+    )!
+    expect(settledNestedFailed.worker).toBeNull()
+    expect(settledNestedFailed.dispatchStatus).toBe('failed')
+    expect(workerTaskRecord(settledNestedFailed, 'local', owners)).toMatchObject({
+      id: 'worker:ctx_nested_fail',
+      state: 'failed',
+      persisted: true
+    })
+
+    const genericCompleted = worker('ctx_nested_fail', 'done', 'wt-ben', 200, { worker: null })
+    const orderDoneThenFailed = buildCommanderBoard({
+      commanderHostId: 'local',
+      activity: activity([], [genericCompleted, settledNestedFailed]),
+      items: [],
+      owners,
+      events: []
+    })
+    const orderFailedThenDone = buildCommanderBoard({
+      commanderHostId: 'local',
+      activity: activity([], [settledNestedFailed, genericCompleted]),
+      items: [],
+      owners,
+      events: []
+    })
+
+    expect(orderDoneThenFailed.failed?.map((t) => t.id)).toEqual(['worker:ctx_nested_fail'])
+    expect(orderDoneThenFailed.completed).toEqual([])
+    expect(orderFailedThenDone.failed?.map((t) => t.id)).toEqual(['worker:ctx_nested_fail'])
+    expect(orderFailedThenDone.completed).toEqual([])
   })
 })

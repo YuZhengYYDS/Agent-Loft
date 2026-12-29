@@ -52,11 +52,16 @@ export function openTowerTarget(
             ...(chatSessionId ? { sessionId: chatSessionId } : {})
           }),
         openChatSession: ({ hostId, worktreeId, sessionId }) => {
+          const executionHostId = parseExecutionHostId(hostId)?.id
           const hostTarget = structuredAgentSessionTargetForHost(hostId)
           if (!hostTarget) {
-            return false
+            return (
+              activateAndRevealWorkspace(
+                worktreeId,
+                executionHostId ? { executionHostId } : undefined
+              ) !== false
+            )
           }
-          const executionHostId = parseExecutionHostId(hostId)?.id
           if (
             activateAndRevealWorkspace(worktreeId, {
               ...(executionHostId ? { executionHostId } : {}),

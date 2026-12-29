@@ -6,10 +6,23 @@ import { toAppSshPtyId } from '../../../../../shared/remote-runtime/ssh/ssh-pty-
 import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import { makeStructuredChatTab } from '@/store/slices/tabs/tab-group.test-fixture'
 import { makeTab } from '@/store/terminals/testing/terminal-tab.test-fixture'
-import { withRepoHostOwnership } from '@/store/slices/worktrees/listing/worktree-host-ownership'
+import {
+  mergeWorktreesForHost,
+  withRepoHostOwnership,
+  worktreeHostMatchOptions
+} from '@/store/slices/worktrees/listing/worktree-host-ownership'
+import { mergeFetchedReposForHost } from '@/store/repos/repo-catalog-identity'
+import { adoptEndpointRepo } from '../../../../../shared/project/catalog/endpoint-catalog-adoption'
+import type { Repo } from '../../../../../shared/repository/repo-types'
 import { acceptedAgentStatuses } from '@/store/slices/agent-status/status-ownership/accepted-agent-statuses'
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import { buildDashboardSnapshot, type DashboardSnapshotInput } from './build-dashboard-snapshot'
+import { collectActiveDashboardWorkspaces } from './dashboard-snapshot-workspaces'
+import {
+  buildTowerCardRows,
+  towerTablessCardSessions
+} from '@/components/loft/data/tower-card-rows'
+import { selectTowerEntryFacts } from '@/components/loft/data/use-tower-entry-facts'
 
 const SHARED_HOME = folderWorkspaceKey('home-ada')
 const PANE = chatPaneKey('session-ada')
@@ -488,5 +501,204 @@ describe('buildDashboardSnapshot host-qualified row isolation', () => {
       1000
     )
     expect(nonUniquePairedSnap.cards).toEqual([])
+  })
+
+  it('preserves 1 Dashboard card, 1 Tower card, and remote entry facts when production catalog merge combines local + paired-HUB repos sharing the same repo ID', () => {
+    const sharedRepoId = 'repo-shared'
+    const localWtId = `${sharedRepoId}::/tmp/local/project`
+    const hubWtId = `${sharedRepoId}::/srv/remote/project`
+    const leafId = '22222222-2222-4222-8222-222222222222'
+    const paneKey = makePaneKey('tab-hub-ssh', leafId)
+
+    // Real production repo adoption + catalog merge: local repo and paired-HUB repo share the same repo.id.
+    const makeRepo = (over: Partial<Repo> & Pick<Repo, 'id' | 'displayName' | 'path'>): Repo => ({
+      badgeColor: '#000000',
+      addedAt: 1,
+      ...over
+    })
+    const localRepo = adoptEndpointRepo(
+      { kind: 'local' },
+      makeRepo({
+        id: sharedRepoId,
+        displayName: 'Shared Local',
+        path: '/tmp/local/project'
+      })
+    )
+    const hubRepo = adoptEndpointRepo(
+      { kind: 'environment', environmentId: 'hub-1' },
+      makeRepo({
+        id: sharedRepoId,
+        displayName: 'Shared Hub',
+        path: '/srv/remote/project',
+        connectionId: 'box-1'
+      })
+    )
+    const mergedRepos = mergeFetchedReposForHost([localRepo], [hubRepo], 'runtime:hub-1')
+    expect(mergedRepos).toHaveLength(2)
+
+    // Real production worktree host-ownership + mergeWorktreesForHost into the shared worktreesByRepo[sharedRepoId].
+    const localWorktree = {
+      id: localWtId,
+      repoId: sharedRepoId,
+      path: '/tmp/local/project',
+      displayName: 'main',
+      branch: 'main',
+      head: 'aaa111',
+      isBare: false,
+      isMainWorktree: true
+    }
+    const pairedHubWorktree = withRepoHostOwnership(
+      {
+        id: hubWtId,
+        repoId: sharedRepoId,
+        path: '/srv/remote/project',
+        displayName: 'hub-main',
+        branch: 'main',
+        head: 'bbb222',
+        isBare: false,
+        isMainWorktree: true,
+        hostId: 'ssh:box-1' as const
+      },
+      'runtime:hub-1'
+    )
+    const afterLocal = mergeWorktreesForHost(
+      undefined,
+      [localWorktree],
+      'local',
+      worktreeHostMatchOptions({ repos: [...mergedRepos] }, sharedRepoId, 'local')
+    )
+    const mergedWorktrees = mergeWorktreesForHost(
+      afterLocal,
+      [pairedHubWorktree],
+      'runtime:hub-1',
+      worktreeHostMatchOptions({ repos: [...mergedRepos] }, sharedRepoId, 'runtime:hub-1')
+    )
+    expect(mergedWorktrees).toHaveLength(2)
+
+    const hubEntry = makeEntry({
+      paneKey,
+      worktreeId: hubWtId,
+      tabId: 'tab-hub-ssh',
+      connectionId: 'ssh:box-1',
+      terminalHandle: toRemoteRuntimePtyId('pty-hub-shared', 'hub-1'),
+      model: 'claude-opus-4-1',
+      orchestration: {
+        taskId: 'task-shared-hub',
+        dispatchId: 'ctx_shared_repo_hub',
+        dispatchStatus: 'dispatched',
+        attention: { requiresAction: true, categories: ['approval'] }
+      }
+    })
+    const snapshotState = makeSnapshotState(hubEntry, {
+      folderWorkspaces: [],
+      projectGroups: [],
+      tabsByWorktree: {
+        [hubWtId]: [makeTab({ id: 'tab-hub-ssh', worktreeId: hubWtId })]
+      },
+      terminalLayoutsByTabId: {
+        'tab-hub-ssh': {
+          root: { type: 'leaf', leafId },
+          activeLeafId: leafId,
+          expandedLeafId: null
+        }
+      },
+      repos: [...mergedRepos],
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: buildDashboardSnapshot reads only these worktree fields in tests.
+      worktreesByRepo: {
+        [sharedRepoId]: mergedWorktrees
+      } as unknown as DashboardSnapshotInput['worktreesByRepo']
+    })
+
+    // Each worktree associates with ONLY its owning repo entry (no double-counting).
+    const activeWorkspaces = collectActiveDashboardWorkspaces(snapshotState, true)
+    expect(activeWorkspaces.map((ws) => [ws.worktree.id, ws.repo?.displayName])).toEqual([
+      [localWtId, 'Shared Local'],
+      [hubWtId, 'Shared Hub']
+    ])
+
+    // Dashboard emits exactly 1 card on ssh:box-1.
+    const snapshot = buildDashboardSnapshot(snapshotState, 1000)
+    expect(snapshot.cards).toHaveLength(1)
+    expect(snapshot.cards[0]).toMatchObject({
+      paneKey,
+      worktreeId: hubWtId,
+      executionHostId: 'ssh:box-1',
+      dotState: 'working'
+    })
+
+    // Tower projects 1 card and resolves remote entry facts cleanly.
+    const towerCard = {
+      ...snapshot.cards[0],
+      parentPaneKey: chatPaneKey('bot-group-member-ada')
+    }
+    const towerEntries = towerTablessCardSessions([towerCard], [], [], [])
+    expect(towerEntries).toHaveLength(1)
+    const facts = selectTowerEntryFacts(
+      [
+        {
+          hostId: 'ssh:box-1',
+          paneKey,
+          tabId: 'tab-hub-ssh',
+          worktreeId: hubWtId,
+          verifiedHost: true
+        }
+      ],
+      new Map([[paneKey, hubEntry]]),
+      undefined,
+      {
+        repos: [...mergedRepos],
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: selectTowerEntryFacts reads only these worktree fields in tests.
+        worktreesByRepo: {
+          [sharedRepoId]: mergedWorktrees
+        } as unknown as DashboardSnapshotInput['worktreesByRepo']
+      }
+    )
+    const [towerRow] = buildTowerCardRows(towerEntries, facts)
+    expect(towerRow?.view).toMatchObject({
+      status: 'needs-input',
+      model: 'claude-opus-4-1'
+    })
+    expect(towerRow?.dispatchId).toBe('ctx_shared_repo_hub')
+
+    // Negative control: two distinct paired bindings on the same worktreeId sharing runtime:hub-1 are still rejected.
+    const conflictingHubRepo = adoptEndpointRepo(
+      { kind: 'environment', environmentId: 'hub-1' },
+      makeRepo({
+        id: 'repo-conflict',
+        displayName: 'Conflict Hub',
+        path: '/srv/remote/project',
+        connectionId: 'box-2'
+      })
+    )
+    const conflictingWorktree = withRepoHostOwnership(
+      {
+        ...pairedHubWorktree,
+        repoId: 'repo-conflict',
+        hostId: 'ssh:box-2' as const,
+        runtimeOwnerEnvironmentId: undefined
+      },
+      'runtime:hub-1'
+    )
+    const conflictingState = makeSnapshotState(hubEntry, {
+      folderWorkspaces: [],
+      projectGroups: [],
+      tabsByWorktree: {
+        [hubWtId]: [makeTab({ id: 'tab-hub-ssh', worktreeId: hubWtId })]
+      },
+      terminalLayoutsByTabId: {
+        'tab-hub-ssh': {
+          root: { type: 'leaf', leafId },
+          activeLeafId: leafId,
+          expandedLeafId: null
+        }
+      },
+      repos: [...mergedRepos, conflictingHubRepo],
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: buildDashboardSnapshot reads only these worktree fields in tests.
+      worktreesByRepo: {
+        [sharedRepoId]: mergedWorktrees,
+        'repo-conflict': [conflictingWorktree]
+      } as unknown as DashboardSnapshotInput['worktreesByRepo']
+    })
+    expect(buildDashboardSnapshot(conflictingState, 1000).cards).toEqual([])
   })
 })

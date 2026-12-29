@@ -48,6 +48,8 @@ export type BotWorkerRow = {
   workspaceId: string | null
   /** The paired computer the workspace runs on; absent on this computer. */
   hostId?: `runtime:${string}`
+  /** Runtime-authoritative dispatch lifecycle status when known, preserved even for nested workers without a recorded row. */
+  dispatchStatus?: AgentStatusOrchestrationContext['dispatchStatus']
   at: number
   /** The host's own record of this worker, when a bot chat started it. */
   worker: OrchestrationSessionWorker | null
@@ -183,6 +185,7 @@ function workerRow(
     origin,
     paneKey: worker.paneKey,
     workspaceId: worker.worktreeId,
+    ...(orchestration.dispatchStatus ? { dispatchStatus: orchestration.dispatchStatus } : {}),
     at: entry?.stateStartedAt ?? 0,
     worker: null,
     ...botWorkerTool(entry, dot)
@@ -197,18 +200,14 @@ function sessionDot(entry: BotActivityStatus | null): AgentDotState | null {
 
 /** The dot a run's own status draws, for a run row without a chat status to show. */
 export function automationRunDot(status: AutomationRunStatus): AgentDotState {
-  switch (getToneForAutomationRunStatus(status)) {
-    case 'running':
-      return 'working'
-    case 'succeeded':
-      return 'done'
-    case 'failed':
-      return 'failed'
-    case 'skipped':
-    case 'never':
-    case 'unknown':
-      return 'idle'
-  }
+  const tone = getToneForAutomationRunStatus(status)
+  return tone === 'running'
+    ? 'working'
+    : tone === 'succeeded'
+      ? 'done'
+      : tone === 'failed'
+        ? 'failed'
+        : 'idle'
 }
 
 /** Still going, or waiting on someone: everything else is finished. */

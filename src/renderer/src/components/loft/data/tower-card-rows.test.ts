@@ -297,6 +297,19 @@ describe('tabless dashboard cards', () => {
       sessionId: 'worker-closed-tab'
     })
     expect(activateWorkspace).not.toHaveBeenCalled()
+
+    // When openChatSession fails, return false cleanly without retrying activateWorkspace a second time.
+    openChatSession.mockReturnValueOnce(false)
+    expect(
+      openTowerCardSession(workerEntry, [adaWithHome], {
+        openBotHome,
+        openBotSession,
+        revealCard,
+        openChatSession,
+        activateWorkspace
+      })
+    ).toBe(false)
+    expect(activateWorkspace).not.toHaveBeenCalled()
   })
 
   it('preserves needs-input approval, real model, and dispatchId for a remote native structured session without connectionId', () => {

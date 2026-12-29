@@ -73,14 +73,28 @@ describe('openTowerTarget tabless remote worker navigation', () => {
     )
   })
 
-  it('returns false and skips opening the chat when workspace activation fails', () => {
+  it('returns false after a single activation attempt and skips opening the chat when workspace activation fails', () => {
     mocks.activateAndRevealWorkspace.mockReturnValue(false)
     const id = towerCardSessionId(remoteWorkerEntry)
 
     expect(openTowerTarget(id, new Map(), [], [remoteWorkerEntry], [])).toBe(false)
+    expect(mocks.activateAndRevealWorkspace).toHaveBeenCalledTimes(1)
     expect(mocks.activateAndRevealWorkspace).toHaveBeenCalledWith('repo-1::/wt-remote', {
       executionHostId: 'runtime:env-1',
       providesInitialSurface: true
+    })
+    expect(mocks.openExistingStructuredSession).not.toHaveBeenCalled()
+  })
+
+  it('falls back to a single workspace activation attempt when host has no structured session target', () => {
+    mocks.structuredAgentSessionTargetForHost.mockReturnValueOnce(null)
+    mocks.activateAndRevealWorkspace.mockReturnValue(false)
+    const id = towerCardSessionId(remoteWorkerEntry)
+
+    expect(openTowerTarget(id, new Map(), [], [remoteWorkerEntry], [])).toBe(false)
+    expect(mocks.activateAndRevealWorkspace).toHaveBeenCalledTimes(1)
+    expect(mocks.activateAndRevealWorkspace).toHaveBeenCalledWith('repo-1::/wt-remote', {
+      executionHostId: 'runtime:env-1'
     })
     expect(mocks.openExistingStructuredSession).not.toHaveBeenCalled()
   })

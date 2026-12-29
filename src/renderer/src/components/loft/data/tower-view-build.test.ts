@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Bot } from '../../../../../shared/bot-types'
-import { buildBotActivity } from '../../../../../shared/bots/bot-activity-model'
+import { buildBotActivity, type BotWorkerRow } from '../../../../../shared/bots/bot-activity-model'
 import { recordedWorkerRow } from '../../../../../shared/bots/bot-activity-recorded-workers'
 import { botOthersWorkScope } from '../../../../../shared/bots/bot-others-work'
 import type { OrchestrationSessionWorker } from '../../../../../shared/orchestration-session-workers'
@@ -12,7 +12,7 @@ import type { TowerIntent, TowerState } from '../../../../../shared/tower/tower-
 import type { TowerSessionRow } from './tower-sessions'
 import { botRefKey } from '@/lib/bot-hosts'
 import { mergeTowerTasks, type TowerMemberDeps } from './tower-members'
-import { workerTaskRecord } from './tower-tasks'
+import { buildCommanderBoard, workerTaskRecord } from './tower-tasks'
 import { buildTowerView, NOT_READY_TOWER_VIEW } from './tower-view-build'
 
 function bot(id: string, name: string, over: Partial<Bot> = {}): Bot {
@@ -504,5 +504,117 @@ describe('buildTowerView', () => {
     expect(mergeTowerTasks([liveNestedTask], [settledPersistedFailed]).map((t) => t.state)).toEqual(
       ['failed']
     )
+  })
+
+  it('gives verified settled nested dispatch failed strict precedence over generic chat-session completed in both input orders across Recent Tasks and Commander Board', () => {
+    const parentPane = 'pane-parent-settled'
+    const childPane = 'pane-nested-settled'
+    const botActivity = buildBotActivity({
+      bot: FABLE,
+      sessions: [
+        { paneKey: 'structured-agent-session-home:leaf', sessionId: 'home', label: 'Home' }
+      ],
+      links: [],
+      workers: [
+        {
+          paneKey: parentPane,
+          worktreeId: 'wt-parent',
+          entry: { state: 'working', prompt: 'Parent', stateStartedAt: 100 },
+          orchestration: {
+            taskId: 't_parent',
+            dispatchId: 'ctx_parent_settled',
+            dispatchStatus: 'dispatched',
+            taskTitle: 'Parent dispatch',
+            parentPaneKey: 'structured-agent-session-home:leaf'
+          }
+        },
+        {
+          paneKey: childPane,
+          worktreeId: 'wt-nested',
+          // Chat turn ended normally ('done'), while worker_done settled the dispatch as 'failed'.
+          entry: { state: 'done', prompt: 'Nested check', stateStartedAt: 150 },
+          orchestration: {
+            taskId: 't_nested',
+            dispatchId: 'ctx_nested_failed',
+            dispatchStatus: 'failed',
+            taskTitle: 'Nested verification',
+            parentPaneKey: parentPane
+          }
+        }
+      ],
+      automations: [],
+      runs: [],
+      sessionStatus: () => null
+    })
+
+    const owners = { botMember: () => null, workspaceMember: () => null }
+    const board = buildCommanderBoard({
+      commanderHostId: 'local',
+      activity: { ...botActivity, readAt: 200 },
+      items: [],
+      owners,
+      events: []
+    })
+    expect(board.failed?.map((t) => [t.id, t.state])).toEqual([
+      ['worker:ctx_nested_failed', 'failed']
+    ])
+    expect(board.completed).toEqual([])
+
+    const dispatchFailedRow = botActivity.completed.find(
+      (entry): entry is BotWorkerRow =>
+        entry.kind === 'worker' && entry.dispatchId === 'ctx_nested_failed'
+    )!
+    const dispatchFailedTask = workerTaskRecord(dispatchFailedRow, 'local', owners)!
+    expect(dispatchFailedTask.persisted).toBe(true)
+    expect(dispatchFailedTask.state).toBe('failed')
+
+    // Generic chat-session row whose turn ended normally as 'completed'.
+    const genericCompletedSessionRow: TowerSessionRow = {
+      ...row('w-nested-done', 'completed', FABLE),
+      dispatchId: 'ctx_nested_failed',
+      task: 'Nested verification'
+    }
+    const v = view(
+      state,
+      [genericCompletedSessionRow],
+      deps({
+        extraTasks: (memberId) =>
+          memberId === state.commanderMemberId ? (board.dispatches ?? []) : []
+      })
+    )
+    const commander = v.members.find((m) => m.isCommander)
+    expect(
+      commander?.recentTasks
+        .filter((t) => t.dispatchKey === dispatchFailedTask.dispatchKey)
+        .map((t) => t.state)
+    ).toEqual(['failed'])
+
+    // Bidirectional order-independence: [sessionCompleted, dispatchFailed] AND [dispatchFailed, sessionCompleted].
+    const sessionCompletedTask = {
+      id: 'session:sess-w-nested-done',
+      title: 'Nested verification',
+      state: 'completed' as const,
+      at: 180,
+      assigneeMemberId: 'm3',
+      assigneeLabel: null,
+      source: 'session' as const,
+      hostId: 'local',
+      dispatchKey: dispatchFailedTask.dispatchKey
+    }
+    expect(
+      mergeTowerTasks([sessionCompletedTask], [dispatchFailedTask]).map((t) => t.state)
+    ).toEqual(['failed'])
+    expect(
+      mergeTowerTasks([dispatchFailedTask], [sessionCompletedTask]).map((t) => t.state)
+    ).toEqual(['failed'])
+
+    // Older-host worker failed row (without persisted flag) also beats generic session completed in both orders.
+    const olderHostWorkerFailed = { ...dispatchFailedTask, persisted: undefined }
+    expect(
+      mergeTowerTasks([sessionCompletedTask], [olderHostWorkerFailed]).map((t) => t.state)
+    ).toEqual(['failed'])
+    expect(
+      mergeTowerTasks([olderHostWorkerFailed], [sessionCompletedTask]).map((t) => t.state)
+    ).toEqual(['failed'])
   })
 })

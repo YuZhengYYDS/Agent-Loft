@@ -78,12 +78,25 @@ const FINISHED_TASK_STATES: readonly TowerTaskState[] = ['completed', 'failed', 
 
 const isSeatIndex = (seat: number): seat is TowerSeatIndex => seat >= 0 && seat <= 4
 
+function settledSessionDispatchState(
+  dispatchStatus: string | null | undefined
+): 'completed' | 'failed' | null {
+  if (dispatchStatus === 'completed') {
+    return 'completed'
+  }
+  if (dispatchStatus === 'failed' || dispatchStatus === 'circuit_broken') {
+    return 'failed'
+  }
+  return null
+}
+
 function sessionTasks(memberId: string, rows: readonly TowerSessionRow[]): TowerTaskRecord[] {
   return rows.flatMap((row): TowerTaskRecord[] => {
+    const settledDispatch = settledSessionDispatchState(row.dispatchStatus)
     const live = taskStateOf(row.view.status)
     // An idle session keeps a record only for a turn its card still reports as ended.
     const ended = row.view.status === 'idle' ? row.endedTurn : null
-    const state = live ?? ended?.state
+    const state = settledDispatch ?? live ?? ended?.state
     const title = row.task ?? ''
     const dispatchId = row.dispatchId?.trim() || ''
     const dispatchKey = dispatchId ? JSON.stringify([row.hostId, dispatchId]) : undefined
@@ -99,6 +112,7 @@ function sessionTasks(memberId: string, rows: readonly TowerSessionRow[]): Tower
             assigneeMemberId: memberId,
             assigneeLabel: null,
             source: 'session',
+            ...(settledDispatch ? { persisted: true } : {}),
             ...(row.hostId ? { hostId: row.hostId } : {}),
             ...(dispatchKey ? { dispatchKey } : {})
           }
@@ -108,10 +122,20 @@ function sessionTasks(memberId: string, rows: readonly TowerSessionRow[]): Tower
 }
 
 function taskPriority(task: TowerTaskRecord): number {
-  // Only records backed by real persisted DB dispatch state outrank ephemeral live/session status.
-  const persisted = task.persisted === true ? 4 : 0
-  const settled = FINISHED_TASK_STATES.includes(task.state) ? 2 : 0
-  return persisted + settled
+  const isFinished = FINISHED_TASK_STATES.includes(task.state)
+  const isFailure = task.state === 'failed' || task.state === 'cancelled'
+  if (task.persisted === true) {
+    // Verified persisted DB dispatch state strictly outranks ephemeral live/session status.
+    return isFinished ? (isFailure ? 10 : 9) : 8
+  }
+  if (isFinished) {
+    // Worker dispatch records and explicit failures outrank generic session turn completion.
+    if (task.source === 'worker') {
+      return isFailure ? 6 : 5
+    }
+    return isFailure ? 4 : 3
+  }
+  return 1
 }
 
 export function mergeTowerTasks(...lists: (readonly TowerTaskRecord[])[]): TowerTaskRecord[] {

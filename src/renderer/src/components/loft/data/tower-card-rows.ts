@@ -57,15 +57,11 @@ export function openTowerCardSession(
     return true
   }
   if (entry.chatSessionId && deps.openChatSession) {
-    if (
-      deps.openChatSession({
-        hostId: entry.hostId,
-        worktreeId: entry.card.worktreeId,
-        sessionId: entry.chatSessionId
-      })
-    ) {
-      return true
-    }
+    return deps.openChatSession({
+      hostId: entry.hostId,
+      worktreeId: entry.card.worktreeId,
+      sessionId: entry.chatSessionId
+    })
   }
   return deps.activateWorkspace(entry.card.worktreeId, entry.card.executionHostId)
 }
@@ -179,6 +175,7 @@ export function buildTowerCardRows(
       entityId: chatSessionId ?? card.tabId,
       parentPaneKey: card.parentPaneKey ?? null,
       dispatchId: fact?.dispatchId ?? null,
+      dispatchStatus: fact?.dispatchStatus ?? null,
       hasCard: true,
       tabless: true
     }

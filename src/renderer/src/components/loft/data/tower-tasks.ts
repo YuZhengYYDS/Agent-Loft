@@ -54,7 +54,22 @@ function workerDotState(dot: AgentDotState): TowerTaskState | null {
   }
 }
 
+function settledDispatchState(
+  dispatchStatus: BotWorkerRow['dispatchStatus']
+): 'completed' | 'failed' | null {
+  if (dispatchStatus === 'completed') {
+    return 'completed'
+  }
+  if (dispatchStatus === 'failed' || dispatchStatus === 'circuit_broken') {
+    return 'failed'
+  }
+  return null
+}
+
 function hasAuthoritativePersistedState(row: BotWorkerRow): boolean {
+  if (settledDispatchState(row.dispatchStatus) !== null) {
+    return true
+  }
   const state = row.worker?.state
   if (!state) {
     return false
@@ -96,6 +111,10 @@ function workerState(row: BotWorkerRow): TowerTaskState | null {
           return 'running'
       }
     }
+  }
+  const settledDispatch = settledDispatchState(row.dispatchStatus)
+  if (settledDispatch) {
+    return settledDispatch
   }
   return workerDotState(row.dot)
 }
@@ -205,9 +224,11 @@ function workerMergePriority(
   task: TowerTaskRecord,
   fromSettled: boolean
 ): number {
-  const persisted = hasAuthoritativePersistedState(row) ? 4 : 0
-  const finished = FINISHED_TASK_STATES.includes(task.state) ? 2 : 0
-  const settledList = fromSettled ? 1 : 0
+  const isFinished = FINISHED_TASK_STATES.includes(task.state)
+  const isFailure = task.state === 'failed' || task.state === 'cancelled'
+  const persisted = hasAuthoritativePersistedState(row) ? 16 : 0
+  const finished = isFinished ? (isFailure ? 8 : 4) : 0
+  const settledList = fromSettled ? 2 : 0
   return persisted + finished + settledList
 }
 
