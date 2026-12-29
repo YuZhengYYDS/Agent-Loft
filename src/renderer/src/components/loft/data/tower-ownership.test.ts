@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { Bot } from '../../../../../shared/bot-types'
+import { chatPaneKey } from '../../../../../shared/agent-session/view/chat-pane-address'
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import { applyTowerIntent, emptyTowerState } from '../../../../../shared/tower/tower-state-reducer'
 import { botRefKey } from '@/lib/bot-hosts'
+import { sessionCandidates } from './tower-candidates'
 import { assignTowerSessions, type TowerOwnershipInputs } from './tower-ownership'
 import type { TowerSessionRow } from './tower-sessions'
 
@@ -83,12 +85,14 @@ const idsOf = (owned: Map<string, TowerSessionRow[]>, botId: string): [string, s
 }
 
 describe('assignTowerSessions', () => {
-  it('gives each bot its home tabs, its group seats and its thread seat, with origins', () => {
+  it('gives each bot its home tabs, its group seats (in bot-home or group-home) and its thread seat, with origins', () => {
+    const adaHome = folderWorkspaceKey('home-ada')
+    const benHome = folderWorkspaceKey('home-ben')
     const owned = assignTowerSessions(
       inputs([
-        row('home-1', folderWorkspaceKey('home-ada')),
-        row('room-ada', GROUP_WT),
-        row('room-ben', GROUP_WT),
+        row('home-1', adaHome),
+        row('room-ada', adaHome),
+        row('room-ben', benHome),
         row('thread-ada', GROUP_WT),
         row('room-ada', folderWorkspaceKey('elsewhere'), {
           view: { ...row('x', 'y').view, id: 'impostor' }
@@ -103,18 +107,71 @@ describe('assignTowerSessions', () => {
     expect(idsOf(owned, 'ben')).toEqual([['room-ben', 'group']])
   })
 
-  it('credits a worker to the member whose session started it, one level only', () => {
-    const owned = assignTowerSessions(
-      inputs([
-        row('room-ada', GROUP_WT, { paneKey: 'pane-room-ada' }),
-        row('w1', 'git-1', { parentPaneKey: 'pane-room-ada', paneKey: 'pane-w1' }),
-        row('w2', 'git-2', { parentPaneKey: 'pane-w1', paneKey: 'pane-w2' }),
-        row('w3', 'git-3', { parentPaneKey: 'pane-unknown' })
-      ])
-    )
+  it('attributes multi-hop worker chains to the parent bot, guards cycles, and keeps workers out of sessionCandidates', () => {
+    const rows = [
+      row('room-ada', folderWorkspaceKey('home-ada'), { paneKey: 'pane-room-ada' }),
+      row('w1', 'git-1', { parentPaneKey: 'pane-room-ada', paneKey: 'pane-w1' }),
+      row('w2', 'git-2', { parentPaneKey: 'pane-w1', paneKey: 'pane-w2' }),
+      row('w3', 'git-3', { parentPaneKey: 'pane-unknown', paneKey: 'pane-w3' }),
+      row('cycle-a', 'git-4', { parentPaneKey: 'pane-cycle-b', paneKey: 'pane-cycle-a' }),
+      row('cycle-b', 'git-5', { parentPaneKey: 'pane-cycle-a', paneKey: 'pane-cycle-b' }),
+      row('self-cycle', 'git-6', { parentPaneKey: 'pane-self', paneKey: 'pane-self' })
+    ]
+    const owned = assignTowerSessions(inputs(rows))
     expect(idsOf(owned, 'ada').sort()).toEqual([
       ['room-ada', 'group'],
-      ['w1', 'worker']
+      ['w1', 'worker'],
+      ['w2', 'worker']
+    ])
+    expect(idsOf(owned, 'ben')).toEqual([])
+
+    const ownedIds = new Set([...owned.values()].flatMap((list) => list.map((r) => r.view.id)))
+    const candidates = sessionCandidates({
+      state,
+      bots: [ADA, BEN],
+      sessionRows: rows,
+      groups: inputs(rows).groups,
+      ownedIds,
+      agentLabel: (a) => a,
+      formatEmployeeNo: (n) => `AL-${n}`
+    })
+    expect(candidates.map((c) => c.sessionKey)).not.toContain('key-w1')
+    expect(candidates.map((c) => c.sessionKey)).not.toContain('key-w2')
+  })
+
+  it('keeps workers attributed to their parent bot after a tabless group/thread/home session drops from cards', () => {
+    const adaWithHome = { ...ADA, chatSessionId: 'home-chat-ada' }
+    const rows = [
+      row('w-group', 'git-1', {
+        parentPaneKey: chatPaneKey('room-ada'),
+        paneKey: 'pane-w-group',
+        view: { ...row('w-group', 'git-1').view, status: 'running' }
+      }),
+      row('w-thread', 'git-2', {
+        parentPaneKey: chatPaneKey('thread-ada'),
+        paneKey: 'pane-w-thread',
+        view: { ...row('w-thread', 'git-2').view, status: 'running' }
+      }),
+      row('w-nested', 'git-3', {
+        parentPaneKey: 'pane-w-group',
+        paneKey: 'pane-w-nested',
+        view: { ...row('w-nested', 'git-3').view, status: 'running' }
+      }),
+      row('w-home', 'git-4', {
+        parentPaneKey: chatPaneKey('home-chat-ada'),
+        paneKey: 'pane-w-home',
+        view: { ...row('w-home', 'git-4').view, status: 'running' }
+      })
+    ]
+    const owned = assignTowerSessions({
+      ...inputs(rows),
+      botsByRef: new Map([adaWithHome, BEN].map((b) => [botRefKey(b), b]))
+    })
+    expect(idsOf(owned, 'ada').sort()).toEqual([
+      ['w-group', 'worker'],
+      ['w-home', 'worker'],
+      ['w-nested', 'worker'],
+      ['w-thread', 'worker']
     ])
     expect(idsOf(owned, 'ben')).toEqual([])
   })

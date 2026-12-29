@@ -33,6 +33,8 @@ export type TowerSessionRow = {
   parentPaneKey: string | null
   /** The dashboard has a status card for it, whatever its status. */
   hasCard: boolean
+  /** Projected from a live DashboardCard with no local tab in this window. */
+  tabless?: true
 }
 
 export function towerSessionKey(row: Pick<OfficeRow, 'tab' | 'target'>): string {

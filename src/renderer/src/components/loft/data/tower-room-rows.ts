@@ -2,9 +2,11 @@ import type { Translate } from '@/i18n/use-translate'
 import { botGroupDisplayName } from '@/lib/bot-group-room-label'
 import type { DashboardCard } from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
 import { chatPaneKey } from '../../../../../shared/agent-session/view/chat-pane-address'
+import type { Bot } from '../../../../../shared/bot-types'
 import type { BotGroup } from '../../../../../shared/bots/bot-group-record-schema'
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import type { TowerEntryFact } from './tower-entry-facts'
+import { towerBotKey } from './tower-keys'
 import { towerSeenEndedTurn, towerSessionStatus } from './tower-status'
 import { sortTowerSessionRows, type TowerSessionRow } from './tower-sessions'
 import {
@@ -23,13 +25,14 @@ export type TowerRoomSession = {
   card: DashboardCard
 }
 
-/** A member session has no tab of its own: the room's tab holds it, so its card is found by the session id. */
+/** A member session has no tab of its own: it runs in the member bot's home folder, so its card is found by session id and bot/group workspace. */
 export function towerRoomSessions(
   groups: readonly BotGroup[],
-  cards: readonly DashboardCard[]
+  cards: readonly DashboardCard[],
+  botsByRef?: ReadonlyMap<string, Pick<Bot, 'folderWorkspaceId'>>
 ): TowerRoomSession[] {
   return groups.flatMap((group) => {
-    const worktreeId = folderWorkspaceKey(group.folderWorkspaceId)
+    const groupWorktreeId = folderWorkspaceKey(group.folderWorkspaceId)
     const rooms = [
       { threadId: null, members: group.members },
       ...(group.threads ?? []).map((thread) => ({ threadId: thread.id, members: thread.members }))
@@ -37,10 +40,12 @@ export function towerRoomSessions(
     return rooms.flatMap(({ threadId, members }) =>
       members.flatMap((member): TowerRoomSession[] => {
         const paneKey = chatPaneKey(member.sessionId)
+        const bot = botsByRef?.get(towerBotKey(group.hostId, member.botId))
+        const botWorktreeId = bot ? folderWorkspaceKey(bot.folderWorkspaceId) : null
         const card = cards.find(
           (c) =>
             c.paneKey === paneKey &&
-            c.worktreeId === worktreeId &&
+            (c.worktreeId === botWorktreeId || c.worktreeId === groupWorktreeId) &&
             (!c.executionHostId || c.executionHostId === group.hostId)
         )
         return card
@@ -68,11 +73,13 @@ export function buildTowerRoomRows(
 ): TowerSessionRow[] {
   const rows = entries.flatMap((entry): TowerSessionRow[] => {
     const { group, card, sessionId } = entry
-    const worktreeId = folderWorkspaceKey(group.folderWorkspaceId)
+    const groupWorktreeId = folderWorkspaceKey(group.folderWorkspaceId)
     if (
       existing.some(
         (row) =>
-          row.hostId === group.hostId && row.worktreeId === worktreeId && row.entityId === sessionId
+          row.hostId === group.hostId &&
+          row.entityId === sessionId &&
+          (row.worktreeId === card.worktreeId || row.worktreeId === groupWorktreeId)
       )
     ) {
       return []
@@ -85,7 +92,7 @@ export function buildTowerRoomRows(
           id: towerRoomSessionId(entry),
           title: card.conversationName?.trim() || card.task?.trim() || groupTitle,
           kind: 'chat',
-          origin: 'home',
+          origin: 'group',
           homeChat: false,
           status: towerSessionStatus({
             card,
@@ -103,7 +110,7 @@ export function buildTowerRoomRows(
         },
         sessionKey: chatPaneKey(sessionId),
         hostId: group.hostId,
-        worktreeId,
+        worktreeId: card.worktreeId,
         agent: card.agentType === 'unknown' ? 'claude' : card.agentType,
         task: card.task?.trim() || null,
         endedTurn: towerSeenEndedTurn(card),

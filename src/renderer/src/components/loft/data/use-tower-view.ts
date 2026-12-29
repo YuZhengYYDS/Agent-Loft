@@ -27,6 +27,7 @@ import { createTowerActions } from './tower-actions'
 import { towerBotHostsSettled } from './tower-bot-listings'
 import { readTowerLatest, publishTowerLatest } from './tower-latest'
 import { buildTowerSessionRows, sortTowerSessionRows } from './tower-sessions'
+import { buildTowerCardRows, towerTablessCardSessions } from './tower-card-rows'
 import { buildTowerRoomRows, towerRoomSessionId, towerRoomSessions } from './tower-room-rows'
 import { useLiveDashboardSnapshot } from '@/components/dashboard/snapshot/useLiveDashboardSnapshot'
 import { openBotGroup } from '@/lib/bot-group-catalog'
@@ -53,31 +54,37 @@ export function useTowerView(): TowerView {
   const { state, error, retry, retries } = useTowerState(bridge)
   const botsEnabled = useBotsEnabled()
   const hostsSnap = useTowerBots(bridge, botsEnabled, { state, retries }, true)
+  const bots = useMemo(() => hostsSnap.hosts.flatMap((host) => host.bots), [hostsSnap])
+  const botsByRef = useMemo(() => new Map(bots.map((bot) => [botRefKey(bot), bot])), [bots])
   const projection = useOfficeProjection()
   const groups = useBotGroups(botsEnabled)
   const snapshot = useLiveDashboardSnapshot()
   const roomEntries = useMemo(
-    () => towerRoomSessions(groups, snapshot.cards),
-    [groups, snapshot.cards]
+    () => towerRoomSessions(groups, snapshot.cards, botsByRef),
+    [groups, snapshot.cards, botsByRef]
+  )
+  const cardEntries = useMemo(
+    () => towerTablessCardSessions(snapshot.cards, projection.rows, roomEntries, bots),
+    [snapshot.cards, projection.rows, roomEntries, bots]
   )
   const paneKeys = useMemo(
     () => [
       ...projection.rows.flatMap((row) => (row.card ? [row.card.paneKey] : [])),
-      ...roomEntries.map((entry) => entry.card.paneKey)
+      ...roomEntries.map((entry) => entry.card.paneKey),
+      ...cardEntries.map((entry) => entry.card.paneKey)
     ],
-    [projection.rows, roomEntries]
+    [projection.rows, roomEntries, cardEntries]
   )
   const facts = useTowerEntryFacts(paneKeys)
-  const nativeQuestions = useTowerNativeQuestions(projection.rows, roomEntries)
+  const nativeQuestions = useTowerNativeQuestions(projection.rows, roomEntries, cardEntries)
   const sessionRows = useMemo(() => {
     const own = buildTowerSessionRows(projection.rows, facts, nativeQuestions)
     return sortTowerSessionRows([
       ...own,
-      ...buildTowerRoomRows(roomEntries, facts, own, nativeQuestions, t)
+      ...buildTowerRoomRows(roomEntries, facts, own, nativeQuestions, t),
+      ...buildTowerCardRows(cardEntries, facts, nativeQuestions)
     ])
-  }, [projection.rows, roomEntries, facts, nativeQuestions, t])
-  const bots = useMemo(() => hostsSnap.hosts.flatMap((host) => host.bots), [hostsSnap])
-  const botsByRef = useMemo(() => new Map(bots.map((bot) => [botRefKey(bot), bot])), [bots])
+  }, [projection.rows, roomEntries, cardEntries, facts, nativeQuestions, t])
   const specialties = useBotPurposes(botsEnabled)
   const hostLabels = useBotHostLabels(hostsSnap.hosts.map((host) => host.hostId))
   const offlineHosts = useMemo(

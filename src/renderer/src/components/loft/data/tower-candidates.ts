@@ -82,6 +82,7 @@ export function sessionCandidateGroups(
   for (const row of inputs.sessionRows) {
     const identity = towerHomeKey(row.hostId, row.sessionKey)
     if (
+      row.tabless ||
       inputs.ownedIds.has(row.view.id) ||
       homes.has(towerHomeKey(row.hostId, row.worktreeId)) ||
       bound.has(identity)
