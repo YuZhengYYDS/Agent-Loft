@@ -10,7 +10,7 @@ macOS 正式版（离线依赖、固定 1.6.1 助手，建议用独立的 HOME/T
 python3 -B packaging/build.py --runtime "$CACHE/Orca-1.4.312-arm64-mac.zip" \
   --offline-deps "$DEPS" --helper-source "$HELPERS" --output "$work/Agent Loft.app"
 codesign --verify --strict --deep "$work/Agent Loft.app"
-python3 -B packaging/tools/check_orca_residue.py "$work/Agent Loft.app" --expect-version 1.8.1
+python3 -B packaging/tools/check_orca_residue.py "$work/Agent Loft.app" --expect-version 1.8.2
 ```
 
 试用版：`python3 -B packaging/build.py --trial --output "$work/Agent Loft Trial.app"`（不加 `--offline-deps` 时走 pnpm 安装依赖；加 `--offline-deps "$DEPS" --runtime …` 则离线编译，助手从源码构建，不需要 `--helper-source`）。Windows：见 [WINDOWS.md](WINDOWS.md)，`windows/*.patch` 只在 Windows 上叠加。
@@ -50,6 +50,10 @@ python3 -B packaging/tools/check_orca_residue.py "$work/Agent Loft.app" --expect
 
 - 新增多层像素办公楼（Living Pixel Tower）与侧边栏 Office 工作区（群聊与花名册自动同步），并修复随包内置插件升级与无效插件提示（兼容 1.8.0 数据目录，无需额外迁移）。
 
+### 升级到 1.8.2
+
+- 修复像素办公楼（Living Pixel Tower）动画同步：准确关联 Office 群聊轮次、多跳子 worker 链与无标签页后台实时活动卡片，隔离配对 HUB 宿主归属，优先识别显式失败/取消轮次并按 `needs-input > waiting > running` 排序活跃任务状态，同步更新指挥板活动记录（兼容 1.8.1 数据目录，无需额外迁移）。
+
 ## English
 
 This repository holds the Agent Loft desktop source: the Orca v1.4.312 source (MIT, © Lovecast Inc.) followed by one commit per former patch, the `brand.py` output and the pixel office. `packaging/build.py` exports the tracked files (working-tree content, without `packaging/`) to a fresh stage outside the repository (`--stage`, default `<repository>-stage` beside it) linked as `.loft-core`, writes `src/shared/loft-build.ts` (the only file that differs between production and trial; `electron.vite.config.ts` passes its bundle ID to the main process as `LOFT_BUNDLE_ID`, see `loft_build.py`), compiles offline and assembles the app from the locked Orca 1.4.312 runtime ZIP with `bundle.py`, unchanged from the old pipeline. After changing the source, move the `.loft-core` link and its stage aside before the next build.
@@ -63,3 +67,5 @@ Upgrading to 1.7.1 (visible orca names removed): processes, helpers and the data
 Upgrading to 1.8.0 (the plugin SDK uses only Agent Loft names): the old plugin SDK names are removed, not aliased. Use `engines["agent-loft"]` instead of `engines.orca`, `window.loft` instead of `window.orca`, the modules `agent-loft`, `agent-loft/host`, `agent-loft/testing` and `agent-loft/worker` instead of `orca` and `orca/*`, `activate(loft)` instead of `activate(orca)`, and `agent-loft-plugin.json` instead of `orca-plugin.json`. A plugin that uses only old names is listed as invalid with "This plugin uses the old plugin API (…); update it to …", and `plugin check` and `plugin test` say the same. Generated plugin folders move from `.orca/{types,shots}` to `.agent-loft/{types,shots}`; the old folders are no longer used or migrated, so delete them. The bundled themes and Multipass recipes upgrade in place to 1.0.2 and keep their settings; a modified local copy is kept as before. Catalogs must publish `agent-loft-catalog.json`; `orca-catalog.json` and `orca-marketplace.json` are no longer read. Environment variables no longer come in an `ORCA_*` spelling: setup scripts (`agent-loft.yaml` and a task folder's companion repositories) get only `AGENT_LOFT_ROOT_PATH`, `AGENT_LOFT_WORKTREE_PATH` and `AGENT_LOFT_WORKSPACE_NAME`; ephemeral VM recipes get only the `AGENT_LOFT_*` names such as `AGENT_LOFT_VM_MODE` and `AGENT_LOFT_REPO_URL`, not `ORCA_VM_MODE`, `ORCA_REPO_URL`, `ORCA_VERSION` and the rest; override and debug switches you set by hand (such as `ORCA_SYSTEM_SSH_PATH`, `ORCA_UNZIP_BIN`, `ORCA_USE_RUST_PTY_HOST`, `ORCA_DAEMON_MAX_HOST_TERMINALS` and `ORCA_DISABLE_GPU`) are read only as `AGENT_LOFT_*`. Replace `ORCA_` with `AGENT_LOFT_` in your scripts and environment. On Windows the portable package no longer ships upstream's `resources\bin\orca.cmd`; use `agent-loft.exe`; from 1.8.0 `orca.exe` is gone too, so scripts, aliases and saved resume commands that call `orca` or `orca-ide` (on Linux too) must use `agent-loft`. Stored automation prompts, settings commands and repository hook scripts are rewritten at first start; your own scripts and links are not. `%LOCALAPPDATA%\Orca` and the `Orca.*` file associations belong to an upstream Orca installed on the same PC; Agent Loft neither reads nor removes them.
 
 Upgrading to 1.8.1: adds the multi-floor Living Pixel Tower and the sidebar Office workspace (automatic group and roster sync), and fixes bundled plugin upgrades and invalid-plugin UI. Existing 1.8.0 profiles work as-is with no extra migration.
+
+Upgrading to 1.8.2: syncs Living Pixel Tower animations with Office group turns, multi-hop worker chains, tabless live activity cards, and Commander Board activity; isolates paired-HUB host ownership; gives explicit turn failure/cancellation precedence; and ranks active-task states as `needs-input > waiting > running`. Existing 1.8.1 profiles work as-is with no extra migration.
